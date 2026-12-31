@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.net.URI
 import java.net.http.HttpResponse
+import java.util.UUID
 import java.util.regex.Pattern
 
 /** The real catalogue and saved flights, never a fixture response for country seals. */
@@ -31,6 +32,8 @@ class CountrySealsWebE2ETest : WebE2ESupport() {
         assertEquals(4, collected("COUNTRY_SEAL_NORDICS"))
         val nordicsSummary = seals.single { it.get("systemCode").asString == "COUNTRY_SEAL_NORDICS" }
         val nordicsId = nordicsSummary.get("id").asString
+        // UUID is the server's canonical collection ID; no regex metacharacters.
+        assertEquals(UUID.fromString(nordicsId).toString(), nordicsId)
         val editionToken = nordicsSummary.get("editionToken").asLong
 
         page.navigate("$webBaseUrl/#/explore/collections")
@@ -70,24 +73,37 @@ class CountrySealsWebE2ETest : WebE2ESupport() {
         // One deliberate failure must give an honest retry, not an empty seal.
         var memberRequests = 0
         val memberPath = "/api/v1/collections/$nordicsId/members"
-        page.route(Pattern.compile(Pattern.quote(memberPath) + "(?:\\?.*)?$")) { route ->
-            if (++memberRequests == 1) route.fulfill(Route.FulfillOptions().setStatus(503)
-                .setContentType("application/json").setBody("{}"))
-            else route.resume()
+        // Playwright forwards Pattern.source to its JavaScript driver. Java's
+        // Pattern.quote emits \Q...\E, which ECMAScript does not recognize.
+        // Match the canonical UUID path with an optional paged query and
+        // still check exact URI path / method before injecting the failure.
+        page.route(Pattern.compile("$memberPath(?:\\?.*)?$")) { route ->
+            if (route.request().method() != "GET" || URI(route.request().url()).path != memberPath) {
+                route.resume()
+            } else if (++memberRequests == 1) {
+                route.fulfill(Route.FulfillOptions().setStatus(503)
+                    .setContentType("application/json").setBody("{}"))
+            } else route.resume()
         }
-        nordics.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
-        val detail = page.locator("#country-seal-detail")
-        assertThat(detail).containsText("Nordic Five")
-        assertThat(detail.locator("#country-seal-detail-error")).isVisible()
-        assertThat(detail.locator("#country-seal-detail-retry")).isVisible()
-        assertEquals(1, memberRequests, "Only the deliberate failing request may precede retry")
-        val retry = detail.locator("#country-seal-detail-retry")
         val observedStatuses = mutableListOf<Int>()
         page.onResponse { response ->
             if (response.request().method() == "GET" && URI(response.url()).path == memberPath) {
                 observedStatuses += response.status()
             }
         }
+        val failedMembers = page.waitForResponse({ it.request().method() == "GET" && URI(it.url()).path == memberPath }) {
+            nordics.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        }
+        assertEquals(503, failedMembers.status(), "The first paged GET must actually receive our deliberate failure")
+        assertEquals(setOf("filter=ALL", "limit=100"), URI(failedMembers.url()).rawQuery.split('&').toSet())
+        assertEquals(1, memberRequests, "Only the deliberate failing request may precede retry")
+        assertEquals(listOf(503), observedStatuses)
+        assertTrue(pageErrors.isEmpty(), "Opening the seal must not crash the modal layout: $pageErrors")
+        val detail = page.locator("#country-seal-detail")
+        assertThat(detail).containsText("Nordic Five")
+        assertThat(detail.locator("#country-seal-detail-error")).isVisible()
+        assertThat(detail.locator("#country-seal-detail-retry")).isVisible()
+        val retry = detail.locator("#country-seal-detail-retry")
         val actualMembers = try {
             page.waitForResponse({ it.request().method() == "GET" && URI(it.url()).path == memberPath }) {
                 retry.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
@@ -98,6 +114,8 @@ class CountrySealsWebE2ETest : WebE2ESupport() {
                 "subsequent statuses=$observedStatuses, retry visible=${retry.isVisible()}", failure)
         }
         assertEquals(200, actualMembers.status())
+        assertEquals(failedMembers.url(), actualMembers.url(), "Retry must repeat the same failed member request")
+        assertEquals(listOf(503, 200), observedStatuses)
         assertTrue(pageErrors.isEmpty(), "The real retry must finish without page errors: $pageErrors")
         assertEquals(setOf("filter=ALL", "limit=100"), URI(actualMembers.url()).rawQuery.split('&').toSet())
         val memberPage = JsonParser.parseString(actualMembers.text()).asJsonObject
@@ -107,7 +125,7 @@ class CountrySealsWebE2ETest : WebE2ESupport() {
         assertTrue(memberPage.get("nextCursor") == null || memberPage.get("nextCursor").isJsonNull)
         assertEquals(2, memberRequests)
         assertThat(retry).hasCount(0)
-        assertTrue(serverErrorResponses.remove("503 GET ${actualMembers.url()}"))
+        assertTrue(serverErrorResponses.remove("503 GET ${failedMembers.url()}"))
         consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
         assertThat(detail).containsText("4 / 5 collected")
         assertThat(detail).containsText("Iceland")
