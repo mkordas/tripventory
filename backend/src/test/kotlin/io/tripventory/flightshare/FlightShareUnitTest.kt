@@ -378,10 +378,24 @@ class FlightShareUnitTest {
         val late = svcAt("2027-08-01T11:30:00Z").statusForLegs(legs, hostId, "Marek")
         assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.IN_FLIGHT, late.kind)
         assertEquals(f1.toString(), late.activeLegId)
+        // A separate single-leg journey has no earlier confirmation from scenario 2.
+        org.mockito.Mockito.`when`(sessions.findPersonalArrival(f1, hostId)).thenReturn(null)
         val revised = airborne.copy(revisedArrivalAt = Instant.parse("2027-08-01T21:25:00Z"))
         org.mockito.Mockito.`when`(liveTracks.findByKey(k1, false)).thenReturn(revised)
         assertEquals("2027-08-02T00:25", svcAt("2027-08-01T11:30:00Z")
             .statusForLegs(listOf(l1), hostId, "Marek").arrivalDisplayLocal)
+
+        val touchdown = Instant.parse("2027-08-01T21:31:00Z")
+        org.mockito.Mockito.`when`(liveTracks.findByKey(k1, false)).thenReturn(
+            t1Landed.copy(runwayArrivalAt = touchdown, observedAt = touchdown, lastPolledAt = touchdown),
+        )
+        val landed = svcAt("2027-08-01T21:32:00Z").statusForLegs(listOf(l1), hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.LANDED, landed.kind)
+        assertEquals("2027-08-02T00:31", landed.arrivalDisplayLocal)
+        org.mockito.Mockito.`when`(sessions.findPersonalArrival(f1, hostId)).thenReturn(Instant.parse("2027-08-01T21:46:00Z"))
+        val confirmed = svcAt("2027-08-01T21:47:00Z").statusForLegs(listOf(l1), hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.PERSONALLY_CONFIRMED, confirmed.kind)
+        assertEquals("2027-08-02T00:46", confirmed.arrivalDisplayLocal)
 
         // 8. Final leg personal confirmation completes journey
         org.mockito.Mockito.`when`(sessions.findPersonalArrival(f3, hostId)).thenReturn(Instant.parse("2027-08-02T00:05:00Z"))

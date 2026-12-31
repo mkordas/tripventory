@@ -260,6 +260,13 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
             val htmlRes = http.send(HttpRequest.newBuilder(URI.create("http://localhost:$port/f/$retired")).GET().build(), HttpResponse.BodyHandlers.ofString())
             assertEquals(404, htmlRes.statusCode())
             assertFalse(htmlRes.body().contains("TK1272"))
+            val retiredCard = http.send(
+                HttpRequest.newBuilder(URI.create("http://localhost:$port/f/$retired"))
+                    .header("Tripventory-Card", "1").GET().build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(204, retiredCard.statusCode())
+            assertTrue(retiredCard.body().isEmpty())
             val icsRes = http.send(HttpRequest.newBuilder(URI.create("http://localhost:$port/api/v1/public/flights/$retired/calendar.ics")).GET().build(), HttpResponse.BodyHandlers.ofString())
             assertEquals(404, icsRes.statusCode())
         }

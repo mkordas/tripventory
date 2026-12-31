@@ -623,7 +623,7 @@ class GuestFlightShareHtmlRenderer {
           headers: snapshot ? {'Tripventory-Guest-Token': snapshot, 'Tripventory-Card': '1'} : {'Tripventory-Card': '1'}
         });
         if (changed()) return;
-        if (response.status === 404 || response.status === 410) {
+        if (response.status === 204 || response.status === 404 || response.status === 410) {
           stopped = true;
           try { window.localStorage.removeItem(key); } catch (_) {}
           document.querySelector('main').textContent = isPl ? 'Udostępnienie wygasło.' : 'Sharing has ended.';

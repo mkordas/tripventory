@@ -45,11 +45,14 @@ class PublicFlightShareController(
             current.guestRole == null -> PublicFlightShareDto(false, "UNAVAILABLE")
             else -> current.copy(legs = current.legs.filter { it.legId in current.acceptedLegIds })
         }
+        val cardOnly = request.getHeader("Tripventory-Card") == "1"
+        // A live subscription ending normally has no further content. Direct navigation still gets 404.
+        if (cardOnly && !share.available) return secured(HttpStatus.NO_CONTENT).build()
         val status = if (share.available) HttpStatus.OK else HttpStatus.NOT_FOUND
         val base = webBaseUrl.ifBlank { "${request.scheme}://${request.serverName}${if (request.serverPort in setOf(80, 443)) "" else ":${request.serverPort}"}" }
         val html = htmlRenderer.render(
             token, share, acceptLanguage, base,
-            cardOnly = request.getHeader("Tripventory-Card") == "1",
+            cardOnly = cardOnly,
         )
         return secured(status)
             .contentType(MediaType.parseMediaType("text/html;charset=UTF-8"))
