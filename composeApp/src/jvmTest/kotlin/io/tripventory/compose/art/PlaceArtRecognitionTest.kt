@@ -13,6 +13,23 @@ class PlaceArtRecognitionTest {
     private val lenientJson = Json { ignoreUnknownKeys = true }
 
     @Test
+    fun parkAndItsUnescoTitleCannotAppearTogetherInANameQuestion() {
+        val root = locateRepoRoot()
+        val edition = PlaceArtEditionLoader.load(root, File(root, "catalogue-art"))
+        val places = edition.placesByKey
+        val briefs = edition.shards.values.flatMap { it.briefRows }.associateBy { it.artKey }
+        val parkNames = setOf("sight-vatnajokull", "unesco-1604").map { places.getValue(it).nameEn }
+        for (key in listOf("sight-vatnajokull", "unesco-1604", "sight-tatra")) {
+            val target = places.getValue(key)
+            val choices = PlaceArtRecognitionEngine.selectNearestDistractors(
+                target, places.values.toList(), briefs, "NAME", target.nameEn
+            ) + target.nameEn
+            assertEquals(5, choices.distinct().size)
+            assertTrue(choices.count { it in parkNames } <= 1)
+        }
+    }
+
+    @Test
     fun blindPacketNeverLeaksAnswerByOrderOrFilenameAndShufflesAcrossSeeds() {
         val repoRoot = locateRepoRoot()
         val edition = PlaceArtEditionLoader.load(repoRoot, File(repoRoot, "catalogue-art/fixtures"))
