@@ -1,0 +1,128 @@
+package io.tripventory.compose
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.domain.parseInstantMillis
+import io.tripventory.shared.flight.PulseDeadline
+import io.tripventory.shared.flight.PulsePath
+import io.tripventory.shared.flight.PulseRisk
+import io.tripventory.shared.flight.PulseWindow
+import io.tripventory.shared.flight.limitingMargin
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.offsetAt
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration.Companion.hours
+
+private data class DeadlineInput(
+    val date: String = "", val time: String = "", val minimum: String = "", val maximum: String = "",
+)
+
+// Reject skipped and repeated local times. No device-zone fallback.
+internal fun pulseDeadlineInstant(date: String, time: String, zoneId: String): Long? = runCatching {
+    val local = LocalDateTime.parse("${date}T$time")
+    val zone = TimeZone.of(zoneId)
+    val instant = local.toInstant(zone)
+    val offsets = listOf(-24, 0, 24).map { zone.offsetAt(instant + it.hours) }.distinct()
+    offsets.map { local.toInstant(it) }.singleOrNull { it.toLocalDateTime(zone) == local }?.toEpochMilliseconds()
+}.getOrNull()
+
+private val labels = mapOf(
+    PulseDeadline.GATE to UiTextAviation.AIRPORT_GATE, PulseDeadline.CHECK_IN to UiTextAviation.PULSE_CHECKIN,
+    PulseDeadline.BAG_DROP to UiTextAviation.PULSE_BAG, PulseDeadline.CAR to UiTextAviation.PULSE_CAR,
+    PulseDeadline.HOTEL to UiTextAviation.PULSE_HOTEL, PulseDeadline.TRAIN to UiText.MODE_TRAIN,
+    PulseDeadline.BUS to UiText.MODE_BUS, PulseDeadline.FERRY to UiText.MODE_FERRY,
+    PulseDeadline.TRANSFER to UiTextAviation.PULSE_TRANSFER,
+)
+
+@Composable
+internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) {
+    if (flight.status != "PLANNED" || flight.dateOnly || flight.actualArrivalLocal != null) return
+    val plan = flight.scheduledArrivalInstant?.let(::parseInstantMillis) ?: return
+    val focus = LocalFocusManager.current
+    var open by remember(flight.id, flight.rowVersion) { mutableStateOf(false) }
+    TextButton(onClick = { focus.clearFocus(force = true); open = !open }, modifier = Modifier.testTag("pulse-impact")) {
+        Text(strings.text(UiTextAviation.PULSE_IMPACT))
+    }
+    if (!open) return
+    val session = LocalPulseSession.current
+    val inputs = remember(session, flight.id, flight.rowVersion) { mutableStateMapOf<PulseDeadline, DeadlineInput>() }
+    var kind by remember(flight.id) { mutableStateOf(PulseDeadline.GATE) }
+    val input = inputs[kind] ?: DeadlineInput()
+    val now = pulseClock()
+    val revised = session?.get(flight)?.takeIf { it.fresh(now) }?.revisedArrival
+    val zone = flight.arrivalZone
+    val paths = inputs.mapNotNull { (type, fields) ->
+        val stop = pulseDeadlineInstant(fields.date, fields.time, zone) ?: return@mapNotNull null
+        val low = fields.minimum.toIntOrNull() ?: return@mapNotNull null
+        val high = fields.maximum.toIntOrNull() ?: return@mapNotNull null
+        PulsePath(type, PulseWindow.exact(stop), low..high)
+    }
+    val margin = if (paths.size == inputs.size && paths.all { it.totalMinutes?.isEmpty() == false }) {
+        limitingMargin(PulseWindow.exact(revised ?: plan), paths)
+    } else null
+    Column(Modifier.fillMaxWidth().testTag("pulse-deadlines"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(strings.text(UiTextAviation.PULSE_SCOPE, zone), style = MaterialTheme.typography.bodySmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            labels.forEach { (type, label) ->
+                FilterChip(selected = type == kind, onClick = { focus.clearFocus(force = true); kind = type },
+                    label = { Text(strings.text(label)) }, modifier = Modifier.testTag("pulse-kind-${type.name}"))
+            }
+        }
+        androidx.compose.runtime.key(kind) {
+            val label = strings.text(labels.getValue(kind))
+            StepDateField(input.date, { if (it.isBlank()) inputs.remove(kind) else inputs[kind] = input.copy(date = it) }, label, "pulse-date", allowFuture = true)
+            if (input.date.isNotEmpty()) {
+                CompactTimeField(input.time, "$label · $zone", "pulse-time",
+                    input.time.isNotEmpty() && pulseDeadlineInstant(input.date, input.time, zone) == null) {
+                    inputs[kind] = input.copy(time = it)
+                }
+                listOf(true, false).forEach { minimum ->
+                    val key = if (minimum) UiTextAviation.PULSE_MIN else UiTextAviation.PULSE_MAX
+                    OutlinedTextField(
+                        value = if (minimum) input.minimum else input.maximum,
+                        onValueChange = { value ->
+                            if (value.length <= 4 && value.all { it in '0'..'9' }) {
+                                inputs[kind] = if (minimum) input.copy(minimum = value) else input.copy(maximum = value)
+                            }
+                        },
+                        label = { Text(strings.text(key)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true, modifier = Modifier.fillMaxWidth().testTag("pulse-effort-$minimum"),
+                        isError = !minimum && (input.maximum.toIntOrNull() ?: Int.MAX_VALUE) < (input.minimum.toIntOrNull() ?: 0),
+                    )
+                }
+            }
+        }
+        if (margin != null) {
+            val source = if (revised != null) "AeroDataBox" else strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED)
+            Text(strings.text(UiTextAviation.PULSE_MARGIN, strings.text(labels.getValue(margin.kind)),
+                margin.minutes.first, margin.minutes.last, source), style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.testTag("pulse-margin"), color = when (margin.risk) {
+                    PulseRisk.MISSED_LIKELY -> MaterialTheme.colorScheme.error
+                    PulseRisk.HIGH, PulseRisk.TIGHT -> TripventorySemanticColors.warning
+                    PulseRisk.COMFORTABLE -> MaterialTheme.colorScheme.primary
+                })
+        }
+    }
+}

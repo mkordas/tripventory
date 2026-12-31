@@ -211,6 +211,7 @@ internal fun FlightDetailPage(
                 if (!briefingBlockedByPendingCorrection) {
                     FlightProviderTimes(flight, api, strings, canReadBriefing)
                     FlightPulseSummary(flight, pulseHistory, strings)
+                    FlightPulseDeadline(flight, strings)
                 }
                 androidx.compose.runtime.key(flight.id, api, travelApi) {
                     io.tripventory.compose.live.FlightLiveStateCard(

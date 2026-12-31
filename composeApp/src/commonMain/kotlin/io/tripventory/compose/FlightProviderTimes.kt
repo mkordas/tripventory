@@ -49,6 +49,10 @@ internal fun FlightProviderTimes(
                     modifier = Modifier.testTag("pulse-gate"), style = MaterialTheme.typography.headlineSmall,
                     color = TripventorySemanticColors.warning)
             }
+            if (data == null && alert == null && reading?.gate != null && reading.fresh(now)) {
+                Text(strings.text(UiTextAviation.AIRPORT_GATE) + " " + reading.gate,
+                    style = MaterialTheme.typography.titleLarge)
+            }
             val caption = when {
                 unavailable || data != null && flight.status == "PLANNED" && age == null -> strings.text(UiTextAviation.PULSE_UNAVAILABLE)
                 reading != null && reading.fresh(now) && data == null ->
@@ -68,6 +72,8 @@ internal fun FlightProviderTimes(
                         val at = kotlin.time.Clock.System.now().toEpochMilliseconds()
                         val latest = listOfNotNull(received, reading?.received).maxOrNull()
                         if (stamp != null && latest != null && stamp < latest) return@launch
+                        if (next != null && stamp != null && reading?.accepts(next) == false) return@launch
+                        if (stamp != null && stamp == received && data != next) return@launch
                         unavailable = next == null || flight.status == "PLANNED" &&
                             (stamp == null || stamp > at || at - stamp >= 300_000)
                         if (!unavailable) {

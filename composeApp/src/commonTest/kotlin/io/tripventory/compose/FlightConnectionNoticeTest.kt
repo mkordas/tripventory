@@ -86,6 +86,9 @@ class FlightConnectionNoticeTest {
         assertEquals(null, FlightPulseSession()[inbound])
         val changed = data.copy(departure = data.departure?.copy(gate = "A08"), receivedAtUtc = "2028-05-01T08:36:00Z")
         session.record(inbound, changed)
+        val current = requireNotNull(session[inbound])
+        assertTrue(current.accepts(changed))
+        assertFalse(current.accepts(changed.copy(departure = data.departure)))
         session.record(inbound, changed)
         assertEquals("A24 → A08", session[inbound]?.alert(now + 360_000)?.description)
         session.record(inbound, changed.copy(receivedAtUtc = "2028-05-01T08:42:00Z"))
@@ -95,5 +98,14 @@ class FlightConnectionNoticeTest {
         assertEquals(2, session[inbound]?.changes?.size)
         session.record(inbound, null)
         assertEquals(null, session[inbound])
+    }
+
+    @Test
+    fun deadlineDoesNotGuessAnOffsetDuringClockChanges() {
+        assertEquals(null, pulseDeadlineInstant("2027-03-28", "02:30", "Europe/Warsaw"))
+        assertEquals(null, pulseDeadlineInstant("2027-10-31", "02:30", "Europe/Warsaw"))
+        assertEquals(null, pulseDeadlineInstant("2027-10-31", "", "Europe/Warsaw"))
+        assertEquals(io.tripventory.shared.domain.parseInstantMillis("2027-10-31T22:00:00Z"),
+            pulseDeadlineInstant("2027-10-31", "23:00", "Europe/Warsaw"))
     }
 }

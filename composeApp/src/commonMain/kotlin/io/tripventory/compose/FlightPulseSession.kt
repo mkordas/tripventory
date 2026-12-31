@@ -54,6 +54,12 @@ internal data class PulseReading(
     val rowVersion: Long, val received: Long, val gate: String?, val revisedArrival: Long?,
     val changes: List<GateChange>, val changedAt: Long?,
 ) {
+    fun accepts(data: FlightDetailTimesDto): Boolean {
+        val stamp = data.receivedAtUtc?.let(::parseInstantMillis) ?: return false
+        return stamp > received || stamp == received && gate == data.departure?.gate &&
+            revisedArrival == data.revisedArrivalUtc?.let(::parseInstantMillis)
+    }
+
     fun fresh(now: Long) = now - received in 0L until 300_000L
     fun alert(now: Long) = changes.firstOrNull()?.takeIf {
         it.at == changedAt && fresh(now) && now - it.at in 0L until 300_000L
