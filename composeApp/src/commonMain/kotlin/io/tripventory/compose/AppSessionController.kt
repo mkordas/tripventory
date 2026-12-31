@@ -382,15 +382,22 @@ internal class AppSessionController(
         try {
             loadMyFlightsForSessionLocked(session)
         } finally {
-            // A denied, superseded or cancelled current attempt may return before
-            // completing both grants. Never leave a cold or retried list spinning.
+            // A cancelled or superseded read must not leave the current owner spinning.
+            // Fresh timed rows can appear before the independent date source settles,
+            // but neither a provisional row nor a cancelled attempt proves a known total.
             if (sessionActive(session) && _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING) {
-                _flightHistoryAvailability.value = cachedHistoryAvailability().takeUnless {
-                    it == FlightHistoryAvailability.LOADING
-                } ?: FlightHistoryAvailability.UNAVAILABLE
+                val timedAllowed = !readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHTS)
+                val datesAllowed = !readCache.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS)
+                val authorizedRows = _state.value.savedFlights.filter { if (it.dateOnly) datesAllowed else timedAllowed }
+                _state.update { current -> AddFlightReducer.reduce(current, FlightsLoaded(authorizedRows)) }
+                val partial = authorizedRows.isNotEmpty() || (timedAllowed && timedHistoryKnown) ||
+                    (datesAllowed && dateOnlyHistoryKnown)
+                _flightHistoryAvailability.value = if (partial) FlightHistoryAvailability.PARTIAL
+                    else FlightHistoryAvailability.UNAVAILABLE
             }
         }
     }
+
     private suspend fun loadMyFlightsForSessionLocked(session: Long) {
         // Each source is independent; a failed refresh must not erase the other source or its cached rows.
         val timedKey = OfflineReadCache.KEY_FLIGHTS
@@ -441,7 +448,6 @@ internal class AppSessionController(
         val freshTimedRows = timed.getOrNull()?.takeIf { it.isNotEmpty() }
         if (freshTimedRows != null && !timedRecovery && !readCache.privateReadDenied(timedKey) &&
             _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING && _state.value.savedFlights.isEmpty()) {
-            timedHistoryKnown = true
             _state.update { current -> AddFlightReducer.reduce(current, FlightsLoaded(freshTimedRows.map { it.toSavedOption() })) }
         }
         // Retire the previous generation before opening a new date-only attempt.

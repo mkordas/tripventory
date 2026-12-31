@@ -403,32 +403,93 @@ class AppSessionControllerTest {
     }
 
     @Test
-    fun `authorized flight rows wait for the relevant date-only receipt in migrating storage`() = runTest {
+    fun `only the fresh authorized timed lane is visible before the relevant primary date-only receipt`() = runTest {
         val gate = CompletableDeferred<Boolean>()
         val entered = CompletableDeferred<Unit>()
         val root = "tripventory.store.cache.acct-a.${OfflineReadCache.KEY_DATE_ONLY_FLIGHTS}."
         val primary = object : OfflineCacheStorage by MapStorage() {
             override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
                 if (keys.any { it.startsWith(root) }) {
+                    assertTrue(keys.all { it.startsWith(root) })
+                    assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
                     entered.complete(Unit)
                     return gate.await()
                 }
                 return true
             }
         }
-        val s = setup(storage = MigratingStorage(primary, MapStorage()))
+        val events = mutableListOf<LocalWriteResult>()
+        val s = setup(storage = MigratingStorage(primary, MapStorage()), onSave = { key, result ->
+            if (key == OfflineReadCache.KEY_DATE_ONLY_FLIGHTS) events += result
+        })
         s.api.flights = listOf(flight("timed"))
         s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
         val loading = launch { s.controller.loadMyFlights() }
         entered.await()
         assertFalse(loading.isCompleted)
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
         assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
-        assertTrue(s.controller.state.value.savedFlights.isEmpty())
+        val rows = s.controller.state.value.savedFlights
+        assertEquals(listOf("timed"), rows.map { it.id })
+        assertTrue(rows.none { it.dateOnly })
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertFalse(s.controller.flightHistoryExportGuard(rows)())
+        assertTrue(events.isEmpty(), "An online timed row does not acknowledge the primary historical write")
         gate.complete(true)
         advanceUntilIdle()
         assertTrue(loading.isCompleted)
         assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
         assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), events)
+        assertEquals(DateOnlyReceiptStatus.None, s.cache.dateOnlyReceipt.value.status)
+        s.controller.close()
+    }
+
+    @Test
+    fun `cancelled cold date read keeps only authorized timed rows partial and can retry`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyGate = CompletableDeferred()
+        val load = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        load.cancel()
+        runCurrent()
+        assertTrue(load.isCancelled)
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)())
+        s.api.dateOnlyGate = null
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        s.controller.close()
+    }
+
+    @Test
+    fun `superseded timed denial retires provisional rows when cold date read is cancelled`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyGate = CompletableDeferred()
+        val load = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        val key = OfflineReadCache.KEY_FLIGHTS
+        val attempt = s.cache.beginPrivateRead(key)
+        s.cache.resolvePrivateRead(key, attempt, allowed = false, evictOnFailure = listOf(key))
+        assertTrue(s.cache.privateReadDenied(key))
+        load.cancel()
+        runCurrent()
+        assertTrue(load.isCancelled)
+        assertEquals(FlightHistoryAvailability.UNAVAILABLE, s.controller.flightHistoryAvailability.value)
+        assertTrue(s.controller.state.value.savedFlights.isEmpty())
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertFalse(s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)())
         s.controller.close()
     }
 
