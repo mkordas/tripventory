@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1271": {
-      "owner": "dot-1271-cold-restart-1513",
-      "expectedHead": "c725bb0cd27cd7e1a2ecaf2be0e79838717cba95",
-      "baseHead": "f938bd10de8fdce11ec930a03edd856c5fd6a75d",
-      "leaseUntil": "2026-12-31T14:23:14.934Z"
-    }
-  }
+  "leases": {}
 }
