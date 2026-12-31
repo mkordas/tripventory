@@ -491,9 +491,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val removes = page.locator("[id^=collection-remove-]")
         assertThat(removes).hasCount(0)
         val edit = page.locator("#collection-edit-members")
-        // The list reflows when the search results close. Resolve the visible target
-        // inside the list for the tap, as on the phone layout below.
-        edit.clickComposeInMainList(minimumStableMillis = 350L)
+        // Start from persisted membership with no pending IME dismissal or search reflow.
+        page.reload()
+        assertThat(page.locator("#collection-picker")).containsText("Collection UI regression")
+        assertThat(rows).hasCount(1)
+        assertThat(removes).hasCount(0)
+        edit.clickComposeInMainList(browserBottomInset = 140.0, minimumStableMillis = 500L)
         assertThat(edit).containsText("Done")
         assertThat(removes).hasCount(1)
         removes.first().scrollComposeIntoView()

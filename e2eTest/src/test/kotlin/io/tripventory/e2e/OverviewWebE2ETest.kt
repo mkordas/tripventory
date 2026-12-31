@@ -1881,10 +1881,26 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Marked as visited").waitFor()
         page.locator("#navigation-overview").clickCompose()
 
-        // Await the saved sight before measuring controls that move during hydration.
-        assertThat(page.locator("#home-sights-browse-all")).hasAccessibleName(
+        // Period controls can put the shelf beyond the lazy composition window.
+        val sights = page.locator("#home-sights-browse-all")
+        page.locator("#country-map-canvas").waitFor()
+        val listBounds = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        page.mouse().move(listBounds.x + 12.0, listBounds.y + listBounds.height / 2)
+        var nextWheel = 0L
+        page.waitForCondition {
+            if (sights.count() != 0) true else {
+                val now = System.nanoTime()
+                if (now >= nextWheel) {
+                    page.mouse().wheel(0.0, 180.0)
+                    nextWheel = now + 500_000_000L
+                }
+                false
+            }
+        }
+        assertThat(sights).hasAccessibleName(
             Pattern.compile("^Top Sights Collection\\s+1 / [0-9,]+ visited$")
         )
+        if (nextWheel != 0L) page.mouse().wheel(0.0, -listBounds.height)
         page.locator("#atlas-layers").clickComposeInMainList(minimumStableMillis = 350L)
         val landmarks = page.locator("#atlas-layer-SIGHTS")
         assertThat(landmarks).containsText("Collected landmarks")

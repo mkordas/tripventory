@@ -124,18 +124,26 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         // Both desktop interactions require a real populated dashboard, not onboarding or
         // the separate Worldmark semantics node (which can be absent while the icon is painted).
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        lateinit var summary: com.microsoft.playwright.Response
-        val progress = page.waitForResponse({ response ->
-            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/countries")
-        }) {
-            summary = page.waitForResponse({ response ->
-                response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
-            }) { page.navigate("$webBaseUrl/#/overview") }
+        // Save the real response bytes before Chromium can evict the request identifier.
+        // Forward the same response unchanged to the app (including the session headers).
+        val bodies = mutableMapOf<String, String>()
+        val endpoints = java.util.regex.Pattern.compile("/api/v1/(countries|dashboard/summary)(?:[?].*)?$")
+        page.route(endpoints) { route ->
+            if (route.request().method() != "GET") {
+                route.resume()
+            } else {
+                val response = route.fetch()
+                check(response.ok()) { "Expected populated atlas data, got HTTP ${response.status()}" }
+                val key = route.request().url().substringBefore('?').substringAfterLast('/')
+                bodies[key] = response.text()
+                route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setResponse(response))
+            }
         }
-        check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
-        check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
-        check(progress.ok()) { "Expected the real country progress response, not just numeric dashboard statistics" }
-        val countries = JsonParser.parseString(progress.text()).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
+        page.navigate("$webBaseUrl/#/overview")
+        page.waitForCondition { bodies.keys.containsAll(listOf("summary", "countries")) }
+        page.unroute(endpoints)
+        check(JsonParser.parseString(bodies.getValue("summary")).asJsonObject.get("totalFlights").asInt == 1)
+        val countries = JsonParser.parseString(bodies.getValue("countries")).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
         assertTrue(countries.any { it.get("mapKey").asString == "FLK" && !it.get("visited").asBoolean },
             "Canonical Falkland map identity must be available and remain unvisited")
         assertTrue(countries.any { it.get("mapKey").asString == "DEU" && it.get("visited").asBoolean },

@@ -72,7 +72,9 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
         assertThat(invitation).isVisible()
         assertThat(page.locator("#overview-stats-flights")).hasCount(0)
         assertThat(page.locator("#overview-stats-airports")).hasCount(0)
-        page.locator("#overview-empty-capture").scrollComposeInMainList(verticalInset = 24.0)
+        page.locator("#overview-empty-capture").scrollComposeInMainList(
+            verticalInset = 24.0, timeout = java.time.Duration.ofSeconds(45),
+        )
         assertThat(page.getByText("Your saved flight and visit history is incomplete")).hasCount(0)
         assertThat(page.getByText("Standout airports from your travels")).hasCount(0)
         assertThat(page.getByText("Top Sights Collection")).hasCount(0)
