@@ -1,0 +1,20 @@
+{
+  "pr": 1243,
+  "head": "8ea85237a45f2f98d32bfd707ea685b0fbbc4444",
+  "revision": "8ea85237a45f2f98d32bfd707ea685b0fbbc4444",
+  "spec": "country-seals-one-away-wide, country-seals-completed-phone, country-seals-one-away-360-phone, country-seal-detail-360-phone",
+  "views": [
+    "country-seals-one-away-wide",
+    "country-seals-completed-phone",
+    "country-seals-one-away-360-phone",
+    "country-seal-detail-360-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "country-seals-one-away-wide": "desktop",
+    "country-seals-completed-phone": "mobile",
+    "country-seals-one-away-360-phone": "mobile-compact",
+    "country-seal-detail-360-phone": "mobile-compact"
+  },
+  "key": "f3fb63110d1c11b2"
+}
