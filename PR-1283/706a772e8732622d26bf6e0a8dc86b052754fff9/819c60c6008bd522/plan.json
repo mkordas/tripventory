@@ -1,7 +1,7 @@
 {
   "pr": 1283,
-  "head": "c5077f800229552e8b0a45e4fe9f86331e3244b0",
-  "revision": "c5077f800229552e8b0a45e4fe9f86331e3244b0",
+  "head": "706a772e8732622d26bf6e0a8dc86b052754fff9",
+  "revision": "706a772e8732622d26bf6e0a8dc86b052754fff9",
   "spec": "auto",
   "views": [
     "overview-atlas-before-zoom-wide",
@@ -20,7 +20,9 @@
     "unesco-filtered-desktop",
     "unesco-filtered-mobile-dark"
   ],
-  "unmapped": [],
+  "unmapped": [
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/MobileDetailFocusWebE2ETest.kt"
+  ],
   "viewports": {
     "dark-only-overview-wide": "desktop",
     "dark-only-overview-phone": "mobile",
@@ -38,5 +40,5 @@
     "unesco-filtered-desktop": "desktop",
     "unesco-filtered-mobile-dark": "mobile"
   },
-  "key": "9ae43233ce52c90d"
+  "key": "819c60c6008bd522"
 }
