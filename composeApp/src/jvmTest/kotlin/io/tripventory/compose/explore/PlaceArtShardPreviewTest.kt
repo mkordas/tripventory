@@ -64,11 +64,14 @@ class PlaceArtShardPreviewTest {
     @Test
     fun reviewedShardResolvesOnMapAndOpensPlaceDetail() {
         val root = listOf(File("."), File("..")).first { File(it, "catalogue-art").isDirectory }
-        val registry = listOf("01", "02", "03", "04", "05").flatMap { shard ->
+        val excluded = setOf("sight-iceland", "sight-malta", "sight-svalbard")
+        val registry = listOf("01", "02", "03", "04", "05", "06").flatMap { shard ->
             File(root, "catalogue-art/registry/non-unesco-$shard.tsv").readLines()
                 .filter { it.startsWith("sight-") }.map { it.split('\t') }
                 .also { assertEquals(26, it.size, "non-unesco/$shard") }
+                .filterNot { it.first() in excluded }
         }
+        assertEquals(153, registry.size)
         val pack = PlaceArtPack.write(registry.map { row ->
             val key = row.first()
             val directory = when (key) {
@@ -124,6 +127,10 @@ class PlaceArtShardPreviewTest {
         checkPlace("mont-blanc", "Mont Blanc", "PEAK", GeoPoint(45.8326, 6.8652))
         checkPlace("fingal-cave", "Jaskinia Fingala", "CAVE", GeoPoint(56.4328, -6.3394))
         checkPlace("santorini-oia", "Oia", "LANDMARK", GeoPoint(36.4618, 25.3753))
+        checkPlace("hungarian-parliament", "Parlament w Budapeszcie", "LANDMARK", GeoPoint(47.5071, 19.0456))
+        checkPlace("skogafoss", "Skógafoss", "WATERFALL", GeoPoint(63.5321, -19.5114))
+        checkPlace("trevi-fountain", "Fontanna di Trevi", "LANDMARK", GeoPoint(41.9009, 12.4833))
+        checkPlace("rysy", "Rysy", "PEAK", GeoPoint(49.1794, 20.088))
     }
 
     private fun openFromMap(

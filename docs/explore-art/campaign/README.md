@@ -13,7 +13,7 @@ From TV-842 onward the owner wants specific places only. Exclude whole countries
 | 03 | TV-839 | non-unesco/03 | 26 | 26 | 26 | 26 | 26 | [Approved](03/approval.json) · [Ticket](../../implementation/status/TV-839.md) |
 | 04 | TV-840 | non-unesco/04 | 26 | 26 | 26 | 26 | 26 | [Approved](04/approval.json) · [Ticket](../../implementation/status/TV-840.md) |
 | 05 | TV-841 | non-unesco/05 | 26 | 26 | 26 | 26 | 26 | [Approved](05/approval.json) · [Ticket](../../implementation/status/TV-841.md) |
-| 06 | TV-842 | non-unesco/06 | 23 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-842.md) |
+| 06 | TV-842 | non-unesco/06 | 23 | 23 | 23 | 23 | 0 | [Awaiting owner review](../../implementation/status/TV-842.md) |
 | 07 | TV-843 | non-unesco/07 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 08 | TV-844 | non-unesco/08 | 22 | 1 | 1 | 1 | 1 | Pending |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 0 | 0 | 0 | 0 | Pending |
@@ -156,4 +156,11 @@ The owner approved all 26 drawings in revision 1. [G5 evidence](05/approval.json
 
 ## TV-842
 
-Preparing 23 place drawings. Iceland, Malta and Svalbard are excluded by owner direction.
+[Revision 1](https://github.com/mkordas/tripventory/commit/311a0285cbf9866ee77e6b207c5ae513d01abf79) adds 23 place drawings based on 57 visual references. Iceland, Malta and Svalbard stay BRIEFED without SVGs. The whole-shard readiness check still reports these three draft briefs. The canonical final audit also requires a decision on the excluded entries before publication.
+
+- [Dark sheet 1](06/dark-1.png) · [Dark sheet 2](06/dark-2.png) · [Map sizes](06/map.png) · [Details](06/detail.png) · [Revisions](06/comparison.png)
+- The [review records](../../../catalogue-art/artwork-reviews/non-unesco/06) retain 27 blind answers. The first reviewer recognized 19 of 23. A second reviewer identified all four revisions. Eyjafjallajökull has a broader ice cap, Hekla a lower ridge, Gerlach a wider granite crest and Cala Goloritzé a larger arch and cove.
+- The [technical sheet](../../../catalogue-art/reviews/non-unesco/06/contact-sheet.png) has SHA-256 `bf6ac3a777e1951c5cb1069fee78fb8b004649b5951146db878fa05cc366eb94`. The preview pack uses 26,285 bytes plus a 641-byte index. The protected release pack is unchanged.
+- 71 JVM tests passed. The preview resolves 153 keys and opens 35 places from the map with fixture data. The [screenshots](06/app.png) cover the Hungarian Parliament, Skógafoss, Trevi Fountain and Rysy. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv842-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Wait for owner review before TV-843.
