@@ -741,6 +741,13 @@ class KtorTravelDataApi(
         }.body()
     }
 
+    override suspend fun dealPage(after: String): io.tripventory.shared.deals.DealPage = call { token ->
+        http.get("$baseUrl/api/v1/deals/page") {
+            auth(token)
+            if (after.isNotEmpty()) parameter("after",after)
+        }.body()
+    }
+
     override suspend fun flightDeals(): List<io.tripventory.shared.deals.Deal> = call { token ->
         http.get("$baseUrl/api/v1/deals") { auth(token) }.body()
     }

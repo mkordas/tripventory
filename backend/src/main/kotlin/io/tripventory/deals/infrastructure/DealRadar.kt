@@ -28,8 +28,8 @@ class DealAdmin(private val radar: DealRadar, private val env: org.springframewo
 }
 
 @Service
-class DealRadar(private val jdbc: JdbcTemplate) {
-    private val sources = listOf("Skyscanner", "Google Flights", "Kiwi", "Wizz Air", "Ryanair",
+class DealRadar(private val jdbc: JdbcTemplate, private val clock: java.time.Clock = java.time.Clock.systemUTC()) {
+    private val sources = listOf("API.SH", "Skyscanner", "Google Flights", "Kiwi", "Wizz Air", "Ryanair",
         "Aviasales", "Rainbow", "Hermes", "Gemini Apps", "Dot", "Jets", "Sol Instant")
     private val defaults = RadarPolicy(1, Research.limits.mapValues { Limit(it.value.first, it.value.second) })
 
@@ -48,6 +48,7 @@ class DealRadar(private val jdbc: JdbcTemplate) {
         val current = policy()
         var active = current
         var affected = 0
+        var sample = 0
         if (action in setOf("PREVIEW","SAVE","RESTORE")) {
             val proposed = requireNotNull(command.policy)
             if (proposed.version != current.version) throw ResponseStatusException(HttpStatus.CONFLICT)
@@ -61,6 +62,7 @@ class DealRadar(private val jdbc: JdbcTemplate) {
                    JOIN deal_price p ON p.lead_id=l.id WHERE l.test=? AND currency='PLN'
                    ORDER BY received_at DESC LIMIT 1000""", test
             )
+            sample = totals.size
             affected = totals.count { row ->
                 val key = row["region"] as String
                 fun matches(rule: RadarPolicy): Boolean {
@@ -81,23 +83,37 @@ class DealRadar(private val jdbc: JdbcTemplate) {
             val id = UUID.fromString(requireNotNull(command.id))
             val revision = requireNotNull(command.revision)
             if (action == "PUBLISHED") {
-                if (active.paused || active.observeOnly) throw ResponseStatusException(HttpStatus.CONFLICT)
-                // No action can manufacture rights, a fresh verification, or a link check.
-                val changed = jdbc.update(
-                    """UPDATE deal_variant v SET publish_until=least(rights_until,link_checked_until,l.expires_at),
-                       withdrawn=false FROM deal_lead l WHERE l.id=v.lead_id AND l.id=? AND l.test=?
-                       AND verified_at BETWEEN now()-interval '1 hour' AND now() AND rights_until>now()
-                       AND link_checked_until>now() AND expires_at>now() AND departure>=current_date""", id,test)
-                if (changed == 0) throw ResponseStatusException(HttpStatus.CONFLICT)
+                val eligible = Publication(jdbc,active,test,clock.instant()).rows(lead=id,manual=true)
+                if (eligible.isEmpty()) throw ResponseStatusException(HttpStatus.CONFLICT,
+                    "No current fare within policy with fresh authorization, itinerary and link")
+                for (offer in eligible) {
+                    jdbc.update("""UPDATE deal_variant SET publish_until=least(rights_until,link_checked_until),
+                        withdrawn=false WHERE lead_id=? AND itinerary->>'id'=? AND verified_at=(
+                        SELECT max(verified_at) FROM deal_variant WHERE lead_id=? AND itinerary->>'id'=?)""",
+                        id,offer.id,id,offer.id)
+                }
             }
             if (jdbc.update("UPDATE deal_lead SET state=?,revision=revision+1 WHERE id=? AND test=? AND revision=?",
                     action,id,test,revision) != 1) throw ResponseStatusException(HttpStatus.CONFLICT)
+            if (action == "VERIFY") {
+                enqueue(jdbc,id,clock.instant())
+                jdbc.update("UPDATE deal_job SET due=now(),attempts=0,lease=NULL,reason='QUEUED' WHERE lead_id=?",id)
+            }
             if (action != "PUBLISHED") jdbc.update("UPDATE deal_variant SET withdrawn=true WHERE lead_id=?",id)
             jdbc.update("INSERT INTO deal_audit(action,lead_id,revision) VALUES (?,?,?)",action,id,revision+1)
         }
+        require(command.days == null || command.days in 1..365)
         val rows = jdbc.query(
-            """SELECT l.*,p.amount_minor,p.currency,p.fare FROM deal_lead l JOIN deal_price p ON p.lead_id=l.id
-               WHERE test=? AND (origin||' '||destination||' '||source||' '||state) LIKE ?
+            """SELECT l.*,p.amount_minor,p.currency,p.fare,
+                  (SELECT string_agg(j.fare||' '||j.phase||' '||j.reason,', ' ORDER BY j.fare,j.phase)
+                   FROM deal_job j WHERE j.lead_id=l.id) AS reasons,
+                  ARRAY(SELECT a.action||' '||a.happened_at::text FROM deal_audit a
+                      WHERE a.lead_id=l.id ORDER BY a.id DESC LIMIT 5) AS history
+               FROM deal_lead l JOIN deal_price p ON p.lead_id=l.id
+               WHERE test=? AND upper(origin||' '||destination||' '||source||' '||state) LIKE ?
+               AND (?::text IS NULL OR source=?) AND (?::text IS NULL OR state=?)
+               AND (?::bigint IS NULL OR amount_minor<=?)
+               AND (?::integer IS NULL OR received_at>=now()-(? * interval '1 day'))
                ORDER BY received_at DESC,l.id LIMIT 26 OFFSET ?""",
             { rs, _ ->
                 val region = rs.getString("region")
@@ -107,9 +123,11 @@ class DealRadar(private val jdbc: JdbcTemplate) {
                 RadarRow(rs.getString("id"),rs.getString("origin"),rs.getString("destination"),
                     rs.getString("departure"),back,region,rs.getString("fare"),price,rs.getString("currency"),
                     rs.getTimestamp("observed_at").toInstant().toString(),rs.getTimestamp("expires_at").toInstant().toString(),
-                    rs.getString("link_host"),rs.getString("state"),rs.getInt("revision"),
-                    limit != null && rs.getString("currency") == "PLN" && price <= if (back == null) limit.ow else limit.rt)
-            },test,"%${command.query.uppercase()}%",command.offset)
+                    rs.getString("source"),rs.getString("state"),rs.getInt("revision"),
+                    limit != null && rs.getString("currency") == "PLN" && price <= if (back == null) limit.ow else limit.rt,
+                    rs.getString("reasons").orEmpty(),(rs.getArray("history").array as Array<*>).map { it.toString() })
+            },test,"%${command.query.uppercase()}%",command.source,command.source,command.state,command.state,
+                command.maxMinor,command.maxMinor,command.days,command.days,command.offset)
         val balance = jdbc.queryForList(
             """SELECT spent,reset_at,CASE WHEN confirmed_at BETWEEN now()-interval '5 minutes' AND now()
                AND hard_free_cap THEN remaining END AS remaining,(SELECT coalesce(sum(reserved),0) FROM deal_run r
@@ -117,19 +135,31 @@ class DealRadar(private val jdbc: JdbcTemplate) {
                FROM deal_budget b WHERE period_start<=now() AND reset_at>now()""").singleOrNull()
         val versions = jdbc.query("SELECT version FROM deal_policy ORDER BY version DESC LIMIT 20",
             { rs, _ -> rs.getInt(1) }) + 1
-        val hints = if (test) emptyList() else jdbc.query(
-            """SELECT h.* FROM deal_hint h WHERE expires_at>now() AND
+        val hints = jdbc.query(
+            """SELECT h.* FROM deal_hint h WHERE test=? AND lead_id IS NULL AND expires_at>now() AND
                (SELECT count(*) FROM deal_grant g WHERE g.source IN ('API.SH',h.provider)
                 AND g.checked_at<=now() AND g.until_at>now() AND retrieval AND commercial AND history)=2
                AND upper(origin||' '||target||' '||provider) LIKE ?
-               ORDER BY expires_at DESC,slot,position LIMIT 25 OFFSET ?""",
+               AND (?::text IS NULL OR provider=?) AND (?::text IS NULL OR reason=?)
+               AND (?::bigint IS NULL OR (currency='PLN' AND minor<=?))
+               AND (?::integer IS NULL OR fetched_at>=now()-(? * interval '1 day'))
+               ORDER BY expires_at DESC,slot,position LIMIT 26 OFFSET ?""",
             { rs, _ -> RadarHint(rs.getString("origin"),rs.getString("target"),rs.getString("provider"),
                 rs.getString("departure"),rs.getString("currency"),rs.getLong("minor"),
-                rs.getBoolean("club"),rs.getTimestamp("expires_at").toInstant().toString()) },
-            "%${command.query.uppercase()}%",command.offset)
-        return RadarPage(active,rows.take(25),rows.size > 25,
+                rs.getBoolean("club"),rs.getTimestamp("expires_at").toInstant().toString(),rs.getString("reason")) },
+            test,"%${command.query.uppercase()}%",command.source,command.source,command.state,command.state,
+                command.maxMinor,command.maxMinor,command.days,command.days,command.offset)
+        val diagnostics = jdbc.queryForList("""SELECT outcome||' · '||updated_at::text FROM deal_slot
+            ORDER BY hour_utc DESC LIMIT 1""",String::class.java) +
+            jdbc.queryForList("""SELECT coalesce((SELECT 'Tasks · '||CASE WHEN received_at<now()-interval '2 hours'
+                THEN 'STALE' ELSE outcome END||' · '||received_at::text FROM deal_receipt
+                ORDER BY received_at DESC LIMIT 1),'Tasks · NO_RUN')""",String::class.java) +
+            jdbc.queryForList("""SELECT source||' · '||until_at::text FROM deal_grant WHERE until_at>now()
+                AND retrieval AND commercial AND history AND prices AND links ORDER BY source""",String::class.java) +
+            jdbc.queryForList("""SELECT slot||' · '||outcome FROM deal_run ORDER BY started_at DESC LIMIT 3""",String::class.java)
+        return RadarPage(active,rows.take(25),rows.size > 25 || hints.size > 25,
             Research.prompt(active.limits.mapValues { it.value.ow to it.value.rt },active.version,test),
             balance?.get("spent") as? Int,(balance?.get("held") as? Number)?.toInt(),
-            balance?.get("reset_at")?.toString(),sources,versions,affected,hints,balance?.get("remaining") as? Int)
+            balance?.get("reset_at")?.toString(),sources,versions,affected,hints.take(25),balance?.get("remaining") as? Int,sample,diagnostics.filterNotNull(),test)
     }
 }

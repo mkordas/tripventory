@@ -7,6 +7,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
+const val DEAL_RANK_VERSION = 2
 val pilotOrigins = setOf("KRK", "KTW")
 
 @Serializable
@@ -106,7 +107,7 @@ data class DealFilter(
         fun place(d: Deal) = d.placeId != null && history.places?.contains(d.placeId) == false
         fun saved(d: Deal) = d.placeId != null && d.placeId in history.wanted
         fun score(d: Deal): Int {
-            val cap = budget ?: 300000L
+            val cap = budget ?: 0L
             val price = d.price(wdc)!!
             return (if (price >= cap) 0 else ((cap - price) / (cap / 40).coerceAtLeast(1)).coerceAtMost(40).toInt()) +
                 (if (country(d)) 20 else 0) + (if (place(d)) 15 else 0) + (if (airport(d)) 10 else 0) +
@@ -146,3 +147,17 @@ data class DealFilter(
         }.distinctBy { it.id }.sortedWith(comparator.thenBy { it.price(wdc) }.thenBy { it.id })
     }
 }
+
+/** Only independently verified fares within the current policy can participate in selection. */
+fun Deal.qualifyingFares(policy: RadarPolicy): Deal? {
+    if (policy.paused || policy.observeOnly || source in policy.disabled) return null
+    val limits = policy.limits[region] ?: return null
+    val maximum = if (roundTrip) limits.rt else limits.ow
+    val standard = regular?.takeIf { it in 1..maximum }
+    val member = club?.takeIf { it in 1..maximum && (standard == null || it < standard) }
+    if (standard == null && member == null) return null
+    return copy(regular = standard, club = member)
+}
+
+@Serializable
+data class DealPage(val rows: List<Deal>, val status: String, val next: String? = null)

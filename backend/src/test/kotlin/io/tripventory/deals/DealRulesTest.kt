@@ -67,3 +67,17 @@ class DealRulesTest {
         assertEquals(discovery(now).map { it.slot }, discovery(now, true).map { it.slot })
     }
 }
+
+class FarePolicyTest {
+    @Test fun noCrossSubsidy() {
+        val rules = RadarPolicy(3,mapOf("EUROPE" to Limit(5900,12900)),paused=false,observeOnly=false)
+        val pair = Deal("pair",emptyList(),regular=8900,club=5500,region="EUROPE",
+            country="PL",checked="",expires="",source="Wizz Air")
+        assertNull(pair.qualifyingFares(rules)?.price(false))
+        assertEquals(5500L,pair.qualifyingFares(rules)?.price(true))
+        assertNull(pair.copy(club=null).qualifyingFares(rules))
+        assertNull(pair.copy(regular=4900).qualifyingFares(rules)?.club)
+        assertEquals(4900L,pair.copy(regular=4900).qualifyingFares(rules)?.price(true))
+        assertNull(pair.qualifyingFares(rules.copy(paused=true)))
+    }
+}

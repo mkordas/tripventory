@@ -32,3 +32,26 @@ class DealRetryTest {
         assertEquals(1800L,io.tripventory.deals.infrastructure.retryDelaySeconds(0,null,0))
     }
 }
+
+class DiscoveryContractTest {
+    private val scan = Scan("test","google-flights/v1/deals",mapOf("from" to "KRK"))
+    private fun hints(fields: String) = scan.readHints(Json.parseToJsonElement(
+        """{"deals":[{"destination":"ABC","price":1200,"currency":"PLN",$fields}]}"""
+    ).jsonObject)
+
+    @Test fun missingCollectionIsSchemaChange() {
+        assertFailsWith<io.tripventory.deals.infrastructure.SchemaChanged> {
+            scan.readHints(Json.parseToJsonElement("""{"offers":[]}""").jsonObject)
+        }
+        assertTrue(scan.readHints(Json.parseToJsonElement("""{"deals":[{"destination":"ATH","price":20}]}""").jsonObject).isEmpty())
+    }
+
+    @Test fun wrongDirection() {
+        assertTrue(hints(""""origin":"CMB"""").isEmpty())
+    }
+
+    @Test fun departureUsesLocalDay() {
+        assertEquals(LocalDate.parse("2027-08-19"),
+            hints(""""departure":"2027-08-18T23:00:00Z"""").single().departure)
+    }
+}

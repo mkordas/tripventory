@@ -88,6 +88,7 @@ interface TravelDataApi {
     suspend fun saveDeals(settings: DealPreferences): DealPreferences = error("Deals unavailable")
     suspend fun radarAccess(): Boolean = false
     suspend fun radar(command: RadarCommand): RadarPage = error("Radar unavailable")
+    suspend fun dealPage(after: String = "") = io.tripventory.shared.deals.DealPage(flightDeals(),"WAITING")
     suspend fun flightDeals(): List<io.tripventory.shared.deals.Deal> = emptyList()
     suspend fun countriesProgress(): CountryProgressDto
     /** Explorer `TP`, Achievement families and their tier evidence (TV-241); null when the API is not configured. */

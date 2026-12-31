@@ -15,6 +15,8 @@ import java.time.OffsetDateTime
 data class FareHint(
     val destination: String, val minor: Long, val currency: String,
     val departure: LocalDate?, val returnDate: LocalDate?, val club: Boolean,
+    val trip: String, val airport: Boolean, val carrier: String?, val stops: Int?,
+    val semantics: String,
 )
 
 fun verification(origin: String, destination: String, day: LocalDate, wizz: Boolean): List<Scan> {
@@ -32,7 +34,13 @@ private fun JsonObject.field(key: String) = (get(key) as? JsonPrimitive)?.conten
 private fun JsonObject.child(key: String) = get(key) as? JsonObject
 private fun String?.date() = this?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
+internal class SchemaChanged : RuntimeException()
+
 fun Scan.readHints(body: JsonObject): List<FareHint> {
+    val origin = params["origin"] ?: params["from"] ?: return emptyList()
+    val actual = body.child("from")?.field("code") ?: body.child("origin")?.field("code")
+        ?: body.field("from") ?: body.field("origin")
+    if (origin !in pilotOrigins || actual != null && actual != origin) return emptyList()
     val wizz = path == "wizzair/v1/fares"
     val calendar = wizz || path == "ryanair/v1/fares"
     if (wizz && (body.field("price_type") != params["price_type"] ||
@@ -46,8 +54,11 @@ fun Scan.readHints(body: JsonObject): List<FareHint> {
         path == "google-flights/v1/deals" -> "deals"
         else -> "destinations"
     }
-    return (body[key] as? JsonArray).orEmpty().mapNotNull { item ->
+    return (body[key] as? JsonArray ?: throw SchemaChanged()).mapNotNull { item ->
         val row = item as? JsonObject ?: return@mapNotNull null
+        val source = row.child("source")?.field("airport") ?: row.field("origin")
+        if (source != null && source != origin) return@mapNotNull null
+        if (path == "kiwi/v1/deals" && source == null) return@mapNotNull null
         if (calendar && row.field("date") != params["date_from"]) return@mapNotNull null
         if (calendar && !wizz && (row.field("sold_out") != "false" || row.field("unavailable") != "false")) {
             return@mapNotNull null
@@ -56,7 +67,7 @@ fun Scan.readHints(body: JsonObject): List<FareHint> {
                 (row.field("flights")?.toIntOrNull() ?: 0) <= 0)) return@mapNotNull null
         val destination = when (path) {
             "skyscanner/v1/everywhere" -> row.field("code")
-            "google-flights/v1/deals" -> row.field("destination")
+            "google-flights/v1/deals" -> row.field("destination_airport") ?: row.field("destination")
             "kiwi/v1/deals" -> row.child("destination")?.field("airport")
             else -> params["to"]
         } ?: return@mapNotNull null
@@ -67,8 +78,27 @@ fun Scan.readHints(body: JsonObject): List<FareHint> {
         if (!amount.matches(Regex("[0-9]{1,7}(\\.[0-9]{1,2})?"))) return@mapNotNull null
         val minor = amount.toBigDecimal().movePointRight(2).longValueExact()
         if (minor <= 0) return@mapNotNull null
-        FareHint(destination, minor, currency!!, (row.field("date") ?: row.field("start_date")).date(),
-            row.field("end_date").date(), params["price_type"] == "wdc")
+        val iso = row.field("departure")
+        val local = iso?.let {
+            runCatching { OffsetDateTime.parse(it).atZoneSameInstant(java.time.ZoneId.of("Europe/Warsaw")).toLocalDate() }
+                .getOrNull() ?: runCatching { java.time.LocalDateTime.parse(it).toLocalDate() }.getOrNull()
+        }
+        val start = (row.field("date") ?: row.field("start_date")).date() ?: local
+        val end = row.field("end_date").date()
+        if (end != null && start != null && end < start || destination == origin) return@mapNotNull null
+        val google = path == "google-flights/v1/deals"
+        val country = path == "skyscanner/v1/everywhere"
+        val airport = !country && (!google || row.field("destination_airport") != null) &&
+            destination.matches(Regex("[A-Z]{3}"))
+        val trip = when {
+            google || "return_month" in params -> "RT"
+            calendar || country || path == "kiwi/v1/deals" -> "OW"
+            else -> "UNKNOWN"
+        }
+        FareHint(destination,minor,currency!!,start,end,params["price_type"] == "wdc",trip,airport,
+            row.field("airline_code")?.takeIf { it.matches(Regex("[A-Z0-9]{2}")) },
+            row.field("stops")?.toIntOrNull()?.takeIf { it in 0..12 },
+            when { country -> "COUNTRY_MIN"; calendar -> "CALENDAR"; google -> "EXPLORE_RT"; else -> "OW_HINT" })
     }
 }
 

@@ -19,6 +19,7 @@ internal fun DealCriteria(
     StepDateRangeField(filter.startDate.orEmpty(), filter.endDate.orEmpty(), { start,end ->
         change(filter.copy(startDate=start.ifBlank { null },endDate=end.ifBlank { null },month=null))
     }, strings.text("deals.dates"), "deals-dates", allowFuture=true)
+    Text(strings.text("deals.routes"),style=MaterialTheme.typography.titleMedium)
     FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         if (history.countries != null) FilterChip(filter.newCountry, { change(filter.copy(newCountry=!filter.newCountry)) },
             { Text(strings.text("deals.newCountry")) })

@@ -1,8 +1,11 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import io.tripventory.compose.motion.rememberMotionAppLifecycle
+import io.tripventory.compose.OfflineMode
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -89,22 +92,30 @@ internal fun ColumnScope.DealsScreen(
     var failure by remember { mutableStateOf(false) }
     var attempt by remember { mutableStateOf(0) }
     var now by remember { mutableStateOf(Clock.System.now()) }
-    LaunchedEffect(Unit) {
+    val lifecycle = rememberMotionAppLifecycle().current
+    val offline by OfflineMode.disconnected.collectAsState()
+    var status by remember { mutableStateOf("WAITING") }
+    var requestedCurrency by remember { mutableStateOf("PLN") }
+    LaunchedEffect(lifecycle.inForeground) {
+        if (!lifecycle.inForeground) return@LaunchedEffect
         while (true) {
             delay(1000)
             now = Clock.System.now()
         }
     }
-    LaunchedEffect(api, attempt) {
-        failure = false
-        cancellableRunCatching {
-            if (rows == null) api.getTravellerSettings()?.let {
+    LaunchedEffect(api, attempt, offline, lifecycle.inForeground) {
+        if (!lifecycle.inForeground || offline) return@LaunchedEffect
+        var backoff = 2000L
+        while (true) {
+          cancellableRunCatching {
+            if (prefs == null) api.getTravellerSettings()?.let {
                 val saved = it.dealPreferences
                 hidden = saved.hidden
                 compact = saved.compact
                 alerts = saved.alerts
                 val currency = it.referenceCurrency
-                if (currency != "PLN") scope.launch {
+                requestedCurrency = currency
+                if (currency != "PLN") {
                     val rates = cancellableRunCatching { api.fxRates("PLN", setOf(currency)) }.getOrNull()
                     val rate = rates?.takeUnless { r -> r.stale || r.offlineFallback }?.rows?.firstOrNull { r ->
                         r.quote == currency && r.base == "PLN"
@@ -117,12 +128,26 @@ internal fun ColumnScope.DealsScreen(
                 )
                 prefs = saved.copy(filter = filter)
             }
-            while (true) {
-                rows = api.flightDeals()
-                now = Clock.System.now()
-                delay(45000)
+            val first = api.dealPage()
+            val all = first.rows.toMutableList()
+            var cursor = first.next
+            while (cursor != null) {
+                val last = cursor
+                val page = api.dealPage(last)
+                check(page.next?.let { it > last } != false)
+                all.addAll(page.rows)
+                cursor = page.next
             }
-        }.onFailure { failure = true }
+            status = first.status
+            rows = all
+            now = Clock.System.now()
+          }.onSuccess {
+              failure = false
+              backoff = 2000L
+          }.onFailure { failure = true }
+          delay(if (failure) backoff else 45000L)
+          if (failure) backoff = (backoff * 2).coerceAtMost(60000L)
+        }
     }
     val current = (draft ?: filter).atRate(fx)
     val known by produceState<Set<String>?>(null, ledger, airports) {
@@ -157,7 +182,7 @@ internal fun ColumnScope.DealsScreen(
         if (prefs != null && !saving && !saveError) save()
     }
     val activeCount = with(current) {
-        listOf(origins != pilotOrigins, budget != null, segment != Segment.ALL, direct || connectionsOnly,
+        listOf(origins.isNotEmpty() && origins != pilotOrigins, budget != null, segment != Segment.ALL, direct || connectionsOnly,
             bagKg != null, month != null, carriers.isNotEmpty(), regions.isNotEmpty(), newCountry,
             newAirport, newPlace, minNights != null || maxNights != null, islandsOnly, continents.isNotEmpty(),
             startDate != null || endDate != null).count { it }
@@ -168,13 +193,26 @@ internal fun ColumnScope.DealsScreen(
         if (draft != null) draft = null else close()
     }
     if (saveError) TextButton({ saveError = false; save(retry = true) }) { Text(strings.text("deals.saveError")) }
-    TextButton(onClick = ::exit, enabled = !saving) { Text(strings.text(if (draft == null) "entity.back" else "common.cancel")) }
-    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+    val results = rememberLazyListState()
+    val filters = rememberLazyListState()
+    LaunchedEffect(filter) { results.scrollToItem(0) }
+    val panel = if (draft == null) Modifier.fillMaxWidth() else Modifier.widthIn(max = 620.dp).fillMaxWidth()
+    Row(panel,verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+        TextButton(onClick=::exit,enabled=!saving,modifier=Modifier.weight(1f,fill=false)) {
+            Text(strings.text(if (draft == null) "entity.back" else "common.cancel"))
+        }
+        Spacer(Modifier.weight(0.1f))
+        Text(current.origins.sorted().joinToString(" / ") + " · " + visible.size,
+            style=MaterialTheme.typography.labelLarge)
+    }
+    BoxWithConstraints(panel.weight(1f)) {
         val columns = if (maxWidth >= 800.dp && !compact) 2 else 1
         LazyColumn(Modifier.fillMaxWidth().testTag("deals-results"),
-        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            state=if (draft == null) results else filters,
+            contentPadding=PaddingValues(bottom=32.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Text(strings.text("deals.title"), style = MaterialTheme.typography.headlineSmall)
+            Text(strings.text(if (draft==null) "deals.title" else "explore.filters"), style = MaterialTheme.typography.headlineSmall)
             visible.maxByOrNull { kotlin.time.Instant.parse(it.checked) }?.let {
                 Text(strings.text("live.odyssey.updated", strings.dateTime(it.checked) + " UTC"),
                     style = MaterialTheme.typography.bodySmall)
@@ -182,7 +220,9 @@ internal fun ColumnScope.DealsScreen(
             if (current.budgetCurrency != null && current.budgetCurrency != fx.currency) {
                 Text("${current.budgetMajor} ${current.budgetCurrency} · " + strings.text("deals.error"))
             }
+            if (draft != null) Text(strings.text("deals.depart"),style=MaterialTheme.typography.labelLarge)
             if (current.origins.isEmpty()) Text(strings.text("deals.pilot"))
+            if (offline) Text(strings.text("common.state.offline"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (selection in listOf(setOf("KRK"), setOf("KTW"), pilotOrigins)) {
                     FilterChip(current.origins == selection, {
@@ -196,10 +236,11 @@ internal fun ColumnScope.DealsScreen(
                 }, { Text("WDC") }, Modifier.testTag("deals-wdc"))
                 if (draft == null) {
                     FilterChip(compact, { compact = !compact }, { Text(strings.text("deals.list")) })
-                    TextButton({ draft = filter }, Modifier.testTag("deals-filter")) { Text(strings.text("explore.filters") + " ($activeCount)") }
+                    TextButton({ scope.launch { filters.scrollToItem(0) }; draft = filter }, Modifier.testTag("deals-filter")) { Text(strings.text("explore.filters") + " ($activeCount)") }
                 }
             }
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (draft != null) Text(strings.text("deals.trip"),style=MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (segment in Segment.entries) {
                     FilterChip(current.segment == segment, {
                         val changed = current.copy(segment = segment, minNights = if (segment == Segment.OW) null else current.minNights, maxNights = if (segment == Segment.OW) null else current.maxNights)
@@ -214,12 +255,17 @@ internal fun ColumnScope.DealsScreen(
                     mutableStateOf(current.budgetMajor?.takeIf { fx.currency == current.budgetCurrency }?.toString()
                         ?: current.budget?.let { fx.format(it,false).substringBefore('.') .substringBefore(' ') }.orEmpty())
                 }
+                Text(strings.text("deals.cap"),style=MaterialTheme.typography.titleMedium)
+                if (requestedCurrency != "PLN") Text(if (fx.currency=="PLN") strings.text("deals.fxMissing")
+                    else "1 PLN ≈ " + fx.format(100,language!="en"))
                 OutlinedTextField(amount, { value ->
                     if (value.length <= 6 && value.all { it in '0'..'9' }) {
                         amount = value
                         draft = current.withBudget(value.toLongOrNull(), fx)
                     }
-                }, label = { Text(strings.text("deals.budget").replace("PLN", fx.currency)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                }, placeholder={ Text(strings.text("deals.noLimit")) },
+                    label = { Text(strings.text("deals.budget").replace("PLN", fx.currency)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (current.budget == null) Text(strings.text("deals.noLimit"))
                 Slider((amount.toFloatOrNull() ?: 5000f).coerceAtMost(5000f),
                     { amount = it.toInt().toString(); draft = current.withBudget(it.toLong(), fx) }, valueRange = 0f..5000f,
                     modifier = Modifier.padding(horizontal = 8.dp).testTag("deals-budget"))
@@ -237,13 +283,14 @@ internal fun ColumnScope.DealsScreen(
                         }, { Text("$month · ${months[month]}") })
                     }
                 }
+                Text(strings.text("explore.sort"),style=MaterialTheme.typography.titleMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Order.entries.forEach { order ->
                         FilterChip(current.order == order, { draft = current.copy(order = order) },
-                            { Text(strings.text(if (order == Order.MATCH) "deals.all" else "deals." + order.name.lowercase())) })
+                            { Text(strings.text(if (order == Order.MATCH) "deals.match" else "deals." + order.name.lowercase())) })
                     }
                 }
-                TextButton({ draft = DealFilter(wdc = filter.wdc) }) { Text(strings.text("flight.timeline.filter.clear")) }
+
             }
         } else {
             item {
@@ -253,7 +300,17 @@ internal fun ColumnScope.DealsScreen(
                         TextButton({ attempt++ }) { Text(strings.text("common.state.retry")) }
                     }
                     rows == null -> LinearProgressIndicator()
-                    rows.isNullOrEmpty() -> Text(strings.text("deals.empty"), Modifier.testTag("deals-empty"))
+                    rows.isNullOrEmpty() -> {
+                        Text(strings.text(when (status) {
+                            "PAUSED" -> "deals.pausedFeed"
+                            "OBSERVING" -> "deals.observe"
+                            "NO_MATCH" -> "deals.noMatch"
+                            "EXPIRED" -> "deals.expiredFeed"
+                            else -> "deals.wait"
+                        }), Modifier.testTag("deals-empty"))
+                        TextButton({ attempt++ }) { Text(strings.text("common.state.retry")) }
+                    }
+                    rows.orEmpty().none { it.eligible(now) } -> Text(strings.text("deals.expiredFeed"))
                     visible.isEmpty() -> {
                         Text(strings.text("deals.none"))
                         TextButton({ filter = DealFilter(wdc = filter.wdc) }) { Text(strings.text("flight.timeline.filter.clear")) }
@@ -284,11 +341,17 @@ internal fun ColumnScope.DealsScreen(
         }
         }
     }
-    if (draft != null) Button({
-        filter = current
-        exit()
-    }, Modifier.fillMaxWidth().imePadding().navigationBarsPadding().testTag("deals-apply")) {
-        Text(strings.text("deals.show", visible.size))
+    if (draft != null) Row(panel.imePadding().navigationBarsPadding(),
+        verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+        TextButton({ draft = DealFilter(wdc = filter.wdc); scope.launch { filters.scrollToItem(0) } },
+            Modifier.weight(1f).testTag("deals-clear")) { Text(strings.text("flight.timeline.filter.clear")) }
+        Button({
+            filter = current
+            scope.launch { results.scrollToItem(0) }
+            exit()
+        }, Modifier.weight(1.5f).testTag("deals-apply")) {
+            Text(strings.text("deals.show", visible.size))
+        }
     }
 }
 
@@ -325,10 +388,12 @@ private fun DealCard(
                 TextButton({ onOpenEntity?.invoke(place) }) { Text(name,style=MaterialTheme.typography.titleMedium) }
                 row.onwardKm?.let { Text(strings.text("deals.onward", it)) }
             }
-            if (row.source == "DEMO") Text("DEMO", style = MaterialTheme.typography.labelMedium)
+            if (row.source in setOf("DEMO","TEST")) Text(row.source, style = MaterialTheme.typography.labelMedium)
             if (!compact) Text(listOfNotNull(destination?.cityName ?: row.destinationCity, row.country).joinToString(" · "),
                 style = MaterialTheme.typography.titleLarge)
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            val routeLabel = strings.text("deals.route",row.origin,row.destination)
+            Row(Modifier.semantics(mergeDescendants = true) { contentDescription = routeLabel },
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(row.origin, style = MaterialTheme.typography.titleMedium)
                 Icon(io.tripventory.compose.StatIcons.FlightTakeoff, null, Modifier.size(18.dp))
@@ -341,6 +406,8 @@ private fun DealCard(
             Text((row.outbound + row.inbound).map { it.carrier }.distinct().joinToString() +
                 " · " + strings.text("deals.stops", row.stops))
             if (expanded) {
+                Text(strings.text("deals.noSample"),style=MaterialTheme.typography.bodySmall,
+                    modifier=Modifier.testTag("deal-expanded-" + row.id))
                 for (leg in row.outbound + row.inbound) {
                     Text("${leg.carrier} · ${leg.from} ${strings.dateTime(leg.localStart.toString())} – ${leg.to} ${strings.dateTime(leg.localEnd.toString())}")
                 }
@@ -363,7 +430,7 @@ private fun DealCard(
                 if (onFlights != null) TextButton(onFlights) { Text(strings.text("flight.timeline.title")) }
                 val link = row.bookingUrl
                 if (link != null && Regex("https://(www[.]ryanair[.]com|www[.]kayak[.]pl|wizzair[.]com|r[.]pl)/[a-zA-Z0-9/_-]{0,300}").matches(link)) {
-                    TextButton({ uri.openUri(link) }) { Text(strings.text(if (row.genericLink) "deals.engine" else "deals.source")) }
+                    TextButton({ if (row.eligible(Clock.System.now())) uri.openUri(link) }) { Text(strings.text(if (row.genericLink) "deals.engine" else "deals.source")) }
                 }
                 TextButton({ hide(row.country) }) { Text(strings.text("deals.hideCountry")) }
                 if (place != null) TextButton({ hide(place) }) { Text(strings.text("deals.hidePlace")) }

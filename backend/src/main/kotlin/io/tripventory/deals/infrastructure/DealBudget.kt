@@ -25,7 +25,7 @@ class DealBudget(private val jdbc: JdbcTemplate) {
         val verify = slot.startsWith("verify-")
         val purpose = if (verify) "VERIFY" else "DISCOVERY"
         if (policy != null && scan != null) {
-            if (policy.paused || scan.provider() in policy.disabled || spent + maximum > policy.cap) return false
+            if (policy.paused || "API.SH" in policy.disabled || scan.provider() in policy.disabled || spent + maximum > policy.cap) return false
             val limit = if (verify) policy.verification else policy.cap - policy.verification
             val used = jdbc.queryForObject("""SELECT coalesce(sum(coalesce(actual,reserved)),0) FROM deal_run
                 WHERE period_start=? AND purpose=?""",Long::class.java,period,purpose) ?: return false
@@ -33,7 +33,7 @@ class DealBudget(private val jdbc: JdbcTemplate) {
             val ok = jdbc.queryForObject("""SELECT count(*) FROM deal_method m JOIN deal_budget b ON b.period_start=?
                 WHERE path=? AND max_cost=? AND confirmed_until>now()+interval '2 minutes'
                 AND confirmed_at BETWEEN now()-interval '5 minutes' AND now()
-                AND remaining>=? AND (retry_at IS NULL OR retry_at<=now())""",Int::class.java,period,scan.path,maximum,maximum)
+                AND remaining=? AND reset_at>now()+interval '2 minutes' AND (retry_at IS NULL OR retry_at<=now())""",Int::class.java,period,scan.path,maximum,remaining)
             if (ok != 1) return false
         }
         if (jdbc.update("INSERT INTO deal_run(slot,period_start,reserved,purpose) VALUES (?,?,?,?) ON CONFLICT DO NOTHING",

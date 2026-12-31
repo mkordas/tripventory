@@ -36,7 +36,7 @@ class DealIntegrationTest {
     @Test fun signedDeliveryAndConcurrentReservation() {
         val db = DriverManagerDataSource(SharedPostgisContainer.jdbcUrlFor("tripventory_deals_test"),
             SharedPostgisContainer.username, SharedPostgisContainer.password)
-        ResourceDatabasePopulator(ClassPathResource("db/migration/V930__country_profile.sql"), ClassPathResource("db/migration/V1291__flight_deals.sql"), ClassPathResource("db/migration/V1291_1__deal_radar.sql")).execute(db)
+        ResourceDatabasePopulator(ClassPathResource("db/migration/V930__country_profile.sql"), ClassPathResource("db/migration/V1291__flight_deals.sql"), ClassPathResource("db/migration/V1291_1__deal_radar.sql"), ClassPathResource("db/migration/V1291_2__deal_jobs.sql")).execute(db)
         val jdbc = JdbcTemplate(db)
         val tx = TransactionTemplate(DataSourceTransactionManager(db))
         val env = MockEnvironment().apply { setActiveProfiles("local") }
@@ -102,7 +102,7 @@ class DealIntegrationTest {
         val confirmation = DealConfirmation(jdbc,radar,java.time.Clock.systemUTC())
         fun confirm(value: CheckedItinerary) = tx.execute { confirmation.confirm(value,true) }!!
         assertFalse(confirm(receipt))
-        for (provider in listOf("API.SH","Ryanair")) {
+        for (provider in listOf("API.SH","Ryanair","Gemini Apps")) {
             jdbc.update("""INSERT INTO deal_grant(source,evidence,checked_at,until_at,retrieval,history,
                 commercial,prices,links,ttl_seconds) VALUES (?,'https://example.invalid/',now(),now()+interval '1 hour',
                 true,true,true,true,true,3600)""",provider)
@@ -112,6 +112,15 @@ class DealIntegrationTest {
         assertTrue(confirm(receipt))
         val confirmed = Json.decodeFromString<List<Deal>>(DealFeed(jdbc,env).list()).single()
         assertEquals(6600,confirmed.regular)
+        val lower = command(RadarCommand("SAVE",policy=saved.policy.copy(limits=initial.policy.limits)))
+        assertEquals("[]", DealFeed(jdbc,env).list())
+        assertFailsWith<org.springframework.web.server.ResponseStatusException> {
+            command(RadarCommand("PUBLISHED",id=receipt.lead.toString(),revision=lower.rows.single().revision))
+        }
+        val blocked = command(RadarCommand("SAVE",policy=lower.policy.copy(
+            limits=change.limits,disabled=setOf("API.SH"))))
+        assertEquals("[]", DealFeed(jdbc,env).list())
+        command(RadarCommand("SAVE",policy=blocked.policy.copy(disabled=emptySet())))
         val demo = LocalDealDemo(jdbc)
         repeat(2) { demo.run(DefaultApplicationArguments()) }
         val offers = Json.decodeFromString<List<io.tripventory.shared.deals.Deal>>(DealFeed(jdbc, env).list())

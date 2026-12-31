@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import com.microsoft.playwright.Route
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
@@ -24,6 +25,123 @@ class DealsWebE2ETest : WebE2ESupport() {
         applyFilters()
         aboveNavigation("#deals-empty")
         captureEvidence("deals-empty-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun desktopOffers() = withFailureArtifact {
+        openOffers()
+        captureEvidence("deals-list-wide")
+        saveAction("#deals-wdc")
+        assertThat(page.getByText("204.28 PLN · WDC")).isVisible()
+        captureEvidence("deals-wdc-wide")
+        scrollTo("#deal-hide-fixture")
+        saveAction("#deal-hide-fixture")
+        assertThat(page.locator("#deal-undo-FNC")).isVisible()
+        captureEvidence("deals-hidden-wide")
+        saveAction("#deal-undo-FNC")
+        assertThat(page.locator("#deal-fixture")).isVisible()
+        captureEvidence("deals-undo-wide")
+        scrollTo("#deal-details-fixture")
+        page.locator("#deal-details-fixture").clickCompose()
+        scrollTo("#deal-expanded-fixture")
+        captureEvidence("deals-details-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun desktopRadar() = withFailureArtifact {
+        openRadar()
+        captureEvidence("deals-radar-wide")
+    }
+
+    @Test
+    @Tag("mobile")
+    @Tag("smoke")
+    fun mobileOffers() = withFailureArtifact {
+        openOffers()
+        captureEvidence("deals-list-phone")
+        saveAction("#deals-wdc")
+        assertThat(page.getByText("204.28 PLN · WDC")).isVisible()
+        captureEvidence("deals-wdc-phone")
+        scrollTo("#deal-hide-fixture")
+        saveAction("#deal-hide-fixture")
+        assertThat(page.locator("#deal-undo-FNC")).isVisible()
+        captureEvidence("deals-hidden-phone")
+        saveAction("#deal-undo-FNC")
+        assertThat(page.locator("#deal-fixture")).isVisible()
+        captureEvidence("deals-undo-phone")
+        scrollTo("#deal-details-fixture")
+        page.locator("#deal-details-fixture").clickCompose()
+        scrollTo("#deal-expanded-fixture")
+        captureEvidence("deals-details-phone")
+    }
+
+    @Test
+    @Tag("mobile")
+    @Tag("smoke")
+    fun mobileRadar() = withFailureArtifact {
+        openRadar()
+        captureEvidence("deals-radar-phone")
+    }
+
+    private fun fixture(path: String, data: String) {
+        page.route("**/api/v1/$path") { route ->
+            if (route.request().method() == "OPTIONS") route.resume()
+            else route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to webBaseUrl)).setBody(data))
+        }
+    }
+
+    private fun openRadar() {
+        fixture("deals/admin-access","true")
+        fixture("admin/deals","""{"test":true,"policy":{"version":1,"limits":{"EUROPE":{"ow":5900,"rt":12900}}},
+            "next":false,"prompt":"TEST","used":0,"reserved":0,"reset":null,"versions":[1],
+            "sources":["TEST"],"rows":[{"id":"fixture","origin":"KRK","destination":"GDN",
+            "date":"2030-02-01","back":null,"region":"EUROPE","fare":"REGULAR","minor":6600,
+            "currency":"PLN","observed":"2026-12-31T12:00:00Z","expires":"2030-01-01T10:00:00Z",
+            "source":"TEST","state":"REVIEW","match":false,"revision":0,"reason":"NO_ADAPTER"}]}""")
+        page.navigate("$webBaseUrl/#/settings/account")
+        page.locator("#deals-admin").clickCompose(minimumStableMillis=350)
+        assertThat(page.locator("#deals-radar-page")).isVisible()
+        assertThat(page.getByText("NO_ADAPTER")).isVisible()
+    }
+
+    private fun openOffers() {
+        fixture("deals/page","""{"status":"AVAILABLE","rows":[{"id":"fixture","source":"TEST",
+            "outbound":[{"from":"KTW","to":"FNC","carrier":"W6","departure":"2030-02-01T08:00:00Z",
+            "arrival":"2030-02-01T13:00:00Z","fromZone":"UTC+01:00","toZone":"UTC"}],
+            "inbound":[{"from":"FNC","to":"KTW","carrier":"W6","departure":"2030-02-04T13:00:00Z",
+            "arrival":"2030-02-04T18:00:00Z","fromZone":"UTC","toZone":"UTC+01:00"}],
+            "destinationCity":"Funchal","country":"PT","region":"CANARIES_MADEIRA","island":true,"bagKg":10,
+            "regular":23906,"club":20428,"checked":"2026-12-31T12:00:00Z","expires":"2030-01-31T09:00:00Z"}]}""")
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-deals").clickCompose(minimumStableMillis=350)
+        saveAction("#deals-origin-BOTH")
+        assertThat(page.locator("#deal-fixture")).isVisible()
+        assertThat(page.getByText("239.06 PLN")).isVisible()
+    }
+
+    private fun saveAction(id: String) {
+        val saved = page.waitForResponse({ response -> response.request().method()=="PUT" &&
+            response.url().endsWith("/api/v1/settings/deals") }) {
+            page.locator(id).clickCompose(requireWholeBounds=true,minimumStableMillis=350)
+        }
+        check(saved.status()==200)
+    }
+
+    private fun scrollTo(id: String) {
+        val bounds = checkNotNull(page.locator("#deals-results").boundingBox())
+        page.mouse().move(bounds.x+bounds.width/2,bounds.y+bounds.height/2)
+        page.waitForCondition {
+            val action = page.locator(id).boundingBox()
+            if (action!=null && action.y>=bounds.y && action.y+action.height<=bounds.y+bounds.height-8) true
+            else {
+                page.mouse().wheel(0.0,if (action!=null && action.y<bounds.y) -100.0 else 100.0)
+                false
+            }
+        }
+        assertThat(page.locator(id)).isVisible()
     }
 
     private fun aboveNavigation(id: String) {

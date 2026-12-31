@@ -1,6 +1,7 @@
 package io.tripventory.deals.infrastructure
 
 import io.tripventory.shared.deals.Deal
+import io.tripventory.shared.deals.qualifyingFares
 import kotlinx.serialization.json.Json
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
@@ -33,57 +34,55 @@ internal fun fingerprint(input: CheckedItinerary): String? {
 @Service
 internal class DealConfirmation(private val jdbc: JdbcTemplate, private val radar: DealRadar, private val clock: Clock) {
     @Transactional
-    fun confirm(input: CheckedItinerary, test: Boolean): Boolean {
+    fun confirm(input: CheckedItinerary, test: Boolean, membership: Boolean? = null): Boolean {
         val now = clock.instant()
         val offer = input.offer
         val checked = Instant.parse(offer.checked)
         if (!offer.eligible(kotlin.time.Instant.fromEpochMilliseconds(now.toEpochMilli())) ||
             input.adults != 1 || !input.economy || !input.feesIncluded || !input.available || !input.redirectFree ||
-            checked < now.minusSeconds(3600) || input.checkedUntil <= now || offer.source !in setOf("Ryanair","Wizz Air","Rainbow")) return false
-        val link = URI(offer.bookingUrl ?: return false)
-        val allowed = when (offer.source) {
-            "Ryanair" -> "www.ryanair.com"
-            "Wizz Air" -> "wizzair.com"
-            else -> "r.pl"
-        }
-        if (link.scheme != "https" || link.rawAuthority != allowed || link.query != null || link.fragment != null ||
-            !link.rawPath.matches(Regex("/[a-zA-Z0-9/_-]{0,300}"))) return false
-        val grants = if (offer.source == "Rainbow") listOf("Rainbow") else listOf("API.SH",offer.source)
-        val expiry = grants.map { provider ->
-            jdbc.query("""SELECT least(until_at,now()+ttl_seconds*interval '1 second') FROM deal_grant
-                WHERE source=? AND retrieval AND commercial AND history AND prices AND links
-                AND checked_at<=now() AND until_at>now() FOR SHARE""",
-                { rs,_ -> rs.getTimestamp(1).toInstant() },provider).singleOrNull() ?: return false
-        }.min()
-        val deadline = minOf(expiry,input.checkedUntil,Instant.parse(offer.expires),checked.plusSeconds(3600))
-        if (deadline <= now) return false
+            checked < now.minusSeconds(3600) || input.checkedUntil <= now) return false
+        jdbc.queryForList("SELECT pg_advisory_xact_lock(1291,2)")
+        val policy = radar.policy()
         val row = jdbc.queryForList("""SELECT l.*,p.fare FROM deal_lead l JOIN deal_price p ON l.id=p.lead_id
-            WHERE l.id=? AND test=? AND state IN ('REVIEW','VERIFY') AND expires_at>now() FOR UPDATE""",
-            input.lead,test).singleOrNull() ?: return false
+            WHERE l.id=? AND test=? AND state IN ('REVIEW','VERIFY','PUBLISHED') AND expires_at>? FOR UPDATE""",
+            input.lead,test,now.atOffset(ZoneOffset.UTC)).singleOrNull() ?: return false
         if (row["origin"] != offer.origin || row["destination"] != offer.destination || row["region"] != offer.region ||
             row["departure"].toString() != offer.outbound.first().localStart.date.toString() ||
             row["return_date"]?.toString() != offer.inbound.firstOrNull()?.localStart?.date?.toString() ||
             (row["country_iso2"] != null && row["country_iso2"] != offer.country) ||
+            (row["carrier"] != null && row["carrier"] != offer.outbound.first().carrier) ||
+            (row["stops"] != null && row["stops"] != offer.stops) ||
+            (row["bag_kg"] != null && row["bag_kg"] != offer.bagKg) ||
+            (row["self_transfer"] != null && row["self_transfer"] != offer.selfTransfer) ||
             (row["charter"] != null && row["charter"] != offer.charter)) return false
-        val club = row["fare"] == "WDC"
+        val club = membership ?: (row["fare"] == "WDC")
         val price = (if (club) offer.club else offer.regular) ?: return false
-        val policy = radar.policy()
-        val threshold = policy.limits[offer.region] ?: return false
-        val publish = !policy.paused && !policy.observeOnly && offer.source !in policy.disabled &&
-            price <= (if (offer.roundTrip) threshold.rt else threshold.ow)
+        val deadline = minOf(input.checkedUntil, Publication(jdbc,policy,test,now)
+            .deadline(row["source"] as String, offer) ?: return false)
+        val allowed = URI(offer.bookingUrl!!).host
         val id = UUID.randomUUID()
         val limit = deadline.atOffset(ZoneOffset.UTC)
         val time = checked.atOffset(ZoneOffset.UTC)
         val canonical = fingerprint(input)
-        val projected = offer.copy(id=canonical?.let { UUID.nameUUIDFromBytes(it.toByteArray()).toString() } ?: id.toString(),
-            expires=deadline.toString(),placeId=null,placeName=null,onwardKm=null)
+        val prior = jdbc.query("""SELECT itinerary::text FROM deal_variant WHERE lead_id=? AND fingerprint=?
+            AND provider=? AND NOT withdrawn AND rights_until>? AND link_checked_until>? ORDER BY verified_at DESC LIMIT 1""",
+            { rs,_ -> Json.decodeFromString<Deal>(rs.getString(1)) },input.lead,canonical,offer.source,
+            now.atOffset(ZoneOffset.UTC),now.atOffset(ZoneOffset.UTC)).singleOrNull()
+            ?.takeIf { it.bookingUrl==offer.bookingUrl && it.eligible(kotlin.time.Instant.parse(now.toString())) }
+        val projected = offer.copy(regular=offer.regular ?: prior?.regular,club=offer.club ?: prior?.club,
+            checked=prior?.let { minOf(Instant.parse(it.checked),checked).toString() } ?: offer.checked,
+            id=UUID.nameUUIDFromBytes((canonical ?: "${input.lead}|${offer.outbound}|${offer.inbound}|${row["fare"]}|${offer.bagKg}|${offer.selfTransfer}").toByteArray()).toString(),
+            expires=minOf(deadline,prior?.let { Instant.parse(it.expires) } ?: deadline).toString(),placeId=null,placeName=null,onwardKm=null)
+        val publish = projected.qualifyingFares(policy) != null
+        jdbc.update("UPDATE deal_variant SET withdrawn=true WHERE lead_id=? AND itinerary->>'id'=?",
+            input.lead,projected.id)
         jdbc.update("""INSERT INTO deal_variant(id,lead_id,itinerary,verified_at,link_checked_until,rights_until,
             publish_until,provider,fingerprint,checked_link_host) VALUES (?,?,?::jsonb,?,?,?,?,?,?,?)""",
             id,input.lead,Json.encodeToString(projected),time,limit,limit,if (publish) limit else null,
             offer.source,canonical,allowed)
         jdbc.update("INSERT INTO deal_confirmation VALUES (?,?,'ITINERARY','PLN',?,?) ON CONFLICT DO NOTHING",
             input.lead,time,price,club)
-        jdbc.update("UPDATE deal_lead SET state=?,revision=revision+1 WHERE id=?",if (publish) "PUBLISHED" else "VERIFY",input.lead)
+        jdbc.update("UPDATE deal_lead SET state=?,revision=revision+1 WHERE id=?",if (publish || row["state"]=="PUBLISHED") "PUBLISHED" else "VERIFY",input.lead)
         jdbc.update("INSERT INTO deal_audit(action,lead_id,revision) SELECT 'CONFIRMED',id,revision FROM deal_lead WHERE id=?",input.lead)
         return true
     }

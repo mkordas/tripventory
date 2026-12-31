@@ -66,7 +66,7 @@ class DealIngress(
                 throw ResponseStatusException(HttpStatus.FORBIDDEN)
             }
         }
-        jdbc.update("DELETE FROM deal_receipt WHERE received_at < now() - interval '20 minutes'")
+        jdbc.update("DELETE FROM deal_receipt WHERE received_at < now() - interval '7 days'")
         if (jdbc.queryForObject("SELECT count(*) FROM deal_receipt WHERE received_at > now() - interval '1 minute'",
                 Int::class.java)!! >= 12) throw ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS)
         if (jdbc.update("INSERT INTO deal_receipt(nonce,outcome) VALUES (?,?) ON CONFLICT DO NOTHING", UUID.fromString(nonce),batch.status) == 0) {
@@ -92,6 +92,7 @@ class DealIngress(
             )
             if (inserted == 1) {
                 jdbc.update("INSERT INTO deal_price VALUES (?,?,?,'PLN',?)", id, observed, lead.amountMinor, lead.fare)
+                enqueue(jdbc,id,now)
                 added++
             }
         }
@@ -110,38 +111,31 @@ internal fun DealLeg.forDisplay(): DealLeg {
 }
 
 @RestController
-class DealFeed(private val jdbc: JdbcTemplate, private val env: Environment) {
+class DealFeed(private val jdbc: JdbcTemplate, private val env: Environment, private val clock: java.time.Clock = java.time.Clock.systemUTC()) {
     @GetMapping("/api/v1/deals", produces = ["application/json"])
-    fun list(): String {
-        val now = kotlin.time.Clock.System.now()
+    fun list(): String = Json.encodeToString(page().rows)
+
+    @GetMapping("/api/v1/deals/page", produces = ["application/json"])
+    fun read(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "") after: String): String =
+        Json.encodeToString(page(after))
+
+    internal fun page(after: String = ""): io.tripventory.shared.deals.DealPage {
+        require(after.matches(Regex("[a-zA-Z0-9-]{0,80}")))
         val local = env.matchesProfiles("local")
         val policy = DealRadar(jdbc).policy()
-        if (!local && (policy.paused || policy.observeOnly)) return "[]"
-        val rows = jdbc.query(
-            """SELECT itinerary::text, least(expires_at,rights_until,link_checked_until,publish_until,
-                   now() + interval '60 seconds') AS cutoff, v.provider FROM deal_variant v JOIN deal_lead l ON v.lead_id=l.id
-               WHERE NOT withdrawn AND l.state='PUBLISHED' AND test=? AND verified_at <= now() AND expires_at > now()
-               AND rights_until > now() AND link_checked_until > now() AND publish_until > now()
-               AND (l.test OR (v.provider IS NOT NULL AND verified_at>now()-interval '1 hour' AND
-                 (SELECT count(*) FROM deal_grant g WHERE
-                  (g.source=v.provider OR (v.provider<>'Rainbow' AND g.source='API.SH'))
-                  AND g.checked_at<=now() AND g.until_at>now() AND g.prices AND g.links AND g.commercial
-                  AND g.retrieval AND g.history)=CASE WHEN v.provider='Rainbow' THEN 1 ELSE 2 END))
-               ORDER BY verified_at DESC LIMIT 500""", { rs, _ ->
-                val row = rs.getString(1)
-                val cutoff = kotlin.time.Instant.parse(rs.getTimestamp(2).toInstant().toString())
-                runCatching { Json.decodeFromString<Deal>(row) }.getOrNull()?.takeIf {
-                    it.eligible(now) && (local || rs.getString(3) !in policy.disabled)
-                }?.let {
-                    it.copy(
-                        expires = minOf(kotlin.time.Instant.parse(it.expires), cutoff).toString(),
-                        outbound = it.outbound.map(DealLeg::forDisplay),
-                        inbound = it.inbound.map(DealLeg::forDisplay),
-                    )
-                }
-            }, env.matchesProfiles("local"),
-        )
-        // Use the shared wire contract without Jackson's computed properties.
-        return Json.encodeToString(rows.filterNotNull().distinctBy { it.id })
+        val rows = Publication(jdbc,policy,local,clock.instant()).rows(after=after)
+        val state = when {
+            rows.isNotEmpty() -> "AVAILABLE"
+            policy.paused -> "PAUSED"
+            policy.observeOnly -> "OBSERVING"
+            jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM deal_lead WHERE test=? AND expires_at<=now())",
+                Boolean::class.java,local) == true -> "EXPIRED"
+            jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM deal_run WHERE started_at>now()-interval '2 hours' AND outcome='OK')",
+                Boolean::class.java) == true -> "NO_MATCH"
+            else -> "WAITING"
+        }
+        val visible = rows.take(500).map { it.copy(
+            outbound=it.outbound.map(DealLeg::forDisplay), inbound=it.inbound.map(DealLeg::forDisplay)) }
+        return io.tripventory.shared.deals.DealPage(visible,state,visible.lastOrNull()?.id?.takeIf { rows.size > 500 })
     }
 }
