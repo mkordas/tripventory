@@ -1,0 +1,24 @@
+{
+  "pr": 1266,
+  "head": "10334d672207650301dcf6016c083bb855acaef5",
+  "revision": "10334d672207650301dcf6016c083bb855acaef5",
+  "spec": "travel-story-recording-phone, travel-story-recording-unavailable-phone, travel-story-review-phone, travel-story-told-flights-phone, travel-story-flight-editor-phone, travel-story-review-wide",
+  "views": [
+    "travel-story-recording-phone",
+    "travel-story-recording-unavailable-phone",
+    "travel-story-review-phone",
+    "travel-story-told-flights-phone",
+    "travel-story-flight-editor-phone",
+    "travel-story-review-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "travel-story-recording-phone": "mobile",
+    "travel-story-recording-unavailable-phone": "mobile",
+    "travel-story-review-phone": "mobile",
+    "travel-story-told-flights-phone": "mobile",
+    "travel-story-flight-editor-phone": "mobile",
+    "travel-story-review-wide": "desktop"
+  },
+  "key": "8f3ae78ce37ae0a6"
+}
