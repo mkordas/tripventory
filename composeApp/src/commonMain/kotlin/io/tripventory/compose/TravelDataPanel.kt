@@ -511,7 +511,8 @@ internal fun CollectionsCard(
                 placeOptions.forEach { place ->
                     TextButton(
                         enabled = !memberBusy,
-                        modifier = Modifier.testTag("collection-add-${place.geoEntityId}"),
+                        modifier = Modifier.testTag("collection-add-${place.geoEntityId}")
+                            .then(seasonalCollectionOptionLayoutEvidence(place.geoEntityId)),
                         onClick = {
                             val collectionId = selected.id
                             focus.clearFocus(force = true)
@@ -711,6 +712,27 @@ private fun CollectionSearchField(value: String, onValueChange: (String) -> Unit
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
             .semantics { contentDescription = label }.testTag(tag)
     )
+}
+
+/** Only public fixture IDs and geometry, never a private collection ID, title or query. */
+@Composable
+private fun seasonalCollectionOptionLayoutEvidence(publicEntityId: String): Modifier {
+    if (!platformIsDevEnvironment() || publicEntityId !in setOf(
+            "a1a0a188-efdc-6a1d-2abe-b9980c45fb1c", "e2a21283-f9b7-26e7-864c-b426d39a2a7e",
+        )) return Modifier
+    val density = LocalDensity.current.density
+    DisposableEffect(publicEntityId) {
+        onDispose { platformRecordSeasonalCollectionOptionLayout(publicEntityId, 0.0, 0.0, 0.0, 0.0) }
+    }
+    return Modifier.onGloballyPositioned { coordinates ->
+        if (coordinates.isAttached) {
+            val point = coordinates.positionInWindow()
+            platformRecordSeasonalCollectionOptionLayout(
+                publicEntityId, (point.x / density).toDouble(), (point.y / density).toDouble(),
+                (coordinates.size.width / density).toDouble(), (coordinates.size.height / density).toDouble(),
+            )
+        }
+    }
 }
 
 @Composable

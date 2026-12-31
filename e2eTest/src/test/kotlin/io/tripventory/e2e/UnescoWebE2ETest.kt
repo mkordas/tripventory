@@ -608,7 +608,30 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#collection-new-toggle").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Spring city landmarks")
-        page.locator("#collection-create").clickCompose()
+        fun isInitialMemberPage(response: com.microsoft.playwright.Response): Boolean =
+            response.request().method() == "GET" &&
+                java.net.URI.create(response.url()).rawQuery?.split('&')?.sorted() == listOf("filter=ALL", "limit=30")
+        // Register before Create: the genuine first member read can complete immediately after POST.
+        val initialReads = mutableListOf<com.microsoft.playwright.Response>()
+        val initialListener = java.util.function.Consumer<com.microsoft.playwright.Response> { response ->
+            if (isInitialMemberPage(response) &&
+                java.net.URI.create(response.url()).path.matches(Regex("/api/v1/collections/[0-9a-f-]+/members"))) {
+                initialReads += response
+            }
+        }
+        page.onResponse(initialListener)
+        val created = page.waitForResponse({ response ->
+            response.request().method() == "POST" && java.net.URI.create(response.url()).path == "/api/v1/collections"
+        }) { page.locator("#collection-create").clickCompose() }
+        assertEquals(201, created.status())
+        val collectionId = java.util.UUID.fromString(JsonParser.parseString(created.text()).asJsonObject.get("id").asString).toString()
+        val membersPath = "/api/v1/collections/$collectionId/members"
+        page.waitForCondition { initialReads.any { java.net.URI.create(it.url()).path == membersPath } }
+        page.offResponse(initialListener)
+        val emptyPage = initialReads.first { java.net.URI.create(it.url()).path == membersPath }
+        assertEquals(200, emptyPage.status())
+        assertEquals(0, JsonParser.parseString(emptyPage.text()).asJsonObject.getAsJsonArray("items").size())
+        assertThat(page.locator("#collection-picker")).containsText("Spring city landmarks")
         val search = page.locator("#collection-place-search")
         assertThat(search).isEnabled()
         val rows = page.locator("[id^=collection-member-row-]")
@@ -620,12 +643,29 @@ class UnescoWebE2ETest : WebE2ESupport() {
             page.fillCompose("Add a place", name)
             val option = page.locator("#collection-add-$id")
             assertThat(option).containsText(name)
-            option.scrollComposeInMainList(minimumStableMillis = 350L)
-            // Deferred catalogue shelves can grow above the search result after its
-            // first stable layout; reframe the actual painted row before the sole click.
-            option.clickPaintedControl("main-scroll-list", reframeMainList = true)
+            option.scrollComposeInMainList(minimumStableMillis = 350L, gutterOnly = true)
+            // Stable mirror coordinates can point at an entirely different painted row.
+            // Reframe the fixed public option using the actual Compose layout witness.
+            val memberPage = page.waitForResponse({ response ->
+                isInitialMemberPage(response) && java.net.URI.create(response.url()).path == membersPath
+            }) {
+                val write = page.waitForResponse({ response ->
+                    response.request().method() == "PUT" && java.net.URI.create(response.url()).path == "$membersPath/$id"
+                }) {
+                    option.clickPaintedControl("main-scroll-list", reframeMainList = true, seasonalOptionLayoutWitness = true)
+                }
+                assertEquals(204, write.status())
+            }
+            assertEquals(200, memberPage.status())
+            val items = JsonParser.parseString(memberPage.text()).asJsonObject.getAsJsonArray("items")
+            assertEquals(index + 1, items.size())
+            assertEquals(places.take(index + 1).map { it.second }.toSet(),
+                items.map { it.asJsonObject.get("geoEntityId").asString }.toSet())
             option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
             assertThat(rows).hasCount(index + 1)
+            assertThat(page.locator("#collection-member-row-$id, #collection-member-row-$id-published")).hasCount(1)
+            assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
+            page.waitForCondition { page.evaluate("(id) => !window.__tripventorySeasonalCollectionOptionLayout?.[id]", id) == true }
         }
         val strip = page.locator("#collection-timing-strip")
         val overlap = page.locator("#collection-timing-overlap")

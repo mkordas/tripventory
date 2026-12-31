@@ -1496,11 +1496,12 @@ abstract class WebE2ESupport {
 
     private fun Locator.paintLayout(
         containerId: String, deadline: Long, allowSettledNotice: Boolean, nationalParksLayoutWitness: Boolean,
+        seasonalOptionLayoutWitness: Boolean,
     ): PaintLayout? {
         if (System.nanoTime() >= deadline) return null
         val raw = evaluateAll(
             """(nodes, args) => {
-                const {containerId, allowSettledNotice, nationalParksLayoutWitness} = args;
+                const {containerId, allowSettledNotice, nationalParksLayoutWitness, seasonalOptionLayoutWitness} = args;
                 if (nodes.length < 2 || nodes.length > 3 || nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
                     getComputedStyle(n).visibility !== 'visible')) return [];
                 const containers = nodes.filter(n => n.id === containerId);
@@ -1525,9 +1526,25 @@ abstract class WebE2ESupport {
                     // The native mirror identifies the enabled tile but must never supply its click or crop coordinates.
                     target = actual.rect;
                 }
+                const targetNode = targets[0];
+                if (seasonalOptionLayoutWitness) {
+                    const id = targetNode.id;
+                    if (id !== 'collection-add-a1a0a188-efdc-6a1d-2abe-b9980c45fb1c' &&
+                        id !== 'collection-add-e2a21283-f9b7-26e7-864c-b426d39a2a7e') return [];
+                    const actual = window.__tripventorySeasonalCollectionOptionLayout?.[id.slice('collection-add-'.length)];
+                    if (location.hash !== '#/explore/collections' || actual?.route !== location.hash ||
+                        !Array.isArray(actual.rect) || actual.rect.length !== 4 ||
+                        !actual.rect.every(Number.isFinite) || actual.rect[2] <= 0 || actual.rect[3] <= 0) return [];
+                    for (let parent = targetNode; parent; parent = parent.parentElement || parent.getRootNode()?.host) {
+                        if (parent.matches(':disabled,[aria-disabled="true"],[inert],[aria-hidden="true"]')) return [];
+                    }
+                    // Use the mirror only for semantic identity; the real Compose rectangle is authoritative.
+                    target = actual.rect;
+                }
                 return [...target, ...rect(containers[0]), ...(notices.length ? rect(notices[0]) : [])];
             }""", mapOf("containerId" to containerId, "allowSettledNotice" to allowSettledNotice,
-                "nationalParksLayoutWitness" to nationalParksLayoutWitness),
+                "nationalParksLayoutWitness" to nationalParksLayoutWitness,
+                "seasonalOptionLayoutWitness" to seasonalOptionLayoutWitness),
         ) as? List<*> ?: return null
         if (raw.size !in setOf(8, 12) || System.nanoTime() >= deadline) return null
         val values = raw.map { (it as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null }
@@ -1553,12 +1570,14 @@ abstract class WebE2ESupport {
      */
     protected fun Locator.clickPaintedControl(
         containerId: String, reframeMainList: Boolean = false, nationalParksLayoutWitness: Boolean = false,
+        seasonalOptionLayoutWitness: Boolean = false,
     ) {
         check(isEnabled()) { "Compose target is disabled: $this" }
         val box = requireStablePaintedBounds(
-            verticalInset = if (nationalParksLayoutWitness) 8.0 else 0.0,
+            verticalInset = if (nationalParksLayoutWitness || seasonalOptionLayoutWitness) 8.0 else 0.0,
             containerId = containerId, reframeMainList = reframeMainList,
             nationalParksLayoutWitness = nationalParksLayoutWitness,
+            seasonalOptionLayoutWitness = seasonalOptionLayoutWitness,
         )
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
@@ -1585,11 +1604,13 @@ abstract class WebE2ESupport {
         allowSettledNotice: Boolean = false,
         reframeMainList: Boolean = false,
         nationalParksLayoutWitness: Boolean = false,
+        seasonalOptionLayoutWitness: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         require(minimumStableMillis >= 0L)
         require(!reframeMainList || containerId == "main-scroll-list")
-        require(!nationalParksLayoutWitness || containerId == "main-scroll-list")
+        require(!(nationalParksLayoutWitness || seasonalOptionLayoutWitness) || containerId == "main-scroll-list")
+        require(!(nationalParksLayoutWitness && seasonalOptionLayoutWitness))
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
         // The storage receipt banner appears asynchronously and shifts the content by
         // a full row. By default any notice invalidates the sample until it clears.
@@ -1616,7 +1637,7 @@ abstract class WebE2ESupport {
             previousFrame = null; previousTarget = null; previousList = null; previousNotice = null; equalFrames = 0
         }
         page().waitForCondition({
-            val (target, pane, notice) = pair.paintLayout(containerId, deadline, allowSettledNotice, nationalParksLayoutWitness) ?: run {
+            val (target, pane, notice) = pair.paintLayout(containerId, deadline, allowSettledNotice, nationalParksLayoutWitness, seasonalOptionLayoutWitness) ?: run {
                 reset(); return@waitForCondition false
             }
             val viewport = checkNotNull(page().viewportSize())
@@ -1648,7 +1669,7 @@ abstract class WebE2ESupport {
                 return@waitForCondition false
             }
             val frame = page().paintFrame(deadline, target)
-            val (currentTarget, currentList, currentNotice) = pair.paintLayout(containerId, deadline, allowSettledNotice, nationalParksLayoutWitness) ?: run {
+            val (currentTarget, currentList, currentNotice) = pair.paintLayout(containerId, deadline, allowSettledNotice, nationalParksLayoutWitness, seasonalOptionLayoutWitness) ?: run {
                 reset(); return@waitForCondition false
             }
             if (frame == null || !same(target, currentTarget) || !same(pane, currentList) || !sameNotice(notice, currentNotice)) {

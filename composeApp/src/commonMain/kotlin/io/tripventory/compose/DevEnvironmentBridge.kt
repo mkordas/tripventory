@@ -31,3 +31,9 @@ internal expect fun platformRecordOverviewDisclosureLayout(
 internal expect fun platformRecordNationalParksChoiceLayout(
     x: Double, y: Double, width: Double, height: Double,
 )
+
+
+/** Local-browser layout evidence for two fixed public catalogue suggestions used by the seasonal E2E. */
+internal expect fun platformRecordSeasonalCollectionOptionLayout(
+    publicEntityId: String, x: Double, y: Double, width: Double, height: Double,
+)

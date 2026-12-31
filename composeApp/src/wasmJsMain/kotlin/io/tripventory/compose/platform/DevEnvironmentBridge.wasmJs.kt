@@ -82,3 +82,23 @@ private external fun recordNationalParksChoiceLayout(
 internal actual fun platformRecordNationalParksChoiceLayout(
     x: Double, y: Double, width: Double, height: Double,
 ) = recordNationalParksChoiceLayout(x, y, width, height)
+
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("""(id, x, y, width, height) => {
+    if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    if (id !== 'a1a0a188-efdc-6a1d-2abe-b9980c45fb1c' && id !== 'e2a21283-f9b7-26e7-864c-b426d39a2a7e') return;
+    const frames = window.__tripventorySeasonalCollectionOptionLayout ??= Object.create(null);
+    if (location.hash !== '#/explore/collections' || ![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+        delete frames[id];
+    } else {
+        frames[id] = { route: location.hash, rect: [x, y, width, height] };
+    }
+}""")
+private external fun recordSeasonalCollectionOptionLayout(
+    publicEntityId: String, x: Double, y: Double, width: Double, height: Double,
+)
+
+internal actual fun platformRecordSeasonalCollectionOptionLayout(
+    publicEntityId: String, x: Double, y: Double, width: Double, height: Double,
+) = recordSeasonalCollectionOptionLayout(publicEntityId, x, y, width, height)

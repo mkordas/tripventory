@@ -21,3 +21,8 @@ internal actual fun platformRecordOverviewDisclosureLayout(
 internal actual fun platformRecordNationalParksChoiceLayout(
     x: Double, y: Double, width: Double, height: Double,
 ) = Unit
+
+
+internal actual fun platformRecordSeasonalCollectionOptionLayout(
+    publicEntityId: String, x: Double, y: Double, width: Double, height: Double,
+) = Unit
