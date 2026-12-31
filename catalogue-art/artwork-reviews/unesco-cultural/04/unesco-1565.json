@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1565",
+    "svgSha256": "a637f5cf7cf3d203733e2ef4e83f333a1e97f38ab97133febbd316fdd0ab964d",
+    "placeSha256": "080caf5613fd906f847d9083cce0ba50317a09846cfc19516268459751f53263",
+    "briefSha256": "8dee40b9e10eb27f2bfdafc74638c1228b8c3ef157ed96e120320d156ef958fb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ce6e698eadd5fa3662207484620b0170c1446092379c13dfb4f37882f9f3782d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7769028871391076,
+        "nearestArtKey": "unesco-498",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "high rectangular stone enclosure with projecting pilasters",
+            "two square minarets with capped galleries",
+            "crenellated rim"
+        ],
+        "notes": "A toothed parapet runs between two square shafts topped by projecting covered galleries. Repeated pilasters divide both faces of the rectangular enclosure.",
+        "inputBinding": [
+            "a637f5cf7cf3d203733e2ef4e83f333a1e97f38ab97133febbd316fdd0ab964d",
+            "080caf5613fd906f847d9083cce0ba50317a09846cfc19516268459751f53263",
+            "8dee40b9e10eb27f2bfdafc74638c1228b8c3ef157ed96e120320d156ef958fb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ce6e698eadd5fa3662207484620b0170c1446092379c13dfb4f37882f9f3782d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "round stone tower remains below trench edges",
+                    "tiny door beneath a tall blocked portal",
+                    "curving courses of dry-stone terraces",
+                    "irregular pale salt shelf",
+                    "high rectangular stone enclosure with projecting pilasters"
+                ],
+                "selectedCandidate": "high rectangular stone enclosure with projecting pilasters",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "high rectangular stone enclosure with projecting pilasters",
+                "inputBinding": [
+                    "a637f5cf7cf3d203733e2ef4e83f333a1e97f38ab97133febbd316fdd0ab964d",
+                    "080caf5613fd906f847d9083cce0ba50317a09846cfc19516268459751f53263",
+                    "8dee40b9e10eb27f2bfdafc74638c1228b8c3ef157ed96e120320d156ef958fb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ce6e698eadd5fa3662207484620b0170c1446092379c13dfb4f37882f9f3782d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "944e85bd6f74b70b7a6ef1d8b8ed4e62172578ab9361f3452c3ffe449c984f0e"
+            }
+        ]
+    }
+}

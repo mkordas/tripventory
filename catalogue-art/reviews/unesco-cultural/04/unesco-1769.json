@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1769",
+  "placeSha256": "0b5f93c6636f53d11f69fdc920e3174cc608b0e9ece9d348c37d7d535bc04f18",
+  "briefSha256": "2d12a253c5672f82bd3494df2135f16054d14ed7de074127b50c5ee57b338a62",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tunezja%2C_Sidi_Bou_Said_-_panoramio_%283%29.jpg",
+      "title": "Tunezja, Sidi Bou Said - panoramio (3).jpg",
+      "author": "Mietek Ł",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tunezja, Sidi Bou Said - panoramio (3).jpg — Mietek Ł, CC BY-SA 3.0",
+      "features": [
+        "blue arched double door",
+        "alternating dark and pale arch stones",
+        "whitewashed wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SidBS_%2847%29.JPG",
+      "title": "SidBS (47).JPG",
+      "author": "Hajotthu",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "SidBS (47).JPG — Hajotthu, CC BY-SA 3.0",
+      "features": [
+        "alternating dark and pale arch stones",
+        "whitewashed wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bluebalconies2_-_Sidi_Bou_Said.jpg",
+      "title": "Bluebalconies2 - Sidi Bou Said.jpg",
+      "author": "Tony Hisgett",
+      "licence": "CC BY 2.0",
+      "attribution": "Bluebalconies2 - Sidi Bou Said.jpg — Tony Hisgett, CC BY 2.0",
+      "features": [
+        "whitewashed wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

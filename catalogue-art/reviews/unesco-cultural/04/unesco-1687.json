@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1687",
+  "placeSha256": "b90d436defc1b481a8ffadcdf3de3027cbeb9c8d64fe622d55cfae90ea319456",
+  "briefSha256": "39fb732ac16c4570ef651ea7a7f76b6d0df4a8f194d138ab97d5a286b17148be",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ziko.jpg",
+      "title": "Ziko.jpg",
+      "author": "Salamandra123",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ziko.jpg — Salamandra123, CC BY-SA 3.0",
+      "features": [
+        "round stone tower remains below trench edges",
+        "exposed rough stone face",
+        "narrow cut beside the tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tower_of_Jericho.jpg",
+      "title": "Tower of Jericho.jpg",
+      "author": "Reinhard Dietrich",
+      "licence": "Public Domain",
+      "attribution": "Tower of Jericho.jpg — Reinhard Dietrich, Public domain",
+      "features": [
+        "round stone tower remains below trench edges",
+        "exposed rough stone face",
+        "narrow cut beside the tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
