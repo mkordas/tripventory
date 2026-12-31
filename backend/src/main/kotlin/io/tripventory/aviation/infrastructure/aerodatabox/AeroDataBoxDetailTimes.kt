@@ -77,7 +77,8 @@ internal class AeroDataBoxDetailTimes(
             operationalStatus = status,
             providerDepartureUtc = start.toString(),
             confirmedOperator = item.path("airline").label("iata", 2)?.uppercase()?.takeIf {
-                item.text("codeshareStatus") == "IsOperator" && leg.number.startsWith(it) && it.length == 2
+                end != null && end == leg.expectedArrival && item.text("codeshareStatus") == "IsOperator" &&
+                    leg.number.startsWith(it) && it.length == 2
             },
             departure = dep.station(leg.origin, true),
             arrival = arr.station(leg.destination, false),

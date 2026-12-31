@@ -37,14 +37,18 @@ class PulseRadar(
         val previous = prior?.radar?.takeIf { registrationKey(prior.registration) == tail }
         if (previous != null) {
             val age = now.toEpochMilli() - previous.observed
+            if (previous.source == "PULSE" && prior.rotations.isNotEmpty() && age in 0 until 300000L) {
+                return data.copy(radar = previous, rotations = prior.rotations,
+                    forecast = prior.forecast?.takeIf { data.revisedDepartureUtc == prior.revisedDepartureUtc })
+            }
             val arrived = previous.inbound && previous.legs.lastOrNull()?.let {
                 it.status == "ARRIVED" && it.stand != null
             } == true
-            if (arrived || age < 300000 || (!manual && age < 3600000))
+            if (arrived || age < 300000 || (previous.source != "PULSE" && !manual && age < 3600000))
                 return data.withRotation(previous, job.departure, origin, now, config.turns)
         }
         // One initial automatic lookup and one final check. Swaps still share the lifetime ceiling.
-        if (!manual && previous != null && job.departure > now.plusSeconds(5400)) return data.copy(radar = previous)
+        if (!manual && previous != null && previous.source != "PULSE" && job.departure > now.plusSeconds(5400)) return data.copy(radar = previous)
         val current = read(job, client, tail, date) ?: return data
         var result = rotation(current.second, origin, job.departure, current.first)
         if (result.reason == "EMPTY" && data.scheduledDeparture!!.substring(11, 13).toInt() < 6) {
