@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1237": {
+      "owner": "dot-b1007-ios-native-fixture",
+      "expectedHead": "87450722bbc18e4ab916a3d1c6e30a0cd9e763b1",
+      "baseHead": "181bffac711e97fe0b9b1f4f343554206f7f075e",
+      "leaseUntil": "2026-12-31T09:15:27.795Z"
+    }
+  }
 }
