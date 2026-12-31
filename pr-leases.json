@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1237": {
-      "owner": "dot-a1631-aircraft-ios-infra",
-      "expectedHead": "5fd6b658c6d6619ec5e8dccf0e3eb3b718175c7f",
-      "baseHead": "f938bd10de8fdce11ec930a03edd856c5fd6a75d",
-      "leaseUntil": "2026-12-31T15:36:26.766Z"
-    }
-  }
+  "leases": {}
 }
