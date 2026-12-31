@@ -5,7 +5,7 @@
     "placeSha256": "5d20bfa6731f413509be38c8b60e3b9b6f24e81351984815972bb36ac0f95702",
     "briefSha256": "c59ce5451cfd04dc2bce54037075fb64864492c42ae1011acbbee30d3fe26968",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-    "factualReviewSha256": "077af0da69a6e67c1a38a059eabcca6a598748d7d4f82636d6c2aea6f30afd02",
+    "factualReviewSha256": "7692b85c85807a0d6c72e24365e404a69b73d7a4d5144070d04a9593f72c61c6",
     "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
     "author": "tv-890-golden-author",
     "g1": {
@@ -22,28 +22,28 @@
     },
     "g3": {
         "passed": true,
-        "reviewer": "fidelity-g3-20261230",
+        "reviewer": "fidelity-1245-followup",
         "reviewedOn": "2026-12-30",
         "verifiedFeatures": [
             "twin flat-topped square bell towers and central circular rose window",
             "three pointed arched west portals",
             "slender central crossing fleche"
         ],
-        "notes": "Płaskie wieże flankują rozetę i smukłą iglicę, poniżej są trzy ostrołukowe portale.",
+        "notes": "Flat-topped twin towers frame the rose window and slender spire. Three pointed portals remain distinct.",
         "inputBinding": [
             "3d5b9833eda445410d3e099a6e0eeddb69382d291b88734fd1da94f60db4fd52",
             "5d20bfa6731f413509be38c8b60e3b9b6f24e81351984815972bb36ac0f95702",
             "c59ce5451cfd04dc2bce54037075fb64864492c42ae1011acbbee30d3fe26968",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-            "077af0da69a6e67c1a38a059eabcca6a598748d7d4f82636d6c2aea6f30afd02",
+            "7692b85c85807a0d6c72e24365e404a69b73d7a4d5144070d04a9593f72c61c6",
             "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
         ]
     },
     "g4": {
         "passed": true,
-        "reviewer": "recognition22-session",
+        "reviewer": "blind-1245-followup",
         "reviewedOn": "2026-12-30",
-        "testId": "g4-7ce73e291735",
+        "testId": "g4-b4854c4bcafc",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -93,6 +93,32 @@
                     "c59ce5451cfd04dc2bce54037075fb64864492c42ae1011acbbee30d3fe26968",
                     "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
                     "077af0da69a6e67c1a38a059eabcca6a598748d7d4f82636d6c2aea6f30afd02",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9c6670c3fd10d092a6d77a88c817f1d3d751023a2859582132c70f14a77dbd85"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Notre-Dame de Paris",
+                    "Louvre Museum",
+                    "Paris, Banks of the Seine",
+                    "Eiffel Tower",
+                    "Palace of Versailles"
+                ],
+                "selectedCandidate": "Notre-Dame de Paris",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "blind-1245-followup",
+                "testId": "g4-b4854c4bcafc",
+                "expectedAnswer": "Notre-Dame de Paris",
+                "inputBinding": [
+                    "3d5b9833eda445410d3e099a6e0eeddb69382d291b88734fd1da94f60db4fd52",
+                    "5d20bfa6731f413509be38c8b60e3b9b6f24e81351984815972bb36ac0f95702",
+                    "c59ce5451cfd04dc2bce54037075fb64864492c42ae1011acbbee30d3fe26968",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7692b85c85807a0d6c72e24365e404a69b73d7a4d5144070d04a9593f72c61c6",
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "9c6670c3fd10d092a6d77a88c817f1d3d751023a2859582132c70f14a77dbd85"

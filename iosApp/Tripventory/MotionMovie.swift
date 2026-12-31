@@ -1,7 +1,8 @@
-#if DEBUG
 import AVFoundation
 import ComposeApp
 import Foundation
+import Photos
+import UIKit
 
 /// A single-use job. All calls into Compose and AVFoundation run on one worker.
 final class MotionMovie {
@@ -10,7 +11,7 @@ final class MotionMovie {
         var errorDescription: String? {
             switch self {
             case .unsupported: return "Urządzenie nie obsługuje wybranego formatu 4K."
-            case .storage: return "Potrzeba 512 MB wolnego miejsca. Zwolnij miejsce i spróbuj ponownie."
+            case .storage: return "Potrzeba 1 GB wolnego miejsca. Zwolnij miejsce i spróbuj ponownie."
             case .stalled: return "Koder wideo przestał odpowiadać."
             case .invalid: return "Film nie przeszedł kontroli jakości."
             case .cancelled: return "Anulowano eksport."
@@ -21,6 +22,9 @@ final class MotionMovie {
     }
 
     private let publication = MotionPublicationFence<Failure>()
+    private let active: () -> Bool
+
+    init(active: @escaping () -> Bool = { true }) { self.active = active }
 
     @discardableResult
     func cancel(_ reason: Failure = .cancelled) -> Bool {
@@ -28,6 +32,7 @@ final class MotionMovie {
     }
 
     private func checkThermal() throws {
+        guard active() else { throw Failure.cancelled }
         if ProcessInfo.processInfo.thermalState == .critical { throw Failure.hot }
     }
 
@@ -52,7 +57,7 @@ final class MotionMovie {
         try check()
     }
 
-    private static func settings(_ width: Int, _ height: Int) -> [String: Any] {
+    private static func settings(_ width: Int, _ height: Int, _ fps: Int = 60) -> [String: Any] {
         [
             AVVideoCodecKey: AVVideoCodecType.h264,
             AVVideoWidthKey: width, AVVideoHeightKey: height,
@@ -62,35 +67,54 @@ final class MotionMovie {
                 AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2
             ],
             AVVideoCompressionPropertiesKey: [
-                AVVideoAverageBitRateKey: 40_000_000, AVVideoExpectedSourceFrameRateKey: 60,
-                AVVideoAllowFrameReorderingKey: false, AVVideoMaxKeyFrameIntervalKey: 60,
+                AVVideoAverageBitRateKey: width == 2160 ? 40_000_000 : min(40_000_000, max(8_000_000, width * height * fps / 12)), AVVideoExpectedSourceFrameRateKey: fps,
+                AVVideoAllowFrameReorderingKey: false, AVVideoMaxKeyFrameIntervalKey: fps,
                 AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel
             ] as [String: Any]
         ]
     }
 
     static func supports(story: Bool) -> Bool {
+        supportsVideo(width: 2160, height: story ? 3840 : 2700, fps: 60)
+    }
+
+    /// Match the closed profiles in MotionOutputProfile; reject arbitrary native inputs
+    /// before touching AVFoundation or computing byte counts.
+    private static func validProfile(width: Int, height: Int, fps: Int) -> Bool {
+        guard fps == 30 || fps == 60 else { return false }
+        if width == 2160 && height == 2700 { return fps == 60 }
+        return [1080, 1440, 2160].contains(width) && height == width / 9 * 16
+    }
+
+    static func supportsVideo(width: Int, height: Int, fps: Int) -> Bool {
+        guard validProfile(width: width, height: height, fps: fps) else { return false }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4")
         defer { try? FileManager.default.removeItem(at: url) }
         guard let writer = try? AVAssetWriter(outputURL: url, fileType: .mp4) else { return false }
-        let options = settings(2160, story ? 3840 : 2700)
+        let options = settings(width, height, fps)
         return writer.canApply(outputSettings: options, forMediaType: .video)
             && writer.canAdd(AVAssetWriterInput(mediaType: .video, outputSettings: options))
     }
 
     func render(story: Bool, to file: URL, progress: (Double) -> Void) throws -> Double {
+        try render(source: IosMotionFrames(story: story), to: file, progress: progress)
+    }
+
+    func render(source: IosMovieFrameSource, to file: URL, progress: (Double) -> Void) throws -> Double {
         try check()
         let capacity = try file.deletingLastPathComponent().resourceValues(forKeys: [.volumeAvailableCapacityKey])
-        guard (capacity.volumeAvailableCapacity ?? 0) >= 512 * 1024 * 1024 else { throw Failure.storage }
-        let source = IosMotionFrames(story: story)
-        let w = Int(source.width), h = Int(source.height)
+        guard (capacity.volumeAvailableCapacity ?? 0) >= 1024 * 1024 * 1024 else { throw Failure.storage }
+        let w = Int(source.width), h = Int(source.height), fps = Int(source.fps), count = Int(source.count)
+        guard Self.validProfile(width: w, height: h, fps: fps), count > 0, count <= fps * 60 else {
+            throw Failure.unsupported
+        }
         let writer = try AVAssetWriter(outputURL: file, fileType: .mp4)
         var verified = false
         defer {
             if writer.status == .writing { writer.cancelWriting() }
             if !verified { try? FileManager.default.removeItem(at: file) }
         }
-        let options = Self.settings(w, h)
+        let options = Self.settings(w, h, Int(source.fps))
         guard writer.canApply(outputSettings: options, forMediaType: .video) else { throw Failure.unsupported }
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: options)
         input.expectsMediaDataInRealTime = false
@@ -125,7 +149,11 @@ final class MotionMovie {
                 let time = CMTime(value: Int64(n), timescale: source.fps)
                 guard adaptor.append(buffer, withPresentationTime: time) else { throw Failure.invalid }
             }
-            if n % 10 == 0 { progress(0.85 * Double(n + 1) / Double(source.count)) }
+            if n % 10 == 0 {
+                let currentSize = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+                guard currentSize <= 480 * 1024 * 1024 else { throw Failure.storage }
+                progress(0.85 * Double(n + 1) / Double(source.count))
+            }
         }
         writer.endSession(atSourceTime: CMTime(value: Int64(source.count), timescale: source.fps))
         input.markAsFinished()
@@ -133,6 +161,8 @@ final class MotionMovie {
         writer.finishWriting { done.signal() }
         try wait { done.wait(timeout: .now()) == .success }
         guard writer.status == .completed else { throw Failure.invalid }
+        let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+        guard size > 0 && size <= 480 * 1024 * 1024 else { throw Failure.storage }
         let score = try validate(file, source: source, progress: progress)
         try check()
         verified = true
@@ -155,7 +185,7 @@ final class MotionMovie {
         }
     }
 
-    private func validate(_ url: URL, source: IosMotionFrames, progress: (Double) -> Void) throws -> Double {
+    private func validate(_ url: URL, source: IosMovieFrameSource, progress: (Double) -> Void) throws -> Double {
         let asset = AVURLAsset(url: url)
         guard asset.tracks.count == 1, let track = asset.tracks.first, track.mediaType == .video,
               let format = track.formatDescriptions.first,
@@ -183,7 +213,7 @@ final class MotionMovie {
                       CVPixelBufferGetHeight(pixel) == Int(source.height),
                       CVPixelBufferGetPixelFormatType(pixel) == kCVPixelFormatType_32BGRA
                 else { throw Failure.invalid }
-                if n == 0 || n == 157 || n == source.count - 1 {
+                if n == 0 || n == 157 || n == source.count / 2 || n == source.count - 1 {
                     let reference = try source.frame(index: n)
                     let quality = try psnr(pixel, reference: reference)
                     guard quality >= 30 else { throw Failure.invalid }
@@ -221,4 +251,118 @@ final class MotionMovie {
         return 10 * log10(65025.0 * Double(width * height * 3) / Double(error))
     }
 }
-#endif
+
+/// The real Compose app registers this native host before creating its root.
+final class NativeMotionHost: NSObject, IosMotionNativeHost {
+    static let shared = NativeMotionHost()
+    private var preparedRoot: String?
+
+    func supports(story: Bool) -> Bool { MotionMovie.supports(story: story) }
+
+    func supportsVideo(width: Int32, height: Int32, fps: Int32) -> Bool {
+        MotionMovie.supportsVideo(width: Int(width), height: Int(height), fps: Int(fps))
+    }
+
+    func privateRoot() -> String? {
+        if let root = preparedRoot { return root }
+        do {
+            var url = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                                  appropriateFor: nil, create: true)
+                .appendingPathComponent("motion-native", isDirectory: true)
+            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true,
+                                                     attributes: [.posixPermissions: 0o700,
+                                                                  .protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try url.setResourceValues(values)
+            // Any uncommitted native scratch from a previous app process is inaccessible.
+            for name in ["render", "delivery"] {
+                let child = url.appendingPathComponent(name)
+                if FileManager.default.fileExists(atPath: child.path) { try FileManager.default.removeItem(at: child) }
+            }
+            preparedRoot = url.path
+            return url.path
+        } catch { return nil }
+    }
+
+    /// Synchronous worker method. Background expiry/cancellation fence the writer;
+    /// only the shared lifecycle subsequently publishes the validated MP4 and poster.
+    func render(source: IosMovieFrameSource, path: String, observer: IosMotionRenderObserver) -> String? {
+        let movie = MotionMovie(active: { observer.isActive() })
+        var background = UIBackgroundTaskIdentifier.invalid
+        DispatchQueue.main.sync {
+            background = UIApplication.shared.beginBackgroundTask(withName: "Tripventory local video") {
+                movie.cancel(.expired)
+                if background != .invalid {
+                    UIApplication.shared.endBackgroundTask(background)
+                    background = .invalid
+                }
+            }
+        }
+        defer {
+            DispatchQueue.main.sync {
+                if background != .invalid { UIApplication.shared.endBackgroundTask(background) }
+            }
+        }
+        do {
+            _ = try movie.render(source: source, to: URL(fileURLWithPath: path)) { fraction in
+                observer.progress(percent: Int32(max(0, min(100, Int(fraction * 100)))))
+            }
+            try movie.check()
+            return nil
+        } catch {
+            try? FileManager.default.removeItem(atPath: path)
+            return "LOCAL_NATIVE_RENDER_FAILED"
+        }
+    }
+
+    func requestSavePermission(observer: IosMotionDeliveryObserver) {
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+            DispatchQueue.main.async {
+                observer.finished(success: status == .authorized || status == .limited)
+            }
+        }
+    }
+
+    func deliver(path: String, share: Bool, observer: IosMotionDeliveryObserver) {
+        precondition(Thread.isMainThread)
+        let url = URL(fileURLWithPath: path)
+        // The activity completion and failed-presentation check can race; only the
+        // main queue owns this one-shot callback and its scratch-file cleanup.
+        var completed = false
+        let complete: (Bool) -> Void = { success in
+            guard !completed else { return }
+            completed = true
+            try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
+            observer.finished(success: success)
+        }
+        if share {
+            guard let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+                .filter({ $0.activationState == .foregroundActive }).flatMap(\.windows).first(where: \.isKeyWindow),
+                  var presenter = window.rootViewController else { complete(false); return }
+            while let next = presenter.presentedViewController { presenter = next }
+            guard presenter.viewIfLoaded?.window === window, !presenter.isBeingDismissed,
+                  !presenter.isBeingPresented else { complete(false); return }
+            let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            sheet.popoverPresentationController?.sourceView = presenter.view
+            sheet.popoverPresentationController?.sourceRect = CGRect(x: presenter.view.bounds.midX,
+                                                                       y: presenter.view.bounds.midY, width: 1, height: 1)
+            sheet.completionWithItemsHandler = { _, finished, _, error in
+                if Thread.isMainThread { complete(finished && error == nil) }
+                else { DispatchQueue.main.async { complete(finished && error == nil) } }
+            }
+            presenter.present(sheet, animated: true)
+            // UIKit may refuse presentation during a scene transition without calling
+            // the activity callback. Do not retain an orphan or leave the export busy.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                if sheet.presentingViewController == nil { complete(false) }
+            }
+        } else {
+            guard PHPhotoLibrary.authorizationStatus(for: .addOnly) == .authorized ||
+                  PHPhotoLibrary.authorizationStatus(for: .addOnly) == .limited else { complete(false); return }
+            PHPhotoLibrary.shared().performChanges({
+                PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
+            }) { success, _ in DispatchQueue.main.async { complete(success) } }
+        }
+    }
+}

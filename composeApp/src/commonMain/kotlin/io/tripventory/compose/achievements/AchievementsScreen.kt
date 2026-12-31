@@ -223,11 +223,13 @@ private fun AccountAchievementsScreen(
             onWrappedVisibilityChanged(true)
             onDispose { onWrappedVisibilityChanged(false) }
         }
+        val closeStudio = {
+            wrapped = null; pendingJourney = null; pendingWorldmark = false
+            if (pendingStory != null) { pendingStory = null; onStoryClosed() }
+        }
+        io.tripventory.compose.PlatformBackHandler(enabled = true, onBack = closeStudio)
         WrappedStudioScreen(
-            it, api, onBack = {
-                wrapped = null; pendingJourney = null; pendingWorldmark = false
-                if (pendingStory != null) { pendingStory = null; onStoryClosed() }
-            }, initialRange = pendingJourney ?: pendingStory?.let { launch ->
+            it, api, onBack = closeStudio, initialRange = pendingJourney ?: pendingStory?.let { launch ->
                 val from = launch.from; val to = launch.to
                 if (from != null && to != null) io.tripventory.shared.domain.wrapped.WrappedRange.parse(from, to) else null
             },

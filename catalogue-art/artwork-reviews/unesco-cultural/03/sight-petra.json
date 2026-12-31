@@ -16,8 +16,8 @@
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.777972027972028,
-        "nearestArtKey": "sight-notre-dame-paris",
+        "maxIoU": 0.842756183745583,
+        "nearestArtKey": "sight-skocjan-caves",
         "siblingReviews": []
     },
     "g3": {

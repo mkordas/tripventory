@@ -60,6 +60,8 @@ class CountryProfileService(
 
         val gateways = matchedItem?.geoEntityId?.let { loadGateways(it) }.orEmpty()
 
+        val localized = catalogue.localize(entry, acceptLanguage)
+
         return CountryProfileDto(
             geoEntityId = matchedItem?.geoEntityId?.toString() ?: key,
             mapKey = key,
@@ -77,11 +79,12 @@ class CountryProfileService(
             categoryCodes = matchedItem?.categoryCodes.orEmpty(),
             visited = visited,
             saved = saved,
-            headline = catalogue.headline(entry, acceptLanguage),
+            headline = localized.headline,
             editorialReason = entry.score.signatureHighlightTitle,
             score = entry.score,
-            essentials = entry.essentials,
-            atlas = entry.atlas,
+            essentials = localized.essentials,
+            atlas = localized.atlas,
+            machineTranslated = localized.machineTranslated,
             seasonality = entry.seasonality,
             highlights = entry.highlights,
             gateways = gateways,

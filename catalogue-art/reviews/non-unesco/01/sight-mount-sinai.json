@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-sinai",
+  "placeSha256": "03f0b673ac2379e6a7a19485a8602f247f6afd084261f3f1cbae678eda72c1da",
+  "briefSha256": "4d3ffdbf72dfaddec1b6efd5dbb6f4c65be4a464fffebf736d44d264797b03f1",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Greek_Orthodox_Chapel_at_top_of_Mt_Sinai.jpg",
+      "title": "Greek Orthodox Chapel at top of Mt Sinai.jpg",
+      "author": "Mcstafford at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Greek Orthodox Chapel at top of Mt Sinai.jpg — Mcstafford at English Wikipedia, Public Domain",
+      "features": [
+        "small gabled stone chapel",
+        "paired narrow openings above the door"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:NearSinaiTop.JPG",
+      "title": "NearSinaiTop.JPG",
+      "author": "Wilson44691",
+      "licence": "Public Domain",
+      "attribution": "NearSinaiTop.JPG — Wilson44691, Public Domain",
+      "features": [
+        "rough stepped rock path"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

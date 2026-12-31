@@ -52,7 +52,7 @@ actual fun platformRouteHash(): String = memoryHash
 
 internal actual fun platformNeedsOverviewSemanticsRebind(): Boolean = false
 
-internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean? = false
+internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double, repair: Boolean): Boolean? = false
 
 actual fun platformSetRouteHash(hash: String) {
     memoryHash = hash
@@ -266,11 +266,4 @@ internal actual fun platformSupportsMouseTextSelection(): Boolean = false
 internal actual fun platformUsesWheelZoom(): Boolean = false
 
 internal actual fun platformMotionExportBridge(): io.tripventory.compose.motion.export.PlatformMotionExportBridge =
-    io.tripventory.compose.motion.export.PlatformMotionExportBridge(
-        platform = io.tripventory.compose.motion.export.MotionExportPlatformTarget.IOS,
-        encoder = io.tripventory.compose.motion.export.UnsupportedLocalMotionEncoder(
-            io.tripventory.compose.motion.export.MotionExportPlatformTarget.IOS,
-            io.tripventory.compose.motion.export.MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY,
-        ),
-        deviceId = "ios-device",
-    )
+    io.tripventory.compose.motion.export.IosMotionHost.bridge()
