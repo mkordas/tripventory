@@ -424,6 +424,53 @@
           "unesco-1734"
         ]
       }
-    ]
+    ],
+    "active": {
+      "id": "G5-01",
+      "count": 280,
+      "manifest": "G5-01.tsv",
+      "firstKey": "unesco-1227",
+      "lastKey": "unesco-816"
+    },
+    "carryOver": [
+      "unesco-1666",
+      "unesco-977",
+      "unesco-976",
+      "unesco-737",
+      "unesco-1324",
+      "unesco-817",
+      "unesco-738",
+      "unesco-1439",
+      "unesco-1740",
+      "unesco-1319",
+      "unesco-1562",
+      "unesco-736",
+      "unesco-1498",
+      "unesco-1587",
+      "unesco-479",
+      "unesco-481",
+      "unesco-201",
+      "unesco-451",
+      "unesco-561",
+      "unesco-200",
+      "unesco-450",
+      "sight-sigiriya",
+      "unesco-1110",
+      "unesco-1339",
+      "sight-bagan-temples",
+      "unesco-1444",
+      "unesco-1621",
+      "unesco-1440",
+      "unesco-1081",
+      "unesco-1382",
+      "unesco-1759",
+      "unesco-1396",
+      "unesco-1734"
+    ],
+    "publication": {
+      "lastPushed": "127b678db831da7e861115d24f5c7bee8795689a",
+      "status": "local_only_since_TV-850",
+      "reason": "Automatic approval review blocked push and PR update. Explicit authorization requested."
+    }
   }
 }

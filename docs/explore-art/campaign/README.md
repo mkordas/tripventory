@@ -327,3 +327,9 @@ Preserved the approved Mount Fuji illustration. Restored rolling and wooded hill
 - 73 JVM tests passed. The preview resolves 559 keys and opens 79 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv853-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Preserved the approved Angkor Wat. Independent G4 reviewers identified Namhansanseong, Bagan and the Ruins of St Paul’s on the second attempt. At Hwaseong two frontal revisions still emphasized roofs or arch. An oblique view emphasizes Paldalmun’s curved outer defence and passed attempt four. All 39 new illustrations passed G1–G4. The FRIM canopy walkway is a historic view. The JVM map and place cards show Koh Ker, Hwaseong, the Plain of Jars and Galle Fort. Revalidated all 16 earlier shards.
+
+## G5-01
+
+[Owner decision 01](G5-01.tsv) covers exactly 280 new drawings from TV-846 through TV-853 position 07 inclusive. Golden works are excluded. TV-853 was drawn and technically reviewed as a whole. Its remaining 33 drawings are queued for the next decision. Keep them pending if the owner accepts G5-01. Use the SHA-256 values and evidence commits in the manifest when recording approval.
+
+Publication of TV-850 onward is pending. Local evidence remains under the numbered directories in this campaign. No merge or release authorization is implied.
