@@ -154,4 +154,15 @@ class FlightConnectionNoticeTest {
         session.record(edited, data.copy(segmentVersion = 3L))
         assertEquals(null, session[edited])
     }
+
+    @Test
+    fun onwardGateUsesArrivalAndNeverMovesWithTheNextFlight() {
+        val arrival = requireNotNull(parseInstantMillis("2028-05-01T17:00:00Z"))
+        val gate = io.tripventory.shared.api.PulseDeadlineDto("GATE", "2028-05-01", "13:42", "America/New_York", 28, 40)
+        val bag = gate.copy(kind = "BAG_DROP", time = "13:20")
+        val cutoffs = listOf(gate, bag)
+        assertEquals(2L..14L, connectionDeadlineMargin(arrival, cutoffs, gate.zone, "CABIN")?.minutes)
+        assertEquals(-20L..-8L, connectionDeadlineMargin(arrival, cutoffs, gate.zone, "RECHECK")?.minutes)
+        assertEquals(null, connectionDeadlineMargin(arrival, cutoffs, "Europe/Warsaw", "UNKNOWN"))
+    }
 }

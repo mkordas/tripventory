@@ -17,15 +17,17 @@ class PulseQuota(
         propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
     }
     private val leg = ThreadLocal<UUID>()
+    private val consent = ThreadLocal<() -> Boolean>()
     val available get() = config.enabled &&
         environment.getProperty("tripventory.flight.aerodatabox.enabled", Boolean::class.java, false) &&
         !environment.getProperty("tripventory.flight.aerodatabox.journey-only", Boolean::class.java, false)
 
     // The existing client and cache are synchronous. Never propagate the marker to another request.
-    internal fun <T> monitor(id: UUID, read: () -> T): T {
+    internal fun <T> monitor(id: UUID, stillAllowed: () -> Boolean = { true }, read: () -> T): T {
         check(available && leg.get() == null)
+        consent.set(stillAllowed)
         leg.set(id)
-        return try { read() } finally { leg.remove() }
+        return try { read() } finally { leg.remove(); consent.remove() }
     }
 
     /** Serialize across replicas for the billing account, committing even when the subsequent request times out. */
@@ -36,6 +38,7 @@ class PulseQuota(
         return try {
             debit.execute {
                 jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", { _, _ -> true }, config.scope)
+                if (id != null && consent.get()?.invoke() != true) return@execute false
                 val allowed = jdbc.queryForObject(
                     """SELECT coalesce(sum(units),0)+?<=?
                        AND coalesce(sum(units) FILTER(WHERE attempted_at>now()-interval '24 hours'),0)+?<=?

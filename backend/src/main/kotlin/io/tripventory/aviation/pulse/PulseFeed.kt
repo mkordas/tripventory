@@ -45,7 +45,10 @@ internal fun PulseSignal.merge(
     val stopped = state in setOf("CANCELLED","DIVERTED","RETURNED","ARRIVED")
     fun field(key: String, value: String?, old: String?) = if (stopped || key in clear) null else value ?: old
     val tail = field("TAIL", registration, prior?.registration)
-    val legs = rotations.orEmpty().takeIf { !stopped && tail != null && it.size <= 5 && it.all { segment ->
+    val keepRotation = rotations == null && "ROTATION" !in clear && tail != null && prior?.registration == tail &&
+        prior?.forecast?.issued?.let { it + 300000 > now.toEpochMilli() } == true && departure == null &&
+        "DEPARTURE" !in clear && state != "DEPARTED"
+    val legs = (rotations ?: prior?.rotations?.takeIf { keepRotation }).orEmpty().takeIf { !stopped && tail != null && it.size <= 5 && it.all { segment ->
         segment.registration == tail && segment.number.matches(Regex("[A-Z0-9]{3,9}")) &&
             segment.from.matches(Regex("[A-Z]{3}")) && segment.to.matches(Regex("[A-Z]{3}")) &&
             segment.earliestStand <= segment.expectedStand && segment.expectedStand <= segment.latestStand &&
@@ -70,7 +73,7 @@ internal fun PulseSignal.merge(
             PulseForecastDto(it.issued, it.version, it.departure.typical, it.arrival?.typical, it.departure.earliest,
                 it.departure.latest, turn.typical, (start.toEpochMilli() - previous.scheduledStand) / 60000 - turn.typical)
         }
-    } else null
+    } else prior?.forecast?.takeIf { keepRotation }
     return FlightDetailTimesDto(scheduledDeparture = local(start, fromZone), scheduledArrival = local(end, toZone),
         departure = FlightStationDto(origin, field("TERMINAL", terminal, prior?.departure?.terminal),
             field("GATE", gate, prior?.departure?.gate)), arrival = FlightStationDto(destination),

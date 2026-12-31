@@ -49,19 +49,30 @@ internal class AeroDataBoxDetailTimes(
                 row.path("arrival").path("airport").text("iata").equals(leg.destination, ignoreCase = true) &&
                 row.path("departure").time("scheduledTime")?.atZone(origin)?.toLocalDate() == leg.date
         } ?: return null
-        if (item.text("status")?.uppercase() in setOf("CANCELLED", "CANCELED", "DIVERTED")) return null
+        val status = when (item.text("status")?.uppercase()) {
+            "CANCELED", "CANCELLED" -> "CANCELLED"
+            "DIVERTED" -> "DIVERTED"
+            "DEPARTED" -> "DEPARTED"
+            "ARRIVED" -> "ARRIVED"
+            "BOARDING" -> "BOARDING"
+            else -> null
+        }
         val dep = item.path("departure")
         val arr = item.path("arrival")
         val start = dep.time("scheduledTime") ?: return null
         val end = arr.time("scheduledTime")
         if (end != null && end <= start) return null
         val now = Instant.now()
+        if (status in setOf("CANCELLED","DIVERTED")) return FlightDetailTimesDto(
+            scheduledDeparture = start.local(origin), scheduledArrival = end?.local(destination),
+            receivedAtUtc = now.toString(), operationalStatus = status)
         val takeoff = dep.time("runwayTime")?.takeIf { it <= now }
         val landing = arr.time("runwayTime")?.takeIf { it <= now }
         if (takeoff != null && landing != null && landing <= takeoff) return null
         val aircraft = item.path("aircraft")
         val filed = item.path("flightPlan").takeIf { plan && it.label("status") !in setOf("Cancelled", "Dropped") }
         return FlightDetailTimesDto(
+            operationalStatus = status,
             departure = dep.station(leg.origin, true),
             arrival = arr.station(leg.destination, false),
             aircraftModel = aircraft.label("model"),

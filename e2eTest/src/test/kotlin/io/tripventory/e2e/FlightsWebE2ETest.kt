@@ -211,6 +211,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(alert).containsText("A08 → A24")
         assertEquals(3, requests)
         captureResponsiveEvidence("flight-pulse-gate-wide", "flight-pulse-gate-phone", alert, phoneBottomInset = 100.0)
+        val settings = page.waitForResponse({ it.url().endsWith("/api/v1/flights/pulse/$id") && it.request().method() == "GET" }) {
+            page.locator("#pulse-alerts").clickComposeInMainList()
+        }
+        assertEquals(200, settings.status())
+        val watch = page.locator("#pulse-watch")
+        assertThat(watch).containsText("Monitor in the background")
+        assertThat(page.getByText("Background monitoring unavailable")).isVisible()
+        assertEquals(3, requests)
+        captureResponsiveEvidence("flight-pulse-alerts-wide", "flight-pulse-alerts-phone", watch, phoneBottomInset = 100.0)
     }
 
     private fun mockProviderBriefing(id: String) {

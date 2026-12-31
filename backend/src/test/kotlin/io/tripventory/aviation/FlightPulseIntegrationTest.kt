@@ -33,7 +33,7 @@ import java.util.concurrent.Executors
 @SpringBootTest(
     classes = [TripventoryApplication::class],
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = ["tripventory.local.demo-data.enabled=false", "tripventory.pulse.shared-use-approved=true", "tripventory.pulse.retention-hours=6"],
+    properties = ["tripventory.local.demo-data.enabled=false", "tripventory.pulse.shared-use-approved=true", "tripventory.pulse.retention-hours=6", "tripventory.pulse.delivery-delay=3600000"],
 )
 @ActiveProfiles("local")
 class FlightPulseIntegrationTest {
@@ -46,6 +46,7 @@ class FlightPulseIntegrationTest {
 
     @BeforeEach
     fun reset() {
+        jdbc.update("DELETE FROM pulse_occurrence")
         for (uid in listOf(user, otherUser)) {
             jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", uid)
             jdbc.update("DELETE FROM pulse_watch WHERE user_id = ?", uid)
@@ -122,6 +123,7 @@ class FlightPulseIntegrationTest {
         due()
         val pending = requireNotNull(worker.claim())
         store.save(pending.owner, pending.flight, PulseSaveDto(pending.version, pending.watch, PulsePreferencesDto()))
+        assertFalse(worker.current(pending))
         publish(pending, "INVALID")
         assertTrue(store.batch(pending.owner).flights.isEmpty())
         assertEquals(3L, jdbc.queryForObject("SELECT count(*) FROM pulse_change WHERE occurrence_id=?", Long::class.java, old.occurrence))
@@ -136,13 +138,15 @@ class FlightPulseIntegrationTest {
         val flight = createTimedFlight(departureInstant = start, arrivalInstant = start.plusSeconds(5400))
         val current = store.detail(user, flight, null)
         val device = UUID.randomUUID()
+        val session = UUID.randomUUID()
+        jdbc.update("""INSERT INTO auth_session(id,user_id,oidc_issuer,oidc_subject,client_platform,expires_at)
+            VALUES(?,?,'https://example.invalid','SYNTH','WEB',now()+interval '1 hour')""", session, user)
         val preferences = PulsePreferencesDto(enabled = true, alerts = true)
         val version = current.segmentVersion
-        config.gateway = "https://example.invalid/v1/pulse"
-        config.gatewayKey = "SYNTH".repeat(7)
+        config.fcmProject = "synthetic-project"
         config.delivery = true
         try {
-            store.register(user, PulseDeviceDto(device.toString(), "WEB", "SYNTH".repeat(4), "pl"))
+            store.register(user, PulseDeviceDto(device.toString(), "ANDROID", "SYNTH".repeat(4), "pl"), session)
             store.save(user, flight, PulseSaveDto(version, 0, preferences))
             fun gate(value: String) {
                 val job = requireNotNull(worker.claim())
@@ -150,17 +154,24 @@ class FlightPulseIntegrationTest {
                     departure = FlightStationDto("KRK", gate = value)))
             }
             gate("A08")
+            val original = jdbc.queryForObject("SELECT occurrence_id FROM pulse_watch WHERE flight_id=?", UUID::class.java, flight)
             val sent = mutableListOf<Map<String,String>>()
             assertTrue(delivery.dispatch { sent += it; 202 })
             assertEquals("UPDATE", sent.single()["field"])
             assertEquals("", sent.single()["after"])
             jdbc.update("UPDATE pulse_occurrence SET due_at=now(),valid_until=now()")
             gate("A24")
+            jdbc.update("UPDATE auth_session SET revoked_at=now() WHERE id=?", session)
+            assertTrue(delivery.dispatch { error("Logged out") })
             store.save(user, flight, PulseSaveDto(version, 1, PulsePreferencesDto()))
+            worker.expire()
+            store.save(user, flight, PulseSaveDto(version, 2, preferences))
+            assertEquals(original, requireNotNull(worker.claim()).occurrence)
             assertFalse(delivery.dispatch { error("Revoked") })
         } finally {
             config.delivery = false
             store.forget(user, device)
+            jdbc.update("DELETE FROM auth_session WHERE id=?", session)
         }
     }
 

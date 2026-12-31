@@ -4,31 +4,17 @@ import io.micrometer.core.instrument.MeterRegistry
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
-import java.time.Duration
 import java.util.UUID
 
-/** Only an operator-configured HTTPS endpoint. Never fetch a subscription URL from a user on this server. */
+
 @Service
 class PulseDelivery(private val jdbc: JdbcTemplate, private val config: PulseConfig, private val metrics: MeterRegistry) {
-    private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).followRedirects(HttpClient.Redirect.NEVER).build()
+    private val transport = PulseTransport(config)
 
-    @Scheduled(fixedDelay = 10000, initialDelay = 30000)
+    @Scheduled(fixedDelay = 10000, initialDelayString = "\${tripventory.pulse.delivery-delay:30000}")
     fun drain() {
         if (!config.storageAllowed || !config.sends) return
-        repeat(8) { if (!dispatch(::post)) return }
-    }
-
-    private fun post(payload: Map<String, String>): Int {
-        val request = HttpRequest.newBuilder(URI(config.gateway)).timeout(Duration.ofSeconds(5))
-            .header("Content-Type", "application/json").header("Authorization", "Bearer " + config.gatewayKey)
-            .POST(HttpRequest.BodyPublishers.ofString(pulseJson.encodeToString(payload))).build()
-        return try {
-            http.send(request, HttpResponse.BodyHandlers.discarding()).statusCode()
-        } catch (_: java.io.IOException) { 503 }
+        repeat(8) { if (!dispatch(transport::send)) return }
     }
 
     internal fun dispatch(send: (Map<String, String>) -> Int): Boolean {
@@ -42,6 +28,7 @@ class PulseDelivery(private val jdbc: JdbcTemplate, private val config: PulseCon
         val message = jdbc.query("""SELECT d.*,c.field,c.previous_value,c.next_value,c.revision,v.platform,v.token,v.locale,
             w.preferences->>'disclose' AS disclose FROM pulse_delivery d
             JOIN pulse_device v ON v.user_id=d.user_id AND v.device_id=d.device_id
+            JOIN auth_session s ON s.id=v.session_id AND s.user_id=v.user_id AND s.revoked_at IS NULL AND s.expires_at>now()
             JOIN pulse_watch w ON w.flight_id=d.flight_id AND w.user_id=d.user_id AND w.revision=d.watch_version
             JOIN activity a ON a.id=w.flight_id AND a.user_id=w.user_id AND a.row_version=w.segment_version
             JOIN flight_activity f ON f.activity_id=a.id JOIN pulse_occurrence o ON o.occurrence_id=w.occurrence_id

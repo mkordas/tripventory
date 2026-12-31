@@ -30,6 +30,7 @@ CREATE INDEX pulse_owner ON pulse_watch(user_id, flight_id);
 CREATE INDEX pulse_observers ON pulse_watch(occurrence_id, enabled);
 CREATE TABLE pulse_device (
     device_id UUID PRIMARY KEY,
+    session_id UUID NOT NULL REFERENCES auth_session(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
     platform TEXT NOT NULL CHECK(platform IN ('ANDROID','IOS','WEB','ACTIVITY')),
     token TEXT NOT NULL,
@@ -37,6 +38,7 @@ CREATE TABLE pulse_device (
     expires_at TIMESTAMPTZ NOT NULL,
     UNIQUE (user_id, device_id)
 );
+CREATE INDEX pulse_device_session ON pulse_device(session_id);
 CREATE INDEX pulse_device_expiry ON pulse_device(expires_at);
 CREATE TABLE pulse_change (
     change_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

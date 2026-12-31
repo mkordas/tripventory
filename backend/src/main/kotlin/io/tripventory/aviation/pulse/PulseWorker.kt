@@ -53,13 +53,21 @@ class PulseWorker(
             rs.getLong("segment_version"), rs.getLong("watch"), rs.getTimestamp("departure_at").toInstant(),
             rs.getTimestamp("arrival_at").toInstant(), rs.getInt("failures")) }, UUID.randomUUID()).singleOrNull()
 
+    internal fun current(job: PulseLease) = jdbc.queryForObject(
+        """SELECT EXISTS(SELECT 1 FROM pulse_occurrence o WHERE o.occurrence_id=? AND o.lease_id=?
+           AND o.leased_until>now() AND EXISTS(SELECT 1 $ACTIVE AND w.user_id=? AND w.flight_id=?
+           AND w.revision=? AND w.segment_version=?))""", Boolean::class.java, job.occurrence, job.lease,
+        job.owner, job.flight, job.watch, job.version) == true
+
     @Scheduled(fixedDelay = 60000, initialDelay = 60000)
     fun poll() {
         if (!budget.available) return
         repeat(4) {
             val job = claim() ?: return
             val result = try {
-                budget.monitor(job.occurrence) { times.refresh(job.owner, job.flight) }
+                budget.monitor(job.occurrence, { current(job) }) {
+                    if (current(job)) times.refresh(job.owner, job.flight) else null
+                }
             } catch (_: io.tripventory.common.NotFoundException) { null }
             finish(job, result)
         }
@@ -84,7 +92,7 @@ class PulseWorker(
                 job.occurrence)
             if (!fresh) return@executeWithoutResult
             val prior = (row["prior"] as? String)?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) }
-            val value = data.copy(segmentVersion = null, receivedAtUtc = received.toString(), photo = null, filedRoute = null, modeS = null, delays = emptyList())
+            val value = data.copy(segmentVersion = null, photo = null, filedRoute = null, modeS = null, delays = emptyList())
             val revision = (row["revision"] as Long) + 1
             jdbc.update("""UPDATE pulse_occurrence SET observed_at=?,valid_until=?,reading=?::jsonb,revision=?
                 WHERE occurrence_id=?""", Timestamp.from(received), Timestamp.from(received.plusSeconds(300)),
@@ -96,10 +104,10 @@ class PulseWorker(
                     Timestamp.from(received), field, before, after)!!
                 if (config.sends && field != "FORECAST") enqueue(id, job.occurrence, field, before)
             }
-            change("STATUS", prior?.operationalStatus, value.operationalStatus)
             change("FORECAST", prior?.forecast?.departure?.toString(), value.forecast?.departure?.toString())
             change("GATE", prior?.departure?.gate, value.departure?.gate)
             change("TERMINAL", prior?.departure?.terminal, value.departure?.terminal)
+            change("STATUS", prior?.operationalStatus, value.operationalStatus)
             change("TAIL", prior?.registration, value.registration)
             change("DEPARTURE", prior?.revisedDeparture, value.revisedDeparture)
             change("ARRIVAL", prior?.revisedArrival, value.revisedArrival)
@@ -127,7 +135,7 @@ class PulseWorker(
     @Scheduled(fixedDelay = 60000, initialDelay = 30000)
     fun expire() {
         jdbc.update("DELETE FROM pulse_delivery WHERE expires_at<=now()")
-        jdbc.update("DELETE FROM pulse_device WHERE expires_at<=now()")
+        jdbc.update("DELETE FROM pulse_device WHERE expires_at<=now() OR session_id IN (SELECT id FROM auth_session WHERE revoked_at IS NOT NULL)")
         jdbc.update("DELETE FROM pulse_attempt WHERE attempted_at<now()-interval '745 hours'")
         val hours = if (config.storageAllowed) config.retentionHours else 0
         jdbc.update("DELETE FROM pulse_change WHERE occurred_at<=now()-? * interval '1 hour'", hours)

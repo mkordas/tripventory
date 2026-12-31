@@ -43,10 +43,13 @@ internal fun FlightProviderTimes(
         val data = times ?: session?.states?.get(flight.id)?.reading?.takeIf {
             !unavailable && reading?.fresh(now) == true && reading.accepts(it)
         }
-        val received = data?.receivedAtUtc?.let(::parseInstantMillis)
+        val received = (data?.observedAtUtc ?: data?.receivedAtUtc)?.let(::parseInstantMillis)
         val age = received?.takeIf { it <= now }?.let { (now - it) / 60_000 }
         val alert = reading?.alert(now)
         Column(Modifier.fillMaxWidth()) {
+            if (age != null && age < 5 && !unavailable) data?.operationalStatus?.let {
+                Text(pulseStatus(it, strings), style = MaterialTheme.typography.titleLarge)
+            }
             if (alert != null && !unavailable) {
                 Text(strings.text(UiTextAviation.PULSE_GATE, alert.description),
                     modifier = Modifier.testTag("pulse-gate"), style = MaterialTheme.typography.headlineSmall,

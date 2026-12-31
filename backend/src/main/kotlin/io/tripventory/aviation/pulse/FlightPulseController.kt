@@ -26,7 +26,11 @@ class FlightPulseController(private val users: CurrentUserProvider, private val 
 
     @PostMapping("/devices")
     fun register(@RequestBody device: PulseDeviceDto) {
-        store.register(users.requireUserId(), device)
+        val user = users.requireUserId()
+        val auth = org.springframework.security.core.context.SecurityContextHolder.getContext().authentication
+        val principal = (auth as? io.tripventory.identity.security.FirstPartySessionAuthenticationToken)?.sessionPrincipal
+            ?: throw org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN)
+        store.register(user, device, principal.sessionId)
     }
 
     @DeleteMapping("/devices/{id}")

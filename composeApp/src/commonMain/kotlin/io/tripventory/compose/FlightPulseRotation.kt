@@ -37,11 +37,11 @@ internal fun PulseRotation(flight: SavedFlightOption, airports: Map<String, Airp
     val data = session.states[flight.id]?.reading ?: return
     val latest = session[flight] ?: return
     if (!latest.fresh(pulseClock()) || !latest.accepts(data)) return
-    data.operationalStatus?.let { Text(pulseStatus(it, strings), style = MaterialTheme.typography.titleLarge) }
     val legs = data.rotations
     val inbound = legs.lastOrNull() ?: return
     val zone = flight.departureZone
-    data.forecast?.let { forecast ->
+    val now = pulseClock()
+    data.forecast?.takeIf { now - it.issued in 0 until 300000L }?.let { forecast ->
         fun delta(at: Long, schedule: String?): String {
             val plan = schedule?.let(::parseInstantMillis) ?: return ""
             val minutes = (at - plan) / 60000

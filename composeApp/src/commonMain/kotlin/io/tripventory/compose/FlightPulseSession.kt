@@ -46,7 +46,7 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
             if (version > flight.rowVersion) byFlight.remove(flight.id)
             return
         }
-        val received = data?.receivedAtUtc?.let(::parseInstantMillis)
+        val received = (data?.observedAtUtc ?: data?.receivedAtUtc)?.let(::parseInstantMillis)
         if (data == null || received == null) {
             byFlight.remove(flight.id)
             return
@@ -76,7 +76,7 @@ internal data class PulseReading(
     val changes: List<GateChange>, val changedAt: Long?,
 ) {
     fun accepts(data: FlightDetailTimesDto): Boolean {
-        val stamp = data.receivedAtUtc?.let(::parseInstantMillis) ?: return false
+        val stamp = (data.observedAtUtc ?: data.receivedAtUtc)?.let(::parseInstantMillis) ?: return false
         return stamp > received || stamp == received && gate == data.departure?.gate && registration == data.registration &&
             revisedArrival == data.revisedArrivalUtc?.let(::parseInstantMillis)
     }

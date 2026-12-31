@@ -31,15 +31,28 @@ class PulseConfig {
     var perEndpoint = 0
     var manual = 0
     var delivery = false
-    var gateway = ""
-    var gatewayKey = ""
+    var fcmProject = ""
+    var appleTopic = ""
+    var appleKeyId = ""
+    var appleTeam = ""
+    var applePkcs8 = ""
+    var appleSandbox = true
+    var vapidSubject = ""
+    var vapidPublic = ""
+    var vapidPkcs8 = ""
     var background = 0
     var feedKey = ""
     val storageAllowed get() = sharedUseApproved && retentionHours in 1..167
     val enabled get() = storageAllowed && monitoring && entitlement &&
         scope.matches(Regex("[a-z][a-z0-9-]{0,31}")) && daily in 1..billing && billing <= 1_000_000 &&
         perFlight in 1 until daily && perEndpoint in 1..billing && manual in 1..billing && background in 1 until billing
-    val sends get() = storageAllowed && delivery && gateway.matches(Regex("https://[a-zA-Z0-9.-]+/v1/pulse")) && gatewayKey.length >= 32
+    val sends get() = storageAllowed && delivery && listOf("WEB","IOS","ANDROID").any(::supports)
+    fun supports(platform: String) = when (platform) {
+        "WEB" -> vapidSubject.startsWith("mailto:") && vapidPublic.length == 87 && vapidPkcs8.isNotBlank()
+        "IOS" -> appleTopic.isNotBlank() && appleKeyId.isNotBlank() && appleTeam.isNotBlank() && applePkcs8.isNotBlank()
+        "ANDROID" -> fcmProject.matches(Regex("[a-z][a-z0-9-]{4,28}[a-z0-9]"))
+        else -> false
+    }
 }
 
 internal val pulseJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -89,7 +102,7 @@ class FlightPulseStore(
             """INSERT INTO pulse_occurrence(occurrence_id,leg_key,departure_at,arrival_at,due_at)
                VALUES (?,?,?,?,greatest(now(),?::timestamptz-interval '24 hours'))
                ON CONFLICT(leg_key) DO UPDATE SET due_at=coalesce(pulse_occurrence.due_at,excluded.due_at)
-               RETURNING occurrence_id""", UUID::class.java, UUID.randomUUID(), key,
+               RETURNING occurrence_id""", UUID::class.java, UUID.nameUUIDFromBytes(key.toByteArray()), key,
             Timestamp.from(scheduledDeparture.instant), Timestamp.from(scheduledArrival.instant), Timestamp.from(scheduledDeparture.instant))
     }
 
@@ -99,7 +112,10 @@ class FlightPulseStore(
         val flight = owned(user, id)
         if (flight.rowVersion != request.segmentVersion || flight.status != FlightStatus.PLANNED)
             throw ConflictException("Flight changed")
-        val p = request.preferences
+        val selected = request.preferences.onwardId
+        val p = if (selected != null && !request.preferences.enabled &&
+            flights.findByIdForUser(user, UUID.fromString(selected))?.status != FlightStatus.PLANNED)
+            request.preferences.copy(onwardId = null) else request.preferences
         check(p, flight)
         val existing = jdbc.query("SELECT revision FROM pulse_watch WHERE user_id=? AND flight_id=? FOR UPDATE",
             { rs, _ -> rs.getLong(1) }, user, id).singleOrNull() ?: 0L
@@ -157,15 +173,19 @@ class FlightPulseStore(
     }
 
     @Transactional
-    fun register(user: UUID, device: PulseDeviceDto) {
-        require(config.sends && device.platform in setOf("ANDROID", "IOS", "WEB", "ACTIVITY"))
+    fun register(user: UUID, device: PulseDeviceDto, session: UUID) {
+        require(config.sends && config.supports(device.platform))
         require(device.locale in setOf("en", "pl", "de", "fr", "it", "es", "pt"))
         require(device.token.length in 16..4096 && device.token.none { it.isISOControl() })
         val id = UUID.fromString(device.id)
-        val changed = jdbc.update("""INSERT INTO pulse_device(device_id,user_id,platform,token,locale,expires_at)
-            VALUES(?,?,?,?,?,now()+interval '30 days') ON CONFLICT(device_id) DO UPDATE SET
+        jdbc.update("""DELETE FROM pulse_device WHERE device_id=? AND (expires_at<=now() OR
+            session_id IN (SELECT id FROM auth_session WHERE revoked_at IS NOT NULL))""", id)
+        val changed = jdbc.update("""INSERT INTO pulse_device(device_id,user_id,platform,token,locale,expires_at,session_id)
+            SELECT ?,user_id,?,?,?,least(expires_at,now()+interval '30 days'),id FROM auth_session
+            WHERE id=? AND user_id=? AND revoked_at IS NULL AND expires_at>now()
+            ON CONFLICT(device_id) DO UPDATE SET session_id=excluded.session_id,
             token=excluded.token, locale=excluded.locale, platform=excluded.platform, expires_at=excluded.expires_at
-            WHERE pulse_device.user_id=excluded.user_id""", id, user, device.platform, device.token, device.locale)
+            WHERE pulse_device.user_id=excluded.user_id""", id, device.platform, device.token, device.locale, session, user)
         if (changed != 1) throw ConflictException("Device unavailable")
     }
 
