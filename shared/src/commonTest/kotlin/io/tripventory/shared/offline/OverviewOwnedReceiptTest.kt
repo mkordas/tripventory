@@ -159,4 +159,52 @@ class OverviewOwnedReceiptTest {
         assertNull(cache.load(statsIdentity.key, OverviewStatsDto.serializer()))
     }
 
+    @Test
+    fun `unchanged durable payload reuses its manifest but refused changed payload retries`() = runTest {
+        val backing = InMemoryCacheStorage()
+        var manifestPuts = 0
+        var rejectNext = false
+        val storage = object : OfflineCacheStorage by backing {
+            override fun putString(key: String, value: String) {
+                if (key.endsWith("overview_stats_v3_all.manifest")) {
+                    manifestPuts++
+                    if (rejectNext) {
+                        rejectNext = false
+                        // Match Wasm's rejection: the unpersisted replacement is
+                        // evicted from its in-memory view before reporting quota.
+                        backing.remove(key)
+                        error("Storage quota exceeded")
+                    }
+                }
+                backing.putString(key, value)
+            }
+        }
+        val events = mutableMapOf<String, LocalWriteResult>()
+        val cache = OfflineReadCache(storage, "A") { key, result -> events[key] = result }
+        suspend fun publish(value: OverviewStatsDto): LocalWriteResult {
+            val attempt = cache.beginOverviewRead(statsIdentity)
+            assertEquals(OverviewReadGrant.Ordinary, cache.grantOverviewStats(attempt, value) { true })
+            return cache.persistOwnedOverview(attempt, value, { true }) { backgroundScope.launch { it() } }
+        }
+
+        assertEquals(LocalWriteResult.Stored, publish(stats))
+        val initialPuts = manifestPuts
+        assertTrue(initialPuts > 0)
+        assertEquals(LocalWriteResult.Stored, publish(stats))
+        assertEquals(initialPuts, manifestPuts, "Do not replace an identical durable generation")
+
+        val updated = stats.copy(visitedCountries = 18)
+        rejectNext = true
+        assertTrue(publish(updated) is LocalWriteResult.Failed)
+        assertFalse(rejectNext)
+        assertEquals(initialPuts + 1, manifestPuts)
+        assertEquals(LocalWriteResult.QuotaExceeded, events[statsIdentity.key])
+        assertNull(cache.load(statsIdentity.key, OverviewStatsDto.serializer()))
+
+        assertEquals(LocalWriteResult.Stored, publish(updated))
+        assertEquals(initialPuts + 2, manifestPuts)
+        assertEquals(updated, cache.load(statsIdentity.key, OverviewStatsDto.serializer()))
+        assertEquals(LocalWriteResult.Stored, events[statsIdentity.key])
+    }
+
 }

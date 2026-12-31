@@ -1632,7 +1632,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             warning.waitFor()
         }
 
-        fun awaitCommittedCopy(after: Int): String {
+        fun awaitCommittedCopy(after: Int, expectedFlights: Int): String {
             try {
                 page.waitForCondition { committedManifests() > after }
             } catch (failure: com.microsoft.playwright.TimeoutError) {
@@ -1656,7 +1656,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.waitForCondition {
                 confirmed = page.evaluate(
                     """
-                    () => new Promise(resolve => {
+                    expectedFlights => new Promise(resolve => {
                         const db = globalThis.__tvIdb?.['tripventory-offline'];
                         if (!db) { resolve(null); return; }
                         const prefix = 'tripventory.store.cache.local.overview_stats_v3_all';
@@ -1682,8 +1682,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
                                     // A durable retirement tombstone or a wrong period is not
                                     // a saved copy of this real, populated all-time Overview.
                                     resolve(checksum.toString(16) === expectedChecksum && dto &&
-                                        typeof dto === 'object' && !Array.isArray(dto) && dto.flights === 1 &&
-                                        dto.year == null && dto.through == null ? confirmedGeneration : null);
+                                        typeof dto === 'object' && !Array.isArray(dto) && dto.flights === expectedFlights &&
+                                        dto.year == null && dto.through == null && dto.from == null && dto.to == null ? confirmedGeneration : null);
                                 } catch (_) { resolve(null); }
                             };
                             tx.onerror = tx.onabort = () => resolve(null);
@@ -1717,13 +1717,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
                         } catch (_) { resolve(null); }
                     })
                     """.trimIndent(),
+                    expectedFlights,
                 ) as? String
                 confirmed != null
             }
             return checkNotNull(confirmed)
         }
 
-        fun reopenOverview(rejectNextManifest: Boolean, beforeOpen: () -> Unit = {}) {
+        fun reopenOverview(rejectNextManifest: Boolean, expectedFlights: Int, beforeOpen: () -> Unit = {}) {
             page.locator("#navigation-road_trips").clickCompose()
             page.locator("#road-trip-city-search").waitFor()
             beforeOpen()
@@ -1738,17 +1739,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
             assertTrue(response.ok(), "Overview must reload from the real backend")
             val body = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
-            assertEquals(1, body.get("flights").asInt, "The reopened Overview has the real seeded flight")
-            assertTrue(body.get("year")?.isJsonNull != false && body.get("through")?.isJsonNull != false,
+            assertEquals(expectedFlights, body.get("flights").asInt, "The reopened Overview contains the real seeded flights")
+            assertTrue(body.get("year")?.isJsonNull != false && body.get("through")?.isJsonNull != false &&
+                body.get("from")?.isJsonNull != false && body.get("to")?.isJsonNull != false,
                 "The cache key is the real all-time Overview, not a bounded period")
         }
 
         // Observe an actual complete healthy generation before arming any failure.
-        var priorGeneration = awaitCommittedCopy(after = 0)
+        var priorGeneration = awaitCommittedCopy(after = 0, expectedFlights = 1)
         warning.waitFor(hidden)
-        reopenOverview(rejectNextManifest = true) {
+        reopenOverview(rejectNextManifest = true, expectedFlights = 2) {
             // Recheck the real current healthy manifest after leaving startup.
-            priorGeneration = awaitCommittedCopy(after = 0)
+            priorGeneration = awaitCommittedCopy(after = 0, expectedFlights = 1)
+            // An unchanged response intentionally reuses its durable generation. Add a
+            // real flight while the Overview is unmounted so the next response must
+            // publish changed bytes instead of deduplicating the healthy copy.
+            seedManualFlight("LH1364", "FRA", "KRK", "2020-05-02T08:00", "2020-05-02T09:40")
         }
         awaitRejectedCopy(after = 0, priorGeneration = priorGeneration)
         val beforeDismiss = rejectedWrites()
@@ -1772,14 +1778,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
 
         val beforeSecondFailure = rejectedWrites()
-        reopenOverview(rejectNextManifest = true)
+        reopenOverview(rejectNextManifest = true, expectedFlights = 3) {
+            seedManualFlight("LH1363", "KRK", "FRA", "2020-05-03T08:00", "2020-05-03T09:40")
+        }
         awaitRejectedCopy(after = beforeSecondFailure, priorGeneration = priorGeneration)
         var beforeRecovery = 0
-        reopenOverview(rejectNextManifest = false) {
+        reopenOverview(rejectNextManifest = false, expectedFlights = 3) {
             beforeRecovery = committedManifests()
             page.evaluate("window.overviewQuotaAudit.recoveryBaseline = new Set(window.overviewQuotaAudit.committedGenerations)")
         }
-        awaitCommittedCopy(beforeRecovery)
+        awaitCommittedCopy(beforeRecovery, expectedFlights = 3)
         warning.waitFor(hidden)
     }
 
