@@ -1821,6 +1821,28 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `focused phone flight capture restores the flight modes on close`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.waitForReadyFlightHistory()
+        val modeBar = page.locator("#flights-mode-bar")
+        assertThat(modeBar).isVisible()
+        assertThat(page.locator("#flights-mode-history")).hasAttribute("aria-selected", "true")
+        page.openFlightEditor()
+        assertThat(page.locator("#origin-airport-field")).isVisible()
+        assertThat(modeBar).hasCount(0)
+        page.locator("#close-flight-editor").clickComposeInMainList(
+            browserBottomInset = bottomNavigationInset(), minimumStableMillis = 350L)
+        assertThat(page.locator("#origin-airport-field")).hasCount(0)
+        assertThat(modeBar).isVisible()
+        assertThat(page.locator("#flights-mode-history")).hasAttribute("aria-selected", "true")
+        page.locator("#flights-mode-collection").clickComposeInMainList(
+            browserBottomInset = bottomNavigationInset(), minimumStableMillis = 350L)
+        assertThat(page.locator("#collection-tab-aircraft")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `removing a flight from its page takes it out of the list`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         openSeededFlight()

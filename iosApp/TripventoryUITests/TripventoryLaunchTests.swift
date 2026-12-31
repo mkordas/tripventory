@@ -186,6 +186,14 @@ final class TripventoryLaunchTests: XCTestCase {
             XCTFail("Normal local Overview must launch before native chrome evidence")
             return
         }
+        // Passive launch has no location user action; fail on actual OS permission
+        // UI rather than letting XCTest's default interruption handler deny it.
+        let locationAlert = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            .alerts.matching(NSPredicate(format: "label CONTAINS[c] %@", "use your location")).firstMatch
+        guard !locationAlert.waitForExistence(timeout: 3) else {
+            XCTFail("Passive Overview launch unexpectedly requested location authorization")
+            return
+        }
         let worldmark = app.descendants(matching: .any)["overview-worldmark"].firstMatch
         try XCTSkipIf(worldmark.exists, "Native screenshot evidence requires an empty local simulator")
 
@@ -195,7 +203,7 @@ final class TripventoryLaunchTests: XCTestCase {
         guard chromeFramed(settings, in: app) else { return }
         settings.tap()
         let settingsBack = chromeElement(app, id: "settings-back", label: "Back")
-        let settingsHeading = chromeElement(app, id: "settings-heading", label: "Settings")
+        let settingsHeading = chromeElement(app, id: "settings-heading", label: "Settings", kind: .other)
         guard settingsHeading.waitForExistence(timeout: 15) else {
             XCTFail("Settings must be a real destination, not a navigation overlay")
             return
@@ -220,7 +228,7 @@ final class TripventoryLaunchTests: XCTestCase {
         let explore = chromeElement(app, id: "navigation-explore", label: "Explore")
         guard chromeFramed(explore, in: app) else { return }
         explore.tap()
-        let exploreMap = chromeElement(app, id: "explore-sight-map", label: "Explore map")
+        let exploreMap = chromeElement(app, id: "explore-sight-map", label: "Explore map", kind: .other)
         let exploreSettings = chromeElement(app, id: "navigation-options", label: "Settings")
         guard exploreMap.waitForExistence(timeout: 20),
               chromeFramed(exploreSettings, in: app), chromeFramed(explore, in: app) else {
@@ -243,9 +251,64 @@ final class TripventoryLaunchTests: XCTestCase {
         flights.tap()
         guard chromeFramed(addFlight, in: app) else { return }
         try requireChromeUnpopulatedFlights(app)
+        // The extra Flights mode selector previously triggered iOS's whole-view
+        // keyboard pan. Retain the actual safe header and controls before focus,
+        // then require them to remain below the same native chrome after focus.
+        let flightHeader = app.otherElements.matching(identifier: "global-header").firstMatch
+        let flightHeaderOptions = chromeElement(app, id: "navigation-options", label: "Settings")
+        let flightHeaderCapture = chromeElement(app, id: "global-quick-capture", label: "Add to your history")
+        let modeBar = app.descendants(matching: .any).matching(identifier: "flights-mode-bar").firstMatch
+        guard modeBar.waitForExistence(timeout: 15),
+              chromeFramed(flightHeader, in: app, actionable: false),
+              chromeFramed(flightHeaderOptions, in: app),
+              chromeFramed(flightHeaderCapture, in: app) else {
+            XCTFail("The actual Flights header, controls and mode selector must be visible before entry")
+            return
+        }
+        let baseline = [flightHeader.frame, flightHeaderOptions.frame, flightHeaderCapture.frame]
+        attachChrome("Native chrome Flights before keyboard")
         addFlight.tap()
-        let origin = chromeElement(app, id: "origin-airport-field", label: "Origin airport or flight number")
-        guard chromeFramed(origin, in: app) else { return }
+        let origin = chromeElement(app, id: "origin-airport-field", label: "Origin airport or flight number", kind: .textView)
+        guard origin.waitForExistence(timeout: 15) else {
+            XCTFail("The actual origin field must open")
+            return
+        }
+        XCTAssertFalse(modeBar.exists, "The focused phone editor must not include the mode selector")
+        // A fresh simulator may show the keyboard's documented first-use QuickPath
+        // tutorial. Dismiss only that identified OS keyboard tutorial, never a
+        // location permission dialog. Then demand the real displayed keyboard.
+        let quickPathTutorial = app.staticTexts.matching(NSPredicate(
+            format: "label BEGINSWITH %@", "Speed up your typing by sliding your finger"
+        )).firstMatch
+        if quickPathTutorial.exists {
+            let continueButton = app.buttons.matching(NSPredicate(format: "label == %@", "Continue"))
+            guard continueButton.count == 1, continueButton.firstMatch.isHittable else {
+                XCTFail("The native keyboard tutorial cannot be dismissed unambiguously")
+                return
+            }
+            continueButton.firstMatch.tap()
+            XCTAssertFalse(quickPathTutorial.exists, "Only the keyboard tutorial should be dismissed")
+        }
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.waitForExistence(timeout: 15),
+              chromeFramed(origin, in: app),
+              chromeFramed(flightHeader, in: app, actionable: false),
+              chromeFramed(flightHeaderOptions, in: app),
+              chromeFramed(flightHeaderCapture, in: app) else {
+            XCTFail("The actual keyboard, origin field and safe flight chrome must be visible together")
+            return
+        }
+        let after = [flightHeader.frame, flightHeaderOptions.frame, flightHeaderCapture.frame]
+        for (before, current) in zip(baseline, after) {
+            XCTAssertGreaterThanOrEqual(current.minY, before.minY - 1,
+                "Focusing the actual editor must not pan the header or controls under the status bar")
+        }
+        guard keyboard.exists, !keyboard.frame.isEmpty, app.frame.contains(keyboard.frame) else {
+            XCTFail("The real software keyboard must remain present for editor evidence")
+            return
+        }
+        XCTAssertLessThanOrEqual(origin.frame.maxY, keyboard.frame.minY + 1,
+            "The complete actual origin field must be above the keyboard")
         let flightFields = app.textFields
         for index in 0..<flightFields.count {
             let field = flightFields.element(boundBy: index)
@@ -259,6 +322,7 @@ final class TripventoryLaunchTests: XCTestCase {
         guard chromeFramed(closeEditor, in: app) else { return }
         closeEditor.tap()
         XCTAssertTrue(addFlight.waitForExistence(timeout: 15), "Closing the editor must restore Flights")
+        XCTAssertTrue(modeBar.waitForExistence(timeout: 15), "Closing focused entry must restore all flight modes")
 
         let importFlights = chromeElement(app, id: "open-flight-import", label: "Import flights")
         guard chromeFramed(importFlights, in: app) else { return }
@@ -277,7 +341,7 @@ final class TripventoryLaunchTests: XCTestCase {
     }
 
     private func requireChromeLocalSession(_ app: XCUIApplication) throws {
-        let local = chromeElement(app, id: "settings-account-display-name", label: "Local session")
+        let local = chromeElement(app, id: "settings-account-display-name", label: "Local session", kind: .staticText)
         let signOut = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier == %@ OR label == %@", "settings-sign-out", "Sign out")
         ).firstMatch
@@ -301,54 +365,75 @@ final class TripventoryLaunchTests: XCTestCase {
         }
     }
 
-    /// Prefer the shared Compose accessibility identifier; use the existing
-    /// English accessible label when a native accessibility bridge omits it.
-    private func chromeElement(_ app: XCUIApplication, id: String, label: String) -> XCUIElement {
+    /// Native controls have stable accessibility identifiers. Query the actual
+    /// control type first so a slow hosted simulator does not scan every node.
+    /// Keep the identifier and English label fallbacks for bridge variations.
+    private func chromeElement(
+        _ app: XCUIApplication, id: String, label: String, kind: XCUIElement.ElementType = .button
+    ) -> XCUIElement {
+        let typed = app.descendants(matching: kind).matching(identifier: id).firstMatch
+        if typed.waitForExistence(timeout: 5) { return typed }
         let identified = app.descendants(matching: .any)[id].firstMatch
         return identified.waitForExistence(timeout: 5) ? identified : app.descendants(matching: .any)[label].firstMatch
     }
 
-    /// Require the real native visible frame and, for controls, a valid hit
-    /// target. When XCTest exposes the status bar, also assert its actual frame.
-    /// Full-screen attachments preserve the OS bar for independent visual review.
+    /// The actual native application frame and status bar, no synthetic insets.
+    /// If XCTest does not expose a status bar, full-screen attachments still
+    /// preserve OS chrome for visual review.
+    private func chromeWindowGeometry(_ app: XCUIApplication) -> (window: CGRect, status: CGRect?) {
+        let window = app.frame
+        let status = app.statusBars.firstMatch
+        return (window, status.exists ? status.frame : nil)
+    }
+
+    /// Verify two independently read native frames at least 350ms apart. A
+    /// timed predicate waiter can interrupt the nested XCUI query itself
+    /// (XCTFuture Code=1001 "Interrupted by waiter"), even while the control
+    /// remains visible. Do not fetch an element snapshot or nest such a waiter.
+    /// Keep the original 15-second settling budget without interrupting an
+    /// in-flight AX acquisition. Reject an observation that finishes too late.
     private func chromeFramed(_ element: XCUIElement, in app: XCUIApplication, actionable: Bool = true) -> Bool {
         guard element.waitForExistence(timeout: 15) else {
             XCTFail("Missing native chrome element")
             return false
         }
-        var previous: CGRect?
-        var stableSince: Date?
-        let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            guard element.exists, !actionable || element.isHittable else {
-                previous = nil
-                stableSince = nil
-                return false
+        var observation = "no native frame"
+        func sample() -> CGRect? {
+            // Accessibility existence alone is not actionable proof. Both
+            // observations must have the real native hit target.
+            let hit = actionable ? element.isHittable : element.exists
+            guard hit else {
+                observation = actionable ? "native control is not hittable" : "native element is missing"
+                return nil
             }
             let frame = element.frame
-            let window = app.frame
-            guard !frame.isEmpty, window.insetBy(dx: -1, dy: -1).contains(frame) else {
-                previous = nil
-                stableSince = nil
-                return false
-            }
-            let status = app.statusBars.firstMatch
-            if status.exists && !status.frame.isEmpty && frame.minY < status.frame.maxY - 1 {
-                previous = nil
-                stableSince = nil
-                return false
-            }
-            if previous != frame {
-                previous = frame
-                stableSince = Date()
-                return false
-            }
-            return stableSince.map { Date().timeIntervalSince($0) >= 0.35 } ?? false
-        }, object: nil)
-        guard XCTWaiter.wait(for: [settled], timeout: 15) == .completed else {
-            XCTFail("Native chrome did not settle into a visible safe frame")
-            return false
+            let geometry = chromeWindowGeometry(app)
+            observation = "frame=\(frame), hittable=\(hit), window=\(geometry.window), status=\(String(describing: geometry.status))"
+            guard !frame.isEmpty, !frame.isNull, !frame.isInfinite,
+                  !geometry.window.isEmpty, geometry.window.insetBy(dx: -1, dy: -1).contains(frame) else { return nil }
+            if let status = geometry.status, !status.isEmpty, frame.minY < status.maxY - 1 { return nil }
+            return frame
         }
-        return true
+        let deadline = ProcessInfo.processInfo.systemUptime + 15
+        repeat {
+            if let first = sample() {
+                // Sleeps only the test runner; the app, layout and system chrome
+                // keep running. This is a minimum separation between real samples,
+                // not extra time given to an unverified control.
+                guard ProcessInfo.processInfo.systemUptime + 0.35 <= deadline else { break }
+                Thread.sleep(forTimeInterval: 0.35)
+                guard ProcessInfo.processInfo.systemUptime <= deadline else { break }
+                if let second = sample(), second == first,
+                   ProcessInfo.processInfo.systemUptime <= deadline {
+                    return true
+                }
+            } else {
+                guard ProcessInfo.processInfo.systemUptime + 0.35 <= deadline else { break }
+                Thread.sleep(forTimeInterval: 0.35)
+            }
+        } while ProcessInfo.processInfo.systemUptime < deadline
+        XCTFail("Native chrome did not settle into a visible safe frame: \(observation)")
+        return false
     }
 
     private func attachChrome(_ name: String) {

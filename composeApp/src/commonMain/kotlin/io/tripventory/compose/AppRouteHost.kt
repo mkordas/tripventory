@@ -759,7 +759,12 @@ internal fun AppRouteHost(
                 if (preview != null && preview.open) {
                     flightPlanItems(preview, strings, airportsByIata, expandedLayout, refresh = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) })
                 } else if (flightHistory != null) {
-                    flightsHistoryModeBar(showFlightTools, { showFlightTools = it }, navigate)
+                    // On a phone, keep entry focused and restore the full mode selector
+                    // when the editor closes. Its extra height otherwise pushes the
+                    // iOS focused field down and pans the entire chrome under the status bar.
+                    if (!showFlightEditor || expandedLayout) {
+                        flightsHistoryModeBar(showFlightTools, { showFlightTools = it }, navigate)
+                    }
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
                         FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
