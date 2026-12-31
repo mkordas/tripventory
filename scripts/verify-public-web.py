@@ -945,6 +945,12 @@ def run(args):
             pg.add_init_script(f"try {{ localStorage.setItem('tripventory.theme', '{theme}'); }} catch (_) {{}}")
             pg.goto(f"{base}{path}", wait_until="networkidle")
             pg.wait_for_timeout(150)
+            if path == "/pl/visited-countries":
+                assert pg.locator("#vc-definition").evaluate("""el => {
+                    const ctx = document.createElement('canvas').getContext('2d');
+                    ctx.font = getComputedStyle(el).font;
+                    return [...el.options].every(o => ctx.measureText(o.text).width + 38 <= el.clientWidth);
+                }"""), "Counting definition label clipped on mobile"
             check_overflow(pg, f"{fname} ({w}x{h})")
             pg.screenshot(path=str(out / fname), full_page=False)
             captured_files.append({"file": fname, "route": path, "viewport": f"{w}x{h}", "locale": locale, "theme": theme, "sanitized": True})

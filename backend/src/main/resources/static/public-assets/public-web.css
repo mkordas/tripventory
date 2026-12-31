@@ -348,8 +348,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   .hero-meta { margin-block: 10px; flex-wrap: wrap; }
   #visited-countries-app { gap: 10px; }
   #visited-countries-app > .toolbar { padding: 12px; gap: 8px; }
-  #visited-countries-app .inline-field { flex-direction: row; align-items: center; }
-  #vc-definition { min-width: 0; }
+  #visited-countries-app .inline-field { gap: 3px; min-width: 0; }
+  #vc-definition { min-width: 0; padding-inline: 8px; font-size: .9rem; min-height: 44px; }
   #visited-countries-app .toolbar-actions { gap: 6px; }
   #visited-countries-app .toolbar-actions button { min-height: 40px; }
   #studio-preview { padding: 12px; }

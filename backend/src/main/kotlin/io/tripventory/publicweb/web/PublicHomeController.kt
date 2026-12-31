@@ -57,7 +57,7 @@ class PublicHomeController(
             val cNames = p.countryKeys.mapNotNull { catalogue.countriesByKey[it]?.name(loc) }.joinToString(", ")
             """
             <a class="atlas-card" href="$pfx/places/${p.slug}">
-              ${destinationArt(p.category)}
+              ${destinationArt(p)}
               <div class="card-top"><span class="eyebrow">${layout.escapeHtml(p.category)}</span>$scoreBadge</div>
               <h3>${layout.escapeHtml(p.name(loc))}</h3>
               <p class="muted small">${layout.escapeHtml(cNames.ifBlank { p.description(loc).orEmpty().take(90) })}</p>

@@ -454,7 +454,7 @@ class PublicGeoController(
         val pfx = loc.pathPrefix
         val scorePill = p.score?.let { """<span class="score-pill tnum">${"%.1f".format(it.totalOutOf100)}</span>""" }.orEmpty()
         val countryText = p.countryKeys.mapNotNull { catalogue.countriesByKey[it]?.name(loc) }.joinToString(", ")
-        return """<a class="atlas-card"$dataAttrs href="$pfx/places/${p.slug}">${destinationArt(p.category)}<div class="card-top"><span class="eyebrow">${layout.escapeHtml(p.category)}</span>$scorePill</div><h3>${layout.escapeHtml(p.name(loc))}</h3><p class="muted small">${layout.escapeHtml(countryText)}</p></a>"""
+        return """<a class="atlas-card"$dataAttrs href="$pfx/places/${p.slug}">${destinationArt(p)}<div class="card-top"><span class="eyebrow">${layout.escapeHtml(p.category)}</span>$scorePill</div><h3>${layout.escapeHtml(p.name(loc))}</h3><p class="muted small">${layout.escapeHtml(countryText)}</p></a>"""
     }
 
     private fun scoreBar(label: String, valueOutOf1000: Int): String {
@@ -474,12 +474,26 @@ class PublicGeoController(
         )
 }
 
-internal fun destinationArt(category: String): String {
-    val horizon = when (category.uppercase()) {
+internal fun destinationArt(place: io.tripventory.publicweb.catalogue.PublicPlace): String {
+    // Stable variation keeps neighbouring cards distinct without implying a photo of the site.
+    val seed = place.slug.hashCode().ushr(1)
+    val sun = 38 + seed % 184
+    val sky = when (seed % 4) {
+        0 -> "#336883"
+        1 -> "#714C65"
+        2 -> "#27666B"
+        else -> "#455C86"
+    }
+    val distant = when (seed % 3) {
+        0 -> "M0 50L60 23L95 45L165 17L235 51L260 30V90H0Z"
+        1 -> "M0 35Q54 15 128 40T260 25V90H0Z"
+        else -> "M0 27L78 45L121 24L200 50L260 25V90H0Z"
+    }
+    val horizon = when (place.category.uppercase()) {
         "CANYON", "DESERT" -> "M0 10H54L68 42H95L110 70L155 60L171 32H203L220 7H260V90H0Z"
         "CITY", "LANDMARK", "CAPITAL", "TEMPLE" -> "M0 65H33V40H55V63H75V24H90V52H109V35L130 12L151 35V55H180V30H199V63H224V42H260V90H0Z"
         "ISLAND", "BEACH", "LAKE", "WATERFALL" -> "M0 68Q60 64 92 44T167 55L220 68H260V90H0Z"
         else -> "M0 70L46 32L72 48L112 8L155 53L182 36L230 68H260V90H0Z"
     }
-    return """<svg class="destination-art" aria-hidden="true" viewBox="0 0 260 90" preserveAspectRatio="xMidYMid slice"><circle cx="181" cy="27" r="16" fill="#E8C486"/><path d="$horizon" fill="#396181"/><path d="M0 46Q55 85 146 64T260 48V90H0Z" fill="#163751"/><path d="M0 70Q74 53 130 77T260 70V90H0Z" fill="#0C2035"/></svg>"""
+    return """<svg class="destination-art" aria-hidden="true" viewBox="0 0 260 90" preserveAspectRatio="xMidYMid slice"><rect width="260" height="90" fill="$sky"/><circle cx="$sun" cy="25" r="16" fill="#F6D795"/><path d="$distant" fill="#BBD8DC" opacity=".28"/><path d="$horizon" fill="#284966"/><path d="M0 46Q55 85 146 64T260 48V90H0Z" fill="#163751"/><path d="M0 70Q74 53 130 77T260 70V90H0Z" fill="#0C2035"/></svg>"""
 }
