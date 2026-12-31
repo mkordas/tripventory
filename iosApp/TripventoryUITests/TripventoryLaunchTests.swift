@@ -308,31 +308,55 @@ final class TripventoryLaunchTests: XCTestCase {
         return identified.waitForExistence(timeout: 5) ? identified : app.descendants(matching: .any)[label].firstMatch
     }
 
-    /// Require the real native visible frame and, for controls, a valid hit
-    /// target. When XCTest exposes the status bar, also assert its actual frame.
-    /// Full-screen attachments preserve the OS bar for independent visual review.
+    /// Capture the native window and status bar together from one accessibility
+    /// snapshot, rather than asking the simulator to rebuild its AX tree for each
+    /// property on every poll. If the bar is not embedded in that snapshot, the
+    /// direct status-bar query preserves the existing native geometry check.
+    private func chromeWindowGeometry(_ app: XCUIApplication) -> (window: CGRect, status: CGRect?) {
+        func statusFrame(_ node: any XCUIElementSnapshot) -> CGRect? {
+            if node.elementType == .statusBar && !node.frame.isEmpty { return node.frame }
+            for child in node.children {
+                if let frame = statusFrame(child) { return frame }
+            }
+            return nil
+        }
+        let snapshot = try? app.snapshot()
+        if let snapshot, let frame = statusFrame(snapshot) { return (snapshot.frame, frame) }
+        let status = app.statusBars.firstMatch
+        return (snapshot?.frame ?? app.frame, status.exists ? status.frame : nil)
+    }
+
+    /// Require two real, identical native frames at least 350ms apart and,
+    /// for controls, actual hit testing on each. Expensive window/status-bar
+    /// queries do not belong inside every settlement poll: one poll alone can
+    /// otherwise consume the 15-second budget on a loaded hosted simulator.
+    /// Re-read native window geometry at the end so a changing OS inset cannot
+    /// be hidden by the initial snapshot.
     private func chromeFramed(_ element: XCUIElement, in app: XCUIApplication, actionable: Bool = true) -> Bool {
         guard element.waitForExistence(timeout: 15) else {
-            XCTFail("Missing native chrome element")
+            XCTFail("Missing native chrome element: \(element.debugDescription)")
             return false
+        }
+        let initial = chromeWindowGeometry(app)
+        func safe(_ frame: CGRect, in geometry: (window: CGRect, status: CGRect?)) -> Bool {
+            guard !frame.isEmpty, geometry.window.insetBy(dx: -1, dy: -1).contains(frame) else { return false }
+            if let status = geometry.status, !status.isEmpty, frame.minY < status.maxY - 1 { return false }
+            return true
         }
         var previous: CGRect?
         var stableSince: Date?
+        var observation = "no element snapshot"
         let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            guard element.exists, !actionable || element.isHittable else {
+            guard let snapshot = try? element.snapshot() else {
                 previous = nil
                 stableSince = nil
+                observation = "element disappeared"
                 return false
             }
-            let frame = element.frame
-            let window = app.frame
-            guard !frame.isEmpty, window.insetBy(dx: -1, dy: -1).contains(frame) else {
-                previous = nil
-                stableSince = nil
-                return false
-            }
-            let status = app.statusBars.firstMatch
-            if status.exists && !status.frame.isEmpty && frame.minY < status.frame.maxY - 1 {
+            let frame = snapshot.frame
+            let hit = !actionable || element.isHittable
+            observation = "frame=\(frame), hittable=\(hit), window=\(initial.window), status=\(String(describing: initial.status))"
+            guard hit, safe(frame, in: initial) else {
                 previous = nil
                 stableSince = nil
                 return false
@@ -344,8 +368,14 @@ final class TripventoryLaunchTests: XCTestCase {
             }
             return stableSince.map { Date().timeIntervalSince($0) >= 0.35 } ?? false
         }, object: nil)
-        guard XCTWaiter.wait(for: [settled], timeout: 15) == .completed else {
-            XCTFail("Native chrome did not settle into a visible safe frame")
+        guard XCTWaiter.wait(for: [settled], timeout: 15) == .completed, let stableFrame = previous else {
+            XCTFail("Native chrome did not settle into a visible safe frame: \(element.debugDescription); \(observation)")
+            return false
+        }
+        let final = chromeWindowGeometry(app)
+        guard let snapshot = try? element.snapshot(), snapshot.frame == stableFrame,
+              safe(snapshot.frame, in: final), !actionable || element.isHittable else {
+            XCTFail("Native chrome changed or became unsafe immediately after settlement: \(element.debugDescription); stable=\(stableFrame), window=\(final.window), status=\(String(describing: final.status))")
             return false
         }
         return true
