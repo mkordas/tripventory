@@ -855,6 +855,8 @@ def run(args):
         fp_pg.wait_for_selector("#dna-results .atlas-card p:not(.dna-example p)")
         capture_result(fp_pg, "dna-selected.png", "/travel-personality")
         fp_pg.goto(f"{base}/compare", wait_until="networkidle")
+        assert fp_pg.input_value("#cmp-a") and fp_pg.locator("#cmp-example").is_hidden()
+        fp_pg.fill("#cmp-a", "")
         fp_pg.click("#cmp-example")
         fp_pg.wait_for_function("document.querySelector('#cmp-inter').textContent === '2'")
         capture_result(fp_pg, "compare-result.png", "/compare")
@@ -869,9 +871,10 @@ def run(args):
         arc = fp_pg.locator("#fm-arcs path").get_attribute("d")
         assert arc.count("M") == 2 and "NaN" not in arc
         fp_pg.goto(f"{base}/fingerprint", wait_until="networkidle")
-        clear_all_stores(fp_pg)
-        fp_pg.reload(wait_until="networkidle")
+        fp_pg.evaluate("async () => await TripventoryGuest.applyDelta({removeCountries: TripventoryGuest.loadState().selected})")
         fp_pg.evaluate("async () => await TripventoryGuest.applyDelta({addCountries:['TUV'], setDefinition:'UN_193'})")
+        fp_pg.wait_for_function("document.querySelector('#fp-count-heading').textContent.includes('1 / 193')")
+        assert fp_pg.locator("#fp-dynamic-svg [data-key]").count() == 1
         fp_pg.wait_for_selector('#fp-dynamic-svg [data-key="TUV"]')
         assert "1" not in fp_pg.locator("#fp-dynamic-svg text").all_text_contents()
         capture_result(fp_pg, "fingerprint-single-island.png", "/fingerprint")

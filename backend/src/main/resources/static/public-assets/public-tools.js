@@ -121,6 +121,7 @@
     const INVITE_IDB_VERSION = 1;
     const STATUS_BATCH_SIZE = 50;
 
+    const sample = document.getElementById("cmp-example");
     const aEl = document.getElementById("cmp-a");
     const bEl = document.getElementById("cmp-b");
     const defEl = document.getElementById("cmp-def");
@@ -417,6 +418,7 @@
     }
 
     function updateDisclosure() {
+      refreshSample();
       if (!discEl) return;
       const def = defEl?.value || "UN_193";
       const disclosure = t("js.compare.invite_disclosure", invitationDefinitionLabel(def), 7);
@@ -930,7 +932,7 @@
 
     window.addEventListener("hashchange", () => {
       if ((location.hash || "").startsWith("#invite=") || (location.hash || "").startsWith("#cmp=")) {
-        handleIncomingHash();
+        handleIncomingHash().finally(refreshSample);
       }
     });
     window.addEventListener("pageshow", (ev) => {
@@ -954,15 +956,14 @@
       }
     });
 
-    const sample = document.getElementById("cmp-example");
     function refreshSample() {
-      if (sample) sample.hidden = !!(location.hash || aEl.value || bEl.value);
+      if (sample) sample.hidden = !!(location.hash || activeRecipientToken || pendingLegacyPayload || aEl.value || bEl.value);
     }
     refreshSample();
     window.addEventListener("hashchange", refreshSample);
     for (const field of [aEl, bEl]) field.addEventListener("input", refreshSample);
     sample?.addEventListener("click", () => {
-      if (location.hash || aEl.value || bEl.value) return;
+      if (location.hash || activeRecipientToken || pendingLegacyPayload || aEl.value || bEl.value) return;
       aEl.value = "POL, ITA, JPN";
       bEl.value = "POL, JPN, ISL, BRA";
       refreshSample();
@@ -995,7 +996,7 @@
       // Input may have been entered while the index was loading. Refresh its
       // preview before processing a legacy link or awaiting recipient details.
       updateDisclosure();
-      handleIncomingHash();
+      handleIncomingHash().finally(refreshSample);
     });
   }
 
