@@ -528,6 +528,7 @@ class GenerateArtRegistryTest(unittest.TestCase):
         self.assertIn("roof", result["icon_guidance"])
 
     def test_draft_validation_rejects_missing_or_inactive_concepts(self):
+        # Synthetic DRAFT, independent of production art being promoted to READY.
         _, rows = gen.read_tsv(gen.BRIEFS_DIR / "non-unesco-01.tsv")
         valid = rows[0]
         self.assertEqual([], gen.validate_brief_row(valid, "non-unesco/01"))
