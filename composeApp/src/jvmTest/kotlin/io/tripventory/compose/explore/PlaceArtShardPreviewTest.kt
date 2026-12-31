@@ -181,6 +181,12 @@ class PlaceArtShardPreviewTest {
             assertTrue(marker.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
             assertEquals(id, opened.value)
             capture("entity-place-art-ready-inked", "detail")
+            if (id == "milford-sound") {
+                fun showsFjord(node: SemanticsNode): Boolean =
+                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Fiord" } == true ||
+                        node.children.any(::showsFjord)
+                assertTrue(scene.semanticsOwners.any { showsFjord(it.unmergedRootSemanticsNode) }, "Milford Sound label")
+            }
         } finally {
             scene.close()
             client.close()
