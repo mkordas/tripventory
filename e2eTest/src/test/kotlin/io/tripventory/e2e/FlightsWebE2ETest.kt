@@ -226,7 +226,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true, afterRecordsOpen = {
             page.waitForCondition { held != null }
             assertThat(page.locator("#record-observed-highest")).hasCount(0)
-            tabTo("record-airport-north")
+            // The cached record is mounted and the disclosure still owns focus.
+            // One real Tab must enter it, not skip the lazy grid for the form.
+            assertThat(page.locator("#record-airport-north")).isVisible()
+            assertThat(page.locator("#flight-airport-tools-focused")).isVisible()
+            page.keyboard().press("Tab")
             assertThat(page.locator("#record-airport-north-focused")).isVisible()
             // Release the real backend request only after the user has focused the
             // already-rendered cached airport record. The production response is unchanged.
@@ -2409,6 +2413,69 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
             captureEvidence("airport-estimate-phone", stable = true)
         }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone shows the Crown Jewels reason for Saba in the Airport Passport`() = withFailureArtifact {
+        val jewel = openSabaPassport()
+        jewel.scrollComposeInMainList(verticalInset = 88.0)
+        page.waitForCondition {
+            val card = jewel.boundingBox() ?: return@waitForCondition false
+            val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+            card.y >= 0 && card.y + card.height <= nav.y - 8
+        }
+        captureEvidence("airport-card-jewel-phone", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `wide Airport Passport shows the Saba Crown Jewel beside its identity`() = withFailureArtifact {
+        val jewel = openSabaPassport()
+        val left = page.locator("#airport-passport-left")
+        val right = page.locator("#airport-passport-right")
+        assertThat(left.locator("#airport-passport-header")).containsText("Juancho")
+        assertThat(right.locator("#airport-passport-crown-jewel")).containsText("Saba's 400 m runway")
+        jewel.scrollComposeInMainList(minimumStableMillis = 350L)
+        val header = checkNotNull(page.locator("#airport-passport-header").boundingBox())
+        val reason = checkNotNull(jewel.boundingBox())
+        assertTrue(header.x + header.width <= reason.x, "The reason belongs in the right column")
+        captureEvidence("airport-card-jewel-wide", stable = true)
+    }
+
+    private fun openSabaPassport(): Locator {
+        // Simulate first-use failure of the optional catalogue resource, without
+        // masking the real directory/profile response or altering browser evidence.
+        var reasonRequests = 0
+        page.route("**/files/catalogue/airport-crown-jewels-1-i18n/**") { route ->
+            reasonRequests++
+            route.abort()
+        }
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-header").waitFor()
+        page.openAirportTools()
+        revealBelow(page.locator("#airport-search"), frame = false)
+        page.locator("#airport-search").scrollComposeInMainList(minimumStableMillis = 350L)
+        val directory = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=SAB") },
+            { page.fillCompose("Search airports", "SAB") },
+        )
+        assertTrue(directory.ok(), "Airport search must return a successful response for SAB")
+        val result = page.locator("#airport-result-SAB")
+        revealBelow(result, frame = false)
+        val profile = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/SAB") },
+            { result.clickComposeInMainList(horizontalFraction = 0.25, minimumStableMillis = 350L) },
+        )
+        assertTrue(profile.ok(), "Saba passport must load successfully")
+        assertThat(page.locator("#airport-passport-header")).containsText("Juancho")
+        val jewel = page.locator("#airport-passport-crown-jewel")
+        assertThat(jewel).containsText("Airport Crown Jewels")
+        assertThat(jewel).containsText("Saba's 400 m runway")
+        assertEquals(0, reasonRequests, "Crown Jewels copy must be embedded and require no resource request")
+        return jewel
     }
 
     // FMN has FAA boardings and no verified total. Use the same real directory/profile flow on both layouts.
