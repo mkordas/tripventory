@@ -17,6 +17,23 @@ MERGE = "5" * 40
 BASE = "6" * 40
 MARKER = "TV Preview 123.1 " + SHA[:12]
 
+class DevContainerProductionBuildContract(unittest.TestCase):
+    def test_preview_smoke_uses_production_wasm_compiler_heap(self):
+        workflow = (ROOT / ".github/workflows/devcontainer.yml").read_text()
+        ci = (ROOT / ".github/workflows/ci.yml").read_text()
+        build = workflow.split("- name: Build preview artifacts once", 1)[1].split(
+            "- name: Smoke test cold and warm Lite runtime", 1
+        )[0]
+        # The production linker needs this already-established CI heap budget.
+        # Keep the actual production target graph and bundle, not a debug substitute.
+        args = next(line.strip().split() for line in build.splitlines() if "./gradlew " in line)
+        self.assertIn("-Pkotlin.daemon.jvmargs=-Xmx4g", args)
+        self.assertIn("scope+=(-Pkotlin.daemon.jvmargs=-Xmx4g)", ci)
+        self.assertIn(":backend:bootJar", args)
+        self.assertIn(":composeApp:wasmJsBrowserDistribution", args)
+        self.assertIn("composeApp/build/dist/wasmJs/productionExecutable", build)
+
+
 MOCK = r'''#!/usr/bin/env python3
 import json, os, sys, subprocess
 from pathlib import Path
