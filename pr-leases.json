@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1253": {
+      "owner": "dot-b0935-native-safe-area",
+      "expectedHead": "1068f6d0e7c1f4c8615ea772b93b01729d8d80a9",
+      "baseHead": "e42c5c49f88c9458b7a7fd1288f87050956548e6",
+      "leaseUntil": "2026-12-31T08:44:00.690Z"
+    }
+  }
 }
