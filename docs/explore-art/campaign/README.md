@@ -9,8 +9,8 @@ The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Vali
 | 01 | TV-837 | non-unesco/01 | 26 | 26 | 26 | 26 | 26 | [Approved](01/approval.json) · [Ticket](../../implementation/status/TV-837.md) |
 | 02 | TV-838 | non-unesco/02 | 26 | 26 | 26 | 26 | 26 | [Approved](02/approval.json) · [Ticket](../../implementation/status/TV-838.md) |
 | 03 | TV-839 | non-unesco/03 | 26 | 26 | 26 | 26 | 26 | [Approved](03/approval.json) · [Ticket](../../implementation/status/TV-839.md) |
-| 04 | TV-840 | non-unesco/04 | 26 | 26 | 26 | 26 | 0 | [Awaiting owner review](../../implementation/status/TV-840.md) |
-| 05 | TV-841 | non-unesco/05 | 26 | 4 | 4 | 4 | 4 | Pending |
+| 04 | TV-840 | non-unesco/04 | 26 | 26 | 26 | 26 | 26 | [Approved](04/approval.json) · [Ticket](../../implementation/status/TV-840.md) |
+| 05 | TV-841 | non-unesco/05 | 26 | 4 | 4 | 4 | 4 | [In progress](../../implementation/status/TV-841.md) |
 | 06 | TV-842 | non-unesco/06 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 07 | TV-843 | non-unesco/07 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 08 | TV-844 | non-unesco/08 | 25 | 1 | 1 | 1 | 1 | Pending |
@@ -139,4 +139,8 @@ The owner approved all 26 drawings in revision 1. [G5 evidence](03/approval.json
 - [Technical sheet](../../../catalogue-art/reviews/non-unesco/04/contact-sheet.png) SHA-256 `59ed92b3ef63b8aabf5cbf306be9db8ac6bf60eae2e747114ba76c4e7e845e5d`. Preview pack 33,187 bytes plus a 765-byte index. Protected package unchanged.
 - 71 JVM tests passed, with 104 keys and 27 map-to-detail cases including [four new examples](04/app-r2.png). The preview uses fixture data. Device and browser checks and release packaging remain open.
 
-Wait for owner review before TV-841.
+The owner approved all 26 drawings in revision 2. [G5 evidence](04/approval.json) records the reviewed hashes. Platform checks and publication are separate.
+
+## TV-841
+
+Preparing 22 new drawings alongside the four approved golden drawings.
