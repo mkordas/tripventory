@@ -98,6 +98,60 @@ class AutopilotBackendIntegrationTest {
     }
 
     @Test
+    fun flightSplitMovesLandingOnceAndKeepsMeasuredAirborneGeometry() {
+        val trip = createTrip(owner)
+        jdbc.update("UPDATE road_trip_entry SET status = 'RECORDING', ended_at = NULL WHERE id = ?", trip)
+        val flight = UUID.randomUUID()
+        val departure = Instant.now().minusSeconds(600).truncatedTo(java.time.temporal.ChronoUnit.MILLIS)
+        val landing = departure.plusSeconds(540)
+        val dep = java.sql.Timestamp.from(departure)
+        val arr = java.sql.Timestamp.from(landing)
+        jdbc.update(
+            "INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at) VALUES (?, ?, 'FLIGHT', 'PLANNED', ?, ?)",
+            flight, owner, dep, arr
+        )
+        val airports = jdbc.query(
+            "SELECT geo_entity_id FROM airport_detail WHERE current_iata_code IS NOT NULL ORDER BY geo_entity_id LIMIT 2",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }
+        )
+        jdbc.update(
+            """INSERT INTO flight_activity(activity_id, user_id, provider_code, provider_candidate_id, flight_number,
+                     origin_airport_id, destination_airport_id,
+                     scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                     scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at, flight_status)
+                 VALUES (?, ?, 'MANUAL', ?, 'FR123', ?, ?, ?, 'UTC', '+00:00', ?, ?, 'UTC', '+00:00', ?, 'PLANNED')""",
+            flight, owner, flight.toString(), airports[0], airports[1],
+            departure.atOffset(java.time.ZoneOffset.UTC).toLocalDateTime(), dep,
+            landing.atOffset(java.time.ZoneOffset.UTC).toLocalDateTime(), arr
+        )
+        val points = listOf(-30L, 10L, 20L, 30L, 540L, 550L).mapIndexed { i, delay ->
+            io.tripventory.roadtrips.application.TrackPointInput(
+                UUID.randomUUID(), i.toLong(), departure.plusSeconds(delay), 45.0, 10.0 + i * 0.02, 5.0,
+                speedMetersPerSecond = if (i in 1..3) 170.0 else 4.0
+            )
+        }
+        roadTrips.appendTrackPoints(owner, trip, points)
+        val request = FlightSplitRequestDto(flight.toString(), departure.toEpochMilli(), true,
+            landing.toEpochMilli(), clientMutationId = UUID.randomUUID().toString())
+        val result = segments.flightSplit(owner, trip, request)
+        assertEquals(result, segments.flightSplit(owner, trip, request))
+        val next = UUID.fromString(checkNotNull(result.nextTripId))
+        val air = segments.listSegments(owner, trip).single { it.linkedFlightId == flight.toString() }
+        assertEquals(1L, air.startSequenceNo)
+        assertEquals(3L, air.endSequenceNo)
+        assertTrue(air.distanceMeters in 3000.0..3300.0)
+        val before = roadTrips.get(owner, trip).trackPoints
+        val after = roadTrips.get(owner, next).trackPoints
+        assertEquals(points.take(4).map { it.clientSampleId }, before.map { it.clientSampleId })
+        assertEquals(points.takeLast(2).map { it.clientSampleId }, after.map { it.clientSampleId })
+        assertEquals(listOf(0L, 1L), after.map { it.sequenceNo })
+        assertTrue(after.first().discontinuityBefore)
+        assertThrows(IllegalArgumentException::class.java) {
+            segments.flightSplit(owner, trip, request.copy(nextTripStartEpochMillis = landing.plusSeconds(1).toEpochMilli()))
+        }
+    }
+
+    @Test
     fun discontinuousPublicTrackPersistsRoundTripAndExcludesHiddenDistance() {
         val tripId = createTrip(owner)
         jdbc.update("UPDATE road_trip_entry SET status = 'RECORDING', ended_at = NULL WHERE id = ?", tripId)

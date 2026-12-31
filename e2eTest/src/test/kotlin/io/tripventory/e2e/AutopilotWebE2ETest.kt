@@ -40,7 +40,7 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         val started = com.google.gson.JsonParser.parseString(startResp.body()).asJsonObject
         val tripId = started.get("id").asString
         val startedAt = Instant.parse(started.get("startedAt").asString)
-        val sampleInstants = (0..7).map { startedAt.plusSeconds(it * 5L) }
+        val sampleInstants = (0..7).map { startedAt.minusSeconds((7 - it) * 5L) }
         val pointsBody = sampleInstants.mapIndexed { i, time ->
             """{"clientSampleId":"${UUID.randomUUID()}","sequenceNo":$i,"recordedAt":"$time",
                 "latitude":${44.0 - i * 0.007},"longitude":${9.0 - i * 0.009},
@@ -150,7 +150,7 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         val startedAt = Instant.parse(started.get("startedAt").asString)
         // Compress the synthetic timestamps around the real server recording start;
         // the production clock-skew guard must remain unchanged.
-        val sampleInstants = (0..5).map { startedAt.plusMillis(it.toLong()) }
+        val sampleInstants = (0..5).map { startedAt.minusMillis((5 - it).toLong()) }
         val pointsBody = """{"points":[
             {"clientSampleId":"00000000-0000-4000-8000-000000000101","sequenceNo":0,"recordedAt":"${sampleInstants[0]}","latitude":45.765,"longitude":10.810,"accuracyMeters":6.0,"speedMetersPerSecond":4.5,"altitudeMeters":65.0},
             {"clientSampleId":"00000000-0000-4000-8000-000000000102","sequenceNo":1,"recordedAt":"${sampleInstants[1]}","latitude":45.775,"longitude":10.806,"accuracyMeters":6.0,"speedMetersPerSecond":4.5,"altitudeMeters":68.0},

@@ -335,6 +335,16 @@ class RoadTripSegmentService(
             Timestamp.from(finishInstant), tripId, userId
         )
         if (changed != 1) throw staleTopology("Flight split requires the active recording")
+        // A trip started at the gate may have no occupied ground interval.
+        val groundStart = startedAt?.takeIf { it.isBefore(finishInstant) }
+        val activityChanged = jdbc.update(
+            """UPDATE activity SET status = 'COMPLETED', occupied_start_at = ?, occupied_end_at = ?,
+                      row_version = row_version + 1, updated_at = now()
+                 WHERE user_id = ? AND id = (SELECT activity_id FROM road_trip_entry WHERE id = ?)
+                   AND deleted_at IS NULL""",
+            groundStart?.let { Timestamp.from(it) }, groundStart?.let { Timestamp.from(finishInstant) }, userId, tripId
+        )
+        if (activityChanged != 1) throw staleTopology("Recording activity changed")
         val existing = listSegments(userId, tripId)
         if (request.startNextTrip && existing.any { it.endEpochMillis >= endMs }) {
             throw staleTopology("Resolve edits overlapping the landing before splitting")
