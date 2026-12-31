@@ -29,7 +29,7 @@
   "ownerReview": {
     "interval": 280,
     "unit": "new drawings",
-    "pending": 274,
+    "pending": 313,
     "queue": [
       {
         "ticket": "TV-846",
@@ -373,6 +373,55 @@
           "unesco-1145",
           "unesco-1760",
           "unesco-1230"
+        ]
+      },
+      {
+        "ticket": "TV-853",
+        "shard": "unesco-cultural/09",
+        "artworkCommit": "497d33762ed446473990bf484dfd547e60424f08",
+        "evidenceCommit": "db138dcc1b486ec2ae7826164a68811af2fcfc7d",
+        "revision": 1,
+        "newDrawings": 39,
+        "artKeys": [
+          "unesco-1748",
+          "unesco-1667",
+          "unesco-1224",
+          "unesco-1532",
+          "unesco-1477",
+          "unesco-816",
+          "unesco-1666",
+          "unesco-977",
+          "unesco-976",
+          "unesco-737",
+          "unesco-1324",
+          "unesco-817",
+          "unesco-738",
+          "unesco-1439",
+          "unesco-1740",
+          "unesco-1319",
+          "unesco-1562",
+          "unesco-736",
+          "unesco-1498",
+          "unesco-1587",
+          "unesco-479",
+          "unesco-481",
+          "unesco-201",
+          "unesco-451",
+          "unesco-561",
+          "unesco-200",
+          "unesco-450",
+          "sight-sigiriya",
+          "unesco-1110",
+          "unesco-1339",
+          "sight-bagan-temples",
+          "unesco-1444",
+          "unesco-1621",
+          "unesco-1440",
+          "unesco-1081",
+          "unesco-1382",
+          "unesco-1759",
+          "unesco-1396",
+          "unesco-1734"
         ]
       }
     ]
