@@ -491,10 +491,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val removes = page.locator("[id^=collection-remove-]")
         assertThat(removes).hasCount(0)
         val edit = page.locator("#collection-edit-members")
-        edit.scrollComposeInMainList(minimumStableMillis = 350L)
-        edit.clickPaintedControl("main-scroll-list")
+        // The list reflows when the search results close. Resolve the visible target
+        // inside the list for the tap, as on the phone layout below.
+        edit.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(edit).containsText("Done")
         assertThat(removes).hasCount(1)
-        assertThat(page.locator("#collection-edit-members")).containsText("Done")
         removes.first().scrollComposeIntoView()
         captureEvidence("collections-personal-edit-wide")
         page.setViewportSize(390, 844)

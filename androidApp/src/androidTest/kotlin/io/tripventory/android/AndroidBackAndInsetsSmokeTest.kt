@@ -45,6 +45,11 @@ class AndroidBackAndInsetsSmokeTest {
             rule.onNodeWithTag("settings-screen").assertIsDisplayed()
             if (attempt == 0) pressSystemBack()
             else rule.onNodeWithTag("settings-back").assertIsDisplayed().performClick()
+            // Key injection may return before Android dispatches Back to the Compose owner.
+            // Observe the actual transition without sending another Back or bypassing the UI.
+            rule.waitUntil(timeoutMillis = 5_000L) {
+                rule.onAllNodes(hasTestTag("settings-screen")).fetchSemanticsNodes().isEmpty()
+            }
             rule.onNodeWithTag("settings-screen").assertDoesNotExist()
             rule.onNodeWithTag("navigation-explore").assertIsSelected()
             assertTopSafeArea("explore-phone-header")
