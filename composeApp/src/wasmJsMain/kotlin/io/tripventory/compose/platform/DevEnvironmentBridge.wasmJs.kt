@@ -45,3 +45,22 @@ actual fun platformSubscribeDevEvents(
     onMessage: (String) -> Unit,
     onDisconnected: () -> Unit
 ): () -> Unit = browserSubscribeEventSource(url, onMessage, onDisconnected)
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("""(tag, x, y, width, height) => {
+    if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    if (tag !== 'overview-sets' && tag !== 'overview-countries') return;
+    const frames = window.__tripventoryOverviewDisclosureLayout ??= Object.create(null);
+    if (location.hash !== '#/overview' || ![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+        delete frames[tag];
+    } else {
+        frames[tag] = { route: location.hash, rect: [x, y, width, height] };
+    }
+}""")
+private external fun recordOverviewDisclosureLayout(
+    tag: String, x: Double, y: Double, width: Double, height: Double,
+)
+
+internal actual fun platformRecordOverviewDisclosureLayout(
+    tag: String, x: Double, y: Double, width: Double, height: Double,
+) = recordOverviewDisclosureLayout(tag, x, y, width, height)
