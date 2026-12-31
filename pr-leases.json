@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1195": {
+      "owner": "dot-c0909-aviation-integrate",
+      "expectedHead": "7a7c7c2923b1d3f191dec222bf8ea3ff63b7f74e",
+      "baseHead": "e42c5c49f88c9458b7a7fd1288f87050956548e6",
+      "leaseUntil": "2026-12-31T08:17:50.865Z"
+    }
+  }
 }
