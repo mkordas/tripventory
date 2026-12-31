@@ -1,0 +1,85 @@
+name: Public Web Verify & Visual Review
+on:
+  pull_request:
+    paths:
+      - "backend/src/main/kotlin/io/tripventory/publicweb/**"
+      - "backend/src/main/resources/public-web/**"
+      - "backend/src/main/resources/static/public-assets/**"
+      - "backend/src/main/resources/db/migration/V1244*"
+      - "backend/src/test/kotlin/io/tripventory/publicweb/**"
+      - "scripts/verify-public-web.py"
+      - ".github/workflows/public-web-verify.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-web-verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  public-web-verify:
+    name: Public web E2E, QR decode and visual artifacts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_DB: tripventory
+          POSTGRES_USER: tripventory
+          POSTGRES_PASSWORD: tripventory-ci-local-only
+        ports:
+          - "127.0.0.1:5432:5432"
+        options: >-
+          --health-cmd="pg_isready -U tripventory -d tripventory"
+          --health-interval=2s
+          --health-timeout=3s
+          --health-retries=40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build backend bootJar
+        run: ./gradlew :backend:bootJar -Ptripventory.backendOnly=true --no-daemon
+      - name: Set up Python Playwright, Chromium, zxing-cpp and Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-client
+          python3 -m pip install --disable-pip-version-check --quiet playwright zxing-cpp pillow
+          python3 -m playwright install --with-deps chromium
+      - name: Run verify-public-web.py against live PostGIS backend
+        env:
+          SERVER_PORT: "8081"
+          TRIPVENTORY_PUBLIC_WEB_INDEXABLE: "false"
+          GOOGLE_OAUTH_CLIENT_IDS: "synth-ci-client.apps.googleusercontent.com"
+          SPRING_DATASOURCE_URL: "jdbc:postgresql://127.0.0.1:5432/tripventory"
+          SPRING_DATASOURCE_USERNAME: "tripventory"
+          SPRING_DATASOURCE_PASSWORD: "tripventory-ci-local-only"
+          PGPASSWORD: "tripventory-ci-local-only"
+        run: |
+          set -euo pipefail
+          jar="$(find backend/build/libs -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' | head -n 1)"
+          test -n "$jar"
+          mkdir -p build/public-web-review
+          java -jar "$jar" > build/public-web-review/backend.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          python3 scripts/verify-public-web.py \
+            --base http://127.0.0.1:8081 \
+            --out-dir build/public-web-review \
+            --pg-host 127.0.0.1 \
+            --pg-port 5432 \
+            --pg-user tripventory \
+            --pg-db tripventory
+          rm -f build/public-web-review/backend.log
+      - name: Upload sanitized public web visual review artifacts
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: public-web-visual-review
+          overwrite: true
+          path: build/public-web-review/**
+          if-no-files-found: warn
+          retention-days: 14

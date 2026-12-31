@@ -366,7 +366,7 @@ internal fun UnvisitedAirportsPanel(
         }
         if (showMethod) Text(strings.text(UiTextAviation.UV_INTRO), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         if (!figuresLoaded) {
-            LoadingState()
+            LoadingState(tag = "overview-unvisited-airports-loading")
             return@Column
         }
         if (!hasFigures) {
@@ -375,7 +375,7 @@ internal fun UnvisitedAirportsPanel(
             return@Column
         }
         if (historyGate == UnvisitedHistoryGate.LOADING) {
-            LoadingState()
+            LoadingState(tag = "overview-unvisited-airports-loading")
             return@Column
         }
         if (historyGate != UnvisitedHistoryGate.ALLOWED) {
@@ -391,7 +391,7 @@ internal fun UnvisitedAirportsPanel(
             return@Column
         }
         if (rows == null) {
-            LoadingState()
+            LoadingState(tag = "overview-unvisited-airports-loading")
             return@Column
         }
         if (!historyKnown) {
