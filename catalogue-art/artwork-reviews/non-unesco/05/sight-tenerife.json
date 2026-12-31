@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-tenerife",
+    "svgSha256": "3077fe4829dd984f10b2811a7399d05e799e057101b497e31242c0fbe1b2a897",
+    "placeSha256": "3dd08fcb13c97e260979a28c448fd3a5ff7114eda7a536a68706421149b3890e",
+    "briefSha256": "d27150c4643e8c6e8b1003360c5c27c4f8d011c40e23d5e4bbaf0f4bf44b051b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8862694801b98b88b3f8c47ba3c7da84253160cd210bd2d6a2e1800e52c787ac",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/med5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.672463768115942,
+        "nearestArtKey": "sight-white-desert",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "umbrella-shaped Drago Milenario tree with thick branching trunk",
+            "small rocky garden base"
+        ],
+        "notes": "A thick fluted trunk divides into radiating branches under a broad crown of rounded green clusters. Flared roots meet a low rocky garden bed.",
+        "inputBinding": [
+            "3077fe4829dd984f10b2811a7399d05e799e057101b497e31242c0fbe1b2a897",
+            "3dd08fcb13c97e260979a28c448fd3a5ff7114eda7a536a68706421149b3890e",
+            "d27150c4643e8c6e8b1003360c5c27c4f8d011c40e23d5e4bbaf0f4bf44b051b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8862694801b98b88b3f8c47ba3c7da84253160cd210bd2d6a2e1800e52c787ac",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Madeira",
+                    "Sardinia",
+                    "Mallorca",
+                    "São Miguel, Azores",
+                    "Tenerife"
+                ],
+                "selectedCandidate": "Tenerife",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Tenerife",
+                "inputBinding": [
+                    "3077fe4829dd984f10b2811a7399d05e799e057101b497e31242c0fbe1b2a897",
+                    "3dd08fcb13c97e260979a28c448fd3a5ff7114eda7a536a68706421149b3890e",
+                    "d27150c4643e8c6e8b1003360c5c27c4f8d011c40e23d5e4bbaf0f4bf44b051b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8862694801b98b88b3f8c47ba3c7da84253160cd210bd2d6a2e1800e52c787ac",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b08478c2ad4972f037bc17cd85ec8187ac9ddce63bb5a3b751a7146f5a6b5666"
+            }
+        ]
+    }
+}
