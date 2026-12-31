@@ -48,8 +48,9 @@ class DealsWebE2ETest : WebE2ESupport() {
         captureEvidence("deals-details-wide")
         page.navigate("$webBaseUrl/#/explore/map")
         page.reload()
+        if (requireNotNull(page.viewportSize()).width >= 800) page.locator("#explore-map-zoom-in").first().waitFor()
         page.locator("#explore-deals").waitFor()
-        page.locator("#explore-deals").clickCompose()
+        page.locator("#explore-deals").clickCompose(minimumStableMillis=200)
         assertThat(page.getByText("204.28 PLN · WDC")).isVisible()
         assertThat(page.locator("#deal-undo-FNC")).hasCount(0)
     }
@@ -135,8 +136,9 @@ class DealsWebE2ETest : WebE2ESupport() {
             "destinationCity":"Tenerife","country":"ES","region":"CANARIES_MADEIRA","island":true,
             "regular":31900,"checked":"2026-12-31T12:00:00Z","expires":"2030-01-16T09:00:00Z"}]}""")
         page.navigate("$webBaseUrl/#/explore/map")
+        if (requireNotNull(page.viewportSize()).width >= 800) page.locator("#explore-map-zoom-in").first().waitFor()
         page.locator("#explore-deals").waitFor()
-        page.locator("#explore-deals").clickCompose()
+        page.locator("#explore-deals").clickCompose(minimumStableMillis=200)
         saveAction("#deals-origin-BOTH")
         assertThat(page.locator("#deal-fixture")).isVisible()
         assertThat(page.getByText("239.06 PLN")).isVisible()
@@ -173,8 +175,9 @@ class DealsWebE2ETest : WebE2ESupport() {
 
     private fun openFilters() {
         page.navigate("$webBaseUrl/#/explore/map")
+        if (requireNotNull(page.viewportSize()).width >= 800) page.locator("#explore-map-zoom-in").first().waitFor()
         page.locator("#explore-deals").waitFor()
-        page.locator("#explore-deals").clickCompose()
+        page.locator("#explore-deals").clickCompose(minimumStableMillis=200)
         assertThat(page.locator("#deals-no-origin")).isVisible()
         saveAction("#deals-origin-BOTH")
         assertThat(page.locator("#deals-empty")).isVisible()

@@ -65,7 +65,7 @@ internal class DealConfirmation(private val jdbc: JdbcTemplate, private val rada
         val time = checked.atOffset(ZoneOffset.UTC)
         val canonical = fingerprint(input)
         // A refresh replaces only its own fare. The read projection joins comparable live fares.
-        val projected = offer.copy(regular=price.takeUnless { club },club=price.takeIf { club },
+        val projected = offer.copy(clubEvidence=null,regular=price.takeUnless { club },club=price.takeIf { club },
             id=UUID.nameUUIDFromBytes((canonical ?: "${input.lead}|${offer.outbound}|${offer.inbound}|$club|${offer.bagKg}|${offer.selfTransfer}").toByteArray()).toString(),
             expires=deadline.toString(),placeId=null,placeName=null,onwardKm=null)
         val publish = projected.qualifyingFares(policy) != null

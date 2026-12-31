@@ -89,18 +89,25 @@ internal class Publication(private val jdbc: JdbcTemplate, private val policy: R
                 if (!demo && provider != row.source) continue
                 val validity = if (demo) Instant.parse(row.expires) else deadline(origin,row) ?: continue
                 val expires = minOf(Instant.parse(end),validity,now.plusSeconds(60)).toString()
-                val next = qualified.copy(expires=expires)
+                val next = qualified.copy(expires=expires,clubEvidence=null)
                 val previous = result[row.id]
                 if (previous == null) result[row.id] = next
-                else if (previous.source == next.source && previous.bookingUrl == next.bookingUrl) {
-                    result[row.id] = previous.copy(
-                        regular=listOfNotNull(previous.regular,next.regular).minOrNull(),
-                        club=listOfNotNull(previous.club,next.club).minOrNull(),
-                        expires=minOf(Instant.parse(previous.expires),Instant.parse(expires)).toString())
-                }
+                else if (!demo) result[row.id] = mergeFares(previous,next)
                 if (result.size >= limit) return result.values.toList()
             }
         } while (chunk.size == 256)
         return result.values.toList()
     }
+}
+
+/** Only validated single-fare receipts with the same itinerary fingerprint reach this projection. */
+internal fun mergeFares(first: Deal, second: Deal): Deal {
+    val candidates = listOf(first,second)
+    val standard = candidates.filter { it.regular != null }.minByOrNull { it.regular!! }
+    val member = candidates.filter { it.club != null }.minByOrNull { it.club!! }?.forMember(true)
+    if (standard == null) return requireNotNull(member)
+    if (member == null || member.club!! >= standard.regular!!) return standard.copy(club=null,clubEvidence=null)
+    return standard.copy(club=member.club,
+        clubEvidence=ClubEvidence(member.source,requireNotNull(member.bookingUrl),member.checked,member.genericLink),
+        expires=minOf(Instant.parse(standard.expires),Instant.parse(member.expires)).toString())
 }

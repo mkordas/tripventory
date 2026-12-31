@@ -145,12 +145,27 @@ internal const val retainedLead = """(l.test OR (
 @Component
 internal class DealExpiry(private val jdbc: JdbcTemplate) {
     @Scheduled(fixedDelay = 60000)
+    @org.springframework.transaction.annotation.Transactional
     fun clean() {
+        jdbc.queryForList("SELECT pg_advisory_xact_lock(1291,2)")
         jdbc.update("""DELETE FROM deal_hint h WHERE expires_at<=now() OR (NOT test AND
             (SELECT count(*) FROM deal_grant g WHERE g.source IN ('API.SH',h.provider)
             AND g.retrieval AND g.history AND g.commercial AND g.checked_at<=now() AND g.until_at>now()
             AND h.fetched_at+g.ttl_seconds*interval '1 second'>now())<>2)""")
-        jdbc.update("DELETE FROM deal_variant WHERE rights_until<=now()")
+        jdbc.update("""DELETE FROM deal_variant v USING deal_lead l WHERE l.id=v.lead_id AND
+            (v.rights_until<=now() OR (NOT l.test AND NOT $retainedLead) OR
+            (NOT l.test AND (SELECT count(*) FROM deal_grant g WHERE
+            (g.source=v.provider OR (v.provider IN ('Ryanair','Wizz Air') AND g.source='API.SH'))
+            AND g.retrieval AND g.history AND g.commercial AND g.checked_at<=now() AND g.until_at>now()
+            AND v.verified_at+g.ttl_seconds*interval '1 second'>now())
+            <>CASE WHEN v.provider IN ('Ryanair','Wizz Air') THEN 2 ELSE 1 END))""")
+        jdbc.update("""DELETE FROM deal_confirmation c USING deal_lead l WHERE c.lead_id=l.id AND
+            ((c.kind='ITINERARY' AND NOT EXISTS (SELECT 1 FROM deal_variant v WHERE
+                v.lead_id=l.id AND v.verified_at=c.checked_at AND (v.itinerary->>'club' IS NOT NULL)=c.club))
+            OR (NOT l.test AND c.kind='CALENDAR' AND (SELECT count(*) FROM deal_grant g WHERE
+                g.source IN ('API.SH',CASE l.carrier WHEN 'W6' THEN 'Wizz Air' ELSE 'Ryanair' END)
+                AND g.retrieval AND g.history AND g.commercial AND g.checked_at<=now() AND g.until_at>now()
+                AND c.checked_at+g.ttl_seconds*interval '1 second'>now())<>2))""")
         jdbc.update("DELETE FROM deal_lead l WHERE expires_at<=now() OR NOT $retainedLead")
         jdbc.update("DELETE FROM deal_receipt WHERE received_at<now()-interval '7 days'")
     }

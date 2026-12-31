@@ -81,3 +81,23 @@ class FarePolicyTest {
         assertNull(pair.qualifyingFares(rules.copy(paused=true)))
     }
 }
+
+class FareEvidenceTest {
+    @Test fun membershipChangesLinkAndCheckTime() {
+        val standard = Deal("pair",emptyList(),regular=5800,region="EUROPE",country="PL",
+            checked="2026-12-31T12:00:00Z",expires="2026-12-31T12:03:00Z",
+            source="Wizz Air",bookingUrl="https://wizzair.com/standard")
+        val club = standard.copy(regular=null,club=5500,bookingUrl="https://wizzair.com/member",
+            checked="2026-12-31T12:01:00Z",expires="2026-12-31T12:10:00Z")
+        for (pair in listOf(standard to club,club to standard)) {
+            val result = io.tripventory.deals.infrastructure.mergeFares(pair.first,pair.second)
+            assertEquals(standard.bookingUrl,result.forMember(false).bookingUrl)
+            assertEquals(club.bookingUrl,result.forMember(true).bookingUrl)
+            assertEquals(club.checked,result.forMember(true).checked)
+            assertEquals(standard.expires,result.expires)
+            val improved = io.tripventory.deals.infrastructure.mergeFares(result,standard.copy(regular=4900))
+            assertNull(improved.club)
+            assertEquals(standard.bookingUrl,improved.forMember(true).bookingUrl)
+        }
+    }
+}

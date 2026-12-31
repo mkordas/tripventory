@@ -21,6 +21,9 @@ data class DealLeg(
     val localEnd get() = end.toLocalDateTime(TimeZone.of(toZone))
 }
 
+@Serializable
+data class ClubEvidence(val source: String, val url: String, val checked: String, val generic: Boolean)
+
 /** A checked price for one adult, economy including mandatory fees, in PLN grosz. */
 @Serializable
 data class Deal(
@@ -32,6 +35,7 @@ data class Deal(
     val bookingUrl: String? = null, val genericLink: Boolean = false,
     val destinationCity: String? = null,
     val countryId: String? = null, val island: Boolean? = null, val continent: String? = null,
+    val clubEvidence: ClubEvidence? = null,
 ) {
     val origin get() = outbound.first().from
     val destination get() = outbound.last().to
@@ -39,6 +43,12 @@ data class Deal(
     val stops get() = outbound.lastIndex + inbound.lastIndex.coerceAtLeast(0)
     val savings get() = if (regular != null && club != null && club < regular) regular - club else null
     fun price(wdc: Boolean) = if (wdc && club != null) minOf(regular ?: club, club) else regular
+
+    fun forMember(wdc: Boolean): Deal {
+        val evidence = clubEvidence ?: return this
+        if (!wdc || club == null || regular != null && regular <= club) return this
+        return copy(source=evidence.source,bookingUrl=evidence.url,checked=evidence.checked,genericLink=evidence.generic)
+    }
 
     fun eligible(now: Instant): Boolean = runCatching {
         val legs = outbound + inbound
@@ -144,7 +154,7 @@ data class DealFilter(
                     Segment.CHARTER -> d.charter
                     Segment.SAVED -> saved(d)
                 }
-        }.distinctBy { it.id }.sortedWith(comparator.thenBy { it.price(wdc) }.thenBy { it.id })
+        }.distinctBy { it.id }.map { it.forMember(wdc) }.sortedWith(comparator.thenBy { it.price(wdc) }.thenBy { it.id })
     }
 }
 
@@ -156,7 +166,7 @@ fun Deal.qualifyingFares(policy: RadarPolicy): Deal? {
     val standard = regular?.takeIf { it in 1..maximum }
     val member = club?.takeIf { it in 1..maximum && (standard == null || it < standard) }
     if (standard == null && member == null) return null
-    return copy(regular = standard, club = member)
+    return copy(regular = standard, club = member, clubEvidence = clubEvidence.takeIf { member != null })
 }
 
 @Serializable

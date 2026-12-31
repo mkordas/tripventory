@@ -142,6 +142,11 @@ class DealIntegrationTest {
         assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM deal_delivery",Int::class.java))
         jdbc.update("UPDATE deal_variant SET withdrawn=true")
         assertEquals("[]", DealFeed(jdbc, env).list())
+        jdbc.update("UPDATE deal_lead SET test=false WHERE id=?",receipt.lead)
+        jdbc.update("UPDATE deal_grant SET history=false WHERE source='Ryanair'")
+        tx.execute { io.tripventory.deals.infrastructure.DealExpiry(jdbc).clean() }
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM deal_confirmation WHERE lead_id=?",Int::class.java,receipt.lead))
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM deal_variant WHERE lead_id=?",Int::class.java,receipt.lead))
         val start = OffsetDateTime.now().minusDays(1)
         jdbc.update("INSERT INTO deal_budget VALUES (?,?,1000,998,false,true)", start, start.plusDays(31))
         val budget = DealBudget(jdbc)
