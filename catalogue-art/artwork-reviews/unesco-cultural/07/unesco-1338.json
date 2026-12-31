@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1338",
+    "svgSha256": "21dbfb71473afcb451e900deb8bc6a0fd02ee1994b7df4a64f5c630d51ee8913",
+    "placeSha256": "b4c356298aaa97b1bf22156dbc25a2b08b80567a32c8a862d4b2dd41ac47de61",
+    "briefSha256": "55055644b3abca2dc73ea8c51d6597f5b24b3524c334bb4ebfc7621062734328",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "07423a8f7fa948e60190999e6a003756572de18a1d75b42113f42f26c9fb411a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7810026385224275,
+        "nearestArtKey": "unesco-1709",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "triangular masonry gnomon crowned by a small pavilion",
+            "tiers of arched openings",
+            "sweeping curved quadrant"
+        ],
+        "notes": "The triangular gnomon slopes down from a tiny roofed pavilion at left over diminishing tiers of arches. The curved quadrant sweeps up in front at right.",
+        "inputBinding": [
+            "21dbfb71473afcb451e900deb8bc6a0fd02ee1994b7df4a64f5c630d51ee8913",
+            "b4c356298aaa97b1bf22156dbc25a2b08b80567a32c8a862d4b2dd41ac47de61",
+            "55055644b3abca2dc73ea8c51d6597f5b24b3524c334bb4ebfc7621062734328",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "07423a8f7fa948e60190999e6a003756572de18a1d75b42113f42f26c9fb411a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long honey-coloured hilltop ramparts",
+                    "rounded bastions above the sandstone walls",
+                    "vast pointed recess under a row of kiosks",
+                    "stepped crown of projecting window bays",
+                    "triangular masonry gnomon crowned by a small pavilion"
+                ],
+                "selectedCandidate": "triangular masonry gnomon crowned by a small pavilion",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "triangular masonry gnomon crowned by a small pavilion",
+                "inputBinding": [
+                    "21dbfb71473afcb451e900deb8bc6a0fd02ee1994b7df4a64f5c630d51ee8913",
+                    "b4c356298aaa97b1bf22156dbc25a2b08b80567a32c8a862d4b2dd41ac47de61",
+                    "55055644b3abca2dc73ea8c51d6597f5b24b3524c334bb4ebfc7621062734328",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "07423a8f7fa948e60190999e6a003756572de18a1d75b42113f42f26c9fb411a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2044929cee3497446e7a1095eb966dacd6db1e08c9e7a5045a046702cd6727ef"
+            }
+        ]
+    }
+}

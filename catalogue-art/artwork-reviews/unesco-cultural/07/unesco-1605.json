@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1605",
+    "svgSha256": "8dcc7af7cecd925ecd75b20308725118133e49aab091efc595a95de5619c3c12",
+    "placeSha256": "b25d5f6b2a10d4ffddcf05a06ee915c5de820590e2bca40bfa937d1c71089aa4",
+    "briefSha256": "b857b2b77505eaa068f513ea2bacd0c8c97d4c2af2c06b82c949abc5063f0931",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0f08c0b6d3190b395a2b79d33c419586ab14bc1f296563109813120fe497af31",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8333333333333334,
+        "nearestArtKey": "unesco-1749",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stepped crown of projecting window bays",
+            "arched screened openings",
+            "pink sandstone courses"
+        ],
+        "notes": "Five pink courses narrow to a stepped crest of projecting bays. Short vertical bars suggest screens in the repeated arched windows.",
+        "inputBinding": [
+            "8dcc7af7cecd925ecd75b20308725118133e49aab091efc595a95de5619c3c12",
+            "b25d5f6b2a10d4ffddcf05a06ee915c5de820590e2bca40bfa937d1c71089aa4",
+            "b857b2b77505eaa068f513ea2bacd0c8c97d4c2af2c06b82c949abc5063f0931",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0f08c0b6d3190b395a2b79d33c419586ab14bc1f296563109813120fe497af31",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "vast pointed recess under a row of kiosks",
+                    "long honey-coloured hilltop ramparts",
+                    "rounded bastions above the sandstone walls",
+                    "stepped crown of projecting window bays",
+                    "triangular masonry gnomon crowned by a small pavilion"
+                ],
+                "selectedCandidate": "stepped crown of projecting window bays",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "stepped crown of projecting window bays",
+                "inputBinding": [
+                    "8dcc7af7cecd925ecd75b20308725118133e49aab091efc595a95de5619c3c12",
+                    "b25d5f6b2a10d4ffddcf05a06ee915c5de820590e2bca40bfa937d1c71089aa4",
+                    "b857b2b77505eaa068f513ea2bacd0c8c97d4c2af2c06b82c949abc5063f0931",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0f08c0b6d3190b395a2b79d33c419586ab14bc1f296563109813120fe497af31",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b8b15059accd5b193c2585d8eb720b6607463533bb74d333970e921afffc1f17"
+            }
+        ]
+    }
+}

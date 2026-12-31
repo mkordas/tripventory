@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="copper,olive">
+  <g id="backdrop">
+    <path class="t-light" d="M3 61L11 51L19 54L39 49L52 55L71 46L93 59V74H3Z"/>
+    <path class="t-foliage" d="M3 49Q9 40 14 49L17 68H3Z M86 63Q88 57 94 58V70H86Z"/>
+    <path class="t-a2" d="M2 74L91 70L94 78L68 88H11Z"/>
+    <path class="t-shade" d="M6 77L32 75L60 79L85 72L42 85Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a1" d="M9 69V50Q10 32 19 24L28 23Q38 32 39 52V70Z"/>
+    <path class="t-shade" d="M24 24L29 23Q39 34 39 53V70L25 72Z"/>
+    <path class="t-ink" d="M8 50L26 53L40 50V54L26 58L8 55Z M7 67L25 70L41 67V73L25 76L7 73Z"/>
+    <path class="t-mid" d="M15 50Q17 31 21 24L25 24L24 52Z"/>
+    <path class="t-a1" d="M46 73V46H49V37H54V29H59V23H73V29H78V37H83V45H88V74L62 78Z"/>
+    <path class="t-shade" d="M63 75L66 22H73V29H78V37H83V45H88V74Z"/>
+    <path class="t-a1" d="M58 23Q58 16 65 15Q74 16 74 23L66 25Z"/>
+    <path class="t-ink" d="M64 16L66 11L68 16Z M57 23L66 25L75 23V26L66 29L57 26Z M48 36L64 39L84 36V40L64 44L48 40Z M43 46L63 50L89 46V51L63 55L43 51Z M45 71L62 74L90 70V75L62 80L45 76Z"/>
+    <path class="t-mid" d="M49 53L60 55V74L49 72Z M68 55L81 53V71L68 73Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-a2" d="M7 77L35 75L45 80L64 78L88 74L72 84L25 87Z"/>
+    <path class="t-shade" d="M13 30L30 31L31 34L12 33Z M10 39L24 40V43L10 42Z M9 46L23 47V49L9 48Z"/>
+    <path class="t-ink" d="M18 25Q14 39 15 50L12 49Q13 35 18 25Z M28 28L34 50L31 51Z M23 29L22 52L19 51Z"/>
+    <path class="t-paper" d="M14 58L19 59V67L14 66Z M29 59L34 58V66L29 67Z M52 59L57 60V69L52 68Z M72 59L77 58V68L72 69Z"/>
+    <path class="t-a1" d="M67 32L76 30V34L67 36Z M68 43L80 41V44L68 46Z"/>
+    <path class="t-ink" d="M53 29L65 32L79 29V32L65 35L53 32Z M46 68L62 70L86 67V69L62 73L46 71Z"/>
+    <path class="t-mid" d="M9 63L25 66L39 63V65L25 68L9 66Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-ink" d="M17 23L29 22L31 26L16 27Z"/>
+    <path class="t-a1" d="M68 49L71 43L77 43L80 48Z M54 39L58 34L62 40Z"/>
+  </g>
+</svg>
