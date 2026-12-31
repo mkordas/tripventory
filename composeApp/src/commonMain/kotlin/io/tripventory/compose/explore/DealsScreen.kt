@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -183,7 +185,7 @@ internal fun ColumnScope.DealsScreen(
                     TextButton({ draft = filter }, Modifier.testTag("deals-filter")) { Text(strings.text("explore.filters") + " ($activeCount)") }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (segment in Segment.entries) {
                     FilterChip(current.segment == segment, {
                         val changed = current.copy(segment = segment, minNights = if (segment == Segment.OW) null else current.minNights, maxNights = if (segment == Segment.OW) null else current.maxNights)
@@ -309,7 +311,7 @@ private fun DealCard(
                 row.onwardKm?.let { Text(strings.text("deals.onward", it)) }
             }
             if (row.source == "DEMO") Text("DEMO", style = MaterialTheme.typography.labelMedium)
-            if (!compact) Text(listOfNotNull(destination?.cityName, row.country).joinToString(" · "),
+            if (!compact) Text(listOfNotNull(destination?.cityName ?: row.destinationCity, row.country).joinToString(" · "),
                 style = MaterialTheme.typography.titleLarge)
             Text("${row.origin}  →  ${row.destination}", style = MaterialTheme.typography.titleMedium)
             Text(listOfNotNull(row.outbound.first().localStart.date, row.inbound.firstOrNull()?.localStart?.date).joinToString(" – ") { strings.date(it.toString()) })

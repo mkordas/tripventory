@@ -4,6 +4,8 @@ import io.tripventory.deals.Batch
 import io.tripventory.deals.Research
 import io.tripventory.deals.authentic
 import io.tripventory.shared.deals.Deal
+import io.tripventory.shared.deals.DealLeg
+import java.time.ZoneId
 import jakarta.servlet.http.HttpServletRequest
 import kotlinx.serialization.json.Json
 import org.springframework.beans.factory.annotation.Value
@@ -88,6 +90,16 @@ class DealIngress(
     }
 }
 
+// Wasm lacks the IANA database. Keep named zones in storage, resolve each
+// endpoint at its own instant for presentation (including flights across DST).
+internal fun DealLeg.forDisplay(): DealLeg {
+    fun zone(name: String, instant: String): String {
+        val offset = ZoneId.of(name).rules.getOffset(Instant.parse(instant))
+        return if (offset.totalSeconds == 0) "UTC" else "UTC${offset.id}"
+    }
+    return copy(fromZone = zone(fromZone, departure), toZone = zone(toZone, arrival))
+}
+
 @RestController
 class DealFeed(private val jdbc: JdbcTemplate, private val env: Environment) {
     @GetMapping("/api/v1/deals", produces = ["application/json"])
@@ -112,7 +124,11 @@ class DealFeed(private val jdbc: JdbcTemplate, private val env: Environment) {
                 runCatching { Json.decodeFromString<Deal>(row) }.getOrNull()?.takeIf {
                     it.eligible(now) && (local || rs.getString(3) !in policy.disabled)
                 }?.let {
-                    it.copy(expires = minOf(kotlin.time.Instant.parse(it.expires), cutoff).toString())
+                    it.copy(
+                        expires = minOf(kotlin.time.Instant.parse(it.expires), cutoff).toString(),
+                        outbound = it.outbound.map(DealLeg::forDisplay),
+                        inbound = it.inbound.map(DealLeg::forDisplay),
+                    )
                 }
             }, env.matchesProfiles("local"),
         )

@@ -28,11 +28,11 @@ class LocalDealDemo(private val jdbc: JdbcTemplate) : ApplicationRunner {
         val outbound = DealLeg("KTW","FNC","W6",go.toInstant().toString(),go.plusHours(5).toInstant().toString(),base,island)
         val back = DealLeg("FNC","KTW","W6",go.plusDays(3).toInstant().toString(),go.plusDays(3).plusHours(5).toInstant().toString(),island,base)
         val sample = Deal("demo-fnc", listOf(outbound), regular = 23906, club = 20428,
-            region = "CANARIES_MADEIRA", country = "PT", checked = now.toInstant().toString(),
+            region = "CANARIES_MADEIRA", country = "PT", destinationCity = "Funchal", island = true, checked = now.toInstant().toString(),
             expires = expiry.toInstant().toString(), source = "DEMO")
         val local = sample.copy(id = "demo-gdn", outbound = listOf(DealLeg("KRK","GDN","FR",
             go.toInstant().toString(),go.plusHours(1).toInstant().toString(),base,base)), regular = 6600, club = null,
-            country = "PL", region = "EUROPE")
+            country = "PL", destinationCity = "Gdańsk", island = false, region = "EUROPE")
         for (row in listOf(sample, local, sample.copy(id = "demo-rt", inbound = listOf(back),
             regular = 48000, club = 42500, bagKg = 10))) {
             val id = UUID.nameUUIDFromBytes("deals:${row.id}".toByteArray())

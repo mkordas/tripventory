@@ -3,8 +3,20 @@ package io.tripventory.deals
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.deals.*
 import kotlin.test.*
+import io.tripventory.deals.infrastructure.forDisplay
 
 class DealProfileTest {
+    @Test fun springForward() {
+        val leg = DealLeg("KRK", "GDN", "FR", "2027-03-28T00:30:00Z", "2027-03-28T01:30:00Z",
+            "Europe/Warsaw", "Europe/Warsaw")
+        val wire = leg.forDisplay()
+        assertEquals("UTC+01:00", wire.fromZone)
+        assertEquals("UTC+02:00", wire.toZone)
+        assertEquals(leg.localStart, wire.localStart)
+        assertEquals(leg.localEnd, wire.localEnd)
+        assertEquals(60L, (wire.end - wire.start).inWholeMinutes)
+    }
+
     @Test fun nearby() {
         fun airport(code: String, lat: Double, lon: Double, pax: Long?, status: String = "ACTIVE") =
             AirportSnapshotEntryDto(code,code,name=code,latitude=lat,longitude=lon,

@@ -29,6 +29,7 @@ data class Deal(
     val charter: Boolean = false, val bagKg: Int? = null, val placeId: String? = null,
     val placeName: String? = null, val onwardKm: Int? = null, val selfTransfer: Boolean? = null,
     val bookingUrl: String? = null, val genericLink: Boolean = false,
+    val destinationCity: String? = null,
     val countryId: String? = null, val island: Boolean? = null, val continent: String? = null,
 ) {
     val origin get() = outbound.first().from
