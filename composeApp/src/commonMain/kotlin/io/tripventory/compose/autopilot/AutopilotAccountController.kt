@@ -966,7 +966,9 @@ class AutopilotAccountController(
         val disc = discoveries; val zones = privacyZones; val title = activeTripTitle.ifBlank { "Tripventory" }
         scope.launch {
             val result = runCatching {
-                AutopilotMediaExporter.export(title, segs, samps, disc, aspectRatio, durationSeconds, style, zones)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    AutopilotMediaExporter.export(title, segs, samps, disc, aspectRatio, durationSeconds, style, zones)
+                }
             }
             result.onSuccess { statusNotice = it }.onFailure { lastError = it.message }
             onDone(result)
@@ -1000,12 +1002,12 @@ class AutopilotAccountController(
             radarEngine.filter(candidates, anchor.latitude, anchor.longitude, captureSession?.currentMode ?: AutopilotMode.CAR, clockMs(), RadarFilter(maxDistanceKm = 120.0)).map { it.first }.take(40)
         } else candidates.sortedByDescending { it.score ?: -1.0 }.take(20)
         val packCountries = installedPacks.flatMap { rec -> packManager.readInstalledPayload(rec.manifest.packId)?.countryCodes.orEmpty() }.toSet()
-        val projected = discoveryProjector.project(selectedTrip ?: captureSession?.trip, curSegs, cachedPlacesById, explore, arrivals, suggestions, suppressedIds, candidates, packCountries)
+        val projected = discoveryProjector.project(selectedTrip ?: captureSession?.trip, curSegs, cachedPlacesById, explore, arrivals, suggestions, suppressedIds, candidates, packCountries, trips)
         discoveries = projected.discoveries; bestDiscovery = projected.bestDiscovery
         pendingUndoRetryIds = discoveryProjector.pendingUndoRetries()
         scoreSummary = scoringEngine.scoreTrip(projected.discoveries)
         records = scoringEngine.computeRecords(curSegs, projected.discoveries)
-        dailyRecaps = curSegs.map { it.startLocalDate }.distinct().sorted().map { recapEngine.buildDailyRecap(it, curSegs, projected.discoveries) }
+        dailyRecaps = recapEngine.dailyDates(curSegs, projected.discoveries).map { recapEngine.buildDailyRecap(it, curSegs, projected.discoveries) }
         coverageReport = projected.coverageReport
     }
 }

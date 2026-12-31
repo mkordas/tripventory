@@ -81,28 +81,33 @@ actual object AutopilotMediaExporter {
                 val argb = AutopilotFrameRenderer.renderFrame(w, h, fraction, title, segments, samples, discoveries, style, privacyZones)
                 argbToNv12(argb, w, h, yuv)
 
-                val inIdx = codec.dequeueInputBuffer(10_000L)
-                if (inIdx >= 0) {
-                    val inBuf = codec.getInputBuffer(inIdx)
-                    if (inBuf != null) {
-                        inBuf.clear()
-                        inBuf.put(yuv)
-                        val ptsUs = frameIdx * 1_000_000L / fps
+                val deadline = android.os.SystemClock.elapsedRealtime() + 15_000L
+                var submitted = false
+                do {
+                    if (cancelled.get()) throw CancellationException("Export cancelled")
+                    check(android.os.SystemClock.elapsedRealtime() < deadline) { "Video encoder stalled" }
+                    val inIdx = codec.dequeueInputBuffer(10_000L)
+                    if (inIdx >= 0) {
+                        val input = checkNotNull(codec.getInputBuffer(inIdx))
+                        input.clear()
+                        input.put(yuv)
                         val flags = if (frameIdx == totalFrames - 1) MediaCodec.BUFFER_FLAG_END_OF_STREAM else 0
-                        codec.queueInputBuffer(inIdx, 0, yuv.size, ptsUs, flags)
+                        codec.queueInputBuffer(inIdx, 0, yuv.size, frameIdx * 1_000_000L / fps, flags)
+                        submitted = true
                     }
-                }
-                drainEncoder(codec, localMuxer, bufferInfo, endOfStream = frameIdx == totalFrames - 1,
-                    onTrack = { fmt ->
-                        if (!muxerStarted) {
-                            trackIndex = localMuxer.addTrack(fmt)
-                            localMuxer.start()
-                            muxerStarted = true
-                        }
-                    },
-                    getTrack = { trackIndex },
-                    isStarted = { muxerStarted }
-                )
+                    // Release backpressure and retry this same frame before advancing.
+                    drainEncoder(codec, localMuxer, bufferInfo, endOfStream = submitted && frameIdx == totalFrames - 1,
+                        onTrack = { fmt ->
+                            if (!muxerStarted) {
+                                trackIndex = localMuxer.addTrack(fmt)
+                                localMuxer.start()
+                                muxerStarted = true
+                            }
+                        },
+                        getTrack = { trackIndex },
+                        isStarted = { muxerStarted }
+                    )
+                } while (!submitted)
             }
 
             if (muxerStarted) { muxer.stop(); muxerStarted = false }
@@ -136,7 +141,10 @@ actual object AutopilotMediaExporter {
         getTrack: () -> Int,
         isStarted: () -> Boolean
     ) {
+        val deadline = android.os.SystemClock.elapsedRealtime() + 15_000L
         while (true) {
+            if (cancelled.get()) throw CancellationException("Export cancelled")
+            check(android.os.SystemClock.elapsedRealtime() < deadline) { "Video output stalled" }
             val outIdx = codec.dequeueOutputBuffer(bufferInfo, if (endOfStream) 10_000L else 0L)
             when {
                 outIdx == MediaCodec.INFO_TRY_AGAIN_LATER -> if (!endOfStream) break

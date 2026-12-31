@@ -200,6 +200,22 @@ class AutopilotScenariosG01ToG14Test {
     }
 
     @Test
+    fun midnightDoesNotDuplicateDistanceOrDiscoveries() {
+        val segment = AutopilotSegment("night", "trip", AutopilotMode.CAR, 1.0, "GPS",
+            startEpochMillis = 85_800_000L, endEpochMillis = 87_000_000L,
+            startZoneId = "UTC", endZoneId = "UTC", startLocalDate = "1970-01-01", endLocalDate = "1970-01-02",
+            startSequenceNo = 0, endSequenceNo = 20, distanceMeters = 12_000.0)
+        val a = ConfirmedDiscoveryFact("a", "Arco", "CASTLE", "ITA", 8.4, true, true, localDate = "1970-01-01")
+        val b = a.copy(geoEntityId = "b", name = "Limone", localDate = "1970-01-02", score = 9.8)
+        val days = recap.dailyDates(listOf(segment), listOf(a, b)).map {
+            recap.buildDailyRecap(it, listOf(segment), listOf(a, b))
+        }
+        assertEquals(listOf(6.0, 6.0), days.map { it.totalDistanceKm })
+        assertEquals(listOf(10L, 10L), days.map { it.movingTimeMinutes })
+        assertEquals(listOf("Arco", "Limone"), days.map { it.bestDiscoveryName })
+    }
+
+    @Test
     fun g12_dailyRecapAndHonestCoverageDenominator() {
         val segs = listOf(
             AutopilotSegment("s1", "t1", AutopilotMode.WALK, 0.9, "WALK", "v1", FactProvenance.OBSERVED, null, 0L, 600_000L, "UTC", "UTC", "2026-07-10", "2026-07-10", 0, 5, 1_500.0)

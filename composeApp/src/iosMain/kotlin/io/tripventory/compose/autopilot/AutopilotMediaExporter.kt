@@ -36,7 +36,14 @@ import platform.CoreVideo.kCVReturnSuccess
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSNumber
 import platform.Foundation.NSTemporaryDirectory
-import platform.Foundation.NSThread
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import platform.posix.fopen
+import platform.posix.fwrite
+import platform.posix.fclose
+import platform.posix.rename
+import platform.AVFoundation.AVAssetWriterStatusCompleted
+import platform.AVFoundation.AVAssetWriterStatusWriting
 import platform.Foundation.NSURL
 import platform.posix.uint8_tVar
 import kotlin.concurrent.Volatile
@@ -72,7 +79,21 @@ actual object AutopilotMediaExporter {
             val px = AutopilotFrameRenderer.renderFrame(w, h, 1f, title, segments, samples, discoveries, style, privacyZones)
             if (cancelled) throw CancellationException("Export cancelled")
             val png = AutopilotPngEncoder.encodeArgb(w, h, px)
-            return "Rendered PNG poster (${w}x${h}, ${png.size / 1024} KB)"
+            check(png.isNotEmpty())
+            val path = "${NSTemporaryDirectory()}tripventory-$safeRatio-poster.png"
+            val temp = "$path.tmp"
+            try {
+                val file = checkNotNull(fopen(temp, "wb"))
+                val written = try {
+                    png.usePinned { fwrite(it.addressOf(0), 1uL, png.size.toULong(), file) }
+                } finally {
+                    check(fclose(file) == 0)
+                }
+                check(written == png.size.toULong() && rename(temp, path) == 0)
+            } finally {
+                NSFileManager.defaultManager.removeItemAtPath(temp, null)
+            }
+            return "PNG · $path"
         }
 
         val fps = 15
@@ -106,8 +127,15 @@ actual object AutopilotMediaExporter {
                 fm.removeItemAtPath(outPath, null)
                 throw CancellationException("Export cancelled")
             }
+            val waiting = kotlin.time.TimeSource.Monotonic.markNow()
             while (!input.readyForMoreMediaData) {
-                NSThread.sleepForTimeInterval(0.005)
+                if (cancelled || waiting.elapsedNow().inWholeSeconds >= 15 || writer.status != AVAssetWriterStatusWriting) {
+                    writer.cancelWriting()
+                    fm.removeItemAtPath(outPath, null)
+                    if (cancelled) throw CancellationException("Export cancelled")
+                    error("Video writer stalled")
+                }
+                kotlinx.coroutines.delay(5)
             }
             val fraction = if (totalFrames <= 1) 1f else frameIdx.toFloat() / (totalFrames - 1).toFloat()
             val argb = AutopilotFrameRenderer.renderFrame(w, h, fraction, title, segments, samples, discoveries, style, privacyZones)
@@ -154,7 +182,8 @@ actual object AutopilotMediaExporter {
                 if (cont.isActive) cont.resume(Unit)
             }
         }
-        check(fm.fileExistsAtPath(outPath)) { "Encoded iOS MP4 file missing at $outPath" }
+        check(writer.status == AVAssetWriterStatusCompleted && fm.fileExistsAtPath(outPath) &&
+            (fm.attributesOfItemAtPath(outPath, null)?.get(platform.Foundation.NSFileSize) as? NSNumber)?.longLongValue?.let { it > 0L } == true) { "Encoded iOS MP4 file missing at $outPath" }
         return "Exported H.264 MP4 (${w}x${h}, ${clampedDuration}s): $outPath"
     }
 

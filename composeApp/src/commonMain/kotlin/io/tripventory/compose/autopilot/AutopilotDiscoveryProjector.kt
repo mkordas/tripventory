@@ -129,7 +129,8 @@ class AutopilotDiscoveryProjector(
         suggestions: List<AutoVisitSuggestion>,
         suppressedPlaceIds: Set<String>,
         allCandidates: List<RadarCandidate>,
-        installedPackCountries: Set<String>
+        installedPackCountries: Set<String>,
+        knownTrips: List<RoadTripDto> = emptyList()
     ): TripDiscoveryProjectionResult {
         if (trip == null) {
             return TripDiscoveryProjectionResult(emptyList(), null, null, explore.footprintBeenIds)
@@ -158,7 +159,13 @@ class AutopilotDiscoveryProjector(
                 tripStartDate != null &&
                 tripEndDate != null &&
                 arr.localDate in tripStartDate..tripEndDate &&
-                tripStartDate == tripEndDate // Avoid assigning DATE_ONLY ambiguously across multi-trip ranges
+                (knownTrips + trip).distinctBy { it.id }.none { other ->
+                    if (other.id == trip.id) false else {
+                        val from = other.startedAt?.take(10)
+                        val through = other.endedAt?.take(10)
+                        (from == null || from <= arr.localDate) && (through == null || through >= arr.localDate)
+                    }
+                }
             if (ownedByActivity || ownedByDate) {
                 val alreadyInOtherTrip = byTrip.any { (tid, eps) ->
                     tid != trip.id && eps.any { it.visitId == arr.visitId }

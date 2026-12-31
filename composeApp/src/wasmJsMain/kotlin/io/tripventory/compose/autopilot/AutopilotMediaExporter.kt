@@ -34,49 +34,70 @@ private external fun downloadExportBlob(name: String, mime: String, base64: Stri
 private external fun supportsWebmRecorder(): Boolean
 
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("""(name, w, h, b64PngFrames, fps) => {
-  try {
-    const parts = b64PngFrames.split('|');
+@JsFun("""(op, name, w, h, frame) => {
+  const key = '__tvAutopilotVideo';
+  let job = globalThis[key];
+  if (op === 'open') {
+    if (job) return -1;
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
-    const stream = canvas.captureStream(fps);
-    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm';
-    const rec = new MediaRecorder(stream, { mimeType: mime });
-    const chunks = [];
-    rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-    rec.onstop = () => {
-      const blob = new Blob(chunks, { type: 'video/webm' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    const stream = canvas.captureStream(24);
+    try {
+      const recorder = new MediaRecorder(stream, {mimeType:'video/webm'});
+      job = {ctx, stream, recorder, state:0, parts:[]};
+      globalThis[key] = job;
+      recorder.ondataavailable = e => { if (e.data.size) job.parts.push(e.data); };
+      recorder.onerror = () => { job.state = -1; };
+      recorder.onstop = () => {
+        if (globalThis[key] !== job || job.state !== 2) return;
+        try {
+          const blob = new Blob(job.parts,{type:'video/webm'});
+          if (!blob.size) throw Error('Empty recording');
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+          job.state = 3;
+        } catch (_) { job.state = -1; }
+      };
+    } catch (_) { stream.getTracks().forEach(t => t.stop()); return -1; }
+    return 0;
+  }
+  if (!job) return -1;
+  if (op === 'close') {
+    delete globalThis[key];
+    if (job.recorder.state !== 'inactive') job.recorder.stop();
+    job.stream.getTracks().forEach(t => t.stop());
+    return 0;
+  }
+  if (job.state < 0 || document.hidden) return -1;
+  if (op === 'frame') {
+    job.state = 1;
+    const img = new Image();
+    img.onload = () => {
+      if (globalThis[key] !== job || job.state !== 1) return;
+      try {
+        job.ctx.drawImage(img,0,0,w,h);
+        if (job.recorder.state === 'inactive') job.recorder.start();
+        job.state = 0;
+      } catch (_) { job.state = -1; }
     };
-    rec.start();
-    let idx = 0;
-    const drawNext = () => {
-      if (idx >= parts.length) { rec.stop(); return; }
-      const img = new Image();
-      img.onload = () => { ctx.drawImage(img, 0, 0, w, h); idx++; setTimeout(drawNext, Math.round(1000 / fps)); };
-      img.src = 'data:image/png;base64,' + parts[idx];
-    };
-    drawNext();
-    return true;
-  } catch (_) { return false; }
+    img.onerror = () => { job.state = -1; };
+    img.src = 'data:image/png;base64,' + frame;
+  }
+  if (op === 'finish') {
+    job.state = 2;
+    job.recorder.stop();
+  }
+  return job.state;
 }""")
-private external fun recordAndDownloadWebm(name: String, w: Int, h: Int, b64PngFrames: String, fps: Int): Boolean
+private external fun webVideo(op: String, name: String, width: Int, height: Int, frame: String): Int
 
-/**
- * Web media exporter (R09 / AP14):
- * - Exports PNG poster when `durationSeconds <= 0` or `style == "POSTER"`.
- * - Exports real WebM reel via `<canvas>.captureStream()` + `MediaRecorder` when supported,
- *   with honest PNG poster fallback label when browser lacks `MediaRecorder`.
- */
 actual object AutopilotMediaExporter {
     private var cancelled = false
 
@@ -97,18 +118,47 @@ actual object AutopilotMediaExporter {
         val safeName = safeTitle.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifBlank { "trip" }.take(28)
         val ratioSlug = aspectRatio.replace(':', 'x')
 
-        if (durationSeconds > 0 && !style.equals("POSTER", ignoreCase = true) && supportsWebmRecorder()) {
-            val frameCount = 6
-            val encodedFrames = ArrayList<String>(frameCount)
-            for (i in 0 until frameCount) {
-                if (cancelled) throw CancellationException("Export cancelled")
-                val frac = i.toFloat() / (frameCount - 1).toFloat()
-                val px = AutopilotFrameRenderer.renderFrame(w, h, frac, title, segments, samples, discoveries, style, privacyZones)
-                encodedFrames += Base64.encode(AutopilotPngEncoder.encodeArgb(w, h, px))
-            }
+        if (durationSeconds > 0 && !style.equals("POSTER", ignoreCase = true)) {
+            check(supportsWebmRecorder()) { "WebM unavailable. Select PNG poster instead." }
             val filename = "$safeName-$ratioSlug-${durationSeconds}s.webm"
-            if (recordAndDownloadWebm(filename, w, h, encodedFrames.joinToString("|"), 3)) {
-                return "Recording WebM reel $filename (${w}x${h}, ${durationSeconds}s target)"
+            val durationMs = durationSeconds * 1000L
+            val clock = kotlin.time.TimeSource.Monotonic
+            fun command(op: String, frame: String = "") = webVideo(op, filename, w, h, frame)
+            suspend fun awaitState(expected: Int) {
+                val waiting = clock.markNow()
+                while (true) {
+                    if (cancelled) throw CancellationException("Export cancelled")
+                    val state = command("status")
+                    check(state >= 0 && waiting.elapsedNow().inWholeSeconds < 15) { "WebM recording interrupted" }
+                    if (state == expected) return
+                    kotlinx.coroutines.delay(8)
+                }
+            }
+            check(command("open") == 0) { "Cannot initialize WebM" }
+            try {
+                suspend fun draw(progress: Float) {
+                    if (cancelled) throw CancellationException("Export cancelled")
+                    val pixels = AutopilotFrameRenderer.renderFrame(w, h, progress, title, segments, samples, discoveries, style, privacyZones)
+                    check(command("frame", Base64.encode(AutopilotPngEncoder.encodeArgb(w, h, pixels))) >= 0)
+                    awaitState(0)
+                }
+                draw(0f)
+                val start = clock.markNow()
+                val animationMs = durationMs - 150L
+                while (true) {
+                    val elapsed = start.elapsedNow().inWholeMilliseconds
+                    if (elapsed >= animationMs) break
+                    draw(elapsed.toFloat() / animationMs)
+                    kotlinx.coroutines.delay((elapsed + 42L - start.elapsedNow().inWholeMilliseconds).coerceAtLeast(1L))
+                }
+                draw(1f)
+                kotlinx.coroutines.delay((durationMs - start.elapsedNow().inWholeMilliseconds).coerceAtLeast(45L))
+                if (cancelled) throw CancellationException("Export cancelled")
+                check(command("finish") >= 0)
+                awaitState(3)
+                return "WebM · $filename"
+            } finally {
+                command("close")
             }
         }
 
@@ -118,14 +168,8 @@ actual object AutopilotMediaExporter {
         val filename = "$safeName-$ratioSlug-poster.png"
         val b64 = Base64.encode(png)
         downloadExportBlob(filename, "image/png", b64)
-        return if (durationSeconds > 0 && !style.equals("POSTER", ignoreCase = true)) {
-            "Downloaded PNG poster $filename (${w}x${h}, ${png.size / 1024} KB; WebM MediaRecorder unavailable)"
-        } else {
-            "Downloaded $filename (${w}x${h}, ${png.size / 1024} KB)"
-        }
+        return "Downloaded $filename (${w}x${h}, ${png.size / 1024} KB)"
     }
 
-    actual fun cancel() {
-        cancelled = true
-    }
+    actual fun cancel() { cancelled = true }
 }

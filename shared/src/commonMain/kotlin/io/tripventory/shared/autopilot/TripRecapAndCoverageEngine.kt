@@ -1,6 +1,12 @@
 package io.tripventory.shared.autopilot
 
 import kotlinx.serialization.Serializable
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.plus
+import kotlinx.datetime.DateTimeUnit
+import kotlin.time.Instant
 import kotlin.math.round
 
 /**
@@ -57,13 +63,43 @@ data class TripRecap(
 class TripRecapAndCoverageEngine(
     private val scoringEngine: LiveTripScoringEngine = LiveTripScoringEngine()
 ) {
+    // Half-open intervals: midnight belongs to the new day. When a segment
+    // has no interior fixes, distribute its totals by elapsed time, not wall hours.
+    private fun slices(segment: AutopilotSegment): List<AutopilotSegment> {
+        if (segment.isPrivate) return emptyList()
+        if (segment.startLocalDate == segment.endLocalDate || segment.durationMillis == 0L) return listOf(segment)
+        val zone = runCatching { TimeZone.of(segment.startZoneId) }.getOrDefault(TimeZone.UTC)
+        val pieces = mutableListOf<AutopilotSegment>()
+        var cursor = segment.startEpochMillis
+        while (cursor < segment.endEpochMillis) {
+            val day = Instant.fromEpochMilliseconds(cursor).toLocalDateTime(zone).date
+            val midnight = day.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone).toEpochMilliseconds()
+            val until = minOf(segment.endEpochMillis, midnight)
+            if (until <= cursor) break
+            val fraction = (until - cursor).toDouble() / segment.durationMillis
+            pieces += segment.copy(
+                startEpochMillis = cursor, endEpochMillis = until,
+                startLocalDate = day.toString(), endLocalDate = day.toString(),
+                distanceMeters = segment.distanceMeters * fraction,
+                elevationGainMeters = segment.elevationGainMeters * fraction
+            )
+            cursor = until
+        }
+        return pieces
+    }
+
+    fun dailyDates(segments: List<AutopilotSegment>, discoveries: List<ConfirmedDiscoveryFact>): List<String> =
+        (segments.flatMap(::slices).map { it.startLocalDate } +
+            discoveries.filter { it.confirmed && !it.isAirportOnly && !it.isTransitOnly }.mapNotNull { it.localDate })
+            .filter { it.isNotBlank() }.distinct().sorted()
+
     fun buildDailyRecap(
         localDate: String,
         segments: List<AutopilotSegment>,
         discoveries: List<ConfirmedDiscoveryFact>,
         revision: Int = 1
     ): DailyRecap {
-        val daySegs = segments.filter { !it.isPrivate && (it.startLocalDate == localDate || it.endLocalDate == localDate) }
+        val daySegs = segments.flatMap(::slices).filter { it.startLocalDate == localDate }
         val zones = daySegs.flatMap { listOf(it.startZoneId, it.endZoneId) }.distinct().sorted()
         val byMode = linkedMapOf<AutopilotMode, Double>()
         var movingMs = 0L
@@ -75,13 +111,13 @@ class TripRecapAndCoverageEngine(
             } else {
                 movingMs += seg.durationMillis
                 val km = seg.distanceMeters / 1000.0
-                byMode[seg.mode] = round(((byMode[seg.mode] ?: 0.0) + km) * 100.0) / 100.0
+                byMode[seg.mode] = (byMode[seg.mode] ?: 0.0) + km
                 elevGain += seg.elevationGainMeters
             }
         }
         val totalKm = round(byMode.values.sum() * 100.0) / 100.0
         val walkKm = round(((byMode[AutopilotMode.WALK] ?: 0.0) + (byMode[AutopilotMode.RUN] ?: 0.0) + (byMode[AutopilotMode.TREKKING] ?: 0.0)) * 100.0) / 100.0
-        val unique = discoveries.filter { it.confirmed && !it.isAirportOnly }.distinctBy { it.geoEntityId }
+        val unique = discoveries.filter { it.confirmed && !it.isAirportOnly && !it.isTransitOnly && it.localDate == localDate }.distinctBy { it.geoEntityId }
         val best = unique.filter { it.score != null }.maxByOrNull { it.score!! }
         return DailyRecap(
             localDate = localDate,
@@ -136,7 +172,7 @@ class TripRecapAndCoverageEngine(
         coverage: RegionalCoverageReport? = null,
         revision: Int = 1
     ): TripRecap {
-        val dates = segments.flatMap { listOf(it.startLocalDate, it.endLocalDate) }.filter { it.isNotBlank() }.distinct().sorted()
+        val dates = dailyDates(segments, discoveries)
         val daily = dates.map { d -> buildDailyRecap(d, segments, discoveries, revision) }
         val totalKm = round(segments.filter { !it.isPrivate && it.mode != AutopilotMode.IDLE && it.mode != AutopilotMode.TRANSFER }.sumOf { it.distanceMeters } / 10.0) / 100.0
         val confirmed = discoveries.filter { it.confirmed && !it.isAirportOnly && !it.isTransitOnly }.distinctBy { it.geoEntityId }
