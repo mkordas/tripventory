@@ -1452,7 +1452,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }, Page.WaitForConditionOptions().setTimeout(100_000.0))
         assertThat(cards.first()).containsText("LO3004")
         assertThat(cards.nth(1)).containsText("LO3002")
-        page.getByText("Upcoming").first().waitFor()
+        assertThat(page.locator("#flight-period-upcoming")).containsText("Upcoming")
+        assertThat(first).containsText("Next flight")
         captureEvidence("flight-list-wide")
 
         page.setViewportSize(390, 844)
@@ -1470,9 +1471,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#global-action-dock").count(), "No redundant capture dock on Flights")
         assertEquals(0, page.locator("#origin-airport-field").count())
         captureEvidence("flight-list-phone")
+        page.locator("#flight-period-history").clickComposeInMainList()
         val past = cards.filter(Locator.FilterOptions().setHasText("LH1363")).first()
         past.scrollComposeInMainList()
-        page.getByText("History").first().waitFor()
+        assertThat(cards.first()).containsText("LH1363")
+        page.locator("#flight-period-upcoming").clickComposeInMainList()
+        assertThat(cards.first()).containsText("LO3004")
 
         // The global capture menu is still accessible from the compact header.
         page.locator("#global-quick-capture").clickCompose()

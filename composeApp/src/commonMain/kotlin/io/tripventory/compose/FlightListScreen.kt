@@ -1,7 +1,12 @@
 package io.tripventory.compose
 
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import io.tripventory.shared.domain.departureMillis
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
@@ -127,7 +132,11 @@ internal fun FlightHistoryHeader(
     Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val total: @Composable (Modifier) -> Unit = { modifier ->
             Text(if (availability.hasKnownTotal) flightHistoryCountText(strings, flights.size) else "—", modifier = modifier.testTag("flight-history-total"),
-                style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (availability.hasKnownTotal) {
+                Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         val capture: @Composable () -> Unit = {
             Button(onClick = onAddOrClose, modifier = Modifier.testTag(if (editing) "close-flight-editor" else "open-flight-editor")) {
@@ -137,7 +146,7 @@ internal fun FlightHistoryHeader(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (flightHistoryControlsInline(maxWidth.value, LocalDensity.current.fontScale)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    total(Modifier.weight(1f))
+                    Column(Modifier.weight(1f)) { total(Modifier) }
                     capture()
                 }
             } else {
@@ -146,9 +155,6 @@ internal fun FlightHistoryHeader(
                     capture()
                 }
             }
-        }
-        if (availability.hasKnownTotal) {
-            Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         when (availability) {
             FlightHistoryAvailability.CACHED, FlightHistoryAvailability.PARTIAL -> {
@@ -276,17 +282,35 @@ internal fun rememberFlightHistoryProjection(
 }
 
 @Composable
-private fun FlightSectionTitle(title: String, count: Int, upcoming: Boolean) {
-    Row(
-        Modifier.fillMaxWidth().padding(top = 8.dp).semantics(mergeDescendants = true) { heading() },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = if (upcoming) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-        Text(count.toString(), style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun FlightPeriods(
+    projection: FlightHistoryProjection,
+    strings: UiStrings,
+    past: Boolean,
+    onPeriod: (Boolean) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    Row(Modifier.fillMaxWidth().selectableGroup().background(colors.surfaceContainerLow, RoundedCornerShape(16.dp))
+        .padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        for (history in listOf(false, true)) {
+            val selected = history == past
+            val key = if (history) "flight.list.history" else "flight.list.upcoming"
+            val count = if (history) projection.matchingCount - projection.upcoming.size else projection.upcoming.size
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                .then(if (selected) Modifier.background(colors.primaryContainer) else Modifier)
+                .selectable(selected, role = Role.Tab, onClick = {
+                    focus.clearFocus(force = true)
+                    onPeriod(history)
+                })
+                .testTag(if (history) "flight-period-history" else "flight-period-upcoming")
+                .heightIn(min = 48.dp).padding(horizontal = 4.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center) {
+                Text("${strings.text(key)}  $count", textAlign = TextAlign.Center,
+                    color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+            }
+        }
     }
 }
 
@@ -299,6 +323,8 @@ internal fun LazyListScope.flightHistoryItems(
     strings: UiStrings,
     connections: Map<String, FlightConnection>,
     readCache: OfflineReadCache,
+    past: Boolean,
+    onPeriod: (Boolean) -> Unit,
     onFilter: (SavedFlightFilter) -> Unit,
     onOpen: (String) -> Unit
 ) {
@@ -320,20 +346,16 @@ internal fun LazyListScope.flightHistoryItems(
     }
     fun LazyListScope.flightCards(entries: List<SavedFlightOption>) {
         items(entries, key = { it.id }) { flight ->
-            FlightListItem(flight, airports, strings) { onOpen(flight.id) }
+            FlightListItem(flight, airports, strings, featured = flight.id == projection.upcoming.firstOrNull()?.id) { onOpen(flight.id) }
             connections[flight.id]?.let { FlightConnectionNotice(it, readCache, strings) }
         }
     }
-    if (projection.upcoming.isNotEmpty()) {
-        item("flight-upcoming") {
-            FlightSectionTitle(strings.text("flight.list.upcoming"), projection.upcoming.size, true)
-        }
+    if (projection.upcoming.isNotEmpty() && projection.monthGroups.isNotEmpty()) {
+        item("flight-periods") { FlightPeriods(projection, strings, past, onPeriod) }
+    }
+    if (projection.upcoming.isNotEmpty() && (!past || projection.monthGroups.isEmpty())) {
         flightCards(projection.upcoming)
-        if (projection.monthGroups.isNotEmpty()) {
-            item("flight-past") {
-                FlightSectionTitle(strings.text("flight.list.history"), projection.matchingCount - projection.upcoming.size, false)
-            }
-        }
+        return
     }
     if (projection.monthGroups.any { (_, entries) -> entries.any { it.firstTimeCountries.isNotEmpty() } }) {
         item("flight-history-first-recorded-legend") {

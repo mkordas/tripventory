@@ -167,6 +167,9 @@ internal fun AppRouteHost(
     var countryPrefsVersion by countryPrefsVersionState
     var firstAtlasDismissed by firstAtlasDismissedState
     var flightFilter by flightFilterState
+    var pastFlights by remember(accountNamespace, route == AppRoute.Flights || route is AppRoute.FlightDetail) {
+        mutableStateOf(false)
+    }
     var googleAccount by googleAccountState
     var overviewFindReload by overviewFindReloadState
     var overviewPrefs by overviewPrefsState
@@ -845,7 +848,7 @@ internal fun AppRouteHost(
                     }
                     flightHistoryItems(
                         historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
-                        flightHistory, strings, connections, readCache,
+                        flightHistory, strings, connections, readCache, pastFlights, onPeriod = { pastFlights = it },
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) },
                     )
                 }
