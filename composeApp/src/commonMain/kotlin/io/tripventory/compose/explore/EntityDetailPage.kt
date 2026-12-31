@@ -767,7 +767,8 @@ internal fun EntityDetailPage(
                                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
                                                     Text(
-                                                        entityKindLabel(card, strings), style = MaterialTheme.typography.labelMedium,
+                                                        entityKindLabel(card.entityType, card.categoryCode, strings, heroKey),
+                                                        style = MaterialTheme.typography.labelMedium,
                                                         color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                                                     )
                                                 }
