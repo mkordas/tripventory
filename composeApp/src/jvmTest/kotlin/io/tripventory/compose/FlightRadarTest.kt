@@ -24,7 +24,7 @@ class FlightRadarTest {
     @AfterTest fun stop() = clearSkikoComposeImplementation()
 
     @Test fun openSelectAndCollapse() {
-        for ((width, locale) in listOf(360 to "pl", 1024 to "en", 320 to "pl")) {
+        for ((width, locale) in listOf(390 to "pl", 360 to "pl", 412 to "de", 1024 to "en", 320 to "pl")) {
             val now = Clock.System.now().toEpochMilliseconds()
             val out = now + 5400000
             val flight = SavedFlightOption("test", "ZZ102", "MXP → KRK", "PLANNED",
@@ -48,7 +48,7 @@ class FlightRadarTest {
             val density = Density(1f, if (width == 320) 2f else 1f)
             val strings = UiStrings(UiLanguages.fromTag(locale))
             var expanded by mutableStateOf(false)
-            val scene = ImageComposeScene(width, 900, density) {
+            val scene = ImageComposeScene(width, if (width == 320) 2300 else 1024, density) {
                 TripventoryTheme {
                     CompositionLocalProvider(LocalPulseSession provides session, LocalUiStrings provides strings, LocalDensity provides density) {
                         Surface(Modifier.fillMaxSize()) {
@@ -91,6 +91,11 @@ class FlightRadarTest {
                 click("radar-leg-0")
                 render("inbound")
                 assertTrue(nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-map-BIO-MXP" })
+                click("radar-history")
+                render("history")
+                assertTrue(nodes().any { node -> node.config.getOrNull(SemanticsProperties.Text)?.any {
+                    it.text.contains("ZZ102") && it.text.contains("2024-01-02")
+                } == true })
                 click("pulse-rotation")
                 assertFalse(expanded)
                 session.record(flight, data.copy(registration = "SYN-B", assignmentChanged = true, radar = null,

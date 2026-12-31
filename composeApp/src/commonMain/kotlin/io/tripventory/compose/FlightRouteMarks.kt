@@ -267,21 +267,36 @@ private fun RadarAirbus(stretched: Boolean) {
         val height = min(size.height, width / if (stretched) 3.35f else 2.85f)
         translate((size.width - width) / 2, (size.height - height) / 2) {
             scale(width / 292f, height / 105f, pivot = Offset.Zero) {
-                val ink = colors.surfaceVariant
-                drawPath(paths[0], colors.primary)
-                drawPath(paths[1], colors.onSurface)
+                val ink = colors.surfaceContainerLowest
+                val silver = Brush.verticalGradient(listOf(colors.secondary, Color.White, colors.onSurface,
+                    colors.secondary, colors.outline), startY = 47f, endY = 78f)
+                val blue = Brush.linearGradient(listOf(TripventorySemanticColors.polar, colors.primary, colors.primaryContainer),
+                    start = Offset(14f, 10f), end = Offset(44f, 53f))
+                drawPath(paths[0], blue)
+                drawLine(colors.onPrimaryContainer, Offset(22f, 36f), Offset(36f, 25f), 2.4f)
+                drawLine(colors.onPrimaryContainer.copy(.65f), Offset(26f, 40f), Offset(39f, 30f), 1.3f)
+                drawPath(paths[1], silver)
                 drawPath(paths[2], ink)
-                drawPath(paths[3], colors.primary)
+                drawLine(colors.onSurface, Offset(261f, 50f), Offset(264f, 58f), 1.2f)
+                drawLine(colors.onSurface, Offset(255f, 50f), Offset(257f, 58f), 1.1f)
+                drawPath(paths[3], colors.outline)
+                drawLine(colors.secondary, Offset(10f, 43f), Offset(39f, 56f), 1.4f)
                 val doors = if (stretched) listOf(53, 105, 174, 241) else listOf(53, 241)
-                for (x in doors) drawRoundRect(ink, Offset(x.toFloat(), 51f),
+                for (x in doors) drawRoundRect(colors.outline, Offset(x.toFloat(), 51f),
                     androidx.compose.ui.geometry.Size(5f, 18f), androidx.compose.ui.geometry.CornerRadius(2f), style = Stroke(.8f))
                 for (x in 63..235 step if (stretched) 5 else 6) {
-                    if (doors.none { x in it - 3..it + 8 }) drawCircle(ink, 1.55f, Offset(x.toFloat(), 58f))
+                    if (doors.none { x in it - 3..it + 8 }) drawRoundRect(ink, Offset(x - 1.3f, 56f),
+                        androidx.compose.ui.geometry.Size(2.6f, 3.8f), androidx.compose.ui.geometry.CornerRadius(1.2f))
                 }
-                drawPath(paths[4], colors.primary)
-                drawPath(paths[5], colors.onSurfaceVariant)
-                drawPath(paths[6], colors.primary)
-                drawOval(ink, Offset(181f, 79f), androidx.compose.ui.geometry.Size(4f, 15f))
+                drawPath(paths[4], Brush.verticalGradient(listOf(colors.outline, colors.secondary, colors.onSurface),
+                    startY = 67f, endY = 87f))
+                drawLine(colors.primary, Offset(61f, 76f), Offset(66f, 86f), 2f)
+                drawPath(paths[5], colors.outline)
+                drawPath(paths[6], Brush.verticalGradient(listOf(colors.secondary, colors.primary, colors.primaryContainer),
+                    startY = 77f, endY = 96f))
+                drawOval(colors.secondary, Offset(178f, 77f), androidx.compose.ui.geometry.Size(9f, 19f))
+                drawOval(ink, Offset(180f, 79f), androidx.compose.ui.geometry.Size(6f, 15f))
+                drawOval(colors.outline, Offset(181f, 85f), androidx.compose.ui.geometry.Size(2f, 3f))
             }
         }
     }
