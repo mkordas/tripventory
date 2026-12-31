@@ -823,10 +823,15 @@ abstract class WebE2ESupport {
     }
 
     /** A real, stable outlined action; an unrelated painted card cannot authorize the click. */
-    protected fun Locator.clickPaintedOutlineInMainList() {
+    protected fun Locator.requirePaintedOutlineInMainList(): PaintBounds {
         scrollComposeInMainList(minimumStableMillis = 350L)
         val target = requireStablePaintedBounds(paintReady = ::hasOverviewDisclosureOutline)
         check(isEnabled()) { "Compose outlined action is disabled: $this" }
+        return target
+    }
+
+    protected fun Locator.clickPaintedOutlineInMainList() {
+        val target = requirePaintedOutlineInMainList()
         page().mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
     }
 

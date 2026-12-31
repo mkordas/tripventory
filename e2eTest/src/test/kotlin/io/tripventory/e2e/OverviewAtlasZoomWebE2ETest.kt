@@ -4,6 +4,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Page
+import java.net.http.HttpResponse
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -129,7 +130,15 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
         check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
         check(progress.ok()) { "Expected the real country progress response, not just numeric dashboard statistics" }
-        val countries = JsonParser.parseString(progress.text()).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
+        // Chromium can discard a response body from its navigation cache.
+        // Retain the actual successful browser read and painted visited-map
+        // evidence, and read the seeded owner's canonical facts independently.
+        val canonical = httpClient.send(
+            backendRequest("/api/v1/countries").header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        check(canonical.statusCode() == 200) { "Expected authoritative country progress for the seeded owner" }
+        val countries = JsonParser.parseString(canonical.body()).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
         assertTrue(countries.any { it.get("mapKey").asString == "FLK" }, "Canonical Falkland map identity must be available")
         assertTrue(countries.any { it.get("mapKey").asString == "DEU" && it.get("visited").asBoolean },
             "Real saved landing supplies Germany's visited map ink")

@@ -315,6 +315,7 @@ internal fun CountryProfileScreen(
                                             color = Color(0xFFDCE4F4),
                                         )
                                     }
+                                    if (p.machineTranslated) CountryTranslationBadge()
                                     DecisionLine(p) { selectSection("plan") }
                                     if (hasQuickVisit && activeCollector?.checkInOpen == false) CountryProfileVisitBar(
                                         profile = p,
@@ -369,6 +370,7 @@ internal fun CountryProfileScreen(
                                         color = Color(0xFFDCE4F4),
                                     )
                                 }
+                                if (p.machineTranslated) CountryTranslationBadge()
                                 DecisionLine(p, onClickPlan = { selectSection("plan") })
                                 if (hasQuickVisit && activeCollector?.checkInOpen == false) CountryProfileVisitBar(
                                     profile = p,

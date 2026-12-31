@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-madagascar",
+  "placeSha256": "b42d486c0ddfee7c0f0f4685579a76299fe6ee7727d01b3ddada53cd4e0acc7c",
+  "briefSha256": "5e8bb2e6d6603397005bc168c4583deccb42cc93566f4176aa5140e658f5ecb9",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Adansonia_grandidieri_Pat_Hooper.jpg",
+      "title": "Adansonia grandidieri Pat Hooper.jpg",
+      "author": "Pat Hooper from Chicago, IL, USA",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Adansonia grandidieri Pat Hooper.jpg — Pat Hooper from Chicago, IL, USA, CC BY-SA 2.0",
+      "features": [
+        "massive columnar baobab trunks",
+        "short branching crowns",
+        "earth road narrowing into the distance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Walking_the_Avenue_of_the_Baobabs.jpg",
+      "title": "Walking the Avenue of the Baobabs.jpg",
+      "author": "Gavinevans",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Walking the Avenue of the Baobabs.jpg — Gavinevans, CC BY-SA 3.0",
+      "features": [
+        "massive columnar baobab trunks",
+        "short branching crowns",
+        "earth road narrowing into the distance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

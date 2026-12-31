@@ -88,9 +88,12 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val tab = page.locator("#country-memories-open")
         tab.waitFor()
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
+        // Start the network deadline at the single physical click, after the
+        // actual painted outline has stabilized.
+        val target = tab.requirePaintedOutlineInMainList()
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { tab.clickPaintedOutlineInMainList() }
+            { page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0) }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")

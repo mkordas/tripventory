@@ -61,6 +61,32 @@ class FlightPotentialPresentationTest {
     }
 
     @Test
+    fun `closing an active plan discards the selection and ignores late replies on reopening`() {
+        val plan = SavedFlightOption("p0", "LO300", "WAW → LHR", "PLANNED",
+            rowVersion = 2L, departureZone = "", arrivalZone = "")
+        val preview = FlightPlanPreview(listOf(plan))
+        preview.open = true
+        preview.toggle(plan.id)
+        preview.submit()
+        val sent = requireNotNull(preview.request)
+
+        preview.close()
+        assertFalse(preview.open)
+        assertTrue(preview.selected.isEmpty())
+        assertNull(preview.request)
+        assertNull(preview.result)
+        assertNull(preview.error)
+
+        preview.open = true
+        preview.finish(sent, FlightPotentialDto(plan.id, plan.rowVersion, emptyList()), null)
+        assertTrue(preview.selected.isEmpty())
+        assertNull(preview.result)
+        assertNull(preview.error)
+        preview.submit()
+        assertNull(preview.request)
+    }
+
+    @Test
     fun `plans list and result route use chronological departure order`() {
         val flights = listOf(
             SavedFlightOption("later", "AF101", "FRA → CDG", "PLANNED", departureZone = "Europe/Berlin",

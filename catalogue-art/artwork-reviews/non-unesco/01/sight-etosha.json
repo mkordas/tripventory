@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-etosha",
+    "svgSha256": "bd039663448241dcf00f69e2f8c46f3cf36d583cdad4f065440c169065161361",
+    "placeSha256": "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
+    "briefSha256": "8f6f7b82b41217419b1319051347cdec663a0fe30b126f45abcf51406de6afec",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8c9aee7f8dc8cdbcd47ba533845fb37d6ea453c8dd685212a4584fce84594149",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7788944723618091,
+        "nearestArtKey": "sight-lalibela",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "adult elephant beside a calf",
+            "flat dry ground",
+            "pale dusty horizon"
+        ],
+        "notes": "A calf stands below the adult’s shoulder on flat ground against a dusty horizon.",
+        "inputBinding": [
+            "bd039663448241dcf00f69e2f8c46f3cf36d583cdad4f065440c169065161361",
+            "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
+            "8f6f7b82b41217419b1319051347cdec663a0fe30b126f45abcf51406de6afec",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8c9aee7f8dc8cdbcd47ba533845fb37d6ea453c8dd685212a4584fce84594149",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mana Pools National Park, Sapi and Chewore Safari Areas",
+                    "Etosha National Park",
+                    "Namib Sand Sea",
+                    "Okavango Delta",
+                    "Chobe National Park"
+                ],
+                "selectedCandidate": "Chobe National Park",
+                "correct": false,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "Etosha National Park",
+                "inputBinding": [
+                    "4ea49efbc8d64b46ae48fecc4ad594caa62cae2f9d3ff928154502ff28b91f35",
+                    "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
+                    "8f6f7b82b41217419b1319051347cdec663a0fe30b126f45abcf51406de6afec",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8c9aee7f8dc8cdbcd47ba533845fb37d6ea453c8dd685212a4584fce84594149",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a951b9e6da0f7f71bf4c24fe3d525ddc8a6b0042e1ef57080fb1b5688ee0ac1c"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Okavango Delta",
+                    "Namib Sand Sea",
+                    "Etosha National Park",
+                    "Mana Pools National Park, Sapi and Chewore Safari Areas",
+                    "Chobe National Park"
+                ],
+                "selectedCandidate": "Etosha National Park",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-second-blind-837",
+                "testId": "g4-24d043f65fc1",
+                "expectedAnswer": "Etosha National Park",
+                "inputBinding": [
+                    "8100628f25b4f7de7b673e130277b802c85e39acedafbbe76ce2fcaccfb7dcf2",
+                    "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
+                    "8f6f7b82b41217419b1319051347cdec663a0fe30b126f45abcf51406de6afec",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8c9aee7f8dc8cdbcd47ba533845fb37d6ea453c8dd685212a4584fce84594149",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bd94a66670efcfffd922a2092f36f37d36749a59ec424d137eaaa54fdda4c715"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Namib Sand Sea",
+                    "Chobe National Park",
+                    "Mana Pools National Park, Sapi and Chewore Safari Areas",
+                    "Okavango Delta",
+                    "Etosha National Park"
+                ],
+                "selectedCandidate": "Etosha National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "Etosha National Park",
+                "inputBinding": [
+                    "bd039663448241dcf00f69e2f8c46f3cf36d583cdad4f065440c169065161361",
+                    "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
+                    "8f6f7b82b41217419b1319051347cdec663a0fe30b126f45abcf51406de6afec",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8c9aee7f8dc8cdbcd47ba533845fb37d6ea453c8dd685212a4584fce84594149",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "11003ed4bab9632ef237e5af4801a1074f024ee0e1d5ccd1720d8ee5cf942621"
+            }
+        ]
+    }
+}

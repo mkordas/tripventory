@@ -243,9 +243,21 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
             // into view. The country anchor must not override this real user scroll.
             page.mouse().move(scroll.x + 12.0, scroll.y + scroll.height / 2.0)
             page.mouse().wheel(0.0, -scroll.height * 1.8)
+            val geometry = page.locator("#main-scroll-list, #main-bottom-navigation, #explore-section-countries")
             page.waitForCondition {
-                val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
-                country.boundingBox()?.let { it.y > nav.y && it.y > marker.y + marker.height } == true
+                // A genuinely scrolled-away lazy heading can detach. Observe
+                // the pane, navigation and heading in one frame without a
+                // blocking locator wait that would consume the held request.
+                geometry.evaluateAll("""nodes => {
+                    const one = id => nodes.filter(n => n.id === id && n.isConnected);
+                    const pane = one('main-scroll-list'), nav = one('main-bottom-navigation'), heading = one('explore-section-countries');
+                    if (pane.length !== 1 || nav.length !== 1 || heading.length > 1) return false;
+                    const p = pane[0].getBoundingClientRect(), n = nav[0].getBoundingClientRect();
+                    if (p.height <= 0 || p.width <= 0 || n.height <= 0) return false;
+                    if (!heading.length) return true;
+                    const h = heading[0].getBoundingClientRect();
+                    return h.top > n.top && h.top > ${marker.y + marker.height};
+                }""") == true
             }
         }
         val shelf = requireNotNull(heldShelf)
@@ -258,12 +270,27 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         var previous: Double? = null
         var since = 0L
         page.waitForCondition {
-            val box = country.boundingBox() ?: return@waitForCondition false
-            val pane = list.boundingBox() ?: return@waitForCondition false
-            val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
-            val current = box.y
-            val inView = box.height > 0 && current >= maxOf(0.0, pane.y) && current + box.height <= nav.y
-            val shelfAction = page.locator("#explore-last-members-show-map").boundingBox()
+            val nodes = page.locator("#main-scroll-list, #main-bottom-navigation, #explore-section-countries, #explore-last-members-show-map")
+            val boxes = nodes.evaluateAll("""nodes => {
+                const result = {};
+                for (const n of nodes) {
+                    if (!n.isConnected || Object.hasOwn(result,n.id)) return {};
+                    const r = n.getBoundingClientRect();
+                    if (r.width > 0 && r.height > 0) result[n.id] = [r.x,r.y,r.width,r.height];
+                }
+                return result;
+            }""") as Map<*, *>
+            fun bounds(id: String): PaintBounds? {
+                val raw = (boxes[id] as? List<*>)?.mapNotNull { (it as? Number)?.toDouble() } ?: return null
+                if (raw.size != 4) return null
+                return PaintBounds(raw[0], raw[1], raw[2], raw[3])
+            }
+            val pane = bounds("main-scroll-list") ?: return@waitForCondition false
+            val nav = bounds("main-bottom-navigation") ?: return@waitForCondition false
+            val box = bounds("explore-section-countries")
+            val current = box?.y ?: nav.y
+            val inView = box != null && box.height > 0 && current >= maxOf(0.0, pane.y) && current + box.height <= nav.y
+            val shelfAction = bounds("explore-last-members-show-map")
             // The user wheel above must retain the preceding One Away shelf, not snap
             // to a country heading at the top. A late shelf can genuinely reflow several
             // rows; the heading may fit near the bottom (e.g. 60 px above navigation).

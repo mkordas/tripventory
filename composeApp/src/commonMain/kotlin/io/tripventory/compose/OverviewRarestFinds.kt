@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -709,7 +710,7 @@ internal fun OverviewRarestFindsBand(
         }
         if (state.failed && !disconnected) {
             TextButton(onClick = { focus.clearFocus(force = true); onRetry() },
-                modifier = Modifier.testTag("overview-rarest-finds-retry")) {
+                modifier = Modifier.heightIn(min = 48.dp).testTag("overview-rarest-finds-retry")) {
                 Text(strings.text(UiTextEntity.RETRY))
             }
         }
