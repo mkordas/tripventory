@@ -52,6 +52,50 @@ class PlaceArtOriginalGoldenReviewTest {
     }
 
     @Test
+    fun ownerEvidenceRequiresJsonBooleanAndOnlyStringFeatures() {
+        val brief = goldenBrief()
+        val place = goldenPlace()
+        val valid = ownerReviewJson(brief, place)
+        val review = Files.createTempFile("golden-types", ".json").toFile()
+        try {
+            for ((bad, message) in listOf(
+                valid.replace(":true", ":\"true\"") to "original-work attestation",
+                valid.replace("Features\":[", "Features\":[null,") to "feature checklist",
+                valid.replace("Features\":[", "Features\":[{},") to "feature checklist"
+            )) {
+                review.writeText(bad)
+                val errors = BriefAndFactualReviewValidator.validateFactualReview(review, place, brief, golden)
+                assertTrue(errors.any { message in it }, errors.toString())
+            }
+        } finally {
+            review.delete()
+        }
+    }
+
+    @Test
+    fun legacyColorsAreBoundToApprovedKeyBytesAndBrief() {
+        val key = "sight-colosseum"
+        val original = generateSequence(File(".").canonicalFile) { it.parentFile }
+            .map { File(it, "catalogue-art/places/unesco-cultural/19/$key.svg") }.first { it.isFile }
+        val changed = Files.createTempFile("legacy-colors", ".svg").toFile()
+        fun mismatch(id: String, svg: File, brief: ArtBriefRow = goldenBrief()) =
+            PlaceArtG1Gate.evaluate(id, svg, brief).second.errors.any { "must match brief accents" in it }
+        try {
+            assertFalse(mismatch(key, original))
+            assertTrue(mismatch("sight-other", original))
+            assertTrue(mismatch(key, original, goldenBrief("teal|forest")))
+            changed.writeText(original.readText() + "\n")
+            assertTrue(mismatch(key, changed))
+            for (pair in listOf("sand,teal", "ice,pine")) {
+                changed.writeText(original.readText().replace("sand,pine", pair))
+                assertTrue(mismatch(key, changed))
+            }
+        } finally {
+            changed.delete()
+        }
+    }
+
+    @Test
     fun onlyTheApprovedTajMahalCanExceedTheOccupancyBudget() {
         PlaceArtSkikoBootstrap.ensureInitialized()
         val key = "sight-taj-mahal"
@@ -79,14 +123,14 @@ class PlaceArtOriginalGoldenReviewTest {
         }
     }
 
-    private fun goldenBrief() = ArtBriefRow(
+    private fun goldenBrief(accents: String = "ochre|terracotta") = ArtBriefRow(
         "sight-colosseum",
         mapOf(
             "art_key" to "sight-colosseum",
             "subject" to "Colosseum",
             "viewpoint" to "three-quarter exterior showing the broken outer ring",
             "must_show_features" to features.joinToString("|"),
-            "accents" to "ochre|terracotta",
+            "accents" to accents,
             "references" to "",
             "notes" to "Owner-reviewed original golden drawing.",
             "candidate_features" to features.joinToString("|"),
