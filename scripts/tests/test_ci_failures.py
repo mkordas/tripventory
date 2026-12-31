@@ -285,6 +285,20 @@ else:
         self.assertNotIn("artifact ID 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
+    def test_discovery_and_recovery_failures_request_distinct_reports(self):
+        for chromium in ("failure", "success"):
+            with self.subTest(chromium=chromium):
+                job = {"id": 418, "name": "Web E2E (chromium / discovery)", "status": "completed",
+                       "conclusion": "failure", "started_at": STARTED,
+                       "steps": [{"name": "Run PostGIS-backed web E2E", "conclusion": chromium},
+                                 {"name": "Run WebKit recovery", "conclusion": "failure"}]}
+                helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
+                with patch.dict(helper["analyze"].__globals__, {"gh": lambda *a, **k: []}):
+                    lines = helper["analyze"]("repo/name", dict(id=1, run_attempt=1, status="completed",
+                                                              head_sha=HEAD), [job])
+                self.assertIn("web-e2e-webkit-recovery", "\n".join(lines))
+                self.assertEqual(chromium == "failure", "web-e2e-chromium-discovery" in "\n".join(lines))
+
     def test_browser_shard_failure_reads_only_its_matching_artifact(self):
         lanes = ((419, "explore-journeys", 19, "CombinedTest"),
                  (420, "journeys", 20, "JourneysTest"),

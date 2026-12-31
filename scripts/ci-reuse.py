@@ -16,11 +16,10 @@ import sys
 
 # Per lane: the jobs that must pass, each with the steps that prove tests really ran.
 _JVM_TESTS = {"JVM, shared, Compose and backend": ("Run JVM verification",)}
-_WEB_SHARDS = {f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E",)
-               for shard in ("explore-journeys", "discovery")}
-# The focused WebKit recovery check is part of the same required Web lane.
-# A previous Chromium-only success or a failed recovery must never skip it.
-_WEB_SHARDS["Web E2E (webkit / recovery)"] = ("Run PostGIS-backed web E2E",)
+_WEB_SHARDS = {
+    "Web E2E (chromium / explore-journeys)": ("Run PostGIS-backed web E2E",),
+    "Web E2E (chromium / discovery)": ("Run PostGIS-backed web E2E", "Run WebKit recovery"),
+}
 LANES = {
     "jvm": _JVM_TESTS,
     "web": {"Build web E2E bundle": ("Build backend JAR and production Compose Wasm distribution",),

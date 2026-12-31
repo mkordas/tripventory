@@ -102,15 +102,12 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIn("name: jvm-test-reports", job)
         self.assertIn("**/build/test-results/**", job)
 
-    def test_matrix_has_three_smoke_jobs_and_three_full_jobs(self):
+    def test_matrix_has_two_smoke_jobs_and_three_full_jobs(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         line = next(line for line in workflow.splitlines() if "include: $" in line and '"shard":' in line)
         full, smoke = map(json.loads, re.findall(r"'(\[\{.*?\}\])'", line))
-        self.assertEqual(3, len(smoke))
-        self.assertEqual(3, len({row["artifact"] for row in smoke}))
-        self.assertEqual(["all"], [row["shard"] for row in smoke if row["browser"] == "webkit"])
-        self.assertIn("matrix.browser == 'webkit' && 'webkit-recovery'", workflow)
-        smoke = [row for row in smoke if row["browser"] == "chromium"]
+        self.assertEqual(2, len(smoke))
+        self.assertEqual({"chromium"}, {row["browser"] for row in smoke})
         self.assertCountEqual(["explore-journeys", "discovery"], [row["shard"] for row in smoke])
         for row in smoke:
             self.assertEqual("2", row["workers"])
@@ -121,6 +118,22 @@ class E2EShardsTest(unittest.TestCase):
         self.assertEqual({"chromium", "firefox", "webkit"}, {row["browser"] for row in full})
         self.assertEqual(3, len(full))
         self.assertTrue(all(row["shard"] == "all" and row["workers"] == "1" for row in full))
+
+    def test_recovery_has_isolated_fixtures_and_evidence_after_discovery(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        primary, recovery = workflow.split("- name: Prepare isolated WebKit recovery")
+        self.assertIn("name: web-e2e-${{ matrix.artifact }}", primary)
+        self.assertIn("matrix.shard == 'discovery'", recovery)
+        self.assertIn("steps.primary.outcome == 'failure'", recovery)
+        self.assertLess(recovery.index("docker compose down"), recovery.index("Run WebKit recovery"))
+        self.assertIn("steps.isolate.outcome == 'success'", recovery)
+        self.assertIn("COMPOSE_PROJECT_NAME: tripventory-webkit", recovery)
+        for key, value in (("BROWSER", "webkit"), ("SHARD", "all"), ("WORKERS", '"1"'),
+                           ("INCLUDE_TAGS", "webkit-recovery"), ("OVERLAP_READY", '"false"')):
+            self.assertIn(f"TRIPVENTORY_E2E_{key}: {value}", recovery)
+        self.assertIn("name: web-e2e-webkit-recovery", recovery)
+        self.assertIn("steps.recovery.outcome == 'failure'", recovery)
+        self.assertNotIn("continue-on-error", recovery)
 
     def test_artifacts_are_downloaded_together_but_verified_before_execution(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()

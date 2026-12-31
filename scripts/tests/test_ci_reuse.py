@@ -60,7 +60,7 @@ class ReuseTest(unittest.TestCase):
 
     def test_webkit_recovery_is_a_required_part_of_web_reuse(self):
         full = lanes(web="success")
-        name = "Web E2E (webkit / recovery)"
+        name = "Web E2E (chromium / discovery)"
         self.assertIn(name, full)
         for outcome in ("failure", "cancelled", "skipped", None):
             partial = dict(full, **{name: outcome})
@@ -71,9 +71,15 @@ class ReuseTest(unittest.TestCase):
         self.assertEqual({"web": f"run=1 merge={MERGE}"}, find([run(1)], {1: jobs(full)}))
         newer_failed = dict(full, **{name: "failure"})
         self.assertEqual({}, find([run(1), run(2)], {1: jobs(full), 2: jobs(newer_failed)}))
-        skipped_step = jobs(full)
-        next(job for job in skipped_step["jobs"] if job["name"] == name)["steps"][0]["conclusion"] = "skipped"
-        self.assertEqual({}, find([run(1)], {1: skipped_step}))
+        for outcome in ("failure", "cancelled", "skipped", None):
+            payload = jobs(full)
+            steps = next(job for job in payload["jobs"] if job["name"] == name)["steps"]
+            self.assertEqual(["Run PostGIS-backed web E2E", "Run WebKit recovery"], [s["name"] for s in steps])
+            if outcome is None:
+                steps.pop()
+            else:
+                steps[1]["conclusion"] = outcome
+            self.assertEqual({}, find([run(1)], {1: payload}), outcome)
 
     def test_one_missing_or_cancelled_job_keeps_the_lane_running(self):
         partial = lanes(web="success")

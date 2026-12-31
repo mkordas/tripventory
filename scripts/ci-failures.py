@@ -183,6 +183,8 @@ def typed_job(repo, job):
         return (f"  MATRIX_GATE_FAILED {name}: this check runs no browser tests. "
                 "Inspect the shard outcomes before retrying."), None
     match = TEST_STEPS.get(name)
+    if name == "Web E2E (chromium / discovery)" and failed_step == "Run WebKit recovery":
+        match = ("Run WebKit recovery", "web-e2e-webkit-recovery")
     if (conclusion == "failure" and name.startswith("Web E2E (") and match
             and failed_step == "Verify the tested bundle revision"):
         return (f"  BUNDLE_NOT_VERIFIED {name}: no browser test evidence; "
@@ -212,6 +214,12 @@ def analyze(repo, run, jobs):
         if test:
             name, started = test
             relevant[name] = max(relevant.get(name, ("", 0)), (started, int(job["id"])))
+        # A failed Chromium step still permits the independent recovery probe.
+        if (job["name"] == "Web E2E (chromium / discovery)" and job.get("status") == "completed"
+                and job.get("conclusion") == "failure" and job.get("started_at")
+                and any(s["name"] == "Run WebKit recovery" and s.get("conclusion") == "failure"
+                        for s in job.get("steps") or [])):
+            relevant["web-e2e-webkit-recovery"] = (job["started_at"], int(job["id"]))
     if not jobs:
         lines.append("  No jobs reported; there is no test evidence.")
     if not relevant:
