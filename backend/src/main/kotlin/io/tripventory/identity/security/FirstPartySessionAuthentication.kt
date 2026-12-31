@@ -99,17 +99,17 @@ class FirstPartySessionAuthenticationFilter(
         }
         response.writer.write(objectMapper.writeValueAsString(problem))
     }
+}
 
-    private class StripAuthorizationHeaderRequestWrapper(request: HttpServletRequest) : HttpServletRequestWrapper(request) {
-        override fun getHeader(name: String): String? =
-            if (name.equals(HttpHeaders.AUTHORIZATION, ignoreCase = true)) null else super.getHeader(name)
+internal class StripAuthorizationHeaderRequestWrapper(request: HttpServletRequest) : HttpServletRequestWrapper(request) {
+    override fun getHeader(name: String): String? =
+        if (name.equals(HttpHeaders.AUTHORIZATION, ignoreCase = true)) null else super.getHeader(name)
 
-        override fun getHeaders(name: String): Enumeration<String> =
-            if (name.equals(HttpHeaders.AUTHORIZATION, ignoreCase = true)) Collections.emptyEnumeration() else super.getHeaders(name)
+    override fun getHeaders(name: String): Enumeration<String> =
+        if (name.equals(HttpHeaders.AUTHORIZATION, ignoreCase = true)) Collections.emptyEnumeration() else super.getHeaders(name)
 
-        override fun getHeaderNames(): Enumeration<String> =
-            Collections.enumeration(
-                super.getHeaderNames().toList().filterNot { it.equals(HttpHeaders.AUTHORIZATION, ignoreCase = true) }
-            )
-    }
+    override fun getHeaderNames(): Enumeration<String> =
+        Collections.enumeration(
+            super.getHeaderNames().toList().filterNot { it.equals(HttpHeaders.AUTHORIZATION, ignoreCase = true) }
+        )
 }

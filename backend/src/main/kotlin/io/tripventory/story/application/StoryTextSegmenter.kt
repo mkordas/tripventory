@@ -74,7 +74,13 @@ object StoryTextSegmenter {
                     standaloneVisits.last().time?.rawDate == v.time?.rawDate
                 if (!isBoundaryDup) standaloneVisits += v
             }
-            standaloneFlights += part.standaloneFlights
+            // Only collapse an exact resolved overlap at a chunk boundary. Missing
+            // occurrences have independent review identities even on identical routes.
+            val first = part.standaloneFlights.firstOrNull()
+            val overlap = first != null && !first.requiresConfirmation &&
+                first.originIata != null && first.destinationIata != null && first.departureDate != null &&
+                first == parts.getOrNull(idx - 1)?.standaloneFlights?.lastOrNull()
+            standaloneFlights += if (overlap) part.standaloneFlights.drop(1) else part.standaloneFlights
             contextCues += part.contextCues
             suppressed += part.suppressed
             unresolved += part.unresolvedMentions
@@ -83,9 +89,7 @@ object StoryTextSegmenter {
         return ExtractedStory(
             journeys = journeys,
             standaloneVisits = standaloneVisits,
-            standaloneFlights = standaloneFlights.distinctBy {
-                Triple(it.flightNumber, it.originIata ?: it.originPlace, it.departureDate)
-            },
+            standaloneFlights = standaloneFlights,
             contextCues = contextCues.distinct(),
             suppressed = suppressed.distinctBy { it.rawMention.lowercase() to it.reason },
             unresolvedMentions = unresolved.distinct(),

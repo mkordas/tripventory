@@ -1,6 +1,16 @@
 package io.tripventory.story
 
 import io.tripventory.archive.application.PersonalArchiveService
+import io.tripventory.intelligence.application.ExtractedStory
+import io.tripventory.intelligence.application.StoryExtractor
+import io.tripventory.shared.api.StoryParseRequestDto
+import io.tripventory.shared.flight.StoryFlightEdit
+import io.tripventory.shared.flight.applyEdit
+import io.tripventory.story.application.StoryReconstructionService
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
+import org.springframework.context.annotation.Primary
 import io.tripventory.aviation.application.FlightActivityRepository
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
@@ -53,9 +63,20 @@ import kotlin.test.assertTrue
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class])
 @ActiveProfiles("local")
+@Import(TravelStoryDomainIntegrationTest.FlightExtractionFixture::class)
 @TestPropertySource(properties = ["tripventory.local.demo-data.enabled=false"])
 class TravelStoryDomainIntegrationTest {
 
+    @TestConfiguration(proxyBeanMethods = false)
+    class FlightExtractionFixture {
+        @Bean
+        @Primary
+        fun emptyStoryExtractor(): StoryExtractor = object : StoryExtractor {
+            override fun extractStory(text: String, booking: Boolean, todayIso: String) = ExtractedStory()
+        }
+    }
+
+    @Autowired private lateinit var reconstruction: StoryReconstructionService
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var candidates: io.tripventory.story.application.JdbcPlaceCandidateResolver
     @Autowired private lateinit var nearby: io.tripventory.roadtrips.infrastructure.jdbc.JdbcGpxCityCandidateRepository
@@ -746,6 +767,25 @@ class TravelStoryDomainIntegrationTest {
         ))
         val id = UUID.fromString(saved.createdFlightIds.single())
         assertEquals(wawId to fcoId, flightRepo.scheduledAirportIds(userId, id))
+    }
+
+    @Test
+    fun spokenRoundTripWithMissingYearSurvivesReviewAndCommit() {
+        val draft = reconstruction.parse(userId, StoryParseRequestDto(
+            text = "I flew from waw to fco on May 1 and flew back on May 3."
+        ))
+        assertEquals(listOf("05-01", "05-03"), draft.standaloneFlights.map { it.knownMonthDay })
+        val reviewed = draft.standaloneFlights.map { flight ->
+            flight.applyEdit(StoryFlightEdit("", flight.originAirportId, flight.originIata,
+                flight.destinationAirportId, flight.destinationIata, "2019-${flight.knownMonthDay}", "", ""), "2024-01-01")
+        }
+        val request = StoryCommitRequestDto(UUID.randomUUID().toString(), standaloneFlights = reviewed)
+        val saved = commits.commit(userId, request)
+        assertEquals(listOf(wawId to fcoId, fcoId to wawId), saved.createdFlightIds.map {
+            flightRepo.scheduledAirportIds(userId, UUID.fromString(it))
+        })
+        assertEquals(saved.createdFlightIds, commits.commit(userId, request).createdFlightIds)
+        assertEquals(2, flightRepo.findDateOnlyForUser(userId).size)
     }
 
     @Test

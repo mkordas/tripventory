@@ -209,6 +209,14 @@ internal fun AppRouteHost(
         rememberLostToTimeShelf(activeAirportDirectoryApi, accountNamespace)
     } else null
     val selectedDestination = route.destination()
+    // One read: headline, sheet, All time.
+    val overviewLifetime = rememberOverviewLifetime(activeTravelDataApi, readCache, accountNamespace,
+        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
+        listOf(overviewRefreshKey, countryPrefsVersion, overviewVisitRevision))
+    val toggleOverviewSection: (OverviewSection) -> Unit = { section ->
+        overviewPrefs = overviewPrefs.toggled(section)
+        overviewPrefsStore.save(accountNamespace, overviewPrefs)
+    }
     val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
         selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
         googleAuthProvider, googleAccountState)
@@ -541,7 +549,10 @@ internal fun AppRouteHost(
                         }
           if (isOverviewPage && route !is AppRoute.TravelStory && !isFirstRunOverview) {
                             // The welcome hero already shows the tagline.
-                            if (!showFirstAtlasFirst) io.tripventory.compose.wrapped.OverviewTitle {
+                            if (!showFirstAtlasFirst) io.tripventory.compose.wrapped.OverviewTitle(
+                                headline = if (dashboardState.summary?.isGenuinelyEmpty == false) overviewHeadline(strings, overviewLifetime, compact = !expandedLayout).orEmpty() else null,
+                                edit = { OverviewSectionMenu(overviewPrefs, toggleOverviewSection) },
+                            ) {
                                 if (route != AppRoute.Trash) {
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
                                         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
@@ -638,12 +649,11 @@ internal fun AppRouteHost(
                   sectionPrefs = overviewPrefs,
                   onVisitsChanged = { overviewVisitRevision++ },
                   funnelTelemetry = funnelTelemetry,
-                  onToggleSection = { section ->
-                      overviewPrefs = overviewPrefs.toggled(section)
-                      overviewPrefsStore.save(accountNamespace, overviewPrefs)
-                  },
+                  onToggleSection = toggleOverviewSection,
                   placeCatalogue = placeCatalogue,
-                  onOpenMarginNoteRoute = { navigate(it) }
+                  onOpenMarginNoteRoute = { navigate(it) },
+                  lifetime = overviewLifetime,
+                  emptyAccount = dashboardState.summary?.isGenuinelyEmpty == true, onCapture = { showQuickCapture = true },
               )
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
