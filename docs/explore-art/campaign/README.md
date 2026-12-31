@@ -26,7 +26,7 @@ From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each 
 | 14 | TV-850 | unesco-cultural/06 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-850.md) |
 | 15 | TV-851 | unesco-cultural/07 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-851.md) |
 | 16 | TV-852 | unesco-cultural/08 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-852.md) |
-| 17 | TV-853 | unesco-cultural/09 | 40 | 1 | 1 | 1 | 1 | Pending |
+| 17 | TV-853 | unesco-cultural/09 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-853.md) |
 | 18 | TV-854 | unesco-cultural/10 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 19 | TV-855 | unesco-cultural/11 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 20 | TV-856 | unesco-cultural/12 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -316,3 +316,7 @@ The JVM map markers and corresponding cards show Hampi’s stone chariot, Qutb M
 - 73 JVM tests passed. The preview resolves 519 keys and opens 75 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv852-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Preserved the approved Mount Fuji illustration. Restored rolling and wooded hills in the small icons, exposed Kinkaku-ji's gold upper storey and set the keyhole-shaped burial mound against its urban horizon. Susa's chipped Apadana block was mistaken for a relief on the first G4 attempt. A separate reviewer identified the redesigned two-course block on attempt two. All 39 new illustrations passed G1–G4. The JVM map and place cards show Shushtar, the Genbaku Dome, Shirakawa-go and the Mausoleum of Khoja Ahmed Yasawi. Revalidated all 15 earlier shards.
+
+## TV-853
+
+Preparing 39 new drawings.
