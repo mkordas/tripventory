@@ -111,8 +111,15 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
             openWorldIcons()
             assertEquals(1, evidenceBatchRequests, "Visible collected members must resolve in one batch call, never per member")
 
+            fun openMemberEvidence() {
+                // Wait for the expanded member rows and the canvas to settle after loading the batch.
+                val member = page.locator("#world-set-member-evidence-unesco-sights-$firstSightId")
+                member.scrollComposeInMainList(minimumStableMillis = 500L)
+                member.clickPaintedControl("main-scroll-list", reframeOnShift = true)
+            }
+
             // Open the owner-scoped evidence sheet from the collected set member.
-            page.locator("#world-set-member-evidence-unesco-sights-$firstSightId").clickComposeInMainList()
+            openMemberEvidence()
             val sheet = page.locator("#evidence-sheet")
             sheet.waitFor()
             assertThat(sheet).containsText(firstSightName)
@@ -197,7 +204,7 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
             }
             page.reload()
             openWorldIcons()
-            page.locator("#world-set-member-evidence-unesco-sights-$firstSightId").clickComposeInMainList()
+            openMemberEvidence()
             val unavailable = page.locator("#evidence-sheet-unavailable")
             unavailable.waitFor()
             assertThat(unavailable).containsText("Evidence unavailable")

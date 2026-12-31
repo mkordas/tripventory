@@ -124,26 +124,24 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         // Both desktop interactions require a real populated dashboard, not onboarding or
         // the separate Worldmark semantics node (which can be absent while the icon is painted).
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        // Save the real response bytes before Chromium can evict the request identifier.
-        // Forward the same response unchanged to the app (including the session headers).
-        val bodies = mutableMapOf<String, String>()
-        val endpoints = java.util.regex.Pattern.compile("/api/v1/(countries|dashboard/summary)(?:[?].*)?$")
-        page.route(endpoints) { route ->
-            if (route.request().method() != "GET") {
-                route.resume()
-            } else {
-                val response = route.fetch()
-                check(response.ok()) { "Expected populated atlas data, got HTTP ${response.status()}" }
-                val key = route.request().url().substringBefore('?').substringAfterLast('/')
-                bodies[key] = response.text()
-                route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setResponse(response))
-            }
+        lateinit var summary: com.microsoft.playwright.Response
+        val progress = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/countries")
+        }) {
+            summary = page.waitForResponse({ response ->
+                response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+            }) { page.navigate("$webBaseUrl/#/overview") }
         }
-        page.navigate("$webBaseUrl/#/overview")
-        page.waitForCondition { bodies.keys.containsAll(listOf("summary", "countries")) }
-        page.unroute(endpoints)
-        check(JsonParser.parseString(bodies.getValue("summary")).asJsonObject.get("totalFlights").asInt == 1)
-        val countries = JsonParser.parseString(bodies.getValue("countries")).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
+        check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
+        check(progress.ok()) { "Expected the real country progress response, not just numeric dashboard statistics" }
+        // Chromium can evict a Page Response body while the route settles. Keep
+        // both actual UI response witnesses and verify the same URLs against the
+        // same real seeded backend independently, without a mocked response.
+        val summaryPayload = page.request().get(summary.url(), fixtureRequestOptions())
+        val progressPayload = page.request().get(progress.url(), fixtureRequestOptions())
+        check(summaryPayload.ok() && progressPayload.ok()) { "Expected both real payload readbacks" }
+        check(JsonParser.parseString(summaryPayload.text()).asJsonObject.get("totalFlights").asInt == 1)
+        val countries = JsonParser.parseString(progressPayload.text()).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
         assertTrue(countries.any { it.get("mapKey").asString == "FLK" && !it.get("visited").asBoolean },
             "Canonical Falkland map identity must be available and remain unvisited")
         assertTrue(countries.any { it.get("mapKey").asString == "DEU" && it.get("visited").asBoolean },
