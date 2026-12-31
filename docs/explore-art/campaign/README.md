@@ -7,8 +7,8 @@ The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Vali
 | Order | Ticket | Shard | Total | Drawn | Validated | Reviewed | Owner approval | Status |
 |---:|---|---|---:|---:|---:|---:|---:|---|
 | 01 | TV-837 | non-unesco/01 | 26 | 26 | 26 | 26 | 26 | [Approved](01/approval.json) · [Ticket](../../implementation/status/TV-837.md) |
-| 02 | TV-838 | non-unesco/02 | 26 | 26 | 26 | 26 | 0 | [Awaiting owner review](../../implementation/status/TV-838.md) |
-| 03 | TV-839 | non-unesco/03 | 26 | 0 | 0 | 0 | 0 | Pending |
+| 02 | TV-838 | non-unesco/02 | 26 | 26 | 26 | 26 | 26 | [Approved](02/approval.json) · [Ticket](../../implementation/status/TV-838.md) |
+| 03 | TV-839 | non-unesco/03 | 26 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-839.md) |
 | 04 | TV-840 | non-unesco/04 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 05 | TV-841 | non-unesco/05 | 26 | 4 | 4 | 4 | 4 | Pending |
 | 06 | TV-842 | non-unesco/06 | 26 | 0 | 0 | 0 | 0 | Pending |
@@ -104,4 +104,8 @@ The owner requested changes to 02, 12 and 24. [Three revised SVGs](https://githu
 - [Dark sheet 1](02/dark-1.png) · [Dark sheet 2](02/dark-2.png) · [Map sizes](02/map.png) · [Details](02/detail.png) · [Three new Compose interactions](02/app-r2.png). All 52 JVM tests passed including 15 map-to-detail examples with fixture data.
 - [Technical sheet](../../../catalogue-art/reviews/non-unesco/02/contact-sheet.png) SHA-256 `19542f54c62c3c3002550189ef6e7ad0b2a72f6593a96f47d1c78d1cf100216a`. The preview pack uses 39,571 bytes and an 801-byte index. The protected release pack is unchanged.
 
-Wait for owner review before TV-839.
+The owner approved all 26 drawings in revision 2. [G5 evidence](02/approval.json) records the reviewed hashes. Platform checks and publication are separate.
+
+## TV-839
+
+Preparing references and original artwork for 26 places in non-unesco/03.
