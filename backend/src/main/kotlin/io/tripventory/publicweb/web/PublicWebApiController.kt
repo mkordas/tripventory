@@ -82,6 +82,7 @@ class PublicWebApiController(
                     "name" to p.name(loc),
                     "category" to p.category,
                     "countryKeys" to p.countryKeys,
+                    "countries" to p.countryKeys.mapNotNull { catalogue.countriesByKey[it]?.name(loc) }.joinToString(", "),
                     "continents" to continents,
                     "score" to p.score?.let { (it.totalOutOf100 * 10.0).roundToInt() / 10.0 },
                     "href" to "${loc.pathPrefix}/places/${p.slug}",

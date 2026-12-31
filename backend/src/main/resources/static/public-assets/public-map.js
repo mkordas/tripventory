@@ -432,6 +432,50 @@
       });
     }
 
+    // One self-contained scene for the editor and both file formats.
+    function composePoster(theme, stats, ready) {
+      const [w, h] = sizeSel.value.split("x").map(Number);
+      const art = document.createElementNS(dynSvg.namespaceURI, "svg");
+      art.append(...Array.from(dynSvg.childNodes));
+      const size = Math.min(w - 96, h * 0.73);
+      art.setAttribute("viewBox", "0 0 400 400");
+      art.setAttribute("width", size);
+      art.setAttribute("height", size);
+      art.setAttribute("x", (w - size) / 2);
+      art.setAttribute("y", (h - size) / 2 + h * 0.035);
+      dynSvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      dynSvg.setAttribute("width", w);
+      dynSvg.setAttribute("height", h);
+      function add(tag, attrs, value) {
+        const node = document.createElementNS(dynSvg.namespaceURI, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        if (value) node.textContent = value;
+        dynSvg.append(node);
+        return node;
+      }
+      add("rect", { width: w, height: h, fill: theme.bg });
+      dynSvg.append(art);
+      const left = ["ticket", "banner", "stamp"].includes(theme.style);
+      const x = left ? 60 : w / 2;
+      const font = { x, "text-anchor": left ? "start" : "middle", "font-family": "sans-serif", "font-weight": 700 };
+      const name = Array.from(nameInput.value.trim()).slice(0, 40).join("") || "Tripventory";
+      const title = add("text", { ...font, y: h * 0.085, fill: theme.ink, "font-size": 62 }, name);
+      const length = title.getComputedTextLength();
+      if (length > w - 136) title.setAttribute("font-size", Math.floor(62 * (w - 136) / length));
+      if (showStatsCb.checked && ready) {
+        add("text", { ...font, y: h * 0.14, fill: theme.fg, "font-size": 40 }, formatStatsLine(stats));
+      }
+      if (theme.style === "ticket") {
+        add("path", { d: `M0 ${h * 0.17}h1080`, stroke: theme.ring, "stroke-width": 3, "stroke-dasharray": "14 10" });
+      } else if (theme.style === "banner") {
+        add("rect", { width: w, height: 22, fill: theme.accent });
+      } else if (["frame", "stamp"].includes(theme.style)) {
+        add("rect", { x: 22, y: 22, width: w - 44, height: h - 44, fill: "none", stroke: theme.ring,
+          "stroke-width": 3, "stroke-dasharray": theme.style === "stamp" ? "14 10" : "none" });
+      }
+      add("text", { ...font, y: h - 48, fill: theme.sub, "font-size": 26 }, "tripventory.app");
+    }
+
     function renderFingerprint() {
       const st = G.loadState();
       const theme = THEMES[themeSel?.value || "champagne-gold"] || THEMES["champagne-gold"];
@@ -484,7 +528,7 @@
         } else {
           // A5: Deliberate visual medallion fallback for missing silhouette or tiny island — never silently dropped or blown up into a giant square.
           markerOnlyCount++;
-          const dotR = Math.max(3.0, Math.min(6.0, cellSize * 0.28));
+          const dotR = total === 1 ? 20 : Math.max(3.0, Math.min(6.0, cellSize * 0.28));
           const circ = document.createElementNS(svgNS, "circle");
           circ.setAttribute("data-key", key);
           circ.setAttribute("data-fallback-marker", "true");
@@ -495,9 +539,9 @@
           dynSvg.appendChild(circ);
           if (total <= 30) {
             const lbl = document.createElementNS(svgNS, "text");
-            lbl.setAttribute("x", cx.toFixed(1)); lbl.setAttribute("y", (cy + dotR + 8).toFixed(1));
+            lbl.setAttribute("x", cx.toFixed(1)); lbl.setAttribute("y", (cy + dotR + (total === 1 ? 20 : 8)).toFixed(1));
             lbl.setAttribute("text-anchor", "middle"); lbl.setAttribute("fill", theme.ink);
-            lbl.setAttribute("font-size", "6.5"); lbl.setAttribute("font-family", "sans-serif");
+            lbl.setAttribute("font-size", total === 1 ? "15" : "6.5"); lbl.setAttribute("font-family", "sans-serif");
             lbl.textContent = key.slice(0, 3);
             dynSvg.appendChild(lbl);
           }
@@ -512,7 +556,7 @@
       label.setAttribute("fill", theme.fg); label.setAttribute("font-size", "12"); label.setAttribute("font-weight", "700");
       label.setAttribute("font-family", "sans-serif");
       label.textContent = String(allKeys.length);
-      dynSvg.append(core, label);
+      if (allKeys.length > 1 && (!showStatsCb || showStatsCb.checked)) dynSvg.append(core, label);
 
       if (countHeading) countHeading.textContent = formatStatsLine(stats);
       if (summaryEl) summaryEl.textContent = allKeys.length ? G.pluralCountries(allKeys.length) : t("js.fp.empty");
@@ -529,10 +573,13 @@
         }
       }
       const statsReady = stats.status === "ready" || stats.status === "stale";
+      const start = document.getElementById("studio-start");
+      if (start) start.hidden = allKeys.length > 0;
+      if (sizeSel) composePoster(theme, stats, statsReady && allKeys.length > 0);
       exportBtns.forEach((b) => {
-        if (b.id.endsWith("-png") && !statsReady) {
+        if (!allKeys.length || ((b.id.endsWith("-png") || showStatsCb?.checked) && !statsReady)) {
           b.disabled = true;
-          b.title = t("js.stats.export_blocked");
+          b.title = t(allKeys.length ? "js.stats.export_blocked" : "js.toast.empty_export");
         } else {
           b.disabled = false;
           b.removeAttribute("title");
@@ -543,13 +590,16 @@
     function bindStudioListenersOnce() {
       if (listenersBound) return;
       listenersBound = true;
+      nameInput?.addEventListener("input", renderFingerprint);
+      sizeSel?.addEventListener("change", renderFingerprint);
+      showStatsCb?.addEventListener("change", renderFingerprint);
       themeSel?.addEventListener("change", renderFingerprint);
       window.addEventListener("tv:guest-changed", renderFingerprint);
       retryBtn?.addEventListener("click", () => loadStudioData(true));
 
       const handleExportSvg = () => {
         if (!G.loadState().selected.length) { G.toast(t("js.toast.empty_export")); return; }
-        downloadSvg(dynSvg, "tripventory-fingerprint.svg");
+        downloadSvg(dynSvg, sizeSel ? "tripventory-card.svg" : "tripventory-fingerprint.svg");
       };
       const handleExportPng = () => {
         const st = G.loadState();
@@ -630,42 +680,46 @@
       ctx.fillStyle = theme.bg;
       ctx.fillRect(0, 0, width, height);
 
-      // Theme-specific poster accents on canvas
-      if (theme.style === "banner") {
-        ctx.fillStyle = theme.accent; ctx.fillRect(0, 0, width, 18);
-        ctx.fillStyle = theme.fg; ctx.fillRect(0, height - 18, width, 18);
-      } else if (theme.style === "frame") {
-        ctx.strokeStyle = theme.ring; ctx.lineWidth = 3;
-        ctx.strokeRect(32, 32, width - 64, height - 64);
-      } else if (theme.style === "stamp") {
-        ctx.strokeStyle = theme.ring; ctx.lineWidth = 4; ctx.setLineDash([14, 10]);
-        ctx.strokeRect(28, 28, width - 56, height - 56);
-        ctx.setLineDash([]);
-      }
+      if (svgEl.id === "fp-dynamic-svg" && svgEl.hasAttribute("width")) {
+        ctx.drawImage(img, 0, 0, width, height);
+      } else {
+        // Theme-specific poster accents on canvas
+        if (theme.style === "banner") {
+          ctx.fillStyle = theme.accent; ctx.fillRect(0, 0, width, 18);
+          ctx.fillStyle = theme.fg; ctx.fillRect(0, height - 18, width, 18);
+        } else if (theme.style === "frame") {
+          ctx.strokeStyle = theme.ring; ctx.lineWidth = 3;
+          ctx.strokeRect(32, 32, width - 64, height - 64);
+        } else if (theme.style === "stamp") {
+          ctx.strokeStyle = theme.ring; ctx.lineWidth = 4; ctx.setLineDash([14, 10]);
+          ctx.strokeRect(28, 28, width - 56, height - 56);
+          ctx.setLineDash([]);
+        }
 
-      // Auto-fit font size so long names and Polish diacritics never clip (R4)
-      ctx.fillStyle = theme.ink;
-      const maxTextW = width - 120;
-      let fontSize = Math.round(Math.min(48, width * 0.044));
-      ctx.font = `700 ${fontSize}px sans-serif`;
-      while (fontSize > 22 && ctx.measureText(caption).width > maxTextW) {
-        fontSize -= 2;
+        // Auto-fit font size so long names and Polish diacritics never clip (R4)
+        ctx.fillStyle = theme.ink;
+        const maxTextW = width - 120;
+        let fontSize = Math.round(Math.min(48, width * 0.044));
         ctx.font = `700 ${fontSize}px sans-serif`;
+        while (fontSize > 22 && ctx.measureText(caption).width > maxTextW) {
+          fontSize -= 2;
+          ctx.font = `700 ${fontSize}px sans-serif`;
+        }
+        ctx.fillText(caption, 60, Math.round(height * 0.085) + fontSize * 0.35);
+
+        const topPad = Math.round(height * 0.14);
+        const bottomPad = Math.round(height * 0.09);
+        const imgW = isWorldMap ? 1000 : (img.width || 400);
+        const imgH = isWorldMap ? 500 : (img.height || 400);
+        const scale = Math.min((width - 120) / imgW, (height - topPad - bottomPad) / imgH);
+        const dw = imgW * scale;
+        const dh = imgH * scale;
+        ctx.drawImage(img, (width - dw) / 2, topPad + (height - topPad - bottomPad - dh) / 2, dw, dh);
+
+        ctx.fillStyle = theme.sub;
+        ctx.font = "600 24px sans-serif";
+        ctx.fillText("tripventory.app", width - 250, height - 42);
       }
-      ctx.fillText(caption, 60, Math.round(height * 0.085) + fontSize * 0.35);
-
-      const topPad = Math.round(height * 0.14);
-      const bottomPad = Math.round(height * 0.09);
-      const imgW = isWorldMap ? 1000 : (img.width || 400);
-      const imgH = isWorldMap ? 500 : (img.height || 400);
-      const scale = Math.min((width - 120) / imgW, (height - topPad - bottomPad) / imgH);
-      const dw = imgW * scale;
-      const dh = imgH * scale;
-      ctx.drawImage(img, (width - dw) / 2, topPad + (height - topPad - bottomPad - dh) / 2, dw, dh);
-
-      ctx.fillStyle = theme.sub;
-      ctx.font = "600 24px sans-serif";
-      ctx.fillText("tripventory.app", width - 250, height - 42);
       URL.revokeObjectURL(url);
       canvas.toBlob((blob) => {
         if (blob) { triggerDownload(blob, filename); G.toast(t("js.toast.png_exported")); }

@@ -41,7 +41,7 @@ class PublicGeoController(
     private fun renderExplore(loc: PublicLocale): ResponseEntity<String> {
         val pfx = loc.pathPrefix
         val base = properties.normalizedBaseUrl
-        val dots = catalogue.places.take(240).joinToString("") { p ->
+        val dots = catalogue.places.joinToString("") { p ->
             val (x, y) = catalogue.mapGeometry.projectLonLat(p.longitude, p.latitude)
             val title = layout.escapeHtml(p.name(loc))
             val conts = p.countryKeys.mapNotNull { catalogue.countriesByKey[it]?.continentCode }.distinct().joinToString(",")
@@ -454,7 +454,7 @@ class PublicGeoController(
         val pfx = loc.pathPrefix
         val scorePill = p.score?.let { """<span class="score-pill tnum">${"%.1f".format(it.totalOutOf100)}</span>""" }.orEmpty()
         val countryText = p.countryKeys.mapNotNull { catalogue.countriesByKey[it]?.name(loc) }.joinToString(", ")
-        return """<a class="atlas-card"$dataAttrs href="$pfx/places/${p.slug}"><div class="card-top"><span class="eyebrow">${layout.escapeHtml(p.category)}</span>$scorePill</div><h3>${layout.escapeHtml(p.name(loc))}</h3><p class="muted small">${layout.escapeHtml(countryText)}</p></a>"""
+        return """<a class="atlas-card"$dataAttrs href="$pfx/places/${p.slug}">${destinationArt(p.category)}<div class="card-top"><span class="eyebrow">${layout.escapeHtml(p.category)}</span>$scorePill</div><h3>${layout.escapeHtml(p.name(loc))}</h3><p class="muted small">${layout.escapeHtml(countryText)}</p></a>"""
     }
 
     private fun scoreBar(label: String, valueOutOf1000: Int): String {
@@ -472,4 +472,14 @@ class PublicGeoController(
                 """<section class="page-head"><h1>${layout.escapeHtml(i18n.get(loc, "error.not_found.h1"))}</h1><p class="muted">${layout.escapeHtml(i18n.get(loc, "error.not_found.body"))}</p><a class="btn-primary" href="${loc.pathPrefix}/explore">${layout.escapeHtml(i18n.get(loc, "nav.explore"))}</a></section>""",
             )
         )
+}
+
+internal fun destinationArt(category: String): String {
+    val horizon = when (category.uppercase()) {
+        "CANYON", "DESERT" -> "M0 10H54L68 42H95L110 70L155 60L171 32H203L220 7H260V90H0Z"
+        "CITY", "LANDMARK", "CAPITAL", "TEMPLE" -> "M0 65H33V40H55V63H75V24H90V52H109V35L130 12L151 35V55H180V30H199V63H224V42H260V90H0Z"
+        "ISLAND", "BEACH", "LAKE", "WATERFALL" -> "M0 68Q60 64 92 44T167 55L220 68H260V90H0Z"
+        else -> "M0 70L46 32L72 48L112 8L155 53L182 36L230 68H260V90H0Z"
+    }
+    return """<svg class="destination-art" aria-hidden="true" viewBox="0 0 260 90" preserveAspectRatio="xMidYMid slice"><circle cx="181" cy="27" r="16" fill="#E8C486"/><path d="$horizon" fill="#396181"/><path d="M0 46Q55 85 146 64T260 48V90H0Z" fill="#163751"/><path d="M0 70Q74 53 130 77T260 70V90H0Z" fill="#0C2035"/></svg>"""
 }

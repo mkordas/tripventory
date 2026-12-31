@@ -954,6 +954,21 @@
       }
     });
 
+    const sample = document.getElementById("cmp-example");
+    function refreshSample() {
+      if (sample) sample.hidden = !!(location.hash || aEl.value || bEl.value);
+    }
+    refreshSample();
+    window.addEventListener("hashchange", refreshSample);
+    for (const field of [aEl, bEl]) field.addEventListener("input", refreshSample);
+    sample?.addEventListener("click", () => {
+      if (location.hash || aEl.value || bEl.value) return;
+      aEl.value = "POL, ITA, JPN";
+      bEl.value = "POL, JPN, ISL, BRA";
+      refreshSample();
+      updateDisclosure();
+      runCompare();
+    });
     cmpRun.addEventListener("click", runCompare);
     defEl?.addEventListener("change", () => { updateDisclosure(); if (aEl?.value && bEl?.value) runCompare(); });
     aEl?.addEventListener("input", updateDisclosure);
@@ -976,6 +991,7 @@
     });
     G.loadCountriesIndex(false).then((d) => {
       indexData = d;
+      if (sample) sample.disabled = !d;
       // Input may have been entered while the index was loading. Refresh its
       // preview before processing a legacy link or awaiting recipient details.
       updateDisclosure();
@@ -1034,7 +1050,9 @@
           h.textContent = "—"; p.textContent = t("js.wn.exhausted"); card.append(ey, h, p);
         } else {
           const a = document.createElement("a"); a.href = s.place.href; a.textContent = s.place.name;
-          h.appendChild(a); p.textContent = s.reason;
+          h.appendChild(a);
+          const details = [s.place.countries, Number.isFinite(s.place.score) ? s.place.score + " / 100" : ""];
+          p.textContent = [...details.filter(Boolean), s.reason].join(" · ");
           const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-mini";
           btn.textContent = t("js.wn.exclude");
           btn.addEventListener("click", () => { excluded.add(s.place.slug); renderWhereNext(); });
@@ -1067,11 +1085,15 @@
   // --- Travel DNA (A3 100% local calculation, zero query string upload) ---
   const dnaEl = document.getElementById("dna-results");
   if (dnaEl) {
+    const empty = dnaEl.cloneNode(true);
+    let revision = 0;
     async function renderDna() {
+      const current = ++revision;
+      dnaEl.replaceChildren(...empty.cloneNode(true).children);
       const sel = G.loadState().selected;
       if (!sel.length) return;
       const idx = await G.loadCountriesIndex(false);
-      if (!idx) return;
+      if (!idx || current !== revision) return;
       const items = evaluateTravelDnaLocal(sel, idx);
       if (!items.length) return;
       dnaEl.replaceChildren();
@@ -1111,7 +1133,7 @@
     const totalEl = document.getElementById("fm-total");
     const legsEl = document.getElementById("fm-legs");
     const svgNS = "http://www.w3.org/2000/svg";
-    const airports = {};
+    const airports = Object.create(null);
     let legs = [];
 
     const ROB = [[0,1,0],[5,0.9986,0.062],[10,0.9954,0.124],[15,0.99,0.186],[20,0.9822,0.248],[25,0.973,0.31],[30,0.96,0.372],[35,0.9427,0.434],[40,0.9216,0.4958],[45,0.8962,0.5571],[50,0.8679,0.6176],[55,0.835,0.6769],[60,0.7986,0.7346],[65,0.7597,0.7903],[70,0.7186,0.8435],[75,0.6732,0.8936],[80,0.6213,0.9394],[85,0.5722,0.9761],[90,0.5322,1]];
@@ -1132,7 +1154,41 @@
       }
       return null;
     }
+    function greatCirclePoints(from, to) {
+      const rad = Math.PI / 180;
+      function vector({ lat, lon }) {
+        const r = Math.cos(lat * rad);
+        return [r * Math.cos(lon * rad), r * Math.sin(lon * rad), Math.sin(lat * rad)];
+      }
+      const a = vector(from), b = vector(to);
+      const dot = a.reduce((sum, x, i) => sum + x * b[i], 0);
+      let tangent = b.map((x, i) => x - dot * a[i]);
+      const sin = Math.hypot(...tangent);
+      const angle = Math.atan2(sin, dot);
+      if (sin < 1e-10) {
+        // Coincident or antipodal endpoints have no unique tangent.
+        const axis = Math.abs(a[2]) < 0.9 ? 2 : 0;
+        tangent = a.map((x, i) => Number(axis === i) - x * a[axis]);
+      }
+      const norm = Math.hypot(...tangent);
+      const steps = 96;
+      return Array.from({ length: steps + 1 }, (_, step) => {
+        const t = angle * step / steps;
+        const [x, y, z] = a.map((v, i) => v * Math.cos(t) + tangent[i] * Math.sin(t) / norm);
+        const lon = Math.atan2(y, x) / rad;
+        const lat = Math.atan2(z, Math.hypot(x, y)) / rad;
+        return { lon, xy: project(lon, lat) };
+      });
+    }
+    const example = document.getElementById("fm-example");
+    example?.addEventListener("click", () => {
+      if (legs.length) return;
+      legs.push({ from: { label: "KRK", lat: 50.078, lon: 19.785 },
+        to: { label: "NRT", lat: 35.765, lon: 140.386 } });
+      renderLegs();
+    });
     function renderLegs() {
+      if (example) example.hidden = legs.length > 0;
       arcsG.replaceChildren();
       legsEl.replaceChildren();
       if (!legs.length) { totalEl.textContent = t("js.fm.empty"); return; }
@@ -1140,19 +1196,7 @@
       legs.forEach((leg) => {
         const km = greatCircleKm(leg.from.lat, leg.from.lon, leg.to.lat, leg.to.lon);
         sumKm += km;
-        const steps = 32;
-        const pts = [];
-        for (let i = 0; i <= steps; i++) {
-          const frac = i / steps;
-          let dLon = leg.to.lon - leg.from.lon;
-          if (dLon > 180) dLon -= 360;
-          if (dLon < -180) dLon += 360;
-          let lon = leg.from.lon + dLon * frac;
-          if (lon > 180) lon -= 360;
-          if (lon < -180) lon += 360;
-          const lat = leg.from.lat + (leg.to.lat - leg.from.lat) * frac;
-          pts.push({ lon, lat, xy: project(lon, lat) });
-        }
+        const pts = greatCirclePoints(leg.from, leg.to);
         let dStr = "";
         for (let i = 0; i < pts.length; i++) {
           const jump = i > 0 && Math.abs(pts[i].lon - pts[i - 1].lon) > 180;
@@ -1161,6 +1205,14 @@
         const path = document.createElementNS(svgNS, "path");
         path.setAttribute("d", dStr); path.setAttribute("fill", "none"); path.setAttribute("stroke", "#78C9F5"); path.setAttribute("stroke-width", "2");
         arcsG.appendChild(path);
+        for (const point of [pts[0], pts[pts.length - 1]]) {
+          const pin = document.createElementNS(svgNS, "circle");
+          pin.setAttribute("cx", point.xy[0]);
+          pin.setAttribute("cy", point.xy[1]);
+          pin.setAttribute("r", "4");
+          pin.setAttribute("fill", "#D9B978");
+          arcsG.appendChild(pin);
+        }
         const row = document.createElement("div"); row.className = "list-row";
         row.textContent = `${leg.from.label} → ${leg.to.label} · ${Math.round(km).toLocaleString()} km`;
         legsEl.appendChild(row);
@@ -1185,6 +1237,11 @@
     document.getElementById("fm-export-svg")?.addEventListener("click", () => {
       const svg = document.getElementById("fm-svg").cloneNode(true);
       svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      svg.querySelectorAll(".map-land-static").forEach((land) => {
+        land.setAttribute("fill", "#1A2F49");
+        land.setAttribute("stroke", "#08111F");
+        land.setAttribute("stroke-width", "0.5");
+      });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml;charset=utf-8" }));
       a.download = "tripventory-flight-map.svg";

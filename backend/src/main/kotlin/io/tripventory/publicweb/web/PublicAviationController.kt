@@ -86,15 +86,25 @@ class PublicAviationController(
                     """<div class="list-row"><span><strong>${layout.escapeHtml(l.name)}</strong> <span class="muted small tnum">(${layout.escapeHtml(l.ident)} · ${layout.escapeHtml(l.lifecycle)})</span></span><span class="tnum small muted">${layout.escapeHtml(l.validFrom.ifBlank { "…" })} → ${layout.escapeHtml(l.validTo.ifBlank { i18n.get(loc, "aviation.present") })}</span></div>"""
                 } + "</div></div>"
         } else ""
+        val locationHtml = a.countryKey?.let { catalogue.countriesByKey[it] }?.let { country ->
+            val shape = catalogue.mapGeometry.countrySilhouetteSvg(country.mapKey, country.name(loc), "airport-country")
+            """<a class="airport-location" href="$pfx/countries/${country.slug}">$shape<span>${layout.escapeHtml(country.name(loc))} →</span></a>"""
+        }.orEmpty()
         val factsHtml = if (a.facts.isEmpty()) {
             """<p class="muted small">${layout.escapeHtml(i18n.get(loc, "aviation.terminal_empty"))}</p>"""
         } else {
             """<div class="facts-grid">""" + a.facts.joinToString("") { (k, v) ->
-                """<div class="fact-item"><span class="muted small">${layout.escapeHtml(k.replace('_', ' '))}</span><strong>${layout.escapeHtml(v)}</strong></div>"""
+                val label = if (k.uppercase() == "OPEN_24H") i18n.get(loc, "aviation.hours") else k.replace('_', ' ')
+                val value = when (v.uppercase()) {
+                    "YES" -> i18n.get(loc, "aviation.yes")
+                    "NO" -> i18n.get(loc, "aviation.no")
+                    else -> v
+                }
+                """<div class="fact-item"><span class="muted small">${layout.escapeHtml(label)}</span><strong>${layout.escapeHtml(value)}</strong></div>"""
             } + "</div>"
         }
         val scoreHtml = a.score?.let { s ->
-            """<div class="score-panel card-surface"><div class="score-big tnum">${"%.1f".format(s.totalOutOf100)}<span>/100</span></div><p class="muted small">${layout.escapeHtml(s.rationaleEn)}</p><p class="micro muted">Editorial score (v0.4) — <a href="$pfx/methodology">${layout.escapeHtml(i18n.get(loc, "common.methodology_link"))}</a></p></div>"""
+            """<div class="score-panel card-surface"><div class="score-big tnum">${"%.1f".format(s.totalOutOf100)}<span>/100</span></div><p class="muted small">${layout.escapeHtml(s.rationaleEn)}</p><p class="micro muted">${layout.escapeHtml(i18n.get(loc, "aviation.score_label"))} (v0.4) — <a href="$pfx/methodology">${layout.escapeHtml(i18n.get(loc, "common.methodology_link"))}</a></p></div>"""
         }.orEmpty()
         val body = """
         <section class="page-head">
@@ -107,7 +117,7 @@ class PublicAviationController(
         $lineageHtml
         <section class="detail-grid">
           <div>$scoreHtml</div>
-          <div class="card-surface"><h2>${layout.escapeHtml(i18n.get(loc, "aviation.terminal_heading"))}</h2>$factsHtml</div>
+          <div class="card-surface"><h2>${layout.escapeHtml(i18n.get(loc, "aviation.terminal_heading"))}</h2>$locationHtml$factsHtml</div>
         </section>
         """.trimIndent()
         return okHtml(

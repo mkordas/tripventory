@@ -31,7 +31,7 @@ class PublicHomeController(
         val base = properties.normalizedBaseUrl
         val unCount = catalogue.countriesInDefinition(CountryDefinition.UN_193).size
         val previewKeys = setOf("POL", "DEU", "FRA", "ITA", "ESP", "GBR", "NOR", "ISL", "GRC", "JPN", "THA", "USA", "CAN", "BRA", "MAR", "EGY", "AUS")
-        val quickPickKeys = listOf("POL", "ITA", "FRA", "ESP", "DEU", "GBR", "USA", "JPN", "THA", "GRC", "PRT", "NOR", "ISL", "CAN", "BRA", "AUS")
+        val quickPickKeys = previewKeys.toList()
 
         val mapPaths = catalogue.mapGeometry.payload.paths.entries.joinToString("") { (key, d) ->
             val country = catalogue.countriesByKey[key]
@@ -57,6 +57,7 @@ class PublicHomeController(
             val cNames = p.countryKeys.mapNotNull { catalogue.countriesByKey[it]?.name(loc) }.joinToString(", ")
             """
             <a class="atlas-card" href="$pfx/places/${p.slug}">
+              ${destinationArt(p.category)}
               <div class="card-top"><span class="eyebrow">${layout.escapeHtml(p.category)}</span>$scoreBadge</div>
               <h3>${layout.escapeHtml(p.name(loc))}</h3>
               <p class="muted small">${layout.escapeHtml(cNames.ifBlank { p.description(loc).orEmpty().take(90) })}</p>
@@ -67,7 +68,7 @@ class PublicHomeController(
         val collectionsHtml = catalogue.collections.take(6).joinToString("") { col ->
             """
             <a class="atlas-card" href="$pfx/collections/${col.slug}">
-              <div class="card-top"><span class="eyebrow">${col.memberCount} items</span><span class="gold-dot" aria-hidden="true"></span></div>
+              <div class="card-top"><span class="eyebrow">${layout.escapeHtml(i18n.get(loc, "home.collection_count"))} · ${col.memberCount}</span><span class="gold-dot" aria-hidden="true"></span></div>
               <h3>${layout.escapeHtml(col.name(loc))}</h3>
               <p class="muted small">${layout.escapeHtml(col.description(loc).take(110))}</p>
             </a>

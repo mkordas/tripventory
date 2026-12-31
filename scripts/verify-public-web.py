@@ -822,6 +822,66 @@ def run(args):
                 card_dims = f"{im.width}x{im.height}"
                 assert im.width == 1080 and im.height == 1350, f"Unexpected studio PNG dims: {card_dims}"
         captured_files.append({"file": "review-export-studio-card.png", "route": "/travel-card PNG export (minimal 1080x1350)", "viewport": card_dims or "1080x1350", "locale": "en", "theme": "minimal", "sanitized": True})
+        def capture_result(pg, filename, route):
+            pg.screenshot(path=str(out / filename), full_page=False)
+            check_overflow(pg, filename)
+            captured_files.append({"file": filename, "route": route, "viewport": "1440x900",
+                                   "locale": "en", "theme": "dark", "sanitized": True})
+
+        for height in (1080, 1350, 1920):
+            fp_pg.select_option("#studio-size", f"1080x{height}")
+            preview = fp_pg.locator("#fp-dynamic-svg")
+            assert preview.get_attribute("viewBox") == f"0 0 1080 {height}"
+            assert "Synthetic Atlas" in preview.text_content() and "133 / 193" in preview.text_content()
+            fp_pg.uncheck("#studio-show-stats")
+            assert "133 / 193" not in preview.text_content()
+            fp_pg.check("#studio-show-stats")
+            for ext in ("svg", "png"):
+                with fp_pg.expect_download() as dl:
+                    fp_pg.click(f"#studio-export-{ext}")
+                dest = out / f"studio-1080x{height}.{ext}"
+                dl.value.save_as(str(dest))
+                if ext == "svg":
+                    import xml.etree.ElementTree as ET
+                    root = ET.parse(dest).getroot()
+                    assert root.attrib["viewBox"] == f"0 0 1080 {height}"
+                    assert "Synthetic Atlas" in "".join(root.itertext())
+                else:
+                    import struct
+                    assert struct.unpack(">II", dest.read_bytes()[16:24]) == (1080, height)
+                captured_files.append({"file": dest.name, "route": "/travel-card", "viewport": f"1080x{height}",
+                                       "locale": "en", "theme": "minimal", "sanitized": True})
+        fp_pg.goto(f"{base}/travel-personality", wait_until="networkidle")
+        fp_pg.wait_for_selector("#dna-results .atlas-card p:not(.dna-example p)")
+        capture_result(fp_pg, "dna-selected.png", "/travel-personality")
+        fp_pg.goto(f"{base}/compare", wait_until="networkidle")
+        fp_pg.click("#cmp-example")
+        fp_pg.wait_for_function("document.querySelector('#cmp-inter').textContent === '2'")
+        capture_result(fp_pg, "compare-result.png", "/compare")
+        fp_pg.goto(f"{base}/flight-map", wait_until="networkidle")
+        fp_pg.click("#fm-example")
+        assert fp_pg.locator("#fm-arcs path").count() == 1
+        capture_result(fp_pg, "flight-route.png", "/flight-map")
+        fp_pg.click("#fm-clear")
+        fp_pg.fill("#fm-origin", "40,170")
+        fp_pg.fill("#fm-dest", "40,-170")
+        fp_pg.click("#fm-add")
+        arc = fp_pg.locator("#fm-arcs path").get_attribute("d")
+        assert arc.count("M") == 2 and "NaN" not in arc
+        fp_pg.goto(f"{base}/fingerprint", wait_until="networkidle")
+        clear_all_stores(fp_pg)
+        fp_pg.reload(wait_until="networkidle")
+        fp_pg.evaluate("async () => await TripventoryGuest.applyDelta({addCountries:['TUV'], setDefinition:'UN_193'})")
+        fp_pg.wait_for_selector('#fp-dynamic-svg [data-key="TUV"]')
+        assert "1" not in fp_pg.locator("#fp-dynamic-svg text").all_text_contents()
+        capture_result(fp_pg, "fingerprint-single-island.png", "/fingerprint")
+        static_ctx = browser.new_context(java_script_enabled=False, viewport={"width": 1440, "height": 900})
+        static_page = static_ctx.new_page()
+        static_page.goto(f"{base}/", wait_until="load")
+        assert static_page.locator("#hero-quick-chips [data-pick-key]").count() == 17
+        capture_result(static_page, "home-no-js.png", "/")
+        static_ctx.close()
+        results["STUDIO_AND_TOOL_RESULTS"] = "PASS (3 sizes SVG/PNG, island, DNA, comparison, route, no JS)"
         fp_ctx.close()
         results["FINGERPRINT_133_AND_12_THEMES"] = f"PASS (133/193 SVG+PNG {fp_png_info}, 12 themes contact sheet, studio PNG {card_dims})"
 

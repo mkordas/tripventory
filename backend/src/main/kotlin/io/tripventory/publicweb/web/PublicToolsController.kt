@@ -209,6 +209,7 @@ class PublicToolsController(
               <button type="button" id="studio-export-png" class="btn-primary">${msg(loc, "visited.export_png")}</button>
               <button type="button" id="studio-export-svg" class="btn-secondary">${msg(loc, "visited.export_svg")}</button>
             </div>
+            <a id="studio-start" class="btn-secondary" href="${loc.pathPrefix}/visited-countries">${msg(loc, "visited.h1")}</a>
             <p id="studio-status" class="micro muted">${msg(loc, "js.studio.note")}</p>
           </div>
           <div class="card-surface fp-frame" id="studio-preview">
@@ -256,10 +257,11 @@ class PublicToolsController(
                 <option value="EXPANDED_270">${msg(loc, "countries.definition.expanded270")}</option>
               </select>
             </label>
-            <label><span>${msg(loc, "js.compare.traveller_a")}</span><textarea id="cmp-a" rows="3" placeholder="Poland, Italy, FR, Spain, JP"></textarea></label>
-            <label><span>${msg(loc, "js.compare.traveller_b")}</span><textarea id="cmp-b" rows="3" placeholder="POL, Germany, ITA, USA, Brazil"></textarea></label>
+            <label><span>${msg(loc, "js.compare.traveller_a")}</span><textarea id="cmp-a" rows="3" placeholder="${msg(loc, "js.compare.example_a")}"></textarea></label>
+            <label><span>${msg(loc, "js.compare.traveller_b")}</span><textarea id="cmp-b" rows="3" placeholder="${msg(loc, "js.compare.example_b")}"></textarea></label>
             <div class="cta-row">
               <button type="button" id="cmp-run" class="btn-primary">${msg(loc, "js.compare.run")}</button>
+              <button type="button" id="cmp-example" class="btn-ghost" disabled>${msg(loc, "js.compare.example")}</button>
             </div>
             <p class="micro muted">${msg(loc, "js.compare.both_note")}</p>
           </div>
@@ -359,7 +361,8 @@ class PublicToolsController(
         </section>
         <section class="story-section compact-start-content" id="dna-app">
           <div id="dna-results" class="card-grid">
-            <div class="atlas-card"><h3>${msg(loc, "js.dna.empty")}</h3><a class="btn-primary" href="${loc.pathPrefix}/visited-countries">${msg(loc, "visited.h1")}</a></div>
+            <div class="atlas-card"><h3>${msg(loc, "js.dna.empty")}</h3>
+              <div class="dna-example"><strong>${msg(loc, "js.dna.example")}</strong><p class="small">${msg(loc, "js.dna.example_note")}</p></div><a class="btn-primary" href="${loc.pathPrefix}/visited-countries">${msg(loc, "visited.h1")}</a></div>
           </div>
         </section>
         """.trimIndent()
@@ -372,6 +375,25 @@ class PublicToolsController(
 
     @GetMapping("/pl/tools", produces = [MediaType.TEXT_HTML_VALUE])
     fun toolsPl(): ResponseEntity<String> = renderToolsHub(PublicLocale.PL)
+
+    private fun toolIcon(path: String): String {
+        val lines = when (path) {
+            "/visited-countries" -> "M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"
+            "/fingerprint" -> "M3 12a9 9 0 1 1 18 0v3M6 17v-5a6 6 0 0 1 12 0v7M9 20v-8a3 3 0 1 1 6 0v9m-3-9v7"
+            "/travel-card" -> "M4 2h16v20H4zM4 16l6-7 4 5 2-2 4 4M8 19h8"
+            "/compare" -> "M15 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0M21 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0"
+            "/where-next" -> "M3 11l18-8-8 18-2-8z"
+            "/travel-personality" -> "M6 2c0 12 12 8 12 20M18 2C18 14 6 10 6 22M7 5h10M7 19h10"
+            "/flight-distance" -> "M3 15L15 3l6 6L9 21zM12 6l3 3M9 9l2 2m-5 1 3 3"
+            "/flight-map" -> "M2 16Q12-4 22 16M2 19h4m12 0h4"
+            "/travel-bingo" -> "M3 3h18v18H3zM9 3v18m6-18v18M3 9h18M3 15h18"
+            "/bucket-list" -> "M3 6l2 2 4-5M3 15l2 2 4-5M12 7h9m-9 9h9"
+            "/nearby" -> "M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+            "/quiz/flags" -> "M5 22V3h14l-3 5 3 5H5"
+            else -> "M12 2v19M3 13l9-6 9 6M8 22l4-3 4 3"
+        }
+        return """<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="$lines"/></svg>"""
+    }
 
     private fun renderToolsHub(loc: PublicLocale): ResponseEntity<String> {
         val pfx = loc.pathPrefix
@@ -390,7 +412,7 @@ class PublicToolsController(
             "/quiz/flags" to i18n.get(loc, "js.quiz.flags.title"),
             "/quiz/airports" to i18n.get(loc, "js.quiz.airports.title"),
         ).joinToString("") { (path, title) ->
-            """<a class="atlas-card compact" href="$pfx$path"><h3>${layout.escapeHtml(title)}</h3><span class="quiet-link small">${msg(loc, "common.open")} →</span></a>"""
+            """<a class="atlas-card compact" href="$pfx$path">${toolIcon(path)}<h3>${layout.escapeHtml(title)}</h3><span class="quiet-link small">${msg(loc, "common.open")} →</span></a>"""
         }
         val body = """<section class="page-head"><h1>${msg(loc, "tools.h1")}</h1><p class="muted">${msg(loc, "tools.subtitle")}</p></section><section class="story-section"><div class="card-grid">$items</div></section>"""
         return okHtml(layout.render(PublicPageMeta(loc, "/tools", i18n.get(loc, "tools.title"), i18n.get(loc, "tools.subtitle")), body))
@@ -446,6 +468,7 @@ class PublicToolsController(
             <input id="fm-origin" placeholder="${msg(loc, "js.fm.origin_placeholder")}" aria-label="${msg(loc, "js.fm.origin_aria")}">
             <input id="fm-dest" placeholder="${msg(loc, "js.fm.dest_placeholder")}" aria-label="${msg(loc, "js.fm.dest_aria")}">
             <button type="button" id="fm-add" class="btn-primary">${msg(loc, "js.fm.add")}</button>
+            <button type="button" id="fm-example" class="btn-secondary">${msg(loc, "js.fm.example")}</button>
             <button type="button" id="fm-reverse" class="btn-secondary">${msg(loc, "js.fm.reverse")}</button>
             <button type="button" id="fm-clear" class="btn-ghost">${msg(loc, "js.fm.clear")}</button>
             <button type="button" id="fm-export-svg" class="btn-secondary">${msg(loc, "visited.export_svg")}</button>
