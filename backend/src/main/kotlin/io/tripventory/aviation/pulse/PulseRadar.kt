@@ -40,7 +40,8 @@ class PulseRadar(
             val arrived = previous.inbound && previous.legs.lastOrNull()?.let {
                 it.status == "ARRIVED" && it.stand != null
             } == true
-            if (arrived || age < 300000 || (!manual && age < 3600000)) return data.copy(radar = previous)
+            if (arrived || age < 300000 || (!manual && age < 3600000))
+                return data.withRotation(previous, job.departure, origin, now, config.turns)
         }
         // One initial automatic lookup and one final check. Swaps still share the lifetime ceiling.
         if (!manual && previous != null && job.departure > now.plusSeconds(5400)) return data.copy(radar = previous)

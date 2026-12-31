@@ -224,7 +224,12 @@ private fun RouteArtwork(flightId: String, km: Double?, marks: List<String>, str
 }
 
 @Composable
-internal fun RadarArtwork(code: String?) {
+internal fun RadarArtwork(code: String?, model: String?) {
+    val type = model?.uppercase()?.replace("AIRBUS ", "") ?: code
+    if (type?.startsWith("A320") == true || type?.startsWith("A321") == true || type in setOf("A20N", "A21N", "32N", "32Q", "320", "321")) {
+        RadarAirbus(type?.startsWith("A321") == true || type in setOf("A21N", "32Q", "321"))
+        return
+    }
     val mark = aircraftMark(code)
     val colors = MaterialTheme.colorScheme
     val paths by produceState<MarkPaths?>(null, mark) {
@@ -237,6 +242,46 @@ internal fun RadarArtwork(code: String?) {
             scale(size.width / 64f, pivot = Offset.Zero) {
                 drawPath(art.base, colors.onSurface)
                 drawPath(art.detail, colors.primary)
+            }
+        }
+    }
+}
+
+/** Side elevation for the A320 family. The longer fuselage has two extra door pairs. */
+@Composable
+private fun RadarAirbus(stretched: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val paths = remember {
+        listOf(
+            "M28 52 L9 10 L20 10 Q25 10 29 15 L58 50 Z",
+            "M5 51 Q10 47 63 47 L249 47 Q265 47 274 56 Q289 60 290 68 Q288 77 258 78 L83 78 Q53 76 5 54 Z",
+            "M250 50 L261 51 L271 57 L253 57 Z",
+            "M40 57 L8 42 L1 42 L16 58 Z",
+            "M143 67 L79 82 L67 82 L60 75 L66 87 L133 83 L182 70 Z",
+            "M155 78 L166 70 L180 71 L174 79 Z",
+            "M146 80 Q160 75 182 77 Q189 80 185 96 Q165 98 146 92 Z"
+        ).map { PathParser().parsePathString(it).toPath() }
+    }
+    Canvas(Modifier.fillMaxWidth().height(116.dp)) {
+        val width = min(size.width * .94f, (if (stretched) 382 else 324).dp.toPx())
+        val height = min(size.height, width / if (stretched) 3.35f else 2.85f)
+        translate((size.width - width) / 2, (size.height - height) / 2) {
+            scale(width / 292f, height / 105f, pivot = Offset.Zero) {
+                val ink = colors.surfaceVariant
+                drawPath(paths[0], colors.primary)
+                drawPath(paths[1], colors.onSurface)
+                drawPath(paths[2], ink)
+                drawPath(paths[3], colors.primary)
+                val doors = if (stretched) listOf(53, 105, 174, 241) else listOf(53, 241)
+                for (x in doors) drawRoundRect(ink, Offset(x.toFloat(), 51f),
+                    androidx.compose.ui.geometry.Size(5f, 18f), androidx.compose.ui.geometry.CornerRadius(2f), style = Stroke(.8f))
+                for (x in 63..235 step if (stretched) 5 else 6) {
+                    if (doors.none { x in it - 3..it + 8 }) drawCircle(ink, 1.55f, Offset(x.toFloat(), 58f))
+                }
+                drawPath(paths[4], colors.primary)
+                drawPath(paths[5], colors.onSurfaceVariant)
+                drawPath(paths[6], colors.primary)
+                drawOval(ink, Offset(181f, 79f), androidx.compose.ui.geometry.Size(4f, 15f))
             }
         }
     }

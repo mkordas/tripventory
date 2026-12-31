@@ -17,17 +17,19 @@ class PulseQuota(
         propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
     }
     private val leg = ThreadLocal<UUID>()
+    private val automatic = ThreadLocal<Boolean>()
     private val consent = ThreadLocal<() -> Boolean>()
     val available get() = config.enabled &&
         environment.getProperty("tripventory.flight.aerodatabox.enabled", Boolean::class.java, false) &&
         !environment.getProperty("tripventory.flight.aerodatabox.journey-only", Boolean::class.java, false)
 
     // The existing client and cache are synchronous. Never propagate the marker to another request.
-    internal fun <T> monitor(id: UUID, stillAllowed: () -> Boolean = { true }, read: () -> T): T {
+    internal fun <T> monitor(id: UUID, stillAllowed: () -> Boolean = { true }, background: Boolean = false, read: () -> T): T {
         check(available && leg.get() == null)
         consent.set(stillAllowed)
         leg.set(id)
-        return try { read() } finally { leg.remove(); consent.remove() }
+        automatic.set(background)
+        return try { read() } finally { leg.remove(); consent.remove(); automatic.remove() }
     }
 
     /** Serialize across replicas for the billing account, committing even when the subsequent request times out. */
@@ -35,7 +37,8 @@ class PulseQuota(
         val radar = operation == "RADAR"
         if (radar && (!config.radarEnabled || leg.get() == null)) return false
         if (units !in 1..3) return false
-        val charge = if (radar) config.radarUnits else units * config.tierTwoUnits.coerceIn(1, 100)
+        if (config.tierTwoUnits !in 1..100) return false
+        val charge = if (radar) config.radarUnits else units * config.tierTwoUnits
         if (!config.monitoring) return leg.get() == null
         if (!available || units <= 0) return false
         val id = leg.get()
@@ -47,7 +50,7 @@ class PulseQuota(
                     """SELECT count(*) FILTER(WHERE occurrence_id=?) < ?
                        AND coalesce(sum(units),0)+?<=? FROM pulse_attempt
                        WHERE scope=? AND operation='RADAR' AND attempted_at>now()-interval '744 hours'""",
-                    Boolean::class.java, id, config.radarLimit, charge, config.radarBudget, config.scope) != true
+                    Boolean::class.java, id, if (automatic.get() == true) minOf(2, config.radarLimit) else config.radarLimit, charge, config.radarBudget, config.scope) != true
                 ) return@execute false
                 val allowed = jdbc.queryForObject(
                     """SELECT coalesce(sum(units),0)+?<=?

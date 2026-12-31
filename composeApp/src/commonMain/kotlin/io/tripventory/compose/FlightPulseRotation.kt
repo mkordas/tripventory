@@ -86,7 +86,7 @@ internal fun PulseRotation(
         data?.registration == null -> label("waiting")
         inbound == null -> label("stale")
         inbound.status == "ARRIVED" && stand != null && stand <= now -> label("parked")
-        else -> port(inbound.from) + " → " + port(inbound.to)
+        else -> port(inbound.from) + "  >  " + port(inbound.to)
     }
     val colors = MaterialTheme.colorScheme
     PlatformBackHandler(expanded) { toggle(false) }
@@ -98,18 +98,18 @@ internal fun PulseRotation(
             } else false
         }) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { toggle(!expanded) }, enabled = data != null,
+            TextButton(onClick = { toggle(!expanded) }, enabled = data != null, shape = MaterialTheme.shapes.small,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("pulse-rotation")) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(strings.text(UiTextAviation.PULSE_ROTATION) + if (expanded) "  −" else if (data != null) "  +" else "")
+                    Text(strings.text(UiTextAviation.PULSE_ROTATION) + if (expanded) "  -" else if (data != null) "  +" else "")
                     Text(headline, color = colors.onSurface, style = MaterialTheme.typography.titleLarge)
                     if (margin != null && stand != null) {
                         val value = when {
                             range == null -> label("gap") + " " + margin.available
                             range.first <= 0 && range.last >= 0 -> label("uncertain") + " " + range.first + "…+" + range.last
-                            else -> label("buffer") + " ≈ " + (if ((margin.typical ?: 0) > 0) "+" else "") + margin.typical
+                            else -> label("buffer") + " ~" + (if ((margin.typical ?: 0) > 0) "+" else "") + margin.typical
                         }
-                        Text(label("stand") + " ≈ " + time(stand) + " · $value min", color = colors.onSurface)
+                        Text(label("stand") + " ~" + time(stand) + " · $value min", color = colors.onSurface)
                     }
                     if (data != null) Text(listOfNotNull(data.aircraftModel, data.registration,
                         observed?.let { pulseTime(it, zone) }, radar?.source).joinToString(" · "),
@@ -117,9 +117,9 @@ internal fun PulseRotation(
                 }
             }
             if (!expanded || data == null) return@Column
-            RadarArtwork(flight.aircraftTypeCode)
+            RadarArtwork(flight.aircraftTypeCode, data.aircraftModel)
             if (margin != null && start != null && stand != null) {
-                Text(label("stand") + " " + pulseTime(stand, zone) + " → " +
+                Text(label("stand") + " " + pulseTime(stand, zone) + "  >  " +
                     strings.text(UiTextAviation.PULSE_SCHEDULED) + " " + pulseTime(start, zone) + " · " + zone)
                 if (turn != null) Text(label("turn") + " " + turn.range.first + "–" + turn.range.last + " min")
                 StandBar(margin.available, turn)
@@ -144,7 +144,7 @@ internal fun PulseRotation(
             val timeline: @Composable () -> Unit = {
                 Column {
                     TextButton({ selected = own }, Modifier.heightIn(min = 48.dp)) {
-                        Text(label("own") + " · " + flight.flightNumber + " · " + own.first + " → " + own.second)
+                        Text(label("own") + " · " + flight.flightNumber + " · " + own.first + "  >  " + own.second)
                     }
                     legs.take(if (more) 5 else 2).forEachIndexed { index, leg ->
                         val where = airports[leg.to]?.timeZoneId ?: "UTC"
@@ -155,14 +155,14 @@ internal fun PulseRotation(
                             leg.runway != null -> label("runway")
                             else -> strings.text(UiTextAviation.PULSE_SCHEDULED)
                         }
-                        TextButton({ selected = leg.from to leg.to }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        TextButton({ selected = leg.from to leg.to }, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .testTag("radar-leg-$index")) {
                             Column(Modifier.fillMaxWidth()) {
-                                Text(leg.number + " · " + port(leg.from) + " → " + port(leg.to),
+                                Text(leg.number + " · " + port(leg.from) + "  >  " + port(leg.to),
                                     color = if (selected == (leg.from to leg.to)) colors.primary else colors.onSurface)
                                 leg.status?.let { Text(pulseStatus(it, strings), color = colors.onSurfaceVariant) }
                                 if (at != null) Text(kind + " " + pulseTime(at, where) + " · " + where +
-                                    (delta?.let { "  " + (if (it > 0) "+" else "") + it + " min" } ?: ""),
+                                    (delta?.takeIf { it != 0L }?.let { "  " + (if (it > 0) "+" else "") + it + " min" } ?: ""),
                                     fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
                                     color = colors.onSurfaceVariant)
                             }
@@ -174,7 +174,7 @@ internal fun PulseRotation(
                 }
             }
             val route: @Composable () -> Unit = {
-                if (map.routes.isNotEmpty()) FlightZoomedRouteMap(map, selected.first + " → " + selected.second, focus = selected)
+                if (map.routes.isNotEmpty()) FlightZoomedRouteMap(map, selected.first + "  >  " + selected.second, focus = selected)
             }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 if (maxWidth >= 740.dp * LocalDensity.current.fontScale) Row {

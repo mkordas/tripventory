@@ -74,7 +74,7 @@ class PulseWorker(
     }
 
     private fun refresh(job: PulseLease, manual: Boolean): FlightDetailTimesDto? =
-        budget.monitor(job.occurrence, { current(job) }) {
+        budget.monitor(job.occurrence, { current(job) }, background = !manual) {
             if (!current(job)) return@monitor null
             val data = times.refresh(job.owner, job.flight)
             if (!current(job)) return@monitor null
