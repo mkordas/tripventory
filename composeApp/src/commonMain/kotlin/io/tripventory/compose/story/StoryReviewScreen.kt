@@ -96,6 +96,7 @@ internal fun StoryReviewScreen(
     onUpdateVisit: (journeyKey: String?, updated: StoryVisitDraftDto) -> Unit,
     onToggleFlightIncluded: (journeyKey: String?, flightKey: String) -> Unit,
     onUpdateFlight: (journeyKey: String?, updated: StoryFlightDraftDto) -> Unit,
+    onToggleMissingFlight: (String) -> Unit = {},
     onAddFlight: (StoryFlightDraftDto, StoryMissingFlightDto?) -> Unit,
     onRemoveAssumption: (assumptionKey: String) -> Unit,
     onAcceptBirthYear: (Int) -> Unit,
@@ -131,11 +132,11 @@ internal fun StoryReviewScreen(
     val hasUnresolvedSelected = reconstruction.hasUnresolvedSelectedVisit()
     val includedFlights = includedJourneys.flatMap { it.flights } + reconstruction.standaloneFlights
     val missingTimes = includedFlights.any { it.included && it.needsTimes }
-    val missing = reconstruction.missingFlights
+    val missing = reconstruction.visibleMissingFlights()
     val flightsOnly = reconstruction.journeys.isEmpty() && reconstruction.standaloneVisits.isEmpty() &&
         (reconstruction.standaloneFlights.isNotEmpty() || missing.isNotEmpty())
     var flightEditor by remember { mutableStateOf<String?>(null) }
-    val canSave = flightEditor == null && missing.isEmpty() && !saving && !recomputing && recomputeError == null && totalToSave > 0 &&
+    val canSave = flightEditor == null && !reconstruction.hasMissingFlight() && !saving && !recomputing && recomputeError == null && totalToSave > 0 &&
         !hasUnresolvedSelected && !reconstruction.hasPendingAirportChoice() && !reconstruction.hasInvalidFlightDate() && !missingTimes &&
         (!needsPassenger || passengerNameMatches == true)
 
@@ -200,7 +201,7 @@ internal fun StoryReviewScreen(
         }
 
         if (missing.isNotEmpty()) {
-            MissingFlightPanel(missing, flightEditor, !saving && !recomputing, { flightEditor = it }, onAddFlight, onEditTranscript)
+            MissingFlightPanel(missing, flightEditor, !saving && !recomputing, { flightEditor = it }, onAddFlight, onEditTranscript, onToggleMissingFlight)
         }
 
         // Listen first, ask later — slim collapsible banner for birth year, standard card for travel base.
@@ -455,7 +456,7 @@ internal fun StoryReviewScreen(
         if (flightsOnly) {
             CompactStoryFlights(
                 reconstruction.standaloneFlights, flightEditor, !saving && !recomputing,
-                allowAdd = missing.isEmpty(), onEditor = { flightEditor = it },
+                allowAdd = !reconstruction.hasMissingFlight(), onEditor = { flightEditor = it },
                 onToggle = { onToggleFlightIncluded(null, it) }, onUpdate = { onUpdateFlight(null, it) },
                 onAdd = { onAddFlight(it, null) }
             )

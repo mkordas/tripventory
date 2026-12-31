@@ -106,4 +106,34 @@ class StoryFlightReviewTest {
         assertEquals(notes, complete.unresolvedMentions)
         assertEquals(2, complete.standaloneFlights.size)
     }
+
+    @Test
+    fun unknownYearBlocksSaveUntilACalendarDateIsComplete() {
+        val partial = flights.first().copy(departureDate = null, knownMonthDay = "02-29", yearUnknown = true)
+        val story = StoryReconstructionDto(standaloneFlights = listOf(partial))
+        assertTrue(story.hasInvalidFlightDate())
+        assertNull(completeFlightDate("2023", "02-29"))
+        assertNull(completeFlightDate("0000", "02-29"))
+        assertEquals("2024-02-29", completeFlightDate("2024", "02-29"))
+        assertFalse(story.copy(standaloneFlights = listOf(partial.copy(included = false))).hasInvalidFlightDate())
+    }
+
+    @Test
+    fun restoreSameDaySegmentsBySourcePositionEvenWhenRepairedBackwards() {
+        val missing = (0..2).map { StoryMissingFlightDto("m$it", "A", "B", "2018-01-12", sourceIndex = it) }
+        val story = missing.reversed().fold(StoryReconstructionDto(missingFlights = missing)) { current, route ->
+            current.withAddedFlight(flights.first().copy(clientKey = route.clientKey), route)
+        }
+        assertEquals(listOf("m0", "m1", "m2"), story.standaloneFlights.map { it.clientKey })
+        assertFalse(story.hasMissingFlight())
+    }
+
+    @Test
+    fun excludedJourneyDoesNotBlockOtherFlights() {
+        val missing = StoryMissingFlightDto("m", "A", "B", journeyClientKey = "j")
+        val story = StoryReconstructionDto(standaloneFlights = flights,
+            journeys = listOf(StoryJourneyDraftDto("j", "Trip", included = false)), missingFlights = listOf(missing))
+        assertFalse(story.hasMissingFlight())
+        assertEquals(story, story.withAddedFlight(flights.first(), missing))
+    }
 }

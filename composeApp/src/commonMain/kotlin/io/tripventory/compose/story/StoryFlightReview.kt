@@ -115,7 +115,7 @@ internal fun StoryFlightCard(
                         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         Text(flight.destinationIata ?: flight.destinationLabel ?: unknown, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     }
-                    val date = if (flight.invalidFlightDate) unknown else flight.departureDate?.takeIf { flight.timePrecision == "DATE_ONLY" || flight.timePrecision == "EXACT_INSTANT" }
+                    val date = flight.knownMonthDay?.let(strings::flightMonthDay) ?: if (flight.invalidFlightDate) unknown else flight.departureDate?.takeIf { flight.timePrecision == "DATE_ONLY" || flight.timePrecision == "EXACT_INSTANT" }
                         ?.let(strings::date)
                         ?: flight.knownYear?.toString()
                         ?: flight.departureDate?.take(7)
@@ -206,8 +206,21 @@ internal fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFligh
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         StoryFlightAirport(strings.text(UiTextAviation.MF_ORIGIN), "$tag-origin", origin, flight.originOptions) { origin = it }
         StoryFlightAirport(strings.text(UiTextAviation.MF_DESTINATION), "$tag-destination", destination, flight.destinationOptions) { destination = it }
+        var year by remember(flight.clientKey) { mutableStateOf("") }
+        flight.knownMonthDay?.let { monthDay ->
+            OutlinedTextField(
+                value = year,
+                onValueChange = { input ->
+                    year = input.filter(Char::isDigit).take(4)
+                    date = completeFlightDate(year, monthDay).orEmpty()
+                },
+                label = { Text(strings.text(UiText.YEAR) + " · " + strings.flightMonthDay(monthDay)) },
+                isError = year.length == 4 && date.isEmpty(), singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("$tag-year")
+            )
+        }
         StepDateField(
-            value = date, onValueChange = { date = it }, label = strings.text(UiTextAviation.MF_DEPARTURE_DATE),
+            value = date, onValueChange = { date = it; year = "" }, label = strings.text(UiTextAviation.MF_DEPARTURE_DATE),
             tag = "$tag-date", allowFuture = true, optional = false
         )
         if (date.isNotBlank()) {

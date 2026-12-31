@@ -41,20 +41,34 @@ internal class StoryAirportResolver(
         if (matches.size > 1) return StoryAirport(null, null, requireNotNull(name), matches.options())
         val only = matches.singleOrNull()
         if (identifier != null) {
+            if (!explicit && name != null && only == null) return null
             val resolved = runCatching { airports.resolve(identifier, date, "Airport") }.getOrNull() ?: return null
             val id = resolved.airport.geoEntityId
             if (only != null && only.id != id) return null
-            return StoryAirport(id.toString(), resolved.iata, resolved.iata, catalogue.airportOptionsOfSameCity(id).options())
+            val options = catalogue.airportOptionsOfSameCity(id).options()
+            if (!explicit && only == null) {
+                // A code without endpoint evidence is a suggestion, never a preselected airport.
+                val choices = options.ifEmpty { listOf(AirportOptionDto(id.toString(), resolved.iata, resolved.airport.name)) }
+                return StoryAirport(null, null, resolved.iata, choices)
+            }
+            return StoryAirport(id.toString(), resolved.iata, resolved.iata, options)
         }
         if (only == null) return null
         return StoryAirport(only.id.toString(), only.code, only.code, catalogue.airportOptionsOfSameCity(only.id).options())
     }
 }
 
-/** Prefer a complete catalogue match before trying possible inflection stems. */
+/** Exact catalogue names take precedence. Never derive a city by dropping an arbitrary last letter. */
+private val inflectedCities = mapOf(
+    "krakowa" to "Kraków", "warszawy" to "Warszawa", "dubaju" to "Dubaj",
+    "berlina" to "Berlin", "londynu" to "Londyn", "paryża" to "Paryż",
+    "gdańska" to "Gdańsk", "wrocławia" to "Wrocław", "poznania" to "Poznań",
+    "wiednia" to "Wiedeń", "rzymu" to "Rzym", "madrytu" to "Madryt",
+    "frankfurtu" to "Frankfurt", "amsterdamu" to "Amsterdam", "pragi" to "Praga",
+    "barcelony" to "Barcelona", "nowego jorku" to "Nowy Jork", "stambułu" to "Stambuł"
+)
+
 internal fun placeForms(word: String): List<String> = buildList {
     add(word)
-    if (word.endsWith("owa", true)) add(word.dropLast(3) + "ów")
-    if (word.length > 1 && word.last().lowercaseChar() in "au") add(word.dropLast(1))
-    if (word.isNotEmpty() && word.last().lowercaseChar() in "iy") add(word.dropLast(1) + "a")
+    inflectedCities[word.lowercase()]?.let { add(if (word.first().isLowerCase()) it.lowercase() else it) }
 }

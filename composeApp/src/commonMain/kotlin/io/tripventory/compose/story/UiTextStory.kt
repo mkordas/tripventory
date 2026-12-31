@@ -194,6 +194,7 @@ internal object UiTextStory {
     const val FLIGHT_ADD = "story.flight.add"
     const val FLIGHT_CONFIRM = "story.flight.confirm"
     const val FLIGHT_PICK = "story.flight.pick"
+    const val FLIGHT_VERIFY_ROUTE = "story.flight.verify_route"
     const val FLIGHT_MISSING = "story.flight.missing"
     const val FLIGHT_OUTBOUND = "story.flight.outbound"
     const val FLIGHT_SAVE_ONE = "story.flight.save_one"

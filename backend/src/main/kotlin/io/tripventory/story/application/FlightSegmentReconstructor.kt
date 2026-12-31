@@ -34,6 +34,19 @@ internal object FlightSegmentReconstructor {
         if (!endpoints.canReplaceVisits(visits, routes)) return story
         // Require independent evidence for a transfer or an ambiguous "to ..." clause.
         if (command.indices.any { command[it].requiresKnownDestination && !routes[it].second.known }) return story
+        // An inferred direct return cannot override a different extracted itinerary.
+        if (command.any { it.implicitReturn }) {
+            fun unmatched(flight: ExtractedFlight) = routes.none { (from, to) -> endpoints.matches(from, to, flight) }
+            if (candidates.any(::unmatched)) {
+                fun review(flight: ExtractedFlight) =
+                    if (unmatched(flight)) flight.copy(requiresConfirmation = true) else flight
+                return story.copy(
+                    standaloneFlights = story.standaloneFlights.map(::review),
+                    journeys = story.journeys.map { it.copy(flights = it.flights.map(::review)) }
+                )
+            }
+            if (legs.any { unmatched(ExtractedFlight(originPlace = it.originPlace, destinationPlace = it.destinationPlace)) }) return story
+        }
         val fallback = legs
             .map { ExtractedFlight(originPlace = it.originPlace, destinationPlace = it.destinationPlace) }
         val remaining = candidates.toMutableList()

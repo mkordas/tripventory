@@ -56,6 +56,7 @@ class StoryReconstructionServiceTest {
         fun option(code: String): AirportOption {
             val airport = Airport(UUID.randomUUID(), code, null, code, null, null, null, null, "ACTIVE")
             `when`(airports.resolve(code, LocalDate.parse(date), "Airport")).thenReturn(ResolvedAirport(airport, code))
+            `when`(airports.resolve(code, LocalDate.now(java.time.ZoneOffset.UTC), "Airport")).thenReturn(ResolvedAirport(airport, code))
             return AirportOption(airport.geoEntityId, code, code)
         }
         val london = listOf(option("LHR"), option("LGW"))
@@ -205,5 +206,38 @@ class StoryReconstructionServiceTest {
         assertEquals("LHR", result.standaloneFlights.single().originIata)
         assertEquals("KRK", result.standaloneFlights.single().destinationIata)
         assertTrue(result.missingFlights.isEmpty())
+    }
+
+    @Test
+    fun monthAndDaySurviveReviewWithoutAnInventedYear() {
+        val result = parse("I flew from Krakow to London on May 1 and flew back on May 3.")
+        assertEquals(listOf("05-01", "05-03"), result.standaloneFlights.map { it.knownMonthDay })
+        assertTrue(result.standaloneFlights.all { it.yearUnknown && it.departureDate == null })
+    }
+
+    @Test
+    fun missingFlightHasItsOriginalParentAndPosition() {
+        extracted = ExtractedStory(journeys = listOf(ExtractedJourney(flights = listOf(
+            flight, flight.copy(requiresConfirmation = true), flight
+        ))))
+        val result = parse("LHR to KRK and back, then LHR to KRK.")
+        val missing = result.missingFlights.single()
+        assertEquals(result.journeys.single().clientKey, missing.journeyClientKey)
+        assertEquals(1, missing.sourceIndex)
+        assertEquals(listOf(0, 2), result.journeys.single().flights.map { it.sourceIndex })
+    }
+
+    @Test
+    fun providerOnlyAirportCodeDoesNotOverrideAnUnknownCity() {
+        extracted = ExtractedStory(standaloneFlights = listOf(flight.copy(originPlace = "Unknown city")))
+        assertEquals(1, parse("We left an unknown city for KRK.").missingFlights.size)
+    }
+
+    @Test
+    fun modelCodeWithoutEndpointEvidenceIsOnlyASuggestion() {
+        extracted = ExtractedStory(standaloneFlights = listOf(flight))
+        val draft = parse("I flew to Krakow.").standaloneFlights.single()
+        assertNull(draft.originAirportId)
+        assertEquals("LHR", draft.originOptions.single().code)
     }
 }

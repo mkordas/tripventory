@@ -3,6 +3,7 @@ package io.tripventory.compose.story
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.platform.StoryAudioSession
 import io.tripventory.compose.platform.StoryRecordingState
+import io.tripventory.shared.flight.needsTimes
 import io.tripventory.shared.api.StoryFlightDraftDto
 import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.api.CreateStoryDraftRequestDto
@@ -721,10 +722,14 @@ internal class StorySessionController(
         if (flights.none { it.clientKey == fKey }) return
         val resolved = _state.value.resolvedFlightRoutes
         val route = resolved[fKey]
-        if (jKey == null && route != null) {
+        if (route != null && jKey == route.journeyClientKey) {
             // Removing a manual replacement reopens the specific missing segment.
             val next = current.copy(
-                standaloneFlights = flights.filterNot { it.clientKey == fKey },
+                standaloneFlights = current.standaloneFlights.filterNot { it.clientKey == fKey },
+                journeys = current.journeys.map { journey ->
+                    if (journey.clientKey == jKey) journey.copy(flights = flights.filterNot { it.clientKey == fKey })
+                    else journey
+                },
                 missingFlights = current.missingFlights + route
             )
             _state.update { it.copy(reconstruction = next, resolvedFlightRoutes = resolved - fKey) }
@@ -739,12 +744,23 @@ internal class StorySessionController(
         recompute(updated)
     }
 
+    fun toggleMissingFlight(key: String) {
+        val snapshot = _state.value
+        val current = snapshot.reconstruction ?: return
+        if (!loginCurrent() || snapshot.saving || snapshot.recomputing) return
+        val next = current.copy(missingFlights = current.missingFlights.map {
+            if (it.clientKey == key) it.copy(skipped = !it.skipped) else it
+        })
+        _state.update { it.copy(reconstruction = next, saveError = null) }
+        recompute(next)
+    }
+
     fun addFlight(flight: StoryFlightDraftDto, missing: StoryMissingFlightDto?) {
         val snapshot = _state.value
         val current = snapshot.reconstruction ?: return
         if (!loginCurrent() || snapshot.saving || snapshot.recomputing) return
         val original = if (missing == null) null else {
-            current.missingFlights.singleOrNull { it.clientKey == missing.clientKey } ?: return
+            current.visibleMissingFlights().singleOrNull { it.clientKey == missing.clientKey && !it.skipped } ?: return
         }
         if (flight.originAirportId == null || flight.destinationAirportId == null ||
             flight.originAirportId == flight.destinationAirportId || flight.departureDate == null || flight.invalidFlightDate) return
@@ -886,7 +902,8 @@ internal class StorySessionController(
         val snapshot = _state.value
         val current = snapshot.reconstruction ?: return
         if (snapshot.saving || !reviewRevision.canSave || current.hasUnresolvedSelectedVisit() ||
-            current.hasMissingFlight() || current.hasPendingAirportChoice() || current.hasInvalidFlightDate()
+            current.hasMissingFlight() || current.hasPendingAirportChoice() || current.hasInvalidFlightDate() ||
+            (current.standaloneFlights + current.journeys.filter { it.included }.flatMap { it.flights }).any { it.included && it.needsTimes }
         ) return
         _state.update { it.copy(saving = true, saveError = null) }
         val gen = draftGeneration

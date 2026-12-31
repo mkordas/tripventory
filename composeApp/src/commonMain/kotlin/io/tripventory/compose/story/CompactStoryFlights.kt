@@ -51,6 +51,12 @@ import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.flight.needsTimes
 import io.tripventory.shared.flight.storyFlightNumber
 
+internal fun UiStrings.flightMonthDay(value: String): String {
+    val month = value.substringBefore('-').toIntOrNull() ?: return value
+    val day = value.substringAfter('-').toIntOrNull() ?: return value
+    return "$day ${monthName(month)}"
+}
+
 private const val ADD_FLIGHT = "new-flight"
 
 internal fun UiStrings.flightSaveLabel(count: Int): String = text(
@@ -64,7 +70,7 @@ internal fun UiStrings.flightSaveLabel(count: Int): String = text(
 @Composable
 internal fun MissingFlightPanel(
     missing: List<StoryMissingFlightDto>, editor: String?, enabled: Boolean, onEditor: (String?) -> Unit,
-    onAdd: (StoryFlightDraftDto, StoryMissingFlightDto?) -> Unit, onEditTranscript: () -> Unit
+    onAdd: (StoryFlightDraftDto, StoryMissingFlightDto?) -> Unit, onEditTranscript: () -> Unit, onToggleMissing: (String) -> Unit
 ) {
     val strings = LocalUiStrings.current
     Surface(
@@ -87,8 +93,15 @@ internal fun MissingFlightPanel(
                         Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(18.dp))
                         Text(route.destination, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
                     }
-                    route.departureDate?.let { Text(strings.date(it), style = MaterialTheme.typography.bodyMedium) }
-                    AddFlight(route, index, editor, enabled, onEditor) { onAdd(it, route) }
+                    route.departureDate?.let { Text(if (it.length == 5) strings.flightMonthDay(it) else strings.date(it), style = MaterialTheme.typography.bodyMedium) }
+                    if (!route.skipped) {
+                        Text(strings.text(if (route.reason == "CONFIRM_ROUTE") UiTextStory.FLIGHT_VERIFY_ROUTE else UiTextStory.FLIGHT_PICK))
+                        AddFlight(route, index, editor, enabled, onEditor) { onAdd(it, route) }
+                    }
+                    TextButton(onClick = { onToggleMissing(route.clientKey) }, enabled = enabled && editor == null,
+                        modifier = Modifier.testTag("story-skip-${route.clientKey}")) {
+                        Text(strings.text(if (route.skipped) UiTextStory.REVIEW_RESTORE else UiTextStory.REVIEW_SKIP))
+                    }
                 }
             }
         }
@@ -107,7 +120,8 @@ private fun AddFlight(
         var proposed by remember(id) { mutableStateOf<StoryFlightDraftDto?>(null) }
         val date = missing?.departureDate?.let { parseIsoDate(it)?.toString() }
         StoryFlightEditor(
-            StoryFlightDraftDto("manual-$index", departureDate = date, dateUnknown = date == null, timePrecision = "DATE_ONLY"),
+            StoryFlightDraftDto("manual-$index", departureDate = date, dateUnknown = date == null, timePrecision = "DATE_ONLY",
+                knownMonthDay = missing?.departureDate?.takeIf { it.length == 5 && it[2] == '-' }),
             onApply = {
                 if (missing == null) {
                     onEditor(null)
@@ -158,6 +172,7 @@ internal fun CompactStoryFlights(
     val scheme = MaterialTheme.colorScheme
     val dates = flights.map { flight ->
         when {
+            flight.knownMonthDay != null -> strings.flightMonthDay(requireNotNull(flight.knownMonthDay))
             flight.invalidFlightDate -> null
             flight.knownYear != null -> flight.knownYear.toString()
             flight.timePrecision == "MONTH" -> flight.departureDate?.take(7)

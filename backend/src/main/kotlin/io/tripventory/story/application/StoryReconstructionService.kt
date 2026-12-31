@@ -177,7 +177,7 @@ class StoryReconstructionService(
             }
 
             val flights = ej.flights.mapIndexedNotNull { fIdx, ef ->
-                buildFlightDraft(ef, "$jKey-f-${fIdx + 1}", request.booking, profileFirstName, request.text, singleFlight, missingFlights)
+                buildFlightDraft(ef, "$jKey-f-${fIdx + 1}", request.booking, profileFirstName, request.text, singleFlight, missingFlights, fIdx, jKey)
             }
 
             val legs = ej.legs.mapIndexed { lIdx, el ->
@@ -259,7 +259,7 @@ class StoryReconstructionService(
             sigPort?.enrichVisitsWithCityEquivalents(visits, emptySet(), null, emptySet()) ?: visits
         }
         val standaloneFlights = extracted.standaloneFlights.mapIndexedNotNull { idx, ef ->
-            buildFlightDraft(ef, "sf-${idx + 1}", request.booking, profileFirstName, request.text, singleFlight, missingFlights)
+            buildFlightDraft(ef, "sf-${idx + 1}", request.booking, profileFirstName, request.text, singleFlight, missingFlights, idx)
         }
 
         // Deterministic base inference over explicit/narrative starts from story + saved history.
@@ -531,7 +531,9 @@ class StoryReconstructionService(
         profileFirstName: String?,
         source: String,
         singleFlight: Boolean,
-        missingFlights: MutableList<StoryMissingFlightDto>
+        missingFlights: MutableList<StoryMissingFlightDto>,
+        sourceIndex: Int,
+        journeyClientKey: String? = null
     ): StoryFlightDraftDto? {
         val rawDate = validFlightDate(ef.departureDate)
         val yearUnknown = rawDate != null && MONTH_DAY.matches(rawDate)
@@ -555,7 +557,10 @@ class StoryReconstructionService(
                 clientKey = clientKey,
                 origin = endpointLabel(ef.originMention, ef.originPlace, ef.originIata),
                 destination = endpointLabel(ef.destinationMention, ef.destinationPlace, ef.destinationIata),
-                departureDate = rawDate
+                departureDate = rawDate,
+                journeyClientKey = journeyClientKey,
+                sourceIndex = sourceIndex,
+                reason = if (ef.requiresConfirmation) "CONFIRM_ROUTE" else "UNKNOWN_AIRPORT"
             )
             return null
         }
@@ -588,6 +593,8 @@ class StoryReconstructionService(
             timePrecision = precision,
             status = if (hasKnownDate && lookupDate.isAfter(LocalDate.now(ZoneOffset.UTC))) "PLANNED" else "COMPLETED",
             yearUnknown = yearUnknown,
+            knownMonthDay = rawDate.takeIf { yearUnknown },
+            sourceIndex = sourceIndex,
             dayUnknown = dayUnknown,
             dateUnknown = dateUnknown,
             knownYear = knownYear,

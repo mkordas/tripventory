@@ -327,6 +327,7 @@ class StoryHorizonVisualJvmTest {
                     } else emptyList()
                 )
                 var toggled: String? = null
+                var skipped: String? = null
                 renderAndVerify("review-$width-missing-$missing", width, height, scale, plStrings) {
                     StoryReviewScreen(
                         reconstruction = draft, saving = false, saveError = null, passengerNameMatches = null,
@@ -334,6 +335,7 @@ class StoryHorizonVisualJvmTest {
                         onToggleJustTheTown = { _, _ -> }, onPickCandidate = { _, _, _ -> },
                         onUpdateJourney = { _, _ -> }, onUpdateVisit = { _, _ -> },
                         onToggleFlightIncluded = { _, key -> toggled = key }, onUpdateFlight = { _, _ -> },
+                        onToggleMissingFlight = { skipped = it },
                         onAddFlight = { _, _ -> }, onRemoveAssumption = {}, onAcceptBirthYear = {},
                         travelDataApi = noNetwork, onAcceptTravelBase = {}, reviewBaseId = null, onSkipQuestion = {},
                         onOpenSuggestions = {}, onPassengerConfirmedChanged = {}, onEditTranscript = {}, onSave = {}
@@ -342,7 +344,11 @@ class StoryHorizonVisualJvmTest {
                     val save = checkNotNull(ctx.findByTag("story-save-btn"))
                     assertEquals(missing, save.config.contains(SemanticsProperties.Disabled))
                     assertTrue(save.boundsInRoot.bottom <= height && save.boundsInRoot.height >= 48)
-                    if (missing) assertNotNull(ctx.findByTag("story-missing-flights"))
+                    if (missing) {
+                        assertNotNull(ctx.findByTag("story-missing-flights"))
+                        ctx.click("story-skip-missing-4")
+                        assertEquals("missing-4", skipped)
+                    }
                     if (!missing && scale == 1f) {
                         val last = checkNotNull(ctx.findByTag("story-edit-flight-sf-3"))
                         assertTrue(last.boundsInRoot.height >= 48 && last.boundsInRoot.bottom < save.boundsInRoot.top)
@@ -375,11 +381,36 @@ class StoryHorizonVisualJvmTest {
         }
     }
 
+    @Test
+    fun incompleteLeapDayRequiresAValidYear() {
+        val flight = StoryFlightDraftDto("leap", originAirportId = "a", destinationAirportId = "b",
+            originIata = "KRK", destinationIata = "BER", yearUnknown = true, knownMonthDay = "02-29", timePrecision = "DATE_ONLY")
+        var applied: StoryFlightDraftDto? = null
+        renderAndVerify("flight-missing-year", 390, 1400, 1f, plStrings) {
+            StoryFlightEditor(flight, onApply = { applied = it }, onCancel = {})
+        }.use { ctx ->
+            val tag = "story-flight-leap"
+            ctx.setText("$tag-year", "2023")
+            assertTrue(requireNotNull(ctx.findByTag("$tag-apply")).config.contains(SemanticsProperties.Disabled))
+            ctx.setText("$tag-year", "2024")
+            ctx.click("$tag-apply")
+            assertEquals("2024-02-29", applied?.departureDate)
+            assertNull(applied?.knownMonthDay)
+        }
+    }
+
     private class RenderContext(
         private val scene: ImageComposeScene,
         private val roots: List<SemanticsNode>
     ) : AutoCloseable {
         private var frame = 1_000_000_000L
+
+        fun setText(tag: String, text: String) {
+            val node = requireNotNull(findByTag(tag))
+            check(node.config[SemanticsActions.SetText].action!!.invoke(androidx.compose.ui.text.AnnotatedString(text)))
+            frame += 32_000_000L
+            scene.render(nanoTime = frame)
+        }
 
         fun click(tag: String) {
             val node = requireNotNull(findByTag(tag)) { "Missing control $tag" }

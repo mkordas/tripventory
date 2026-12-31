@@ -179,6 +179,8 @@ data class StoryFlightDraftDto(
     val notes: String? = null,
     val possibleDuplicateOfFlightId: String? = null,
     val portableFlight: StoryPortableFlightFactsDto? = null,
+    val knownMonthDay: String? = null, // MM-DD, never a placeholder year
+    val sourceIndex: Int? = null,
 )
 
 @Serializable
@@ -286,7 +288,11 @@ data class StoryMissingFlightDto(
     val clientKey: String,
     val origin: String,
     val destination: String,
-    val departureDate: String? = null
+    val departureDate: String? = null,
+    val journeyClientKey: String? = null,
+    val sourceIndex: Int? = null,
+    val skipped: Boolean = false,
+    val reason: String? = null
 )
 
 @Serializable

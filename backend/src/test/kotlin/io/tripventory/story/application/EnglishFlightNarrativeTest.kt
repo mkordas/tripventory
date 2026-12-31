@@ -216,4 +216,23 @@ class EnglishFlightNarrativeTest {
         assertTrue(FlightSegmentReconstructor.normalize(text, ExtractedStory()).standaloneFlights.isEmpty())
         checkRoute("I flew from JFK to LHR to CDG on May 1 2020.", listOf("JFK-LHR 2020-05-01", "LHR-CDG 2020-05-01"))
     }
+
+    @Test
+    fun implicitReturnKeepsConflictingConnectionsForReview() {
+        val flights = listOf(first, second, ExtractedFlight(originIata = "CDG", destinationIata = "JFK"))
+        val result = FlightSegmentReconstructor.normalize(
+            "I flew from JFK to LHR on May 1 2020 and flew back on May 3 2020.",
+            ExtractedStory(standaloneFlights = flights)
+        )
+        assertEquals(flights.map { it.destinationIata }, result.standaloneFlights.map { it.destinationIata })
+        assertEquals(listOf(false, true, true), result.standaloneFlights.map { it.requiresConfirmation })
+    }
+
+    @TestFactory
+    fun independentRoundTrips() = listOf(
+        "I flew from JFK to LHR on May 1 2020 and back on May 3 2020. I flew from CDG to BER on June 1 2021 and back on June 2 2021.",
+        "Lot z JFK do LHR 1 maja 2020 i powrót tą samą trasą 3 maja 2020. Lot z CDG do BER 1 czerwca 2021 i powrót tą samą trasą 2 czerwca 2021."
+    ).map { text -> dynamicTest(text) {
+        checkRoute(text, listOf("JFK-LHR 2020-05-01", "LHR-JFK 2020-05-03", "CDG-BER 2021-06-01", "BER-CDG 2021-06-02"))
+    } }
 }
