@@ -217,6 +217,12 @@ class CountryProfileCatalogue {
                 connectivity = ConnectivityInfoDto(
                     callingPrefix = er["calling_prefix"]?.takeIf { it.isNotEmpty() },
                     esimSupported = er["esim_supported"]?.toBoolOrNull(),
+                    simRegistrationRequired = er["sim_registration_required"]?.trim()?.takeIf(String::isNotEmpty)?.let {
+                        requireNotNull(it.toBoolOrNull()) { "Invalid SIM registration flag" }
+                    },
+                    roamingNote = er["roaming_note"]?.trim()?.takeIf(String::isNotEmpty),
+                    internetRestrictions = er["internet_restrictions"]?.trim()?.takeIf(String::isNotEmpty),
+                    majorNetworks = er["major_networks"].orEmpty().split('|').map(String::trim).filter(String::isNotEmpty).distinct(),
                     provenance = prov,
                 ),
                 driving = DrivingInfoDto(

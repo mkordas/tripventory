@@ -272,6 +272,13 @@ class CountryProfileService(
         }
         add(
             ChecklistItemDto(
+                key = "mobile-data", title = "Internet for the trip",
+                whyItMatters = "Roaming may cost extra.", actionHint = "Check your data allowance.",
+                dueDaysBefore = 1, completed = done["mobile-data"] == true,
+            )
+        )
+        add(
+            ChecklistItemDto(
                 key = "offline-pack",
                 title = "Save offline landing pack",
                 whyItMatters = "Keeps emergency numbers, phrases, and transfer notes ready at arrival.",

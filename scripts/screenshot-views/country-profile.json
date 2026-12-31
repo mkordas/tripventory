@@ -1,6 +1,10 @@
 {
   "checkpoints": [
     [
+      "country-profile-mobile-isl-phone",
+      "mobile"
+    ],
+    [
       "country-profile-isl-phone",
       "mobile"
     ],

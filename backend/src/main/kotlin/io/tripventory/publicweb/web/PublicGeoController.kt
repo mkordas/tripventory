@@ -373,6 +373,12 @@ class PublicGeoController(
           <div class="silhouette-frame card-surface">$silSvg</div>
         </section>
         <section class="story-section">
+          <h2>${layout.escapeHtml(i18n.get(loc, "countries.mobile"))} · ${layout.escapeHtml(c.name(loc))}</h2>
+          <p>${layout.escapeHtml(i18n.get(loc, if (c.mapKey == "SABA") "countries.mobile.saba" else "countries.mobile.check"))}</p>
+          <p>${layout.escapeHtml(i18n.get(loc, "countries.mobile.ship"))}</p>
+          <a href="${io.tripventory.shared.connect.EU_SOURCE}">European Commission · ${io.tripventory.shared.connect.CHECKED}</a>
+        </section>
+        <section class="story-section">
           <h2>${layout.escapeHtml(i18n.get(loc, "countries.top_places"))}</h2>
           $placesHtml
         </section>

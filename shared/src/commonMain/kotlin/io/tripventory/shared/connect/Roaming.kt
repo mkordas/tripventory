@@ -1,0 +1,102 @@
+package io.tripventory.shared.connect
+
+import kotlinx.datetime.LocalDate
+
+enum class Verdict { INCLUDED, CHECK, RISK, UNKNOWN }
+enum class Network { LAND, ONBOARD, UNCONFIRMED }
+enum class Zone { EU, EEA, EXTENSION, CHECK, OCT }
+
+data class Allowance(
+    val line: String,
+    val destinations: Set<String>,
+    val from: LocalDate,
+    val through: LocalDate,
+    val remainingMb: Long? = null,
+    val measured: LocalDate? = null,
+)
+
+data class Visit(
+    val destination: String,
+    val day: LocalDate,
+    val line: String? = null,
+    val savedLine: String? = null,
+    val network: Network = Network.LAND,
+    val allowance: Allowance? = null,
+    val plannedMb: Long? = null,
+    val alternativeTariff: Boolean = false,
+    val alreadyConnected: Boolean = false,
+    val esim: Boolean? = null,
+    val alternativesRequested: Boolean = false,
+)
+
+data class Advice(
+    val verdict: Verdict,
+    val onboard: Boolean,
+    val shortage: Boolean,
+    val stale: Boolean,
+    val compareEsim: Boolean,
+    val hasAllowance: Boolean,
+)
+
+const val EU_SOURCE = "https://digital-strategy.ec.europa.eu/en/policies/roaming"
+const val OCT_SOURCE = "https://international-partnerships.ec.europa.eu/countries/overseas-countries-and-territories_en"
+const val CHECKED = "2026-12-31"
+private val extension = LocalDate(2026, 1, 1)
+private val reviewBy = LocalDate(2027, 3, 31)
+
+class RoamingRules private constructor(private val zones: Map<String, Zone>) {
+    companion object {
+        val empty = RoamingRules(emptyMap())
+
+        fun parse(raw: String): RoamingRules {
+            val zones = mutableMapOf<String, Zone>()
+            for (row in raw.lineSequence().filter { it.isNotBlank() }) {
+                val fields = row.split('\t')
+                require(fields.size == 2)
+                val zone = Zone.valueOf(fields.first())
+                for (key in fields.last().split(' ')) {
+                    require(key.matches(Regex("[A-Z_]+")) && zones.put(key, zone) == null)
+                }
+            }
+            require(zones.values.toSet() == Zone.entries.toSet())
+            return RoamingRules(zones)
+        }
+    }
+
+    fun source(key: String) = if (zones[key] == Zone.OCT) OCT_SOURCE else EU_SOURCE
+
+    // Both sides use canonical map keys. Never fall back to a sovereign, country prefix or BQ.
+    fun decide(visit: Visit, today: LocalDate): Advice = with(visit) {
+        val sim = line ?: savedLine
+        val origin = zones[sim]
+        val target = zones[destination]
+        val onboard = network == Network.ONBOARD
+        val stale = today > reviewBy || day > reviewBy
+        val active = allowance?.takeIf {
+            it.line == sim && destination in it.destinations && day in it.from..it.through
+        }
+        val remaining = active?.remainingMb?.takeIf { active.measured == today && it >= 0 }
+        val shortage = remaining != null && (remaining == 0L || (plannedMb != null && remaining < plannedMb))
+        val euPair = origin == Zone.EU || target == Zone.EU
+        val standard = when {
+            origin == null || target == null || !euPair -> false
+            origin == Zone.EXTENSION || target == Zone.EXTENSION -> day >= extension
+            else -> origin in listOf(Zone.EU, Zone.EEA) && target in listOf(Zone.EU, Zone.EEA)
+        }
+        val verdict = when {
+            onboard -> Verdict.RISK
+            network != Network.LAND || sim.isNullOrBlank() || destination.isBlank() -> Verdict.UNKNOWN
+            shortage -> Verdict.RISK
+            active != null -> Verdict.INCLUDED
+            alternativeTariff -> Verdict.CHECK
+            stale || day < LocalDate(2022, 7, 1) || origin != Zone.EU && !standard -> Verdict.UNKNOWN
+            standard -> Verdict.INCLUDED
+            target == Zone.OCT -> Verdict.RISK
+            target == Zone.CHECK || target == Zone.EXTENSION -> Verdict.CHECK
+            else -> Verdict.UNKNOWN
+        }
+        val compare = network == Network.LAND && esim == true && !alreadyConnected &&
+            (shortage || verdict == Verdict.RISK || alternativesRequested)
+        Advice(verdict, onboard, shortage, stale, compare, active != null)
+    }
+}

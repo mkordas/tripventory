@@ -76,6 +76,7 @@ internal fun CountryEssentialsSection(
     travellerSettings: TravellerSettingsDto,
     fxHint: MentalFxHint?,
     onToggleChecklist: (String, Boolean) -> Unit,
+    mobile: MobileState,
     modifier: Modifier = Modifier,
     arrival: Boolean = false,
 ) {
@@ -419,6 +420,8 @@ internal fun CountryEssentialsSection(
             }
         } }
 
+        MobileDataCard(profile, mobile, directory, onToggleChecklist)
+
         // Pocket-reference FX card
         val localCurr = ess.currencies.firstOrNull()
         if (localCurr != null) {
@@ -467,6 +470,7 @@ internal fun CountryEssentialsSection(
                                     text = when (item.key) {
                                         "entry-docs" -> strings.text("cp.check.entry")
                                         "power-adapter" -> strings.text("cp.check.power")
+                                        "mobile-data" -> strings.text("cp.net.trip")
                                         "offline-pack" -> strings.text("cp.check.offline")
                                         else -> item.title
                                     },
@@ -478,6 +482,7 @@ internal fun CountryEssentialsSection(
                                     text = when (item.key) {
                                         "entry-docs" -> entryTitle
                                         "power-adapter" -> strings.text("cp.check.power.hint")
+                                        "mobile-data" -> strings.text("cp.net.check")
                                         "offline-pack" -> strings.text("cp.check.offline.hint")
                                         else -> item.actionHint
                                     },
