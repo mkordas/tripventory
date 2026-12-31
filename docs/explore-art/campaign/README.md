@@ -2,12 +2,12 @@
 
 The registry and briefs define the active edition. The older 1,480 assignments include six aliases. See [the alias crosswalk](../../../catalogue-art/aliases.tsv) for unesco-18, 28, 63, 76, 147 and 156. The 1,474 canonical subjects include 201 curated, 240 natural and 1,033 cultural entries.
 
-The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Validated and reviewed counts below reflect existing evidence in the registry, including [TV-890](../../implementation/status/TV-890.md). Approval counts reflect the accepted golden set. Campaign review is separate from historical ticket status. See [resume state](state.json).
+The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Validated and reviewed counts below reflect existing evidence in the registry, including [TV-890](../../implementation/status/TV-890.md). Approval counts include the accepted golden set and signed-off batches. Campaign review is separate from historical ticket status. See [resume state](state.json).
 
 | Order | Ticket | Shard | Total | Drawn | Validated | Reviewed | Owner approval | Status |
 |---:|---|---|---:|---:|---:|---:|---:|---|
-| 01 | TV-837 | non-unesco/01 | 26 | 26 | 26 | 26 | 0 | [Owner review](../../implementation/status/TV-837.md) |
-| 02 | TV-838 | non-unesco/02 | 26 | 0 | 0 | 0 | 0 | Pending |
+| 01 | TV-837 | non-unesco/01 | 26 | 26 | 26 | 26 | 26 | [Approved](01/approval.json) · [Ticket](../../implementation/status/TV-837.md) |
+| 02 | TV-838 | non-unesco/02 | 26 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-838.md) |
 | 03 | TV-839 | non-unesco/03 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 04 | TV-840 | non-unesco/04 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 05 | TV-841 | non-unesco/05 | 26 | 4 | 4 | 4 | 4 | Pending |
@@ -78,3 +78,11 @@ Use only the app's dark surface for campaign contact sheets, comparisons, detail
 - [Before and after](01/comparison.png) · [01–12](01/dark-1.png) · [13–26](01/dark-2.png) · [24/36/48 dp](01/map.png) · [420 px details](01/detail.png)
 - [Map and detail captures](01/app-revision5.png) use the JVM Compose fixture and preview pack. The interaction test now opens eight places. Release packaging and platform verification remain pending.
 - Both registry checks and shard validation passed with 26 reviewed drawings. All 72 blind responses remain in the records. The standalone pack uses 31,725 bytes plus a 747-byte index. The [technical sheet](../../../catalogue-art/reviews/non-unesco/01/contact-sheet.png) has SHA-256 `bad45c24a9d47d22e0713e011e74e039eb392a11d00464d33de8f369e5d71088`.
+
+### Owner approval of TV-837
+
+The owner approved all 26 drawings in [revision 5](https://github.com/mkordas/tripventory/tree/d2e0750ea1bc6024873bf3d3587277e1382cf00f/docs/explore-art/campaign/01). [G5 evidence](01/approval.json) binds the decision to the exact SVG and dark preview hashes. This covers art direction only. Publishing, rights and platform checks are tracked separately.
+
+## TV-838
+
+Preparing references and original artwork for all 26 subjects in non-unesco/02.

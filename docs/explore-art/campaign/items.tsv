@@ -1,30 +1,30 @@
 ticket	shard	art_key	brief	svg_sha256	registry	owner	open
-TV-837	non-unesco/01	sight-namib	READY	1e769391d1ba06d2e08223e35807d338a0bdfcaf49f1e4f5a30b7de17cd321cd	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-chobe	READY	8868d679a8930fa32d95ed6c5637fe0250f876d636190cf28df7a9ea2cf6c4eb	REVIEWED	pending	G5,publication,species legibility
-TV-837	non-unesco/01	sight-kalahari	READY	2a740e813dccd167b2d945d28b6259afbbb639e869e48106517692b10a2548d5	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-virunga	READY	b03aaf61a5b8dbbf09f568f7ec2701227b3f775e8a8e716d494e89a6317e3471	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-blue-nile-falls	READY	9d5f8e5853f239d5cd78f18a0720a8a8f3d6310fa8fcb50df6c2ac3c27f013ab	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-danakil	READY	d4d0cad087b76dbaf0d045f8933b0e5ba504aa22b403603a2b36efa56b23500b	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-lalibela	READY	46ba3b17d238e86f7457be54034a076fa4844544275ae1f509dc4e039d209df8	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-amboseli	READY	fae82d3ad687976ed7c87c8f7787025fe8876b8d4a7bade5d278fce5fd68229e	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-masai-mara	READY	97f3c356f6676baae479e273b353ebdbe3ed071a29b0613294db11f195693095	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-madagascar	READY	00a6484dd712c96fa2f75ae3d5c491dc69dd40c924f137b6d6ac5732578feec5	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-mauritius	READY	92e5202ac4ab46d6802652e8cf6e4218270501e95730b01bcd839921ebe37082	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-etosha	READY	d5f22a5e0d634895464091cee3b8d4efee4f7810415f4fbbb14c7c4f107a4c4f	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-sossusvlei	READY	c987db6c1c6bab0d6f060d59bb4bf2d7d15be85be6fa3c08ceb2ff555d0d8251	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-seychelles-la-digue	READY	dfa64fa36e38e6563bb9bb4f79beaa1143a8b87c4d88c0011c4c8c7958e706ad	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-serengeti	READY	68c3f62bf2ca762cd81de45d3ba28e4605a37c0c25007b78d8bec68d3d2c09bb	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-zanzibar	READY	470f8c40bbbe7881e112c2cdf63dba9162453b06b077345a16c3bfa616255f04	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-kruger	READY	32734290a0b589152f87c08d96c7a91154cb3a353201d67dc05c881e7973aa84	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-table-mountain	READY	d3222afbaf244733785f03a6ed44fd5d31aba334697ecb979b24e2ac1cd13e11	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-burj-khalifa	READY	e35a01379698a8d370b54ee4669f342faad949dcaa4b8686ad2b3cc5ed33cdaf	REVIEWED	pending	G5,publication,architecture rights
-TV-837	non-unesco/01	sight-sheikh-zayed-mosque	READY	06f9135f7121d32bd63288573fd2118d779069467fbc9dc446c36d423530bb5d	REVIEWED	pending	G5,publication,architecture rights
-TV-837	non-unesco/01	sight-sahara	READY	b03180ebc0d5b5bfa454e481ab1d01669dbbae405c0f94807ec327f7db3d2947	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-mount-sinai	READY	bba4f9839eff54f3d0567b6dd099f5116ddd3c463f60cc9abdaae2b5e86dbdb4	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-valley-of-the-kings	READY	86777b31d0092e2c7e6190488693a4e88cbb7e19955da47cc27154429d793d87	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-white-desert	READY	644c968251ce270cf07eb2782a3b999e1335f39703ee3f6a6b03815a488710bb	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-dead-sea	READY	f4d6f51a5841d1a098efc5cb806966072b3091fac8d15e3de0068075db00e82e	REVIEWED	pending	G5,publication
-TV-837	non-unesco/01	sight-hassan-ii-mosque	READY	583fa70cc881d8382974dc0831efbe59951272b36e10230f9c485ce5f420c7aa	REVIEWED	pending	G5,publication
+TV-837	non-unesco/01	sight-namib	READY	1e769391d1ba06d2e08223e35807d338a0bdfcaf49f1e4f5a30b7de17cd321cd	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-chobe	READY	8868d679a8930fa32d95ed6c5637fe0250f876d636190cf28df7a9ea2cf6c4eb	REVIEWED	approved	publication,species legibility
+TV-837	non-unesco/01	sight-kalahari	READY	2a740e813dccd167b2d945d28b6259afbbb639e869e48106517692b10a2548d5	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-virunga	READY	b03aaf61a5b8dbbf09f568f7ec2701227b3f775e8a8e716d494e89a6317e3471	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-blue-nile-falls	READY	9d5f8e5853f239d5cd78f18a0720a8a8f3d6310fa8fcb50df6c2ac3c27f013ab	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-danakil	READY	d4d0cad087b76dbaf0d045f8933b0e5ba504aa22b403603a2b36efa56b23500b	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-lalibela	READY	46ba3b17d238e86f7457be54034a076fa4844544275ae1f509dc4e039d209df8	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-amboseli	READY	fae82d3ad687976ed7c87c8f7787025fe8876b8d4a7bade5d278fce5fd68229e	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-masai-mara	READY	97f3c356f6676baae479e273b353ebdbe3ed071a29b0613294db11f195693095	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-madagascar	READY	00a6484dd712c96fa2f75ae3d5c491dc69dd40c924f137b6d6ac5732578feec5	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-mauritius	READY	92e5202ac4ab46d6802652e8cf6e4218270501e95730b01bcd839921ebe37082	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-etosha	READY	d5f22a5e0d634895464091cee3b8d4efee4f7810415f4fbbb14c7c4f107a4c4f	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-sossusvlei	READY	c987db6c1c6bab0d6f060d59bb4bf2d7d15be85be6fa3c08ceb2ff555d0d8251	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-seychelles-la-digue	READY	dfa64fa36e38e6563bb9bb4f79beaa1143a8b87c4d88c0011c4c8c7958e706ad	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-serengeti	READY	68c3f62bf2ca762cd81de45d3ba28e4605a37c0c25007b78d8bec68d3d2c09bb	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-zanzibar	READY	470f8c40bbbe7881e112c2cdf63dba9162453b06b077345a16c3bfa616255f04	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-kruger	READY	32734290a0b589152f87c08d96c7a91154cb3a353201d67dc05c881e7973aa84	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-table-mountain	READY	d3222afbaf244733785f03a6ed44fd5d31aba334697ecb979b24e2ac1cd13e11	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-burj-khalifa	READY	e35a01379698a8d370b54ee4669f342faad949dcaa4b8686ad2b3cc5ed33cdaf	REVIEWED	approved	publication,architecture rights
+TV-837	non-unesco/01	sight-sheikh-zayed-mosque	READY	06f9135f7121d32bd63288573fd2118d779069467fbc9dc446c36d423530bb5d	REVIEWED	approved	publication,architecture rights
+TV-837	non-unesco/01	sight-sahara	READY	b03180ebc0d5b5bfa454e481ab1d01669dbbae405c0f94807ec327f7db3d2947	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-mount-sinai	READY	bba4f9839eff54f3d0567b6dd099f5116ddd3c463f60cc9abdaae2b5e86dbdb4	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-valley-of-the-kings	READY	86777b31d0092e2c7e6190488693a4e88cbb7e19955da47cc27154429d793d87	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-white-desert	READY	644c968251ce270cf07eb2782a3b999e1335f39703ee3f6a6b03815a488710bb	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-dead-sea	READY	f4d6f51a5841d1a098efc5cb806966072b3091fac8d15e3de0068075db00e82e	REVIEWED	approved	publication
+TV-837	non-unesco/01	sight-hassan-ii-mosque	READY	583fa70cc881d8382974dc0831efbe59951272b36e10230f9c485ce5f420c7aa	REVIEWED	approved	publication
 TV-838	non-unesco/02	sight-wahiba-sands	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
 TV-838	non-unesco/02	sight-arabian-rub-al-khali	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
 TV-838	non-unesco/02	sight-great-victoria-desert	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
