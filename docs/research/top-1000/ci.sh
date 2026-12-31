@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared by PR checks and the main-branch research workflow. Run from repository root.
+# Used by PR checks on pull requests and pushes to main. Run from repository root.
 set -euo pipefail
 
 echo "::group::Test shortlist validator"

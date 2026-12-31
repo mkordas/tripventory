@@ -3,12 +3,27 @@
 # Only constant group names and booleans are written to GITHUB_OUTPUT.
 set -euo pipefail
 base=${1:?expected base revision}
-head=${2:?expected PR head}
+head=${2:?expected head revision}
+event=${3:-pull_request}
+case "$event" in
+  pull_request) revisions=("$base...$head") ;;
+  push)
+    # A push compares endpoints, including force pushes. If the previous
+    # commit is unavailable, validate the entire research catalogue.
+    if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+      echo "research=true"
+      exit 0
+    fi
+    revisions=("$base" "$head")
+    ;;
+  *) echo "Unsupported event: $event" >&2; exit 2 ;;
+esac
 
 select_group() {
   local group=$1 status
   shift
-  if git diff --quiet --no-renames "$base...$head" -- "$@" scripts/ci-catalogue-checks.sh .github/workflows/pr-checks.yml; then
+  if [[ $event == push && $group != research ]]; then return 0; fi
+  if git diff --quiet --no-renames "${revisions[@]}" -- "$@" scripts/ci-catalogue-checks.sh .github/workflows/pr-checks.yml; then
     echo "$group=false"
   else
     status=$?
@@ -53,5 +68,4 @@ select_group research \
   'backend/src/main/resources/catalogue/standalone-sights-i18n/**' \
   'backend/src/main/resources/catalogue/attraction-achievements-i18n/**' \
   'backend/src/main/resources/catalogue/sets-i18n/**' \
-  'scripts/serial-component-candidates.json' \
-  '.github/workflows/top-1000-research.yml'
+  'scripts/serial-component-candidates.json'
