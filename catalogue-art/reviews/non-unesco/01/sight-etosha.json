@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-etosha",
+  "placeSha256": "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
+  "briefSha256": "8f6f7b82b41217419b1319051347cdec663a0fe30b126f45abcf51406de6afec",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dust_Cloud_in_Etosha_National_Park.jpg",
+      "title": "Dust Cloud in Etosha National Park.jpg",
+      "author": "Yathin S Krishnappa",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dust Cloud in Etosha National Park.jpg — Yathin S Krishnappa, CC BY-SA 3.0",
+      "features": [
+        "flat dry ground",
+        "pale dusty horizon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Elephants_Jakkalswater.jpg",
+      "title": "Elephants Jakkalswater.jpg",
+      "author": "Ostaehli",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Elephants Jakkalswater.jpg — Ostaehli, CC BY-SA 4.0",
+      "features": [
+        "adult elephant beside a calf",
+        "flat dry ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
