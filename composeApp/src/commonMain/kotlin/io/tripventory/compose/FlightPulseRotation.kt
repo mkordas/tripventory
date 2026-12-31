@@ -245,3 +245,15 @@ internal fun PulseMilestones(flight: SavedFlightOption, history: List<SavedFligh
     if (label != null) Text((if (flight.status == "PLANNED") strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED) + " · " else "") + label,
         color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodyMedium)
 }
+
+@Composable
+internal fun rememberRadarExpansion(flight: SavedFlightOption, blocked: Boolean): Pair<Boolean, (Boolean) -> Unit> {
+    val session = LocalPulseSession.current
+    val detail = session?.get(flight)?.detail
+    val eligible = !blocked && detail != null && flight.actualDepartureLocal == null && !flight.dateOnly &&
+        detail.operationalStatus !in setOf("DEPARTED", "CANCELLED", "DIVERTED", "RETURNED", "ARRIVED")
+    var expanded by remember(session, flight.id, flight.rowVersion, detail?.assignmentRevision, detail?.registration, eligible) {
+        mutableStateOf(false)
+    }
+    return (eligible && expanded) to { expanded = it }
+}

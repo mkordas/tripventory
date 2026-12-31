@@ -201,11 +201,7 @@ internal fun FlightDetailPage(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
             val contentWidth = maxWidth
-            val session = LocalPulseSession.current
-            val reading = session?.get(flight)
-            val detail = reading?.detail
-            var expanded by remember(session, flight.id, flight.rowVersion, detail?.assignmentRevision, detail?.registration) { mutableStateOf(false) }
-            val radarOpen = expanded && !briefingBlockedByPendingCorrection && detail != null && detail.operationalStatus !in setOf("DEPARTED", "CANCELLED", "DIVERTED", "RETURNED", "ARRIVED")
+            val (radarOpen, toggleRadar) = rememberRadarExpansion(flight, briefingBlockedByPendingCorrection)
             val heroWide = !radarOpen && contentWidth >= 900.dp * scale && (routeMap.routes.isNotEmpty() || reserveMap)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
@@ -219,7 +215,7 @@ internal fun FlightDetailPage(
                     FlightPulseSummary(flight, pulseHistory, strings)
                     PulseOnward(flight, strings, pulseOpen)
                     FlightPulseDeadline(flight, strings)
-                    PulseRotation(flight, airports, strings, radarOpen, { expanded = it }, pulseOpen)
+                    PulseRotation(flight, airports, strings, radarOpen, toggleRadar, pulseOpen)
                 }
                 androidx.compose.runtime.key(flight.id, api, travelApi) {
                     io.tripventory.compose.live.FlightLiveStateCard(
