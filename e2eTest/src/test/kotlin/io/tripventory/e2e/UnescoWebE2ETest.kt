@@ -477,7 +477,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Wait for the loaded catalogue and featured set before interacting with the canvas.
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
-        page.locator("#collection-new-toggle").clickComposeInMainList(minimumStableMillis = 350L)
+        val newCollection = page.locator("#collection-new-toggle")
+        newCollection.scrollComposeInMainList(minimumStableMillis = 350L)
+        // Catalogue shelves can still grow above the control. Require stable
+        // painted bounds and reframe before the single physical click.
+        newCollection.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Collection UI regression")
         page.locator("#collection-create").clickCompose()
@@ -539,7 +543,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         openCollectionDeepLink()
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
-        page.locator("#collection-new-toggle").clickComposeInMainList(minimumStableMillis = 350L)
+        val newCollection = page.locator("#collection-new-toggle")
+        newCollection.scrollComposeInMainList(minimumStableMillis = 350L)
+        // Catalogue shelves can still grow above the control. Require stable
+        // painted bounds and reframe before the single physical click.
+        newCollection.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Spring city landmarks")
         page.locator("#collection-create").clickCompose()

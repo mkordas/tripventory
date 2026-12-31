@@ -1303,7 +1303,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
         page.locator("#overview-period-more").clickComposeInMainList()
         page.locator("#overview-period-sheet").waitFor()
-        page.locator("#overview-stats-year-2024").clickCompose()
+        val selected = page.waitForResponse({ response ->
+            val uri = java.net.URI(response.url())
+            response.request().method() == "GET" && uri.path == "/api/v1/dashboard/overview-stats" &&
+                uri.query.orEmpty().split('&').contains("year=2024")
+        }) { page.locator("#overview-stats-year-2024").clickCompose() }
+        assertTrue(selected.ok(), "The selected year must load from the real backend")
+        // Wait for the authoritative response to reach the painted period tile,
+        // not an arbitrary five seconds from the tap while it still says Unknown.
+        page.waitForCondition { flights.getAttribute("aria-label") == "Flights flown, 2024: 1" }
         assertThat(flights).hasAttribute("aria-label", "Flights flown, 2024: 1")
     }
 
