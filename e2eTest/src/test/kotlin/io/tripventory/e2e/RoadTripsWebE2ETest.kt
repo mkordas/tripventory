@@ -56,7 +56,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         assertEquals(listOf("AIRPORT", "ATTRACTION"), stops.map { it.asJsonObject.get("entityType").asString })
         val done = page.locator("#road-trip-done")
         assertThat(done).isEnabled()
-        captureResponsiveEvidence("trips-route-wide", "trips-route-phone", done, phoneBottomInset = 156.0)
+        captureResponsiveEvidence("trips-route-wide", "trips-route-phone", done, phoneTripsWithoutDock = true)
         page.locator("#road-trip-stop-options-1").clickComposeInMainList()
         assertThat(page.locator("#road-trip-stop-transit")).isVisible()
         assertThat(page.locator("#road-trip-stop-remove")).isVisible()
@@ -135,8 +135,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             assertTrue(target != cityId, "A reviewed equivalent must be credited instead of the route city")
             if (!justTown) {
                 expected += cityId to target
-                // Capture the credited place, not an expanded calendar above it. The mobile
-                // capture dock and bottom navigation occupy 152 px on the proof viewport.
+                // Capture the credited place and Done together, not an expanded calendar.
+                // Trips uses the real main list above navigation without a capture dock.
                 val dateDone = page.locator("#road-trip-dates-done")
                 if (dateDone.count() > 0) {
                     dateDone.clickComposeInMainList(minimumStableMillis = 200L)
@@ -145,7 +145,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
                 }
                 assertThat(page.locator("#road-trip-stats-toggle")).hasCount(0)
                 captureResponsiveEvidence("road-trip-equivalent-wide", "road-trip-equivalent-phone", banner,
-                    phoneBottomInset = 156.0, phoneFrame = page.locator("#road-trip-done"))
+                    phoneFrame = page.locator("#road-trip-done"), phoneTripsWithoutDock = true)
             } else {
                 val changed = page.waitForResponse({ response ->
                     response.request().method() == "PUT" &&
