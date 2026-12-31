@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1271": {
+      "owner": "dot-f1625-webp-codec",
+      "expectedHead": "ee84ce146b6a113de94a2d2056a16d052e5b71ca",
+      "baseHead": "f938bd10de8fdce11ec930a03edd856c5fd6a75d",
+      "leaseUntil": "2026-12-31T15:32:50.877Z"
+    }
+  }
 }
