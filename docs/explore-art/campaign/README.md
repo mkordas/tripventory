@@ -21,7 +21,7 @@ From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each 
 | 09 | TV-845 | unesco-cultural/01 | 39 | 39 | 39 | 39 | 39 | [Approved](09/approval.json) · [Ticket](../../implementation/status/TV-845.md) |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-846.md) |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-847.md) |
-| 12 | TV-848 | unesco-cultural/04 | 40 | 0 | 0 | 0 | 0 | Pending |
+| 12 | TV-848 | unesco-cultural/04 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-848.md) |
 | 13 | TV-849 | unesco-cultural/05 | 39 | 1 | 1 | 1 | 1 | Pending |
 | 14 | TV-850 | unesco-cultural/06 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 15 | TV-851 | unesco-cultural/07 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -253,3 +253,7 @@ Queued for the next combined G5 review. No owner decision recorded.
 Petra retains its golden artwork. Babylon uses the Ishtar Gate motif from the documented Berlin reconstruction. The 48 dp views preserve the Ghadamès palm and the facing ruins at Anjar after G3 feedback. The blind reviewer found Beaufort and Saint Catherine’s the hardest pair of decisions.
 
 The JVM map and detail screenshots show the arches at Timgad, the spiral at Samarra, the column row at Baalbek and the dye vats in Fez. Ten earlier shards also passed validation.
+
+## TV-848
+
+Preparing 40 new drawings.
