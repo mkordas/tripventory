@@ -34,7 +34,6 @@ import io.tripventory.shared.offline.SyncSummary
 import io.tripventory.shared.offline.PendingMutation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -376,25 +375,23 @@ internal class AppSessionController(
     suspend fun loadMyFlights() = loadMyFlightsForSession(recapSessionGeneration)
 
     private suspend fun loadMyFlightsForSession(session: Long) = historyLoadMutex.withLock {
-        try {
-            loadMyFlightsLocked(session)
-        } finally {
-            // A refused durable grant or superseded read can return before the final
-            // availability transition. A finished, current load must not strand the
-            // screen in Loading. Never acknowledge denied data or an obsolete session.
-            if (kotlinx.coroutines.currentCoroutineContext().isActive && sessionActive(session) &&
-                _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING) {
-                _flightHistoryAvailability.value = if (_state.value.savedFlights.isEmpty())
-                    FlightHistoryAvailability.UNAVAILABLE else FlightHistoryAvailability.PARTIAL
-            }
-        }
-    }
-
-    private suspend fun loadMyFlightsLocked(session: Long) {
-        if (!sessionActive(session)) return
+        if (!sessionActive(session)) return@withLock
         if (_flightHistoryAvailability.value == FlightHistoryAvailability.UNAVAILABLE) {
             _flightHistoryAvailability.value = FlightHistoryAvailability.LOADING
         }
+        try {
+            loadMyFlightsForSessionLocked(session)
+        } finally {
+            // A denied, superseded or cancelled current attempt may return before
+            // completing both grants. Never leave a cold or retried list spinning.
+            if (sessionActive(session) && _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING) {
+                _flightHistoryAvailability.value = cachedHistoryAvailability().takeUnless {
+                    it == FlightHistoryAvailability.LOADING
+                } ?: FlightHistoryAvailability.UNAVAILABLE
+            }
+        }
+    }
+    private suspend fun loadMyFlightsForSessionLocked(session: Long) {
         // Each source is independent; a failed refresh must not erase the other source or its cached rows.
         val timedKey = OfflineReadCache.KEY_FLIGHTS
         val dateKey = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
@@ -478,19 +475,20 @@ internal class AppSessionController(
         timed.getOrNull()?.let { flights ->
             if (!timedRecovery) readCache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), flights)
             pruneFlightBriefings(readCache, flights)
-            timedHistoryKnown = true
         }
         dates.getOrNull()?.let { flights ->
             if (!dateRecovery) readCache.saveDateOnlyHistory(flights, ownerCurrent = { sessionActive(session) }) { observe ->
                 launchForSession(cancelOnClose = true) { observe() }.also { lateDateReceipt = it }
             }
             if (!sessionActive(session)) return
-            dateOnlyHistoryKnown = true
         }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (!sessionActive(session)) return
         if (!readCache.currentPrivateRead(timedKey, timedAttempt) ||
             !readCache.currentPrivateRead(dateKey, dateAttempt)) return
+        // A superseded persistence attempt must not establish a known total.
+        timedHistoryKnown = timedHistoryKnown || timed.isSuccess
+        dateOnlyHistoryKnown = dateOnlyHistoryKnown || dates.isSuccess
         _state.update { current ->
             val timedRows = timed.getOrNull()?.map { it.toSavedOption() } ?: current.savedFlights.filterNot { it.dateOnly }.takeUnless { readCache.privateReadDenied(timedKey) }.orEmpty()
             val dateRows = dates.getOrNull()?.map { it.toSavedOption() } ?: current.savedFlights.filter { it.dateOnly }.takeUnless { readCache.privateReadDenied(dateKey) }.orEmpty()
