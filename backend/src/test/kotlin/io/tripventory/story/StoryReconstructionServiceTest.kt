@@ -27,6 +27,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class StoryReconstructionServiceTest {
@@ -71,7 +72,7 @@ class StoryReconstructionServiceTest {
         val hub = listOf("DXB", "DWC").map { AirportOption(UUID.randomUUID(), it, it) }
         val destination = listOf(AirportOption(UUID.randomUUID(), "CMB", "Airport"))
         val origin = listOf(AirportOption(UUID.randomUUID(), "KRK", "Airport"))
-        for (alias in listOf("dubaj", "Dubaj", "Dubai")) `when`(catalogue.airportsForPlace(alias)).thenReturn(hub)
+        for (alias in listOf("dubaj", "Dubaj", "dubai", "Dubai")) `when`(catalogue.airportsForPlace(alias)).thenReturn(hub)
         for (alias in listOf("colombo", "Colombo")) `when`(catalogue.airportsForPlace(alias)).thenReturn(destination)
         for (alias in listOf("kraków", "Kraków")) `when`(catalogue.airportsForPlace(alias)).thenReturn(origin)
         extracted = ExtractedStory(
@@ -84,7 +85,8 @@ class StoryReconstructionServiceTest {
         )
         val result = parse("No-daj mój lot z Krakowa do Dubaju, który wylot do Colombo 12 stycznia 2018 " +
             "oraz powrotny z Colombo do Dubaju i z Dubaju do Krakowa 6 lutego 2018.")
-        assertTrue(result.journeys.isEmpty() && result.standaloneVisits.isEmpty() && result.missingFlights.isEmpty())
+        assertTrue(result.journeys.isEmpty() && result.standaloneVisits.isEmpty())
+        assertEquals(emptyList(), result.missingFlights)
         assertEquals(4, result.totalFlightsCount)
         assertEquals(listOf("2018-01-12", "2018-01-12", "2018-02-06", "2018-02-06"),
             result.standaloneFlights.map { it.departureDate })
