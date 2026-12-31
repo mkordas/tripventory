@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1195": {
-      "owner": "dot-b1227-aviation-native",
-      "expectedHead": "61070e3b99f28e9902d9aaf1387720b2e4822523",
-      "baseHead": "c086f40fc64278b907eda8c915c2093753308261",
-      "leaseUntil": "2026-12-31T11:34:07.076Z"
-    }
-  }
+  "leases": {}
 }
