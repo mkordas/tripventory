@@ -401,6 +401,19 @@ internal class AppSessionController(
         if (_flightHistoryAvailability.value == FlightHistoryAvailability.UNAVAILABLE) {
             _flightHistoryAvailability.value = FlightHistoryAvailability.LOADING
         }
+        try {
+            loadMyFlightsForSessionLocked(session)
+        } finally {
+            // A denied, superseded or cancelled current attempt may return before
+            // completing both grants. Never leave a cold or retried list spinning.
+            if (sessionActive(session) && _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING) {
+                _flightHistoryAvailability.value = cachedHistoryAvailability().takeUnless {
+                    it == FlightHistoryAvailability.LOADING
+                } ?: FlightHistoryAvailability.UNAVAILABLE
+            }
+        }
+    }
+    private suspend fun loadMyFlightsForSessionLocked(session: Long) {
         // Each source is independent; a failed refresh must not erase the other source or its cached rows.
         val timedKey = OfflineReadCache.KEY_FLIGHTS
         val dateKey = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
@@ -415,15 +428,15 @@ internal class AppSessionController(
             if (!readCache.resolvePrivateRead(
                     FLIGHT_BRIEFING_HISTORY_SCOPE, briefingAttempt, false,
                     listOf(OfflineReadCache.KEY_FLIGHT_BRIEFINGS),
-                )) return@withLock
+                )) return
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            if (!sessionActive(session)) return@withLock
+            if (!sessionActive(session)) return
         }
         val timedAttempt = readCache.beginPrivateRead(timedKey)
         val timed = cancellableRunCatching { flightApi.myFlights() }
         val timedRecovery = readCache.privateReadDenied(timedKey) || readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE)
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!sessionActive(session)) return@withLock
+        if (!sessionActive(session)) return
         // An authoritative rejection must take effect before the independent date-only source returns.
         val historyError = timed.exceptionOrNull()
         if (isAuthoritativeDenial(historyError)) {
@@ -436,14 +449,14 @@ internal class AppSessionController(
             if (!readCache.resolvePrivateRead(
                     timedKey, timedAttempt, false, listOf(timedKey, OfflineReadCache.KEY_FLIGHT_BRIEFINGS),
                     relatedDenial = FLIGHT_BRIEFING_HISTORY_SCOPE to briefingAttempt,
-                )) return@withLock
+                )) return
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            if (!sessionActive(session)) return@withLock
+            if (!sessionActive(session)) return
             persistBriefingHistoryDenial(readCache)
-        } else if (timed.isSuccess && !readCache.grantTimedFlightHistory(timedAttempt, timed.getOrThrow())) return@withLock
+        } else if (timed.isSuccess && !readCache.grantTimedFlightHistory(timedAttempt, timed.getOrThrow())) return
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!sessionActive(session)) return@withLock
-        if (!readCache.currentPrivateRead(timedKey, timedAttempt)) return@withLock
+        if (!sessionActive(session)) return
+        if (!readCache.currentPrivateRead(timedKey, timedAttempt)) return
         // Retire the previous generation before opening a new date-only attempt.
         lateDateReceipt?.cancel()
         lateDateReceipt = null
@@ -451,7 +464,7 @@ internal class AppSessionController(
         val dates = cancellableRunCatching { flightApi.myDateOnlyFlights() }
         val dateRecovery = readCache.privateReadDenied(dateKey) || readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE)
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!sessionActive(session)) return@withLock
+        if (!sessionActive(session)) return
         val dateError = dates.exceptionOrNull()
         if (isAuthoritativeDenial(dateError)) {
             briefingHistoryDenied = true
@@ -463,31 +476,32 @@ internal class AppSessionController(
             if (!readCache.resolvePrivateRead(
                     dateKey, dateAttempt, false, listOf(dateKey, OfflineReadCache.KEY_FLIGHT_BRIEFINGS),
                     relatedDenial = FLIGHT_BRIEFING_HISTORY_SCOPE to briefingAttempt,
-                )) return@withLock
+                )) return
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            if (!sessionActive(session)) return@withLock
+            if (!sessionActive(session)) return
             persistBriefingHistoryDenial(readCache)
-        } else if (dates.isSuccess && !readCache.grantDateOnlyFlightHistory(dateAttempt, dates.getOrThrow())) return@withLock
+        } else if (dates.isSuccess && !readCache.grantDateOnlyFlightHistory(dateAttempt, dates.getOrThrow())) return
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!sessionActive(session)) return@withLock
+        if (!sessionActive(session)) return
         if (!readCache.currentPrivateRead(timedKey, timedAttempt) ||
-            !readCache.currentPrivateRead(dateKey, dateAttempt)) return@withLock
+            !readCache.currentPrivateRead(dateKey, dateAttempt)) return
         timed.getOrNull()?.let { flights ->
             if (!timedRecovery) readCache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), flights)
             pruneFlightBriefings(readCache, flights)
-            timedHistoryKnown = true
         }
         dates.getOrNull()?.let { flights ->
             if (!dateRecovery) readCache.saveDateOnlyHistory(flights, ownerCurrent = { sessionActive(session) }) { observe ->
                 launchForSession(cancelOnClose = true) { observe() }.also { lateDateReceipt = it }
             }
-            if (!sessionActive(session)) return@withLock
-            dateOnlyHistoryKnown = true
+            if (!sessionActive(session)) return
         }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!sessionActive(session)) return@withLock
+        if (!sessionActive(session)) return
         if (!readCache.currentPrivateRead(timedKey, timedAttempt) ||
-            !readCache.currentPrivateRead(dateKey, dateAttempt)) return@withLock
+            !readCache.currentPrivateRead(dateKey, dateAttempt)) return
+        // A superseded persistence attempt must not establish a known total.
+        timedHistoryKnown = timedHistoryKnown || timed.isSuccess
+        dateOnlyHistoryKnown = dateOnlyHistoryKnown || dates.isSuccess
         var historyChanged = false
         _state.update { current ->
             val timedRows = timed.getOrNull()?.map { it.toSavedOption() } ?: current.savedFlights.filterNot { it.dateOnly }.takeUnless { readCache.privateReadDenied(timedKey) }.orEmpty()
@@ -508,7 +522,7 @@ internal class AppSessionController(
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (!sessionActive(session) || !readCache.currentPrivateRead(timedKey, timedAttempt) ||
                 !readCache.currentPrivateRead(dateKey, dateAttempt) ||
-                !readCache.currentPrivateRead(FLIGHT_BRIEFING_HISTORY_SCOPE, briefingAttempt)) return@withLock
+                !readCache.currentPrivateRead(FLIGHT_BRIEFING_HISTORY_SCOPE, briefingAttempt)) return
             if (granted && !briefingPrivateHistoryDenied(readCache)) {
                 briefingHistoryDenied = false
                 setBriefingHistoryDenied(readCache, false)

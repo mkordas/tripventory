@@ -88,7 +88,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
 
     def test_override_deduplicates_and_filters(self):
         names, unknown = screens.select("flights mobile, flight-list-phone, airport-card:desktop", [])
-        self.assertEqual(names, ["flight-list-phone", "airport-card-wide"])
+        self.assertEqual(names, ["flight-list-phone", "airport-card-jewel-wide", "airport-card-wide"])
         self.assertFalse(unknown)
 
     def test_explicit_request_can_select_the_entire_registry(self):

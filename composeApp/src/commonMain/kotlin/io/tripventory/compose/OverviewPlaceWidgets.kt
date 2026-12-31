@@ -12,6 +12,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.common.LoadingState
@@ -24,26 +31,50 @@ private val widgets = listOf(ExploreSection.COLLECTIONS, ExploreSection.LEDGER)
 internal fun AppRoute.overviewWidget(): ExploreSection? =
     (this as? AppRoute.Explore)?.let { ExploreSection.fromSegment(it.section) }?.takeIf { it in widgets }
 
-/** Legacy links address the Overview widget items using the exact preceding item count, immune to trailing footers and async insertions. */
+/** Once the traveller scrolls, a delayed insert must not reassert the link. */
+internal fun mayReanchorOverviewWidget(retired: Boolean, anchored: Boolean, previousCount: Int, count: Int,
+    scrolling: Boolean, targetVisible: Boolean): Boolean = !retired && !scrolling &&
+    (!anchored || (count != previousCount && !targetVisible))
+
+/** Legacy links address the Overview widget items using the exact preceding item count. */
 @Composable
-internal fun OverviewAnchor(route: AppRoute, list: LazyListState, itemsBeforeWidgets: Int) {
-    val target = route.overviewWidget() ?: return
+internal fun OverviewAnchor(route: AppRoute, list: LazyListState, itemsBeforeWidgets: Int): Modifier {
+    val target = route.overviewWidget() ?: return Modifier
     val targetKey = "overview-${target.name}"
-    var anchored by remember(route) { mutableStateOf(false) }
-    var lastBefore by remember(route) { mutableStateOf(itemsBeforeWidgets) }
-    LaunchedEffect(route, list, itemsBeforeWidgets) {
-        if (anchored && itemsBeforeWidgets == lastBefore) return@LaunchedEffect
-        if (anchored && (list.isScrollInProgress || list.layoutInfo.visibleItemsInfo.any { it.key == targetKey })) {
+    var anchored by remember(route, list) { mutableStateOf(false) }
+    var lastBefore by remember(route, list) { mutableStateOf(itemsBeforeWidgets) }
+    val retired = remember(route, list) { mutableStateOf(false) }
+    fun canMove() = mayReanchorOverviewWidget(retired.value, anchored, lastBefore, itemsBeforeWidgets,
+        list.isScrollInProgress, list.layoutInfo.visibleItemsInfo.any { it.key == targetKey })
+    LaunchedEffect(route, list, itemsBeforeWidgets, retired.value) {
+        if (retired.value) return@LaunchedEffect
+        if (anchored && !canMove()) {
             lastBefore = itemsBeforeWidgets
             return@LaunchedEffect
         }
         val targetIndex = itemsBeforeWidgets + widgets.indexOf(target)
-        snapshotFlow { list.layoutInfo.totalItemsCount }.first { it > targetIndex }
-        if (!list.isScrollInProgress) {
+        snapshotFlow { retired.value || (list.layoutInfo.totalItemsCount > targetIndex && !list.isScrollInProgress) }.first { it }
+        if (canMove()) {
             list.scrollToItem(targetIndex)
             anchored = true
             lastBefore = itemsBeforeWidgets
         }
+    }
+    // Observe real manual intent even when a short gesture has already settled by
+    // the time a delayed response changes the preceding item count. Programmatic
+    // anchoring and ordinary layout changes do not emit these input events.
+    return Modifier.pointerInput(route, list) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.type == PointerEventType.Scroll || event.changes.any { it.pressed && it.positionChanged() }) {
+                    retired.value = true
+                }
+            }
+        }
+    }.onPreviewKeyEvent { event ->
+        if (overviewRarityScrollKey(event.key, event.type)) retired.value = true
+        false
     }
 }
 

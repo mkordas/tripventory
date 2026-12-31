@@ -43,6 +43,28 @@ internal fun isDisconnectedSnapshotRead(method: String, url: String, failure: St
 internal fun isDisconnectedSnapshotConsole(url: String, message: String, expectedUrl: String?): Boolean =
     expectedUrl != null && url == expectedUrl && message == "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
 
+/** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
+internal fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
+    val width = image.width
+    val height = image.height
+    if (width < 30 || height < 12) return false
+    fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
+    val columns = (width * 15 / 100 until width * 85 / 100 step maxOf(1, width / 100)).toList()
+    // Material's 48 dp touch target includes a 4 dp vertical inset around
+    // its painted 40 dp outline. The rim is at offset 4, not within 0..3.
+    // Include the boundary; still require both high-coverage contrasting edges.
+    val edgeRows = 0..maxOf(2, height / 10)
+    fun edge(bottom: Boolean): Boolean {
+        val interior = if (bottom) height * 84 / 100 else height * 16 / 100
+        return edgeRows.any { distance ->
+            val row = if (bottom) height - 1 - distance else distance
+            columns.count { column -> kotlin.math.abs(luma(image.getRGB(column, row)) -
+                luma(image.getRGB(column, interior))) >= 10 } * 100 >= columns.size * 85
+        }
+    }
+    return edge(false) && edge(true)
+}
+
 /**
  * Browser E2E for the actual Compose Multiplatform Wasm UI. Android and iOS reuse this same App()
  * composable and shared reducer/API client; this suite verifies the shared UI flow through a real browser.
@@ -836,24 +858,6 @@ abstract class WebE2ESupport {
         locator("#visit-place-search").waitFor()
     }
 
-    /** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
-    private fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
-        val width = image.width
-        val height = image.height
-        if (width < 30 || height < 12) return false
-        fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
-        val columns = (width * 15 / 100 until width * 85 / 100 step maxOf(1, width / 100)).toList()
-        val edgeRows = 0 until maxOf(2, height / 10)
-        fun edge(bottom: Boolean): Boolean {
-            val interior = if (bottom) height * 84 / 100 else height * 16 / 100
-            return edgeRows.any { distance ->
-                val row = if (bottom) height - 1 - distance else distance
-                columns.count { column -> kotlin.math.abs(luma(image.getRGB(column, row)) -
-                    luma(image.getRGB(column, interior))) >= 10 } * 100 >= columns.size * 85
-            }
-        }
-        return edge(false) && edge(true)
-    }
 
     protected fun Page.openOverviewDetails(countries: Boolean = false) {
         locator("#navigation-overview").clickCompose()
@@ -868,7 +872,8 @@ abstract class WebE2ESupport {
         ).joinToString(", ") { "#$it" })
         data class Rect(val x: Double, val y: Double, val width: Double, val height: Double)
         data class Node(val id: String, val rect: Rect?, val enabled: Boolean)
-        data class Snapshot(val nodes: List<Node>, val width: Double, val height: Double, val route: String)
+        data class Snapshot(val nodes: List<Node>, val width: Double, val height: Double, val route: String,
+                            val actualDisclosure: Rect?)
         fun sample(deadline: Long): Snapshot? {
             val remainingMillis = (deadline - System.nanoTime()) / 1_000_000L
             if (remainingMillis <= 0L) return null
@@ -899,8 +904,11 @@ abstract class WebE2ESupport {
                         }
                         return true;
                     }
+                    const trigger = nodes.find(node => node.id === 'overview-sets' || node.id === 'overview-countries');
+                    const actual = trigger && window.__tripventoryOverviewDisclosureLayout?.[trigger.id];
                     return {
                         width: innerWidth, height: innerHeight, route: location.hash,
+                        actualDisclosure: actual?.route === location.hash ? actual.rect : null,
                         rows: nodes.filter(node => node.isConnected).map(node => {
                             const r = node.getBoundingClientRect();
                             const style = getComputedStyle(node);
@@ -924,7 +932,11 @@ abstract class WebE2ESupport {
                 val values = (data["rect"] as? List<*>)?.map { (it as Number).toDouble() }
                 Node(data["id"] as String, values?.let { Rect(it[0], it[1], it[2], it[3]) }, data["enabled"] == true)
             }
-            return Snapshot(nodes, (result["width"] as Number).toDouble(), (result["height"] as Number).toDouble(), result["route"] as String)
+            val actual = (result["actualDisclosure"] as? List<*>)?.map { (it as Number).toDouble() }
+                ?.takeIf { it.size == 4 && it.all { value -> value.isFinite() } && it[2] > 0 && it[3] > 0 }
+                ?.let { Rect(it[0], it[1], it[2], it[3]) }
+            return Snapshot(nodes, (result["width"] as Number).toDouble(), (result["height"] as Number).toDouble(),
+                result["route"] as String, actual)
         }
         fun List<Node>.count(id: String) = count { it.id == id }
         fun List<Node>.bounds(id: String) = singleOrNull { it.id == id }?.rect
@@ -982,7 +994,7 @@ abstract class WebE2ESupport {
                 }
                 val viewport = nodes.bounds("main-scroll-list")
                 val target = viewport?.let { list ->
-                    nodes.bounds(if (opened) contentId else toggleId)?.takeIf {
+                    (if (opened) nodes.bounds(contentId) else snapshot.actualDisclosure)?.takeIf {
                         it.placedWithin(list) && (!opened || nodes.contentMounted())
                     }
                 }
@@ -1009,13 +1021,13 @@ abstract class WebE2ESupport {
                         System.nanoTime() < deadline
                     ) {
                         if (!opened) {
-                            // An Overview disclosure is a full-width outlined button. A stale
-                            // semantics rectangle can overlap an airport card instead; a generic
-                            // nonempty pixel crop cannot distinguish that card from this button.
+                            // The real Compose bounds, not the native accessibility mirror, are the
+                            // pointer witness. A stale mirror can overlap a similarly outlined airport card.
+                            // Confirm that the real outlined control is painted and still stable.
                             val pixels = paintFrame(deadline, PaintBounds(target.x, target.y, target.width, target.height))
                             val painted = pixels?.let { javax.imageio.ImageIO.read(it.inputStream()) }
                             val live = sample(deadline)
-                            val liveTarget = live?.nodes?.bounds(toggleId)
+                            val liveTarget = live?.actualDisclosure
                             val liveList = live?.nodes?.bounds("main-scroll-list")
                             if (painted == null || !hasOverviewDisclosureOutline(painted) || live == null ||
                                 live.route != "#/overview" || liveTarget == null || liveList == null ||
@@ -1048,7 +1060,7 @@ abstract class WebE2ESupport {
                 if (viewport == null || System.nanoTime() < nextWheelNs) continue
                 val step = viewport.height / 4.0
                 check(step > 0) { "Overview list is not measurable" }
-                val trigger = nodes.bounds(toggleId)?.takeIf { it.placedWithin(viewport) }
+                val trigger = snapshot.actualDisclosure?.takeIf { it.placedWithin(viewport) }
                 val ledger = sequenceOf("explore-ledger-screen", "explore-ledger-loading")
                     .mapNotNull { nodes.bounds(it) }
                     .firstOrNull { it.placedWithin(viewport) }

@@ -37,6 +37,15 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
+    fun `late widget insertion cannot recapture a retired manual scroll`() {
+        assertTrue(mayReanchorOverviewWidget(false, false, 5, 5, false, false))
+        assertTrue(mayReanchorOverviewWidget(false, true, 5, 6, false, false))
+        assertFalse(mayReanchorOverviewWidget(true, true, 5, 6, false, false))
+        assertFalse(mayReanchorOverviewWidget(false, true, 5, 6, true, false))
+        assertFalse(mayReanchorOverviewWidget(false, true, 5, 6, false, true))
+    }
+
+    @Test
     fun `a late loading predecessor suspends drift correction until ready unless the anchor moved`() = runTest {
         val ready = mutableStateOf(true)
         val framed = mutableStateOf(true)
