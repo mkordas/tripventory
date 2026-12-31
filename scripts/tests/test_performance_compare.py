@@ -238,7 +238,7 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(["scripts/tests/test_next_local_extra.py"]))
 
     def test_research_and_agent_dispatch_do_not_benchmark_unchanged_product(self):
-        workflow = "scripts/ci-catalogue-checks.sh"
+        workflow = "scripts/ci-pr-checks.sh"
         paths = {
             workflow, "docs/research/top-1000/validate_ratings.py",
             ".agents/skills/next/SKILL.md", "scripts/next-workflow.sh",

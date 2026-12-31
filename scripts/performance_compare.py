@@ -58,7 +58,7 @@ NON_BENCHMARK_FILES = frozenset({
     # Screenshot capture and its harness are validated outside the paired Gradle suites.
     ".github/workflows/render-pr-screenshots.yml",
     "scripts/tests/test_pr_screenshot_workflow.py",
-    "scripts/ci-catalogue-checks.sh",
+    "scripts/ci-pr-checks.sh",
     "scripts/backlog-item.sh",
     "scripts/test-backlog-item.sh",
     # The release graph test reads documentation/status only, not the measured application.
