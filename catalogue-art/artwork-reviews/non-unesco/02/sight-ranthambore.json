@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-ranthambore",
+    "svgSha256": "6196229b946cde12b5ad187e2895d83f5869c6611b2f51e0f6ffcadf744687f2",
+    "placeSha256": "57489cce0ca2f4d3bf7bb18de7f5674984049f1a8badb01eb466c844a7d89dbd",
+    "briefSha256": "815e7fc0900c33bbfb6be79c1c2783e5b55a14f05be97c011388c6df77b4f7e8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f49816ef6404709b6639169e6286ccd4c6a86280dba462247d05c51104f8c47f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8158508158508159,
+        "nearestArtKey": "sight-etosha",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "resting Bengal tiger with raised head and forepaws stretched forward",
+            "stone ramparts above a gateway",
+            "sparse woodland"
+        ],
+        "notes": "The raised head and two extended forepaws match the resting tiger photograph. In this composite the stepped ramparts and dark arch of Naulakha Gate rise behind one shoulder, with sparse trees and branches framing the other.",
+        "inputBinding": [
+            "6196229b946cde12b5ad187e2895d83f5869c6611b2f51e0f6ffcadf744687f2",
+            "57489cce0ca2f4d3bf7bb18de7f5674984049f1a8badb01eb466c844a7d89dbd",
+            "815e7fc0900c33bbfb6be79c1c2783e5b55a14f05be97c011388c6df77b4f7e8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f49816ef6404709b6639169e6286ccd4c6a86280dba462247d05c51104f8c47f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Keoladeo National Park",
+                    "Ranthambore National Park",
+                    "Jim Corbett National Park",
+                    "Great Himalayan National Park Conservation Area",
+                    "Nanda Devi and Valley of Flowers National Parks"
+                ],
+                "selectedCandidate": "Ranthambore National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Ranthambore National Park",
+                "inputBinding": [
+                    "6196229b946cde12b5ad187e2895d83f5869c6611b2f51e0f6ffcadf744687f2",
+                    "57489cce0ca2f4d3bf7bb18de7f5674984049f1a8badb01eb466c844a7d89dbd",
+                    "815e7fc0900c33bbfb6be79c1c2783e5b55a14f05be97c011388c6df77b4f7e8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f49816ef6404709b6639169e6286ccd4c6a86280dba462247d05c51104f8c47f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9362c4473792a94da29bcaba35a5b9bd3454e1d895f00583578d60af274103fb"
+            }
+        ]
+    }
+}

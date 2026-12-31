@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-detian-falls",
+    "svgSha256": "96784004bc8ecf4525aae3d00e8f4136d33005ccf193e23960c68404a10c9de8",
+    "placeSha256": "778153c4b4a7c99192ec508bebb5fc75c673c7e157160f90ab55fe869a80b4fc",
+    "briefSha256": "d74b41773113a2d2dcbc9d17bb2ca9b9747024b4d056e77ad2942b7e498ccf3b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "159423957755eb3f7c94b01c6b6a8a3e3b59709cd66e66683456ff7bf6453d08",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8412698412698413,
+        "nearestArtKey": "sight-taklamakan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad stair of split white cascades",
+            "wooded ledges between the drops",
+            "green karst peaks behind the river"
+        ],
+        "notes": "White fans split around wooded ledges in three successive tiers, widening towards the river as in the Ban Gioc views. The green karst peaks remain visible above the upper drop even at 48 dp.",
+        "inputBinding": [
+            "96784004bc8ecf4525aae3d00e8f4136d33005ccf193e23960c68404a10c9de8",
+            "778153c4b4a7c99192ec508bebb5fc75c673c7e157160f90ab55fe869a80b4fc",
+            "d74b41773113a2d2dcbc9d17bb2ca9b9747024b4d056e77ad2942b7e498ccf3b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "159423957755eb3f7c94b01c6b6a8a3e3b59709cd66e66683456ff7bf6453d08",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jog Falls",
+                    "Kuang Si Falls",
+                    "Blue Nile Falls",
+                    "Sutherland Falls",
+                    "Detian-Ban Gioc Falls"
+                ],
+                "selectedCandidate": "Detian-Ban Gioc Falls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Detian-Ban Gioc Falls",
+                "inputBinding": [
+                    "96784004bc8ecf4525aae3d00e8f4136d33005ccf193e23960c68404a10c9de8",
+                    "778153c4b4a7c99192ec508bebb5fc75c673c7e157160f90ab55fe869a80b4fc",
+                    "d74b41773113a2d2dcbc9d17bb2ca9b9747024b4d056e77ad2942b7e498ccf3b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "159423957755eb3f7c94b01c6b6a8a3e3b59709cd66e66683456ff7bf6453d08",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "327310dcccb7d27c2cef5b6821d96fd9dbb0eddcb6bc8b77716248af97c63bd7"
+            }
+        ]
+    }
+}

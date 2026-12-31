@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-fiji-viti-levu",
+    "svgSha256": "a8cc6b4bbc4b423106d0e0d46c7036ec46b126ad4570acae82c90c9504fa5e6f",
+    "placeSha256": "e51e8629d82be03d43ff86af9c27ce0f705486c760355f21997e0cc817bea6ef",
+    "briefSha256": "f31b1d58d4cedcf95c6f0664c40e7b7ce32381ea73d6882052370309ef58dd9b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "816cbbcdb0c5f22e0f874fd0e9dc022d733910fe5c35bc5cd1b1da2578b949f3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8355437665782494,
+        "nearestArtKey": "sight-valley-of-the-kings",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long curving shore beside a broad reef flat",
+            "white surf line beyond shallow water",
+            "rolling green coastal hills"
+        ],
+        "notes": "Rolling green hills follow the long curve of the beach as in the Coral Coast photographs. The broad mottled reef flat lies between this shore and a distinct white surf line on the ocean side.",
+        "inputBinding": [
+            "a8cc6b4bbc4b423106d0e0d46c7036ec46b126ad4570acae82c90c9504fa5e6f",
+            "e51e8629d82be03d43ff86af9c27ce0f705486c760355f21997e0cc817bea6ef",
+            "f31b1d58d4cedcf95c6f0664c40e7b7ce32381ea73d6882052370309ef58dd9b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "816cbbcdb0c5f22e0f874fd0e9dc022d733910fe5c35bc5cd1b1da2578b949f3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Mount Otemanu's sharp central profile",
+                    "seawater blowhole plume from low coral limestone shore",
+                    "long narrow glacial lake bordered by Southern Alps",
+                    "deeply eroded steep volcanic ridges",
+                    "long curving shore beside a broad reef flat"
+                ],
+                "selectedCandidate": "long curving shore beside a broad reef flat",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "long curving shore beside a broad reef flat",
+                "inputBinding": [
+                    "a8cc6b4bbc4b423106d0e0d46c7036ec46b126ad4570acae82c90c9504fa5e6f",
+                    "e51e8629d82be03d43ff86af9c27ce0f705486c760355f21997e0cc817bea6ef",
+                    "f31b1d58d4cedcf95c6f0664c40e7b7ce32381ea73d6882052370309ef58dd9b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "816cbbcdb0c5f22e0f874fd0e9dc022d733910fe5c35bc5cd1b1da2578b949f3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1e14f02965aa212c846fda128a54b2059ec2c73a53f6e78c3e75acd2c54aa633"
+            }
+        ]
+    }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-puncak-jaya",
+  "placeSha256": "3aaa9190e6ac2f2e6862805af071c763262d342da175f9276b0cb0d80c868686",
+  "briefSha256": "3aafb25283dd7b543d118729d28e9853c2117ea163d837164d62c75d3050373d",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/refs02",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Puncakjaya.jpg",
+      "title": "Puncakjaya.jpg",
+      "author": "Alfindra Primaldhi",
+      "licence": "CC BY 2.0",
+      "attribution": "Puncakjaya.jpg — Alfindra Primaldhi, CC BY 2.0",
+      "features": [
+        "serrated bare crest",
+        "steep parallel rock ribs",
+        "wisps of cloud"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Pyramids_of_the_Equator.jpg",
+      "title": "The Pyramids of the Equator.jpg",
+      "author": "Yobel Irnawan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The Pyramids of the Equator.jpg — Yobel Irnawan, CC BY-SA 4.0",
+      "features": [
+        "serrated bare crest",
+        "steep parallel rock ribs",
+        "wisps of cloud"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
