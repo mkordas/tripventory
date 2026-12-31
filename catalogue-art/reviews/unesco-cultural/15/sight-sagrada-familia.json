@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sagrada-familia",
+  "placeSha256": "6a54ba141cfbaffd9f74323a9973281f05838fb79d1fd8e8072931f7606b5f23",
+  "briefSha256": "10839841c61eee4b3e2bf6b7fb1f67a8f750f7df59520da5d6f6a878a7d17714",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "four tall perforated spindle towers of the Nativity facade",
+    "sculpted organic gabled portals",
+    "parabolic modernist finials"
+  ],
+  "sources": [],
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "320-005",
+    "rationale": "Pinned Nativity Facade component 320-005."
+  }
+}

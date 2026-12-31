@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-angkor-wat",
+  "placeSha256": "c173fcb78e34f5edda68bb0cd9db51d11682766c97b160de3be04ab9e8af5bff",
+  "briefSha256": "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-30",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/1245",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "lotus-bud towers with taller central tower above long stepped gallery",
+    "long stepped gallery base",
+    "horizontal reflecting moat line"
+  ],
+  "sources": [],
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "668-001",
+    "rationale": "Pinned Angkor component 668-001."
+  }
+}

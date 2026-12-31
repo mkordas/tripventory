@@ -185,7 +185,10 @@ internal fun FlightHistoryHeader(
                             if (toolsOpen && firstRecordFocusRequester != null) next = firstRecordFocusRequester
                         }
                         .onFocusChanged { toolsFocused = it.isFocused }
-                        // Bridge real keyboard traversal across adjacent lazy items.
+                        // Like the Records tiles themselves, bridge browser keyboard
+                        // traversal across adjacent lazy items. Focus properties alone
+                        // can let Tab skip the first record and dispose the whole grid.
+                        // Preserve the usual traversal when closed or when no target is attached.
                         .onPreviewKeyEvent { event ->
                             if (!toolsOpen || event.type != KeyEventType.KeyDown || event.key != Key.Tab ||
                                 event.isShiftPressed || event.isCtrlPressed || event.isMetaPressed || event.isAltPressed

@@ -1,0 +1,103 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-petra",
+    "svgSha256": "469c63380f34539a96f9bdaed1765f1113eeeb0bd9f252b465ea4cf02f1c6e29",
+    "placeSha256": "57ae2d3957e9f24d04ef66a160a62770712979b4ff42d82d10739a9b39b728ae",
+    "briefSha256": "326d1bd803bb9d2a164645e619ebacbcdae58649dcbcd34a54dedbe332c37873",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b268b35436026740ec73726a42dd7a62d93dc687c984c6bdbd1d901e515de93e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.842756183745583,
+        "nearestArtKey": "sight-skocjan-caves",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "Al-Khazneh rock-cut classical facade with central tholos urn",
+            "broken pediment with central tholos urn",
+            "Corinthian columns carved into sheer cliff",
+            "framing rose-red sandstone canyon walls"
+        ],
+        "notes": "W czerwonej szczelinie fasada z kolumnami i rozciętym frontonem otacza centralny tolos z urną. Kapitele są uproszczone.",
+        "inputBinding": [
+            "469c63380f34539a96f9bdaed1765f1113eeeb0bd9f252b465ea4cf02f1c6e29",
+            "57ae2d3957e9f24d04ef66a160a62770712979b4ff42d82d10739a9b39b728ae",
+            "326d1bd803bb9d2a164645e619ebacbcdae58649dcbcd34a54dedbe332c37873",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b268b35436026740ec73726a42dd7a62d93dc687c984c6bdbd1d901e515de93e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Baptism Site “Bethany Beyond the Jordan” (Al-Maghtas)",
+                    "Petra",
+                    "Wadi Rum",
+                    "Dead Sea",
+                    "Um er-Rasas (Kastrom Mefa'a)"
+                ],
+                "selectedCandidate": "Petra",
+                "correct": true,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "Petra",
+                "inputBinding": [
+                    "469c63380f34539a96f9bdaed1765f1113eeeb0bd9f252b465ea4cf02f1c6e29",
+                    "57ae2d3957e9f24d04ef66a160a62770712979b4ff42d82d10739a9b39b728ae",
+                    "326d1bd803bb9d2a164645e619ebacbcdae58649dcbcd34a54dedbe332c37873",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b268b35436026740ec73726a42dd7a62d93dc687c984c6bdbd1d901e515de93e",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "42074e3958d66ea4e2b678ac22ec4dc0c792546af971752bc64aa9f5974f17ca"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Petra",
+                    "Wadi Rum",
+                    "Baptism Site “Bethany Beyond the Jordan” (Al-Maghtas)",
+                    "Um er-Rasas (Kastrom Mefa'a)",
+                    "Dead Sea"
+                ],
+                "selectedCandidate": "Petra",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "Petra",
+                "inputBinding": [
+                    "469c63380f34539a96f9bdaed1765f1113eeeb0bd9f252b465ea4cf02f1c6e29",
+                    "57ae2d3957e9f24d04ef66a160a62770712979b4ff42d82d10739a9b39b728ae",
+                    "326d1bd803bb9d2a164645e619ebacbcdae58649dcbcd34a54dedbe332c37873",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b268b35436026740ec73726a42dd7a62d93dc687c984c6bdbd1d901e515de93e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "42074e3958d66ea4e2b678ac22ec4dc0c792546af971752bc64aa9f5974f17ca"
+            }
+        ]
+    }
+}

@@ -255,10 +255,16 @@ internal data class PlatformMotionExportBridge(
     // Native bridges that have ever supported export must keep storage cleanup available even when
     // encoder qualification/clearance is withdrawn. A temporarily failing factory must not clear tombstones.
     val artifactLifecycleSupported: Boolean = platform == MotionExportPlatformTarget.DESKTOP,
+    val videoDelivery: MotionVideoDelivery? = null,
 ) {
     init {
         require(!encoder.capability.supportsLocalExport || artifactLifecycleSupported) {
             "Local export requires independent artifact cleanup"
         }
     }
+}
+
+/** The host keeps the copy private until copyTo returns, then publishes on the caller's dispatcher. */
+internal fun interface MotionVideoDelivery {
+    suspend fun deliver(fileName: String, share: Boolean, copyTo: suspend (suspend (ByteArray) -> Unit) -> Unit): Boolean
 }

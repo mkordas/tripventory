@@ -43,6 +43,9 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             val loading = page.getByText("Airport sets appear once the offline catalogue loads.", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
             val empty = page.getByText("Standout airports from your travels will appear here.", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
             page.waitForCondition { pending != null }
+            // Overview's lazy sections only compose near the canvas viewport. Scroll
+            // the outer list gutter, not the interactive atlas or the DOM overlay.
+            revealAirportSetCopy(loading)
             assertThat(loading).isVisible()
             assertThat(empty).hasCount(0)
 
@@ -50,14 +53,30 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             val response = route.fetch()
             assertEquals(200, response.status(), "The real airport fixture must load before testing its empty sets")
             val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
-            // Keep a real, nonpolar active airport, but without traffic, special-approach traits or vaulted status.
+            // The E2E backend intentionally serves a small airport fixture, not the
+            // worldwide catalogue. Keep KRK and model a *synthetic* complete edition
+            // locally so this scenario can verify the settled-empty state without
+            // confusing a partial catalogue with zero visits. No production rows change.
             val krakow = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
                 .single { it.get("iataCode").asString == "KRK" && it.get("lifecycleStatus").asString == "ACTIVE" }
             krakow.remove("annualPassengers")
             krakow.remove("passengersYear")
             krakow.add("aviationTraits", com.google.gson.JsonArray())
             krakow.addProperty("isVaulted", false)
-            snapshot.add("airports", com.google.gson.JsonArray().apply { add(krakow) })
+            val edition = setOf("BRR", "CVU", "DCY", "GIB", "HGL", "IXL", "LDH", "LUA", "LZY", "MAU", "SAB", "SBH", "SVJ", "TEX")
+            val verified = com.google.gson.JsonArray().apply { add(krakow) }
+            for (code in edition) {
+                val entry = com.google.gson.JsonObject().apply {
+                    addProperty("geoEntityId", java.util.UUID.nameUUIDFromBytes("EMPTY-CROWN-FIXTURE:$code".toByteArray()).toString())
+                    addProperty("iataCode", code)
+                    addProperty("name", "Synthetic Crown fixture $code")
+                    addProperty("lifecycleStatus", "ACTIVE")
+                    add("aviationTraits", com.google.gson.JsonArray())
+                }
+                verified.add(entry)
+            }
+            snapshot.add("airports", verified)
+            snapshot.addProperty("publishedScoresAvailable", false)
             snapshot.addProperty("version", "overview-no-sets")
             val headers = response.headers().filterKeys {
                 it.lowercase() !in setOf("etag", "content-length", "content-encoding")
@@ -65,15 +84,15 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(snapshot.toString()))
             pending = null
 
-            empty.waitFor()
+            empty.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
             assertThat(loading).hasCount(0)
-            empty.scrollComposeIntoView()
+            empty.scrollComposeInMainList(minimumStableMillis = 350L)
             captureEvidence("airport-sets-empty-wide")
 
             page.setViewportSize(390, 844)
             // Reserve room for both the fixed Add to history action and the bottom navigation.
             val phoneObstructionInset = 180.0
-            empty.scrollComposeIntoView(bottomInset = phoneObstructionInset)
+            empty.scrollComposeInMainList(browserBottomInset = phoneObstructionInset, minimumStableMillis = 350L)
             assertThat(empty).isVisible()
             val phoneCopy = checkNotNull(empty.boundingBox())
             val phoneViewport = checkNotNull(page.viewportSize())
@@ -84,6 +103,29 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             pending?.resume()
             page.unroute(snapshotPath)
         }
+    }
+
+    private fun revealAirportSetCopy(copy: Locator) {
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        repeat(24) {
+            if (copy.count() > 0) {
+                copy.scrollComposeInMainList(minimumStableMillis = 350L)
+                return
+            }
+            val bounds = checkNotNull(list.boundingBox())
+            page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
+            page.mouse().wheel(0.0, bounds.height * 0.35)
+            try {
+                copy.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(750.0))
+            } catch (_: TimeoutError) {
+                // The next bounded real gesture composes more of the list.
+                return@repeat
+            }
+            copy.scrollComposeInMainList(minimumStableMillis = 350L)
+            return
+        }
+        error("Airport set copy did not mount in the Overview list")
     }
 
     @Test

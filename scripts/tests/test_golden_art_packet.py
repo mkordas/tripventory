@@ -19,7 +19,7 @@ class GoldenArtPacketTest(unittest.TestCase):
         path.write_text(content, encoding="utf-8")
 
     def git(self, *args):
-        return subprocess.check_output(["git", *args], cwd=self.repo, text=True, timeout=5).strip()
+        return subprocess.check_output(["git", *args], cwd=self.repo, text=True, timeout=30).strip()
 
     def commit_all(self):
         self.git("add", ".")
