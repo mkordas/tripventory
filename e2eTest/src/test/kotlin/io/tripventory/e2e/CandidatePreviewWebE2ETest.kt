@@ -260,7 +260,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     fun `official sites can be compared and filtered by exact score in normal Explore`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()
-        page.clickVisibleExploreTool("explore-filter-toggle")
+        page.locator("[id^='explore-result-']").first().waitFor()
+        assertThat(page.locator("#explore-counter-complete")).isVisible()
+        page.locator("#explore-filter-toggle").clickPaintedControl("main-scroll-list")
+        assertThat(page.locator("#explore-filter-bar")).isVisible()
         page.locator("#editorial-sights-loading").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val tools = page.locator("#canonical-score-tools")
         tools.waitFor()
@@ -517,16 +520,43 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
                 val nav = page.locator("#navigation-explore")
                 val navY = checkNotNull(nav.boundingBox()).y
                 val height = checkNotNull(page.viewportSize()).height
-                profile.scrollComposeIntoView(bottomInset = height - navY)
-                val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-                val bottom = minOf(viewport.y + viewport.height, checkNotNull(nav.boundingBox()).y)
-                for (visible in listOf(roundedTotal, rounding)) {
-                    val bounds = checkNotNull(visible.boundingBox())
-                    org.junit.jupiter.api.Assertions.assertTrue(
-                        bounds.height > 0 && bounds.y >= viewport.y - 1 && bounds.y + bounds.height <= bottom + 1,
-                        "Rounded score and expanded explanation must both be in the actual viewport above navigation",
-                    )
-                }
+                // Expanded profile exceeds the phone viewport. Frame the actual
+                // header, not its oversized parent, and measure both texts with
+                // the pane and navigation in the same settled browser frame.
+                roundedTotal.scrollComposeInMainList(browserBottomInset = height - navY, minimumStableMillis = 350L)
+                val controls = roundedTotal.or(rounding).or(nav).or(page.locator("#main-scroll-list"))
+                val fits = controls.evaluateAll("""nodes => new Promise(resolve => {
+                    const end = performance.now() + 15000;
+                    let previous, since;
+                    function sample(now) {
+                        if (now >= end) return resolve(false);
+                        const pane = nodes.find(n => n.id === 'main-scroll-list');
+                        const nav = nodes.find(n => n.id === 'navigation-explore');
+                        const texts = nodes.filter(n => n !== pane && n !== nav);
+                        if (nodes.length === 4 && pane && nav && texts.length === 2 &&
+                            nodes.every(n => n.isConnected && n.getClientRects().length > 0 &&
+                                getComputedStyle(n).visibility === 'visible')) {
+                            const rects = nodes.map(n => n.getBoundingClientRect());
+                            const frame = pane.getBoundingClientRect();
+                            const bottom = Math.min(frame.bottom, nav.getBoundingClientRect().top);
+                            if (texts.every(n => {
+                                const b = n.getBoundingClientRect();
+                                return b.height > 0 && b.width > 0 && b.top >= Math.max(0, frame.top) - 1 &&
+                                    b.bottom <= Math.min(innerHeight, bottom) + 1 &&
+                                    b.left >= Math.max(0, frame.left) - 1 && b.right <= Math.min(innerWidth, frame.right) + 1;
+                            })) {
+                                const box = rects.flatMap(b => [b.x,b.y,b.width,b.height]);
+                                if (!previous || box.some((v,i) => Math.abs(v - previous[i]) >= 1)) {
+                                    previous = box; since = now;
+                                } else if (now - since >= 350) return resolve(true);
+                            } else previous = null;
+                        } else previous = null;
+                        requestAnimationFrame(sample);
+                    }
+                    requestAnimationFrame(sample);
+                })""") == true
+                org.junit.jupiter.api.Assertions.assertTrue(fits,
+                    "Rounded score and expanded explanation must both be in the actual viewport above navigation")
             } else {
                 profile.getByText("Synthetic fixture.").scrollComposeIntoView(bottomInset = 24.0)
             }

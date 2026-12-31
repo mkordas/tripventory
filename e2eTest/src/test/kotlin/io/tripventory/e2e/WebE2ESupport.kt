@@ -891,7 +891,7 @@ abstract class WebE2ESupport {
     /** A 48dp accessible target can surround a shorter outlined button. */
     protected fun Locator.requirePaintedStoryShare(): PaintBounds {
         check(isEnabled()) { "Story share action is disabled: $this" }
-        return requireStablePaintedBounds(paintReady = { image ->
+        return requireStablePaintedBounds(reframeOnShift = true, paintReady = { image ->
             (0..image.height / 6).any { inset ->
                 hasOverviewDisclosureOutline(image.getSubimage(0, inset, image.width, image.height - 2 * inset))
             }
