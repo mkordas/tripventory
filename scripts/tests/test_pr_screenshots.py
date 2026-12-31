@@ -56,6 +56,21 @@ class ScreenshotSelectionTest(unittest.TestCase):
                         screens.fetch_registry("owner/repo", "a" * 40)
                     self.assertEqual(gh.call_count, 2)
 
+    def test_aviation_collection_earned_and_reveal_have_literal_owners(self):
+        names = [name for name, _ in screens.VIEWS["aviation-collection"]]
+        self.assertEqual(len(names), 24)
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        owners = screens.scenario_owners(root)
+        self.assertTrue(set(names) <= owners.keys())
+        self.assertEqual(len(set(owners[name] for name in names)), 6)
+        for affected, group in (
+            ("composeApp/src/commonMain/kotlin/io/tripventory/compose/PlaceRouteHost.kt", "explore"),
+            ("composeApp/src/commonMain/kotlin/io/tripventory/compose/imports/WorldRevealModal.kt", "aviation-collection"),
+        ):
+            selected, unmapped = screens.select("auto", [affected])
+            self.assertFalse(unmapped)
+            self.assertTrue({name for name, _ in screens.VIEWS[group]} <= set(selected))
+
     def test_auto_only_affected_views(self):
         names, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/flight/FlightDetailPage.kt", "docs/a.md"])
         self.assertEqual(names, [n for n, _ in screens.VIEWS["flight-detail"]])

@@ -113,7 +113,9 @@
       "desktop"
     ]
   ],
-  "paths": [],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/PlaceRouteHost.kt"
+  ],
   "rules": [
     {
       "priority": 220,
