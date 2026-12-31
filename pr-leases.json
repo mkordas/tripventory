@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1271": {
+      "owner": "dot-tv834-recovery-1852",
+      "expectedHead": "dc9be75c1162ccad3288f7ccacb786b9fa64748c",
+      "baseHead": "f27ce221af43cfb3d42be1c1a6b230c1126004c0",
+      "leaseUntil": "2026-12-31T19:06:58.397Z"
+    }
+  }
 }
