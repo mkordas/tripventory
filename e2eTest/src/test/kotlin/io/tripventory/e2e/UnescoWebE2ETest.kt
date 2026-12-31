@@ -515,7 +515,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Expansion is local UI state and the remount must not race a conditional toggle.
         page.reload()
         assertThat(progress).containsText("1 / 250", progressTimeout)
-        toggle.scrollComposeInMainList()
+        // Reload reapplies the same Collections hash. The persisted progress
+        // may mount before the route's delayed anchor scroll has settled.
+        waitForCollectionsAnchor(page)
+        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
         assertThat(toggle).hasAttribute("aria-label", "Show items")
         assertThat(pager).hasCount(0)
         assertThat(rows).hasCount(0)
