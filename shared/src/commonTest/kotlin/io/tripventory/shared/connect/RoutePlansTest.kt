@@ -41,4 +41,34 @@ class RoutePlansTest {
         val back = island + DataStop("SABA", 200, 220, 500)
         assertEquals(1, selectPlans(back, listOf(ok), 0, true).gaps.size)
     }
+
+    @Test fun smallRoutesMatchExhaustiveAssignments() {
+        val random = kotlin.random.Random(42)
+        val route = stops + DataStop("UGA", 144, 168, 500)
+        repeat(100) {
+            val offers = List(4) { i ->
+                regional.copy(sku = "s$i", verifiedKeys = listOf(setOf("RWA"), setOf("UGA"),
+                    setOf("UGA", "RWA")).random(random), mb = random.nextInt(1, 7) * 1000,
+                    hours = random.nextInt(1, 9) * 24, minor = random.nextLong(1, 10000))
+            }
+            // Base five digits select one of four plans or a gap for each stop.
+            val scores = (0 until 125).mapNotNull { code ->
+                val assignment = listOf(code % 5, code / 5 % 5, code / 25)
+                val used = assignment.filter { it < 4 }.distinct()
+                for (id in used) {
+                    val plan = offers[id]
+                    val visits = route.filterIndexed { index, _ -> assignment[index] == id }
+                    if (visits.any { it.key !in plan.verifiedKeys } || visits.sumOf { it.mb } > plan.mb ||
+                        visits.last().end - visits.first().start > plan.hours) return@mapNotNull null
+                }
+                Triple(assignment.count { it == 4 }, used.sumOf { offers[it].minor!! }, used.size)
+            }
+            for (fewest in listOf(false, true)) {
+                val expected = scores.minWith(compareBy({ it.first }, { if (fewest) it.third else 0 }, { it.second }, { it.third }))
+                val plan = selectPlans(route, offers.shuffled(random), 0, true, preferInstallations = fewest)
+                assertFalse(plan.approximate)
+                assertEquals(expected, Triple(plan.gaps.size, plan.totalMinor ?: 0L, plan.installations))
+            }
+        }
+    }
 }
