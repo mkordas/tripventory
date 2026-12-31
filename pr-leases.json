@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1271": {
-      "owner": "dot-tv834-flight-ready-2205",
-      "expectedHead": "13c91430f78562d4e050963b7c9bf31d9a639237",
-      "baseHead": "b6372a5d83e356b379b500b58cfa2ac6f013a92d",
-      "leaseUntil": "2026-12-31T21:15:00Z"
-    }
-  }
+  "leases": {}
 }
