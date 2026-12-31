@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:svg-registry-reviewed-fixtures": {
+      "owner": "dot-b0934-svg-p0",
+      "expectedHead": "e42c5c49f88c9458b7a7fd1288f87050956548e6",
+      "baseHead": "e42c5c49f88c9458b7a7fd1288f87050956548e6",
+      "leaseUntil": "2026-12-31T08:42:26.906Z"
+    }
+  }
 }
