@@ -20,7 +20,7 @@ From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each 
 | 08 | TV-844 | non-unesco/08 | 22 | 22 | 22 | 22 | 22 | [Approved](08/approval.json) · [Ticket](../../implementation/status/TV-844.md) |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 39 | 39 | 39 | 39 | [Approved](09/approval.json) · [Ticket](../../implementation/status/TV-845.md) |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-846.md) |
-| 11 | TV-847 | unesco-cultural/03 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-847.md) |
+| 11 | TV-847 | unesco-cultural/03 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-847.md) |
 | 12 | TV-848 | unesco-cultural/04 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 13 | TV-849 | unesco-cultural/05 | 39 | 1 | 1 | 1 | 1 | Pending |
 | 14 | TV-850 | unesco-cultural/06 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -243,4 +243,13 @@ Queued for the next combined G5 review. No owner decision recorded.
 
 ## TV-847
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/0606aeea8542859bcc8021729246f263cbaf3ca2) adds 39 drawings with 98 source citations. Queued for combined G5 review.
+
+- [app](11/app.png) · [comparison-1](11/comparison-1.png) · [comparison-2](11/comparison-2.png) · [comparison-3](11/comparison-3.png) · [dark-1](11/dark-1.png) · [dark-2](11/dark-2.png) · [dark-3](11/dark-3.png) · [detail](11/detail.png) · [map](11/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/03) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/03/contact-sheet.png) has SHA-256 `0c45a277d2bf196a2f54d950ee5df8257df8fcf0a808db9e90e221e09eb10bae`. The preview uses 50,579 bytes plus a 953-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 320 keys and opens 55 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv847-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Petra retains its golden artwork. Babylon uses the Ishtar Gate motif from the documented Berlin reconstruction. The 48 dp views preserve the Ghadamès palm and the facing ruins at Anjar after G3 feedback. The blind reviewer found Beaufort and Saint Catherine’s the hardest pair of decisions.
+
+The JVM map and detail screenshots show the arches at Timgad, the spiral at Samarra, the column row at Baalbek and the dye vats in Fez. Ten earlier shards also passed validation.
