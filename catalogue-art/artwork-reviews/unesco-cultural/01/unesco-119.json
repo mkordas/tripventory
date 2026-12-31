@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-119",
+    "svgSha256": "7b51f0a31e542609ae02692d3b9edbcd383d8d50c635791859ec345a1d8ba5a9",
+    "placeSha256": "34b7543f44ef0c4df00755a2c584fd248e999f183a8574d52a18034b819561ac",
+    "briefSha256": "3d8baf267e4db5ea53bc12a88beb6b0b7296f0a606bdfbbc0d40e22b565da41e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3bf90c98a7da52d3eece81cc53050b639004fbb9eb3a80c7b154b9984c2284d6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8165137614678899,
+        "nearestArtKey": "unesco-1713",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low earthen prayer hall",
+            "timber projections",
+            "single tapering minaret"
+        ],
+        "notes": "A single tapering minaret with projecting timber ends rises off centre above a long low earthen prayer hall and its shaded openings.",
+        "inputBinding": [
+            "7b51f0a31e542609ae02692d3b9edbcd383d8d50c635791859ec345a1d8ba5a9",
+            "34b7543f44ef0c4df00755a2c584fd248e999f183a8574d52a18034b819561ac",
+            "3d8baf267e4db5ea53bc12a88beb6b0b7296f0a606bdfbbc0d40e22b565da41e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3bf90c98a7da52d3eece81cc53050b639004fbb9eb3a80c7b154b9984c2284d6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "earthen granaries below sandstone cliffs",
+                    "low earthen prayer hall",
+                    "three tapering earthen facade towers",
+                    "standing natural-draught furnace",
+                    "stepped earthen pyramidal tomb"
+                ],
+                "selectedCandidate": "low earthen prayer hall",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "low earthen prayer hall",
+                "inputBinding": [
+                    "7b51f0a31e542609ae02692d3b9edbcd383d8d50c635791859ec345a1d8ba5a9",
+                    "34b7543f44ef0c4df00755a2c584fd248e999f183a8574d52a18034b819561ac",
+                    "3d8baf267e4db5ea53bc12a88beb6b0b7296f0a606bdfbbc0d40e22b565da41e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3bf90c98a7da52d3eece81cc53050b639004fbb9eb3a80c7b154b9984c2284d6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "657971f9caf7826448b0a3c5fb450decdd7ffbaa53bb98f60ac3b3f1e7ab0a38"
+            }
+        ]
+    }
+}

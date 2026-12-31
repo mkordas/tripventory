@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1550",
+  "placeSha256": "0bfaffd5656f8015eb890f4f1e94c751ace679511569d57ad97bdb9ebe01aca7",
+  "briefSha256": "1fd4c82b540d70a070643f562c5a0c6cf3f2861aad8d90f09e120198ca22151d",
+  "author": "Codex /root/east9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fiat_tagliero%2C_08.JPG",
+      "title": "Fiat tagliero, 08.JPG",
+      "author": "sailko",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fiat tagliero, 08.JPG — sailko, CC BY-SA 3.0",
+      "features": [
+        "streamlined Art Deco Fiat Tagliero tower",
+        "cantilevered concrete wings",
+        "rounded glazed frontage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fiat_tagliero%2C_13.JPG",
+      "title": "Fiat tagliero, 13.JPG",
+      "author": "sailko",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fiat tagliero, 13.JPG — sailko, CC BY-SA 3.0",
+      "features": [
+        "streamlined Art Deco Fiat Tagliero tower",
+        "rounded glazed frontage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fiat_tagliero%2C_15_retro.JPG",
+      "title": "Fiat tagliero, 15 retro.JPG",
+      "author": "sailko",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fiat tagliero, 15 retro.JPG — sailko, CC BY-SA 3.0",
+      "features": [
+        "streamlined Art Deco Fiat Tagliero tower",
+        "cantilevered concrete wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
