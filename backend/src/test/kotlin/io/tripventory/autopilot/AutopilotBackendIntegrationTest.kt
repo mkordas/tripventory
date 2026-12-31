@@ -326,6 +326,77 @@ class AutopilotBackendIntegrationTest {
     }
 
     @Test
+    fun pointAwareGpsSplitMergeConflictAndUndoPreservePrivacyAndVersions() {
+        val tripId = createTrip(owner)
+        val at = Instant.now().minusSeconds(300).truncatedTo(java.time.temporal.ChronoUnit.MILLIS)
+        jdbc.update("UPDATE road_trip_entry SET status = 'RECORDING', started_at = ?, ended_at = NULL WHERE id = ?", java.sql.Timestamp.from(at), tripId)
+        val sampleIds = (0..5).map { UUID.randomUUID() }
+        roadTrips.appendTrackPoints(owner, tripId, sampleIds.mapIndexed { i, id ->
+            io.tripventory.roadtrips.application.TrackPointInput(
+                id, i.toLong(), at.plusSeconds(i * 10L), 45.76 + i * 0.01, 10.80, 5.0
+            )
+        })
+        // Complete the recording so point-aware topology editing is permitted.
+        roadTrips.stopRecording(owner, tripId)
+        val tripEnd = java.sql.Timestamp.from(at.plusSeconds(50))
+        jdbc.update("UPDATE road_trip_entry SET ended_at = ? WHERE id = ?", tripEnd, tripId)
+        jdbc.update("UPDATE activity SET occupied_end_at = ? WHERE id = (SELECT activity_id FROM road_trip_entry WHERE id = ?)", tripEnd, tripId)
+        val privSeg = RoadTripSegmentDto(
+            id = UUID.randomUUID().toString(), tripId = tripId.toString(), mode = "CAR", confidence = 0.95,
+            reason = "MANUAL", rulesVersion = "v1", provenance = "MANUAL_OVERRIDE",
+            startEpochMillis = at.toEpochMilli(), endEpochMillis = at.plusSeconds(50).toEpochMilli(),
+            startZoneId = "UTC", endZoneId = "UTC", startLocalDate = "2026-07-10", endLocalDate = "2026-07-10",
+            startSequenceNo = 0L, endSequenceNo = 5L, distanceMeters = 5_000.0, isPrivate = true, manualOverride = true
+        )
+        segments.upsertSegments(owner, tripId, listOf(privSeg))
+
+        val currentVersion = jdbc.queryForObject("SELECT row_version FROM road_trip_entry WHERE id = ?", Long::class.java, tripId)!!
+        // Stale device version must fail with 409 ROW_VERSION_CONFLICT.
+        val conflict = assertThrows(io.tripventory.common.ConflictException::class.java) {
+            segments.splitTrip(owner, tripId, SplitRoadTripRequestDto(2L, at.plusSeconds(25).toEpochMilli(), "Part 2", UUID.randomUUID().toString(), expectedRowVersion = currentVersion - 1L))
+        }
+        assertEquals("ROW_VERSION_CONFLICT", conflict.kind)
+
+        // Real point-aware split at sequence 2 (points 0..2 stay on tripId; 3..5 move to part2 re-indexed 0..2).
+        val split = segments.splitTrip(owner, tripId, SplitRoadTripRequestDto(2L, at.plusSeconds(25).toEpochMilli(), "Part 2", UUID.randomUUID().toString(), expectedRowVersion = currentVersion))
+        val part2Id = UUID.fromString(split.getValue("secondTripId"))
+        assertEquals("3", split["movedPointCount"])
+        assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM road_trip_track_point WHERE road_trip_id = ?", Int::class.java, tripId))
+        assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM road_trip_track_point WHERE road_trip_id = ?", Int::class.java, part2Id))
+        assertEquals(true, jdbc.queryForObject("SELECT discontinuity_before FROM road_trip_track_point WHERE road_trip_id = ? AND sequence_no = 0", Boolean::class.java, part2Id))
+        // Straddling private segment must remain private on BOTH halves — zero leaked coordinates!
+        assertTrue(roadTrips.get(owner, tripId).trackPoints.isEmpty())
+        assertTrue(roadTrips.get(owner, part2Id).trackPoints.isEmpty())
+        assertTrue(segments.listSegments(owner, part2Id).single().isPrivate)
+
+        // Undo split restores all 6 points and original single private segment on tripId.
+        val undoneSplit = segments.undoLastOp(owner, tripId)
+        assertEquals("SPLIT", undoneSplit["undoneKind"])
+        assertEquals(6, jdbc.queryForObject("SELECT COUNT(*) FROM road_trip_track_point WHERE road_trip_id = ?", Int::class.java, tripId))
+        assertEquals(1, segments.listSegments(owner, tripId).size)
+        assertTrue(segments.listSegments(owner, tripId).single().isPrivate)
+        assertTrue(roadTrips.get(owner, tripId).trackPoints.isEmpty())
+
+        // Completed second trip merge + undo round-trip preserves privacy & exact sample counts.
+        val otherTripId = createTrip(owner, "Second Leg")
+        jdbc.update("UPDATE road_trip_entry SET status = 'RECORDING', started_at = ?, ended_at = NULL WHERE id = ?", java.sql.Timestamp.from(at.plusSeconds(120)), otherTripId)
+        roadTrips.appendTrackPoints(owner, otherTripId, listOf(
+            io.tripventory.roadtrips.application.TrackPointInput(UUID.randomUUID(), 0L, at.plusSeconds(120), 46.0, 10.9, 5.0),
+            io.tripventory.roadtrips.application.TrackPointInput(UUID.randomUUID(), 1L, at.plusSeconds(130), 46.01, 10.9, 5.0)
+        ))
+        roadTrips.stopRecording(owner, otherTripId)
+        val firstVer = jdbc.queryForObject("SELECT row_version FROM road_trip_entry WHERE id = ?", Long::class.java, tripId)!!
+        val secondVer = jdbc.queryForObject("SELECT row_version FROM road_trip_entry WHERE id = ?", Long::class.java, otherTripId)!!
+        val merge = segments.mergeTrips(owner, MergeRoadTripsRequestDto(tripId.toString(), otherTripId.toString(), "Merged", UUID.randomUUID().toString(), firstVer, secondVer))
+        assertEquals("2", merge["movedPointCount"])
+        assertEquals(8, jdbc.queryForObject("SELECT COUNT(*) FROM road_trip_track_point WHERE road_trip_id = ?", Int::class.java, tripId))
+        val undoneMerge = segments.undoLastOp(owner, tripId)
+        assertEquals("MERGE", undoneMerge["undoneKind"])
+        assertEquals(6, jdbc.queryForObject("SELECT COUNT(*) FROM road_trip_track_point WHERE road_trip_id = ?", Int::class.java, tripId))
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM road_trip_track_point WHERE road_trip_id = ?", Int::class.java, otherTripId))
+    }
+
+    @Test
     fun staleMergeUndoCannotStealPrivateSegmentFromThirdTripOrPartiallyRestore() {
         val first = createTrip(owner)
         val second = createTrip(owner)

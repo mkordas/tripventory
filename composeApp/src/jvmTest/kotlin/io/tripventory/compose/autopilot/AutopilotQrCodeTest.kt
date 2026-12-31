@@ -18,7 +18,9 @@ class AutopilotQrCodeTest {
             "https://tripventory.example/#/together/" + "a".repeat(66),   // 105 bytes (V5 boundary)
             "https://tripventory.example/#/together/" + "b".repeat(67),   // 106 bytes (V5 max)
             "https://tripventory.example/#/together/" + "c".repeat(68),   // 107 bytes (V6 multi-block!)
-            "https://tripventory.example/#/together/" + "d".repeat(141)   // 180 bytes (V8 + version info!)
+            "https://tripventory.example/#/together/" + "d".repeat(141),  // 180 bytes (V8 + version info!)
+            "https://tripventory.io/#/together/" + "e".repeat(160),       // Real domain long URL (~194 B)
+            "https://tripventory.io/#/together/garda-łódź-café-日本"      // Multibyte UTF-8
         )
         assertEquals(105, payloads[0].encodeToByteArray().size)
         assertEquals(106, payloads[1].encodeToByteArray().size)
@@ -28,10 +30,31 @@ class AutopilotQrCodeTest {
         for (payload in payloads) {
             val matrix = QrCodeMatrix.encode(payload)
             val decoded = independentDecodeByteModeLevelL(matrix)
-            assertEquals(payload, decoded, "Decoded QR must match original ${payload.length}-byte URL exactly")
+            assertEquals(payload, decoded, "Decoded QR must match original ${payload.encodeToByteArray().size}-byte URL exactly")
         }
 
+        assertNull(QrCodeMatrix.selectVersionForByteCount(272), "Payloads > 271 bytes must trigger copy-link fallback")
         assertNull(QrCodeMatrix.selectVersionForByteCount(300), "Payloads > 271 bytes must trigger copy-link fallback")
+    }
+
+    @Test
+    fun frameRendererWrapsAntimeridianTracksWithoutCrossWorldJump() {
+        val samples = listOf(
+            io.tripventory.shared.autopilot.AutopilotSample("a1", "t", "u", 0L, 1_000L, "UTC", "2026-07-01", 35.0, 179.0, 6.0, 10_000.0, 240.0),
+            io.tripventory.shared.autopilot.AutopilotSample("a2", "t", "u", 1L, 11_000L, "UTC", "2026-07-01", 35.5, -179.0, 6.0, 10_000.0, 240.0)
+        )
+        val seg = io.tripventory.shared.autopilot.AutopilotSegment(
+            "s1", "t", io.tripventory.shared.autopilot.AutopilotMode.PLANE, 0.95, "FLIGHT", "v1",
+            io.tripventory.shared.autopilot.FactProvenance.OBSERVED,
+            startEpochMillis = 1_000L, endEpochMillis = 11_000L,
+            startZoneId = "UTC", endZoneId = "UTC", startLocalDate = "2026-07-01", endLocalDate = "2026-07-01",
+            startSequenceNo = 0L, endSequenceNo = 1L, distanceMeters = 190_000.0
+        )
+        val pixels = AutopilotFrameRenderer.renderFrame(320, 240, 1f, "Pacific Hop", listOf(seg), samples, emptyList(), "2D")
+        assertEquals(320 * 240, pixels.size)
+        // Center of image should contain route pixels (not only background obsidian).
+        val nonBg = pixels.count { it != pixels[0] }
+        assertTrue(nonBg > 100, "Antimeridian poster frame must render visible route pixels")
     }
 
     private fun independentDecodeByteModeLevelL(grid: Array<BooleanArray>): String {

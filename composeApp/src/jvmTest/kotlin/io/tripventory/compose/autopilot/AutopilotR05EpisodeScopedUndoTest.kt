@@ -171,6 +171,20 @@ class AutopilotR05EpisodeScopedUndoTest {
         val restarted = AutopilotDiscoveryProjector(storage, "acct-r05", io.tripventory.shared.autopilot.TripRecapAndCoverageEngine())
         assertTrue(restarted.isUndone("ep-auto-2"))
         assertFalse(restarted.isUndone("ep-manual"))
+
+        // 5. Engine-less episodeId-only non-manual discovery can still be undone and optionally suppressed.
+        val epOnly = ConfirmedDiscoveryFact(
+            geoEntityId = "place-ep-only", name = "Arco Castle", categoryCode = "CASTLE", countryCode = "ITA",
+            score = 8.9, confirmed = true, isFirstVisit = true,
+            episodeId = "ep-only-99", visitId = null, suggestionId = null, source = "AUTO_VISIT"
+        )
+        controller.undoDiscoveryEpisode(epOnly, suppressFuture = true)
+        advanceUntilIdle()
+        controller.lastActionJob?.join()
+        assertTrue(controller.discoveryProjector.isUndone("ep-only-99"))
+        assertTrue("place-ep-only" in controller.suppressedIds)
+        val restartedAgain = AutopilotDiscoveryProjector(storage, "acct-r05", io.tripventory.shared.autopilot.TripRecapAndCoverageEngine())
+        assertTrue(restartedAgain.isUndone("ep-only-99"))
         scope.coroutineContext[Job]?.cancel()
     }
 }
