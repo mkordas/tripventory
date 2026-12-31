@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1271": {
+      "owner": "dot-tv834-grouped-repair-2127",
+      "expectedHead": "8fd018203d6b6f37c2ca2c08ef7ab68777ecbde5",
+      "baseHead": "b6372a5d83e356b379b500b58cfa2ac6f013a92d",
+      "leaseUntil": "2026-12-31T20:41:01.845Z"
+    }
+  }
 }
