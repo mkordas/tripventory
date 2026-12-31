@@ -6,9 +6,11 @@ import io.ktor.client.engine.mock.MockEngineConfig
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import io.tripventory.shared.offline.OfflineCacheStorage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -19,6 +21,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -34,15 +37,50 @@ class OfflineRegionsTest {
     /** Counts entries and can refuse writes like a full disk or a browser quota. */
     private class Disk : OfflineCacheStorage {
         val values = mutableMapOf<String, String>()
+        var fenceToken: String? = null
+        var refuseFence = false
+        val fence = object : OfflineChoiceFence {
+            override fun read(): String? = fenceToken
+            override fun write(token: String): Boolean {
+                if (refuseFence) return false
+                fenceToken = token
+                return true
+            }
+        }
+        var refuseRemove: (String) -> Boolean = { false }
         var refuse: (String) -> Boolean = { false }
         val lostLater = mutableSetOf<String>()
         override fun getStringOrNull(key: String) = values[key]
+        var failRead: (String) -> Boolean = { false }
+        var failErase = false
+        private var epochRetired: (() -> Unit)? = null
+        var epochCurrent = true
+            set(value) {
+                field = value
+                if (!value) epochRetired?.invoke()
+            }
+        override fun isDedicatedStoreCurrent() = epochCurrent
+        override fun onDedicatedStoreRetired(listener: () -> Unit): () -> Unit {
+            epochRetired = listener
+            return { if (epochRetired === listener) epochRetired = null }
+        }
+        var holdPersistence: CompletableDeferred<Unit>? = null
+        override suspend fun getStringStrict(key: String): String? {
+            check(!failRead(key)) { "synthetic read failure" }
+            return values[key]
+        }
+        override suspend fun eraseDedicatedStore() {
+            check(!failErase) { "synthetic erase failure" }
+            values.clear()
+        }
         override fun putString(key: String, value: String) {
             if (refuse(key)) error("quota: synthetic")
             values[key] = value
         }
-        override fun remove(key: String) { values.remove(key) }
-        override suspend fun awaitPersistence() { lostLater.forEach(values::remove); lostLater.clear() }
+        override fun remove(key: String) { if (!refuseRemove(key)) values.remove(key) }
+        override suspend fun awaitPersistence() { holdPersistence?.await(); lostLater.forEach(values::remove); lostLater.clear() }
+        override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? =
+            if (keys == setOf("tripventory.regions.choices.manifest") && keys.all { it !in values }) true else null
         val tiles get() = values.keys.filter { it.matches(Regex("tripventory\\.regions\\.\\d+\\.\\d+")) }
         fun size() = tiles.sumOf { values.getValue(it).length.toLong() }
     }
@@ -68,7 +106,7 @@ class OfflineRegionsTest {
         disk: Disk, sources: List<OfflineTileSource>, owner: String = "synthetic-a", total: Long = 4_000_000, region: Long = total / 2,
     ): OfflineRegions {
         val dispatcher = StandardTestDispatcher(testScheduler)
-        val store = OfflineRegionStore(disk, owner, dispatcher, { clock.toEpochMilliseconds() }, total, region)
+        val store = OfflineRegionStore(disk, owner, dispatcher, { clock.toEpochMilliseconds() }, total, region, disk.fence)
         return OfflineRegions(store, sources, this, { clock }, dispatcher, { wifi }, automaticByDefault = true)
     }
 
@@ -91,37 +129,53 @@ class OfflineRegionsTest {
     }
 
     @Test
-    fun publishedEditionIsReadInRangesFromItsOwnAddressOnly() = runTest {
+    fun unpinnedLegacyRangeCatalogueNeverStartsNetworkRequests() = runTest {
         val pack = Provider(listOf("CHE")).packs.single()
-        val asked = mutableListOf<Pair<String, String?>>()
-        var whole = false
         val catalogue = OfflineCountryCatalogue("https://maps.example.org/world/20261231", mapOf("CHE" to pack.entry))
         val sources = OfflineTileSources.reviewed(catalogue) {
-            HttpClient(MockEngine(MockEngineConfig().apply {
-                dispatcher = StandardTestDispatcher(testScheduler)
-                addHandler { request ->
-                    val range = request.headers[HttpHeaders.Range]
-                    asked += request.url.toString() to range
-                    val (from, to) = range!!.removePrefix("bytes=").split('-').map(String::toInt)
-                    if (whole) respond(pack.file) else respond(pack.file.copyOfRange(from, to + 1), HttpStatusCode.PartialContent)
-                }
-            }))
+            error("Unpinned old range catalogue must not construct an HTTP client")
         }
         val regions = regions(Disk(), sources)
         regions.open(); regions.start("CHE"); advanceUntilIdle()
-        val region = regions.regions.single()
-        assertEquals(OfflineRegionState.READY, region.state)
-        assertEquals("20261231", region.edition)
-        assertEquals(listOf("OpenStreetMap contributors"), region.credits.map { it.name })
-        assertEquals(setOf("https://maps.example.org/world/20261231/CHE.pack"), asked.map { it.first }.toSet())
-        assertEquals("bytes=0-${pack.entry.headBytes - 1}", asked.first().second)
-        assertEquals(2, asked.size) // small tiles travel together
+        assertTrue(regions.regions.isEmpty())
+        assertEquals(OfflineRegionFailure.NOT_PERMITTED, regions.failures["CHE"])
+    }
 
-        // A server that ignores the range must not make the app read a whole country at once.
-        whole = true
-        val refused = regions(Disk(), sources)
-        refused.open(); refused.start("CHE"); advanceUntilIdle()
-        assertEquals(OfflineRegionFailure.INTERRUPTED, refused.failures["CHE"])
+    @Test
+    fun verifiedRangeRepairDoesNotRewriteIntactTileBetweenTwoHoles() = runTest {
+        val keys = listOf(TileKey(3, 4, 2), TileKey(3, 5, 2), TileKey(3, 6, 2))
+        val pngs = keys.map { key -> png(key).also { it[18] = 2; it[22] = 2 } }
+        val fixture = VerifiedRangeFixture("POL", "20261231", pngs, "[[3,2,4,6]]", "[[3,3,${pngs.sumOf { it.size }}]]")
+        val asked = mutableListOf<String>()
+        val sources = OfflineTileSources.reviewed(fixture.catalogue) {
+            HttpClient(MockEngine(MockEngineConfig().apply {
+                dispatcher = StandardTestDispatcher(testScheduler)
+                addHandler { request ->
+                    val range = assertNotNull(request.headers[HttpHeaders.Range])
+                    asked += range
+                    respond(fixture.slice(range), HttpStatusCode.PartialContent, headersOf(HttpHeaders.ContentRange, fixture.contentRange(range)))
+                }
+            }))
+        }
+        val disk = Disk()
+        val regions = regions(disk, sources)
+        regions.open(); regions.start("POL"); advanceUntilIdle()
+        val saved = regions.regions.single()
+        assertEquals(OfflineRegionState.READY, saved.state)
+        val prefix = "tripventory.regions.${saved.slot}."
+        val intact = disk.values.getValue(prefix + "1")
+        disk.values.remove(prefix + "0")
+        disk.values.remove(prefix + "2")
+        assertNull(regions.readTile(saved, keys[0]))
+        assertNull(regions.readTile(saved, keys[2]))
+        disk.refuse = { it == prefix + "1" } // writing this intact tile would fail
+        asked.clear()
+        regions.start("POL"); advanceUntilIdle()
+        assertEquals(OfflineRegionState.READY, regions.regions.single().state)
+        assertEquals(intact, disk.values[prefix + "1"])
+        val first = fixture.head.size
+        val last = first + pngs[0].size + pngs[1].size
+        assertEquals(listOf("bytes=$first-${first+pngs[0].size-1}", "bytes=$last-${last+pngs[2].size-1}"), asked)
     }
 
     @Test
@@ -367,6 +421,137 @@ class OfflineRegionsTest {
     }
 
     @Test
+    fun onlyKnownUnmeteredWifiOrWiredCanAutoDownload() {
+        assertTrue(allowsAutomaticOfflineMaps(true, true, false, false, true))
+        assertTrue(allowsAutomaticOfflineMaps(true, false, true, false, true))
+        assertFalse(allowsAutomaticOfflineMaps(true, false, false, false, true)) // unknown / VPN-only
+        assertFalse(allowsAutomaticOfflineMaps(true, false, false, true, true)) // cellular even if reported unmetered
+        assertFalse(allowsAutomaticOfflineMaps(true, true, false, true, true)) // mixed cellular
+        assertFalse(allowsAutomaticOfflineMaps(true, true, false, false, false))
+        assertFalse(allowsAutomaticOfflineMaps(true, true, false, false, true, constrained = true))
+        assertFalse(allowsAutomaticOfflineMaps(false, true, false, false, true))
+    }
+
+    @Test
+    fun verifiedRangesRecheckWifiAfterEveryTransferAndManualResumeStillWorks() = runTest {
+        val keys = listOf(TileKey(3, 4, 2), TileKey(4, 9, 5))
+        // Make adjacent tiles exceed the usual 1 MiB batching budget; the network
+        // change must be witnessed between two real transfers, not two slices of one.
+        val pngs = keys.map { key -> png(key).copyOf(600_000).also { it[18] = 2; it[22] = 2 } }
+        val fixture = VerifiedRangeFixture("POL", "20261231", pngs, "[[3,2,4,4],[4,5,9,9]]", "[[3,1,600000],[4,1,600000]]")
+        val headRange = "bytes=0-${fixture.head.size-1}"
+        val firstRange = "bytes=${fixture.head.size}-${fixture.head.size+pngs[0].size-1}"
+        val secondRange = "bytes=${fixture.head.size+pngs[0].size}-${fixture.file.size-1}"
+        val asked = mutableListOf<String>()
+        val sources = OfflineTileSources.reviewed(fixture.catalogue) {
+            HttpClient(MockEngine(MockEngineConfig().apply {
+                dispatcher = StandardTestDispatcher(testScheduler)
+                addHandler { request ->
+                    val range = assertNotNull(request.headers[HttpHeaders.Range])
+                    asked += range
+                    respond(fixture.slice(range).also { if (range == firstRange) wifi = false },
+                        HttpStatusCode.PartialContent, headersOf(HttpHeaders.ContentRange, fixture.contentRange(range)))
+                }
+            }))
+        }
+        val regions = regions(Disk(), sources)
+        regions.open()
+        regions.follow(trips("POL")); advanceUntilIdle()
+        assertEquals(listOf(headRange, firstRange), asked) // no second HTTP range on cellular
+        assertEquals(OfflineRegionState.PARTIAL, regions.regionOf("POL")?.state)
+        assertEquals(OfflineRegionFailure.WAITING_FOR_WIFI, regions.failures["POL"])
+        regions.start("POL"); advanceUntilIdle() // explicit manual download is allowed
+        assertEquals(listOf(headRange, firstRange, secondRange), asked)
+        assertEquals(OfflineRegionState.READY, regions.regionOf("POL")?.state)
+        assertNull(regions.failures["POL"])
+    }
+
+    @Test
+    fun heldVerifiedHeaderCannotReserveRegionAfterAnotherHandleRevokes() = runTest {
+        val tile = png(TileKey(3,4,2)).also { it[18] = 2; it[22] = 2 }
+        val fixture = VerifiedRangeFixture("POL", "20261231", listOf(tile), "[[3,2,4,4]]", "[[3,1,${tile.size}]]")
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val ranges = mutableListOf<String>()
+        val sources = OfflineTileSources.reviewed(fixture.catalogue) {
+            HttpClient(MockEngine(MockEngineConfig().apply {
+                dispatcher = StandardTestDispatcher(testScheduler)
+                addHandler { request ->
+                    val range = assertNotNull(request.headers[HttpHeaders.Range])
+                    ranges += range
+                    if (ranges.size == 1) { entered.complete(Unit); release.await() }
+                    respond(fixture.slice(range), HttpStatusCode.PartialContent,
+                        headersOf(HttpHeaders.ContentRange, fixture.contentRange(range)))
+                }
+            }))
+        }
+        val disk = Disk()
+        val first = regions(disk, sources)
+        first.open()
+        val other = regions(disk, sources)
+        other.open()
+        first.follow(trips("POL"))
+        entered.await()
+        other.automatic(false)
+        release.complete(Unit)
+        advanceUntilIdle()
+        assertNull(first.regionOf("POL"))
+        assertTrue(disk.tiles.isEmpty())
+        assertEquals(1, ranges.size)
+        first.start("POL"); advanceUntilIdle()
+        assertEquals(OfflineRegionState.READY, first.regionOf("POL")?.state)
+    }
+
+    @Test
+    fun verifiedRangeCompletionCannotMarkReadyAfterRevocationDuringDurableTileReceipt() = runTest {
+        val tile = png(TileKey(3,4,2)).also { it[18] = 2; it[22] = 2 }
+        val fixture = VerifiedRangeFixture("POL", "20261231", listOf(tile), "[[3,2,4,4]]", "[[3,1,${tile.size}]]")
+        val entered = CompletableDeferred<Unit>()
+        val releaseRange = CompletableDeferred<Unit>()
+        val releasePersistence = CompletableDeferred<Unit>()
+        val disk = Disk()
+        val ranges = mutableListOf<String>()
+        val sources = OfflineTileSources.reviewed(fixture.catalogue) {
+            HttpClient(MockEngine(MockEngineConfig().apply {
+                dispatcher = StandardTestDispatcher(testScheduler)
+                addHandler { request ->
+                    val range = assertNotNull(request.headers[HttpHeaders.Range])
+                    ranges += range
+                    if (ranges.size == 2) {
+                        entered.complete(Unit); releaseRange.await()
+                        disk.holdPersistence = releasePersistence
+                    }
+                    respond(fixture.slice(range), HttpStatusCode.PartialContent,
+                        headersOf(HttpHeaders.ContentRange, fixture.contentRange(range)))
+                }
+            }))
+        }
+        val first = regions(disk, sources)
+        first.open()
+        val other = regions(disk, sources)
+        other.open()
+        first.follow(trips("POL"))
+        entered.await()
+        releaseRange.complete(Unit)
+        runCurrent() // final range accepted, but store.finish is held at its durable receipt
+        assertEquals(1, disk.tiles.size)
+        assertEquals(OfflineRegionState.PARTIAL, first.regionOf("POL")?.state)
+        other.automatic(false)
+        releasePersistence.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(OfflineRegionState.PARTIAL, first.regionOf("POL")?.state)
+        assertTrue(first.drawable().isEmpty())
+        val restarted = regions(disk, sources)
+        restarted.open()
+        assertEquals(OfflineRegionState.PARTIAL, restarted.regionOf("POL")?.state)
+        assertFalse(restarted.automatic)
+        restarted.start("POL"); advanceUntilIdle()
+        assertEquals(OfflineRegionState.READY, restarted.regionOf("POL")?.state)
+        assertEquals(3, ranges.size) // manual resume revalidates the header, not the intact saved tile
+        assertEquals(ranges.first(), ranges.last())
+    }
+
+    @Test
     fun automaticDownloadsWaitForWifiAndManualOnesDoNot() = runTest {
         val provider = Provider()
         val regions = regions(Disk(), provider.source)
@@ -392,6 +577,259 @@ class OfflineRegionsTest {
         assertEquals(OfflineRegionState.READY, regions.regionOf("JPN")?.state)
         assertNull(regions.failures["JPN"])
         assertEquals(provider.plan.size, provider.asked.size)
+    }
+
+    @Test
+    fun automaticChoiceDoesNotStartNetworkUntilDurableReceipt() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val manager = regions(disk, provider.source)
+        manager.open()
+        manager.automatic(false); advanceUntilIdle()
+        manager.follow(trips("JPN")); advanceUntilIdle()
+        val hold = CompletableDeferred<Unit>()
+        disk.holdPersistence = hold
+        manager.automatic(true); runCurrent()
+        manager.check(); runCurrent()
+        assertTrue(manager.automatic)
+        assertEquals(0, provider.heads)
+        assertTrue(provider.asked.isEmpty())
+        hold.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(OfflineRegionState.READY, manager.regionOf("JPN")?.state)
+        assertEquals(1, provider.heads)
+    }
+
+    @Test
+    fun aMissingChoiceReceiptOnAnExistingOwnerNeverRestoresTheAutomaticDefault() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val fresh = regions(disk, provider.source)
+        fresh.open()
+        assertTrue(fresh.automatic)
+        assertTrue("tripventory.regions.choices.manifest" in disk.values)
+        fresh.automatic(false); advanceUntilIdle()
+        fresh.start("CHE"); advanceUntilIdle()
+        assertEquals(OfflineRegionState.READY, fresh.regionOf("CHE")?.state)
+
+        // Simulate storage losing the preference manifest, not the owner or maps.
+        disk.values.remove("tripventory.regions.choices.manifest")
+        val restarted = regions(disk, provider.source)
+        restarted.open()
+        assertFalse(restarted.automatic)
+        assertEquals(OfflineRegionState.READY, restarted.regionOf("CHE")?.state)
+        val headsBefore = provider.heads
+        restarted.follow(trips("JPN")); advanceUntilIdle()
+        assertEquals(headsBefore, provider.heads)
+        restarted.start("PRT"); advanceUntilIdle()
+        assertEquals(OfflineRegionState.READY, restarted.regionOf("PRT")?.state)
+        assertEquals(headsBefore + 1, provider.heads)
+        restarted.automatic(true); advanceUntilIdle()
+        assertEquals(OfflineRegionState.READY, restarted.regionOf("JPN")?.state)
+        assertEquals(headsBefore + 2, provider.heads)
+        val confirmed = regions(disk, provider.source)
+        confirmed.open()
+        assertTrue(confirmed.automatic)
+    }
+
+    @Test
+    fun losingTheEnableReceiptAndRestartingStillRequiresExplicitOptIn() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val manager = regions(disk, provider.source)
+        manager.open()
+        manager.automatic(false); advanceUntilIdle()
+        manager.follow(trips("JPN")); advanceUntilIdle()
+        val held = CompletableDeferred<Unit>()
+        disk.holdPersistence = held
+        manager.automatic(true); runCurrent()
+        disk.lostLater += "tripventory.regions.choices.manifest"
+        held.complete(Unit); advanceUntilIdle()
+        assertFalse(manager.automatic)
+        assertEquals(0, provider.heads)
+        val restarted = regions(disk, provider.source)
+        restarted.open()
+        assertFalse(restarted.automatic)
+        restarted.follow(trips("JPN")); advanceUntilIdle()
+        assertEquals(0, provider.heads)
+        restarted.automatic(true); advanceUntilIdle()
+        assertEquals(OfflineRegionState.READY, restarted.regionOf("JPN")?.state)
+        assertEquals(1, provider.heads)
+    }
+
+    @Test
+    fun failingTheReplacementCannotRestoreARevokedAutomaticGrantOnRestart() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val manager = regions(disk, provider.source)
+        manager.open()
+        assertTrue(manager.automatic)
+        disk.refuse = { "tripventory.regions.choices" in it }
+        manager.automatic(false); advanceUntilIdle()
+        assertFalse(manager.automatic)
+        assertFalse("tripventory.regions.choices.manifest" in disk.values)
+        disk.refuse = { false }
+        val restarted = regions(disk, provider.source)
+        restarted.open()
+        assertFalse(restarted.automatic)
+        restarted.follow(trips("JPN")); advanceUntilIdle()
+        assertEquals(0, provider.heads)
+        restarted.automatic(true); advanceUntilIdle()
+        assertEquals(1, provider.heads)
+        assertEquals(OfflineRegionState.READY, restarted.regionOf("JPN")?.state)
+    }
+
+    @Test
+    fun refusingEveryBlobDeletionStillCannotRestoreThePriorGrant() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val manager = regions(disk, provider.source)
+        manager.open()
+        assertTrue(manager.automatic)
+        val old = disk.values.toMap()
+        val oldFence = disk.fenceToken
+        disk.refuseRemove = { "tripventory.regions.choices" in it }
+        manager.automatic(false)
+        assertTrue(disk.fenceToken != oldFence) // before any async job executes
+        advanceUntilIdle()
+        assertEquals(old, disk.values)
+        assertTrue(manager.choicePersistenceFailed)
+        val restarted = regions(disk, provider.source)
+        restarted.open()
+        assertFalse(restarted.automatic)
+        restarted.follow(trips("JPN")); advanceUntilIdle()
+        assertEquals(0, provider.heads)
+        disk.refuseRemove = { false }
+        restarted.automatic(true); advanceUntilIdle()
+        assertEquals(1, provider.heads)
+        assertFalse(restarted.choicePersistenceFailed)
+    }
+
+    @Test
+    fun supersedingDisableFencesHeldEnableBeforeItsReceiptOrProcessDeath() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val manager = regions(disk, provider.source)
+        manager.open()
+        manager.automatic(false); advanceUntilIdle()
+        val hold = CompletableDeferred<Unit>()
+        disk.holdPersistence = hold
+        manager.automatic(true); runCurrent()
+        // The blob write is pending, but its new value has reached the test store.
+        val oldEnableBlob = disk.values.toMap()
+        val oldEnableToken = disk.fenceToken
+        manager.automatic(false)
+        assertTrue(disk.fenceToken != oldEnableToken)
+        // Model termination before either receipt completes: restart from the old
+        // enabled blob and the independently committed newer intent.
+        val crashed = Disk().also { it.values.putAll(oldEnableBlob); it.fenceToken = disk.fenceToken }
+        val restarted = regions(crashed, provider.source)
+        restarted.open()
+        assertFalse(restarted.automatic)
+        restarted.follow(trips("JPN")); advanceUntilIdle()
+        assertEquals(0, provider.heads)
+        hold.complete(Unit); advanceUntilIdle()
+        assertFalse(manager.automatic)
+        assertEquals(0, provider.heads)
+    }
+
+    @Test
+    fun completeStorageRefusalDoesNotClaimThatTheChoiceWasPersisted() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val manager = regions(disk, provider.source)
+        manager.open()
+        val oldFence = disk.fenceToken
+        disk.refuseFence = true
+        disk.refuseRemove = { true }
+        disk.refuse = { true }
+        manager.automatic(false); advanceUntilIdle()
+        assertEquals(oldFence, disk.fenceToken)
+        assertTrue(manager.choicePersistenceFailed)
+        assertFalse(manager.automatic)
+        manager.follow(trips("JPN")); advanceUntilIdle()
+        assertEquals(0, provider.heads)
+        // Both stores are unavailable; no code can promise a durable change.
+        // Confirm recovery through a new explicit intent once storage returns.
+        disk.refuseFence = false; disk.refuseRemove = { false }; disk.refuse = { false }
+        manager.automatic(false); advanceUntilIdle()
+        val restarted = regions(disk, provider.source)
+        restarted.open()
+        assertFalse(restarted.automatic)
+        assertFalse(restarted.choicePersistenceFailed)
+    }
+
+    @Test
+    fun anotherHandleRevokingTheChoiceStopsStaleAutomaticAdmission() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val first = regions(disk, provider.source)
+        first.open()
+        val second = regions(disk, provider.source)
+        second.open()
+        assertTrue(first.automatic && second.automatic)
+        second.automatic(false)
+        first.follow(trips("JPN")); advanceUntilIdle()
+        assertFalse(first.automatic)
+        assertTrue(first.choicePersistenceFailed)
+        assertEquals(0, provider.heads)
+        assertFalse(second.automatic)
+        assertFalse(second.choicePersistenceFailed)
+    }
+
+    @Test
+    fun anotherOwnerRotatesTheFenceAndCannotReviveAnOldReceipt() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val first = regions(disk, provider.source)
+        first.open()
+        val previous = disk.fenceToken
+        first.erase()
+        val next = regions(disk, provider.source, owner = "synthetic-b")
+        next.open()
+        assertTrue(disk.fenceToken != previous)
+        assertTrue(next.automatic)
+        assertFalse(first.automatic)
+        first.automatic(true)
+        assertFalse(first.automatic)
+        assertTrue(next.automatic)
+    }
+
+    @Test
+    fun failedOrSupersededAutomaticChoiceCannotAuthorizeNetwork() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val manager = regions(disk, provider.source)
+        manager.open()
+        manager.automatic(false); advanceUntilIdle()
+        manager.follow(trips("JPN")); advanceUntilIdle()
+
+        val failed = CompletableDeferred<Unit>()
+        disk.holdPersistence = failed
+        manager.automatic(true); runCurrent()
+        disk.lostLater += "tripventory.regions.choices.manifest"
+        failed.complete(Unit); advanceUntilIdle()
+        assertFalse(manager.automatic)
+        assertEquals(0, provider.heads)
+        assertEquals(OfflineRegionFailure.STORAGE_FULL, manager.failures["JPN"])
+
+        // Re-enable, then disable while the enable receipt is still pending.
+        val hold = CompletableDeferred<Unit>()
+        disk.holdPersistence = hold
+        manager.automatic(true); runCurrent()
+        manager.automatic(false); runCurrent()
+        hold.complete(Unit); advanceUntilIdle()
+        manager.check(); advanceUntilIdle()
+        assertFalse(manager.automatic)
+        assertEquals(0, provider.heads)
+        assertTrue(provider.asked.isEmpty())
+        val restarted = regions(disk, provider.source)
+        restarted.open()
+        assertFalse(restarted.automatic)
+        // The confirmed retry clears only the earlier preference receipt failure.
+        manager.automatic(true); advanceUntilIdle()
+        assertEquals(OfflineRegionState.READY, manager.regionOf("JPN")?.state)
+        assertEquals(1, provider.heads)
     }
 
     @Test
@@ -437,15 +875,137 @@ class OfflineRegionsTest {
     }
 
     @Test
-    fun unreadableIndexLeavesNoOrphanedTiles() = runTest {
+    fun corruptSameOwnerIndexFailsClosedUntilExplicitErase() = runTest {
         val disk = Disk()
         val provider = Provider()
         val first = regions(disk, provider.source)
         first.open(); first.start("CHE"); advanceUntilIdle()
         disk.values.keys.filter { "index" in it && !it.endsWith("manifest") }.forEach { disk.values[it] = "[]x" }
+        val before = disk.values.toMap()
         val second = regions(disk, provider.source)
-        second.open()
-        assertTrue(second.regions.isEmpty() && disk.tiles.isEmpty())
+        assertFailsWith<IllegalStateException> { second.open() }
+        assertEquals(before, disk.values)
+        assertTrue(second.drawable().isEmpty())
+        second.erase()
+        assertTrue(disk.values.isEmpty())
+    }
+
+    @Test
+    fun transientOwnerOrChoiceReadNeverErasesSameOwnerData() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val first = regions(disk, provider.source)
+        first.open(); first.start("CHE"); first.automatic(false); advanceUntilIdle()
+        val before = disk.values.toMap()
+        for (failKey in listOf(
+            "tripventory.regions.index.manifest",
+            "tripventory.regions.choices.manifest",
+            before.keys.first { "index" in it && !it.endsWith("manifest") },
+        )) {
+            disk.failRead = { it == failKey }
+            val second = regions(disk, provider.source)
+            assertFailsWith<IllegalStateException> { second.open() }
+            assertEquals(before, disk.values)
+            assertTrue(second.drawable().isEmpty())
+        }
+        disk.failRead = { false }
+        disk.values["tripventory.regions.choices.manifest"] = "broken"
+        val corrupt = regions(disk, provider.source)
+        assertFailsWith<IllegalStateException> { corrupt.open() }
+        assertTrue(corrupt.drawable().isEmpty())
+        disk.values.clear()
+        disk.values.putAll(before)
+        val recovered = regions(disk, provider.source)
+        recovered.open()
+        assertEquals(first.regions, recovered.regions)
+        assertFalse(recovered.automatic)
+    }
+
+    @Test
+    fun eraseWaitsForDetachedChoiceAndCancelsDownloadBeforeAllowingNewOwner() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val first = regions(disk, provider.source)
+        first.open(); first.start("CHE"); advanceUntilIdle()
+        val saved = first.regions.single()
+        val heldResponse = CompletableDeferred<ByteArray>()
+        provider.respond = { TileFetchResult.Ok(heldResponse.await()) }
+        first.start("PRT")
+        runCurrent()
+        assertTrue(first.busy)
+        val holdChoice = CompletableDeferred<Unit>()
+        disk.holdPersistence = holdChoice
+        first.automatic(false)
+        runCurrent()
+        assertTrue(disk.values.keys.any { it.startsWith("tripventory.regions.choices") })
+        val erasing = launch { first.erase() }
+        runCurrent()
+        assertTrue(first.closed)
+        assertFalse(erasing.isCompleted)
+        assertNull(first.readTile(saved, TilePlan(saved.runs).keys().first()))
+        first.start("NOR"); first.follow(trips("JPN")); first.automatic(true); first.delete("CHE")
+        holdChoice.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(erasing.isCompleted)
+        assertTrue(disk.values.isEmpty())
+        val next = regions(disk, provider.source, owner = "synthetic-b")
+        next.open()
+        assertTrue(next.regions.isEmpty() && next.automatic)
+        val nextState = disk.values.toMap()
+        heldResponse.complete(ByteArray(1))
+        first.start("NOR"); first.automatic(false); first.follow(trips("JPN")); first.check()
+        advanceUntilIdle()
+        assertEquals(nextState, disk.values)
+    }
+
+    @Test
+    fun failedEraseRetiresOldUiAndRetryRemovesEveryOrphan() = runTest {
+        val disk = Disk()
+        val region = regions(disk, Provider().source)
+        region.open(); region.start("CHE"); advanceUntilIdle()
+        val saved = region.regions.single()
+        disk.values["unreachable-old-generation"] = "private synthetic choice"
+        disk.failErase = true
+        assertFailsWith<IllegalStateException> { region.erase() }
+        assertTrue(region.closed)
+        assertTrue(region.drawable().isEmpty())
+        assertNull(region.readTile(saved, TilePlan(saved.runs).keys().first()))
+        val before = disk.values.toMap()
+        region.start("PRT"); region.automatic(true); region.follow(trips("NOR")); region.delete("CHE")
+        advanceUntilIdle()
+        assertEquals(before, disk.values)
+        disk.failErase = false
+        region.erase()
+        assertTrue(disk.values.isEmpty())
+    }
+
+    @Test
+    fun otherTabEpochRetiresOldMapAndCachedPixelsBeforeAnyNewWrite() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        val old = regions(disk, provider.source)
+        old.open(); old.start("CHE"); advanceUntilIdle()
+        val saved = old.regions.single()
+        val key = TilePlan(saved.runs).keys().first()
+        val tiles = OfflineRegionTiles(old, decode = { it.decodeToString(33) }, sizeOf = { 4L }, scope = this,
+            clockMs = { clock.toEpochMilliseconds() }, budget = ImageBudget(10_000_000))
+        tiles.show(listOf(key), old.drawable()); advanceUntilIdle()
+        assertNotNull(tiles.peek(key))
+        assertFalse(old.epochReloadRequired)
+        disk.epochCurrent = false
+        assertTrue(old.closed)
+        assertTrue(old.epochReloadRequired)
+        assertTrue(old.regions.isEmpty() && old.trips.isEmpty())
+        val before = disk.values.toMap()
+        assertNull(old.source())
+        assertNull(old.readTile(saved, key))
+        assertTrue(old.drawable().isEmpty())
+        assertNull(tiles.peek(key))
+        assertTrue(tiles.creditsOf(listOf(key)).isEmpty())
+        old.start("PRT"); old.automatic(true); old.follow(trips("JPN")); old.check(); old.delete("CHE")
+        advanceUntilIdle()
+        assertEquals(before, disk.values)
+        tiles.close()
     }
 
     @Test
@@ -478,6 +1038,10 @@ class OfflineRegionsTest {
         // Expiry retires decoded pixels too.
         clock += 8.days
         assertNull(tiles.peek(saved.parent()))
+        clock -= 8.days
+        regions.erase()
+        assertNull(tiles.peek(saved.parent()))
+        assertTrue(tiles.creditsOf(listOf(saved.parent())).isEmpty())
     }
 
     private companion object {

@@ -53,7 +53,7 @@ internal class OfflineRegionTiles<T : Any>(
             // A repaired region gets its tiles read again.
             broken.clear()
         }
-        placed = drawable.sortedByDescending { it.createdAt }.map { region ->
+        placed = drawable.filter(regions::isDrawable).sortedByDescending { it.createdAt }.map { region ->
             placed.firstOrNull { it.region.id == region.id && it.region.runs == region.runs }
                 ?.let { Placed(region, it.plan) } ?: Placed(region, TilePlan(region.runs))
         }
@@ -64,10 +64,12 @@ internal class OfflineRegionTiles<T : Any>(
         for (tile in wanted) if (cache[tile] == null) load(tile)
     }
 
-    fun peek(key: TileKey): T? = placed.firstNotNullOfOrNull { cache[RegionTile(it.region.id, key)] }
+    fun peek(key: TileKey): T? = placed.firstNotNullOfOrNull {
+        if (regions.isDrawable(it.region)) cache[RegionTile(it.region.id, key)] else null
+    }
 
     fun creditsOf(drawn: Collection<TileKey>): List<TileCredit> = drawn.mapNotNull { key ->
-        placed.firstOrNull { cache[RegionTile(it.region.id, key)] != null }?.region
+        placed.firstOrNull { regions.isDrawable(it.region) && cache[RegionTile(it.region.id, key)] != null }?.region
     }.distinctBy { it.id }.flatMap { it.credits }.distinct()
 
     fun close() {

@@ -353,6 +353,15 @@ fun App(
     LaunchedEffect(motionExportController, motionAccount, googleAuthRestoring, accountCleanupWarning) {
         if (!googleAuthRestoring && !accountCleanupWarning) motionExportController.syncAccount(motionAccount)
     }
+    LaunchedEffect(motionAccount, loginGeneration, googleAuthRestoring, accountCleanupWarning) {
+        if (!googleAuthRestoring) {
+            cancellableRunCatching {
+                io.tripventory.compose.explore.map.OfflineRegionsRuntime.syncAccount(
+                    motionAccount.takeUnless { accountCleanupWarning }, loginGeneration,
+                )
+            }
+        }
+    }
     if (accountCleanupWarning && googleAuthProvider == null) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
             TripventoryTheme {
@@ -837,6 +846,7 @@ fun App(
         LocalAutoVisitEngine provides autoVisit,
         LocalOffline provides (disconnected || unreachable),
         io.tripventory.compose.explore.map.LocalOfflineRegionAccount provides accountNamespace.takeUnless { demoRestricted },
+        io.tripventory.compose.explore.map.LocalOfflineRegionGeneration provides loginGeneration,
         LocalDemoPrivateActionsBlocked provides demoRestricted,
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
         io.tripventory.compose.story.LocalStoryScope provides storyScope,

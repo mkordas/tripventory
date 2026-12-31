@@ -41,10 +41,12 @@ class OfflineRegionPlanTest {
     fun indexIsEmptyUntilAnEditionIsPublished() {
         assertNull(OfflineCountryCatalogue.decode("""{"baseUrl":null,"countries":{}}"""))
         assertNull(OfflineCountryCatalogue.decode("""{"baseUrl":"http://plain.example/x","countries":{"POL":{"head":99,"levels":[[3,1,9]]}}}"""))
-        val text = """{"baseUrl":"https://maps.example/world/20261231/","countries":{"POL":""" +
-            """{"head":13808,"levels":[[3,1,3000],[4,2,6000],[5,4,90000]],"base":4,"cities":["Warszawa"],"cityCount":15}}}"""
+        val hash = "f".repeat(64)
+        val text = """{"baseUrl":"https://storage.googleapis.com/maps-example/countries/20261231","approvedBucket":"maps-example","countries":{"POL":""" +
+            """{"head":13808,"headSha256":"$hash","packSha256":"$hash","packBytes":112808,"edition":"20261231","levels":[[3,1,3000],[4,2,6000],[5,4,90000]],"base":4,"cities":["Warszawa"],"cityCount":15}}}"""
         val catalogue = assertNotNull(OfflineCountryCatalogue.decode(text))
-        assertEquals("20261231", catalogue.edition)
+        assertTrue(catalogue.edition.startsWith("20261231:"))
+        assertNull(OfflineCountryCatalogue.decode(text.replace("maps-example/countries", "other-bucket/countries")))
         val pack = catalogue.packs.getValue("POL")
         assertEquals(15, pack.cityCount)
         assertEquals(5, pack.detailFor(1_000_000))

@@ -64,7 +64,45 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         }
     }
 
+    actual override suspend fun getStringStrict(key: String): String? {
+        check(name == MAP_REGION_STORE) { "Strict read is scoped to map regions" }
+        val dir = checkNotNull(directory) { "Map region storage is not open" }
+        val file = checkNotNull(path(key))
+        val names = checkNotNull(NSFileManager.defaultManager.contentsOfDirectoryAtPath(dir, null)) {
+            "Cannot enumerate map region storage"
+        }
+        if (file.substringAfterLast('/') !in names) return null
+        return checkNotNull(NSString.stringWithContentsOfFile(file, NSUTF8StringEncoding, null)) {
+            "Cannot read map region entry"
+        }
+    }
+
+    override suspend fun confirmAbsent(keys: Set<String>): Boolean {
+        check(name == MAP_REGION_STORE) { "Strict read is scoped to map regions" }
+        val dir = checkNotNull(directory) { "Map region storage is not open" }
+        val names = checkNotNull(NSFileManager.defaultManager.contentsOfDirectoryAtPath(dir, null)) {
+            "Cannot enumerate map region storage"
+        }.toHashSet()
+        return keys.none { key -> checkNotNull(path(key)).substringAfterLast('/') in names }
+    }
+
+    actual override suspend fun eraseDedicatedStore() {
+        check(name == MAP_REGION_STORE) { "Strict erase is scoped to map regions" }
+        val dir = checkNotNull(directory) { "Map region storage is not open" }
+        val manager = NSFileManager.defaultManager
+        if (manager.fileExistsAtPath(dir)) {
+            check(manager.removeItemAtPath(dir, null)) { "Cannot erase map region storage" }
+        }
+        check(!manager.fileExistsAtPath(dir)) { "Map region storage remains on device" }
+        check(manager.createDirectoryAtPath(dir, true, null, null)) { "Cannot recreate map region storage" }
+        check(NSURL.fileURLWithPath(dir, isDirectory = true).setResourceValue(true, NSURLIsExcludedFromBackupKey, null)) {
+            "Cannot exclude map region storage from backup"
+        }
+    }
+
     actual override fun remove(key: String) {
         path(key)?.let { NSFileManager.defaultManager.removeItemAtPath(it, null) }
     }
 }
+
+internal actual fun platformMapRegionEpochKnown(): Boolean = false

@@ -53,6 +53,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -96,6 +98,9 @@ internal object OfflineRegionText {
     const val INTERRUPTED = "explore.offline_interrupted"
     const val STORAGE_FULL = "explore.offline_storage_full"
     const val NOT_PERMITTED = "explore.offline_not_permitted"
+    const val RELOAD_REQUIRED = "explore.offline_reload_required"
+    const val CHOICE_UNCONFIRMED = "explore.offline_choice_unconfirmed"
+    const val CHOICE_CONFIRM_OFF = "explore.offline_choice_confirm_off"
     const val RESUME = "explore.offline_resume"
     const val REPAIR = "explore.offline_repair"
 }
@@ -113,8 +118,26 @@ internal fun OfflineRegionsEntry(
     territoryOptions: AtlasTerritoryOptions,
     modifier: Modifier = Modifier,
 ) {
-    if (regions == null || regions.source() == null && regions.regions.isEmpty()) return
     val strings = LocalUiStrings.current
+    if (LocalOfflineRegionAccount.current != null &&
+        (OfflineRegionsRuntime.reloadRequired || regions?.epochReloadRequired == true)) {
+        // Do not show any previous account/country details or offer a destructive retry.
+        Surface(
+            color = MaterialTheme.colorScheme.errorContainer,
+            shape = RoundedCornerShape(12.dp),
+            modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
+        ) {
+            Text(
+                strings.text(OfflineRegionText.RELOAD_REQUIRED),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.padding(12.dp).testTag("offline-regions-reload-required")
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        return
+    }
+    if (regions == null || regions.source() == null && regions.regions.isEmpty()) return
     var open by remember { mutableStateOf(false) }
     val percent = regions.download?.percent()
     TextButton(
@@ -303,6 +326,16 @@ private fun TripsCard(regions: OfflineRegions, names: Map<String, String>, outli
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = regions.automatic, onCheckedChange = null)
+            }
+            if (regions.choicePersistenceFailed) {
+                Text(strings.text(OfflineRegionText.CHOICE_UNCONFIRMED),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("offline-choice-unconfirmed"))
+                // Recovery can confirm OFF without briefly enabling any network work.
+                TextButton(onClick = { regions.automatic(false) },
+                    modifier = Modifier.testTag("offline-choice-confirm-off")) {
+                    Text(strings.text(OfflineRegionText.CHOICE_CONFIRM_OFF))
+                }
             }
             if (trips.isEmpty()) {
                 Text(strings.text(OfflineRegionText.TRIPS_NONE), style = MaterialTheme.typography.bodySmall,

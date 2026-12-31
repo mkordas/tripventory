@@ -3,6 +3,10 @@
 package io.tripventory.compose.explore.map
 
 import platform.Network.nw_path_get_status
+import platform.Network.nw_path_uses_interface_type
+import platform.Network.nw_interface_type_wifi
+import platform.Network.nw_interface_type_wired
+import platform.Network.nw_interface_type_cellular
 import platform.Network.nw_path_is_constrained
 import platform.Network.nw_path_is_expensive
 import platform.Network.nw_path_monitor_create
@@ -19,8 +23,14 @@ private val monitor by lazy {
     nw_path_monitor_create().also { monitor ->
         nw_path_monitor_set_update_handler(monitor) { path ->
             // "Expensive" is mobile data or a hotspot; "constrained" is Low Data Mode.
-            unmetered = nw_path_get_status(path) == nw_path_status_satisfied &&
-                !nw_path_is_expensive(path) && !nw_path_is_constrained(path)
+            unmetered = allowsAutomaticOfflineMaps(
+                connected = nw_path_get_status(path) == nw_path_status_satisfied,
+                wifi = nw_path_uses_interface_type(path, nw_interface_type_wifi),
+                wired = nw_path_uses_interface_type(path, nw_interface_type_wired),
+                cellular = nw_path_uses_interface_type(path, nw_interface_type_cellular),
+                unmetered = !nw_path_is_expensive(path),
+                constrained = nw_path_is_constrained(path),
+            )
         }
         nw_path_monitor_set_queue(monitor, dispatch_get_main_queue())
         nw_path_monitor_start(monitor)

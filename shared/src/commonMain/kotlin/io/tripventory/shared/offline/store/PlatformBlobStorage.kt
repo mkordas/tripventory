@@ -23,4 +23,10 @@ expect class PlatformBlobStorage(name: String) : OfflineCacheStorage {
     override fun getStringOrNull(key: String): String?
     override fun putString(key: String, value: String)
     override fun remove(key: String)
+    override suspend fun getStringStrict(key: String): String?
+    override suspend fun eraseDedicatedStore()
 }
+
+
+/** Browser epoch markers are conservative cleanup evidence even if another tab changed the legacy used bit. */
+internal expect fun platformMapRegionEpochKnown(): Boolean

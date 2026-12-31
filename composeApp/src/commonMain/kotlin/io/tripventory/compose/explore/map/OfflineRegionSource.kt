@@ -1,6 +1,8 @@
 package io.tripventory.compose.explore.map
 
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
+import io.tripventory.compose.telemetry.createFunnelHttpClient
 import kotlinx.serialization.Serializable
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -53,7 +55,19 @@ internal object OfflineTileSources {
     val CartoCredits: List<TileCredit> = listOf(OsmCredit, TileCredit("CARTO", OsmTileProvider.ATTRIBUTION_CARTO_URL))
 
     fun reviewed(
-        catalogue: OfflineCountryCatalogue?, newClient: () -> HttpClient = { HttpClient() },
+        catalogue: OfflineCountryCatalogue?, newClient: () -> HttpClient = {
+            createFunnelHttpClient {
+                followRedirects = false
+                expectSuccess = false
+                // The same isolated factory as Earth tiles, with bounded time for a larger
+                // static pack. No Darwin shared cookie storage or URL cache.
+                install(HttpTimeout) {
+                    connectTimeoutMillis = 10_000
+                    requestTimeoutMillis = 60_000
+                    socketTimeoutMillis = 30_000
+                }
+            }
+        },
     ): List<OfflineTileSource> = listOf(
         OfflineTileSource(
             id = "carto-dark",
@@ -65,12 +79,12 @@ internal object OfflineTileSources {
     )
 
     private fun ownCountries(catalogue: OfflineCountryCatalogue?, newClient: () -> HttpClient): OfflineTileSource {
-        val reader by lazy { KtorOfflinePackReader(newClient(), checkNotNull(catalogue).baseUrl) }
+        val reader by lazy { KtorOfflinePackReader(newClient(), checkNotNull(catalogue)) }
         return OfflineTileSource(
             id = "tripventory-countries",
             edition = catalogue?.edition ?: "unpublished",
             credits = listOf(OsmCredit),
-            terms = if (catalogue == null) OfflineRegionTerms.Prohibited("TV-834: no edition is published yet")
+            terms = if (catalogue == null || !catalogue.isPinned) OfflineRegionTerms.Prohibited("TV-834: no edition is published yet")
             else OfflineRegionTerms.Permitted(
                 reviewedAt = Instant.parse("2026-12-31T00:00:00Z"),
                 expiresAt = Instant.parse("2036-12-31T00:00:00Z"),

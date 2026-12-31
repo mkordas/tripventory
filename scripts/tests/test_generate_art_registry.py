@@ -528,14 +528,23 @@ class GenerateArtRegistryTest(unittest.TestCase):
         self.assertIn("roof", result["icon_guidance"])
 
     def test_draft_validation_rejects_missing_or_inactive_concepts(self):
-        _, rows = gen.read_tsv(gen.BRIEFS_DIR / "non-unesco-01.tsv")
-        valid = rows[0]
+        # Synthetic DRAFT, independent of production art being promoted to READY.
+        # Keep a valid positive control and require the specific DRAFT diagnostics.
+        valid = dict(art_key="fixture-draft", subject="Fixture subject", viewpoint="Fixture viewpoint",
+                     brief_review_status="DRAFT", must_show_features="",
+                     candidate_features="ridge|pan", signature_feature="ridge",
+                     composition="Frame the ridge and pan.", accents="ochre",
+                     references="https://example.org/a (Source A, CC0)|https://example.org/b (Source B, CC0)",
+                     notes="Synthetic fixture only.")
         self.assertEqual([], gen.validate_brief_row(valid, "non-unesco/01"))
-        for changes in ({"candidate_features": ""},
-                        {"candidate_features": "same|SAME"},
-                        {"signature_feature": "unrelated"},
-                        {"composition": " "}):
-            self.assertTrue(gen.validate_brief_row(dict(valid, **changes), "non-unesco/01"), changes)
+        cases = (({"candidate_features": ""}, "DRAFT needs 2-4 distinct candidate_features"),
+                 ({"candidate_features": "same|SAME"}, "DRAFT needs 2-4 distinct candidate_features"),
+                 ({"signature_feature": "unrelated"}, "DRAFT signature must be an active candidate feature"),
+                 ({"composition": " "}, "DRAFT needs composition guidance"))
+        for changes, diagnostic in cases:
+            with self.subTest(changes=changes):
+                self.assertIn(f"non-unesco/01/fixture-draft: {diagnostic}",
+                              gen.validate_brief_row(dict(valid, **changes), "non-unesco/01"))
 
     def test_component_geometry_invalidates_only_affected_place(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -646,16 +655,20 @@ class GenerateArtRegistryTest(unittest.TestCase):
             proof.write_text(json.dumps(evidence), encoding="utf-8")
             self.assertEqual([], gen.check_artifacts(tmp_root))
             # REVIEWED is distinct from DRAWN and must bind to actual review inputs.
+            # The shipped row may already have a review. Clear only its isolated
+            # copy so the test still exercises a genuinely missing binding.
+            art_review = tmp_root / "catalogue-art/artwork-reviews/non-unesco/01" / f"{key}.json"
+            art_review.unlink(missing_ok=True)
             cols[4] = "REVIEWED"
             lines[header_idx + 1] = "\t".join(cols)
             reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-            self.assertTrue(any("artwork review binding" in e for e in gen.check_artifacts(tmp_root)))
+            self.assertTrue(any(f"{key}: REVIEWED requires artwork review binding" in e
+                                for e in gen.check_artifacts(tmp_root)))
             # Keep the copied catalogue's real direction: changing it would
             # invalidate every existing REVIEWED artwork, not just this fixture.
             style = tmp_root / "catalogue-art/STYLE.md"
             original_direction = style.read_bytes()
-            art_review = tmp_root / "catalogue-art/artwork-reviews/non-unesco/01" / f"{key}.json"
-            art_review.parent.mkdir(parents=True)
+            art_review.parent.mkdir(parents=True, exist_ok=True)
             binding = {"schemaVersion": 1, "artKey": key, "svgSha256": sample_hash,
                        "placeSha256": gen.fingerprint(gen.asdict(place)),
                        "briefSha256": gen.fingerprint(rows[0]), "rendererVersion": "fixture-renderer",
@@ -690,8 +703,31 @@ class GenerateArtRegistryTest(unittest.TestCase):
             svg.unlink()
             self.assertTrue(any("existing SVG" in e for e in gen.check_artifacts(tmp_root)))
             svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
+            featured = tmp_root / "catalogue-art/featured-edition.json"
+            featured_bytes = featured.read_bytes()
             gen.write_artifacts(tmp_root, overwrite_briefs=False)
             self.assertIn(sample_hash, reg_file.read_text(encoding="utf-8"))
+            self.assertEqual(featured_bytes, featured.read_bytes())
+
+            # Regeneration must validate pinned featured policy from the real
+            # staged bytes, never synthesize or rewrite missing or invalid policy.
+            generated_before = reg_file.read_bytes()
+            try:
+                featured.unlink()
+                with self.assertRaisesRegex(ValueError, "Staged registry invalid: Missing catalogue-art/featured-edition.json"):
+                    gen.write_artifacts(tmp_root)
+                self.assertFalse(featured.exists())
+                self.assertEqual(generated_before, reg_file.read_bytes())
+                for invalid in ([], {"schemaVersion": True}, dict(json.loads(featured_bytes), denominator=24.0)):
+                    invalid_bytes = json.dumps(invalid).encode("utf-8")
+                    featured.write_bytes(invalid_bytes)
+                    with self.assertRaisesRegex(ValueError, "Staged registry invalid: catalogue-art/featured-edition.json must list the exact fixed golden 24"):
+                        gen.write_artifacts(tmp_root)
+                    self.assertEqual(invalid_bytes, featured.read_bytes())
+                    self.assertEqual(generated_before, reg_file.read_bytes())
+            finally:
+                featured.write_bytes(featured_bytes)
+            self.assertEqual([], gen.check_artifacts(tmp_root))
 
             brief_file = tmp_root / "catalogue-art/briefs/non-unesco-01.tsv"
             original = brief_file.read_text(encoding="utf-8")

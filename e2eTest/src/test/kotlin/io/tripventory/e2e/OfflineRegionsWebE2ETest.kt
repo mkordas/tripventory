@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Mouse
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.LocatorAssertions
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.LoadState
@@ -13,6 +14,7 @@ import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.net.URI
 import java.time.LocalDate
 import java.util.Base64
@@ -231,12 +233,22 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
         val day = LocalDate.now().plusDays(20)
         seedManualFlight("LH1363", "KRK", "FRA", "${day}T08:00", "${day}T09:40", status = "PLANNED")
         seedManualFlight("SQ325", "FRA", "SIN", "${day}T21:00", "${day.plusDays(1)}T16:00", status = "PLANNED")
+        // A browser with unknown metering never interprets that as permission to download.
+        context.addInitScript("""
+            window.__tvTestNetwork = {type:'unknown', saveData:false};
+            Object.defineProperty(navigator,'connection',{configurable:true,get:()=>window.__tvTestNetwork});
+        """.trimIndent())
         openMap(remaining = 1_000)
         openList()
         val trip = page.locator("#offline-trip-status-SGP")
         assertThat(trip).isVisible(LocatorAssertions.IsVisibleOptions().setTimeout(30_000.0))
         // A browser waits to be asked; phones do this by default.
         assertThat(page.locator("#offline-trip-save-DEU")).isVisible()
+        page.locator("#offline-trips-automatic").press()
+        assertThat(trip).containsText("Waiting for unmetered Wi-Fi or wired connection", READY)
+        // Explicitly modeled unmetered network; no real cellular/wifi claim from this fixture.
+        page.locator("#offline-trips-automatic").press()
+        page.evaluate("() => { window.__tvTestNetwork = {type:'wifi',saveData:false}; }")
         page.locator("#offline-trips-automatic").press()
         assertThat(trip).containsText("available until", READY)
         assertThat(page.locator("#offline-trip-status-DEU")).containsText("available until")
@@ -248,6 +260,102 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
         page.locator("#offline-region-save-NOR").press()
         assertThat(page.locator("#offline-region-status-NOR")).containsText("available until", READY)
         assertEquals(emptySet<String>(), externalHosts)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `retired map session shows reload instructions instead of stale actions`() {
+        openMap(remaining = 0)
+        openList()
+        assertTrue(page.evaluate("() => localStorage.getItem('__tv_map_epoch_v1:tripventory-map-regions') !== null") as Boolean)
+        // The separate CAS test verifies actual durable rotation. Here a second real browser tab
+        // sends the retirement signal to the app's observer, without replacing any user's data.
+        val url = "$webBaseUrl/__map-reload-warning-synthetic"
+        context.route(url) { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("text/html").setBody("<html>Synthetic session retirement</html>"))
+        }
+        val second = context.newPage()
+        try {
+            second.navigate(url)
+            second.evaluate("() => localStorage.setItem('__tv_map_epoch_v1:tripventory-map-regions', 'synthetic-retirement-signal')")
+            val warning = page.locator("#offline-regions-reload-required")
+            assertThat(warning).containsText("Sign in again", READY)
+            assertThat(warning).containsText("refresh this page")
+            assertThat(page.locator("#offline-regions")).hasCount(0)
+            assertThat(openList).hasCount(0)
+        } finally {
+            second.close()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `two browser tabs cannot write or erase a retired offline map epoch`() {
+        // Execute the actual storage JS, not a reconstruction, in two distinct real
+        // browser pages sharing this origin. No app, personal records or provider requests.
+        val source = File("../shared/src/wasmJsMain/kotlin/io/tripventory/shared/offline/store/PlatformBlobStorage.wasmJs.kt").readText()
+        val signatures = mapOf(
+            "idbOpen" to "name,onDone",
+            "idbOpenMapEpoch" to "name,onDone",
+            "idbMapEpochCurrent" to "name,epoch",
+            "idbObserveMapEpoch" to "name,epoch,token,onRetired",
+            "idbStopMapEpochObserver" to "token",
+            "idbLoadAll" to "name,epoch,onEntry,onDone",
+            "idbWrite" to "name,key,value,epoch,onDone",
+            "idbRead" to "name,key,epoch,onDone",
+            "idbClear" to "name,epoch,onDone",
+        )
+        val functions = signatures.entries.joinToString("\n") { (name, args) ->
+            val start = source.substringAfter("private fun $name(")
+            val quote = "\"\"\""
+            val body = start.substringAfter("js($quote").substringBefore("$quote)")
+            check(body.startsWith("(() => {")) { "Missing real storage helper $name" }
+            "window.$name = ($args) => $body;"
+        }
+        val url = "$webBaseUrl/__map-epoch-synthetic"
+        context.route(url) { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("text/html").setBody("<html>Synthetic map epoch</html>"))
+        }
+        val second = context.newPage()
+        try {
+            for (tab in listOf(page, second)) {
+                tab.navigate(url)
+                tab.evaluate("() => { $functions }")
+                assertEquals(true, tab.evaluate("() => new Promise(resolve => idbOpen('tv-map-epoch-synthetic',resolve))"))
+                tab.evaluate("""() => new Promise(resolve => idbOpenMapEpoch('tv-map-epoch-synthetic',epoch => {
+                    window.epoch = epoch; resolve(epoch);
+                }))""")
+            }
+            assertEquals(page.evaluate("() => window.epoch"), second.evaluate("() => window.epoch"))
+            assertTrue(page.evaluate("() => window.epoch !== null") as Boolean)
+            page.evaluate("""() => { window.retired=false;
+                idbObserveMapEpoch('tv-map-epoch-synthetic',window.epoch,'old-page',()=>window.retired=true);
+            }""")
+            assertEquals(null, page.evaluate("""() => new Promise(resolve =>
+                idbWrite('tv-map-epoch-synthetic','old-index','private fixture',window.epoch,resolve))"""))
+            assertTrue(second.evaluate("""() => new Promise(resolve =>
+                idbClear('tv-map-epoch-synthetic',window.epoch,next => {
+                    const rotated=next!==null && next!==window.epoch; window.epoch=next; resolve(rotated);
+                }))""") as Boolean)
+            page.waitForFunction("() => window.retired === true")
+            assertEquals(false, page.evaluate("() => idbMapEpochCurrent('tv-map-epoch-synthetic',window.epoch)"))
+            assertEquals(null, second.evaluate("""() => new Promise(resolve =>
+                idbWrite('tv-map-epoch-synthetic','new-index','fresh fixture',window.epoch,resolve))"""))
+            // An old callback may run after the other tab's erase completed; a
+            // stale write AND stale erase must both refuse without touching new data.
+            assertEquals("map store epoch retired", page.evaluate("""() => new Promise(resolve =>
+                idbWrite('tv-map-epoch-synthetic','old-index','late result',window.epoch,resolve))"""))
+            assertEquals(null, page.evaluate("""() => new Promise(resolve =>
+                idbClear('tv-map-epoch-synthetic',window.epoch,resolve))"""))
+            assertEquals(false, page.evaluate("""() => new Promise(resolve =>
+                idbRead('tv-map-epoch-synthetic','new-index',window.epoch,(ok,_)=>resolve(ok)))"""))
+            assertEquals(mapOf("new-index" to "fresh fixture"), second.evaluate("""() => new Promise(resolve => {
+                const rows={};idbLoadAll('tv-map-epoch-synthetic',window.epoch,(key,value)=>rows[key]=value,ok=>resolve(ok?rows:null));
+            })"""))
+        } finally {
+            page.evaluate("() => { if (typeof idbStopMapEpochObserver === 'function') idbStopMapEpochObserver('old-page'); }")
+            second.close()
+        }
     }
 
     private companion object {

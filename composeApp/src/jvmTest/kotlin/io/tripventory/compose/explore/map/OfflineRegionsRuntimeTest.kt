@@ -16,6 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 
@@ -38,18 +39,44 @@ class OfflineRegionsRuntimeTest {
         }
         val sources = listOf(syntheticRegionSource(Clock.System.now(), listOf(SyntheticPack("CHE", 6.0, 45.8, 10.5, 47.8) { png })))
         try {
-            for (account in listOf("synthetic-a", "synthetic-b")) withContext(main) {
-                val regions = assertNotNull(OfflineRegionsRuntime.forAccount(account, sources))
-                assertEquals(regions, OfflineRegionsRuntime.forAccount(account, sources))
-                assertTrue(regions.regions.isEmpty())
-                regions.start("CHE")
-                withTimeout(20_000) { while (regions.busy) delay(10) }
-                assertEquals(OfflineRegionState.READY, regions.regions.single().state)
+            withContext(main) {
+                val account = "synthetic-a"
+                val generation = Any()
+                OfflineRegionsRuntime.syncAccount(account, generation)
+                val first = assertNotNull(OfflineRegionsRuntime.forAccount(account, sources, generation))
+                assertEquals(first, OfflineRegionsRuntime.forAccount(account, sources, generation))
+                first.start("CHE")
+                withTimeout(20_000) { while (first.busy) delay(10) }
+                assertEquals(OfflineRegionState.READY, first.regions.single().state)
                 assertTrue(files() > 2)
-                assertTrue(OfflineStorageProvider.mapRegionsUsed, account)
+                assertTrue(OfflineStorageProvider.mapRegionsUsed)
+                // Same subject, new login: old callback and old decoded map must be fenced.
+                val freshGeneration = Any()
+                OfflineRegionsRuntime.syncAccount(account, freshGeneration)
+                assertTrue(first.closed)
+                assertEquals(0, files())
+                assertFalse(OfflineStorageProvider.mapRegionsUsed)
+                assertNull(OfflineRegionsRuntime.forAccount(account, sources, generation))
+                val second = assertNotNull(OfflineRegionsRuntime.forAccount(account, sources, freshGeneration))
+                assertTrue(second.regions.isEmpty())
+                second.start("CHE")
+                withTimeout(20_000) { while (second.busy) delay(10) }
+                assertTrue(files() > 2)
+                // Account changes independently of opening Explore on the new account.
+                OfflineRegionsRuntime.syncAccount("synthetic-b", null)
+                assertTrue(second.closed)
+                assertEquals(0, files())
+                assertFalse(OfflineStorageProvider.mapRegionsUsed)
+                assertNull(OfflineRegionsRuntime.forAccount(account, sources, freshGeneration))
+                val third = assertNotNull(OfflineRegionsRuntime.forAccount("synthetic-b", sources))
+                third.start("CHE")
+                withTimeout(20_000) { while (third.busy) delay(10) }
+                assertEquals(OfflineRegionState.READY, third.regions.single().state)
                 OfflineRegionsRuntime.erase()
                 assertEquals(0, files())
                 assertFalse(OfflineStorageProvider.mapRegionsUsed)
+                assertNull(OfflineRegionsRuntime.forAccount("synthetic-b", sources))
+                OfflineRegionsRuntime.syncAccount(null)
             }
         } finally {
             Dispatchers.resetMain()

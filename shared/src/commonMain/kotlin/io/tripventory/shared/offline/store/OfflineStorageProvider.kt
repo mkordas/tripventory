@@ -89,6 +89,10 @@ object OfflineStorageProvider {
 
     private var mapRegions: PlatformBlobStorage? = null
 
+    /** A retired browser handle may not reopen or erase a different tab's current epoch. */
+    val mapRegionStoreRetired: Boolean
+        get() = mapRegions?.isDedicatedStoreCurrent() == false
+
     /**
      * A separate store for downloaded map regions, opened on first use. The browser store loads every entry into
      * memory when it opens, so tiles must not slow the start of an app that never shows them. Null when the platform
@@ -105,7 +109,7 @@ object OfflineStorageProvider {
 
     /** Whether this device may hold map regions, known without opening their store. An unreadable flag counts as yes. */
     var mapRegionsUsed: Boolean
-        get() = runCatching { Settings().getBoolean(MAP_REGIONS_USED, false) }.getOrDefault(true)
+        get() = platformMapRegionEpochKnown() || runCatching { Settings().getBoolean(MAP_REGIONS_USED, false) }.getOrDefault(true)
         set(value) = Settings().putBoolean(MAP_REGIONS_USED, value)
 
     private const val MAP_REGIONS_USED = "tripventory.regions.used"

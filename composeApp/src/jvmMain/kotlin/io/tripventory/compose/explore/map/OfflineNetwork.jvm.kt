@@ -1,4 +1,4 @@
 package io.tripventory.compose.explore.map
 
-internal actual fun onUnmeteredNetwork(): Boolean = true
-internal actual val offlineTripsByDefault: Boolean = true
+internal actual fun onUnmeteredNetwork(): Boolean = false
+internal actual val offlineTripsByDefault: Boolean = false

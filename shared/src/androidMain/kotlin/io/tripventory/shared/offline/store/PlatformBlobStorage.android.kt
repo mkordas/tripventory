@@ -45,6 +45,29 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         }
     }
 
+    actual override suspend fun getStringStrict(key: String): String? {
+        check(name == MAP_REGION_STORE) { "Strict read is scoped to map regions" }
+        val target = checkNotNull(file(key)) { "Map region storage is not open" }
+        val names = checkNotNull(target.parentFile?.list()) { "Cannot enumerate map region storage" }
+        if (target.name !in names) return null
+        return target.readText(Charsets.UTF_8)
+    }
+
+    override suspend fun confirmAbsent(keys: Set<String>): Boolean {
+        check(name == MAP_REGION_STORE) { "Strict read is scoped to map regions" }
+        val dir = checkNotNull(directoryOrNull()) { "Map region storage is not open" }
+        val names = checkNotNull(dir.list()) { "Cannot enumerate map region storage" }.toHashSet()
+        return keys.none { key -> checkNotNull(file(key)).name in names }
+    }
+
+    actual override suspend fun eraseDedicatedStore() {
+        check(name == MAP_REGION_STORE) { "Strict erase is scoped to map regions" }
+        val dir = checkNotNull(directoryOrNull()) { "Map region storage is not open" }
+        val children = checkNotNull(dir.listFiles()) { "Cannot enumerate map region storage" }
+        children.forEach { check(it.deleteRecursively()) { "Cannot erase map region entry" } }
+        check(dir.listFiles()?.isEmpty() == true) { "Map region storage is not empty" }
+    }
+
     actual override fun remove(key: String) {
         file(key)?.delete()
     }
@@ -57,3 +80,5 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         private const val TMP = ".tmp"
     }
 }
+
+internal actual fun platformMapRegionEpochKnown(): Boolean = false
