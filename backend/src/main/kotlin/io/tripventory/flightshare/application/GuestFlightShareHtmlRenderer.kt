@@ -20,7 +20,7 @@ import java.time.temporal.ChronoUnit
  */
 @Component
 class GuestFlightShareHtmlRenderer {
-    fun render(token: String, share: PublicFlightShareDto, languageTag: String?, publicBaseUrl: String?): String {
+    fun render(token: String, share: PublicFlightShareDto, languageTag: String?, publicBaseUrl: String?, cardOnly: Boolean = false): String {
         val isPl = languageTag?.lowercase()?.startsWith("pl") == true
         val safeToken = escapeAttr(token)
         if (!share.available || share.legs.isEmpty()) {
@@ -211,7 +211,7 @@ class GuestFlightShareHtmlRenderer {
         val dayOffset = computeDayOffset(leg.scheduledDepartureLocal, last.scheduledArrivalLocal)
         val arrDaySuffix = if (dayOffset > 0) " +${dayOffset}d" else if (dayOffset < 0) " ${dayOffset}d" else ""
         val routeSvg = buildInlineRouteSvg(leg.originLat, leg.originLon, last.destLat, last.destLon, leg.originIata, last.destinationIata)
-        val qrSvg = runCatching {
+        val qrSvg = if (cardOnly) null else runCatching {
             val url = if (!publicBaseUrl.isNullOrBlank()) "${publicBaseUrl.trimEnd('/')}/f/$token" else "/f/$token"
             QrCodeMatrix.encode(url).toSvg(quietZone = 4, modulePx = 3, darkHex = "#101522", lightHex = "#FFFFFF")
         }.getOrNull()
@@ -296,25 +296,7 @@ class GuestFlightShareHtmlRenderer {
             depDate.takeIf { it.isNotBlank() },
         ).joinToString(" · ")
 
-        return """<!doctype html>
-<html lang="${if (isPl) "pl" else "en"}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer">
-<meta property="og:title" content="${escapeAttr(ogTitle)}">
-<meta property="og:description" content="${escapeAttr(ogDesc)}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Tripventory">
-<meta name="theme-color" content="#101522">
-<link rel="icon" href="data:,">
-<title>${escapeHtml(ogTitle)}</title>
-<style>${baseCss()}</style>
-</head>
-<body>
-<main class="wrap" data-testid="guest-flight-page">
-  <header class="brand-row">
+        val flightCard = """<header class="brand-row">
     <span class="brand">Tripventory</span>
     <span class="badge $statusClass" data-testid="guest-flight-status">${escapeHtml(statusLabel)}</span>
   </header>
@@ -336,7 +318,7 @@ class GuestFlightShareHtmlRenderer {
       <div class="airport right">
         <span class="iata">${escapeHtml(last.destinationIata)}</span>
         <span class="city">${escapeHtml(last.destinationCity ?: last.destinationIata)}</span>
-        <span class="time tnum">${escapeHtml(if (disrupted) "—" else (last.scheduledArrivalLocal?.substringAfter('T', "")?.take(5) ?: "—") + arrDaySuffix)}</span>
+        ${if (!disrupted && liveArrival != null && liveArrival != last.scheduledArrivalLocal) """<span class="time tnum">${if (isPl) "Plan" else "Scheduled"} ${escapeHtml(last.scheduledArrivalLocal?.substringAfter('T', "")?.take(5) ?: "—")}${escapeHtml(arrDaySuffix)}</span>""" else ""}
       </div>
     </div>
     <div class="meta-strip">
@@ -349,7 +331,28 @@ class GuestFlightShareHtmlRenderer {
     $gateTermHtml
     ${if (status?.personalConfirmedAtUtc != null) """<p class="confirmed-note">${escapeHtml(if (isPl) "${status.personalConfirmedByName ?: "Osoba podróżująca"} potwierdza dotarcie na miejsce." else "${status.personalConfirmedByName ?: "Traveller"} confirmed safe arrival.")}</p>""" else ""}
     ${if (status?.aircraftLandedAtUtc != null && status.personalConfirmedAtUtc == null) """<p class="muted small">${escapeHtml(if (isPl) "Potwierdzone lądowanie samolotu (osobno od potwierdzenia osobistego)." else "Confirmed aircraft landing (separate from personal confirmation).")}</p>""" else ""}
-  </section>
+  </section>"""
+        if (cardOnly) return flightCard + if (admissionsOpen) "" else """<span id="closed-note"></span>"""
+
+        return """<!doctype html>
+<html lang="${if (isPl) "pl" else "en"}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="${escapeAttr(ogTitle)}">
+<meta property="og:description" content="${escapeAttr(ogDesc)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tripventory">
+<meta name="theme-color" content="#101522">
+<link rel="icon" href="data:,">
+<title>${escapeHtml(ogTitle)}</title>
+<style>${baseCss()}</style>
+</head>
+<body>
+<main class="wrap" data-testid="guest-flight-page">
+  $flightCard
 
   <section class="card actions" data-testid="guest-actions">
     <p id="storage-warning" class="warn-note hidden" data-testid="guest-storage-warning"></p>
@@ -617,7 +620,7 @@ class GuestFlightShareHtmlRenderer {
       try {
         const response = await fetch('/f/' + encodeURIComponent(token), {
           signal: request.signal, cache: 'no-store', redirect: 'error',
-          headers: snapshot ? {'Tripventory-Guest-Token': snapshot} : {}
+          headers: snapshot ? {'Tripventory-Guest-Token': snapshot, 'Tripventory-Card': '1'} : {'Tripventory-Card': '1'}
         });
         if (changed()) return;
         if (response.status === 404 || response.status === 410) {
@@ -629,7 +632,11 @@ class GuestFlightShareHtmlRenderer {
         if (!response.ok) throw Error();
         const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
         if (changed()) return;
-        if (doc.getElementById("closed-note") && !resumed && !document.getElementById("closed-note")) { location.reload(); return; }
+        if (doc.getElementById("closed-note") && !resumed) {
+          for (const id of ['btn-follow','btn-join-toggle','guest-join-drawer']) document.getElementById(id)?.remove();
+          document.querySelector('.quiet-disclosure')?.remove();
+          document.querySelector('.leg-list')?.remove();
+        }
         for (const id of ['guest-flight-status','guest-flight-card']) {
           const selector = '[data-testid="' + id + '"]';
           const next = doc.querySelector(selector), prev = document.querySelector(selector);

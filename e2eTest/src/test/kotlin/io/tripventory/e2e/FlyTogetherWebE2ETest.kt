@@ -25,6 +25,8 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
     fun `share sheet opens without booking fetch and shows QR session on phone`() = withFailureArtifact {
         exerciseShareAndQr(
             onShareSheet = { captureEvidence("fly-share-sheet-phone") },
+            onFriendCode = { captureEvidence("fly-friend-code-phone") },
+            onFollowing = { captureEvidence("fly-following-web-phone") },
             onQrHost = { captureEvidence("fly-qr-host-phone") },
             onGuestWeb = { captureEvidence("fly-guest-web-phone") },
             onJoinCode = { captureEvidence("fly-join-code-phone") },
@@ -33,6 +35,8 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
 
     private fun exerciseShareAndQr(
         onShareSheet: () -> Unit,
+        onFriendCode: () -> Unit = {},
+        onFollowing: () -> Unit = {},
         onQrHost: () -> Unit = {},
         onGuestWeb: () -> Unit = {},
         onJoinCode: () -> Unit = {},
@@ -63,6 +67,11 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
         assertTrue(bookingFetches.isEmpty(), "Opening Share sheet must never fetch /booking, saw: $bookingFetches")
         onShareSheet()
 
+        page.locator("#fly-action-invite-by-code").dispatchEvent("click")
+        page.locator("#fly-pairing-input").waitFor()
+        assertEquals(0, page.locator("#fly-my-pairing-code").count())
+        onFriendCode()
+        page.locator("#fly-sheet-back").dispatchEvent("click")
         page.locator("#fly-action-show-qr").dispatchEvent("click")
         page.locator("#fly-qr-host-panel").waitFor()
         page.locator("#fly-qr-short-code").waitFor()
@@ -101,6 +110,8 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
         page.evaluate("() => window.dispatchEvent(new Event('online'))")
         page.waitForFunction("() => document.querySelector('[data-testid=guest-flight-card]')?.dataset.refreshed === 'true'")
         assertTrue(leaveBtn.isVisible)
+        assertTrue(leaveBtn.evaluate("el => el.getBoundingClientRect().bottom <= window.innerHeight") as Boolean)
+        onFollowing()
         leaveBtn.click()
         page.waitForFunction("() => document.getElementById('guest-active-banner')?.classList?.contains('hidden') === true")
 
@@ -115,6 +126,13 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
         assertEquals(200, icsRes.statusCode())
         assertFalse(icsRes.body().contains("ABC123"), "Guest ICS must never contain booking code")
         assertFalse(icsRes.body().contains("Booking"))
+
+        val sessionId = page.evaluate("raw => JSON.parse(raw).sessionId", createRes.body()) as String
+        val revoke = backendRequest("/api/v1/flight-shares/sessions/$sessionId").DELETE().build()
+        assertTrue(httpClient.send(revoke, HttpResponse.BodyHandlers.discarding()).statusCode() in 200..299)
+        page.evaluate("() => window.dispatchEvent(new Event('online'))")
+        page.waitForFunction("() => !document.querySelector('[data-testid=guest-flight-card]')")
+        assertFalse(page.locator("main").innerText().contains("LO3901"))
 
         // Check Flights inbox join-by-code panel renders cleanly.
         page.navigate("$webBaseUrl/#/flights")

@@ -47,7 +47,10 @@ class PublicFlightShareController(
         }
         val status = if (share.available) HttpStatus.OK else HttpStatus.NOT_FOUND
         val base = webBaseUrl.ifBlank { "${request.scheme}://${request.serverName}${if (request.serverPort in setOf(80, 443)) "" else ":${request.serverPort}"}" }
-        val html = htmlRenderer.render(token, share, acceptLanguage, base)
+        val html = htmlRenderer.render(
+            token, share, acceptLanguage, base,
+            cardOnly = request.getHeader("Tripventory-Card") == "1",
+        )
         return secured(status)
             .contentType(MediaType.parseMediaType("text/html;charset=UTF-8"))
             .header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:")

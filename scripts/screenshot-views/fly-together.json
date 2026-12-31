@@ -19,6 +19,14 @@
     [
       "fly-join-code-phone",
       "mobile"
+    ],
+    [
+      "fly-friend-code-phone",
+      "mobile"
+    ],
+    [
+      "fly-following-web-phone",
+      "mobile"
     ]
   ],
   "paths": [],

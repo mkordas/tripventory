@@ -365,14 +365,14 @@ internal fun FlightShareSheetBody(
                     languageCode = strings.language.code,
                     originCityOrIata = primaryLeg.originCity ?: primaryLeg.originIata,
                     destinationCityOrIata = primaryLeg.destinationCity ?: primaryLeg.destinationIata,
-                    shareUrl = url,
+                    shareUrl = null,
                 )
                 if (copyOnly) {
                     platformCopyText(url)
                     setNotice(strings.text(UiTextFlyTogether.LINK_COPIED), false)
                 } else {
                     if (!shareFlightTextAndUrl("${primaryLeg.originIata} → ${primaryLeg.destinationIata}", text, url)) {
-                        platformCopyText(text)
+                        platformCopyText("$text\n$url")
                         setNotice(strings.text(UiTextFlyTogether.LINK_COPIED), false)
                     }
                 }
@@ -420,7 +420,7 @@ internal fun FlightShareSheetBody(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (view != ShareSheetView.MAIN) {
                     IconButton(
                         onClick = {
