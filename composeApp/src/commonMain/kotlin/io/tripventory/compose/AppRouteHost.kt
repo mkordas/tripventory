@@ -167,9 +167,6 @@ internal fun AppRouteHost(
     var countryPrefsVersion by countryPrefsVersionState
     var firstAtlasDismissed by firstAtlasDismissedState
     var flightFilter by flightFilterState
-    var pastFlights by remember(accountNamespace, route == AppRoute.Flights || route is AppRoute.FlightDetail) {
-        mutableStateOf(false)
-    }
     var googleAccount by googleAccountState
     var overviewFindReload by overviewFindReloadState
     var overviewPrefs by overviewPrefsState
@@ -178,6 +175,9 @@ internal fun AppRouteHost(
     var roadTripPrefill by roadTripPrefillState
     var roadTripToEdit by roadTripToEditState
     var route by routeState
+    var pastFlights by remember(accountNamespace, route == AppRoute.Flights || route is AppRoute.FlightDetail) {
+        mutableStateOf(false)
+    }
     val worldmark = io.tripventory.compose.wrapped.rememberWorldmarkReturn(accountNamespace, route)
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
