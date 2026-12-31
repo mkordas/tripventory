@@ -1,5 +1,10 @@
 package io.tripventory.compose
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import io.tripventory.shared.domain.departureMillis
+import kotlin.time.Clock
+import kotlinx.coroutines.delay
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
@@ -224,18 +229,27 @@ internal fun flightHistoryMonth(flight: SavedFlightOption): String? = when (flig
 
 internal data class FlightHistoryProjection(
     val matchingCount: Int,
+    val upcoming: List<SavedFlightOption>,
     val monthGroups: List<Map.Entry<String?, List<SavedFlightOption>>>,
 )
 
 internal fun projectFlightHistory(
     flights: List<SavedFlightOption>,
     filter: SavedFlightFilter,
+    nowMillis: Long = Clock.System.now().toEpochMilliseconds(),
     countryOf: (String) -> String?,
 ): FlightHistoryProjection {
     val shown = filter.apply(flights, countryOf)
+    // Compare instants before grouping by local month (a connection can cross the date line).
+    val departures = shown.associate { it.id to it.departureMillis() }
+    val (upcoming, history) = shown.partition {
+        it.status == "PLANNED" && !it.dateOnly && it.timePrecision == "EXACT_INSTANT" &&
+            (departures[it.id] ?: Long.MIN_VALUE) > nowMillis
+    }
     return FlightHistoryProjection(
         shown.size,
-        shown.groupBy(::flightHistoryMonth).entries.sortedByDescending { it.key.orEmpty() },
+        upcoming.sortedBy { departures[it.id] },
+        history.groupBy(::flightHistoryMonth).entries.sortedByDescending { it.key.orEmpty() },
     )
 }
 
@@ -247,8 +261,32 @@ internal fun rememberFlightHistoryProjection(
 ): FlightHistoryProjection {
     // A catalogue refresh can affect membership only for a country filter.
     val countries = if (filter.country != null) airports else emptyMap()
-    return remember(flights, filter, countries) {
-        projectFlightHistory(flights, filter) { countries[it]?.countryName }
+    var now by remember(flights, filter, countries) { mutableStateOf(Clock.System.now().toEpochMilliseconds()) }
+    val projection = remember(flights, filter, countries, now) {
+        projectFlightHistory(flights, filter, now) { countries[it]?.countryName }
+    }
+    val next = projection.upcoming.firstOrNull()?.departureMillis()
+    LaunchedEffect(next, now) {
+        if (next != null) {
+            delay((next - Clock.System.now().toEpochMilliseconds()).coerceIn(0L, Int.MAX_VALUE.toLong()))
+            now = Clock.System.now().toEpochMilliseconds()
+        }
+    }
+    return projection
+}
+
+@Composable
+private fun FlightSectionTitle(title: String, count: Int, upcoming: Boolean) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp).semantics(mergeDescendants = true) { heading() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = if (upcoming) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+        Text(count.toString(), style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -280,6 +318,23 @@ internal fun LazyListScope.flightHistoryItems(
                 style = MaterialTheme.typography.labelMedium)
         }
     }
+    fun LazyListScope.flightCards(entries: List<SavedFlightOption>) {
+        items(entries, key = { it.id }) { flight ->
+            FlightListItem(flight, airports, strings) { onOpen(flight.id) }
+            connections[flight.id]?.let { FlightConnectionNotice(it, readCache, strings) }
+        }
+    }
+    if (projection.upcoming.isNotEmpty()) {
+        item("flight-upcoming") {
+            FlightSectionTitle(strings.text("flight.list.upcoming"), projection.upcoming.size, true)
+        }
+        flightCards(projection.upcoming)
+        if (projection.monthGroups.isNotEmpty()) {
+            item("flight-past") {
+                FlightSectionTitle(strings.text("flight.list.history"), projection.matchingCount - projection.upcoming.size, false)
+            }
+        }
+    }
     if (projection.monthGroups.any { (_, entries) -> entries.any { it.firstTimeCountries.isNotEmpty() } }) {
         item("flight-history-first-recorded-legend") {
             Text(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall,
@@ -296,10 +351,7 @@ internal fun LazyListScope.flightHistoryItems(
             Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-month-${month ?: "unknown"}"))
         }
-        items(entries, key = { it.id }) { flight ->
-            FlightListItem(flight, airports, strings) { onOpen(flight.id) }
-            connections[flight.id]?.let { FlightConnectionNotice(it, readCache, strings) }
-        }
+        flightCards(entries)
     }
 }
 
