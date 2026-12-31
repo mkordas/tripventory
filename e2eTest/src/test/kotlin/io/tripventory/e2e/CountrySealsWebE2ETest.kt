@@ -14,14 +14,18 @@ import java.util.regex.Pattern
 
 /** The real catalogue and saved flights, never a fixture response for country seals. */
 class CountrySealsWebE2ETest : WebE2ESupport() {
-    @Test
-    @Tag("smoke")
-    fun `country seals show real completed and one away groups on desktop and phone`() = withFailureArtifact {
+    private fun seedNordicStays() {
         // Independent stay landings, not connecting flights: the departure-only country is not credited.
         listOf("CPH", "OSL", "ARN", "HEL").forEachIndexed { index, airport ->
             val day = "2024-0${index + 2}-10"
             seedManualFlight("SK${1800 + index}", "KRK", airport, "${day}T08:00", "${day}T11:00")
         }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `country seals show real completed and one away groups on desktop and phone`() = withFailureArtifact {
+        seedNordicStays()
         val response = httpClient.send(backendRequest("/api/v1/collections").GET().build(), HttpResponse.BodyHandlers.ofString())
         assertEquals(200, response.statusCode())
         val seals = JsonParser.parseString(response.body()).asJsonArray.map { it.asJsonObject }
@@ -68,6 +72,18 @@ class CountrySealsWebE2ETest : WebE2ESupport() {
         val tile = requireNotNull(nordics.boundingBox())
         val dock = requireNotNull(page.locator("#navigation-overview").boundingBox())
         assertTrue(tile.x >= 0 && tile.x + tile.width <= 360 && tile.y + tile.height <= dock.y)
+        val swedish = page.locator("#country-seal-tile-swedish_world")
+        val swedishBounds = requireNotNull(swedish.boundingBox())
+        assertTrue(kotlin.math.abs(tile.y - swedishBounds.y) <= 1.0 &&
+            kotlin.math.abs(tile.height - swedishBounds.height) <= 1.0, "One-away tiles must align even when a name wraps")
+        val allChip = requireNotNull(page.locator("#country-seal-filter-all").boundingBox())
+        val completedChip = requireNotNull(completed.boundingBox())
+        val reachChip = requireNotNull(withinReach.boundingBox())
+        val regionsChip = requireNotNull(page.locator("#country-seal-filter-regions").boundingBox())
+        assertTrue(kotlin.math.abs(allChip.y - completedChip.y) <= 1.0 &&
+            kotlin.math.abs(reachChip.y - regionsChip.y) <= 1.0 && reachChip.y > allChip.y &&
+            kotlin.math.abs(allChip.width - completedChip.width) <= 1.0 &&
+            kotlin.math.abs(reachChip.width - regionsChip.width) <= 1.0, "360dp filter chips should balance two per row")
         captureEvidence("country-seals-one-away-360-phone", stable = true)
 
         // One deliberate failure must give an honest retry, not an empty seal.
@@ -128,6 +144,7 @@ class CountrySealsWebE2ETest : WebE2ESupport() {
         assertTrue(serverErrorResponses.remove("503 GET ${failedMembers.url()}"))
         consoleErrors.remove("Failed to load resource: the server responded with a status of 503 (Service Unavailable)")
         assertThat(detail).containsText("4 / 5 collected")
+        assertThat(detail.locator("#country-seal-detail-bonus")).containsText("+50 TP on completion")
         assertThat(detail).containsText("Iceland")
         assertThat(detail).containsText("Missing")
         val close = detail.locator("#country-seal-detail-close")
@@ -149,4 +166,49 @@ class CountrySealsWebE2ETest : WebE2ESupport() {
         assertTrue(pageErrors.isEmpty(), "Closing the modal must not crash the parent layout: $pageErrors")
         assertThat(nordics).hasAccessibleName(Pattern.compile("Nordic Five, 4 of 5, In progress"))
     }
+
+    @Test
+    @Tag("smoke")
+    fun `country seal cards remain fully readable at actual browser double text size`() = withFailureArtifact {
+        seedNordicStays()
+        page.setViewportSize(360, 800)
+        // The real Wasm host derives fontScale from the root element before composing UI.
+        page.addInitScript("""(() => {
+            const apply = () => {
+                if (!document.documentElement) return;
+                document.documentElement.style.fontSize = '200%';
+                observer.disconnect();
+            };
+            const observer = new MutationObserver(apply);
+            observer.observe(document, {subtree:true, childList:true});
+            apply();
+        })()""")
+        page.navigate("$webBaseUrl/#/explore/collections")
+        val nav = page.locator("#main-bottom-navigation")
+        nav.waitFor()
+        val navTop = requireNotNull(nav.boundingBox()).y
+        waitForCollectionsAnchor(page, navTop)
+        assertEquals(32.0, (page.evaluate("() => parseFloat(getComputedStyle(document.documentElement).fontSize)") as Number).toDouble())
+        val inset = 800.0 - navTop + 8.0
+        val withinReach = page.locator("#country-seal-filter-within_reach")
+        withinReach.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L,
+            timeout = java.time.Duration.ofSeconds(30))
+        withinReach.clickComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
+        val nordics = page.locator("#country-seal-tile-nordics")
+        val swedish = page.locator("#country-seal-tile-swedish_world")
+        assertThat(nordics).hasAccessibleName(Pattern.compile("Nordic Five, 4 of 5, In progress"))
+        assertThat(swedish).hasAccessibleName(Pattern.compile("Swedish Trio, 2 of 3, In progress"))
+        nordics.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
+        val a = requireNotNull(nordics.boundingBox())
+        val b = requireNotNull(swedish.boundingBox())
+        val actualNavTop = requireNotNull(nav.boundingBox()).y
+        // At double text size the 320dp inner section uses three, not four columns.
+        assertTrue(a.width >= 90.0 && b.width >= 90.0 && a.height >= 96.0)
+        assertTrue(kotlin.math.abs(a.y - b.y) <= 1.0 && kotlin.math.abs(a.height - b.height) <= 1.0)
+        assertTrue(listOf(a, b).all { it.x >= 0 && it.x + it.width <= 360 && it.y >= 0 && it.y + it.height <= actualNavTop })
+        assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
+        captureEvidence("country-seals-one-away-200-360-phone", stable = true)
+        assertTrue(pageErrors.isEmpty())
+    }
+
 }

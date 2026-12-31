@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -265,23 +268,31 @@ internal fun CountrySealsSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            val chips = listOf(
-                CountrySealFilter.ALL to "country_seal.filter.all",
-                CountrySealFilter.COMPLETED to "country_seal.filter.completed",
-                CountrySealFilter.WITHIN_REACH to "country_seal.filter.within_reach",
-                CountrySealFilter.REGIONS to "country_seal.filter.regions",
-            )
-            chips.forEach { (mode, key) ->
-                FilterChip(
-                    selected = filter == mode,
-                    onClick = { filter = mode },
-                    label = { Text(strings.text(key), style = MaterialTheme.typography.labelMedium) },
-                    modifier = Modifier.testTag("country-seal-filter-${mode.name.lowercase()}"),
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // At 360 dp the four natural widths leave Regions alone on a second row.
+            // Keep a balanced two-by-two rhythm, with labels allowed to wrap at large text.
+            val balanced = maxWidth < 340.dp || (fontScale >= 1.5f && maxWidth < 560.dp)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                maxItemsInEachRow = if (balanced) 2 else Int.MAX_VALUE,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                val chips = listOf(
+                    CountrySealFilter.ALL to "country_seal.filter.all",
+                    CountrySealFilter.COMPLETED to "country_seal.filter.completed",
+                    CountrySealFilter.WITHIN_REACH to "country_seal.filter.within_reach",
+                    CountrySealFilter.REGIONS to "country_seal.filter.regions",
                 )
+                chips.forEach { (mode, key) ->
+                    FilterChip(
+                        selected = filter == mode,
+                        onClick = { filter = mode },
+                        label = { Text(strings.text(key), style = MaterialTheme.typography.labelMedium) },
+                        modifier = Modifier.then(if (balanced) Modifier.weight(1f) else Modifier)
+                            .testTag("country-seal-filter-${mode.name.lowercase()}"),
+                    )
+                }
             }
         }
 
@@ -332,7 +343,7 @@ internal fun CountrySealsSection(
 }
 
 @Composable
-private fun SealGrid(
+internal fun SealGrid(
     items: List<CountrySealTileItem>,
     columns: Int,
     onSelect: (CountrySealTileItem) -> Unit,
@@ -340,7 +351,8 @@ private fun SealGrid(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.chunked(columns).forEach { row ->
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                // Match the tallest real title in this row, including uncapped large text.
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Top,
             ) {
@@ -348,7 +360,7 @@ private fun SealGrid(
                     CountrySealTile(
                         item = item,
                         onClick = { onSelect(item) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
                 repeat(columns - row.size) {
@@ -399,9 +411,9 @@ private fun CountrySealTile(
                 stateDescription = stateText
             },
     ) {
-        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)) {
+        Box(modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 8.dp)) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
@@ -417,9 +429,11 @@ private fun CountrySealTile(
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
-                    maxLines = if (largeText) 4 else 2,
+                    maxLines = if (largeText) Int.MAX_VALUE else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                // Keep progress at the same baseline even when adjacent names wrap.
+                Spacer(Modifier.weight(1f))
                 Text(
                     text = if (state == CountrySealTileState.UNAVAILABLE) {
                         strings.text("country_seal.state.unavailable")
@@ -598,12 +612,19 @@ private fun CountrySealDetailDialog(
                         shape = RoundedCornerShape(999.dp),
                         color = tierColor.copy(alpha = 0.16f),
                     ) {
+                        val tierLabel = strings.text(tier.labelKey())
                         Text(
-                            text = "${strings.text(tier.labelKey())} · ${strings.text("country_seal.detail.tp_bonus", item.tpBonus)}",
+                            text = strings.text(
+                                if (completed) "country_seal.detail.tp_bonus" else "country_seal.detail.tp_on_completion",
+                                item.tpBonus,
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = tierColor,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                .testTag("country-seal-detail-bonus")
+                                .semantics { stateDescription = tierLabel },
                         )
                     }
                 }

@@ -3,7 +3,8 @@
     ["country-seals-one-away-wide", "desktop"],
     ["country-seals-completed-phone", "mobile"],
     ["country-seals-one-away-360-phone", "mobile-compact"],
-    ["country-seal-detail-360-phone", "mobile-compact"]
+    ["country-seal-detail-360-phone", "mobile-compact"],
+    ["country-seals-one-away-200-360-phone", "mobile-compact"]
   ],
   "paths": [],
   "rules": [
