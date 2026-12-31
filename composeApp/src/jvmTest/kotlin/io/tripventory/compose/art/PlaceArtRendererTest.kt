@@ -69,8 +69,12 @@ class PlaceArtRendererTest {
         val indexFile = File(artDir, PlaceArtPackIndex.INDEX_FILE_NAME)
         assertTrue(indexFile.isFile, "Expected compiled pack index at ${indexFile.absolutePath}")
         val index = PlaceArtPackIndex.decode(indexFile.readBytes())
-        assertEquals(productionKeys, index.artKeys())
-        val compiled = PlaceArtPack.write(productionKeys.map { key ->
+        val bundledKeys = locateProductionDir().listFiles().orEmpty()
+            .filter { it.extension == "svg" }.map { it.nameWithoutExtension }.sorted()
+        assertEquals(24, bundledKeys.size)
+        assertTrue(bundledKeys.containsAll(productionKeys))
+        assertEquals(bundledKeys, index.artKeys())
+        val compiled = PlaceArtPack.write(bundledKeys.map { key ->
             PlaceArtSvgSubset.parse(key, File(locateProductionDir(), "$key.svg").readText(Charsets.UTF_8))
         })
         assertTrue(compiled.indexBytes.contentEquals(indexFile.readBytes()), "Bundled index must match source SVGs")
@@ -84,7 +88,7 @@ class PlaceArtRendererTest {
             assertTrue(chunkFile.length() < PlaceArtPack.MAX_ALLOWED_CHUNK_BYTES, "Chunk exceeds 512 KB cap")
         }
         val store = PlaceArtStore.default
-        for (key in productionKeys) {
+        for (key in bundledKeys) {
             assertNotNull(store.getSyncOrNull(key), "Default bundled store should resolve '$key'")
         }
         val taj = assertNotNull(store.getSyncOrNull("unesco-0252"))
