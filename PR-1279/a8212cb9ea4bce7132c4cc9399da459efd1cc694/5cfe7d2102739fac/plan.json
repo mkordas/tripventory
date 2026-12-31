@@ -1,0 +1,20 @@
+{
+  "pr": 1279,
+  "head": "a8212cb9ea4bce7132c4cc9399da459efd1cc694",
+  "revision": "a8212cb9ea4bce7132c4cc9399da459efd1cc694",
+  "spec": "deals-filters-wide, deals-filters-phone, deals-empty-wide, deals-empty-phone",
+  "views": [
+    "deals-filters-wide",
+    "deals-filters-phone",
+    "deals-empty-wide",
+    "deals-empty-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "deals-filters-wide": "desktop",
+    "deals-filters-phone": "mobile",
+    "deals-empty-wide": "desktop",
+    "deals-empty-phone": "mobile"
+  },
+  "key": "5cfe7d2102739fac"
+}
