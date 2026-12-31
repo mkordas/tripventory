@@ -18,6 +18,10 @@ import io.tripventory.compose.explore.BrowserExploreSearchEditor
 import io.tripventory.compose.explore.LocalExploreWebSearchEditor
 import io.tripventory.compose.explore.map.OsmBasemapRuntime
 import io.tripventory.compose.explore.map.LocalSyntheticEarthFixture
+import io.tripventory.compose.explore.map.LocalSyntheticRegionSource
+import io.tripventory.compose.explore.map.OfflineTileSource
+import io.tripventory.compose.explore.map.TileFetchResult
+import io.tripventory.compose.explore.map.syntheticRegionSource
 import io.tripventory.compose.explore.map.SyntheticEarthFixture
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
@@ -32,6 +36,7 @@ import kotlinx.browser.window
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.w3c.dom.HTMLElement
 
@@ -73,6 +78,30 @@ private external fun syntheticEarthPartial(): Boolean
 @JsFun("() => window.TRIPVENTORY_SYNTHETIC_EARTH?.mode === 'misaligned'")
 private external fun syntheticEarthMisaligned(): Boolean
 
+// Evidence-only map tiles for saved regions, on the same loopback terms: generated pixels, no provider, no URL.
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => { const f=window.TRIPVENTORY_SYNTHETIC_REGIONS; return (['localhost','127.0.0.1','[::1]'].includes(location.hostname) && f?.marker === 'TV-834-SYNTHETIC' && typeof f.png === 'string' && f.png.length <= 87382) ? f.png : ''; }")
+private external fun syntheticRegionPng(): String
+
+/** 'ok' while the test still grants tiles, then 'hold' or 'fail'. */
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => { const f=window.TRIPVENTORY_SYNTHETIC_REGIONS; if (f.remaining > 0) { f.remaining--; return 'ok'; } return f.then === 'hold' ? 'hold' : 'fail'; }")
+private external fun takeSyntheticRegionTile(): String
+
+@OptIn(ExperimentalEncodingApi::class)
+private fun localRegionEvidenceSource(): OfflineTileSource? {
+    val png = syntheticRegionPng().takeIf { it.isNotEmpty() }
+        ?.let { runCatching { Base64.decode(it) }.getOrNull() } ?: return null
+    return syntheticRegionSource(Clock.System.now()) {
+        var turn = takeSyntheticRegionTile()
+        while (turn == "hold") {
+            delay(100L)
+            turn = takeSyntheticRegionTile()
+        }
+        if (turn == "ok") TileFetchResult.Ok(png) else TileFetchResult.Transient
+    }
+}
+
 @OptIn(ExperimentalEncodingApi::class)
 private fun localEarthEvidenceFixture(): SyntheticEarthFixture? {
     val encoded = syntheticEarthJpeg().takeIf { it.isNotEmpty() } ?: return null
@@ -100,7 +129,8 @@ fun main() {
     window.addEventListener("offline", { OfflineMode.browserOnline(false) })
     window.addEventListener("online", { OfflineMode.browserOnline(true) })
     val earthEvidence = localEarthEvidenceFixture()
-    OsmBasemapRuntime.configure(if (earthEvidence == null) mapTileKey() else "")
+    val regionEvidence = localRegionEvidenceSource()
+    OsmBasemapRuntime.configure(if (earthEvidence == null && regionEvidence == null) mapTileKey() else "")
     val preferredLanguage = Settings().getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM
     val initialLanguage = UiLanguages.fromCode(preferredLanguage, platformLanguageTag())
     MainScope().launch {
@@ -143,6 +173,7 @@ fun main() {
                             LocalMapPinchRegion provides { browserMapPinchRegion(it) },
                             LocalOfflineTrophies provides offlineTrophies,
                             LocalSyntheticEarthFixture provides earthEvidence,
+                            LocalSyntheticRegionSource provides regionEvidence,
                         ) {
                             App(googleAuthProvider = remember { platformGoogleAuthProvider() })
                         }

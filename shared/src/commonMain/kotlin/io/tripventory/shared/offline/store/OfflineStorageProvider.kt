@@ -1,5 +1,6 @@
 package io.tripventory.shared.offline.store
 
+import com.russhwolf.settings.Settings
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.SettingsCacheStorage
@@ -82,6 +83,29 @@ object OfflineStorageProvider {
     }
 
     private const val MAX_LISTENERS = 32
+
+    private var mapRegions: PlatformBlobStorage? = null
+
+    /**
+     * A separate store for downloaded map regions, opened on first use. The browser store loads every entry into
+     * memory when it opens, so tiles must not slow the start of an app that never shows them. Null when the platform
+     * has no blob store; map tiles never fall back to the small `Settings` quota.
+     */
+    suspend fun mapRegionStorage(): OfflineCacheStorage? {
+        // Every time, not only on the first opening: erasure clears the flag while the store stays open.
+        mapRegions?.let { mapRegionsUsed = true; return it }
+        val candidate = PlatformBlobStorage("tripventory-map-regions")
+        if (!runCatching { candidate.open() }.getOrDefault(false)) return null
+        mapRegionsUsed = true
+        return mapRegions ?: candidate.also { mapRegions = it }
+    }
+
+    /** Whether this device may hold map regions, known without opening their store. An unreadable flag counts as yes. */
+    var mapRegionsUsed: Boolean
+        get() = runCatching { Settings().getBoolean(MAP_REGIONS_USED, false) }.getOrDefault(true)
+        set(value) = Settings().putBoolean(MAP_REGIONS_USED, value)
+
+    private const val MAP_REGIONS_USED = "tripventory.regions.used"
 
     /**
      * Opens the platform blob store. The optional synthetic preview namespace isolates its whole database,
