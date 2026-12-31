@@ -48,3 +48,11 @@ The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Vali
 | 40 | TV-879 | unesco-cultural/26 | 39 | 1 | 1 | 1 | 1 | Pending |
 
 TV-901 remains open until all 40 shards pass the final audit. TV-817 publication work overlaps with PRs #1261, #1267 and #1268. Do not replace their approved pack with a standalone shard.
+
+## TV-837 evidence
+
+- Review [01–12 on paper](01/light-1.png), [13–26 on paper](01/light-2.png), [01–12 on dark](01/dark-1.png), [13–26 on dark](01/dark-2.png), [24/36/48 dp](01/map.png) and [420 px details](01/detail.png). The 36 dp sample uses GLYPH. The shared JVM rasterizer rendered the plates at 256 px and the enlarged selection at 420 px.
+- Both registry checks passed, including readiness for non-unesco/01. JVM validation counted 26 REVIEWED here and 24 in golden. The regenerated [24/48/128 sheet](../../../catalogue-art/reviews/non-unesco/01/contact-sheet.png) matched SHA-256 `e6b040e507d3ce4c376fe4a40dba4553ff0fa6ce5a0a168a2586afdf6b752ef5`. All 56 historical blind responses remain in the original records. No new blind answers were entered.
+- Independent visual recheck covered 52 reference photos. Watch Chobe's adjacent muzzles, the Maasai Mara herd, Lalibela's roof and the seaweed stakes in Zanzibar at 24 dp. Table Mountain's profile exaggerates height. Owner decision pending on the exact hashes in the ledger.
+- The standalone pack contains 26 drawings in 23,294 bytes plus a 747-byte index. The JVM test loads all keys and checks map glyphs in both themes. Selecting the [Table Mountain marker](01/app-map.png) opened [place details](01/app-detail.png) in a 390 × 844 dp Compose scene using fixture data. Reproduce with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv837-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`.
+- Release packaging, native and browser verification remain open. The three protected vectors and release pack still match PR #249. Check architectural rights for keys 19 and 20 before commercial publication.

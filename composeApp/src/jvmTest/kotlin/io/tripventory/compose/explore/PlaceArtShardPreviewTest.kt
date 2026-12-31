@@ -1,0 +1,160 @@
+package io.tripventory.compose.explore
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.clearSkikoComposeImplementation
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpStatusCode
+import io.tripventory.compose.KtorTravelDataApi
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.TripventoryTheme
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.art.InMemoryPlaceArtByteSource
+import io.tripventory.compose.art.LocalPlaceArtStore
+import io.tripventory.compose.art.PlaceArtStore
+import io.tripventory.compose.explore.map.AtlasBasemap
+import io.tripventory.compose.explore.map.MapCameraState
+import io.tripventory.compose.explore.map.MapNodeLayer
+import io.tripventory.compose.explore.map.MapNodeMetadata
+import io.tripventory.compose.map.WorldMapData
+import io.tripventory.shared.api.AttractionAchievementDto
+import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.art.PlaceArtAuthoring
+import io.tripventory.shared.art.PlaceArtPack
+import io.tripventory.shared.art.PlaceArtPackIndex
+import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.InkState
+import io.tripventory.shared.explore.MapNode
+import io.tripventory.shared.offline.OfflineOutbox
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.skia.EncodedImageFormat
+import java.io.File
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** Exercise candidate art through the app without replacing the approved release resources. */
+@OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
+class PlaceArtShardPreviewTest {
+    @BeforeTest
+    fun initSkiko() { registerSkikoComposeImplementation() }
+
+    @AfterTest
+    fun cleanupSkiko() { clearSkikoComposeImplementation() }
+
+    @Test
+    fun reviewedShardResolvesOnMapAndOpensPlaceDetail() {
+        val root = listOf(File("."), File("..")).first { File(it, "catalogue-art").isDirectory }
+        val registry = File(root, "catalogue-art/registry/non-unesco-01.tsv").readLines()
+            .filter { it.startsWith("sight-") }.map { it.split('\t') }
+        assertEquals(26, registry.size)
+        val pack = PlaceArtPack.write(registry.map { row ->
+            val key = row.first()
+            PlaceArtAuthoring.parse(key, File(root, "catalogue-art/places/non-unesco/01/$key.svg").readText())
+        })
+        assertEquals(registry.map { it.first() }.sorted(), PlaceArtPackIndex.decode(pack.indexBytes).artKeys())
+        val store = PlaceArtStore(InMemoryPlaceArtByteSource(pack))
+        runBlocking {
+            UiStrings.ensureLoaded(UiLanguages.fromTag("pl"))
+            assertTrue(WorldMapData.ensureLoaded().isNotEmpty())
+            for ((key) in registry) {
+                assertNotNull(store.get(key), key)
+                for (dark in listOf(false, true)) {
+                    assertNotNull(store.mapGlyph(key, io.tripventory.compose.art.InkState.INKED, 24, dark), key)
+                }
+            }
+        }
+        val (key, id) = registry.single { it[1] == "table-mountain" }
+        val point = GeoPoint(-33.9628, 18.4098)
+        val node = MapNode.Place(id, point)
+        val metadata = MapNodeMetadata("Table Mountain", inkState = InkState.INKED, artKey = key, categoryCode = "PEAK")
+        val size = IntSize(780, 1688)
+        val camera = MapCameraState(point, 6.0).apply { updateViewport(size, 2f) }
+        val opened = mutableStateOf<String?>(null)
+        val outbox = OfflineOutbox(namespace = "place-art-preview")
+        val client = HttpClient(MockEngine { respond("", HttpStatusCode.ServiceUnavailable) })
+        val api = object : TravelDataApi by KtorTravelDataApi(client, "https://api.tripventory.test") {
+            override suspend fun attractionAchievements(attractionId: String): List<AttractionAchievementDto> = emptyList()
+
+            override suspend fun entityDetail(entityId: String): EntityDetailDto? =
+                if (entityId != id) null else EntityDetailDto(
+                    id, "ATTRACTION", "Table Mountain", "ACTIVE", categoryCode = "PEAK",
+                    latitude = -33.9628, longitude = 18.4098, visited = true, artKey = key,
+                )
+        }
+        val scene = ImageComposeScene(size.width, size.height, Density(2f), coroutineContext = Dispatchers.Unconfined) {
+            TripventoryTheme {
+                CompositionLocalProvider(
+                    LocalUiStrings provides UiStrings(UiLanguages.fromTag("pl")),
+                    LocalPlaceArtStore provides store,
+                ) {
+                    Surface(Modifier.fillMaxSize()) {
+                        val target = opened.value
+                        if (target == null) {
+                            Box(Modifier.fillMaxSize()) {
+                                AtlasBasemap(camera, modifier = Modifier.fillMaxSize())
+                                MapNodeLayer(
+                                    camera, listOf(node), selectedId = null, modifier = Modifier.fillMaxSize(),
+                                    onTap = { opened.value = (it as MapNode.Place).id },
+                                    nodeMetadata = { metadata }, showSinglePlaceLabel = true,
+                                )
+                            }
+                        } else {
+                            EntityDetailPage(api, outbox, "place-art-preview", target, {}, {}, {})
+                        }
+                    }
+                }
+            }
+        }
+        try {
+            var frame = 0L
+            fun capture(tag: String, name: String): SemanticsNode {
+                repeat(6) { scene.render(frame++ * 32_000_000L).close() }
+                val matched = assertNotNull(scene.semanticsOwners.firstNotNullOfOrNull {
+                    find(it.unmergedRootSemanticsNode, tag)
+                }, tag)
+                System.getenv("TRIPVENTORY_EXPLORE_PREVIEW_DIR")?.takeIf { it.isNotBlank() }?.let { dir ->
+                    scene.render(frame++ * 32_000_000L).use { image ->
+                        File(dir).apply { mkdirs() }.resolve("$name.png")
+                            .writeBytes(assertNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
+                    }
+                }
+                return matched
+            }
+            val marker = capture("explore-map-art-$key", "map")
+            assertTrue(marker.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+            assertEquals(id, opened.value)
+            capture("entity-place-art-ready-inked", "detail")
+        } finally {
+            scene.close()
+            client.close()
+        }
+    }
+
+    private fun find(node: SemanticsNode, tag: String): SemanticsNode? {
+        if (node.config.getOrNull(SemanticsProperties.TestTag) == tag) return node
+        return node.children.firstNotNullOfOrNull { find(it, tag) }
+    }
+}
