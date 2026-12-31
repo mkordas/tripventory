@@ -1,0 +1,14 @@
+{
+  "context": "country-guide",
+  "editorial": [
+    "en"
+  ],
+  "public_prefixes": [
+    "guide.headline.",
+    "guide.fact.",
+    "guide.language.",
+    "guide.toll.",
+    "guide.idp."
+  ],
+  "attribution_ready": true
+}
