@@ -17,6 +17,15 @@ class EntityKindLabelTest {
         assertEquals("Waterfall", entityKindLabel(card("ATTRACTION", "WATERFALL"), en))
     }
 
+    @Test fun milfordSoundShowsFjordWithoutRelabellingOtherLandmarks() {
+        val pl = UiStrings(UiLanguages.fromTag("pl"))
+        val fiord = card("ATTRACTION", "LANDMARK").copy(artKey = "sight-milford-sound")
+        assertEquals("Fiord", entityKindLabel(fiord, pl))
+        assertEquals("Fjord", entityKindLabel(fiord, en))
+        assertEquals("Zabytek", entityKindLabel(fiord.copy(artKey = "sight-lalibela"), pl))
+        assertEquals("Landmark", entityKindLabel("ATTRACTION", "LANDMARK", en))
+    }
+
     @Test fun unknownOrMissingCategoryFallsBackToTheCanonicalType() {
         assertEquals("Attraction", entityKindLabel(card("ATTRACTION", null), en))
         assertEquals("Attraction", entityKindLabel(card("ATTRACTION", "SOMETHING_NEW"), en))

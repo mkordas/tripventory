@@ -108,6 +108,8 @@ The owner approved all 26 drawings in revision 2. [G5 evidence](02/approval.json
 
 ## TV-839
 
+[Milford Sound before and after](03/milford-sound-fix.png) shows the corrected Polish fjord label. This presentation change preserves the approved illustration and the LANDMARK filter.
+
 [Revision 1](https://github.com/mkordas/tripventory/commit/62911471daacd3c8114d49a5fbfbf9da8d8e71ed) covers 26 drawings in Asia and New Zealand. The briefs cite 58 visual sources. The Namche Bazaar view represents the Khumbu landscape of Sagarmatha National Park. Check architectural and film set rights for Petronas Towers and Hobbiton before commercial use.
 
 - [Dark sheet 1](03/dark-1.png) · [Dark sheet 2](03/dark-2.png) · [Map sizes](03/map.png) · [Details](03/detail.png) · [Revisions](03/comparison.png)
