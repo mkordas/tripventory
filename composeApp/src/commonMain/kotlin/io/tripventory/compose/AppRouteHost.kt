@@ -1,5 +1,8 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.flight.share.flightSharingItem
+import io.tripventory.compose.flight.share.pendingInvitesItem
+import io.tripventory.compose.flight.share.rememberInviteCount
 import io.tripventory.compose.records.MarginaliaShareDialog
 import io.tripventory.compose.records.rememberMarginaliaRouteShelf
 import io.tripventory.compose.records.marginaliaShelf
@@ -478,12 +481,7 @@ internal fun AppRouteHost(
                 route != AppRoute.Trash && route !is AppRoute.TravelStory &&
                 io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
             val overviewAirportRankingVisible = !isFirstRunOverview && !showFirstAtlasFirst
-            var pendingFlightInviteCount by remember(flightShareApi, accountNamespace) { mutableStateOf(0) }
-            LaunchedEffect(flightShareApi, accountNamespace, isOverviewPage) {
-                if (isOverviewPage && flightShareApi != null) {
-                    pendingFlightInviteCount = io.tripventory.compose.flight.share.fetchPendingFlightInviteCount(flightShareApi)
-                }
-            }
+            val pendingFlightInviteCount = rememberInviteCount(flightShareApi, accountNamespace, isOverviewPage)
             val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
                 (if (dashboardOverviewPanelVisible(dashboardState, disconnected)) 1 else 0) +
                 (if (!isFirstRunOverview) 1 else 0) +
@@ -649,11 +647,7 @@ internal fun AppRouteHost(
               )
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
-                    if (pendingFlightInviteCount > 0) {
-                        item("fly-overview-invites") {
-                            io.tripventory.compose.flight.share.OverviewPendingInvitesBanner(pendingFlightInviteCount, strings, { navigateTo(AppDestination.FLIGHTS) })
-                        }
-                    }
+                    pendingInvitesItem(pendingFlightInviteCount, strings) { navigateTo(AppDestination.FLIGHTS) }
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
                         item(OVERVIEW_RARITY_ITEM_KEY) {
                             OverviewRarestFindsBand(
@@ -777,15 +771,7 @@ internal fun AppRouteHost(
                             toolsFocusRequester = flightToolsFocus, firstRecordFocusRequester = firstRecordFocus,
                             onToolsFocusAttached = { toolsFocusAttached = it }, onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } })
                     }
-                    flightShareApi?.let { shareApi ->
-                        item("fly-together-flights-section") {
-                            io.tripventory.compose.flight.share.FlightsInboxAndFollowingSection(
-                                api = shareApi,
-                                strings = strings,
-                                onFlightsChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-                            )
-                        }
-                    }
+                    flightSharingItem(flightShareApi, strings) { controller.launchLoads(reloadsAfterFlightChange()) }
                     if (showFlightEditor) {
                         item("flight-capture-form") {
                             FlightCaptureForm(state, controller, expandedLayout, strings,

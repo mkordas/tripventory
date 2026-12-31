@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -568,6 +569,23 @@ internal fun FlightsInboxAndFollowingSection(
             }
         }
     }
+}
+
+@Composable
+internal fun rememberInviteCount(api: FlightShareApi?, account: String, onOverview: Boolean): Int {
+    var count by remember(api, account) { mutableStateOf(0) }
+    LaunchedEffect(api, account, onOverview) {
+        if (onOverview && api != null) count = fetchPendingFlightInviteCount(api)
+    }
+    return count
+}
+
+internal fun LazyListScope.pendingInvitesItem(count: Int, strings: UiStrings, openFlights: () -> Unit) {
+    if (count > 0) item("fly-overview-invites") { OverviewPendingInvitesBanner(count, strings, openFlights) }
+}
+
+internal fun LazyListScope.flightSharingItem(api: FlightShareApi?, strings: UiStrings, changed: () -> Unit) {
+    if (api != null) item("fly-together-flights-section") { FlightsInboxAndFollowingSection(api, strings, changed) }
 }
 
 internal suspend fun fetchPendingFlightInviteCount(api: FlightShareApi): Int =
