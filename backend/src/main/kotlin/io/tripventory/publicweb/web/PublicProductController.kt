@@ -99,10 +99,23 @@ class PublicProductController(
     }
 
     private fun renderMethodology(loc: PublicLocale): ResponseEntity<String> {
+        val pl = loc == PublicLocale.PL
         val correction = properties.correctionChannelUrl.takeIf { it.isNotBlank() }?.let {
-            """<p class="small">Spot a factual error? <a href="${layout.escapeHtml(it)}">Submit a correction</a>.</p>"""
-        } ?: """<p class="small muted">Correction channel not configured in this environment.</p>"""
-        val body = """
+            val label = if (pl) "Zgłoś błąd w danych" else "Submit a correction"
+            """<p class="small"><a href="${layout.escapeHtml(it)}">$label</a></p>"""
+        }.orEmpty()
+        val rules = if (pl) """
+        <section class="page-head"><h1>Metodologia i zasady oceniania</h1><p class="lead">Jak oceniamy miejsca, liczymy odwiedzone kraje i mierzymy odległości.</p></section>
+        <section class="prose card-surface">
+          <h2>Oceny miejsc i lotnisk</h2>
+          <p>Na ocenę od 0 do 100 punktów składają się pierwsze wrażenie (30%), wyjątkowość (25%), znaczenie (20%), atmosfera (15%) i doświadczenie podróżnego (10%). Rankingi obejmują tylko ocenione pozycje opublikowane w katalogu Tripventory.</p>
+          <h2>Jak liczymy kraje</h2>
+          <p>Możesz liczyć 193 państwa członkowskie ONZ, 195 państw z obserwatorami, 249 krajów i terytoriów według ISO 3166-1 lub 270 pozycji rozszerzonego atlasu. Przy atrakcjach transgranicznych wybierasz odwiedzoną stronę granicy.</p>
+          <h2>Loty i odległości</h2>
+          <p>Odległość mierzymy po łuku wielkiego koła między punktami o współrzędnych WGS-84. Wynik może różnić się od długości trasy drogowej. Samo lądowanie nie zalicza wizyty w mieście. Kraj wliczamy po spełnieniu kryteriów pobytu.</p>
+          <h2>Źródła i poprawki</h2>
+          <p>Natural Earth (domena publiczna), GeoNames (CC BY 4.0), OurAirports (domena publiczna), Wikidata (CC0).</p>
+        """.trimIndent() else """
         <section class="page-head"><h1>Methodology &amp; scoring rules</h1><p class="lead">Plain-language rules behind Tripventory ratings, country counts and distances.</p></section>
         <section class="prose card-surface">
           <h2>Place &amp; airport editorial scores</h2>
@@ -113,11 +126,16 @@ class PublicProductController(
           <p>All public distances use WGS-84 great-circle straight-line geometry — never driving time. Airport arrivals never credit cities, and only qualifying stays credit countries.</p>
           <h2>Sources &amp; corrections</h2>
           <p>Natural Earth (public domain), GeoNames (CC BY 4.0), OurAirports (public domain), Wikidata (CC0).</p>
+        """.trimIndent()
+        val body = """
+          $rules
           ${worldHeritageCredits(loc)}
           $correction
         </section>
         """.trimIndent()
-        return okHtml(layout.render(PublicPageMeta(loc, "/methodology", "Methodology | Tripventory", "How Tripventory calculates ratings, country definitions and great-circle distances."), body))
+        val title = if (pl) "Metodologia i zasady oceniania | Tripventory" else "Methodology | Tripventory"
+        val description = if (pl) "Sprawdź, jak Tripventory ocenia miejsca i lotniska, liczy kraje i mierzy odległości między nimi." else "How Tripventory calculates ratings, country definitions and great-circle distances."
+        return okHtml(layout.render(PublicPageMeta(loc, "/methodology", title, description), body))
     }
 
     @GetMapping("/about", produces = [MediaType.TEXT_HTML_VALUE])

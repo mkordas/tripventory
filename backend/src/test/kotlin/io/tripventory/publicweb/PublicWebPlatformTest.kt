@@ -368,6 +368,9 @@ class PublicWebPlatformTest {
     @Test
     fun `World Heritage credits are visible on both language versions without login`() {
         val pages = PublicProductController(catalogue, layout, i18n, prodProps)
+        assertTrue(pages.methodologyPl().body!!.contains("Metodologia i zasady oceniania"))
+        assertFalse(pages.methodologyPl().body!!.contains("Country counting definitions"))
+        assertFalse(pages.methodologyEn().body!!.contains("Correction channel not configured"))
         for (page in listOf(pages.aboutEn(), pages.aboutPl(), pages.methodologyEn(), pages.methodologyPl())) {
             val html = page.body!!
             assertTrue(html.contains("UNESCO World Heritage Centre"))
