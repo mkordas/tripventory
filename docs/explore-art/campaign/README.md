@@ -21,7 +21,7 @@ From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each 
 | 09 | TV-845 | unesco-cultural/01 | 39 | 39 | 39 | 39 | 39 | [Approved](09/approval.json) · [Ticket](../../implementation/status/TV-845.md) |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-846.md) |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-847.md) |
-| 12 | TV-848 | unesco-cultural/04 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-848.md) |
+| 12 | TV-848 | unesco-cultural/04 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-848.md) |
 | 13 | TV-849 | unesco-cultural/05 | 39 | 1 | 1 | 1 | 1 | Pending |
 | 14 | TV-850 | unesco-cultural/06 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 15 | TV-851 | unesco-cultural/07 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -256,4 +256,13 @@ The JVM map and detail screenshots show the arches at Timgad, the spiral at Sama
 
 ## TV-848
 
-Preparing 40 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/5031792fba8089cf24845e0917b13a174f1de031) adds 40 drawings with 98 source citations. Queued for combined G5 review.
+
+- [app](12/app.png) · [comparison-1](12/comparison-1.png) · [comparison-2](12/comparison-2.png) · [comparison-3](12/comparison-3.png) · [dark-1](12/dark-1.png) · [dark-2](12/dark-2.png) · [dark-3](12/dark-3.png) · [detail](12/detail.png) · [map](12/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/04) cover 40 blind answers. The first reviewer matched 40 of 40 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/04/contact-sheet.png) has SHA-256 `fc2b9fb99aa265ef1d267c784d889682d502f6bfabb2255eefef32e0d6386315`. The preview uses 48,859 bytes plus a 927-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 360 keys and opens 59 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv848-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+The Battir houses now remain visible above the terraces at 48 dp. The breach and tiers in the amphitheatre at El Jem distinguish its silhouette. The blind reviewer found the Tétouan passage and Mazagan bastion the least distinctive.
+
+In the JVM captures the Bahla towers, Hegra façade, Bosra stage and blue door of Sidi Bou Saïd match their markers and open with the correct labels. All eleven earlier shards passed validation.
