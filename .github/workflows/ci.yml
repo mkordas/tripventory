@@ -427,7 +427,11 @@ jobs:
         run: |
           scratch="$(mktemp -d)"
           mkdir -p "$scratch/pilot/01-approved" "$scratch/pilot/02-pilot"
-          cp catalogue-art/places/production/*.svg "$scratch/pilot/01-approved/"
+          for source in catalogue-art/places/production/*.svg; do
+            if [[ ! -f "catalogue-art/pilot/concept-3/${source##*/}" ]]; then
+              cp "$source" "$scratch/pilot/01-approved/"
+            fi
+          done
           cp catalogue-art/pilot/concept-3/*.svg "$scratch/pilot/02-pilot/"
           bash scripts/place-art.sh pack --src "$scratch/pilot" --out "$scratch/pack"
           bash scripts/place-art.sh sheet --shard pilot --art-root "$scratch" --out build/place-art/review/pilot.png
