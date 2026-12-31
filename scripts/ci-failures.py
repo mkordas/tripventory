@@ -291,6 +291,13 @@ def sole_query_budget_failure(repo, run):
                 if (not members or sum(m.file_size for m in members) > MAX_ARCHIVE
                         or any(m.file_size > MAX_XML for m in members)):
                     return None
+                # A second JVM group can now crash in the same step without writing XML.
+                # Never classify a lone budget assertion from a partial combined report.
+                if job["name"] == "JVM, shared, Compose and backend":
+                    reported = {Path(m.filename).parent.as_posix() for m in members}
+                    groups = ("test", "queryBudgetTest", "remainingBackendTest", "productionLoggingTest")
+                    if any(f"backend/build/test-results/{group}" not in reported for group in groups):
+                        return None
                 for member in members:
                     root = ET.fromstring(archive.read(member))
                     if root.tag not in {"testsuite", "testsuites"}:

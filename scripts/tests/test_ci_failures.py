@@ -35,12 +35,19 @@ class RetryClassifierTest(unittest.TestCase):
             (valid_xml.replace("50.993", "80.0"), None, ""),
             ("<testsuite>" + assertion + '<testcase><error/></testcase></testsuite>', None, ""),
             ('<?xml version="1.0" encoding="invalid-codec"?>' + valid_xml, None, ""),
+            (valid_xml, 77, "missing-remainingBackendTest"),
+            (valid_xml, 77, "missing-productionLoggingTest"),
             (valid_xml, None, "encrypted"),
             (valid_xml, None, "corrupt"),
         ):
             data = io.BytesIO()
             with zipfile.ZipFile(data, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-                archive.writestr("TEST-budget.xml", xml)
+                budget_path = "backend/build/test-results/queryBudgetTest/TEST-budget.xml"
+                archive.writestr(budget_path, xml)
+                for group in ("test", "remainingBackendTest", "productionLoggingTest"):
+                    if damage != f"missing-{group}":
+                        archive.writestr(f"backend/build/test-results/{group}/TEST-pass.xml",
+                                         "<testsuite><testcase/></testsuite>")
             payload = bytearray(data.getvalue())
             if damage == "encrypted":
                 # Mark the ZIP member encrypted in both the local and central header.
@@ -49,7 +56,7 @@ class RetryClassifierTest(unittest.TestCase):
                 payload[central + 8] |= 1
             elif damage == "corrupt":
                 # First deflate block has reserved type 3, rejected by zlib.
-                offset = 30 + len("TEST-budget.xml")
+                offset = 30 + len(budget_path)
                 payload[offset] = 0xff
             def gh(repo, path, **kwargs):
                 if path.endswith("/zip"):
@@ -62,7 +69,8 @@ class RetryClassifierTest(unittest.TestCase):
             }):
                 for name in ("JVM, shared, Compose and backend", "JVM, shared, Compose and profiled backend packages"):
                     job["name"] = name
-                    self.assertEqual(expected, helper["sole_query_budget_failure"]("repo/name", run))
+                    incomplete = name == "JVM, shared, Compose and backend" and damage.startswith("missing-")
+                    self.assertEqual(None if incomplete else expected, helper["sole_query_budget_failure"]("repo/name", run))
 
     def test_expect_head_resolves_local_commit_once(self):
         helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
