@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -312,7 +311,7 @@ internal fun AppRouteHost(
                     !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate,
                     predecessorsReady = !dashboardState.loading && !airportCatalogueRefreshPending &&
                         flightHistoryAvailability != FlightHistoryAvailability.LOADING)
-                val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
+                val safeInsets = appRouteSafeInsets()
                 Row(modifier = Modifier.fillMaxSize().then(
                     if (route == AppRoute.Overview && !dashboardState.loading)
                         Modifier.testTag("overview-first-atlas-decision-settled") else Modifier

@@ -6,6 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -33,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -45,6 +51,18 @@ import io.tripventory.shared.domain.AppRoute
 import org.jetbrains.compose.resources.painterResource
 
 
+
+// The iOS host consumes the software-keyboard inset once at its root. Raw
+// asPaddingValues() reads do not inherit that consumption; exclude the IME here
+// only on a host that has already resized, preserving Android/Web/JVM behavior.
+internal val LocalRootHandlesImeInsets = staticCompositionLocalOf { false }
+
+@Composable
+internal fun appRouteSafeInsets(): PaddingValues {
+    val safeDrawing = WindowInsets.safeDrawing
+    return if (LocalRootHandlesImeInsets.current) safeDrawing.exclude(WindowInsets.ime).asPaddingValues()
+    else safeDrawing.asPaddingValues()
+}
 
 internal enum class AppDestination(val labelKey: String) {
     OVERVIEW(UiText.NAV_OVERVIEW),
