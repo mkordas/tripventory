@@ -45,7 +45,7 @@ actual object AutopilotMediaExporter {
             val outFile = File(dir, "tripventory-$safeRatio-poster.png")
             outFile.writeBytes(png)
             check(outFile.exists() && outFile.length() > 0L) { "PNG output file missing" }
-            return "Exported PNG poster (${w}x${h}, ${png.size / 1024} KB): ${outFile.absolutePath}"
+            return "Exported PNG poster · ${outFile.name} (${w}x${h}, ${png.size / 1024} KB)"
         }
 
         val fps = 15
@@ -117,7 +117,7 @@ actual object AutopilotMediaExporter {
             check(tmpFile.exists() && tmpFile.length() > 0L) { "Encoded MP4 file is empty" }
             finalFile.delete()
             check(tmpFile.renameTo(finalFile)) { "Failed to finalize MP4 file" }
-            return "Exported H.264 MP4 (${w}x${h}, ${clampedDuration}s, ${finalFile.length() / 1024} KB): ${finalFile.absolutePath}"
+            return "Exported H.264 MP4 · ${finalFile.name} (${w}x${h}, ${clampedDuration}s, ${finalFile.length() / 1024} KB)"
         } catch (ce: CancellationException) {
             tmpFile.delete()
             throw ce

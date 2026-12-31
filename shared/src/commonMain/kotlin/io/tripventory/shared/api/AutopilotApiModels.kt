@@ -49,7 +49,8 @@ data class SplitRoadTripRequestDto(
     val splitSequenceNo: Long,
     val splitAtEpochMillis: Long,
     val newTripTitle: String? = null,
-    val clientMutationId: String
+    val clientMutationId: String,
+    val expectedRowVersion: Long? = null
 )
 
 @Serializable
@@ -57,7 +58,9 @@ data class MergeRoadTripsRequestDto(
     val firstTripId: String,
     val secondTripId: String,
     val mergedTitle: String? = null,
-    val clientMutationId: String
+    val clientMutationId: String,
+    val expectedRowVersion: Long? = null,
+    val secondExpectedRowVersion: Long? = null
 )
 
 @Serializable

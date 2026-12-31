@@ -98,10 +98,15 @@ fun LiveTripScreen(
     var exportDuration by remember { mutableIntStateOf(15) }
     var exportStatus by remember { mutableStateOf<String?>(null) }
     var shareLivePosition by remember { mutableStateOf(false) }
+    var selectedEditPointIndex by remember(controller.selectedTrip?.id) { mutableIntStateOf(0) }
 
     val statusText = when {
         controller.isPaused -> strings.text(UiTextAutopilot.STATUS_PAUSED)
-        controller.isWaitingForFix -> "Waiting for fix"
+        controller.hasPendingFlightConfirmation -> strings.text(UiTextAutopilot.FLIGHT_AWAITING_CONFIRM)
+        controller.isRecordingFlight -> strings.text(UiTextAutopilot.FLIGHT_RECORDING)
+        controller.isNoGpsSignal -> strings.text(UiTextAutopilot.FLIGHT_NO_GPS)
+        controller.lastStartedNextLegTitle != null && controller.isRecordingActive ->
+            "${strings.text(UiTextAutopilot.FLIGHT_STARTED_NEXT)}: ${controller.lastStartedNextLegTitle}"
         controller.isRecordingActive -> strings.text(UiTextAutopilot.STATUS_LIVE)
         replayActive -> "Replay"
         else -> strings.text(UiTextAutopilot.STATUS_OFF)
@@ -354,11 +359,29 @@ fun LiveTripScreen(
                     }
                 }
                 2 -> {
+                    LiveTripPointBoundaryEditor(
+                        strings = strings,
+                        samples = samples,
+                        segments = segments,
+                        selectedIndex = selectedEditPointIndex,
+                        canSplitBackendTrip = controller.selectedTrip?.let { t ->
+                            !controller.isRecordingActive &&
+                                !controller.prefs.onDeviceOnly &&
+                                controller.prefs.cloudTrackSync &&
+                                controller.consents.cloudTrackSync &&
+                                controller.captureSession?.isTripLocalOnly(t.id) != true
+                        } == true,
+                        conflictMessage = controller.topologyConflictMessage,
+                        onSelectIndex = { selectedEditPointIndex = it },
+                        onSplitTripAtSample = { pt -> controller.splitTripAtSample(pt) },
+                        onOverrideModeAtSample = { seg, mode -> controller.overrideSegmentMode(seg.id, mode) },
+                        onReloadTrip = { controller.reloadSelectedTrip() }
+                    )
                     if (controller.canUndoEdit) {
                         OutlinedButton(
                             onClick = controller::undoLastEdit,
                             modifier = Modifier.testTag("autopilot-segments-undo")
-                        ) { Text("Undo last edit") }
+                        ) { Text(strings.text(UiTextAutopilot.EDITOR_UNDO)) }
                     }
                     if (segments.isEmpty()) {
                         EmptyTabHint("Recorded or synced transport segments appear here.")
@@ -590,7 +613,8 @@ fun LiveTripScreen(
                 },
                 replayFraction = if (replayActive) replayFraction else null,
                 privacyZones = controller.privacyZones,
-                flightKey = focusedFlight?.key
+                flightKey = focusedFlight?.key,
+                highlightedSampleSeq = if (selectedTab == 2) samples.getOrNull(selectedEditPointIndex)?.sequenceNo else null
             )
 
             // Floating map controls (2D/3D, Zoom +/-, Recenter)

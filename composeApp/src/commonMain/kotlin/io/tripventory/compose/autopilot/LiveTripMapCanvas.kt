@@ -62,7 +62,8 @@ fun LiveTripMapCanvas(
     replayFraction: Float? = null,
     privacyZones: List<io.tripventory.shared.autopilot.LocalPrivacyZone> = emptyList(),
     modifier: Modifier = Modifier,
-    flightKey: String? = null
+    flightKey: String? = null,
+    highlightedSampleSeq: Long? = null
 ) {
     var ringsLoaded by remember { mutableStateOf(WorldMapData.isLoaded) }
     LaunchedEffect(Unit) {
@@ -258,6 +259,16 @@ fun LiveTripMapCanvas(
                 drawCircle(Color(0x55F59E0B), radius = 12f, center = p)
                 drawCircle(Color(0xFFF59E0B), radius = 6f, center = p)
                 drawCircle(Color(0xFFFFFBEB), radius = 2.5f, center = p)
+            }
+
+            // 3b. Highlighted point-boundary marker (public samples only — never reveals hidden points)
+            if (highlightedSampleSeq != null) {
+                projection.allPublicSamples.firstOrNull { it.sequenceNo == highlightedSampleSeq }?.let { pt ->
+                    val hp = toScreen(pt.longitude, pt.latitude, pt.altitudeMeters)
+                    drawCircle(Color(0x6638BDF8), radius = 16f, center = hp)
+                    drawCircle(Color(0xFF38BDF8), radius = 8f, center = hp)
+                    drawCircle(Color(0xFFFFFFFF), radius = 3.5f, center = hp)
+                }
             }
 
             // 4. Current/active marker halo

@@ -44,7 +44,8 @@ private val ALLOWED_SCOPES = setOf("TRIP", "SEGMENT", "JOURNEY")
 class RoadTripSegmentService(
     private val jdbc: JdbcTemplate,
     private val timelineLock: UserTimelineLock,
-    private val objectMapper: ObjectMapper
+    private val objectMapper: ObjectMapper,
+    private val topology: RoadTripTopologyService
 ) {
     fun listSegments(userId: UUID, tripId: UUID): List<RoadTripSegmentDto> {
         ensureTripOwned(userId, tripId)
@@ -196,106 +197,11 @@ class RoadTripSegmentService(
         recordEditOp(userId, tripId, UUID.randomUUID(), "METADATA", mapOf("title" to (title ?: ""), "journeyId" to (journeyUuid?.toString() ?: "")))
     }
 
-    @Transactional
-    fun splitTrip(userId: UUID, tripId: UUID, request: SplitRoadTripRequestDto): Map<String, String> {
-        timelineLock.lockIfExists(userId)
-        val mutationId = parseUuid(request.clientMutationId, "clientMutationId")
-        existingEditOpId(userId, mutationId)?.let { return mapOf("operationId" to it.toString(), "tripId" to tripId.toString()) }
-        val row = jdbc.query(
-            """SELECT e.id, e.activity_id, e.title, e.travel_mode, e.capture_mode, e.status, e.journey_id
-                 FROM road_trip_entry e
-                 JOIN activity a ON a.id = e.activity_id AND a.user_id = e.user_id
-                WHERE e.id = ? AND e.user_id = ? AND a.deleted_at IS NULL""".trimIndent(),
-            { rs, _ ->
-                mapOf(
-                    "activityId" to rs.getObject("activity_id", UUID::class.java).toString(),
-                    "title" to rs.getString("title"),
-                    "mode" to rs.getString("travel_mode"),
-                    "captureMode" to rs.getString("capture_mode"),
-                    "status" to rs.getString("status"),
-                    "journeyId" to (rs.getObject("journey_id", UUID::class.java)?.toString() ?: "")
-                )
-            },
-            tripId, userId
-        ).firstOrNull() ?: throw NotFoundException("Road trip not found")
+    fun splitTrip(userId: UUID, tripId: UUID, request: SplitRoadTripRequestDto): Map<String, String> =
+        topology.splitTrip(userId, tripId, request)
 
-        ensureNoCapturedTrackTopologyEdit(userId, tripId)
-        val newActivityId = UUID.randomUUID()
-        val newTripId = UUID.randomUUID()
-        val splitInstant = Instant.ofEpochMilli(request.splitAtEpochMillis)
-        val journeyUuid = row["journeyId"]?.takeIf { it.isNotBlank() }?.let(UUID::fromString)
-
-        val isGps = row["captureMode"] == "GPS_RECORDING"
-        jdbc.update(
-            "INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at) VALUES (?, ?, 'CAR_TRIP', 'COMPLETED', NULL, NULL)",
-            newActivityId, userId
-        )
-        jdbc.update(
-            """INSERT INTO road_trip_entry(id, activity_id, user_id, title, travel_mode, capture_mode, status, started_at, ended_at, journey_id, row_version)
-               VALUES (?, ?, ?, ?, ?, ?, 'COMPLETED', ?, ?, ?, 1)""".trimIndent(),
-            newTripId, newActivityId, userId,
-            request.newTripTitle?.trim()?.takeIf { it.isNotEmpty() }?.take(140) ?: "${row["title"]} (part 2)",
-            row["mode"], row["captureMode"],
-            if (isGps) Timestamp.from(splitInstant) else null,
-            if (isGps) Timestamp.from(splitInstant) else null,
-            journeyUuid
-        )
-        val movedIds = jdbc.query(
-            "SELECT id FROM road_trip_segment WHERE user_id = ? AND trip_id = ? AND start_sequence_no > ? FOR UPDATE",
-            { rs, _ -> rs.getObject("id", UUID::class.java).toString() },
-            userId, tripId, request.splitSequenceNo
-        )
-        val movedCount = jdbc.update(
-            "UPDATE road_trip_segment SET trip_id = ?, row_version = row_version + 1, updated_at = now() WHERE user_id = ? AND trip_id = ? AND start_sequence_no > ?",
-            newTripId, userId, tripId, request.splitSequenceNo
-        )
-        if (movedCount != movedIds.size) throw staleTopology("Trip segments changed during split")
-        recordEditOp(userId, tripId, mutationId, "SPLIT", mapOf("splitTripId" to newTripId.toString(), "splitSequenceNo" to request.splitSequenceNo, "movedSegmentIds" to movedIds))
-        return mapOf("operationId" to mutationId.toString(), "firstTripId" to tripId.toString(), "secondTripId" to newTripId.toString())
-    }
-
-    @Transactional
-    fun mergeTrips(userId: UUID, request: MergeRoadTripsRequestDto): Map<String, String> {
-        timelineLock.lockIfExists(userId)
-        val mutationId = parseUuid(request.clientMutationId, "clientMutationId")
-        val firstId = parseUuid(request.firstTripId, "firstTripId")
-        val secondId = parseUuid(request.secondTripId, "secondTripId")
-        if (firstId == secondId) throw ConflictException("Cannot merge a trip with itself")
-        ensureTripOwned(userId, firstId)
-        ensureTripOwned(userId, secondId)
-        existingEditOpId(userId, mutationId)?.let { return mapOf("operationId" to it.toString(), "mergedTripId" to firstId.toString()) }
-        ensureNoCapturedTrackTopologyEdit(userId, firstId, secondId)
-
-        val movedIds = jdbc.query(
-            "SELECT id FROM road_trip_segment WHERE user_id = ? AND trip_id = ? FOR UPDATE",
-            { rs, _ -> rs.getObject("id", UUID::class.java).toString() },
-            userId, secondId
-        )
-        val movedCount = jdbc.update(
-            "UPDATE road_trip_segment SET trip_id = ?, row_version = row_version + 1, updated_at = now() WHERE user_id = ? AND trip_id = ?",
-            firstId, userId, secondId
-        )
-        if (movedCount != movedIds.size) throw staleTopology("Trip segments changed during merge")
-        if (!request.mergedTitle.isNullOrBlank()) {
-            jdbc.update(
-                "UPDATE road_trip_entry SET title = ?, row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?",
-                request.mergedTitle!!.trim().take(140), firstId, userId
-            )
-        }
-        // Soft-delete the absorbed trip (preserves history/audit per OD-08).
-        val secondActivityId = jdbc.queryForObject(
-            "SELECT activity_id FROM road_trip_entry WHERE id = ? AND user_id = ?",
-            UUID::class.java, secondId, userId
-        )
-        if (secondActivityId != null) {
-            jdbc.update(
-                "UPDATE activity SET status_before_delete = status, status = 'SOFT_DELETED', deleted_at = now(), updated_at = now() WHERE id = ? AND user_id = ?",
-                secondActivityId, userId
-            )
-        }
-        recordEditOp(userId, firstId, mutationId, "MERGE", mapOf("mergedSecondTripId" to secondId.toString(), "movedSegmentIds" to movedIds))
-        return mapOf("operationId" to mutationId.toString(), "mergedTripId" to firstId.toString())
-    }
+    fun mergeTrips(userId: UUID, request: MergeRoadTripsRequestDto): Map<String, String> =
+        topology.mergeTrips(userId, request)
 
     @Transactional
     fun flightSplit(userId: UUID, tripId: UUID, request: FlightSplitRequestDto): FlightSplitResponseDto {
@@ -432,125 +338,11 @@ class RoadTripSegmentService(
         return FlightSplitResponseDto(tripId.toString(), flightId.toString(), nextTripId?.toString(), null, mutationId.toString())
     }
 
-    @Transactional
-    fun undoLastOp(userId: UUID, tripId: UUID): Map<String, Any> {
-        timelineLock.lockIfExists(userId)
-        ensureTripOwned(userId, tripId)
-        val op = jdbc.query(
-            """SELECT o.id, o.op_kind, o.snapshot_json::text AS snap
-                 FROM road_trip_edit_op o
-                WHERE o.user_id = ? AND o.trip_id = ? AND o.op_kind <> 'UNDO'
-                  AND NOT EXISTS (
-                      SELECT 1 FROM road_trip_edit_op u
-                       WHERE u.user_id = o.user_id AND u.op_kind = 'UNDO'
-                         AND u.snapshot_json->>'undoneOpId' = o.id::text
-                  )
-                ORDER BY o.created_at DESC LIMIT 1""".trimIndent(),
-            { rs, _ -> Triple(rs.getObject("id", UUID::class.java), rs.getString("op_kind"), rs.getString("snap")) },
-            userId, tripId
-        ).firstOrNull() ?: throw NotFoundException("No editable operation to undo")
-
-        val node = objectMapper.readTree(op.third)
-        when (op.second) {
-            "MERGE" -> {
-                val secondId = snapshotUuid(node.get("mergedSecondTripId"))
-                val moved = snapshotSegmentIds(node)
-                if (secondId == tripId) throw staleTopology("Invalid merge history")
-                ensureNoCapturedTrackTopologyEdit(userId, tripId, secondId)
-                // Never pull a moved segment from another trip, even if it is still owned
-                // by the same account. Verify the whole snapshot before any mutation.
-                if (!lockedSegmentIds(userId, tripId).containsAll(moved) || lockedSegmentIds(userId, secondId).isNotEmpty()) {
-                    throw staleTopology("Merge cannot be undone because segment ownership changed")
-                }
-                moveExactSegments(userId, tripId, secondId, moved)
-                val restored = jdbc.update(
-                    """UPDATE activity a SET status = COALESCE(a.status_before_delete, 'COMPLETED'), deleted_at = NULL, updated_at = now()
-                       FROM road_trip_entry e WHERE e.id = ? AND e.user_id = ? AND a.id = e.activity_id AND a.user_id = e.user_id
-                         AND a.status = 'SOFT_DELETED' AND a.deleted_at IS NOT NULL""".trimIndent(),
-                    secondId, userId
-                )
-                if (restored != 1) throw staleTopology("The merged trip has already been changed")
-            }
-            "SPLIT" -> {
-                val splitId = snapshotUuid(node.get("splitTripId"))
-                val moved = snapshotSegmentIds(node)
-                if (splitId == tripId) throw staleTopology("Invalid split history")
-                ensureNoCapturedTrackTopologyEdit(userId, tripId, splitId)
-                // Older split snapshots omitted their moved IDs. Fail closed rather than
-                // moving all current destination rows, which may include unrelated edits.
-                if (lockedSegmentIds(userId, splitId) != moved) {
-                    throw staleTopology("Split cannot be undone because segment ownership changed")
-                }
-                moveExactSegments(userId, splitId, tripId, moved)
-                val deleted = jdbc.update(
-                    """UPDATE activity a SET status_before_delete = a.status, status = 'SOFT_DELETED', deleted_at = now(), updated_at = now()
-                       FROM road_trip_entry e WHERE e.id = ? AND e.user_id = ? AND a.id = e.activity_id AND a.user_id = e.user_id
-                         AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'""".trimIndent(),
-                    splitId, userId
-                )
-                if (deleted != 1) throw staleTopology("The split trip has already been changed")
-            }
-            // These operations have no server-side restoration implementation. Segment
-            // mode/privacy undo is a normal owner/trip-scoped upsert from the local history.
-            else -> throw ConflictException("This operation cannot be undone through topology history", kind = "TRIP_UNDO_UNSUPPORTED")
-        }
-        recordEditOp(userId, tripId, UUID.randomUUID(), "UNDO", mapOf("undoneOpId" to op.first.toString(), "undoneKind" to op.second))
-        return mapOf("undoneOpId" to op.first.toString(), "undoneKind" to op.second)
-    }
+    fun undoLastOp(userId: UUID, tripId: UUID): Map<String, Any> =
+        topology.undoLastOp(userId, tripId)
 
     private fun staleTopology(message: String): ConflictException =
         ConflictException(message, kind = "TRIP_SEGMENT_OWNERSHIP_CONFLICT")
-
-    private fun snapshotUuid(node: JsonNode?): UUID =
-        node?.let { runCatching { UUID.fromString(it.asString()) }.getOrNull() }
-            ?: throw staleTopology("Incomplete or invalid trip topology history")
-
-    private fun snapshotSegmentIds(node: JsonNode): Set<UUID> {
-        val ids = node.get("movedSegmentIds")?.takeIf { it.isArray }
-            ?: throw staleTopology("Trip topology history does not identify its original segments")
-        val parsed: List<UUID> = ids.values().map { snapshotUuid(it) }
-        if (parsed.size != parsed.toSet().size) throw staleTopology("Invalid duplicate segment history")
-        return parsed.toSet()
-    }
-
-    private fun lockedSegmentIds(userId: UUID, tripId: UUID): Set<UUID> = jdbc.query(
-        "SELECT id FROM road_trip_segment WHERE user_id = ? AND trip_id = ? FOR UPDATE",
-        { rs, _ -> rs.getObject("id", UUID::class.java) }, userId, tripId
-    ).toSet()
-
-    private fun moveExactSegments(userId: UUID, from: UUID, to: UUID, segments: Set<UUID>) {
-        segments.forEach { id ->
-            val changed = jdbc.update(
-                "UPDATE road_trip_segment SET trip_id = ?, row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ? AND trip_id = ?",
-                to, id, userId, from
-            )
-            if (changed != 1) throw staleTopology("Segment no longer belongs to its original trip")
-        }
-    }
-
-    /** The current topology operations move segment metadata, not point rows.
-     * Moving a protection range away from its original GPS fixes would expose them.
-     * Preserve the recording and reject the edit until point-aware split/merge/undo exists.
-     */
-    private fun ensureNoCapturedTrackTopologyEdit(userId: UUID, vararg tripIds: UUID) {
-        // The append path takes this same trip-row lock. A no-point check must not race
-        // a concurrent upload, and an active recording could append after this edit.
-        for (id in tripIds.distinct().sorted()) {
-            val recording = jdbc.query(
-                "SELECT capture_mode, status FROM road_trip_entry WHERE user_id = ? AND id = ? FOR UPDATE",
-                { rs, _ -> rs.getString("capture_mode") == "GPS_RECORDING" && rs.getString("status") == "RECORDING" },
-                userId, id
-            ).singleOrNull() ?: throw NotFoundException("Road trip not found")
-            val hasPoints = jdbc.queryForObject(
-                "SELECT EXISTS(SELECT 1 FROM road_trip_track_point WHERE user_id = ? AND road_trip_id = ?)",
-                Boolean::class.java, userId, id
-            ) == true
-            if (recording || hasPoints) throw ConflictException(
-                "GPS trip split, merge or topology undo is unavailable until recorded point privacy can be preserved",
-                kind = "GPS_TRACK_TOPOLOGY_UNSUPPORTED"
-            )
-        }
-    }
 
     private fun ensureTripOwned(userId: UUID, tripId: UUID) {
         val count = jdbc.queryForObject(
@@ -914,7 +706,7 @@ class TravelTogetherService(private val jdbc: JdbcTemplate) {
     }
 }
 
-private fun parseUuid(raw: String, field: String): UUID =
+internal fun parseUuid(raw: String, field: String): UUID =
     runCatching { UUID.fromString(raw.trim()) }.getOrElse { throw IllegalArgumentException("Invalid UUID for $field") }
 
 private fun stableUuidOrNull(raw: String): UUID? =

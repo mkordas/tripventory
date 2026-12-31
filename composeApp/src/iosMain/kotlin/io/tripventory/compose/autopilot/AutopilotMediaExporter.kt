@@ -93,7 +93,7 @@ actual object AutopilotMediaExporter {
             } finally {
                 NSFileManager.defaultManager.removeItemAtPath(temp, null)
             }
-            return "PNG · $path"
+            return "Exported PNG poster · tripventory-$safeRatio-poster.png (${w}x${h}, ${png.size / 1024} KB)"
         }
 
         val fps = 15
@@ -183,8 +183,8 @@ actual object AutopilotMediaExporter {
             }
         }
         check(writer.status == AVAssetWriterStatusCompleted && fm.fileExistsAtPath(outPath) &&
-            (fm.attributesOfItemAtPath(outPath, null)?.get(platform.Foundation.NSFileSize) as? NSNumber)?.longLongValue?.let { it > 0L } == true) { "Encoded iOS MP4 file missing at $outPath" }
-        return "Exported H.264 MP4 (${w}x${h}, ${clampedDuration}s): $outPath"
+            (fm.attributesOfItemAtPath(outPath, null)?.get(platform.Foundation.NSFileSize) as? NSNumber)?.longLongValue?.let { it > 0L } == true) { "Encoded iOS MP4 output is missing or empty" }
+        return "Exported H.264 MP4 · tripventory-$safeRatio-${clampedDuration}s.mp4 (${w}x${h}, ${clampedDuration}s)"
     }
 
     actual fun cancel() {
