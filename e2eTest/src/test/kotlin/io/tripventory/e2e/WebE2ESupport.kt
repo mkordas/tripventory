@@ -43,6 +43,28 @@ internal fun isDisconnectedSnapshotRead(method: String, url: String, failure: St
 internal fun isDisconnectedSnapshotConsole(url: String, message: String, expectedUrl: String?): Boolean =
     expectedUrl != null && url == expectedUrl && message == "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
 
+/** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
+internal fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
+    val width = image.width
+    val height = image.height
+    if (width < 30 || height < 12) return false
+    fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
+    val columns = (width * 15 / 100 until width * 85 / 100 step maxOf(1, width / 100)).toList()
+    // Material's 48 dp touch target includes a 4 dp vertical inset around
+    // its painted 40 dp outline. The rim is at offset 4, not within 0..3.
+    // Include the boundary; still require both high-coverage contrasting edges.
+    val edgeRows = 0..maxOf(2, height / 10)
+    fun edge(bottom: Boolean): Boolean {
+        val interior = if (bottom) height * 84 / 100 else height * 16 / 100
+        return edgeRows.any { distance ->
+            val row = if (bottom) height - 1 - distance else distance
+            columns.count { column -> kotlin.math.abs(luma(image.getRGB(column, row)) -
+                luma(image.getRGB(column, interior))) >= 10 } * 100 >= columns.size * 85
+        }
+    }
+    return edge(false) && edge(true)
+}
+
 /**
  * Browser E2E for the actual Compose Multiplatform Wasm UI. Android and iOS reuse this same App()
  * composable and shared reducer/API client; this suite verifies the shared UI flow through a real browser.
@@ -799,25 +821,6 @@ abstract class WebE2ESupport {
         locator("#visit-place-search").waitFor()
     }
 
-    /** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
-    private fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
-        val width = image.width
-        val height = image.height
-        if (width < 30 || height < 12) return false
-        fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
-        val columns = (width * 15 / 100 until width * 85 / 100 step maxOf(1, width / 100)).toList()
-        val edgeRows = 0 until maxOf(2, height / 10)
-        fun edge(bottom: Boolean): Boolean {
-            val interior = if (bottom) height * 84 / 100 else height * 16 / 100
-            return edgeRows.any { distance ->
-                val row = if (bottom) height - 1 - distance else distance
-                columns.count { column -> kotlin.math.abs(luma(image.getRGB(column, row)) -
-                    luma(image.getRGB(column, interior))) >= 10 } * 100 >= columns.size * 85
-            }
-        }
-        return edge(false) && edge(true)
-    }
-
     protected fun Page.openOverviewDetails(countries: Boolean = false) {
         locator("#navigation-overview").clickCompose()
         waitForCondition { url().endsWith("#/overview") }
@@ -828,6 +831,8 @@ abstract class WebE2ESupport {
         val geometry = locator(listOf(
             "main-scroll-list", toggleId, contentId, "explore-hub", "explore-map-screen",
             "first-atlas-skip", "explore-ledger-screen", "explore-ledger-loading", "navigation-overview",
+            "overview-disclosure-predecessors-ready", "overview-disclosure-shelf-ready",
+            "overview-unvisited-airports-loading", "offline-copy-notice", "experience-wow-calendar",
         ).joinToString(", ") { "#$it" })
         data class Rect(val x: Double, val y: Double, val width: Double, val height: Double)
         data class Node(val id: String, val rect: Rect?, val enabled: Boolean)
@@ -913,6 +918,9 @@ abstract class WebE2ESupport {
                 kotlin.math.abs(before.y - after.y) < 1.0 && kotlin.math.abs(before.width - after.width) < 1.0 &&
                 kotlin.math.abs(before.height - after.height) < 1.0
 
+        fun sameOptional(before: Rect?, after: Rect?) =
+            if (after == null) before == null else unchanged(before, after)
+
         fun reveal(opened: Boolean): Snapshot {
             val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
             var stableTarget: Rect? = null
@@ -923,6 +931,10 @@ abstract class WebE2ESupport {
             var nextWheelNs = 0L
             var lastSample = ""
             var nudgedUnpaintedTrigger = false
+            var previousPaint: ByteArray? = null
+            var matchingPaintFrames = 0
+            var paintStableSince = 0L
+            fun resetPaint() { previousPaint = null; matchingPaintFrames = 0; paintStableSince = 0L }
             while (System.nanoTime() < deadline) {
                 val snapshot = sample(deadline)
                 if (snapshot == null) {
@@ -952,7 +964,13 @@ abstract class WebE2ESupport {
                 val clip = viewport?.let { clippedViewport(it, snapshot) }
                 lastSample = "list=$viewport target=$target clip=$clip"
                 if (viewport != null && target != null && clip != null && target.inside(clip)) {
-                    if (!opened && nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
+                    // The button can already be visible while earlier Overview cards,
+                    // storage notices or the One Away shelf still change its canvas position.
+                    val entrySettled = nodes.count("overview-disclosure-predecessors-ready") == 1 &&
+                        nodes.count("overview-disclosure-shelf-ready") == 1 &&
+                        nodes.count("overview-unvisited-airports-loading") == 0
+                    if (!opened && (nodes.singleOrNull { it.id == toggleId }?.enabled != true || !entrySettled)) {
+                        resetPaint()
                         stableTarget = null
                         stableViewport = null
                         stableClip = null
@@ -962,6 +980,7 @@ abstract class WebE2ESupport {
                     if (unchanged(stableTarget, target) && unchanged(stableViewport, viewport) && unchanged(stableClip, clip)) {
                         stableFrames++
                     } else {
+                        resetPaint()
                         stableTarget = target
                         stableViewport = viewport
                         stableClip = clip
@@ -980,10 +999,17 @@ abstract class WebE2ESupport {
                             val live = sample(deadline)
                             val liveTarget = live?.nodes?.bounds(toggleId)
                             val liveList = live?.nodes?.bounds("main-scroll-list")
-                            if (painted == null || !hasOverviewDisclosureOutline(painted) || live == null ||
+                            if (pixels == null || painted == null || !hasOverviewDisclosureOutline(painted) || live == null ||
                                 live.route != "#/overview" || liveTarget == null || liveList == null ||
                                 !unchanged(target, liveTarget) || !unchanged(viewport, liveList) ||
+                                live.nodes.count("overview-disclosure-predecessors-ready") != 1 ||
+                                live.nodes.count("overview-disclosure-shelf-ready") != 1 ||
+                                live.nodes.count("overview-unvisited-airports-loading") != 0 ||
+                                !sameOptional(nodes.bounds("offline-copy-notice"), live.nodes.bounds("offline-copy-notice")) ||
+                                !sameOptional(nodes.bounds("explore-hub"), live.nodes.bounds("explore-hub")) ||
+                                !sameOptional(nodes.bounds("experience-wow-calendar"), live.nodes.bounds("experience-wow-calendar")) ||
                                 live.nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
+                                resetPaint()
                                 stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
                                 // One bounded real scroll below the preceding airport cards allows the
                                 // layout to rebind; never click an unverified rectangle or retry a click.
@@ -995,12 +1021,21 @@ abstract class WebE2ESupport {
                                 }
                                 continue
                             }
+                            // Geometry alone can lag the actual canvas. Reuse the canonical
+                            // painted-control rule: three identical real frames over 350 ms
+                            // (not a sleep), each followed by fresh viewport/layout checks.
+                            if (previousPaint?.contentEquals(pixels) == true) matchingPaintFrames++ else {
+                                matchingPaintFrames = 0; paintStableSince = System.nanoTime()
+                            }
+                            previousPaint = pixels
+                            if (matchingPaintFrames < 2 || System.nanoTime() - paintStableSince < 350_000_000L) continue
                             mouse().click(liveTarget.x + liveTarget.width / 2.0, liveTarget.y + liveTarget.height / 2.0)
                         }
                         return snapshot
                     }
                     continue
                 }
+                resetPaint()
                 stableTarget = null
                 stableViewport = null
                 stableClip = null

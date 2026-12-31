@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -515,7 +516,14 @@ internal fun OverviewDiscovery(
             countryNames = countryNames,
             onShowOnMap = onShowHuntOnMap,
         )
-        if (active && onOpenEntity != null) ExperienceWowCalendar(api, accountNamespace, allSights, collectionScores, onOpenEntity)
+        if (active && onOpenEntity != null) {
+            // An empty/failed completed One Away read is just as settled as a populated one.
+            Box(Modifier.fillMaxWidth().then(
+                if (lastMembers != null) Modifier.testTag("overview-disclosure-shelf-ready") else Modifier
+            )) {
+                ExperienceWowCalendar(api, accountNamespace, allSights, collectionScores, onOpenEntity)
+            }
+        }
 
         OverviewDisclosureButton(
             label = strings.text(UiTextWorld.OVERVIEW_PLACES_AND_SETS),

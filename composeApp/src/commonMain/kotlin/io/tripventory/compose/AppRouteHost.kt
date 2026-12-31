@@ -316,7 +316,13 @@ internal fun AppRouteHost(
                     // Scrolled content must stop below the status bar. Focused detail pads inside its own list instead.
                     val topInset = if (chrome.focusedNarrowDetail) Modifier else
                         Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                    Column(modifier = Modifier.weight(1f).fillMaxSize().then(topInset)) {
+                    Column(modifier = Modifier.weight(1f).fillMaxSize().then(topInset).then(
+                        if (route == AppRoute.Overview && !dashboardState.loading && !airportCatalogueRefreshPending &&
+                            flightHistoryAvailability != FlightHistoryAvailability.LOADING &&
+                            (overviewSights.sights != null || overviewSights.loadError) &&
+                            (!overviewPrefs.showRarityVaultPreview || !rarestFinds.loading))
+                            Modifier.testTag("overview-disclosure-predecessors-ready") else Modifier
+                    )) {
                         OfflineModeNotice()
                         DevBuildBadge(
                             enabled = showDeveloperBadge,
