@@ -149,3 +149,33 @@ jobs:
       - name: Validate backlog graph
         if: ${{ !cancelled() }}
         run: SKIP_GH=1 bash scripts/backlog-item.sh --doctor
+      - name: Select catalogue checks for this PR
+        id: catalogue
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.claim-only.outputs.confirmed != 'true' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/ci-catalogue-checks.sh "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+      - name: Test ANAC airport importer offline
+        if: ${{ !cancelled() && steps.catalogue.outputs.anac == 'true' }}
+        timeout-minutes: 5
+        run: |
+          echo 'Live ANAC source verification NOT RUN; previous download timed out. Use manual dispatch or verified local snapshot. Unit tests are not evidence of live data.' >> "$GITHUB_STEP_SUMMARY"
+          python3 -m unittest discover -s scripts/tests -p 'test_import_anac_airports.py'
+      - name: Test Statistics Canada airport importer offline
+        if: ${{ !cancelled() && steps.catalogue.outputs.statcan == 'true' }}
+        timeout-minutes: 5
+        run: |
+          echo 'Live source verification: NOT RUN. Statistics Canada returned HTTP 403 to the previous CI runs. Use workflow_dispatch for a live review or the local snapshot option. Passing tests do not certify new data.' >> "$GITHUB_STEP_SUMMARY"
+          python3 -m unittest discover -s scripts/tests -p 'test_import_statcan_airports.py'
+      - name: Validate attraction achievements
+        if: ${{ !cancelled() && steps.catalogue.outputs.achievements == 'true' }}
+        timeout-minutes: 5
+        run: |
+          python3 scripts/validate-attraction-achievements.py
+          python3 -m unittest discover -s scripts/tests -p test_attraction_achievements.py
+      - name: Validate Top 1000 research
+        if: ${{ !cancelled() && steps.catalogue.outputs.research == 'true' }}
+        timeout-minutes: 5
+        run: |
+          bash docs/research/top-1000/ci.sh

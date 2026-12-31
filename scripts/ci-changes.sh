@@ -54,6 +54,7 @@ while IFS= read -r f; do
     scripts/ci-queue-report.py|scripts/tests/test_ci_queue_report.py) ;; # required changes job tests the standalone read-only diagnostic
     scripts/pr-head-age.py|scripts/tests/test_pr_head_age.py) ;; # the required changes job runs the dedicated suite
     scripts/release-plan.sh) ;; # release-check owns the planner and runs its real fixture
+    scripts/ci-catalogue-checks.sh) ;; # PR checks runs all four groups on selector changes
     scripts/ci-workflow-lint-needed.sh) ;; # required changes job exercises the actual selector
     .github/workflows/gradle-dependency-snapshot.yml) ;; # changes job runs actionlint; the workflow submits from main only
     .github/workflows/wasm-build-comparison.yml) ;; # manual-only diagnostics, syntax covered by the required changes job

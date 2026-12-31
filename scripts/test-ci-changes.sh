@@ -130,6 +130,7 @@ run_case "screenshot plus iOS" "true false false true false" $'scripts/pr-screen
 run_case "screenshot plus Android" "true true true false true" $'scripts/publish-evidence.sh\nandroidApp/src/main/AndroidManifest.xml'
 run_case "screenshot plus core workflow" "true true true true false" $'scripts/pr-screenshots.py\n.github/workflows/ci.yml'
 run_case "screenshot plus unknown script" "true true true true false" $'scripts/pr-screenshots.py\nscripts/new-unclassified-tool.sh'
+run_case "PR catalogue selector only" "false false false false false" "scripts/ci-catalogue-checks.sh"
 run_case "classifier edit" "true true true true false" $'scripts/ci-changes.sh'
 run_case "shared iOS" "true false false true false" $'shared/src/iosMain/kotlin/Platform.kt'
 run_case "Top 1000 research workflow only" "false false false false false" ".github/workflows/top-1000-research.yml"
@@ -482,5 +483,33 @@ echo followup >> "$tmp/docs/a.md"; git_run commit -qam unrelated-live-main
 TEST_MAIN_BASE="$fork" check_lint "main lint: non-first-parent success falls back" true main-push ""
 unset -f gh timeout
 unset GITHUB_REPOSITORY TEST_MAIN_BASE TEST_MAIN_MARKER
+
+# PR checks shares one runner across four independent path filters.
+check_catalogue() {
+  local name=$1 expected=$2 got
+  got="$(cd "$tmp" && bash "$root/scripts/ci-catalogue-checks.sh" HEAD^ HEAD)" || {
+    echo "FAIL $name: selector failed"; fail=1; return
+  }
+  got="$(printf '%s\n' "$got" | sed -n 's/=true$//p' | paste -sd' ' -)"
+  if [ "$got" = "$expected" ]; then echo "ok   $name"; else echo "FAIL $name: expected '$expected' got '$got'"; fail=1; fi
+}
+check_catalogue "catalogue: unrelated docs" ""
+catalogue=backend/src/main/resources/catalogue
+mkdir -p "$tmp/$catalogue/sets" "$tmp/scripts"
+echo set > "$tmp/$catalogue/sets/example.tsv"
+git_run add -A; git_run commit -qm shared-catalogue
+check_catalogue "catalogue: shared set" "achievements research"
+git_run mv "$catalogue/sets/example.tsv" scripts/import-anac-airports.py
+git_run commit -qm move-out-of-sets
+check_catalogue "catalogue: both sides of rename" "anac achievements research"
+echo airport > "$tmp/$catalogue/airport-passengers.tsv"
+git_run add -A; git_run commit -qm passengers
+check_catalogue "catalogue: passenger data" "statcan"
+echo check > "$tmp/scripts/ci-catalogue-checks.sh"
+git_run add -A; git_run commit -qm selector
+check_catalogue "catalogue: selector change" "anac statcan achievements research"
+if (cd "$tmp" && bash "$root/scripts/ci-catalogue-checks.sh" missing-base HEAD 2>/dev/null); then
+  echo "FAIL catalogue: unknown base accepted"; fail=1
+fi
 
 [ "$fail" -eq 0 ] && echo "all ci-changes cases passed" || { echo "ci-changes tests FAILED" >&2; exit 1; }

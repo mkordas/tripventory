@@ -1,14 +1,5 @@
 name: Statistics Canada importer tests and optional live review
 on:
-  pull_request:
-    paths:
-      - 'scripts/import-statcan-airports.py'
-      - 'scripts/tests/test_import_statcan_airports.py'
-      - 'scripts/data/statcan-airport-identities.tsv'
-      - 'scripts/lib/ourairports-offline.sh'
-      - 'backend/src/main/resources/catalogue/airport-passengers.tsv'
-      - 'backend/src/main/resources/catalogue/airport-historical-codes.tsv'
-      - '.github/workflows/statcan-airport-review.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,9 +13,6 @@ jobs:
           persist-credentials: false
       - timeout-minutes: 5
         run: python3 -m unittest discover -s scripts/tests -p 'test_import_statcan_airports.py'
-      - if: github.event_name == 'pull_request'
-        run: |
-          echo 'Live source verification: NOT RUN. Statistics Canada returned HTTP 403 to the previous CI runs. Use workflow_dispatch for a live review or the local snapshot option. Passing tests do not certify new data.' >> "$GITHUB_STEP_SUMMARY"
       - if: github.event_name == 'workflow_dispatch'
         run: |
           source scripts/lib/ourairports-offline.sh
