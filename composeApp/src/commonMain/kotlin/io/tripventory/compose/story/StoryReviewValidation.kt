@@ -2,19 +2,26 @@ package io.tripventory.compose.story
 
 import io.tripventory.shared.api.StoryReconstructionDto
 import io.tripventory.shared.api.StoryFlightDraftDto
+import io.tripventory.shared.api.StoryMissingFlightDto
 
 internal fun StoryReconstructionDto.hasUnresolvedSelectedVisit(): Boolean =
     (journeys.filter { it.included }.flatMap { it.visits } + standaloneVisits).any {
         it.included && (it.needsResolution || it.geoEntityId == null)
     }
 
-// The reconstruction service represents an unresolved airport pair as “from → to”.
-internal fun String.isMissingFlight(): Boolean =
-    split(" → ").let { it.size == 2 && it.all(String::isNotBlank) }
+internal val StoryFlightDraftDto.needsAirportChoice: Boolean
+    get() = included && (
+        (originAirportId == null && originOptions.isNotEmpty()) ||
+            (destinationAirportId == null && destinationOptions.isNotEmpty())
+        )
 
-internal fun StoryReconstructionDto.hasMissingFlight() = unresolvedMentions.any { it.isMissingFlight() }
+internal fun StoryReconstructionDto.hasPendingAirportChoice(): Boolean =
+    standaloneFlights.any { it.needsAirportChoice } ||
+        journeys.any { journey -> journey.included && journey.flights.any { it.needsAirportChoice } }
 
-internal fun StoryReconstructionDto.withAddedFlight(flight: StoryFlightDraftDto, missing: String?): StoryReconstructionDto {
+internal fun StoryReconstructionDto.hasMissingFlight() = missingFlights.isNotEmpty()
+
+internal fun StoryReconstructionDto.withAddedFlight(flight: StoryFlightDraftDto, missing: StoryMissingFlightDto?): StoryReconstructionDto {
     val departure = requireNotNull(flight.departureDate)
     val index = standaloneFlights.indexOfFirst { next ->
         val date = next.departureDate
@@ -24,7 +31,7 @@ internal fun StoryReconstructionDto.withAddedFlight(flight: StoryFlightDraftDto,
     flights.add(if (index < 0) flights.size else index, flight)
     return copy(
         standaloneFlights = flights,
-        unresolvedMentions = if (missing == null) unresolvedMentions else unresolvedMentions - missing
+        missingFlights = if (missing == null) missingFlights else missingFlights.filterNot { it.clientKey == missing.clientKey }
     )
 }
 

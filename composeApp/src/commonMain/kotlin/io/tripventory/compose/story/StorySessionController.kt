@@ -4,6 +4,7 @@ import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.platform.StoryAudioSession
 import io.tripventory.compose.platform.StoryRecordingState
 import io.tripventory.shared.api.StoryFlightDraftDto
+import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.api.CreateStoryDraftRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryCandidatePlaceDto
@@ -71,7 +72,7 @@ internal data class StorySessionUiState(
     val rejectedSuggestions: Set<String> = emptySet(),
     val justTheTownKeys: Set<String> = emptySet(),
     val clearedOriginKeys: Set<String> = emptySet(),
-    val resolvedFlightRoutes: Map<String, String> = emptyMap(),
+    val resolvedFlightRoutes: Map<String, StoryMissingFlightDto> = emptyMap(),
     val answeredBirthYear: Int? = null,
     val answeredBase: PlaceDto? = null
 )
@@ -724,7 +725,7 @@ internal class StorySessionController(
             // Removing a manual replacement reopens the specific missing segment.
             val next = current.copy(
                 standaloneFlights = flights.filterNot { it.clientKey == fKey },
-                unresolvedMentions = current.unresolvedMentions + route
+                missingFlights = current.missingFlights + route
             )
             _state.update { it.copy(reconstruction = next, resolvedFlightRoutes = resolved - fKey) }
             recompute(next)
@@ -738,21 +739,23 @@ internal class StorySessionController(
         recompute(updated)
     }
 
-    fun addFlight(flight: StoryFlightDraftDto, missing: String?) {
+    fun addFlight(flight: StoryFlightDraftDto, missing: StoryMissingFlightDto?) {
         val snapshot = _state.value
         val current = snapshot.reconstruction ?: return
         if (!loginCurrent() || snapshot.saving || snapshot.recomputing) return
-        if (missing != null && (!missing.isMissingFlight() || missing !in current.unresolvedMentions)) return
+        val original = if (missing == null) null else {
+            current.missingFlights.singleOrNull { it.clientKey == missing.clientKey } ?: return
+        }
         if (flight.originAirportId == null || flight.destinationAirportId == null ||
             flight.originAirportId == flight.destinationAirportId || flight.departureDate == null) return
         val key = "sf-${Uuid.random()}"
         val next = current.withAddedFlight(
-            flight.copy(clientKey = key, needsPassengerConfirmation = snapshot.booking, included = true), missing
+            flight.copy(clientKey = key, needsPassengerConfirmation = snapshot.booking, included = true), original
         )
         _state.update {
             it.copy(
                 reconstruction = next, saveError = null,
-                resolvedFlightRoutes = if (missing == null) it.resolvedFlightRoutes else it.resolvedFlightRoutes + (key to missing)
+                resolvedFlightRoutes = if (original == null) it.resolvedFlightRoutes else it.resolvedFlightRoutes + (key to original)
             )
         }
         recompute(next)
@@ -882,7 +885,9 @@ internal class StorySessionController(
         if (!loginCurrent()) return
         val snapshot = _state.value
         val current = snapshot.reconstruction ?: return
-        if (snapshot.saving || !reviewRevision.canSave || current.hasUnresolvedSelectedVisit() || current.hasMissingFlight()) return
+        if (snapshot.saving || !reviewRevision.canSave || current.hasUnresolvedSelectedVisit() ||
+            current.hasMissingFlight() || current.hasPendingAirportChoice()
+        ) return
         _state.update { it.copy(saving = true, saveError = null) }
         val gen = draftGeneration
         scope.launch {
@@ -988,7 +993,8 @@ internal class StorySessionController(
                         standaloneVisits = current.standaloneVisits,
                         standaloneFlights = current.standaloneFlights,
                         suppressedMentions = current.suppressedMentions,
-                        unresolvedMentions = current.unresolvedMentions
+                        unresolvedMentions = current.unresolvedMentions,
+                        missingFlights = current.missingFlights
                     )
                 )
                 if (currentGeneration(gen) && reviewRevision.succeed(token)) {

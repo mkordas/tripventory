@@ -1,10 +1,7 @@
 package io.tripventory.intelligence.infrastructure.gemini
 
-import io.tripventory.intelligence.application.ExtractedFlight
-import io.tripventory.intelligence.application.ExtractedJourney
-import io.tripventory.intelligence.application.ExtractedLeg
-import io.tripventory.intelligence.application.ExtractedStory
-import io.tripventory.intelligence.application.ExtractedStoryVisit
+import io.tripventory.story.application.FlightSegmentReconstructor
+import io.tripventory.intelligence.application.StoryIntent
 import io.tripventory.intelligence.application.TravelTextExtractionException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -28,8 +25,6 @@ class GeminiStoryParserAdapterTest {
     private fun airportCodes(place: String): List<String> = when (place.lowercase()) {
         "oslo" -> listOf("OSL")
         "berlin" -> listOf("BER")
-        "dubai" -> listOf("DXB", "DWC")
-        "colombo" -> listOf("CMB")
         else -> emptyList()
     }
 
@@ -37,158 +32,16 @@ class GeminiStoryParserAdapterTest {
         val builder = RestClient.builder().baseUrl("https://gemini.example")
         val server = MockRestServiceServer.bindTo(builder).build()
         val adapter = GeminiStoryParserAdapter(
-            builder.build(), "gemini-2.5-flash", mapper, retryDelayMs = 1, airportCodes = ::airportCodes
+            builder.build(), "gemini-2.5-flash", mapper, retryDelayMs = 1
         )
         return adapter to server
-    }
-
-    @Test
-    fun conflictingAirportCannotBeSavedThroughDuplicateLegOrExplicitCode() {
-        val flight = ExtractedFlight(
-            originPlace = "Dubai", originIata = "BER", destinationPlace = "Colombo", destinationIata = "CMB"
-        )
-        val story = ExtractedStory(
-            journeys = listOf(ExtractedJourney(
-                legs = listOf(ExtractedLeg(originPlace = "Dubai", destinationPlace = "Colombo")),
-                flights = listOf(flight)
-            )),
-            unresolvedMentions = listOf("other", "Dubai → Colombo", "DXB -> CMB", "Dubai → Colombo")
-        )
-        val result = PolishFlightCommand.normalize("Lot z Dubaju do Kolombo 2 maja 2024", story, ::airportCodes)
-        assertTrue(result.standaloneFlights.isEmpty())
-        assertEquals(listOf("other", "Dubaju → Kolombo"), result.unresolvedMentions)
-        val explicit = PolishFlightCommand.normalize("Lot z BER do CMB 2 maja 2024", story, ::airportCodes)
-        assertTrue(explicit.standaloneFlights.isEmpty())
-        assertEquals(listOf("other", "BER → CMB"), explicit.unresolvedMentions)
-    }
-
-    @Test
-    fun spokenCodesMatchNamedEndpointsAndClearStaleRouteWarnings() {
-        val flight = ExtractedFlight(
-            originPlace = "Dubai", originIata = "DXB", destinationPlace = "Colombo", destinationIata = "CMB"
-        )
-        val story = ExtractedStory(
-            standaloneFlights = listOf(flight),
-            unresolvedMentions = listOf("DXB → CMB", "other", "Dubai → Colombo", "DXB → CMB")
-        )
-        val result = PolishFlightCommand.normalize("Lot z DXB do CMB 2 maja 2024", story, ::airportCodes)
-        assertEquals(listOf(flight.copy(departureDate = "2024-05-02")), result.standaloneFlights)
-        assertEquals(listOf("other"), result.unresolvedMentions)
-    }
-
-    @Test
-    fun noisyDubaiConnectionMatchesCodeOnlyFlightsAndMixedPolishSpellings() {
-        val outbound = ExtractedFlight(originPlace = "Krakow", destinationPlace = "Dubaj")
-        val connection = ExtractedFlight(originIata = "DXB", destinationIata = "CMB")
-        val returning = ExtractedFlight(originIata = "CMB", destinationIata = "DXB")
-        val home = ExtractedFlight(originPlace = "Dubai", destinationPlace = "Kraków")
-        val story = ExtractedStory(standaloneFlights = listOf(home, returning, outbound, connection))
-        val result = PolishFlightCommand.normalize(
-            "No-daj mój lot z Krakowa do Dubaju, który wylot do Colombo 12 stycznia 2018 " +
-                "oraz powrotny z Kolombo do Dubaju i z Dubai do Krakowa 6 lutego 2018.",
-            story, ::airportCodes
-        )
-        assertTrue(result.unresolvedMentions.isEmpty())
-        assertEquals(
-            listOf(
-                outbound.copy(originPlace = "Kraków", destinationPlace = "Dubai", departureDate = "2018-01-12"),
-                connection.copy(departureDate = "2018-01-12"),
-                returning.copy(departureDate = "2018-02-06"),
-                home.copy(departureDate = "2018-02-06")
-            ),
-            result.standaloneFlights
-        )
-    }
-
-    @Test
-    fun matchesNamedExonymsWithoutChangingProviderEnglishNames() {
-        val first = ExtractedFlight(originPlace = "London", destinationPlace = "Munich")
-        val second = ExtractedFlight(originPlace = "Munich", destinationPlace = "Dubai")
-        val result = PolishFlightCommand.normalize(
-            "Lot z Londynu do Monachium i z Monachium do Dubaju 9 września 2020",
-            ExtractedStory(standaloneFlights = listOf(second, first))
-        )
-        assertEquals(listOf(first, second).map { it.copy(departureDate = "2020-09-09") }, result.standaloneFlights)
-        assertTrue(result.unresolvedMentions.isEmpty())
-    }
-
-    @Test
-    fun matchesReversedFlightsBeforeApplyingSpokenDatesAndDropsUnsupportedTimes() {
-        val outbound = ExtractedFlight(originPlace = "Warszawa", destinationPlace = "Berlin", flightNumber = "LO123")
-        val inbound = ExtractedFlight(originPlace = "Berlin", destinationPlace = "Warszawa", flightNumber = "LO124")
-        val story = ExtractedStory(
-            journeys = listOf(ExtractedJourney(flights = listOf(inbound.copy(arrivalDate = "2026-03-01")))),
-            standaloneFlights = listOf(outbound.copy(
-                departureDate = "2026-03-01", arrivalDate = "2026-03-02", departureTime = "23:00", arrivalTime = "01:00"
-            ))
-        )
-        val result = PolishFlightCommand.normalize(
-            "No daj moj lot z Warszawy do Berlina 29. lutego 2024 r., i powrot z Berlina do Warszawy 2 pazdziernika 2024 roku.",
-            story
-        )
-        assertEquals(
-            listOf(outbound.copy(departureDate = "2024-02-29"), inbound.copy(departureDate = "2024-10-02")),
-            result.standaloneFlights
-        )
-        assertTrue(result.unresolvedMentions.isEmpty())
-    }
-
-    @Test
-    fun missingConnectionAndWrongRouteSurfaceWithoutEndpointVisits() {
-        val first = ExtractedFlight(originPlace = "Krakow", destinationPlace = "Berlin")
-        val story = ExtractedStory(
-            journeys = listOf(ExtractedJourney(
-                visits = listOf(ExtractedStoryVisit("Berlin")),
-                legs = listOf(ExtractedLeg(originPlace = "Krakow", destinationPlace = "Berlin")),
-                flights = listOf(first, ExtractedFlight(originPlace = "Berlin", destinationPlace = "Paris"))
-            )),
-            standaloneVisits = listOf(ExtractedStoryVisit("Oslo")),
-            unresolvedMentions = listOf("other")
-        )
-        val text = "Dodaj lot z Krakowa do Berlina i dalej do Oslo 8 marca 2024"
-        val result = PolishFlightCommand.normalize(text, story)
-        assertEquals(listOf(first.copy(originPlace = "Kraków", departureDate = "2024-03-08")), result.standaloneFlights)
-        assertEquals(listOf("other", "Berlina → Oslo"), result.unresolvedMentions)
-        assertTrue(result.journeys.isEmpty())
-        assertTrue(result.standaloneVisits.isEmpty())
-        assertEquals(story, PolishFlightCommand.normalize("$text. Zwiedziłem Oslo.", story))
-        assertEquals(
-            listOf("Krakowa → Berlina", "Berlina → Oslo"),
-            PolishFlightCommand.normalize(text, ExtractedStory()).unresolvedMentions
-        )
-    }
-
-    @Test
-    fun recoversMissingConnectionOnlyForAnEntireFlightCommand() {
-        val flight = ExtractedFlight(originPlace = "Berlin", destinationPlace = "Oslo", destinationIata = "OSL")
-        val journey = ExtractedJourney(
-            visits = listOf(ExtractedStoryVisit("Berlin")),
-            legs = listOf(
-                ExtractedLeg(originPlace = "Krakow", destinationPlace = "Berlin"),
-                ExtractedLeg(originPlace = "Berlin", destinationPlace = "Oslo")
-            ),
-            flights = listOf(flight)
-        )
-        val story = ExtractedStory(journeys = listOf(journey))
-        val command = "Dodaj lot z Krakowa do Berlina i z Berlina do Oslo 8 marca 2024"
-        val result = PolishFlightCommand.normalize(command, story)
-        assertEquals(
-            listOf(
-                ExtractedFlight(originPlace = "Kraków", destinationPlace = "Berlin", departureDate = "2024-03-08"),
-                flight.copy(departureDate = "2024-03-08")
-            ),
-            result.standaloneFlights
-        )
-        assertEquals(story, PolishFlightCommand.normalize("$command. Zwiedziłem też Berlin.", story))
-        assertEquals(story, PolishFlightCommand.normalize(command.replace("8 marca", "31 lutego"), story))
-        assertEquals(story, PolishFlightCommand.normalize("Odwołany $command", story))
     }
 
     @Test
     fun connectedFlightCommandPreservesEachDirectionWithoutVisitsOrGroundLegs() {
         val (adapter, server) = adapter()
         val payload = """
-            {"journeys":[{
+            {"intent":"FLIGHTS_ONLY","journeys":[{
                 "visits":[{"rawMention":"Berlina"},{"rawMention":"Oslo"},{"rawMention":"Berlina"}],
                 "legs":[{"travelMode":"UNKNOWN"}],
                 "flights":[
@@ -203,11 +56,12 @@ class GeminiStoryParserAdapterTest {
             mapOf("candidates" to listOf(mapOf("content" to mapOf("parts" to listOf(mapOf("text" to payload))))))
         )
         server.expect(method(HttpMethod.POST)).andRespond(withSuccess(envelope, MediaType.APPLICATION_JSON))
-        val result = adapter.extractStory(
-            "No-daj mój lot z Krakowa do Berlina, który wylot do Oslo 12 stycznia 2018 " +
-                "oraz powrotny z Oslo do Berlina i z Berlina do Krakowa 6 lutego 2018.",
-            todayIso = "2026-12-22"
-        )
+        val text = "No-daj mój lot z Krakowa do Berlina, który wylot do Oslo 12 stycznia 2018 " +
+                "oraz powrotny z Oslo do Berlina i z Berlina do Krakowa 6 lutego 2018."
+        val raw = adapter.extractStory(text, todayIso = "2026-12-22")
+        assertEquals(StoryIntent.FLIGHTS_ONLY, raw.intent)
+        assertEquals(1, raw.journeys.size)
+        val result = FlightSegmentReconstructor.normalize(text, raw, ::airportCodes)
         server.verify()
         assertTrue(result.journeys.isEmpty())
         assertTrue(result.standaloneVisits.isEmpty())

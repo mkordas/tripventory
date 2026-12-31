@@ -282,6 +282,14 @@ data class StoryParseRequestDto(
 )
 
 @Serializable
+data class StoryMissingFlightDto(
+    val clientKey: String,
+    val origin: String,
+    val destination: String,
+    val departureDate: String? = null
+)
+
+@Serializable
 data class StoryRecomputeRequestDto(
     val journeys: List<StoryJourneyDraftDto>,
     val suggestions: List<SignaturePlaceSuggestionDto> = emptyList(),
@@ -297,7 +305,8 @@ data class StoryRecomputeRequestDto(
     val standaloneVisits: List<StoryVisitDraftDto> = emptyList(),
     val standaloneFlights: List<StoryFlightDraftDto> = emptyList(),
     val suppressedMentions: List<StorySuppressedMentionDto> = emptyList(),
-    val unresolvedMentions: List<String> = emptyList()
+    val unresolvedMentions: List<String> = emptyList(),
+    val missingFlights: List<StoryMissingFlightDto> = emptyList()
 )
 
 @Serializable
@@ -319,7 +328,8 @@ data class StoryReconstructionDto(
     val inferredBaseSuggestion: InferredBaseDto? = null,
     val aiAvailable: Boolean = true,
     val transcript: String? = null,
-    val truncated: Boolean = false
+    val truncated: Boolean = false,
+    val missingFlights: List<StoryMissingFlightDto> = emptyList()
 )
 
 @Serializable

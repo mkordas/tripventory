@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.shared.api.StoryFlightDraftDto
+import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.api.StoryReconstructionDto
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -321,7 +322,9 @@ class StoryHorizonVisualJvmTest {
             for (missing in listOf(false, true)) {
                 val draft = StoryReconstructionDto(
                     standaloneFlights = if (missing) flights.dropLast(1) else flights,
-                    unresolvedMentions = if (missing) listOf("Berlin → Kraków") else emptyList()
+                    missingFlights = if (missing) {
+                        listOf(StoryMissingFlightDto("missing-4", "Berlin", "Kraków", "2018-02-06"))
+                    } else emptyList()
                 )
                 var toggled: String? = null
                 renderAndVerify("review-$width-missing-$missing", width, height, scale, plStrings) {

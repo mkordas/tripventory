@@ -45,6 +45,7 @@ import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.shared.api.StoryFlightDraftDto
+import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.flight.needsTimes
 import io.tripventory.shared.flight.storyFlightNumber
 
@@ -60,8 +61,8 @@ internal fun UiStrings.flightSaveLabel(count: Int): String = text(
 
 @Composable
 internal fun MissingFlightPanel(
-    missing: List<String>, editor: String?, enabled: Boolean, onEditor: (String?) -> Unit,
-    onAdd: (StoryFlightDraftDto, String?) -> Unit, onEditTranscript: () -> Unit
+    missing: List<StoryMissingFlightDto>, editor: String?, enabled: Boolean, onEditor: (String?) -> Unit,
+    onAdd: (StoryFlightDraftDto, StoryMissingFlightDto?) -> Unit, onEditTranscript: () -> Unit
 ) {
     val strings = LocalUiStrings.current
     Surface(
@@ -78,12 +79,15 @@ internal fun MissingFlightPanel(
                 enabled = enabled, modifier = Modifier.testTag("story-review-edit-text")
             ) { Text(strings.text(UiTextStory.REVIEW_EDIT_TEXT)) }
             missing.forEachIndexed { index, route ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(route.substringBefore(" → "), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(18.dp))
-                    Text(route.substringAfter(" → "), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
+                key(route.clientKey) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(route.origin, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(18.dp))
+                        Text(route.destination, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
+                    }
+                    route.departureDate?.let { Text(strings.date(it), style = MaterialTheme.typography.bodyMedium) }
+                    AddFlight(route, index, editor, enabled, onEditor) { onAdd(it, route) }
                 }
-                AddFlight(route, index, editor, enabled, onEditor) { onAdd(it, route) }
             }
         }
     }
@@ -91,25 +95,31 @@ internal fun MissingFlightPanel(
 
 @Composable
 private fun AddFlight(
-    id: String, index: Int, editor: String?, enabled: Boolean, onEditor: (String?) -> Unit,
+    missing: StoryMissingFlightDto?, index: Int, editor: String?, enabled: Boolean, onEditor: (String?) -> Unit,
     onAdd: (StoryFlightDraftDto) -> Unit
 ) {
     if (LocalStoryAirports.current == null) return
     val strings = LocalUiStrings.current
+    val id = missing?.let { "missing-${it.clientKey}" } ?: ADD_FLIGHT
     if (editor == id) {
         var proposed by remember(id) { mutableStateOf<StoryFlightDraftDto?>(null) }
-        StoryFlightEditor(StoryFlightDraftDto("manual-$index", dateUnknown = true),
+        val date = missing?.departureDate
+        StoryFlightEditor(
+            StoryFlightDraftDto("manual-$index", departureDate = date, dateUnknown = date == null, timePrecision = "DATE_ONLY"),
             onApply = {
-                if (id == ADD_FLIGHT) {
+                if (missing == null) {
                     onEditor(null)
                     onAdd(it)
                 } else proposed = it
             },
             onCancel = { onEditor(null) })
-        proposed?.let { replacement ->
+        if (missing != null) proposed?.let { replacement ->
+            val route = listOfNotNull(
+                "${missing.origin} – ${missing.destination}", date?.let(strings::date)
+            ).joinToString(" · ")
             AlertDialog(
                 onDismissRequest = { proposed = null },
-                title = { Text(strings.text(UiTextStory.FLIGHT_CONFIRM, id.replace(" → ", " – "))) },
+                title = { Text(strings.text(UiTextStory.FLIGHT_CONFIRM, route)) },
                 text = {
                     Text("${replacement.originIata} – ${replacement.destinationIata} · " +
                         strings.date(requireNotNull(replacement.departureDate)))
@@ -170,7 +180,7 @@ internal fun CompactStoryFlights(
                 FlightRow(flight, editor, enabled, onEditor, onToggle, onUpdate)
             }
         }
-        if (allowAdd) AddFlight(ADD_FLIGHT, 0, editor, enabled, onEditor, onAdd)
+        if (allowAdd) AddFlight(null, 0, editor, enabled, onEditor, onAdd)
     }
 }
 
@@ -184,9 +194,12 @@ private fun FlightRow(
     val key = flight.clientKey
     val editing = editor == key
     val focus = LocalFocusManager.current
-    val route = listOfNotNull(flight.originIata, flight.destinationIata).joinToString(" → ")
+    val route = listOfNotNull(
+        flight.originIata ?: flight.originLabel, flight.destinationIata ?: flight.destinationLabel
+    ).joinToString(" → ")
     val toggle = strings.text(if (flight.included) UiTextStory.REVIEW_REMOVE else UiTextStory.REVIEW_RESTORE)
-    val warning = flight.included && flight.needsTimes
+    val needsTimes = flight.included && flight.needsTimes
+    val warning = needsTimes || flight.needsAirportChoice
     Surface(
         shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, if (warning) TripventorySemanticColors.warning else scheme.outlineVariant),
@@ -224,7 +237,9 @@ private fun FlightRow(
                 strings.text(UiTextStory.FLIGHT_PLANNED).takeIf { flight.status == "PLANNED" }
             )
             if (info.isNotEmpty()) Text(info.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-            if (warning && !editing) Text(strings.text(UiTextStory.FLIGHT_ADD_TIMES),
+            if (flight.needsAirportChoice && !editing) Text(strings.text(UiTextStory.FLIGHT_PICK),
+                style = MaterialTheme.typography.labelMedium, color = TripventorySemanticColors.warning)
+            if (needsTimes && !editing) Text(strings.text(UiTextStory.FLIGHT_ADD_TIMES),
                 style = MaterialTheme.typography.labelMedium, color = TripventorySemanticColors.warning)
             if (editing) StoryFlightEditor(flight,
                 onApply = { onEditor(null); onUpdate(it) }, onCancel = { onEditor(null) })

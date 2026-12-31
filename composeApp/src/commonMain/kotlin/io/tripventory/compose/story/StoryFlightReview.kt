@@ -89,7 +89,7 @@ internal fun StoryFlightCard(
     val focus = LocalFocusManager.current
     var editing by remember { mutableStateOf(false) }
     val needsTimes = flight.included && flight.needsTimes
-    val warn = needsTimes || flight.needsPassengerConfirmation
+    val warn = needsTimes || flight.needsAirportChoice || flight.needsPassengerConfirmation
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = scheme.surfaceContainerHigh,
@@ -132,6 +132,14 @@ internal fun StoryFlightCard(
                         color = scheme.onSurfaceVariant
                     )
                 }
+            }
+            if (flight.needsAirportChoice && !editing) {
+                Text(
+                    strings.text(UiTextStory.FLIGHT_PICK),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TripventorySemanticColors.warning,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
             }
             if (needsTimes && !editing) {
                 Text(
@@ -233,7 +241,7 @@ internal fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFligh
                     )
                 },
                 enabled = numberValid && problem == null && origin.first != null && destination.first != null &&
-                    (date.isNotBlank() || flight.originAirportId != null),
+                    (date.isNotBlank() || flight.originAirportId != null || flight.needsAirportChoice),
                 modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-apply")
             ) { Text(strings.text(UiText.COMMON_OK)) }
         }

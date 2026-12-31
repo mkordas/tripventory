@@ -1,6 +1,9 @@
 package io.tripventory.compose.story
 
+import io.tripventory.shared.api.AirportOptionDto
 import io.tripventory.shared.api.StoryFlightDraftDto
+import io.tripventory.shared.api.StoryJourneyDraftDto
+import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.api.StoryReconstructionDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,6 +23,22 @@ class StoryFlightReviewTest {
     )
 
     @Test
+    fun onlyIncludedFlightsWithUnselectedAirportOptionsBlockSaving() {
+        val options = listOf(AirportOptionDto("DXB", "DXB", "Dubai"), AirportOptionDto("DWC", "DWC", "Al Maktoum"))
+        val inbound = flights.first().copy(destinationAirportId = null, destinationLabel = "Dubai", destinationOptions = options)
+        val onward = flights[1].copy(originAirportId = null, originLabel = "Dubai", originOptions = options)
+        val review = StoryReconstructionDto(standaloneFlights = listOf(inbound, onward) + flights.drop(2))
+        assertEquals(4, review.standaloneFlights.size)
+        assertTrue(review.hasPendingAirportChoice())
+        val selected = inbound.copy(destinationAirportId = "DXB", destinationIata = "DXB")
+        assertFalse(review.copy(standaloneFlights = listOf(selected, onward.copy(included = false))).hasPendingAirportChoice())
+        assertFalse(inbound.copy(destinationOptions = emptyList()).needsAirportChoice)
+        val journey = StoryJourneyDraftDto("j", "Connection", flights = listOf(onward))
+        assertTrue(StoryReconstructionDto(journeys = listOf(journey)).hasPendingAirportChoice())
+        assertFalse(StoryReconstructionDto(journeys = listOf(journey.copy(included = false))).hasPendingAirportChoice())
+    }
+
+    @Test
     fun onlyAConnectedRoundTripGetsDirectionLabels() {
         assertEquals(2, flights.roundTripSplit())
         assertNull(flights.drop(1).roundTripSplit())
@@ -30,10 +49,11 @@ class StoryFlightReviewTest {
 
     @Test
     fun missingRoutesBlockSaveUntilEachIsSuppliedAndNonFlightWarningsSurvive() {
-        val first = "Krakow → Berlin"
-        val last = "Berlin → Krakow"
+        val first = StoryMissingFlightDto("first", "Krakow", "Berlin", "2018-01-12")
+        val last = StoryMissingFlightDto("last", "Berlin", "Krakow", "2018-02-06")
         val initial = StoryReconstructionDto(
-            standaloneFlights = flights.subList(1, 3), unresolvedMentions = listOf(first, last, "Museum")
+            standaloneFlights = flights.subList(1, 3),
+            missingFlights = listOf(first, last), unresolvedMentions = listOf("Museum")
         )
         assertTrue(initial.hasMissingFlight())
         val partial = initial.withAddedFlight(flights.last(), last)
@@ -42,5 +62,20 @@ class StoryFlightReviewTest {
         assertFalse(complete.hasMissingFlight())
         assertEquals(listOf("Museum"), complete.unresolvedMentions)
         assertEquals(flights, complete.standaloneFlights)
+    }
+
+    @Test
+    fun repairingOneDuplicatePreservesTheOtherAndIgnoresArrowsInFreeText() {
+        val first = StoryMissingFlightDto("one", "Kraków", "Berlin", "2018-01-12")
+        val second = first.copy(clientKey = "two")
+        val notes = listOf("Museum → Gallery")
+        val initial = StoryReconstructionDto(missingFlights = listOf(first, second), unresolvedMentions = notes)
+        val partial = initial.withAddedFlight(flights.first(), second)
+        assertEquals(listOf(first), partial.missingFlights)
+        assertTrue(partial.hasMissingFlight())
+        val complete = partial.withAddedFlight(flights.first().copy(clientKey = "another"), first)
+        assertFalse(complete.hasMissingFlight())
+        assertEquals(notes, complete.unresolvedMentions)
+        assertEquals(2, complete.standaloneFlights.size)
     }
 }

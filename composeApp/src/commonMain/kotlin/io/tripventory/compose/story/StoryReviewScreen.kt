@@ -63,6 +63,7 @@ import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryAssumptionDto
 import io.tripventory.shared.api.StoryCandidatePlaceDto
 import io.tripventory.shared.api.StoryFlightDraftDto
+import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
 import io.tripventory.shared.api.StoryReconstructionDto
 import io.tripventory.shared.api.StoryVisitDraftDto
@@ -95,7 +96,7 @@ internal fun StoryReviewScreen(
     onUpdateVisit: (journeyKey: String?, updated: StoryVisitDraftDto) -> Unit,
     onToggleFlightIncluded: (journeyKey: String?, flightKey: String) -> Unit,
     onUpdateFlight: (journeyKey: String?, updated: StoryFlightDraftDto) -> Unit,
-    onAddFlight: (StoryFlightDraftDto, String?) -> Unit,
+    onAddFlight: (StoryFlightDraftDto, StoryMissingFlightDto?) -> Unit,
     onRemoveAssumption: (assumptionKey: String) -> Unit,
     onAcceptBirthYear: (Int) -> Unit,
     travelDataApi: TravelDataApi,
@@ -130,12 +131,13 @@ internal fun StoryReviewScreen(
     val hasUnresolvedSelected = reconstruction.hasUnresolvedSelectedVisit()
     val includedFlights = includedJourneys.flatMap { it.flights } + reconstruction.standaloneFlights
     val missingTimes = includedFlights.any { it.included && it.needsTimes }
-    val missing = reconstruction.unresolvedMentions.filter { it.isMissingFlight() }
+    val missing = reconstruction.missingFlights
     val flightsOnly = reconstruction.journeys.isEmpty() && reconstruction.standaloneVisits.isEmpty() &&
         (reconstruction.standaloneFlights.isNotEmpty() || missing.isNotEmpty())
     var flightEditor by remember { mutableStateOf<String?>(null) }
     val canSave = flightEditor == null && missing.isEmpty() && !saving && !recomputing && recomputeError == null && totalToSave > 0 &&
-        !hasUnresolvedSelected && !missingTimes && (!needsPassenger || passengerNameMatches == true)
+        !hasUnresolvedSelected && !reconstruction.hasPendingAirportChoice() && !missingTimes &&
+        (!needsPassenger || passengerNameMatches == true)
 
     Column(modifier = modifier.fillMaxSize().testTag("story-review-screen")) {
         Column(
@@ -505,7 +507,7 @@ internal fun StoryReviewScreen(
         }
 
         StoryReviewNotices(
-            otherMentions = reconstruction.unresolvedMentions - missing.toSet(),
+            otherMentions = reconstruction.unresolvedMentions,
             needsPassenger = needsPassenger,
             passengerNameMatches = passengerNameMatches,
             onPassengerConfirmedChanged = onPassengerConfirmedChanged,

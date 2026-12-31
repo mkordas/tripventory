@@ -17,6 +17,7 @@ import io.tripventory.shared.api.StoryCommitResponseDto
 import io.tripventory.shared.api.StoryDraftDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
 import io.tripventory.shared.api.StoryFlightDraftDto
+import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.api.StoryParseRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryRecomputeRequestDto
@@ -622,11 +623,11 @@ class StorySessionControllerTest {
     @Test
     fun `unresolved connections block commit until a complete manual segment is recomputed`() = runTest {
         val api = FakeStoryApi()
-        val route = "Berlin → Oslo"
+        val route = StoryMissingFlightDto("missing-2", "Berlin", "Oslo", "2018-01-12")
         val first = StoryFlightDraftDto("sf-1", "KRK", "BER", departureDate = "2018-01-12", timePrecision = "DATE_ONLY")
-        api.parseHandler = { StoryReconstructionDto(standaloneFlights = listOf(first), unresolvedMentions = listOf(route)) }
+        api.parseHandler = { StoryReconstructionDto(standaloneFlights = listOf(first), missingFlights = listOf(route)) }
         api.recomputeHandler = { req ->
-            StoryReconstructionDto(standaloneFlights = req.standaloneFlights, unresolvedMentions = req.unresolvedMentions)
+            StoryReconstructionDto(standaloneFlights = req.standaloneFlights, missingFlights = req.missingFlights)
         }
         val controller = StorySessionController(this, api, FakeAudioSession(), audioSupported = false, debounceMs = 10L)
         controller.initialize(startVoice = false)
@@ -644,14 +645,14 @@ class StorySessionControllerTest {
         advanceUntilIdle()
         assertEquals(0, api.commitCount)
         val reviewed = requireNotNull(controller.state.value.reconstruction)
-        assertTrue(reviewed.unresolvedMentions.isEmpty())
+        assertTrue(reviewed.missingFlights.isEmpty())
         assertEquals(listOf("BER", "OSL"), reviewed.standaloneFlights.map { it.destinationAirportId })
         controller.toggleFlightIncluded(null, reviewed.standaloneFlights.last().clientKey)
         advanceUntilIdle()
         controller.commit()
         advanceUntilIdle()
         assertEquals(0, api.commitCount)
-        assertEquals(listOf(route), controller.state.value.reconstruction?.unresolvedMentions)
+        assertEquals(listOf(route), controller.state.value.reconstruction?.missingFlights)
         controller.addFlight(onward, route)
         advanceUntilIdle()
         controller.commit()
