@@ -3,6 +3,7 @@ package io.tripventory.e2e
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
@@ -37,6 +38,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         )
         var manageRequests = 0
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("WM401", "KRK", "SAB", "2020-05-04T08:00", "2020-05-04T12:15")
         context.route("$originUrl/**") { route ->
             if (!route.request().url().startsWith("$preview/")) {
                 route.fulfill(Route.FulfillOptions().setStatus(404).setBody("Expired preview"))
@@ -72,7 +74,13 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
                         airportSnapshots++
                         // Keep the real fixture identity; synthetic traffic makes one collection deterministic.
                         val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
-                        val krakow = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
+                        val airports = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
+                        // The tiny fixture has fewer than 30 airports. Omit Saba's traffic
+                        // here so this short runway cannot appear as a major hub as well.
+                        val saba = airports.single { it.get("iataCode").asString == "SAB" }
+                        saba.remove("annualPassengers")
+                        saba.remove("passengersYear")
+                        val krakow = airports
                             .single { it.get("iataCode").asString == "KRK" && it.get("lifecycleStatus").asString == "ACTIVE" }
                         visitedAirportId = krakow.get("geoEntityId").asString
                         krakow.addProperty("annualPassengers", 1_000_000)
@@ -131,6 +139,10 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
             megaHubs.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
             captureEvidence("preview-airport-collections-phone", stable = true)
         }
+        val jewel = airportSets.locator("#overview-world-set-crown_jewels")
+        assertThat(jewel).containsText("SAB")
+        assertThat(megaHubs).containsText("KRK")
+        assertThat(megaHubs).not().containsText("SAB")
         if (evidenceRequested("overview-airport-highlights-wide")) {
             page.setViewportSize(1440, 1000)
             megaHubs.scrollComposeInMainList(minimumStableMillis = 350L)
@@ -143,7 +155,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         }
         val catalogueCount = "Airports in this catalogue category:"
         assertEquals(0, airportSets.getByText(catalogueCount).count())
-        megaHubs.clickComposeInMainList(browserBottomInset = 104.0)
+        megaHubs.clickComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
         val details = page.locator("#overview-airport-highlight")
         val visitedAirport = details.locator("#overview-airport-${checkNotNull(visitedAirportId)}")
         visitedAirport.waitFor()
@@ -167,6 +179,33 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         assertEquals(1, page.locator("#discovery-card-close").count())
         details.locator("#discovery-card-close").clickCompose()
         details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        if (evidenceRequested("airport-jewel-shelf-phone")) {
+            val flightJewel = page.locator("#overview-world-set-crown_jewels")
+            // Records and manual entry can put this lazy item beyond the mounted rows.
+            val mainList = page.locator("#main-scroll-list")
+            for (step in 1..24) {
+                if (flightJewel.count() == 1) break
+                val pane = checkNotNull(mainList.boundingBox())
+                page.mouse().move(pane.x + 8.0, pane.y + pane.height / 2.0)
+                page.mouse().wheel(0.0, pane.height * 0.4)
+                try {
+                    flightJewel.waitFor(Locator.WaitForOptions().setTimeout(750.0))
+                } catch (_: com.microsoft.playwright.TimeoutError) {
+                    // Scroll to the next real viewport, then require the card and all facts below.
+                }
+            }
+            flightJewel.getByText("Airport Crown Jewels").waitFor()
+            flightJewel.getByText("SAB").waitFor()
+            flightJewel.getByText(java.util.regex.Pattern.compile("^1( known)? of 14$")).waitFor()
+            flightJewel.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
+            page.waitForCondition {
+                val card = flightJewel.boundingBox() ?: return@waitForCondition false
+                val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+                val list = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+                card.y >= list.y && card.height > 0 && card.y + card.height <= nav.y - 8
+            }
+            captureEvidence("airport-jewel-shelf-phone", stable = true)
+        }
         page.locator("#manage-preview").clickCompose()
         page.waitForCondition { manageRequests == 1 }
         // Explicit progress navigation must still demand the place catalogue.

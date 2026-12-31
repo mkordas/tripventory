@@ -77,6 +77,7 @@ internal data class OverviewAirportProjection(
     val rarest: AirportSnapshotEntryDto?,
     val sets: List<AirportSetProgress>,
     val historyIncomplete: Boolean,
+    val crownPartialCatalogue: AirportSetProgress? = null,
     val recordVisited: Set<String> = emptySet(),
 )
 
@@ -84,13 +85,19 @@ internal fun buildOverviewAirportProjection(
     airports: List<AirportSnapshotEntryDto>,
     visitedIds: Set<String>,
     historyKnown: Boolean = true,
+    crownJewelIatas: Set<String> = emptySet(),
     recordsAuthorized: Boolean = historyKnown,
 ): OverviewAirportProjection {
-    val allSets = AirportWorldSets.progress(airports, visitedIds)
+    // A catalogue that has not loaded is not a verified partial edition.
+    // Defer to the caller's loading or unavailable state until actual rows exist.
+    if (airports.isEmpty()) return OverviewAirportProjection(null, emptyList(), false)
+    val allSets = AirportWorldSets.progress(airports, visitedIds, crownJewelIatas, crownHistoryKnown = historyKnown)
     return OverviewAirportProjection(
         if (historyKnown && recordsAuthorized) RarestVisitedAirports.top(airports, visitedIds, limit = 1).firstOrNull() else null,
         allSets.filter { it.done > 0 },
         allSets.any { it.total > 0 } && !historyKnown,
+        allSets.firstOrNull { it.set == io.tripventory.shared.offline.airports.AirportWorldSet.CROWN_JEWELS &&
+            it.crownCoverage?.unavailable?.isNotEmpty() == true },
         visitedIds.takeIf { historyKnown && recordsAuthorized }.orEmpty(),
     )
 }
@@ -198,21 +205,24 @@ internal fun OverviewTravelCard(
     var selectionRevision by remember(login) { mutableIntStateOf(0) }
     var marking by remember(login, renderedProgressRevision) { mutableStateOf(false) }
     var showUnvisited by remember(login) { mutableStateOf(false) }
-    var airportProjection by remember(catalogue, accountNamespace, readCache, outbox, login) {
+    val catalogueRevision by catalogue.revision.collectAsState()
+    var airportProjection by remember(catalogue, accountNamespace, readCache, outbox, login, catalogueRevision) {
         mutableStateOf<PrivateHistoryProjection<OverviewAirportProjection>?>(null)
     }
-    var recordAirportEntries by remember(catalogue) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
-    var airportCatalogueAvailable by remember(catalogue, accountNamespace) { mutableStateOf(false) }
-    val catalogueRevision by catalogue.revision.collectAsState()
+    var recordAirportEntries by remember(catalogue, catalogueRevision, accountNamespace, login) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
+    var airportCatalogueAvailable by remember(catalogue, accountNamespace, catalogueRevision, login) { mutableStateOf(false) }
     val timelineAdmissionRevision = timelineReader?.admittedRevision?.collectAsState()?.value ?: 0L
     LaunchedEffect(catalogue, accountNamespace, catalogueRevision, readCache, outbox, flightProjectionRefreshKey,
         airportHistoryFrame.key, privateHistoryDenied, airportRecordFrame.key, airportRecordFrame.denied,
         timelineReader, timelineAdmissionRevision, login) {
         if (!ownerCurrent()) return@LaunchedEffect
         val stamp = readCache.privateReadRevocations.value
+        val requestedRevision = catalogueRevision
         val recordsAuthorizedAtRead = !briefingHistoryWasDenied(readCache)
         val airports = catalogue.all()
+        val crownJewelIatas = loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (catalogue.revision.value != requestedRevision) return@LaunchedEffect
         if (!ownerCurrent()) return@LaunchedEffect
         recordAirportEntries = airports
         airportCatalogueAvailable = airports.isNotEmpty()
@@ -232,13 +242,13 @@ internal fun OverviewTravelCard(
             recordAirportScopes.all { stamp.currentFor(readCache.privateReadRevocations.value, it) }
         val next = PrivateHistoryProjection(readCache, stamp,
             buildOverviewAirportProjection(airports, visitedIds, timedKnown && historicalKnown && visitsKnown,
-                recordsAuthorized = recordsCurrent))
-        if (ownerCurrent() && next.visible(readCache, privateAirportHistoryKeys) != null) airportProjection = next
+                crownJewelIatas = crownJewelIatas, recordsAuthorized = recordsCurrent))
+        if (ownerCurrent() && catalogue.revision.value == requestedRevision && next.visible(readCache, privateAirportHistoryKeys) != null) airportProjection = next
     }
-    val visibleAirportProjection = airportProjection?.takeIf { ownerCurrent() }?.visible(readCache, privateAirportHistoryKeys)
+    val visibleAirportProjection = airportProjection?.takeIf { ownerCurrent() && catalogue.revision.value == catalogueRevision }?.visible(readCache, privateAirportHistoryKeys)
     // The existing positive-airport shelf remains based on its independent
     // authorized sources. Lifetime records additionally require the flight pair.
-    val airportRecordProjection = airportProjection?.takeUnless { !ownerCurrent() || briefingHistoryWasDenied(readCache) }
+    val airportRecordProjection = airportProjection?.takeUnless { !ownerCurrent() || catalogue.revision.value != catalogueRevision || briefingHistoryWasDenied(readCache) }
         ?.takeIf { !airportRecordFrame.denied && it.visible(readCache, recordAirportScopes) != null }
     val rarestAirport = airportRecordProjection?.value?.rarest
     val airportSets = visibleAirportProjection?.sets.orEmpty()
@@ -680,6 +690,7 @@ internal fun OverviewTravelCard(
                     historyIncomplete = visibleAirportProjection?.historyIncomplete == true && !privateHistoryDenied,
                     prefs = sectionPrefs,
                     onToggle = onToggleSection,
+                    crownPartialCatalogue = visibleAirportProjection?.crownPartialCatalogue.takeUnless { privateHistoryDenied },
                 )
             }
             // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.

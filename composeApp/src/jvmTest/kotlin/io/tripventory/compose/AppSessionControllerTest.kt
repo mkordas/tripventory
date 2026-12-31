@@ -432,6 +432,82 @@ class AppSessionControllerTest {
     }
 
     @Test
+    fun `cold superseded history source leaves retryable state without exposing stale rows`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("old"))
+        s.api.flightsGate = CompletableDeferred()
+        val loading = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        s.cache.beginPrivateRead(OfflineReadCache.KEY_FLIGHTS)
+        s.api.flightsGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(loading.isCompleted)
+        assertEquals(FlightHistoryAvailability.UNAVAILABLE, s.controller.flightHistoryAvailability.value)
+        assertTrue(s.controller.state.value.savedFlights.isEmpty())
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        s.api.flights = listOf(flight("fresh"))
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("fresh"), s.controller.state.value.savedFlights.map { it.id })
+        s.controller.close()
+    }
+
+    @Test
+    fun `only the fresh timed lane is visible before the relevant date-only receipt in migrating storage`() = runTest {
+        val gate = CompletableDeferred<Boolean>()
+        val entered = CompletableDeferred<Unit>()
+        val root = "tripventory.store.cache.acct-a.${OfflineReadCache.KEY_DATE_ONLY_FLIGHTS}."
+        val primary = object : OfflineCacheStorage by MapStorage() {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                if (keys.any { it.startsWith(root) }) {
+                    entered.complete(Unit)
+                    return gate.await()
+                }
+                return true
+            }
+        }
+        val s = setup(storage = MigratingStorage(primary, MapStorage()))
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
+        val loading = launch { s.controller.loadMyFlights() }
+        entered.await()
+        assertFalse(loading.isCompleted)
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        gate.complete(true)
+        advanceUntilIdle()
+        assertTrue(loading.isCompleted)
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        s.controller.close()
+    }
+
+    @Test
+    fun `cancelled cold date read keeps authorized timed rows partial without a known total`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyGate = CompletableDeferred()
+        val load = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        load.cancel()
+        runCurrent()
+        assertTrue(load.isCompleted)
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        s.api.dateOnlyGate = null
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        s.controller.close()
+    }
+
+    @Test
     fun `both failed history sources stay unknown and retry recovers`() = runTest {
         val s = setup()
         s.api.timedFailure = true

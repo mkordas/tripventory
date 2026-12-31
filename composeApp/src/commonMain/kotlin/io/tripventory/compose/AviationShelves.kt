@@ -34,6 +34,7 @@ import io.tripventory.shared.flight.AircraftTypeInfo
 import io.tripventory.shared.flight.FleetEntry
 import io.tripventory.shared.flight.FlownAircraft
 import io.tripventory.shared.flight.PersonalFleet
+import io.tripventory.shared.offline.airports.AirportSetProgress
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -172,3 +173,12 @@ private fun FleetCard(entry: FleetEntry, strings: UiStrings) {
         }
     }
 }
+
+internal fun airportSetProgressText(set: AirportSetProgress, strings: UiStrings): String =
+    strings.text(if (set.crownProgressPartial) UiTextAviation.CROWN_KNOWN_PROGRESS else UiTextAviation.SETS_PROGRESS,
+        set.done, set.total)
+
+internal fun crownCatalogueNotice(set: AirportSetProgress, strings: UiStrings): String? =
+    set.crownCoverage?.takeIf { it.unavailable.isNotEmpty() }?.let {
+        strings.text(UiTextAviation.CROWN_CATALOGUE_PARTIAL, it.members.size, it.editionSize)
+    }

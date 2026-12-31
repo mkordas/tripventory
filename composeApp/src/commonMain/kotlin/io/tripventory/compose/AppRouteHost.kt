@@ -470,9 +470,9 @@ internal fun AppRouteHost(
             val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 rememberOverviewLedgerDemand(route, mainListState, accountNamespace)
             } else false
-            if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+            val overviewAnchorModifier = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
-            }
+            } else Modifier
             // On Web a reused lazy-list semantics node can keep its previous native
             // scroll bookkeeping after history navigation, while the retained Compose
             // list already paints at the correct offset. Separate the Overview
@@ -484,7 +484,7 @@ internal fun AppRouteHost(
             androidx.compose.foundation.text.selection.SelectionContainer {
               androidx.compose.runtime.key(overviewSemanticsOwner) { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier).then(overviewAnchorModifier),
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {

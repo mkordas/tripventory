@@ -23,6 +23,15 @@ import kotlin.test.assertTrue
 
 class OverviewRarityNavigationTest {
     @Test
+    fun `late widget insertion cannot recapture a retired manual scroll`() {
+        assertTrue(mayReanchorOverviewWidget(false, false, 5, 5, false, false))
+        assertTrue(mayReanchorOverviewWidget(false, true, 5, 6, false, false))
+        assertFalse(mayReanchorOverviewWidget(true, true, 5, 6, false, false))
+        assertFalse(mayReanchorOverviewWidget(false, true, 5, 6, true, false))
+        assertFalse(mayReanchorOverviewWidget(false, true, 5, 6, false, true))
+    }
+
+    @Test
     fun `durable refusal consumes one explicit retry generation but never an ordinary refresh`() {
         val gate = RarestFindsRetryGate(3)
         assertFalse(gate.mayRead(true, 3))

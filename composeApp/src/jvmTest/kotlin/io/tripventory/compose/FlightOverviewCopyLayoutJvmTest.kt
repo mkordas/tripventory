@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -197,6 +199,58 @@ class FlightOverviewCopyLayoutJvmTest {
     }
 
     @Test
+    fun `partial crown edition shows known progress against the fixed fourteen at 200 percent`() {
+        val visited = AirportSnapshotEntryDto("00000000-0000-4000-8000-000000000301", "SAB", name = "Saba", lifecycleStatus = "ACTIVE")
+        val edition = setOf("BRR", "CVU", "DCY", "GIB", "HGL", "IXL", "LDH", "LUA", "LZY", "MAU", "SAB", "SBH", "SVJ", "TEX")
+        val progress = io.tripventory.shared.offline.airports.AirportWorldSets.progress(
+            listOf(visited), setOf(visited.geoEntityId), edition, crownHistoryKnown = false,
+        ).single { it.set == AirportWorldSet.CROWN_JEWELS }
+        val scroll = ScrollState(0)
+        withPhoneScene(content = {
+            OverviewActiveWorldSetsBand(listOf(progress), UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED,
+                historyIncomplete = true)
+        }, scroll = scroll) { nodes ->
+            val labels = listOf(
+                strings.text(UiTextAviation.CROWN_CATALOGUE_PARTIAL, 1, 14),
+                strings.text(UiTextAviation.CROWN_KNOWN_PROGRESS, 1, 14),
+                strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE),
+                strings.text(UiTextWorld.OVERVIEW_AIRPORT_CROWN_JEWELS),
+                "SAB",
+            )
+            // At 200% the actual Overview is vertically scrollable. Measure the same
+            // narrow 320x640 viewport rather than requiring every large label to fit
+            // simultaneously. Every label must still be fully readable after scrolling.
+            val remaining = labels.toMutableSet()
+            var current = nodes
+            var frame = 32_000_000L
+            for (attempt in 0 until 12) {
+                for (label in remaining.toList()) {
+                    val node = current.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == label } == true }
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    assertTrue(node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true,
+                        "$label has no rendered text layout")
+                    val layout = layouts.single()
+                    assertTrue(!layout.hasVisualOverflow, "$label overflows: ${layout.size}, ${layout.lineCount} lines")
+                    val box = node.boundsInRoot
+                    if (box.width + 1f >= layout.size.width && box.height + 1f >= layout.size.height &&
+                        box.width > 0f && box.height > 0f) {
+                        assertFullyReadable(node, label)
+                        remaining.remove(label)
+                    }
+                }
+                if (remaining.isEmpty() || scroll.value >= scroll.maxValue) break
+                assertTrue(scroll.dispatchRawDelta(160f) > 0f, "The Overview must scroll to reveal large copy")
+                frame += 32_000_000L
+                render(frame).close()
+                current = semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+            }
+            assertTrue(remaining.isEmpty(), "Not fully readable in the scrollable phone viewport: $remaining")
+            assertTrue(current.none { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == "1" } == true },
+                "The partial Crown card should not duplicate the known progress as a bare count")
+        }
+    }
+
+    @Test
     fun `airport score absence stays distinct at 200 percent`() {
         val entry = AirportSnapshotEntryDto("airport", "KRK", name = "Test Airport", lifecycleStatus = "ACTIVE")
         for (known in listOf(false, true)) {
@@ -211,6 +265,53 @@ class FlightOverviewCopyLayoutJvmTest {
                 assertTrue(status.config.getOrNull(SemanticsProperties.Text)?.single()?.text?.contains(label) == true)
                 assertTrue(nodes.none { it.config.getOrNull(SemanticsProperties.TestTag) == unexpected })
             }
+        }
+    }
+
+    @Test
+    fun `absent airport catalogue is not a verified partial Crown edition`() {
+        val edition = setOf("BRR", "CVU", "DCY", "GIB", "HGL", "IXL", "LDH", "LUA", "LZY", "MAU", "SAB", "SBH", "SVJ", "TEX")
+        for (known in listOf(false, true)) {
+            val projection = buildOverviewAirportProjection(emptyList(), emptySet(), historyKnown = known, crownJewelIatas = edition)
+            assertTrue(projection.sets.isEmpty())
+            assertEquals(null, projection.crownPartialCatalogue)
+            assertTrue(!projection.historyIncomplete)
+            assertEquals(null, projection.rarest)
+        }
+    }
+
+    @Test
+    fun `partial Crown catalogue preserves known positives without admitting denied records`() {
+        val edition = setOf("SAB", "SBH")
+        val sab = AirportSnapshotEntryDto("00000000-0000-4000-8000-000000000301", "SAB", name = "Saba", lifecycleStatus = "ACTIVE")
+        val projection = buildOverviewAirportProjection(listOf(sab), setOf(sab.geoEntityId),
+            historyKnown = true, crownJewelIatas = edition, recordsAuthorized = false)
+        val crown = checkNotNull(projection.crownPartialCatalogue)
+        assertEquals(2, crown.total)
+        assertEquals(1, crown.done)
+        assertEquals(listOf("SAB"), crown.visited.map { it.iataCode })
+        assertTrue(crown.crownProgressPartial)
+        assertTrue(projection.sets.contains(crown))
+        assertEquals(null, projection.rarest)
+        assertTrue(projection.recordVisited.isEmpty())
+    }
+
+    @Test
+    fun `missing crown coverage shows one notice even with no active airport cards`() {
+        val edition = setOf("BRR", "CVU", "DCY", "GIB", "HGL", "IXL", "LDH", "LUA", "LZY", "MAU", "SAB", "SBH", "SVJ", "TEX")
+        val sab = AirportSnapshotEntryDto("00000000-0000-4000-8000-000000000301", "SAB", name = "Saba", lifecycleStatus = "ACTIVE")
+        val projection = buildOverviewAirportProjection(listOf(sab), emptySet(), historyKnown = true, crownJewelIatas = edition)
+        assertTrue(projection.sets.isEmpty())
+        assertEquals(14, projection.crownPartialCatalogue?.total)
+        withPhoneScene(content = {
+            OverviewActiveWorldSetsBand(projection.sets, UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED,
+                crownPartialCatalogue = projection.crownPartialCatalogue)
+        }) { nodes ->
+            val copy = "${strings.text(UiTextAviation.SET_CROWN_JEWELS)}: ${strings.text(UiTextAviation.CROWN_CATALOGUE_PARTIAL, 1, 14)}"
+            val notice = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == copy } == true }
+            assertFullyReadable(notice, copy)
+            val settled = strings.text(UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED)
+            assertTrue(nodes.none { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == settled } == true })
         }
     }
 
@@ -257,12 +358,14 @@ class FlightOverviewCopyLayoutJvmTest {
         width: Int = this.width,
         density: Density = this.density,
         content: @Composable () -> Unit,
+        scroll: ScrollState? = null,
         test: ImageComposeScene.(List<SemanticsNode>) -> Unit,
     ) {
         val scene = ImageComposeScene(width = width, height = sceneHeight, density = density) {
             TripventoryTheme {
                 CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) { content() }
+                    val viewport = Modifier.fillMaxWidth().padding(16.dp)
+                    Column(if (scroll == null) viewport else viewport.verticalScroll(scroll)) { content() }
                 }
             }
         }
