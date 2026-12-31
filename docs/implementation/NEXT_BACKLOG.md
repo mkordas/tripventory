@@ -3507,15 +3507,16 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 - **Verify:** `scripts/place-art.sh validate --shard non-unesco/05`
 
 ### TV-842 - Draw curated non-UNESCO miniatures, shard 06/8
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-06
-- **Evidence:** [TV-842](status/TV-842.md) · [Revision 2, 23 awaiting G5](../explore-art/campaign/README.md#tv-842-revision-2).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-06
+- **Evidence:** [TV-842](status/TV-842.md) · [G5 approved, revision 2](../explore-art/campaign/06/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/06`.
 - **Accept:** every place of `non-unesco/06` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard non-unesco/06`
 
 ### TV-843 - Draw curated non-UNESCO miniatures, shard 07/8
-**PLANNED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-07
+**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-07
+- **Evidence:** [TV-843](status/TV-843.md) · [Campaign](../explore-art/campaign/README.md#tv-843).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/07`.
 - **Accept:** every place of `non-unesco/07` is `REVIEWED` (G1–G4), contact sheet in each PR.

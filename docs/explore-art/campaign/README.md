@@ -13,8 +13,8 @@ From TV-842 onward the owner wants specific places only. Exclude whole countries
 | 03 | TV-839 | non-unesco/03 | 26 | 26 | 26 | 26 | 26 | [Approved](03/approval.json) · [Ticket](../../implementation/status/TV-839.md) |
 | 04 | TV-840 | non-unesco/04 | 26 | 26 | 26 | 26 | 26 | [Approved](04/approval.json) · [Ticket](../../implementation/status/TV-840.md) |
 | 05 | TV-841 | non-unesco/05 | 26 | 26 | 26 | 26 | 26 | [Approved](05/approval.json) · [Ticket](../../implementation/status/TV-841.md) |
-| 06 | TV-842 | non-unesco/06 | 23 | 23 | 23 | 23 | 0 | [Awaiting owner review](../../implementation/status/TV-842.md) |
-| 07 | TV-843 | non-unesco/07 | 26 | 0 | 0 | 0 | 0 | Pending |
+| 06 | TV-842 | non-unesco/06 | 23 | 23 | 23 | 23 | 23 | [Approved](06/approval.json) · [Ticket](../../implementation/status/TV-842.md) |
+| 07 | TV-843 | non-unesco/07 | 26 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-843.md) |
 | 08 | TV-844 | non-unesco/08 | 22 | 1 | 1 | 1 | 1 | Pending |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -175,4 +175,8 @@ The owner requested changes to all 23 drawings.
 - [Technical sheet](../../../catalogue-art/reviews/non-unesco/06/contact-sheet.png) SHA-256 `fc3f7220bc900f14f917502c2054caf274f1e61569a59d9becc6b1e7fdc5ebcd`. The pack uses 32,535 bytes plus a 641-byte index. Six shards validate. The separate whole-shard readiness command still flags the three excluded draft briefs.
 - 72 JVM tests passed. [Map and detail screenshots](06/app-r2.png) use fixture data. Device and browser verification and release packaging remain open.
 
-Wait for owner review before TV-843.
+The owner approved all 23 in-scope drawings in revision 2. [G5 evidence](06/approval.json) records the reviewed hashes. Platform checks and publication are separate.
+
+## TV-843
+
+Preparing 26 place drawings.
