@@ -1,5 +1,7 @@
 package io.tripventory.intelligence.application
 
+enum class StoryIntent { FLIGHTS_ONLY, VISITS_ONLY, JOURNEY, MIXED, UNCERTAIN }
+
 /**
  * Raw, untrusted narrative extraction output (TV-1170, §8).
  * Nothing here is trusted until [io.tripventory.story.application.StoryReconstructionService]
@@ -13,7 +15,8 @@ data class ExtractedStory(
     val suppressed: List<ExtractedSuppressed> = emptyList(),
     val unresolvedMentions: List<String> = emptyList(),
     val transcript: String? = null,
-    val truncated: Boolean = false
+    val truncated: Boolean = false,
+    val intent: StoryIntent = StoryIntent.UNCERTAIN
 )
 
 data class ExtractedJourney(

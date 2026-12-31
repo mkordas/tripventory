@@ -535,7 +535,9 @@ class StoryCommitService(
     /** Draft year/month fields describe a closed period, not an observed calendar day. */
     private fun buildCoarseFlightSpan(flight: StoryFlightDraftDto, precision: FlightTimePrecision): Pair<LocalDate, LocalDate>? {
         if (precision != FlightTimePrecision.MONTH && precision != FlightTimePrecision.YEAR) return null
-        val date = LocalDate.parse(requireNotNull(flight.departureDate) { "A flight date is required before saving" })
+        val date = if (precision == FlightTimePrecision.YEAR && flight.departureDate == null) {
+            LocalDate.of(requireNotNull(flight.knownYear), 1, 1)
+        } else LocalDate.parse(requireNotNull(flight.departureDate) { "A flight date is required before saving" })
         return if (precision == FlightTimePrecision.MONTH) {
             val month = YearMonth.from(date)
             month.atDay(1) to month.atEndOfMonth()

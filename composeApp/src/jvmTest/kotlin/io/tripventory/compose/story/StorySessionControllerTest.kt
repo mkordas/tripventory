@@ -17,6 +17,7 @@ import io.tripventory.shared.api.StoryCommitResponseDto
 import io.tripventory.shared.api.StoryDraftDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
 import io.tripventory.shared.api.StoryFlightDraftDto
+import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.api.StoryParseRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryRecomputeRequestDto
@@ -617,6 +618,86 @@ class StorySessionControllerTest {
         controller.commit()
         advanceUntilIdle()
         assertEquals(1, api.commitCount)
+    }
+
+    @Test
+    fun `repair and undo retain journey membership and explicit skips can be restored`() = runTest {
+        val api = FakeStoryApi()
+        val missing = StoryMissingFlightDto("j-f-1", "Berlin", "Oslo", "2018-01-12", "j", 0)
+        val onward = StoryFlightDraftDto("j-f-2", "OSL", "TOS", departureDate = "2018-01-12", timePrecision = "DATE_ONLY", sourceIndex = 1)
+        val journey = StoryJourneyDraftDto("j", "Trip", flights = listOf(onward))
+        api.parseHandler = { StoryReconstructionDto(journeys = listOf(journey), missingFlights = listOf(missing)) }
+        api.recomputeHandler = { StoryReconstructionDto(journeys = it.journeys, standaloneFlights = it.standaloneFlights, missingFlights = it.missingFlights) }
+        val controller = StorySessionController(this, api, FakeAudioSession(), audioSupported = false, debounceMs = 10L)
+        controller.initialize(startVoice = false)
+        advanceUntilIdle()
+        controller.onTranscriptChanged("Flights to Norway")
+        controller.reconstruct()
+        advanceUntilIdle()
+        fun current() = requireNotNull(controller.state.value.reconstruction)
+        controller.toggleJourneyIncluded("j")
+        advanceUntilIdle()
+        assertFalse(current().hasMissingFlight())
+        controller.toggleJourneyIncluded("j")
+        advanceUntilIdle()
+        assertTrue(current().hasMissingFlight())
+        controller.addFlight(onward.copy(originAirportId = "BER", destinationAirportId = "OSL"), missing)
+        advanceUntilIdle()
+        assertTrue(current().standaloneFlights.isEmpty())
+        val repaired = current().journeys.single().flights
+        assertEquals(listOf("BER", "OSL"), repaired.map { it.originAirportId })
+        controller.toggleFlightIncluded("j", repaired.first().clientKey)
+        advanceUntilIdle()
+        assertEquals(listOf(missing), current().missingFlights)
+        assertEquals(listOf(onward), current().journeys.single().flights)
+        controller.toggleMissingFlight(missing.clientKey)
+        advanceUntilIdle()
+        assertFalse(current().hasMissingFlight())
+        controller.toggleMissingFlight(missing.clientKey)
+        advanceUntilIdle()
+        assertTrue(current().hasMissingFlight())
+        controller.dispose()
+    }
+
+    @Test
+    fun `unresolved connections block commit until a complete manual segment is recomputed`() = runTest {
+        val api = FakeStoryApi()
+        val route = StoryMissingFlightDto("missing-2", "Berlin", "Oslo", "2018-01-12")
+        val first = StoryFlightDraftDto("sf-1", "KRK", "BER", departureDate = "2018-01-12", timePrecision = "DATE_ONLY")
+        api.parseHandler = { StoryReconstructionDto(standaloneFlights = listOf(first), missingFlights = listOf(route)) }
+        api.recomputeHandler = { req ->
+            StoryReconstructionDto(standaloneFlights = req.standaloneFlights, missingFlights = req.missingFlights)
+        }
+        val controller = StorySessionController(this, api, FakeAudioSession(), audioSupported = false, debounceMs = 10L)
+        controller.initialize(startVoice = false)
+        advanceUntilIdle()
+        controller.onTranscriptChanged("Flights via Berlin")
+        controller.reconstruct()
+        advanceUntilIdle()
+        controller.addFlight(StoryFlightDraftDto("incomplete"), route)
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(0, api.commitCount)
+        val onward = first.copy(originAirportId = "BER", destinationAirportId = "OSL")
+        controller.addFlight(onward, route)
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(0, api.commitCount)
+        val reviewed = requireNotNull(controller.state.value.reconstruction)
+        assertTrue(reviewed.missingFlights.isEmpty())
+        assertEquals(listOf("BER", "OSL"), reviewed.standaloneFlights.map { it.destinationAirportId })
+        controller.toggleFlightIncluded(null, reviewed.standaloneFlights.last().clientKey)
+        advanceUntilIdle()
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(0, api.commitCount)
+        assertEquals(listOf(route), controller.state.value.reconstruction?.missingFlights)
+        controller.addFlight(onward, route)
+        advanceUntilIdle()
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(1, api.commitCount)
+        controller.dispose()
     }
 
     @Test
