@@ -229,6 +229,10 @@ internal fun PlaceContent(
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         // Quick capture navigates directly to the Visits form. The Map never mounts a second editor.
         if (candidatePreviewOpen) {
+            io.tripventory.compose.PlatformBackHandler(enabled = true) {
+                focusManager.clearFocus(force = true)
+                candidatePreviewOpen = false
+            }
             TextButton(
                 onClick = {
                     focusManager.clearFocus(force = true)

@@ -66,8 +66,8 @@ class AppChromeLayoutTest {
         check(AppRoute.Explore(), false, 8.dp, 8.dp, 8.dp, 8.dp)
         check(AppRoute.Explore("map"), true, 8.dp, 8.dp, 8.dp, 8.dp)
         check(AppRoute.Explore("collections"), false, 20.dp, 20.dp, 20.dp, 16.dp)
-        check(AppRoute.FlightDetail("flight-1"), false, 16.dp, 32.dp, 52.dp, 8.dp)
-        check(AppRoute.FlightDetail("flight-1"), false, 16.dp, 32.dp, 20.dp, 8.dp, conflicts = true)
+        check(AppRoute.FlightDetail("flight-1"), false, 16.dp, 8.dp, 52.dp, 8.dp)
+        check(AppRoute.FlightDetail("flight-1"), false, 16.dp, 8.dp, 20.dp, 8.dp, conflicts = true)
         check(AppRoute.FlightDetail("flight-1"), true, 20.dp, 20.dp, 20.dp, 16.dp)
         check(AppRoute.Logbook, false, 20.dp, 8.dp, 20.dp, 16.dp)
     }

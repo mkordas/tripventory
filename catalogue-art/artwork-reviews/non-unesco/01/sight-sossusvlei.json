@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-sossusvlei",
+    "svgSha256": "c987db6c1c6bab0d6f060d59bb4bf2d7d15be85be6fa3c08ceb2ff555d0d8251",
+    "placeSha256": "3af063d0095f0836755545dcd692b6b016ed98f07f707607a64c93e330f473cb",
+    "briefSha256": "79191bbcf171ac27330d5d52ee7e60139f44e8c49e4ef1e167fe2e476c769956",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "11fae49bd245713c097bf9fe2543e82d044cdbd34be4cddd00389dc50dbcb7fc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8228228228228228,
+        "nearestArtKey": "sight-zanzibar",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pale pan floor",
+            "steep curving dune boundary",
+            "scattered dark shrubs"
+        ],
+        "notes": "Separate shrub clumps ring the pale floor below curved dune faces.",
+        "inputBinding": [
+            "c987db6c1c6bab0d6f060d59bb4bf2d7d15be85be6fa3c08ceb2ff555d0d8251",
+            "3af063d0095f0836755545dcd692b6b016ed98f07f707607a64c93e330f473cb",
+            "79191bbcf171ac27330d5d52ee7e60139f44e8c49e4ef1e167fe2e476c769956",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "11fae49bd245713c097bf9fe2543e82d044cdbd34be4cddd00389dc50dbcb7fc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kalahari Desert",
+                    "Sossusvlei Dunes",
+                    "Namib Desert",
+                    "Sahara",
+                    "Danakil Depression"
+                ],
+                "selectedCandidate": "Sossusvlei Dunes",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "Sossusvlei Dunes",
+                "inputBinding": [
+                    "21d30983b85bbee245d46d5c5d560ea8ff120715470fc15f242ab7726e3d8f70",
+                    "3af063d0095f0836755545dcd692b6b016ed98f07f707607a64c93e330f473cb",
+                    "79191bbcf171ac27330d5d52ee7e60139f44e8c49e4ef1e167fe2e476c769956",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "11fae49bd245713c097bf9fe2543e82d044cdbd34be4cddd00389dc50dbcb7fc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "391abfab8e8f7f5c12f5e4c5a92cf476e7ae3b872027b58e8ea683d7eaa32b9c"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Namib Desert",
+                    "Sahara",
+                    "Danakil Depression",
+                    "Sossusvlei Dunes",
+                    "Kalahari Desert"
+                ],
+                "selectedCandidate": "Sossusvlei Dunes",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "Sossusvlei Dunes",
+                "inputBinding": [
+                    "c987db6c1c6bab0d6f060d59bb4bf2d7d15be85be6fa3c08ceb2ff555d0d8251",
+                    "3af063d0095f0836755545dcd692b6b016ed98f07f707607a64c93e330f473cb",
+                    "79191bbcf171ac27330d5d52ee7e60139f44e8c49e4ef1e167fe2e476c769956",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "11fae49bd245713c097bf9fe2543e82d044cdbd34be4cddd00389dc50dbcb7fc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "82d71f26d71ad38bcc60e516eb504ea22435c4afd8d34171a93b339dd3bc3175"
+            }
+        ]
+    }
+}

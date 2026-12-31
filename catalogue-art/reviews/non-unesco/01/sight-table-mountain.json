@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-table-mountain",
+  "placeSha256": "c062306a4d3f41d63da0c0dcaf91aa263e8b7776b40439715311be069d2b1a0a",
+  "briefSha256": "64ca21b9d6cbadade4caa09bb61fb54af8777fe9efe5a0b4cb2fcf02d67f7175",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BRENDON_WAINWRIGHT_-_Table_Mountain_1.jpg",
+      "title": "BRENDON WAINWRIGHT - Table Mountain 1.jpg",
+      "author": "Brendon Wainwright",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "BRENDON WAINWRIGHT - Table Mountain 1.jpg — Brendon Wainwright, CC BY-SA 3.0",
+      "features": [
+        "wide flat summit",
+        "steep front face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Table_Mountain_DanieVDM.jpg",
+      "title": "Table Mountain DanieVDM.jpg",
+      "author": "Danie van der Merwe from Cape Town, South Africa",
+      "licence": "CC BY 2.0",
+      "attribution": "Table Mountain DanieVDM.jpg — Danie van der Merwe from Cape Town, South Africa, CC BY 2.0",
+      "features": [
+        "wide flat summit",
+        "steep front face",
+        "lower flanking peaks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
