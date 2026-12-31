@@ -323,9 +323,15 @@ internal fun AppRouteHost(
                             if (!isSettings) navigate(AppRoute.Settings())
                         }
                     }
-                    // Padding the column, not the list, stops scrolled content below the status bar.
+                    // Apply the safe inset to the column even for focused detail routes.
                     Column(modifier = Modifier.weight(1f).fillMaxSize()
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))) {
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).then(
+                        if (route == AppRoute.Overview && !dashboardState.loading && !airportCatalogueRefreshPending &&
+                            flightHistoryAvailability != FlightHistoryAvailability.LOADING &&
+                            (overviewSights.sights != null || overviewSights.loadError) &&
+                            (!overviewPrefs.showRarityVaultPreview || !rarestFinds.loading))
+                            Modifier.testTag("overview-disclosure-predecessors-ready") else Modifier
+                    )) {
                         OfflineModeNotice()
                         DevBuildBadge(
                             enabled = showDeveloperBadge,

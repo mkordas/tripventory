@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +46,7 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.UiTextImportCleanup
 import io.tripventory.compose.accent
+import io.tripventory.compose.labelKey
 import io.tripventory.shared.api.ImportRevealDto
 import io.tripventory.shared.api.RevealAircraftDto
 import io.tripventory.shared.api.RevealAirportDto
@@ -384,6 +387,7 @@ private fun AirportsRevealSection(
         val journal = LocalJournal.current
         rareAirports.forEach { airport ->
             val tier = parseTier(airport.rarityTier)
+            val title = listOfNotNull(airport.iataCode, airport.name).joinToString(" · ")
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -392,6 +396,9 @@ private fun AirportsRevealSection(
                     .then(if (journal == null) Modifier else Modifier.clickable(role = Role.Button) {
                         dismiss()
                         journal.navigate(AppRoute.EntityCard(airport.geoEntityId))
+                    }.semantics {
+                        contentDescription = title
+                        tier?.let { stateDescription = strings.text(it.labelKey()) }
                     })
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -401,7 +408,6 @@ private fun AirportsRevealSection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            val title = listOfNotNull(airport.iataCode, airport.name).joinToString(" · ")
                             Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                             val location = listOfNotNull(airport.cityName, airport.countryName).joinToString(", ")
                             if (location.isNotBlank()) {
@@ -423,7 +429,7 @@ private fun AirportsRevealSection(
                                     )
                                 }
                             }
-                            tier?.let { RarityBadge(it) }
+                            tier?.let { RarityBadge(it, announce = journal == null) }
                         }
                     }
                     if (airport.traits.isNotEmpty()) {
@@ -460,6 +466,7 @@ private fun FleetRevealSection(fleet: List<RevealAircraftDto>, strings: UiString
         val journal = LocalJournal.current
         fleet.forEach { aircraft ->
             val tier = parseTier(aircraft.rarityTier)
+            val title = "${aircraft.typeCode} · ${aircraft.label}"
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -468,6 +475,9 @@ private fun FleetRevealSection(fleet: List<RevealAircraftDto>, strings: UiString
                     .then(if (journal == null) Modifier else Modifier.clickable(role = Role.Button) {
                         dismiss()
                         journal.navigate(AppRoute.AircraftPassport(aircraft.typeCode))
+                    }.semantics {
+                        contentDescription = title
+                        tier?.let { stateDescription = strings.text(it.labelKey()) }
                     })
             ) {
                 Row(
@@ -480,7 +490,7 @@ private fun FleetRevealSection(fleet: List<RevealAircraftDto>, strings: UiString
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "${aircraft.typeCode} · ${aircraft.label}",
+                            text = title,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -504,7 +514,7 @@ private fun FleetRevealSection(fleet: List<RevealAircraftDto>, strings: UiString
                                 )
                             }
                         }
-                        tier?.let { RarityBadge(it) }
+                        tier?.let { RarityBadge(it, announce = journal == null) }
                     }
                 }
             }
