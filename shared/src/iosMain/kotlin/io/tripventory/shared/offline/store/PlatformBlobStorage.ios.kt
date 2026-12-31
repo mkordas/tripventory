@@ -12,6 +12,8 @@ import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSError
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSString
+import platform.Foundation.NSURL
+import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.create
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.NSUserDomainMask
@@ -26,10 +28,15 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
 
     actual suspend fun open(): Boolean {
         val base = NSFileManager.defaultManager.URLsForDirectory(NSApplicationSupportDirectory, NSUserDomainMask)
-            .firstOrNull()?.let { (it as? platform.Foundation.NSURL)?.path } ?: return false
+            .firstOrNull()?.let { (it as? NSURL)?.path } ?: return false
         val dir = "$base/$name"
         val ok = NSFileManager.defaultManager.createDirectoryAtPath(dir, true, null, null)
-        if (ok) directory = dir
+        if (ok) {
+            directory = dir
+            if (name == MAP_REGION_STORE) {
+                NSURL.fileURLWithPath(dir, isDirectory = true).setResourceValue(true, NSURLIsExcludedFromBackupKey, null)
+            }
+        }
         return ok
     }
 

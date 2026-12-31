@@ -112,7 +112,7 @@ internal object PolandTiles {
             edition = baseUrl?.substringAfterLast('/') ?: "unpublished",
             credits = listOf(TileCredit("OpenStreetMap contributors", OsmTileProvider.ATTRIBUTION_OSM_URL)),
             maxZoom = 13,
-            typicalTileBytes = 45_000,
+            typicalTileBytes = 60_000, // measured: 23-51 KB on average per zoom level, about 60 KB in cities
             terms = if (baseUrl == null) {
                 OfflineRegionTerms.Prohibited("TV-834: our Poland tiles are not published yet")
             } else {

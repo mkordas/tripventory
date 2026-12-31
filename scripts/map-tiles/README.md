@@ -9,6 +9,7 @@ The data is OpenStreetMap, under the Open Database License (ODbL). We copy Polan
 - The app must show "© OpenStreetMap contributors". Every saved area stores that credit.
 - The images are ours to host and to let people save. If we ever publish a changed copy of the data itself, that copy must stay open.
 - The style is our own. Labels use the bundled Inter font (OFL). Mapnik (LGPL) runs only here and is not part of the app.
+- Do not draw the `landcover` layer without checking its credit first. It does not come from OpenStreetMap.
 - Never copy tiles from OpenStreetMap's public servers. Their usage policy forbids it.
 
 ## Try it locally
@@ -24,7 +25,10 @@ Do not commit data or tiles.
 
 ## Set up hosting once
 
-This needs the owner, because it creates a public bucket that costs money (see the measured size in the [TV-834 status](../../docs/implementation/status/TV-834.md)).
+This needs the owner, because it creates a public bucket that costs money. Estimate from the first render and list prices, to be confirmed on the bill:
+
+- About 68,000 images, 1.8 GB. Storage: about $0.04 a month. Uploading an edition: about $0.35.
+- Downloads: about $0.12 per GB, so less than one cent for the largest area a phone can save. The bucket is public, so keep a budget alert on the project.
 
 ```sh
 gcloud storage buckets create gs://$BUCKET --project=$PROJECT --location=europe-west3 --uniform-bucket-level-access

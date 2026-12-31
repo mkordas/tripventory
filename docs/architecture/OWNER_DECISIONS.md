@@ -259,4 +259,4 @@ Approved by the product owner on 2026-12-22 for the Travel Story initiative (`TV
 
 ## Offline maps (2026-12-31)
 
-- **OD-66 - Our own tiles, Poland only.** Areas saved for offline use come from map images we draw ourselves from OpenStreetMap data and host ourselves. Start with Poland. The live map stays on CARTO, whose terms still rule out saved areas (TV-888, condition 2). Other countries, a tile server and creating the public bucket each need the owner. How it works and what it costs: [map tiles](../../scripts/map-tiles/README.md).
+- **OD-66 - Our own tiles, Poland only.** The owner asked on 2026-12-31 to build our own tiles "for Poland only now". Areas saved for offline use come from map images we draw ourselves from OpenStreetMap data and host ourselves. Start with Poland. The live map stays on CARTO, whose terms still rule out saved areas (TV-888, condition 2). Other countries, a tile server and creating the public bucket each need the owner. How it works and what it costs: [map tiles](../../scripts/map-tiles/README.md).

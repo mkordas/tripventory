@@ -63,6 +63,9 @@ internal fun countryProgressStorage(storage: OfflineCacheStorage): OfflineCacheS
     else -> storage // explicit, independent direct store rather than the provider's legacy fallback
 }
 
+/** Holds only map tiles that can be downloaded again, so iOS leaves it out of backups. */
+internal const val MAP_REGION_STORE = "tripventory-map-regions"
+
 /** Where the offline read cache and the public offline catalogues keep their chunked payloads. */
 object OfflineStorageProvider {
     private var blobs: PlatformBlobStorage? = null
@@ -94,7 +97,7 @@ object OfflineStorageProvider {
     suspend fun mapRegionStorage(): OfflineCacheStorage? {
         // Every time, not only on the first opening: erasure clears the flag while the store stays open.
         mapRegions?.let { mapRegionsUsed = true; return it }
-        val candidate = PlatformBlobStorage("tripventory-map-regions")
+        val candidate = PlatformBlobStorage(MAP_REGION_STORE)
         if (!runCatching { candidate.open() }.getOrDefault(false)) return null
         mapRegionsUsed = true
         return mapRegions ?: candidate.also { mapRegions = it }
