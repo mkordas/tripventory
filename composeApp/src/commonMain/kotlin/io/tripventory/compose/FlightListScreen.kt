@@ -301,6 +301,7 @@ internal fun rememberFlightHistoryProjection(
     return projection
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlightPeriods(
     projection: FlightHistoryProjection,
@@ -310,25 +311,31 @@ private fun FlightPeriods(
 ) {
     val colors = MaterialTheme.colorScheme
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
-    Row(Modifier.fillMaxWidth().selectableGroup().background(colors.surfaceContainerLow, RoundedCornerShape(16.dp))
-        .padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        for (history in listOf(false, true)) {
-            val selected = history == past
-            val key = if (history) "flight.list.history" else "flight.list.upcoming"
-            val count = if (history) projection.matchingCount - projection.upcoming.size else projection.upcoming.size
-            Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                .then(if (selected) Modifier.background(colors.primaryContainer) else Modifier)
-                .selectable(selected, role = Role.Tab, onClick = {
-                    focus.clearFocus(force = true)
-                    onPeriod(history)
-                })
-                .testTag(if (history) "flight-period-history" else "flight-period-upcoming")
-                .heightIn(min = 48.dp).padding(horizontal = 4.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center) {
-                Text("${strings.text(key)}  $count", textAlign = TextAlign.Center,
-                    color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val inline = flightHistoryControlsInline(maxWidth.value, LocalDensity.current.fontScale)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().selectableGroup()
+                .background(colors.surfaceContainerLow, RoundedCornerShape(16.dp)).padding(4.dp),
+            maxItemsInEachRow = if (inline) 2 else 1,
+        ) {
+            for (history in listOf(false, true)) {
+                val selected = history == past
+                val key = if (history) "flight.list.history" else "flight.list.upcoming"
+                val count = if (history) projection.matchingCount - projection.upcoming.size else projection.upcoming.size
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                    .then(if (selected) Modifier.background(colors.primaryContainer) else Modifier)
+                    .selectable(selected, role = Role.Tab, onClick = {
+                        focus.clearFocus(force = true)
+                        onPeriod(history)
+                    })
+                    .testTag(if (history) "flight-period-history" else "flight-period-upcoming")
+                    .heightIn(min = 48.dp).padding(horizontal = 4.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text("${strings.text(key)}  $count", textAlign = TextAlign.Center,
+                        color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                }
             }
         }
     }

@@ -275,7 +275,7 @@ internal fun AppRouteHost(
                         it.section == null || it.section.equals("map", ignoreCase = true)
                     } == true
                 val mainContentMaxWidth = when {
-                    isLogbook -> 760.dp
+                    isLogbook || (route == AppRoute.Flights && !showFlightTools && !showFlightEditor) -> 760.dp
                     route is AppRoute.FlightDetail -> 1280.dp
                     else -> 1040.dp
                 }

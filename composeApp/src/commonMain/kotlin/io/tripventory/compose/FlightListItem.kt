@@ -197,7 +197,7 @@ internal fun FlightListItem(
 @Composable
 private fun FlightMeta(label: String, value: String, highlight: Boolean) {
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.labelLarge,
+        Text(label, modifier = Modifier.padding(end = 8.dp), style = MaterialTheme.typography.labelLarge,
             color = if (highlight) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
     }
