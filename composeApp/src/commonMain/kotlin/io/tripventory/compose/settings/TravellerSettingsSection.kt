@@ -1,5 +1,6 @@
 package io.tripventory.compose.settings
 
+import io.tripventory.compose.platformLanguageTag
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -104,13 +105,16 @@ internal fun TravellerSettingsSection(
                 return@Column
             }
             val passports = settings.passportNationalities
+            val activePassport = settings.activePassport(strings.language.code, platformLanguageTag())
             val home = directory.countries.find { it.key == settings.homeCountryKey }
             val code = settings.referenceCurrency
             val unset = strings.text(UiTextCountryProfile.SETTINGS_PASSPORT_UNSET)
             val fields = listOf(
                 Triple("home", UiTextCountryProfile.SETTINGS_HOME_COUNTRY, home?.name ?: settings.homeCountryKey ?: unset),
                 Triple("currency", UiTextCountryProfile.SETTINGS_CURRENCY, listOfNotNull(code, directory.currencies[code]).joinToString(" · ")),
-                Triple("passport", UiTextCountryProfile.SETTINGS_PASSPORT, passports.joinToString(" · ").ifEmpty { unset }),
+                Triple("passport", UiTextCountryProfile.SETTINGS_PASSPORT, passports.joinToString(" · ").ifEmpty {
+                    activePassport?.let { strings.text("cp.guide.assumed", it) } ?: unset
+                }),
                 Triple("device", "cp.guide.device", settings.plugProfile.plugTypes.joinToString(" · ").ifEmpty { unset }),
             )
             fields.forEach { (kind, label, value) ->
@@ -140,12 +144,15 @@ internal fun TravellerSettingsSection(
                                     emptyList()))
                             }
                             "currency" -> change(settings.copy(referenceCurrency = id, explicitCurrencyChosen = true))
-                            "passport" -> change(settings.copy(passportNationalities = when {
-                                id == "NONE" -> emptyList()
-                                passports.firstOrNull() == id -> passports.drop(1)
-                                id !in passports && passports.size >= 5 -> passports
-                                else -> (listOf(id) + passports).distinct()
-                            }))
+                            "passport" -> {
+                                val next = when {
+                                    id == "NONE" -> emptyList()
+                                    passports.firstOrNull() == id -> passports.drop(1)
+                                    id !in passports && passports.size >= 5 -> passports
+                                    else -> (listOf(id) + passports).distinct()
+                                }
+                                change(settings.copy(passportNationalities = next, passportDeclined = next.isEmpty()))
+                            }
                         }
                         picker = ""
                     }
@@ -161,7 +168,7 @@ internal fun TravellerSettingsSection(
                                 when (kind) {
                                     "home" -> home?.key == id
                                     "currency" -> code == id
-                                    else -> (passports.firstOrNull() ?: "NONE") == id
+                                    else -> (activePassport ?: "NONE") == id
                                 }, "ts-$kind-$id") { select(id) }
                         }
                     }

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-lalibela",
+  "placeSha256": "1ab524247378509188576cf4e0d5f8624305e19975b9e0d3a54a381815b5523f",
+  "briefSha256": "9854e77f3ae4292ff5e8ec784f9765c915ea00883e95ba3ef3bc2043ff0cbc90",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bete_Giyorgis_01.jpg",
+      "title": "Bete Giyorgis 01.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bete Giyorgis 01.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "cross-shaped rock roof",
+        "deep cut surrounding the church"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lalibela,_san_giorgio,_esterno_24.jpg",
+      "title": "Lalibela, san giorgio, esterno 24.jpg",
+      "author": "Sailko",
+      "licence": "CC BY 3.0",
+      "attribution": "Lalibela, san giorgio, esterno 24.jpg — Sailko, CC BY 3.0",
+      "features": [
+        "deep cut surrounding the church",
+        "recessed doors and windows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

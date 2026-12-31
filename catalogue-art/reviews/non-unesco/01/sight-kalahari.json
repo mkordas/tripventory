@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-kalahari",
+  "placeSha256": "6deaeef72a8688b38b49fa1eba517f9f64f17bc078f48f51ab434fb214a1cf32",
+  "briefSha256": "19367c69b9c7979e8d012f09f61f46149061ec1bd958907a370c1cf2196f3d24",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kalahari_E02_00.jpg",
+      "title": "Kalahari E02 00.jpg",
+      "author": "Elmar Thiel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kalahari E02 00.jpg — Elmar Thiel, CC BY-SA 3.0",
+      "features": [
+        "low scrub dotted across red sand",
+        "scattered dark trees",
+        "patches of pale grass"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sand_dune_in_the_Kalahari_Desert_(Namibia).jpg",
+      "title": "Sand dune in the Kalahari Desert (Namibia).jpg",
+      "author": "Olga Ernst & Hp.Baumeler",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sand dune in the Kalahari Desert (Namibia).jpg — Olga Ernst & Hp.Baumeler, CC BY-SA 4.0",
+      "features": [
+        "low scrub dotted across red sand"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

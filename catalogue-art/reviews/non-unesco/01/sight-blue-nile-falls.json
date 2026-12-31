@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-blue-nile-falls",
+  "placeSha256": "526714d2020fe01f975a13fc9d8daa4a7f862ed82e6e734fea5d119506a1886c",
+  "briefSha256": "027c08f669fd2bbff415de737842a0290f5a15be2bf02645ee4329238031c45e",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blue_Nile_Falls-03,_by_CT_Snow.jpg",
+      "title": "Blue Nile Falls-03, by CT Snow.jpg",
+      "author": "CT Snow from Hsinchu, Taiwan",
+      "licence": "CC BY 2.0",
+      "attribution": "Blue Nile Falls-03, by CT Snow.jpg — CT Snow from Hsinchu, Taiwan, CC BY 2.0",
+      "features": [
+        "wide veil of spray"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blue_Nile_falls_in_2018_dry_season.jpg",
+      "title": "Blue Nile falls in 2018 dry season.jpg",
+      "author": "Geertchaos",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Blue Nile falls in 2018 dry season.jpg — Geertchaos, CC BY-SA 4.0",
+      "features": [
+        "dark broken rock lip",
+        "water falling in separate streams"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

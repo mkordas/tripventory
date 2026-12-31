@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-seychelles-la-digue",
+  "placeSha256": "21b27e7345c859eb6b398a11c69d152badf960ee2a763365f1c80909aa354dff",
+  "briefSha256": "2f8d1863fc17ba1687dfd67a941c977c26b7a4077b93889bcd680a51e7260272",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Anse_Source_d%27Argent_Luftbild_La_Digue_Seychellen_(24748770127).jpg",
+      "title": "Anse Source d'Argent Luftbild La Digue Seychellen (24748770127).jpg",
+      "author": "dronepicr",
+      "licence": "CC BY 2.0",
+      "attribution": "Anse Source d'Argent Luftbild La Digue Seychellen (24748770127).jpg — dronepicr, CC BY 2.0",
+      "features": [
+        "cluster of rounded granite boulders",
+        "narrow pale beach",
+        "clear shallow water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Traumstrand_Anse_Source_d%27Argent_La_Digue_Seychellen_(39616996591).jpg",
+      "title": "Traumstrand Anse Source d'Argent La Digue Seychellen (39616996591).jpg",
+      "author": "dronepicr",
+      "licence": "CC BY 2.0",
+      "attribution": "Traumstrand Anse Source d'Argent La Digue Seychellen (39616996591).jpg — dronepicr, CC BY 2.0",
+      "features": [
+        "cluster of rounded granite boulders",
+        "narrow pale beach",
+        "clear shallow water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

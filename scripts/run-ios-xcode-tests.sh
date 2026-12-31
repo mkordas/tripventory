@@ -25,6 +25,10 @@ if (( $# > 0 )); then
   fi
 fi
 
+# Never inherit a screenshot grant from the caller or from cached test build
+# inputs. Only the hosted test invocation below can set the runner marker.
+unset TRIPVENTORY_NATIVE_CHROME_EVIDENCE TEST_RUNNER_TRIPVENTORY_NATIVE_CHROME_EVIDENCE
+
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
@@ -262,6 +266,19 @@ xcrun simctl bootstatus "$SIMULATOR_ID" -b
 BOOT_WAIT_ELAPSED=$((SECONDS - BOOT_WAIT_START))
 BOOT_ELAPSED=$((SECONDS - BOOT_START))
 printf 'Simulator ready (wait=%ds, total_since_boot_start=%ds).\n' "$BOOT_WAIT_ELAPSED" "$BOOT_ELAPSED"
+
+# Apple documents TEST_RUNNER_ propagation (prefix stripped) for XCTest
+# runner processes, including test-without-building with an xctestrun.
+# GitHub-hosted jobs run on a newly provisioned VM; the simulator chosen by
+# this script is not a user's local/explicitly selected simulator. Do not
+# opt in for a self-hosted/local runner or even an empty explicit override.
+# https://developer.apple.com/documentation/xcode-release-notes/xcode-13-release-notes
+# https://docs.github.com/en/actions/concepts/runners/github-hosted-runners
+if [[ "${GITHUB_ACTIONS:-}" == "true" && "${RUNNER_ENVIRONMENT:-}" == "github-hosted" && \
+      "${CI:-}" == "true" && "${TRIPVENTORY_IOS_SIMULATOR_ID+x}" != "x" ]]; then
+  export TEST_RUNNER_TRIPVENTORY_NATIVE_CHROME_EVIDENCE=github-hosted-ephemeral-v1
+  printf 'Native chrome evidence enabled for this isolated hosted simulator.\n'
+fi
 
 TEST_START=$SECONDS
 printf 'Running Tripventory XCUITest on simulator %s with Xcode %s...\n' "$SIMULATOR_DESC" "$XCODE_VERSION"

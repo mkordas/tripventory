@@ -23,6 +23,16 @@ class CountriesWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `manual visit uses one reviewed attraction or the explicit town`() = withFailureArtifact {
+        // Observe actual requests from a fresh page, including first composition
+        // of Journeys immediately before the deliberate offline transition.
+        val tripGlyphRequests = mutableListOf<String>()
+        page.onRequest { request ->
+            val path = request.url().substringBefore('?')
+            if (path.contains("/composeResources/") &&
+                path.substringAfterLast('/').matches(Regex("trip_[a-z]+[.]xml"))) {
+                tripGlyphRequests += path
+            }
+        }
         page.navigate("$webBaseUrl/#/explore/visits")
         val writes = mutableListOf<String>()
         val mutationIds = mutableSetOf<String>()
@@ -64,10 +74,16 @@ class CountriesWebE2ETest : WebE2ESupport() {
                 // An online-selected city is not silently downgraded to town-only when its form remounts offline.
                 page.locator("#trips-journeys").clickComposeInMainList()
                 assertThat(banner).hasCount(0)
+                page.waitForCondition { page.url().endsWith("#/trips") }
+                // Do not wait for or prefetch artwork: offline can interrupt this
+                // exact route handoff. The static glyphs are in the app bundle.
                 auditOfflineEquivalent = true
                 context.setOffline(true)
                 try {
                     assertThat(page.locator("#offline-mode")).isVisible()
+                    assertThat(page.locator("#road-trip-gpx-pick-file")).isVisible()
+                    assertThat(page.locator("#road-trip-city-search")).isVisible()
+                    assertTrue(tripGlyphRequests.isEmpty(), "Trip glyphs must be available without any HTTP request: $tripGlyphRequests")
                     page.locator("#trips-visits").clickComposeInMainList()
                     val town = page.locator("#manual-equivalent-town")
                     assertThat(town).isVisible()
@@ -125,6 +141,7 @@ class CountriesWebE2ETest : WebE2ESupport() {
         record("Assisi", "990", true)
         assertEquals(2, writes.size, "Each explicit save creates one visit; no second city/attraction write")
         assertEquals(2, mutationIds.size)
+        assertTrue(tripGlyphRequests.isEmpty(), "Trip glyph HTTP requests: $tripGlyphRequests")
     }
 
     @Test
