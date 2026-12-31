@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Route
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -130,8 +131,8 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         frameCard()
     }
 
-    private fun frameCard() {
-        val card = page.locator("#flight-best-window")
+    private fun frameCard(tag: String = "flight-best-window") {
+        val card = page.locator("#$tag")
         card.scrollComposeInMainList()
         val bounds = checkNotNull(card.boundingBox())
         val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
@@ -176,6 +177,246 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         page.setViewportSize(390, 844)
         frameCard()
         captureEvidence("flight-best-window-depends-phone")
+    }
+
+    private fun installCityLightsRoute(mixed: Boolean) {
+        for (kind in listOf("airports", "places")) {
+            context.route("**/api/v1/$kind/snapshot*") { route ->
+                if (route.request().method() != "GET") {
+                    route.resume()
+                    return@route
+                }
+                val requestHeaders = route.request().allHeaders().filterKeys {
+                    it.lowercase() !in setOf("if-none-match", "if-modified-since")
+                }
+                val response = route.fetch(Route.FetchOptions().setHeaders(requestHeaders))
+                assertTrue(response.status() == 200, "Expected complete $kind fixture snapshot, HTTP ${response.status()}")
+                val parsed = JsonParser.parseString(response.text())
+                assertTrue(parsed.isJsonObject, "Expected complete $kind fixture snapshot object")
+                val snapshot = parsed.asJsonObject
+                val rows = snapshot.getAsJsonArray(kind).map { it.asJsonObject }
+                if (kind == "airports") {
+                    val airports = if (mixed) {
+                        // Match the proven JVM dusk fixture: at longitude 0, the 17–19 UTC window crosses sunset.
+                        mapOf("KRK" to Pair(-5.0, 0.0), "CDG" to Pair(5.0, 0.0))
+                    } else {
+                        mapOf("KRK" to Pair(0.0, -25.0), "CDG" to Pair(0.0, -15.0))
+                    }
+                    for ((code, point) in airports) {
+                        val row = rows.first { it.get("iataCode")?.asString == code }
+                        row.addProperty("latitude", point.first)
+                        row.addProperty("longitude", point.second)
+                        row.addProperty("timeZoneId", "UTC")
+                    }
+                } else {
+                    val city = com.google.gson.JsonObject()
+                    city.addProperty("geoEntityId", "30000000-0000-4000-8000-000000001266")
+                    city.addProperty("entityType", "CITY")
+                    city.addProperty("name", "TEST-night-city")
+                    city.addProperty("lifecycleStatus", "ACTIVE")
+                    city.addProperty("latitude", if (mixed) 2.0 else -0.25)
+                    city.addProperty("longitude", if (mixed) 0.3 else -20.0)
+                    val sets = com.google.gson.JsonArray()
+                    sets.add("WORLD_TOP_CITIES_250")
+                    city.add("worldSetCodes", sets)
+                    snapshot.getAsJsonArray("places").add(city)
+                    if (mixed) {
+                        val beforeSunset = city.deepCopy()
+                        beforeSunset.addProperty("geoEntityId", "30000000-0000-4000-8000-000000001267")
+                        beforeSunset.addProperty("name", "TEST-before-sunset-city")
+                        beforeSunset.addProperty("latitude", -2.0)
+                        beforeSunset.add("worldSetCodes", com.google.gson.JsonArray().apply { add("NATIONAL_CAPITALS") })
+                        snapshot.getAsJsonArray("places").add(beforeSunset)
+                    }
+                }
+                val headers = response.headers().filterKeys {
+                    it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
+                }
+                route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(snapshot.toString()))
+            }
+        }
+    }
+
+    private fun openCityLightsFlight(kind: String) {
+        page.addInitScript("""localStorage.setItem("tripventory.ui.language", "de");""")
+        if (kind != "noclock") installCityLightsRoute(mixed = kind == "mixed")
+        val body = when (kind) {
+            "night" -> seedManualFlight("LO3004", "KRK", "CDG", "2032-12-21T23:30", "2032-12-22T01:30", status = "PLANNED")
+            // The real backend interprets these in the actual airport zones (CET in March before DST).
+            "mixed" -> seedManualFlight("LO3004", "KRK", "CDG", "2032-03-20T18:00", "2032-03-20T20:00", status = "PLANNED")
+            // The real API accepts a date-only record only as completed history.
+            "noclock" -> seedManualFlight("LO3004", "KRK", "CDG", "2020-12-21", "2020-12-21",
+                timePrecision = "DATE_ONLY", status = "COMPLETED")
+            else -> error("Unknown city lights scenario: $kind")
+        }
+        val seeded = JsonParser.parseString(body).asJsonObject
+        if (kind == "mixed") {
+            val flight = seeded.getAsJsonObject("flight")
+            assertEquals(java.time.Instant.parse("2032-03-20T17:00:00Z"), java.time.Instant.parse(
+                flight.getAsJsonObject("scheduledDeparture").get("instantUtc").asString,
+            ))
+            assertEquals(java.time.Instant.parse("2032-03-20T19:00:00Z"), java.time.Instant.parse(
+                flight.getAsJsonObject("scheduledArrival").get("instantUtc").asString,
+            ))
+        }
+        val id = seeded.get("id").asString
+        page.navigate("$webBaseUrl/#/flights/$id")
+        if (kind == "noclock") {
+            // Capture an actual historical record without claiming the future-only Best Window card.
+            // BestWindowCardJvmTest separately exercises the defensive unknown-time WindowPanel.
+            val note = page.locator("#flight-detail-date-only-note")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(note).containsText(
+                "Nur Datum: Die Zeiten dieses Flugs sind nicht bekannt und werden weder angezeigt noch erfunden.",
+            )
+            frameCard("flight-detail-date-only-note")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-best-window")).hasCount(0)
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-best-window-city-lights")).hasCount(0)
+        } else {
+            page.locator("#flight-best-window-verdict").waitFor()
+            page.locator("#flight-best-window-city-lights").waitFor()
+            page.locator("#flight-best-window-city-30000000-0000-4000-8000-000000001266").waitFor()
+            val verdict = page.locator("#flight-best-window-verdict")
+            val lights = page.locator("#flight-best-window-city-lights")
+            if (kind == "night") {
+                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(verdict)
+                    .containsText("Keine Empfehlung für Sehenswürdigkeiten bei Tageslicht")
+            }
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(lights)
+                .containsText("Sichtbare Lichter sind nicht garantiert.")
+            if (kind == "mixed") {
+                page.locator("#flight-best-window-sun").waitFor()
+                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+                    page.locator("#flight-best-window-city-30000000-0000-4000-8000-000000001267"),
+                ).hasCount(0)
+            }
+            frameCard()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideNightCityLights() = withFailureArtifact {
+        openCityLightsFlight("night")
+        captureEvidence("flight-best-window-night-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phoneNightCityLights() = withFailureArtifact {
+        openCityLightsFlight("night")
+        captureEvidence("flight-best-window-night-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideMixedCityLights() = withFailureArtifact {
+        openCityLightsFlight("mixed")
+        captureEvidence("flight-best-window-mixed-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phoneMixedCityLights() = withFailureArtifact {
+        openCityLightsFlight("mixed")
+        captureEvidence("flight-best-window-mixed-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideNoClockHidesCityLights() = withFailureArtifact {
+        openCityLightsFlight("noclock")
+        captureEvidence("flight-best-window-noclock-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phoneNoClockHidesCityLights() = withFailureArtifact {
+        openCityLightsFlight("noclock")
+        captureEvidence("flight-best-window-noclock-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideNightCityOpensRealCityCard() = withFailureArtifact {
+        openRealCityFromNightCard()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phoneNightCityOpensRealCityCard() = withFailureArtifact {
+        openRealCityFromNightCard()
+    }
+
+    private fun openRealCityFromNightCard() {
+        var airportSnapshotReady = false
+        var placeSnapshotReady = false
+        val cityId = "20000000-0000-4000-8000-000000000003" // Real local reference Paris.
+        page.addInitScript("""localStorage.setItem("tripventory.ui.language", "en");""")
+        // Test a deterministic night encounter around the real city. Only the
+        // route endpoints and the fixture's catalogue membership are scoped to
+        // this browser; the city retains its real ID, name and coordinates.
+        context.route("**/api/v1/airports/snapshot*") { route ->
+            if (route.request().method() != "GET") { route.resume(); return@route }
+            val headers = route.request().allHeaders().filterKeys {
+                it.lowercase() !in setOf("if-none-match", "if-modified-since")
+            }
+            val response = route.fetch(Route.FetchOptions().setHeaders(headers))
+            assertEquals(200, response.status())
+            val snapshot = JsonParser.parseString(response.text()).asJsonObject
+            val rows = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
+            for ((code, longitude) in mapOf("KRK" to 0.3522, "CDG" to 4.3522)) {
+                val row = rows.first { it.get("iataCode")?.asString == code }
+                row.addProperty("latitude", 49.1066)
+                row.addProperty("longitude", longitude)
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
+            }).setBody(snapshot.toString()))
+            airportSnapshotReady = true
+        }
+        context.route("**/api/v1/places/snapshot*") { route ->
+            if (route.request().method() != "GET") { route.resume(); return@route }
+            val headers = route.request().allHeaders().filterKeys {
+                it.lowercase() !in setOf("if-none-match", "if-modified-since")
+            }
+            val response = route.fetch(Route.FetchOptions().setHeaders(headers))
+            assertEquals(200, response.status())
+            val snapshot = JsonParser.parseString(response.text()).asJsonObject
+            val city = snapshot.getAsJsonArray("places").map { it.asJsonObject }
+                .single { it.get("geoEntityId")?.asString == cityId }
+            assertEquals("CITY", city.get("entityType").asString)
+            assertEquals("Paris", city.get("name").asString)
+            assertEquals(48.8566, city.get("latitude").asDouble, 0.0001)
+            assertEquals(2.3522, city.get("longitude").asDouble, 0.0001)
+            city.add("worldSetCodes", com.google.gson.JsonArray().apply { add("NATIONAL_CAPITALS") })
+            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
+            }).setBody(snapshot.toString()))
+            placeSnapshotReady = true
+        }
+        val body = seedManualFlight("LO3004", "KRK", "CDG", "2032-12-21T23:30", "2032-12-22T01:30", status = "PLANNED")
+        val id = JsonParser.parseString(body).asJsonObject.get("id").asString
+        page.navigate("$webBaseUrl/#/flights/$id")
+        // The real snapshot refresh is asynchronous on a cold browser. Match the
+        // established night-card readiness gate, then keep the exact city assertion.
+        page.waitForCondition { airportSnapshotReady && placeSnapshotReady }
+        page.locator("#flight-best-window-verdict").waitFor()
+        page.locator("#flight-best-window-city-lights").waitFor()
+        val city = page.locator("#flight-best-window-city-$cityId")
+        city.waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(city).containsText("Paris")
+        val detail = page.waitForResponse({
+            it.request().method() == "GET" && it.url().endsWith("/api/v1/entities/$cityId")
+        }) {
+            city.clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        assertEquals(200, detail.status(), "The real city detail must be served by the backend")
+        page.waitForCondition { page.url().endsWith("#/explore/$cityId") }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-name")).hasText("Paris")
     }
 
     /** Ordinary history reads, real Alpine geography and explicit browser location fixture. */

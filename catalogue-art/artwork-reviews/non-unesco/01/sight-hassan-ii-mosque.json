@@ -1,0 +1,103 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-hassan-ii-mosque",
+    "svgSha256": "583fa70cc881d8382974dc0831efbe59951272b36e10230f9c485ce5f420c7aa",
+    "placeSha256": "bd9e7470dc0e12916e1485ac8b73b932f6ae456b2bc2f37094c51d753a6128fe",
+    "briefSha256": "78a47711955b77386ef161acb3b1202cc2f5a99fdeaaa898437f8d21afe2fda8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a791c5114b7b21c35d4adb20e7cd1d99b6aedd6179a9684d833cd89c9c8c846d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7070707070707071,
+        "nearestArtKey": "sight-prague-castle",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "single tall square minaret",
+            "lower pitched roof",
+            "waves in the foreground",
+            "narrow stepped crown"
+        ],
+        "notes": "A stepped crown tops the square shaft above a low pitched hall and waves.",
+        "inputBinding": [
+            "583fa70cc881d8382974dc0831efbe59951272b36e10230f9c485ce5f420c7aa",
+            "bd9e7470dc0e12916e1485ac8b73b932f6ae456b2bc2f37094c51d753a6128fe",
+            "78a47711955b77386ef161acb3b1202cc2f5a99fdeaaa898437f8d21afe2fda8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a791c5114b7b21c35d4adb20e7cd1d99b6aedd6179a9684d833cd89c9c8c846d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rabat, Modern Capital and Historic City: a Shared Heritage",
+                    "Historic City of Meknes",
+                    "Portuguese City of Mazagan (El Jadida)",
+                    "Archaeological Site of Volubilis",
+                    "Hassan II Mosque"
+                ],
+                "selectedCandidate": "Hassan II Mosque",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "Hassan II Mosque",
+                "inputBinding": [
+                    "ba942e5b2fa63d7307d1ee9da9ddc1b1e30b21dab852409d9482bb018fb1f38b",
+                    "bd9e7470dc0e12916e1485ac8b73b932f6ae456b2bc2f37094c51d753a6128fe",
+                    "78a47711955b77386ef161acb3b1202cc2f5a99fdeaaa898437f8d21afe2fda8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a791c5114b7b21c35d4adb20e7cd1d99b6aedd6179a9684d833cd89c9c8c846d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f2190d768e4c0f28e7e1ce1357d614aa6e1ae0299a552b9d8dd7bb0e2cc97fe6"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Portuguese City of Mazagan (El Jadida)",
+                    "Archaeological Site of Volubilis",
+                    "Hassan II Mosque",
+                    "Historic City of Meknes",
+                    "Rabat, Modern Capital and Historic City: a Shared Heritage"
+                ],
+                "selectedCandidate": "Hassan II Mosque",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "Hassan II Mosque",
+                "inputBinding": [
+                    "583fa70cc881d8382974dc0831efbe59951272b36e10230f9c485ce5f420c7aa",
+                    "bd9e7470dc0e12916e1485ac8b73b932f6ae456b2bc2f37094c51d753a6128fe",
+                    "78a47711955b77386ef161acb3b1202cc2f5a99fdeaaa898437f8d21afe2fda8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a791c5114b7b21c35d4adb20e7cd1d99b6aedd6179a9684d833cd89c9c8c846d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e396a9d8c657a24a53eafaa17b3adb957f05063972516315f92f9ba923fb79bf"
+            }
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-valley-of-the-kings",
+  "placeSha256": "5b3b8221622d30de198eca619ff5d0c54cfce1ec72fed4652b0eb113f6a94f85",
+  "briefSha256": "c77f49abef7edb504b1290bb3fd77624252a57f6b98e191ca96d25d851bfe950",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Luxor,_Tal_der_K%C3%B6nige_(1995,_860x605).jpg",
+      "title": "Luxor, Tal der Könige (1995, 860x605).jpg",
+      "author": "Fotograf/Photographer: Peter J. Bubenik (1995)",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Luxor, Tal der Könige (1995, 860x605).jpg — Fotograf/Photographer: Peter J. Bubenik (1995), CC BY-SA 2.0",
+      "features": [
+        "small rectangular tomb opening",
+        "steep bare valley walls",
+        "path winding along the slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%84gypten_Tal_der_K%C3%B6nige.jpg",
+      "title": "Ägypten Tal der Könige.jpg",
+      "author": "User:Nikater",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ägypten Tal der Könige.jpg — Nikater, CC BY-SA 3.0",
+      "features": [
+        "steep bare valley walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

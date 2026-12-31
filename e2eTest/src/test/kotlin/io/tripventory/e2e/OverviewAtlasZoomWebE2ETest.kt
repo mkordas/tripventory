@@ -16,14 +16,21 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     @Tag("touch")
     fun `tapping the Falklands again opens a usable country profile link on a phone`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        // The country definition interaction is independent of empty-account
+        // onboarding. As on desktop, one real saved landing provides a painted
+        // witness that the canonical country model (including FLK) has arrived.
+        openPopulatedAtlas()
         val map = page.locator("#country-map-canvas")
         val panel = page.locator("#atlas-country")
         fun tapIslands() {
-            map.scrollComposeIntoView(bottomInset = 104.0)
-            val bounds = checkNotNull(map.boundingBox())
-            page.touchscreen().tap(bounds.x + bounds.width * 0.365, bounds.y + bounds.height * 0.803)
+            map.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
+            val bounds = map.requireStablePaintedBounds(browserBottomInset = 104.0, verticalInset = 0.0,
+                minimumTargetHeight = 120.0, minimumColors = 24, reframeMainList = true, allowSettledNotice = true,
+                paintReady = ::hasExactVisitedGermanyInk)
+            assertTrue(bounds.width >= 160.0, "The atlas must be visibly painted before a country hit")
+            // The very same bundled FLK interior point used on desktop;
+            // compute the actual physical touch from the final settled frame.
+            page.touchscreen().tap(bounds.x + bounds.width * 0.3618587, bounds.y + bounds.height * 0.8026088)
             assertThat(panel.locator("#overview-country-open-profile")).containsText("Falkland")
         }
         tapIslands()
@@ -129,13 +136,13 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
         check(progress.ok()) { "Expected the real country progress response, not just numeric dashboard statistics" }
         val countries = JsonParser.parseString(progress.text()).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
-        assertTrue(countries.any { it.get("mapKey").asString == "FLK" }, "Canonical Falkland map identity must be available")
+        assertTrue(countries.any { it.get("mapKey").asString == "FLK" && !it.get("visited").asBoolean },
+            "Canonical Falkland map identity must be available and remain unvisited")
         assertTrue(countries.any { it.get("mapKey").asString == "DEU" && it.get("visited").asBoolean },
             "Real saved landing supplies Germany's visited map ink")
         // The verified populated dashboard and the actual atlas are the prerequisites,
         // not the independent Worldmark header semantics.
         page.locator("#overview-stats").waitFor()
-        assertThat(page.locator("#overview-stats-flights")).hasText(java.util.regex.Pattern.compile("^1\\s*Flights flown$"))
         assertThat(page.locator("#first-atlas-header")).isHidden()
         assertThat(page.locator("#overview-stats-flights")).hasText(java.util.regex.Pattern.compile("^1\\s*Flights flown$"))
     }
@@ -149,18 +156,7 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         val panel = page.locator("#atlas-country")
         val bounds = atlas.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
             minimumTargetHeight = 120.0, minimumColors = 24, allowSettledNotice = true,
-            paintReady = { frame ->
-                // Actual Robinson interior of Germany (9.5E/51.2N). The dark
-                // Overview's visited land is #248875; an all-grey atlas can be
-                // stable before the canonical country model has been admitted.
-                val x = (frame.width * 0.5220137).toInt()
-                val y = (frame.height * 0.1998798).toInt()
-                var visitedPixels = 0
-                for (py in (y - 5).coerceAtLeast(0)..(y + 5).coerceAtMost(frame.height - 1))
-                    for (px in (x - 5).coerceAtLeast(0)..(x + 5).coerceAtMost(frame.width - 1))
-                        if ((frame.getRGB(px, py) and 0xffffff) == 0x248875) visitedPixels++
-                visitedPixels >= 4
-            })
+            paintReady = ::hasExactVisitedGermanyInk)
         assertTrue(bounds.width >= 160.0, "The atlas must be visibly painted before a country hit")
         // Interior point in the bundled FLK ring (-59.81694, -51.64175), projected by
         // the Robinson table in WorldMapProjection. The old point was near the coast.
@@ -200,6 +196,19 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         }
         assertTrue(Regex("\\d").containsMatchIn(population.innerText()), "Falklands population is a known fixture fact")
         captureEvidence("country-card-profile-facts-wide", stable = true)
+    }
+
+    /** Actual Robinson interior of Germany (9.5E/51.2N), using the dark
+     * Overview's visited land color. A grey atlas can stably paint before the
+     * canonical country model exists, so it is not sufficient for a tap. */
+    private fun hasExactVisitedGermanyInk(frame: java.awt.image.BufferedImage): Boolean {
+        val x = (frame.width * 0.5220137).toInt()
+        val y = (frame.height * 0.1998798).toInt()
+        var visitedPixels = 0
+        for (py in (y - 5).coerceAtLeast(0)..(y + 5).coerceAtMost(frame.height - 1))
+            for (px in (x - 5).coerceAtLeast(0)..(x + 5).coerceAtMost(frame.width - 1))
+                if ((frame.getRGB(px, py) and 0xffffff) == 0x248875) visitedPixels++
+        return visitedPixels >= 4
     }
 
     // Stats and the route can both paint before countriesProgress supplies the

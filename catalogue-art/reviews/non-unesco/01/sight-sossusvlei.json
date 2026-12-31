@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sossusvlei",
+  "placeSha256": "3af063d0095f0836755545dcd692b6b016ed98f07f707607a64c93e330f473cb",
+  "briefSha256": "79191bbcf171ac27330d5d52ee7e60139f44e8c49e4ef1e167fe2e476c769956",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Namib_desert_3.JPG",
+      "title": "Namib desert 3.JPG",
+      "author": "Robur.q",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Namib desert 3.JPG — Robur.q, CC BY-SA 4.0",
+      "features": [
+        "pale pan floor",
+        "steep curving dune boundary"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sossusvlei-view-from-above.jpg",
+      "title": "Sossusvlei-view-from-above.jpg",
+      "author": "Moongateclimber",
+      "licence": "Public Domain",
+      "attribution": "Sossusvlei-view-from-above.jpg — Moongateclimber, Public Domain",
+      "features": [
+        "pale pan floor",
+        "steep curving dune boundary",
+        "scattered dark shrubs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

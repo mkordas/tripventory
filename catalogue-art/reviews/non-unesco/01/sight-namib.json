@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-namib",
+  "placeSha256": "f70fdfe56ad5c9418eda32124166ae0adb1373f863a6310d220c735fe2d1ed17",
+  "briefSha256": "4a0bef6ca5f978ee3c239afad4bf41b2ae35769ddad4ff997d912086f82dbe06",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Namib_desert_5.JPG",
+      "title": "Namib desert 5.JPG",
+      "author": "Robur.q",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Namib desert 5.JPG — Robur.q, CC BY-SA 4.0",
+      "features": [
+        "overlapping shaded sand ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Namib_desert_and_ocean.JPG",
+      "title": "Namib desert and ocean.JPG",
+      "author": "Robur.q",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Namib desert and ocean.JPG — Robur.q, CC BY-SA 4.0",
+      "features": [
+        "steep dunes falling to the shore",
+        "narrow foamy surf line"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -17,28 +17,84 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
-import io.tripventory.compose.resources.*
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 
 @Composable
 internal fun compactTripLayout(): Boolean = with(androidx.compose.ui.platform.LocalDensity.current) {
     androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.toDp() < 600.dp
 }
 
-/** Stroke-based SVG paths packaged as vector drawables for Android, iOS and Wasm. */
-internal enum class TripArt(val drawable: DrawableResource) {
-    Journal(Res.drawable.trip_journal), Import(Res.drawable.trip_import),
-    Stats(Res.drawable.trip_stats), Wrapped(Res.drawable.trip_wrap),
-    Route(Res.drawable.trip_route), Tag(Res.drawable.trip_tag),
-    Search(Res.drawable.trip_search), Edit(Res.drawable.trip_edit), Bin(Res.drawable.trip_bin),
-    City(Res.drawable.trip_city), Airport(Res.drawable.trip_airport),
-    Monument(Res.drawable.trip_monument), Pin(Res.drawable.trip_pin)
+/**
+ * The original 24 dp trip glyph artwork is compiled into the common vector bundle.
+ * Wasm must not fetch tiny XML images on the first cold/offline Journeys composition.
+ * The retained source XML artwork is the parity oracle; see TripArtworkParityTest.
+ */
+internal enum class TripArt(internal val sourceName: String, vararg strokes: Pair<Long, String>) {
+    Journal("journal",
+        0xFFACBFF1 to "M6 3H20V21H6C2 21 2 16 6 16H20M3 18V6Q3 3 6 3M8 3V16M12 8H16M12 11H14",
+        0xFF91C9CB to "M12 8H16M12 11H14",
+    ),
+    Import("import",
+        0xFFBCC7DB to "M12 3V15M7 10L12 15L17 10M3 15V18Q3 21 6 21H18Q21 21 21 18V15",
+        0xFF93CBC9 to "M12 3V15M7 10L12 15L17 10",
+    ),
+    Stats("stats",
+        0xFFBCC7DB to "M5 19V13M12 19V5M19 19V9",
+        0xFF9DB5EF to "M12 19V5",
+    ),
+    Wrapped("wrap",
+        0xFFB6B7E9 to "M3 16L1 5L13 3M6 7H21V21H6ZM13.5 10Q14 13.5 17 14Q14 14.5 13.5 18Q13 14.5 10 14Q13 13.5 13.5 10Z",
+        0xFFE2C7A1 to "M13.5 10Q14 13.5 17 14Q14 14.5 13.5 18Q13 14.5 10 14Q13 13.5 13.5 10Z",
+    ),
+    Route("route",
+        0xFFB0C1E5 to "M8 18H16C23 18 23 12 16 12H8C2 12 2 6 8 6H16M2.3,18a2.7,2.7 0,1 0,5.4,0a2.7,2.7 0,1 0,-5.4,0M16.3,6a2.7,2.7 0,1 0,5.4,0a2.7,2.7 0,1 0,-5.4,0",
+        0xFF92D1C9 to "M2.3,18a2.7,2.7 0,1 0,5.4,0a2.7,2.7 0,1 0,-5.4,0",
+    ),
+    Tag("tag",
+        0xFFACBFF1 to "M3 3H12L21 12L12 21L3 12ZM6.8,8a1.2,1.2 0,1 0,2.4,0a1.2,1.2 0,1 0,-2.4,0",
+        0xFF94C9C6 to "M6.8,8a1.2,1.2 0,1 0,2.4,0a1.2,1.2 0,1 0,-2.4,0",
+    ),
+    Search("search",
+        0xFFBCC7DB to "M3,10a7,7 0,1 0,14,0a7,7 0,1 0,-14,0M15 15L21 21",
+        0xFF8EC5C9 to "M15 15L21 21",
+    ),
+    Edit("edit",
+        0xFFBCC7DB to "M4 16L16 4Q18 2 20 4Q22 6 20 8L8 20L3 21ZM14 6L18 10",
+    ),
+    Bin("bin",
+        0xFFBCC7DB to "M3 6H21M9 5V3H15V5M5 6L6 20Q6 21 8 21H16Q18 21 18 20L19 6M10 10V17M14 10V17",
+    ),
+    City("city",
+        0xFFA9BBE7 to "M2 21H22M4 21V7L13 3V21M13 9L20 12V21M8 10H9M8 14H9M8 18H9M16 15H17M16 18H17",
+    ),
+    Airport("airport",
+        0xFF8FCBC7 to "M3 13L7 14L11 10L3 6L5 4L15 6L18 3Q22 1 21 5L17 9L20 19L18 21L13 13L9 17L10 21L8 22L5 17L2 15Z",
+    ),
+    Monument("monument",
+        0xFFD9BD98 to "M2 9L12 3L22 9ZM5 12V18M10 12V18M14 12V18M19 12V18M2 21H22",
+    ),
+    Pin("pin",
+        0xFFBCC7DB to "M12 22C7 17 4 13 4 10A8 8 0 1 1 20 10Q20 15 12 22ZM9,10a3,3 0,1 0,6,0a3,3 0,1 0,-6,0",
+    ),
+    ;
+
+    val image: ImageVector by lazy {
+        ImageVector.Builder("TripArt.$name", 24.dp, 24.dp, 24f, 24f).apply {
+            for ((color, data) in strokes) {
+                addPath(
+                    pathData = addPathNodes(data),
+                    stroke = SolidColor(Color(color)),
+                    strokeLineWidth = 1.7f,
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineJoin = StrokeJoin.Round,
+                )
+            }
+        }.build()
+    }
 }
 
 @Composable
 internal fun TripGlyph(art: TripArt, description: String? = null, modifier: Modifier = Modifier) {
-    Image(painterResource(art.drawable), description, modifier.size(if (compactTripLayout()) 18.dp else 20.dp))
+    Image(art.image, description, modifier.size(if (compactTripLayout()) 18.dp else 20.dp))
 }
 
 @Composable

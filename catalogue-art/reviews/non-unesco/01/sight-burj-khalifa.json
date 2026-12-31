@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-burj-khalifa",
+  "placeSha256": "e68e3c947975bb3f549960088f14045402603f9516aff0c03a0113ac6c929db2",
+  "briefSha256": "934849ecbc64a8757df3d18fc836248edc0e98862d6f475557ab853845c9495c",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(worlds_tallest_building)_and_the_Dubai_skyline_(25781049892).jpg",
+      "title": "Burj Khalifa (worlds tallest building) and the Dubai skyline (25781049892).jpg",
+      "author": "imran shahabuddin",
+      "licence": "CC BY 2.0",
+      "attribution": "Burj Khalifa (worlds tallest building) and the Dubai skyline (25781049892).jpg — imran shahabuddin, CC BY 2.0",
+      "features": [
+        "needle spire",
+        "lower towers at the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/File:Burj_Khalifa.jpg",
+      "title": "Burj Khalifa.jpg",
+      "author": "Donaldytong",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Burj Khalifa.jpg — Donaldytong, CC BY-SA 3.0",
+      "features": [
+        "stepped narrowing tower",
+        "needle spire",
+        "lower towers at the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

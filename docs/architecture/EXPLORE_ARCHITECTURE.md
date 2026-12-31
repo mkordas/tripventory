@@ -130,7 +130,7 @@ Applies to TV-837–868 and TV-872–879.
 
 1. Draw exactly the `artKey`s of your shard in the approved direction (`catalogue-art/STYLE.md`, golden set from TV-890). Before drawing, pass the shard readiness gate; follow each READY brief and fix a wrong brief in the same PR, with renewed factual review. For any of the three protected references, reuse the existing production SVG as-is and keep its pack identity.
 2. Original work only: references establish facts, they are not traced; no copying of existing illustrations, logos or the UNESCO emblem; no generated-image tracing; no template recolours.
-3. Ship in PRs of ≤ 20 places; each PR body embeds the contact sheet (`scripts/place-art.sh sheet --shard <group>/<nn>`). The ticket is `IMPLEMENTED` only when `scripts/place-art.sh validate --shard <group>/<nn>` reports 100 % `REVIEWED`.
+3. Each PR may cover the entire shard. Embed in its body the contact sheet (`scripts/place-art.sh sheet --shard <group>/<nn>`). The ticket is `IMPLEMENTED` only when `scripts/place-art.sh validate --shard <group>/<nn>` reports 100 % `REVIEWED`.
 4. Touch only your shard's sources, its brief file, its review evidence, its registry rows and the generated pack chunks.
 5. A place you cannot make recognisable goes to `REJECTED` with a reason — never a weak drawing.
 

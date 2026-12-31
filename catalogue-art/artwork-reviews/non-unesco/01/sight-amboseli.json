@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-amboseli",
+    "svgSha256": "fae82d3ad687976ed7c87c8f7787025fe8876b8d4a7bade5d278fce5fd68229e",
+    "placeSha256": "253f659aa209a459395411048106a9f962a5005073f80b3d5abd024ee7b6d75a",
+    "briefSha256": "4dcfca61aae7139c4c417459575be8947b21577a862b3f68ac825f53cd2df543",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "40201c7e56d05c51474ebac0eb0329989f022f9821d41baa22be94e07b9c2b5b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6813186813186813,
+        "nearestArtKey": "sight-blue-nile-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "line of elephants",
+            "broad snow-streaked summit",
+            "flat open foreground"
+        ],
+        "notes": "Elephants follow one another across the plain below the streaked summit.",
+        "inputBinding": [
+            "fae82d3ad687976ed7c87c8f7787025fe8876b8d4a7bade5d278fce5fd68229e",
+            "253f659aa209a459395411048106a9f962a5005073f80b3d5abd024ee7b6d75a",
+            "4dcfca61aae7139c4c417459575be8947b21577a862b3f68ac825f53cd2df543",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "40201c7e56d05c51474ebac0eb0329989f022f9821d41baa22be94e07b9c2b5b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Maasai Mara National Reserve",
+                    "Ngorongoro Crater",
+                    "Kenya Lake System in the Great Rift Valley",
+                    "Lake Turkana National Parks",
+                    "Amboseli National Park"
+                ],
+                "selectedCandidate": "Amboseli National Park",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "Amboseli National Park",
+                "inputBinding": [
+                    "52a7be9d4c7c6150027559cfb036b2209d17a5a732db09460434669f74dd2810",
+                    "253f659aa209a459395411048106a9f962a5005073f80b3d5abd024ee7b6d75a",
+                    "4dcfca61aae7139c4c417459575be8947b21577a862b3f68ac825f53cd2df543",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "40201c7e56d05c51474ebac0eb0329989f022f9821d41baa22be94e07b9c2b5b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4759bccf3454b5996d89568e0b7f29dd994238ccd4bbae972afa8564a9f189f7"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Maasai Mara National Reserve",
+                    "Kenya Lake System in the Great Rift Valley",
+                    "Ngorongoro Crater",
+                    "Amboseli National Park",
+                    "Lake Turkana National Parks"
+                ],
+                "selectedCandidate": "Amboseli National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "Amboseli National Park",
+                "inputBinding": [
+                    "fae82d3ad687976ed7c87c8f7787025fe8876b8d4a7bade5d278fce5fd68229e",
+                    "253f659aa209a459395411048106a9f962a5005073f80b3d5abd024ee7b6d75a",
+                    "4dcfca61aae7139c4c417459575be8947b21577a862b3f68ac825f53cd2df543",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "40201c7e56d05c51474ebac0eb0329989f022f9821d41baa22be94e07b9c2b5b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b9b84197b53b02eb4ecd888ceb8d6d9b510440ed66f21d2c74df6abdf4de8bce"
+            }
+        ]
+    }
+}
