@@ -998,9 +998,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#cp-back-button"))
             .hasText("Overview")
-        page.locator("#cp-back-button").clickCompose()
+        page.locator("#overview-band-rarity-vault").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        page.locator("#cp-back-button").clickCompose(minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        revealShelf(retained = true)
+        assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         page.setViewportSize(390, 844)
         // Do not scroll the desktop list's retained accessibility coordinates during resize.
         // Wait for the compact navigation bar to meet the scroll viewport.
