@@ -18,8 +18,10 @@ permissions:
 concurrency:
   # Per event: a push to main must not cancel the nightly run, which is what saves main's iOS caches.
   group: tripventory-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  # Let an active main build finish so hourly deployment has a green ancestor.
+  # GitHub keeps only the newest pending push in this concurrency group.
   # Ready for review keeps the draft run alive and reuses its passed jobs.
-  cancel-in-progress: ${{ github.event.action != 'ready_for_review' }}
+  cancel-in-progress: ${{ github.event_name != 'push' && github.event.action != 'ready_for_review' }}
 env:
   JAVA_VERSION: "21"
 jobs:
