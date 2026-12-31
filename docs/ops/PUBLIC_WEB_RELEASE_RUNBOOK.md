@@ -40,6 +40,8 @@ Expected:
 - `/places?page=1` → `301 Location: /places`; `/places?page=999` → `404`.
 - `/robots.txt` on non-prod → `Disallow: /`; on prod (`indexable=true`) → `Allow: /` + `Sitemap: https://tripventory.app/sitemap.xml`.
 
+Check both hosts when they share an image. Nginx serves a disallow-all robots.txt and adds a noindex header on noncanonical hosts. Only tripventory.app passes through the backend robots policy. Check the actual Host reaching Nginx before submitting the sitemap. The application shell at /app/ always sends noindex.
+
 ## 3. Rollback Procedure
 
 1. **Disable indexing immediately** without downtime: set `TRIPVENTORY_PUBLIC_WEB_INDEXABLE=false`.
