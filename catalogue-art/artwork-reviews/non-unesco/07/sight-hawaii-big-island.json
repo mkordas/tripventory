@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-hawaii-big-island",
+    "svgSha256": "0edaf8673211d45f4557c9baa15d9cbedc3e63dc22a247eca202b4242335e70e",
+    "placeSha256": "9ebf127a6bf083f4357368d94d0b4dade0cd172771d5335203fe33d7154a1fe0",
+    "briefSha256": "2612b666763280f70d990e21c564cff92b54fe28068cb8fa2eed845225c06850",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5285d46e8b24dede9acd97f13190d1407889b58119edd0fb9fccee13810af6fc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7700258397932817,
+        "nearestArtKey": "sight-colosseum",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "black lava shore",
+            "broad shield-volcano profile",
+            "palms above the sand"
+        ],
+        "notes": "A bright surf line follows the curved black lava beach below leaning palms. A broad low shield profile spans the far shore behind them in this composite view.",
+        "inputBinding": [
+            "0edaf8673211d45f4557c9baa15d9cbedc3e63dc22a247eca202b4242335e70e",
+            "9ebf127a6bf083f4357368d94d0b4dade0cd172771d5335203fe33d7154a1fe0",
+            "2612b666763280f70d990e21c564cff92b54fe28068cb8fa2eed845225c06850",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5285d46e8b24dede9acd97f13190d1407889b58119edd0fb9fccee13810af6fc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Greenland",
+                    "Hawai'i Island",
+                    "Svalbard",
+                    "Newfoundland",
+                    "Oʻahu"
+                ],
+                "selectedCandidate": "Hawai'i Island",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Hawai'i Island",
+                "inputBinding": [
+                    "0edaf8673211d45f4557c9baa15d9cbedc3e63dc22a247eca202b4242335e70e",
+                    "9ebf127a6bf083f4357368d94d0b4dade0cd172771d5335203fe33d7154a1fe0",
+                    "2612b666763280f70d990e21c564cff92b54fe28068cb8fa2eed845225c06850",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5285d46e8b24dede9acd97f13190d1407889b58119edd0fb9fccee13810af6fc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ffba23d912b6d0ad275516504c52a10f62bf52652f85b5ad232a74230ec58703"
+            }
+        ]
+    }
+}
