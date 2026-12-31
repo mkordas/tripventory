@@ -954,6 +954,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `flight briefing shows the A380 and five marks across widths`() = withFailureArtifact {
         seedManualFlight("SQ325", "FRA", "SIN", "2026-12-31T22:00", "2027-01-01T17:00", status = "PLANNED")
         // A manual flight has no equipment field. Change only the model on the seeded segment.
+        var equipmentResponseApplied = false
         page.route("**/api/v1/flights") { route ->
             val response = route.fetch()
             assertTrue(response.ok())
@@ -962,6 +963,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 .single { it.get("flightNumber").asString == "SQ325" }
             segment.addProperty("aircraftTypeCode", "388")
             route.fulfill(Route.FulfillOptions().setResponse(response).setBody(history.toString()))
+            equipmentResponseApplied = true
         }
         page.route("https://api.open-meteo.com/**") { route ->
             val frankfurt = route.request().url().contains("latitude=50")
@@ -974,6 +976,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1800)
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
+        page.waitForCondition { equipmentResponseApplied }
+        page.locator("[id^='flight-item-']").filter(Locator.FilterOptions().setHasText("SQ325")).waitFor()
+        // The real live list must replace its loading/partial notice before
+        // measuring the card. The notice disappearing moves this card by 92px.
+        assertThat(page.locator("#flight-history-availability")).hasCount(0)
+        assertThat(page.locator("#flight-history-total")).hasText(Pattern.compile("1 (?:lot|flight)"))
         openFlight("SQ325")
         page.locator("#flight-map-label-SIN").waitFor()
         val badges = listOf("long", "cancer", "night", "super", "newyear")
@@ -1767,48 +1775,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights") }
         val card = page.locator("[id^='flight-item-']").filter(Locator.FilterOptions().setHasText(number)).first()
-        val list = page.locator("#main-scroll-list")
-        list.waitFor()
-        // The semantic DOM can report a card below the actual Compose scroll viewport,
-        // especially with a fixed capture dock. Scroll the list gutter and click only
-        // inside the visible intersection, never the independent DOM overlay.
-        fun visibleCardPoint(): Pair<Double, Double>? {
-            val viewport = list.boundingBox() ?: return null
-            val bounds = card.boundingBox() ?: return null
-            val left = maxOf(viewport.x, bounds.x)
-            val top = maxOf(viewport.y, bounds.y)
-            val right = minOf(viewport.x + viewport.width, bounds.x + bounds.width)
-            val bottom = minOf(viewport.y + viewport.height, bounds.y + bounds.height)
-            if (right - left < 80.0 || bottom - top < 48.0) return null
-            return (left + right) / 2.0 to (top + bottom) / 2.0
-        }
-        var point: Pair<Double, Double>? = null
-        for (step in 1..30) {
-            val viewport = checkNotNull(list.boundingBox())
-            val bounds = card.boundingBox()
-            if (bounds != null && visibleCardPoint() != null) {
-                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                val settled = card.boundingBox()
-                if (settled != null && kotlin.math.abs(settled.y - bounds.y) < 1.0) {
-                    point = visibleCardPoint()
-                    if (point != null) break
-                }
-            }
-            val delta = when {
-                bounds == null -> viewport.height * 0.6
-                bounds.y < viewport.y -> bounds.y - viewport.y - 32.0
-                bounds.y + bounds.height > viewport.y + viewport.height -> bounds.y + bounds.height - viewport.y - viewport.height + 32.0
-                else -> 0.0
-            }
-            if (delta != 0.0) {
-                page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-                page.mouse().wheel(0.0, delta)
-            }
-            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        }
-        val target = checkNotNull(point) { "Flight $number must be visible inside the real scroll viewport" }
+        card.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
         val id = checkNotNull(card.getAttribute("id")).removePrefix("flight-item-")
-        page.mouse().click(target.first, target.second)
+        // A two-frame sample can precede a history hydration reflow. Use the
+        // shared painted-viewport helper, tracking both card and viewport until
+        // the whole card is stable, and send exactly one real canvas click.
+        card.clickComposeInMainList(minimumStableMillis = 350L)
         page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$id") }
         page.locator("#flight-detail-number").waitFor()
         page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()

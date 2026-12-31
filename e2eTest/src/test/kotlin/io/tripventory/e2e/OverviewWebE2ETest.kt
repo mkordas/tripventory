@@ -1344,6 +1344,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#personal-fleet")).hasCount(0)
         row.scrollComposeInMainList(verticalInset = 12.0, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
         assertThat(row).containsText(countryName)
+        // Retain a diagnostic reference to the actual browser semantics element;
+        // it must not be re-used by the detail route or the returning Overview.
+        list.evaluate("node => { window.__tvTestOverviewList = node; }")
         row.clickComposeInMainList(minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
         assertThat(page.locator("#country-profile-screen")).isVisible()
@@ -1356,6 +1359,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // A terminal unavailable predecessor is not a reason to wait for a later permission grant.
         // No post-Back scroll helper: the real saved anchor must already be restored.
         fun retainedCountry() {
+            // A newly mounted native semantics tree must not retain the old
+            // route's scroll origin. This reads the real DOM, never scrolls it.
+            page.waitForCondition {
+                list.count() == 1 && list.evaluate("node => node !== window.__tvTestOverviewList && window.__tvTestOverviewList?.isConnected === false") == true
+            }
             var stableSince = 0L
             var previous: List<Double>? = null
             val nodes = page.locator("#main-scroll-list, #overview-rarest-find-$id")
@@ -1396,6 +1404,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
         retainedCountry()
+        list.evaluate("node => { window.__tvTestOverviewList = node; }")
         page.goForward()
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
         val back = page.locator("#cp-back-button")

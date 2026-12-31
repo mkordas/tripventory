@@ -473,7 +473,16 @@ internal fun AppRouteHost(
             if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             }
-            androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
+            // On Web a reused lazy-list semantics node can keep its previous native
+            // scroll bookkeeping after history navigation, while the retained Compose
+            // list already paints at the correct offset. Separate the Overview
+            // composition from detail/other routes, but keep the owner-scoped
+            // LazyListState above this key. Android/iOS/Desktop are unchanged.
+            val overviewSemanticsOwner = accountNamespace.takeIf {
+                platformNeedsOverviewSemanticsRebind() && route == AppRoute.Overview
+            }
+            androidx.compose.foundation.text.selection.SelectionContainer {
+              androidx.compose.runtime.key(overviewSemanticsOwner) { LazyColumn(
                 state = mainListState,
                 userScrollEnabled = rarityNavigation.scrollEnabled,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier),
@@ -930,7 +939,7 @@ internal fun AppRouteHost(
                 if (route is AppRoute.StampAlbum) item { placeContent(ExploreSection.ALBUM) }
                 geoNamesAttributionItem(route, selectedDestination, isCountryMemories, isOverviewPage,
                     overviewWidgetsVisible, uriHandler, strings)
-            }}
+            }}}
                             if (chrome.showFloatingCapture && !isFirstRunOverview) {
                                 FloatingActionButton(
                                     onClick = { showQuickCapture = true },
