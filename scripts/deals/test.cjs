@@ -29,3 +29,17 @@ assert.equal(ctx.previewDeals(),"FORMAT");
 pages=[{items:[{...task,notes:'{"version":1,"test":true,"results":[]}'}]}];
 assert.equal(ctx.previewDeals(),"NONE");
 console.log("Tasks dry run passed");
+const offer = {id:row.id,origin:"KRK",destinationIata:"GDN",countryIso2:"PL",departureDate:"2027-02-01",
+ returnDate:null,tripType:"OW",carrier:"FR",amount:"66.00",currency:"PLN",membership:"REGULAR",charter:false,
+ stops:0,selfTransfer:false,baggage:null,sourceUrl:row.url,region:"EUROPE",observedAt:row.observed,publishedAt:null};
+const rich={version:1,test:true,status:"OK",ruleVersion:1,offers:[offer]};
+assert.equal(ctx.normalizeDeals_(rich).results[0].amountMinor,6600);
+assert.throws(()=>ctx.normalizeDeals_({...rich,offers:[{...offer,caption:"untrusted"}]}));
+assert.throws(()=>ctx.normalizeDeals_({...rich,offers:[{...offer,amount:"1e2"}]}));
+pages=[{items:[{...task,notes:JSON.stringify({...rich,status:"NO_ACCESS",offers:[]})}]}];
+assert.equal(ctx.previewDeals(),"NO_ACCESS");
+pages=[{items:Array.from({length:300},(_,i)=>({...task,id:"TEST-"+i}))}];
+assert.equal(ctx.sendDeals().repeated,300);
+assert.equal(props.get("ACK_TEST_partial"),"[]");
+ctx.deliverDeals_=()=>({new:2,repeated:-1,rejected:0});
+assert.equal(ctx.sendDeals(),"NO_ACK");

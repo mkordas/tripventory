@@ -27,6 +27,9 @@ data class Deal(
     val regular: Long?, val club: Long? = null, val region: String, val country: String,
     val checked: String, val expires: String, val source: String,
     val charter: Boolean = false, val bagKg: Int? = null, val placeId: String? = null,
+    val placeName: String? = null, val onwardKm: Int? = null, val selfTransfer: Boolean? = null,
+    val bookingUrl: String? = null, val genericLink: Boolean = false,
+    val countryId: String? = null, val island: Boolean? = null, val continent: String? = null,
 ) {
     val origin get() = outbound.first().from
     val destination get() = outbound.last().to
@@ -42,7 +45,7 @@ data class Deal(
             legs.all { it.from != it.to && it.start < it.end && it.localStart.year > 0 && it.localEnd.year > 0 } &&
             legs.zipWithNext().all { (a,b) -> a.to == b.from && a.end < b.start } &&
             outbound.first().start > now && Instant.parse(checked) <= now && now < Instant.parse(expires) &&
-            listOfNotNull(regular, club).let { it.isNotEmpty() && it.all { p -> p > 0 } }
+            listOfNotNull(regular, club).let { it.isNotEmpty() && it.all { p -> p in 1..100_000_000L } }
     }.getOrDefault(false)
 
     fun breakType(): Break? {
@@ -71,12 +74,17 @@ data class DealHistory(
     val hidden: Set<String> = emptySet(),
 )
 
+@Serializable
 data class DealFilter(
     val origins: Set<String> = pilotOrigins, val wdc: Boolean = false, val budget: Long? = null,
     val segment: Segment = Segment.ALL, val direct: Boolean = false, val bagKg: Int? = null,
     val month: String? = null, val carriers: Set<String> = emptySet(), val regions: Set<String> = emptySet(),
     val newCountry: Boolean = false, val newAirport: Boolean = false, val newPlace: Boolean = false,
     val order: Order = Order.MATCH,
+    val minNights: Int? = null, val maxNights: Int? = null,
+    val islandsOnly: Boolean = false, val continents: Set<String> = emptySet(),
+    val startDate: String? = null, val endDate: String? = null,
+    val connectionsOnly: Boolean = false,
 ) {
     fun select(rows: List<Deal>, now: Instant, history: DealHistory = DealHistory()): List<Deal> {
         fun country(d: Deal) = history.countries?.contains(d.country) == false
@@ -99,7 +107,15 @@ data class DealFilter(
             if (!d.eligible(now) || d.origin !in origins || d.id in history.hidden ||
                 d.destination in history.hidden || d.country in history.hidden || d.placeId in history.hidden ||
                 (d.price(wdc) ?: return@filter false) > (budget ?: Long.MAX_VALUE)) return@filter false
-            (!direct || d.stops == 0) && (bagKg == null || (d.bagKg ?: -1) >= bagKg) &&
+            val departure = d.outbound.first().localStart.date
+            val nights = d.inbound.firstOrNull()?.let { d.outbound.last().localEnd.date.daysUntil(it.localStart.date) }
+            (startDate == null || departure.toString() >= startDate) &&
+                (endDate == null || departure.toString() <= endDate) &&
+                (!connectionsOnly || d.stops > 0) && (!islandsOnly || d.island == true) &&
+                (continents.isEmpty() || d.continent in continents) &&
+                (minNights == null || nights != null && nights >= minNights) &&
+                (maxNights == null || nights != null && nights <= maxNights) &&
+                (!direct || d.stops == 0) && (bagKg == null || (d.bagKg ?: -1) >= bagKg) &&
                 (month == null || d.outbound.first().localStart.date.toString().startsWith(month)) &&
                 (regions.isEmpty() || d.region in regions) &&
                 (carriers.isEmpty() || (d.outbound + d.inbound).all { it.carrier in carriers }) &&

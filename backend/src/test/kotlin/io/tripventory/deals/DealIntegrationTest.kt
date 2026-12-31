@@ -2,6 +2,12 @@ package io.tripventory.deals
 
 import io.tripventory.deals.infrastructure.DealBudget
 import io.tripventory.deals.infrastructure.DealFeed
+import io.tripventory.deals.infrastructure.DealRadar
+import io.tripventory.deals.infrastructure.DealConfirmation
+import io.tripventory.deals.infrastructure.CheckedItinerary
+import io.tripventory.deals.infrastructure.DealTestChannel
+import io.tripventory.shared.deals.*
+import io.tripventory.shared.countryprofile.TravellerSettingsDto
 import io.tripventory.deals.infrastructure.LocalDealDemo
 import org.springframework.boot.DefaultApplicationArguments
 import io.tripventory.deals.infrastructure.DealIngress
@@ -30,7 +36,7 @@ class DealIntegrationTest {
     @Test fun signedDeliveryAndConcurrentReservation() {
         val db = DriverManagerDataSource(SharedPostgisContainer.jdbcUrlFor("tripventory_deals_test"),
             SharedPostgisContainer.username, SharedPostgisContainer.password)
-        ResourceDatabasePopulator(ClassPathResource("db/migration/V1291__flight_deals.sql")).execute(db)
+        ResourceDatabasePopulator(ClassPathResource("db/migration/V930__country_profile.sql"), ClassPathResource("db/migration/V1291__flight_deals.sql"), ClassPathResource("db/migration/V1291_1__deal_radar.sql")).execute(db)
         val jdbc = JdbcTemplate(db)
         val tx = TransactionTemplate(DataSourceTransactionManager(db))
         val env = MockEnvironment().apply { setActiveProfiles("local") }
@@ -57,12 +63,66 @@ class DealIntegrationTest {
         assertContains(deliver(UUID.randomUUID().toString()).contentAsString, "\"repeated\":1")
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM deal_price", Int::class.java))
         assertEquals("[]", DealFeed(jdbc, env).list())
+        val radar = DealRadar(jdbc)
+        fun command(c: RadarCommand) = tx.execute { radar.execute(c, true) }!!
+        val initial = command(RadarCommand())
+        val live = tx.execute { radar.execute(RadarCommand(), false) }!!
+        assertTrue(live.rows.isEmpty() && live.hints.isEmpty() && live.remaining == null)
+        assertFalse(initial.rows.single().match)
+        val change = initial.policy.copy(paused = false, observeOnly = false,
+            limits=initial.policy.limits + ("EUROPE" to Limit(6900,12900)))
+        assertEquals(1,command(RadarCommand("PREVIEW",policy=change)).affected)
+        val saved = command(RadarCommand("SAVE",policy=change))
+        assertTrue(saved.rows.single().match)
+        assertFailsWith<org.springframework.web.server.ResponseStatusException> {
+            command(RadarCommand("SAVE",policy=change))
+        }
+        val checked = command(RadarCommand("VERIFY",id=saved.rows.single().id,revision=0))
+        assertEquals("VERIFY",checked.rows.single().state)
+        assertFailsWith<org.springframework.web.server.ResponseStatusException> {
+            command(RadarCommand("PUBLISHED",id=saved.rows.single().id,revision=1))
+        }
+        assertEquals("[]", DealFeed(jdbc, env).list())
+        val routeStart = Instant.parse(lead.departure + "T08:00:00Z")
+        val leg = DealLeg("KRK","GDN","FR",routeStart.toString(),routeStart.plusSeconds(3600).toString(),
+            "Europe/Warsaw","Europe/Warsaw")
+        val itinerary = Deal("TEST",listOf(leg),regular=6600,region="EUROPE",country="PL",
+            checked=now.toString(),expires=now.plusSeconds(3600).toString(),source="Ryanair",
+            selfTransfer=false,bagKg=0,bookingUrl="https://www.ryanair.com/")
+        val receipt = CheckedItinerary(UUID.fromString(saved.rows.single().id),itinerary,1,true,true,true,
+            now.plusSeconds(3600),true,listOf("FR123"))
+        val confirmation = DealConfirmation(jdbc,radar,java.time.Clock.systemUTC())
+        fun confirm(value: CheckedItinerary) = tx.execute { confirmation.confirm(value,true) }!!
+        assertFalse(confirm(receipt))
+        for (provider in listOf("API.SH","Ryanair")) {
+            jdbc.update("""INSERT INTO deal_grant(source,evidence,checked_at,until_at,retrieval,history,
+                commercial,prices,links,ttl_seconds) VALUES (?,'https://example.invalid/',now(),now()+interval '1 hour',
+                true,true,true,true,true,3600)""",provider)
+        }
+        assertFalse(confirm(receipt.copy(available=false)))
+        assertFalse(confirm(receipt.copy(offer=itinerary.copy(bookingUrl="https://example.invalid/"))))
+        assertTrue(confirm(receipt))
+        val confirmed = Json.decodeFromString<List<Deal>>(DealFeed(jdbc,env).list()).single()
+        assertEquals(6600,confirmed.regular)
         val demo = LocalDealDemo(jdbc)
         repeat(2) { demo.run(DefaultApplicationArguments()) }
         val offers = Json.decodeFromString<List<io.tripventory.shared.deals.Deal>>(DealFeed(jdbc, env).list())
-        assertEquals(3, offers.size)
+        assertEquals(4, offers.size)
         assertTrue(offers.all { Instant.parse(it.expires) <= Instant.now().plusSeconds(60) })
         assertEquals("[]", DealFeed(jdbc, MockEnvironment()).list())
+        val user = UUID.randomUUID()
+        val profile = TravellerSettingsDto(homeTimeZoneId="Europe/Warsaw",dealPreferences=DealPreferences(
+            alerts=true,quietStart=0,quietEnd=0,filter=DealFilter(budget=6900)))
+        jdbc.update("INSERT INTO user_traveller_settings(user_id,settings_json) VALUES (?,?)",user,Json.encodeToString(profile))
+        val target = jdbc.queryForObject("SELECT id FROM deal_variant WHERE lead_id=?",UUID::class.java,receipt.lead)!!
+        val channel = DealTestChannel(jdbc,radar)
+        fun notifyTest(id: UUID, history: DealHistory) = tx.execute { channel.deliver(id,target,history) }!!
+        assertFalse(notifyTest(UUID.randomUUID(),DealHistory()))
+        assertFalse(notifyTest(user,DealHistory(hidden=setOf("GDN"))))
+        assertTrue(notifyTest(user,DealHistory()))
+        assertFalse(notifyTest(user,DealHistory()))
+        jdbc.update("DELETE FROM user_traveller_settings WHERE user_id=?",user)
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM deal_delivery",Int::class.java))
         jdbc.update("UPDATE deal_variant SET withdrawn=true")
         assertEquals("[]", DealFeed(jdbc, env).list())
         val start = OffsetDateTime.now().minusDays(1)

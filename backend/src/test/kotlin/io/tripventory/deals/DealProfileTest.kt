@@ -1,0 +1,29 @@
+package io.tripventory.deals
+
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.deals.*
+import kotlin.test.*
+
+class DealProfileTest {
+    @Test fun nearby() {
+        fun airport(code: String, lat: Double, lon: Double, pax: Long?, status: String = "ACTIVE") =
+            AirportSnapshotEntryDto(code,code,name=code,latitude=lat,longitude=lon,
+                lifecycleStatus=status,annualPassengers=pax)
+        val airports = listOf(airport("KTW",50.47,19.08,1000),airport("KRK",50.078,19.785,1000),
+            airport("XYZ",50.09,19.88,null),airport("ABC",50.09,19.88,100,"CLOSED"))
+        val result = nearbyBases(airports,50.09,19.88,50.0)
+        assertEquals(listOf("KRK","KTW"),result.map { it.airport.iataCode })
+        assertTrue(result.first().km in 6..8)
+        assertTrue(nearbyBases(airports,50.09,19.88,Double.NaN).isEmpty())
+    }
+
+    @Test fun moneyAndGuards() {
+        assertEquals("239,06 PLN",DealFx.PLN.format(23906,true))
+        val eur = DealFx.from("EUR","0.25")!!
+        assertEquals("51.07 EUR",eur.format(20428,false))
+        assertEquals(22000L,eur.groszForBudget(55))
+        assertFalse(DealPreferences(filter = DealFilter(origins=setOf("WAW"))).valid())
+        assertFalse(DealPreferences(filter = DealFilter(direct=true,connectionsOnly=true)).valid())
+        assertFalse(DealPreferences(hidden=listOf("private text")).valid())
+    }
+}

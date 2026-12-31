@@ -24,3 +24,11 @@ class ApiShTest {
         assertTrue(fr.readHints(sold).isEmpty())
     }
 }
+
+class DealRetryTest {
+    @Test fun respectsProviderDelay() {
+        assertEquals(7203L,io.tripventory.deals.infrastructure.retryDelaySeconds(429,7200,3))
+        assertEquals(910L,io.tripventory.deals.infrastructure.retryDelaySeconds(503,null,10))
+        assertEquals(1800L,io.tripventory.deals.infrastructure.retryDelaySeconds(0,null,0))
+    }
+}

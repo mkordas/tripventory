@@ -65,6 +65,10 @@ class CountryProfileController(
         service.deleteItinerary(currentUser.requireUserId(), key, id)
     }
 
+    @PutMapping("/settings/deals")
+    fun updateDeals(@RequestBody preferences: io.tripventory.shared.deals.DealPreferences) =
+        service.updateDeals(currentUser.requireUserId(), preferences)
+
     @GetMapping("/settings/traveller")
     fun getTravellerSettings(): TravellerSettingsDto =
         service.getTravellerSettings(currentUser.requireUserId())

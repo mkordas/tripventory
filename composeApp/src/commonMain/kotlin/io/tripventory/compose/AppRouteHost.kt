@@ -340,6 +340,7 @@ internal fun AppRouteHost(
             val settingsRoute = route as? AppRoute.Settings
             if (settingsRoute != null) {
                 SettingsHost(
+                    airportCatalogue = airportCatalogue,
                     selectedGroup = SettingsGroup.fromSlug(settingsRoute.group),
                     expandedLayout = expandedLayout,
                     selectedCode = preferredLanguage,
@@ -964,7 +965,11 @@ internal fun AppRouteHost(
                         onCountryChanged = { countryPrefsVersion++; overviewVisitRevision++ },
                     )
                 } else if (route is AppRoute.Explore && selectedDestination == AppDestination.EXPLORE) {
-                    item { placeContent(ExploreSection.MAP) }
+                    item {
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            io.tripventory.compose.explore.LocalDealsViewport provides Modifier.fillParentMaxHeight(0.86f)
+                        ) { placeContent(ExploreSection.MAP) }
+                    }
                 }
                 if (route is AppRoute.StampAlbum) item { placeContent(ExploreSection.ALBUM) }
                 geoNamesAttributionItem(route, selectedDestination, isCountryMemories, isOverviewPage,

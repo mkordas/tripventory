@@ -1,5 +1,8 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.deals.DealPreferences
+import io.tripventory.shared.deals.RadarCommand
+import io.tripventory.shared.deals.RadarPage
 import io.tripventory.shared.countryprofile.TravellerSettingsDto
 import io.tripventory.compose.motion.export.MotionExportFactsDto
 import io.tripventory.shared.api.CreateMotionProjectRequestDto
@@ -118,11 +121,6 @@ interface TravelDataApi : TravellerProfileApi {
     suspend fun marginalia(range: WrappedRange? = null): MarginaliaSummaryDto? = null
     /** Read-only what this selected place would unlock; null when the API is not configured. */
     suspend fun placeImpact(placeId: String, countryGeoEntityIds: Set<String> = emptySet()): PlaceImpactDto? = null
-    /** Why each visited country counts (the landings behind it); empty when unavailable. */
-    suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = emptyList()
-    /** Why each visited country counts across flights, road trips and visits; empty when unavailable. */
-    suspend fun countryReasons(): List<CountryReasonsDto> = emptyList()
-    suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto
     /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
     suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest, compare: Boolean = false,
@@ -916,6 +914,26 @@ class KtorTravelDataApi(
             setBody(mapOf("saved" to saved))
         }.body()
         res["saved"] ?: saved
+    }
+
+    override suspend fun saveDeals(settings: DealPreferences): DealPreferences = call { token ->
+        http.put("$baseUrl/api/v1/settings/deals") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(settings)
+        }.body()
+    }
+
+    override suspend fun radarAccess(): Boolean = call { token ->
+        http.get("$baseUrl/api/v1/deals/admin-access") { auth(token) }.body()
+    }
+
+    override suspend fun radar(command: RadarCommand): RadarPage = call { token ->
+        http.post("$baseUrl/api/v1/admin/deals") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(command)
+        }.body()
     }
 
     override suspend fun flightDeals(): List<io.tripventory.shared.deals.Deal> = call { token ->

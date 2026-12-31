@@ -84,10 +84,11 @@ internal class ApiSh(private val budget: DealBudget, private val key: String) {
             "/ryanair/v1/fares", "/wizzair/v1/fares", "/skyscanner/v1/everywhere",
             "/google-flights/v1/deals", "/kiwi/v1/deals"))
         val request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(40)).header("x-api-key", key).GET().build()
-        check(budget.reserve(period, scan.slot, maxCost, balance))
+        if (!budget.reserve(period, scan.slot, maxCost, balance, scan)) throw NoReservation()
         val response = http.send(request, HttpResponse.BodyHandlers.ofInputStream())
         val json = response.body().use { stream ->
-            check(response.statusCode() == 200)
+            if (response.statusCode() != 200) throw ScanFailure(response.statusCode(),
+                response.headers().firstValue("Retry-After").orElse("").toLongOrNull())
             val bytes = stream.readNBytes(2_000_001)
             check(bytes.size <= 2_000_000)
             Json.parseToJsonElement(bytes.decodeToString()).jsonObject
@@ -95,7 +96,9 @@ internal class ApiSh(private val budget: DealBudget, private val key: String) {
         val charged = json.field("credits_used")?.toIntOrNull() ?: error("Unknown charge")
         val header = response.headers().firstValue("x-credits-used").orElse("").toIntOrNull()
         check(header == charged)
-        budget.settle(scan.slot, charged)
+        val remaining = response.headers().firstValue("x-credits-remaining").orElse("").toIntOrNull()
+        budget.settle(scan.slot, charged,remaining)
+        check(charged <= maxCost && remaining != null && remaining in 0..1000)
         return scan.readHints(json)
     }
 }

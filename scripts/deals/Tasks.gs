@@ -15,7 +15,7 @@ function collectDeals_(send) {
     const args = {maxResults:100, showCompleted:true, showHidden:true};
     if (cursor) args.updatedMin = new Date(Date.parse(cursor)-300000).toISOString();
     const done = JSON.parse(props.getProperty(checkpoint + "_partial") || "[]");
-    let malformed = false;
+    let malformed = false, denied = false;
     let seen = 0, added = 0, repeated = 0, empty = 0;
     do {
       let page;
@@ -26,21 +26,31 @@ function collectDeals_(send) {
         seen++;
         const marker = task.id + "@" + task.updated;
         if (send && done.includes(marker)) { repeated++; continue; }
+        if (!task.notes || task.notes.length > 8000) { malformed=true; continue; }
         let batch;
         try { batch = JSON.parse(task.notes); }
         catch (_) { malformed = true; continue; }
+        const rich = batch && Array.isArray(batch.offers);
+        if (rich) {
+          try { batch=normalizeDeals_(batch); }
+          catch (_) { malformed=true; continue; }
+          if (batch.status === "NO_ACCESS") denied=true;
+        }
         if (!batch || batch.version !== 1 || typeof batch.test !== "boolean" ||
             !Array.isArray(batch.results) || batch.results.length > 20 ||
-            Object.keys(batch).some(k => !["version","test","results"].includes(k)) ||
-            !batch.results.every(validDeal_)) { malformed = true; continue; }
+            (!rich && (Object.keys(batch).some(k => !["version","test","results"].includes(k)) ||
+            !batch.results.every(validDeal_)))) { malformed = true; continue; }
         if (!batch.results.length) empty++;
         if (!send) continue;
         const ack = deliverDeals_(props, JSON.stringify(batch));
         if (ack === "FORMAT") { malformed = true; continue; }
         if (!ack || !Number.isInteger(ack.rejected) || !Number.isInteger(ack.new) || !Number.isInteger(ack.repeated) ||
-            ack.new + ack.repeated + ack.rejected !== batch.results.length) return "NO_ACK";
+            Math.min(ack.new,ack.repeated,ack.rejected) < 0 || ack.new + ack.repeated + ack.rejected !== batch.results.length) return "NO_ACK";
         if (ack.rejected) malformed = true;
         done.push(marker);
+        // The server deduplicates observations across retries. Evict old ACKs
+        // rather than blocking new deliveries behind a malformed older task.
+        while (JSON.stringify(done).length > 8000) done.shift();
         props.setProperty(checkpoint + "_partial", JSON.stringify(done));
         added += ack.new;
         repeated += ack.repeated;
@@ -49,9 +59,16 @@ function collectDeals_(send) {
     } while (args.pageToken);
 
     if (send && !malformed) props.setProperty(checkpoint + "_partial", "[]");
-    if (!seen) return "NO_RUN";
-    if (send && !malformed) props.setProperty(checkpoint, start.toISOString());
+    if (!seen) {
+      const last = props.getProperty(checkpoint + "_last");
+      return last && start.getTime()-Date.parse(last)>12600000 ? "STALE" : "NO_RUN";
+    }
+    if (send && !malformed) {
+      props.setProperty(checkpoint, start.toISOString());
+      props.setProperty(checkpoint + "_last", start.toISOString());
+    }
     if (malformed) return "FORMAT";
+    if (denied) return "NO_ACCESS";
     return empty === seen ? "NONE" : send ? {added, repeated} : "PREVIEW";
   } finally { lock.releaseLock(); }
 }
@@ -83,4 +100,36 @@ function validDeal_(row) {
     Number.isSafeInteger(row.amountMinor) && row.amountMinor > 0 && row.amountMinor <= 100000000 &&
     ["REGULAR","WDC"].includes(row.fare) &&
     /^https:\/\/(www\.kayak\.pl|www\.ryanair\.com|wizzair\.com)\/[a-zA-Z0-9/_-]{0,300}$/.test(row.url);
+}
+
+// Gemini notes and the signed wire format have separate, closed allowlists.
+function normalizeDeals_(doc) {
+  if (!doc || !Array.isArray(doc.offers) || doc.offers.length > 10 ||
+      Object.keys(doc).sort().join() !== "offers,ruleVersion,status,test,version" ||
+      !Number.isSafeInteger(doc.ruleVersion) || doc.ruleVersion < 1 ||
+      !["OK","NONE","NO_ACCESS"].includes(doc.status) || (doc.status === "OK") !== !!doc.offers.length)
+    throw Error("FORMAT");
+  const results = doc.offers.map(o => {
+    const keys = ["id","origin","destinationIata","countryIso2","departureDate","returnDate","tripType",
+      "carrier","amount","currency","membership","charter","stops","selfTransfer","baggage","sourceUrl",
+      "region","observedAt","publishedAt"];
+    const nullable = (v,fn) => v === null || fn(v);
+    const flag = v => typeof v === "boolean";
+    const text = pattern => v => typeof v === "string" && pattern.test(v);
+    if (!o || Object.keys(o).sort().join() !== keys.sort().join() ||
+        o.currency !== "PLN" || !text(/^[0-9]{1,6}\.[0-9]{2}$/)(o.amount) ||
+        o.tripType !== (o.returnDate === null ? "OW" : "RT") ||
+        !nullable(o.countryIso2,text(/^[A-Z]{2}$/)) || !nullable(o.carrier,text(/^[A-Z0-9]{2}$/)) ||
+        !nullable(o.charter,flag) || !nullable(o.selfTransfer,flag) ||
+        !nullable(o.stops,v=>Number.isInteger(v)&&v>=0&&v<=12) ||
+        !nullable(o.baggage,v=>Number.isInteger(v)&&v>=0&&v<=100) ||
+        !nullable(o.publishedAt,text(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/))) throw Error("FORMAT");
+    const row = {id:o.id,origin:o.origin,destination:o.destinationIata,observed:o.observedAt,
+      departure:o.departureDate,returnDate:o.returnDate,region:o.region,fare:o.membership,
+      amountMinor:Number(o.amount.replace(".","")),url:o.sourceUrl};
+    if (!validDeal_(row)) throw Error("FORMAT");
+    return Object.assign(row,{countryIso2:o.countryIso2,carrier:o.carrier,charter:o.charter,stops:o.stops,
+      selfTransfer:o.selfTransfer,baggage:o.baggage,publishedAt:o.publishedAt});
+  });
+  return {version:doc.version,ruleVersion:doc.ruleVersion,test:doc.test,status:doc.status,results};
 }

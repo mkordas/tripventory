@@ -44,6 +44,7 @@ class LocalDealDemo(private val jdbc: JdbcTemplate) : ApplicationRunner {
                 id,row.id,now,expiry,row.origin,row.destination,go.toLocalDate(),
                 if (row.roundTrip) go.plusDays(3).toLocalDate() else null,row.region
             )
+            jdbc.update("UPDATE deal_lead SET state='PUBLISHED' WHERE id=?", id)
             jdbc.update("INSERT INTO deal_price VALUES (?,?,?,'PLN','REGULAR')", id,now,row.regular)
             if (row.club != null) jdbc.update("INSERT INTO deal_price VALUES (?,?,?,'PLN','WDC')", id,now,row.club)
             jdbc.update("INSERT INTO deal_variant VALUES (?,?,?::jsonb,?,?,?,?,false)",

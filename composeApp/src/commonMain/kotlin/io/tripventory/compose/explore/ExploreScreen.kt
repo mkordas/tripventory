@@ -227,7 +227,8 @@ internal fun PlaceContent(
     }
     val canOpenCandidatePreview = shouldExposeCandidatePreview(allowCandidatePreview, pilotAccess)
     val compactHeader = onQuickCapture != null || onOpenSettings != null
-    Column(verticalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 10.dp)) {
+    Column(modifier = if (dealsOpen) LocalDealsViewport.current else Modifier,
+        verticalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 10.dp)) {
         if (compactHeader) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -265,7 +266,8 @@ internal fun PlaceContent(
         if (dealsOpen) {
             io.tripventory.compose.PlatformBackHandler(enabled = true) { dealsOpen = false }
             androidx.compose.runtime.key(accountNamespace) {
-                DealsScreen(api, airportCatalogue, readCache, offlineOutbox, ledgerFlights, onOpenEntity) { dealsOpen = false }
+                DealsScreen(api, airportCatalogue, readCache, offlineOutbox, ledgerFlights, onOpenEntity,
+                    placeCatalogue, exploreStore, onCheckInPlace, onOpenFlights, refreshOfflineQueue) { dealsOpen = false }
             }
             return@Column
         }

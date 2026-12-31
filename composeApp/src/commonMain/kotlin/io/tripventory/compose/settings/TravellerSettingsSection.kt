@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun TravellerSettingsSection(
     api: TravelDataApi,
+    airportCatalogue: io.tripventory.shared.offline.airports.AirportOfflineCatalogue,
     legacyCurrency: String?,
     onHomeCurrency: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -105,6 +106,7 @@ internal fun TravellerSettingsSection(
                 return@Column
             }
             HomeAirports(settings, !saving, ::change)
+            BaseSuggestions(airportCatalogue, settings, !saving, ::change)
             val passports = settings.passportNationalities
             val activePassport = settings.activePassport(strings.language.code, platformLanguageTag())
             val home = directory.countries.find { it.key == settings.homeCountryKey }
