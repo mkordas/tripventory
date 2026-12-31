@@ -37,14 +37,25 @@ class FlightDetailTimes(
         val timed = flights.findByIdForUser(userId, flightId)
         if (timed != null) {
             if (timed.status !in eligible) return FlightDetailTimesDto()
-            return with(timed.candidate) { resolve(flightNumber, localDepartureDate(), originIata, destinationIata) }
+            val response = with(timed.candidate) { resolve(flightNumber, localDepartureDate(), originIata, destinationIata) }
+            val current = flights.findByIdForUser(userId, flightId) ?: throw NotFoundException("Flight was not found")
+            if (current.rowVersion != timed.rowVersion || current.status != timed.status || current.candidate != timed.candidate) {
+                return FlightDetailTimesDto()
+            }
+            return response.forSegment(timed.rowVersion)
         }
         val saved = flights.findDateOnlyByIdForUser(userId, flightId)
             ?: throw NotFoundException("Flight was not found")
         if (saved.status !in eligible) return FlightDetailTimesDto()
-        return resolve(saved.flightNumber.orEmpty(), saved.departureDate ?: return FlightDetailTimesDto(),
+        val response = resolve(saved.flightNumber.orEmpty(), saved.departureDate ?: return FlightDetailTimesDto(),
             saved.originIata, saved.destinationIata)
+        val current = flights.findDateOnlyByIdForUser(userId, flightId) ?: throw NotFoundException("Flight was not found")
+        if (current != saved) return FlightDetailTimesDto()
+        return response.forSegment(saved.rowVersion)
     }
+
+    private fun FlightDetailTimesDto.forSegment(version: Long) =
+        if (scheduledDeparture == null) this else copy(segmentVersion = version)
 
     // IATA designators have two characters and at least one letter. ICAO designators have three letters.
     private val designator = Regex("(?:[A-Za-z][A-Za-z0-9]|[0-9][A-Za-z]|[A-Za-z]{3})[0-9]{1,4}[A-Za-z]?")

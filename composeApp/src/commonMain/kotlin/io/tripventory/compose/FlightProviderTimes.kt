@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.material3.TextButton
 import io.tripventory.shared.domain.parseInstantMillis
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,8 +67,10 @@ internal fun FlightProviderTimes(
                 loading = true
                 scope.launch {
                     try {
-                        val next = api.refreshDetailTimes(flight.id)?.takeIf { it.scheduledDeparture != null }
-                        if (!canRead()) return@launch
+                        val result = api.refreshDetailTimes(flight.id)
+                        ensureActive()
+                        if (!canRead() || result?.segmentVersion?.let { it != flight.rowVersion } == true) return@launch
+                        val next = result?.takeIf { it.scheduledDeparture != null }
                         val stamp = next?.receivedAtUtc?.let(::parseInstantMillis)
                         val at = kotlin.time.Clock.System.now().toEpochMilliseconds()
                         val latest = listOfNotNull(received, reading?.received).maxOrNull()
@@ -83,6 +86,8 @@ internal fun FlightProviderTimes(
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
+                        ensureActive()
+                        if (!canRead()) return@launch
                         session?.record(flight, null)
                         unavailable = true
                     } finally {

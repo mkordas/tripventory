@@ -24,6 +24,8 @@ data class FlightDetailTimesDto(
     val receivedAtUtc: String? = null,
     val revisedDepartureUtc: String? = null,
     val revisedArrivalUtc: String? = null,
+    /** Set only after validating the private segment again, outside the shared provider cache. */
+    val segmentVersion: Long? = null,
 )
 
 @Serializable

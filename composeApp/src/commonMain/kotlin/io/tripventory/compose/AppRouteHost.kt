@@ -668,15 +668,16 @@ internal fun AppRouteHost(
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
+                        val selectedFlight = state.savedFlights.firstOrNull { it.id == detail.flightId }
                         FlightDetailPage(
                             pulseHistory = state.savedFlights.takeIf { flightHistoryAvailability == FlightHistoryAvailability.READY },
                             airportCatalogue = airportCatalogue, compactDetail = chrome.focusedNarrowDetail,
-                            flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
+                            flight = selectedFlight,
                             potentialHistoryAvailability = flightHistoryAvailability,
                             briefingReadCache = readCache,
                             briefingBlockedByPendingCorrection = !briefingAccessAllowed || detail.flightId in briefingMutations ||
                                 hasPendingBriefingCorrection(pendingMutations, detail.flightId),
-                            canReadBriefing = { controller.canReadFlightBriefing(detail.flightId) },
+                            canReadBriefing = { selectedFlight != null && controller.canReadFlightRevision(detail.flightId, selectedFlight.rowVersion) },
                             airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
                             onBack = { navigate(evidenceReturnMemory.consumeBackFrom(detail) ?: logbookMemory.backFrom(detail, AppRoute.Flights)) },
                             backLabel = logbookMemory.backLabel(detail, strings),

@@ -2,6 +2,9 @@ package io.tripventory.aviation.application
 
 import io.tripventory.aviation.domain.DateOnlyFlight
 import io.tripventory.aviation.domain.FlightStatus
+import io.tripventory.aviation.domain.FlightTime
+import io.tripventory.aviation.domain.FlightActivity
+import io.tripventory.aviation.domain.FlightCandidate
 import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.common.NotFoundException
 import io.tripventory.shared.api.FlightDetailTimesDto
@@ -39,7 +42,7 @@ class FlightDetailTimesTest {
         val workers = Executors.newFixedThreadPool(4)
         try {
             val results = List(8) { workers.submit<FlightDetailTimesDto> { service.refresh(owner, id) } }
-            results.forEach { assertEquals(expected, it.get(5, TimeUnit.SECONDS)) }
+            results.forEach { assertEquals(expected.copy(segmentVersion = saved.rowVersion), it.get(5, TimeUnit.SECONDS)) }
         } finally {
             workers.shutdownNow()
         }
@@ -66,8 +69,8 @@ class FlightDetailTimesTest {
         assertEquals(median, scoped.refresh(owner, id, delays = true))
         assertEquals(median, scoped.refresh(owner, secondId, delays = true))
         assertFailsWith<NotFoundException> { scoped.refresh(UUID.randomUUID(), secondId, delays = true) }
-        assertEquals(expected, scoped.refresh(owner, id))
-        assertEquals(expected, scoped.refresh(owner, secondId))
+        assertEquals(expected.copy(segmentVersion = saved.rowVersion), scoped.refresh(owner, id))
+        assertEquals(expected.copy(segmentVersion = saved.rowVersion), scoped.refresh(owner, secondId))
         assertEquals(3, providerCalls.size)
         assertEquals(1, providerCalls.count { it.delays })
     }
@@ -88,5 +91,33 @@ class FlightDetailTimesTest {
             assertEquals(FlightDetailTimesDto(), service.refresh(owner, id))
         }
         assertEquals(0, calls.get())
+    }
+
+    @Test
+    fun aCorrectionOrRevocationDuringLookupDiscardsTheOldResponse() {
+        `when`(flights.scheduledAirportIds(owner, id)).thenReturn(airports)
+        `when`(flights.findDateOnlyByIdForUser(owner, id)).thenReturn(saved, saved.copy(rowVersion = 1))
+        assertEquals(FlightDetailTimesDto(), service.refresh(owner, id))
+        `when`(flights.findDateOnlyByIdForUser(owner, id)).thenReturn(saved, null)
+        assertFailsWith<NotFoundException> { service.refresh(owner, id) }
+        assertEquals(1, calls.get())
+    }
+
+    @Test
+    fun timedSegmentIsRevalidatedAfterProviderAndPrivateVersionsNeverEnterSharedCache() {
+        val candidate = FlightCandidate("SYNTH", "EXAMPLE", "ZZ123", "ZZ", "ZZ", "BCN", "HEL",
+            FlightTime.resolve(date.atTime(8, 0), java.time.ZoneOffset.UTC),
+            FlightTime.resolve(date.atTime(11, 0), java.time.ZoneOffset.UTC), null, "SYNTH")
+        val before = FlightActivity(id, owner, candidate, FlightStatus.PLANNED, Instant.EPOCH, rowVersion = 3)
+        val after = before.copy(rowVersion = 4)
+        `when`(flights.scheduledAirportIds(owner, id)).thenReturn(airports)
+        `when`(flights.findByIdForUser(owner, id)).thenReturn(before, after)
+        assertEquals(FlightDetailTimesDto(), service.refresh(owner, id))
+        assertEquals(expected.copy(segmentVersion = 4), service.refresh(owner, id))
+        val other = UUID.randomUUID()
+        `when`(flights.scheduledAirportIds(other, id)).thenReturn(airports)
+        `when`(flights.findByIdForUser(other, id)).thenReturn(before.copy(userId = other, rowVersion = 9))
+        assertEquals(expected.copy(segmentVersion = 9), service.refresh(other, id))
+        assertEquals(1, calls.get())
     }
 }

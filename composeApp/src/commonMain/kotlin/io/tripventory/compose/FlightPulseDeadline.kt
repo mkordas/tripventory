@@ -26,6 +26,7 @@ import io.tripventory.shared.domain.parseInstantMillis
 import io.tripventory.shared.domain.plannedConnectionLeg
 import io.tripventory.shared.flight.PulseDeadline
 import io.tripventory.shared.flight.PulsePath
+import io.tripventory.shared.flight.PulseMargin
 import io.tripventory.shared.flight.PulseRisk
 import io.tripventory.shared.flight.PulseWindow
 import io.tripventory.shared.flight.limitingMargin
@@ -50,10 +51,25 @@ private val labels = mapOf(
     PulseDeadline.TRANSFER to UiTextAviation.PULSE_TRANSFER,
 )
 
+internal val PulseDeadline.beforeDeparture: Boolean
+    get() = this == PulseDeadline.GATE || this == PulseDeadline.CHECK_IN || this == PulseDeadline.BAG_DROP
+
+internal fun SavedFlightOption.deadlineZone(kind: PulseDeadline) =
+    if (kind.beforeDeparture) departureZone else arrivalZone
+
+// Gate, bag drop and check-in belong to the segment being viewed. Its arrival and
+// the provider's revised departure never move those absolute cutoffs.
+internal fun deadlineMargin(
+    now: Long, arrival: Long?, paths: List<PulsePath>,
+): PulseMargin? = paths.mapNotNull { path ->
+    val start = if (path.kind.beforeDeparture) now else arrival ?: return@mapNotNull null
+    limitingMargin(PulseWindow.exact(start), listOf(path))
+}.minWithOrNull(compareBy({ it.risk }, { it.minutes.first }, { it.kind }))
+
 @Composable
 internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) {
     if (flight.status != "PLANNED" || flight.dateOnly || flight.actualArrivalLocal != null) return
-    val plan = flight.scheduledArrivalInstant?.let(::parseInstantMillis) ?: return
+    val plan = flight.scheduledArrivalInstant?.let(::parseInstantMillis)
     val focus = LocalFocusManager.current
     var open by remember(flight.id, flight.rowVersion) { mutableStateOf(false) }
     TextButton(onClick = { focus.clearFocus(force = true); open = !open }, modifier = Modifier.testTag("pulse-impact")) {
@@ -68,15 +84,15 @@ internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) 
     val departure = flight.plannedConnectionLeg()?.departureUtcMillis
     val revised = session?.get(flight)?.takeIf { it.fresh(now) }?.revisedArrival
         ?.takeIf { departure != null && it > departure }
-    val zone = flight.arrivalZone
+    val zone = flight.deadlineZone(kind)
     val paths = inputs.mapNotNull { (type, fields) ->
-        val stop = pulseDeadlineInstant(fields.date, fields.time, zone) ?: return@mapNotNull null
+        val stop = pulseDeadlineInstant(fields.date, fields.time, flight.deadlineZone(type)) ?: return@mapNotNull null
         val low = fields.minimum.toIntOrNull() ?: return@mapNotNull null
         val high = fields.maximum.toIntOrNull() ?: return@mapNotNull null
         PulsePath(type, PulseWindow.exact(stop), low..high)
     }
     val margin = if (paths.size == inputs.size && paths.all { it.totalMinutes?.isEmpty() == false }) {
-        limitingMargin(PulseWindow.exact(revised ?: plan), paths)
+        deadlineMargin(now, revised ?: plan, paths)
     } else null
     Column(Modifier.fillMaxWidth().testTag("pulse-deadlines"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(strings.text(UiTextAviation.PULSE_SCOPE, zone), style = MaterialTheme.typography.bodySmall)
@@ -111,7 +127,11 @@ internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) 
             }
         }
         if (margin != null) {
-            val source = if (revised != null) "AeroDataBox" else strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED)
+            val source = when {
+                margin.kind.beforeDeparture -> strings.text(UiTextCountryProfile.TIME_NOW)
+                revised != null -> "AeroDataBox"
+                else -> strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED)
+            }
             Text(strings.text(UiTextAviation.PULSE_MARGIN, strings.text(labels.getValue(margin.kind)),
                 margin.minutes.first, margin.minutes.last, source), style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag("pulse-margin"), color = when (margin.risk) {

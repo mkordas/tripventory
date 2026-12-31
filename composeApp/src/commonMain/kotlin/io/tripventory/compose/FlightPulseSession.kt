@@ -9,7 +9,8 @@ import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.parseInstantMillis
 
 /** Private, memory-only projection. Drop the whole projection when the account or saved history changes. */
-internal class FlightPulseSession {
+internal class FlightPulseSession(history: List<SavedFlightOption>) {
+    private val versions = history.associate { it.id to it.rowVersion }
     private val byFlight = mutableStateMapOf<String, PulseReading>()
 
     fun arrivals(history: List<SavedFlightOption>, now: Long): Map<String, Long> {
@@ -24,7 +25,8 @@ internal class FlightPulseSession {
         byFlight[flight.id]?.takeIf { it.rowVersion == flight.rowVersion && flight.status == "PLANNED" }
 
     fun record(flight: SavedFlightOption, data: FlightDetailTimesDto?) {
-        if (flight.status != "PLANNED") return
+        if (flight.status != "PLANNED" || data?.segmentVersion?.let { it != flight.rowVersion } == true) return
+        if (versions[flight.id] != flight.rowVersion) return
         val received = data?.receivedAtUtc?.let(::parseInstantMillis)
         if (data == null || received == null) {
             byFlight.remove(flight.id)
@@ -70,7 +72,7 @@ internal val LocalPulseSession = compositionLocalOf<FlightPulseSession?> { null 
 
 @Composable
 internal fun rememberPulseSession(account: String, allowed: Boolean, history: List<SavedFlightOption>, pending: Boolean) =
-    remember(account, allowed, history, pending) { if (allowed && !pending) FlightPulseSession() else null }
+    remember(account, allowed, history, pending) { if (allowed && !pending) FlightPulseSession(history) else null }
 
 @Composable
 internal fun pulseConnections(
