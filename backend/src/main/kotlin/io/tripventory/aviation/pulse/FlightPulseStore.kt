@@ -50,7 +50,7 @@ class PulseConfig {
     val sends get() = storageAllowed && delivery && listOf("WEB","IOS","ANDROID").any(::supports)
     fun supports(platform: String) = when (platform) {
         "WEB" -> vapidSubject.startsWith("mailto:") && vapidPublic.length == 87 && vapidPkcs8.isNotBlank()
-        "IOS" -> appleTopic.isNotBlank() && appleKeyId.isNotBlank() && appleTeam.isNotBlank() && applePkcs8.isNotBlank()
+        "IOS", "ACTIVITY" -> appleTopic.isNotBlank() && appleKeyId.isNotBlank() && appleTeam.isNotBlank() && applePkcs8.isNotBlank()
         "ANDROID" -> fcmProject.matches(Regex("[a-z][a-z0-9-]{4,28}[a-z0-9]"))
         else -> false
     }
@@ -102,7 +102,7 @@ class FlightPulseStore(
         return jdbc.queryForObject(
             """INSERT INTO pulse_occurrence(occurrence_id,leg_key,departure_at,arrival_at,due_at)
                VALUES (?,?,?,?,greatest(now(),?::timestamptz-interval '24 hours'))
-               ON CONFLICT(leg_key) DO UPDATE SET due_at=coalesce(pulse_occurrence.due_at,excluded.due_at)
+               ON CONFLICT(leg_key) DO UPDATE SET due_at=pulse_occurrence.due_at
                RETURNING occurrence_id""", UUID::class.java, UUID.nameUUIDFromBytes(key.toByteArray()), key,
             Timestamp.from(scheduledDeparture.instant), Timestamp.from(scheduledArrival.instant), Timestamp.from(scheduledDeparture.instant))
     }
@@ -115,7 +115,9 @@ class FlightPulseStore(
             throw ConflictException("Flight changed")
         val selected = request.preferences.onwardId
         val p = if (selected != null && !request.preferences.enabled &&
-            flights.findByIdForUser(user, UUID.fromString(selected))?.status != FlightStatus.PLANNED)
+            flights.findByIdForUser(user, UUID.fromString(selected))?.let {
+                it.status == FlightStatus.PLANNED && it.candidate.scheduledDeparture.instant > flight.candidate.scheduledDeparture.instant
+            } != true)
             request.preferences.copy(onwardId = null) else request.preferences
         check(p, flight)
         val existing = jdbc.query("SELECT revision FROM pulse_watch WHERE user_id=? AND flight_id=? FOR UPDATE",
@@ -130,6 +132,7 @@ class FlightPulseStore(
             enabled=excluded.enabled, preferences=excluded.preferences, revision=pulse_watch.revision+1""",
             id, user, flight.rowVersion, occurrence, p.enabled, pulseJson.encodeToString(p))
         jdbc.update("DELETE FROM pulse_delivery WHERE user_id=? AND flight_id=?", user, id)
+        if (!p.alerts) jdbc.update("DELETE FROM pulse_device WHERE user_id=? AND activity_flight_id=?", user, id)
         return detail(user, id, null)
     }
 
@@ -138,7 +141,7 @@ class FlightPulseStore(
         val args = if (id == null) arrayOf(user) else arrayOf(user, id)
         return jdbc.query(
             """SELECT a.id, a.row_version, w.revision, w.preferences, w.segment_version,
-               o.occurrence_id, CASE WHEN o.valid_until>now() THEN o.reading END AS reading
+               o.occurrence_id, o.suspended, CASE WHEN o.valid_until>now() THEN o.reading END AS reading
                FROM pulse_watch w JOIN activity a ON w.flight_id=a.id AND a.user_id=w.user_id
                JOIN flight_activity f ON f.activity_id=a.id
                LEFT JOIN pulse_occurrence o ON w.occurrence_id=o.occurrence_id AND w.segment_version=a.row_version
@@ -150,7 +153,8 @@ class FlightPulseStore(
                 val reading = rs.getString("reading")?.takeIf { valid && config.storageAllowed && p.enabled }
                     ?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it).copy(segmentVersion = version) }
                 PulseStateDto(rs.getString("id"), version, rs.getLong("revision"), p,
-                    (budget.available || config.feedAvailable) && (!p.enabled || rs.getObject("occurrence_id") != null), config.sends, reading)
+                    (budget.available || config.feedAvailable) && (!p.enabled || rs.getObject("occurrence_id") != null), config.sends, reading,
+                    suspended = rs.getBoolean("suspended"))
             }, *args)
     }
 
@@ -178,15 +182,21 @@ class FlightPulseStore(
         require(config.sends && config.supports(device.platform))
         require(device.locale in setOf("en", "pl", "de", "fr", "it", "es", "pt"))
         require(device.token.length in 16..4096 && device.token.none { it.isISOControl() })
+        val activity = device.flightId?.let(UUID::fromString)
+        require((device.platform == "ACTIVITY") == (activity != null))
+        if (activity != null) {
+            val state = detail(user, activity, null)
+            require(state.preferences.enabled && state.preferences.alerts && !state.suspended)
+        }
         val id = UUID.fromString(device.id)
         jdbc.update("""DELETE FROM pulse_device WHERE device_id=? AND (expires_at<=now() OR
             session_id IN (SELECT id FROM auth_session WHERE revoked_at IS NOT NULL))""", id)
-        val changed = jdbc.update("""INSERT INTO pulse_device(device_id,user_id,platform,token,locale,expires_at,session_id)
-            SELECT ?,user_id,?,?,?,least(expires_at,now()+interval '30 days'),id FROM auth_session
+        val changed = jdbc.update("""INSERT INTO pulse_device(device_id,user_id,platform,token,locale,expires_at,session_id,activity_flight_id)
+            SELECT ?,user_id,?,?,?,least(expires_at,now()+interval '30 days'),id,? FROM auth_session
             WHERE id=? AND user_id=? AND revoked_at IS NULL AND expires_at>now()
-            ON CONFLICT(device_id) DO UPDATE SET session_id=excluded.session_id,
+            ON CONFLICT(device_id) DO UPDATE SET session_id=excluded.session_id, activity_flight_id=excluded.activity_flight_id,
             token=excluded.token, locale=excluded.locale, platform=excluded.platform, expires_at=excluded.expires_at
-            WHERE pulse_device.user_id=excluded.user_id""", id, device.platform, device.token, device.locale, session, user)
+            WHERE pulse_device.user_id=excluded.user_id""", id, device.platform, device.token, device.locale, activity, session, user)
         if (changed != 1) throw ConflictException("Device unavailable")
     }
 

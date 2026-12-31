@@ -5,6 +5,7 @@ CREATE TABLE pulse_occurrence (
     departure_at TIMESTAMPTZ NOT NULL,
     arrival_at TIMESTAMPTZ NOT NULL,
     due_at TIMESTAMPTZ,
+    suspended BOOLEAN NOT NULL DEFAULT FALSE,
     lease_id UUID,
     leased_until TIMESTAMPTZ,
     observed_at TIMESTAMPTZ,
@@ -34,6 +35,8 @@ CREATE TABLE pulse_device (
     user_id UUID NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
     platform TEXT NOT NULL CHECK(platform IN ('ANDROID','IOS','WEB','ACTIVITY')),
     token TEXT NOT NULL,
+    activity_flight_id UUID REFERENCES pulse_watch(flight_id) ON DELETE CASCADE,
+    CHECK ((platform = 'ACTIVITY') = (activity_flight_id IS NOT NULL)),
     locale TEXT NOT NULL,
     expires_at TIMESTAMPTZ NOT NULL,
     UNIQUE (user_id, device_id)

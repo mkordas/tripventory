@@ -25,7 +25,7 @@ class PulseDelivery(private val jdbc: JdbcTemplate, private val config: PulseCon
             UPDATE pulse_delivery d SET attempts=attempts+1,lease_id=?,due_at=now()+interval '30 seconds'
             FROM pick WHERE d.change_id=pick.change_id AND d.device_id=pick.device_id""", lease)
         if (claimed == 0) return false
-        val message = jdbc.query("""SELECT d.*,c.field,c.previous_value,c.next_value,c.revision,v.platform,v.token,v.locale,
+        val message = jdbc.query("""SELECT d.*,c.field,c.previous_value,c.next_value,c.revision,v.platform,v.token,v.locale,o.suspended,
             w.preferences->>'disclose' AS disclose FROM pulse_delivery d
             JOIN pulse_device v ON v.user_id=d.user_id AND v.device_id=d.device_id
             JOIN auth_session s ON s.id=v.session_id AND s.user_id=v.user_id AND s.revoked_at IS NULL AND s.expires_at>now()
@@ -33,14 +33,15 @@ class PulseDelivery(private val jdbc: JdbcTemplate, private val config: PulseCon
             JOIN activity a ON a.id=w.flight_id AND a.user_id=w.user_id AND a.row_version=w.segment_version
             JOIN flight_activity f ON f.activity_id=a.id JOIN pulse_occurrence o ON o.occurrence_id=w.occurrence_id
             JOIN pulse_change c ON c.change_id=d.change_id AND c.occurrence_id=o.occurrence_id AND c.revision=o.revision
-            WHERE d.lease_id=? AND w.enabled AND w.preferences->>'alerts'='true' AND a.deleted_at IS NULL
+            WHERE d.lease_id=? AND (v.activity_flight_id IS NULL OR v.activity_flight_id=w.flight_id) AND w.enabled AND w.preferences->>'alerts'='true' AND a.deleted_at IS NULL
             AND f.flight_status='PLANNED' AND v.expires_at>now() AND d.expires_at>now() AND o.valid_until>now()
             AND NOT EXISTS (SELECT 1 FROM pulse_change newer WHERE newer.occurrence_id=o.occurrence_id
                 AND newer.revision=c.revision AND newer.change_id<c.change_id AND newer.field IN ('STATUS','GATE','TERMINAL'))""",
             { rs, _ ->
-                val disclose = rs.getBoolean("disclose") && rs.getString("field") != "STATUS"
+                val disclose = rs.getBoolean("disclose")
                 mapOf("device" to rs.getString("device_id"), "token" to rs.getString("token"),
                     "platform" to rs.getString("platform"), "locale" to rs.getString("locale"),
+                    "end" to rs.getBoolean("suspended").toString(),
                     "urgent" to (rs.getString("field") == "STATUS" || rs.getString("field") in setOf("GATE","TERMINAL") && rs.getString("previous_value") != null).toString(),
                     "event" to rs.getString("change_id"), "flight" to rs.getString("flight_id"),
                     "expires" to rs.getTimestamp("expires_at").time.toString(),

@@ -22,10 +22,22 @@ internal fun pulsePayload(input: Map<String,String>): Map<String,String> {
         "pt" -> "Atualização do voo|Porta|Terminal|Avião|Partida|Chegada|Tapete de bagagem"
         else -> "Flight update|Gate|Terminal|Aircraft|Departure|Arrival|Baggage belt"
     }.split('|')
+    val status = if (input["field"] == "STATUS") {
+        val states = when (input["locale"]) {
+            "pl" -> "Odwołany|Przekierowany|Powrót do portu wylotu|Wejście na pokład|Po odlocie|Po przylocie|Planowy"
+            "de" -> "Annulliert|Umgeleitet|Zurück am Start|Einstieg|Abgeflogen|Angekommen|Geplant"
+            "fr" -> "Annulé|Dérouté|Retour au départ|Embarquement|Parti|Arrivé|Prévu"
+            "it" -> "Cancellato|Dirottato|Rientro alla partenza|Imbarco|Partito|Arrivato|Programmato"
+            "es" -> "Cancelado|Desviado|Regreso al origen|Embarque|Ha salido|Ha llegado|Programado"
+            "pt" -> "Cancelado|Desviado|Regresso à origem|Embarque|Partiu|Chegou|Programado"
+            else -> "Cancelled|Diverted|Returned to origin|Boarding|Departed|Arrived|Scheduled"
+        }
+        states.split('|').getOrNull(listOf("CANCELLED","DIVERTED","RETURNED","BOARDING","DEPARTED","ARRIVED","SCHEDULED").indexOf(input["after"]))
+    } else null
     val index = listOf("UPDATE","GATE","TERMINAL","TAIL","DEPARTURE","ARRIVAL","BELT").indexOf(input["field"]).coerceAtLeast(0)
     val details = if (index == 0) "" else " · " + input["before"].orEmpty().let { if (it.isEmpty()) "" else "$it → " } +
         input["after"].orEmpty().ifEmpty { "—" }
-    return input.filterKeys { it in setOf("device","flight","event","expires","urgent") } + ("body" to labels[index] + details)
+    return input.filterKeys { it in setOf("device","flight","event","expires","urgent") } + ("body" to (status ?: (labels[index] + details)))
 }
 
 internal fun signPulseToken(header: JsonObject, claims: JsonObject, pkcs8: String): String {
@@ -75,20 +87,33 @@ internal class PulseTransport(private val config: PulseConfig) {
                         .header("Authorization","Bearer $access").header("Content-Type","application/json")
                         .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build()
                 }
-                "IOS" -> {
+                "IOS", "ACTIVITY" -> {
+                    val live = platform == "ACTIVITY"
                     require(token.matches(Regex("[a-f0-9]{64,256}")))
                     val host = if (config.appleSandbox) "api.sandbox.push.apple.com" else "api.push.apple.com"
                     val auth = signPulseToken(buildJsonObject { put("alg","ES256"); put("kid",config.appleKeyId) },
                         buildJsonObject { put("iss",config.appleTeam); put("iat",now.epochSecond) }, config.applePkcs8)
                     val body = buildJsonObject {
                         putJsonObject("aps") {
-                            putJsonObject("alert") { put("title","Tripventory"); put("body",data.getValue("body")) }
-                            put("thread-id",data.getValue("flight"))
+                            if (live) {
+                                put("timestamp", now.epochSecond)
+                                put("event", if (input["end"] == "true") "end" else "update")
+                                put("stale-date", expiry / 1000)
+                                if (input["end"] == "true") put("dismissal-date", now.epochSecond)
+                                putJsonObject("content-state") {
+                                    put("title","Tripventory")
+                                    put("detail",data.getValue("body"))
+                                }
+                            } else {
+                                putJsonObject("alert") { put("title","Tripventory"); put("body",data.getValue("body")) }
+                                put("thread-id",data.getValue("flight"))
+                            }
                         }
-                        put("pulse",pulseJson.encodeToJsonElement(data))
+                        if (!live) put("pulse",pulseJson.encodeToJsonElement(data))
                     }
                     request("https://$host/3/device/$token").header("authorization","bearer $auth")
-                        .header("apns-topic",config.appleTopic).header("apns-push-type","alert")
+                        .header("apns-topic",config.appleTopic + if (live) ".push-type.liveactivity" else "")
+                        .header("apns-push-type",if (live) "liveactivity" else "alert")
                         .header("apns-collapse-id",data.getValue("flight")).header("apns-expiration",(expiry/1000).toString())
                         .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build()
                 }

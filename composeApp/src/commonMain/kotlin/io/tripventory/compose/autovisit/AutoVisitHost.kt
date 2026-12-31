@@ -36,6 +36,7 @@ val LocalAutoVisitEngine = staticCompositionLocalOf<AutoVisitEngine?> { null }
  */
 internal class AutoVisitAuthProvider(private val delegate: GoogleAuthProvider) : GoogleAuthProvider by delegate {
     override suspend fun signOut() {
+        io.tripventory.compose.NativePulsePlans.show(emptyList())
         try {
             AutoVisitRuntime.signedOut()
         } finally {

@@ -69,6 +69,7 @@ internal fun deadlineMargin(
 @Composable
 internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) {
     if (flight.status != "PLANNED" || flight.dateOnly || flight.actualArrivalLocal != null) return
+    val suspended = LocalPulseSession.current?.states?.get(flight.id)?.suspended == true
     val plan = flight.scheduledArrivalInstant?.let(::parseInstantMillis)
     val focus = LocalFocusManager.current
     val session = LocalPulseSession.current
@@ -82,7 +83,7 @@ internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) 
     TextButton(onClick = { focus.clearFocus(force = true); alerts = false; open = !open }, modifier = Modifier.testTag("pulse-impact")) {
         Text(strings.text(UiTextAviation.PULSE_IMPACT))
     }
-    if (!open) return
+    if (!open || suspended) return
     val saved = session?.states?.get(flight.id)
     val inputs = remember(session, flight.id, flight.rowVersion, saved?.revision) {
         mutableStateMapOf<PulseDeadline, DeadlineInput>().apply {
@@ -180,8 +181,10 @@ internal fun connectionDeadlineMargin(
 @Composable
 internal fun PulseOnward(flight: SavedFlightOption, strings: UiStrings, open: ((String) -> Unit)?) {
     val session = LocalPulseSession.current ?: return
+    if (session.states[flight.id]?.suspended == true) return
     val plan = session.states[flight.id]?.preferences ?: return
     val to = plan.onwardId ?: return
+    if (session.states[to]?.suspended == true) return
     val next = session.history.firstOrNull { it.id == to && it.status == "PLANNED" } ?: return
     if (flight.status != "PLANNED" || flight.actualArrivalLocal != null) return
     val now = pulseClock()

@@ -42,7 +42,7 @@ class PulseWorker(
     internal fun claim(owner: UUID? = null, flight: UUID? = null): PulseLease? = jdbc.query(
         """WITH job AS (SELECT o.occurrence_id, pick.* FROM pulse_occurrence o CROSS JOIN LATERAL
            (SELECT w.user_id,w.flight_id,w.segment_version,w.revision AS watch $ACTIVE AND (?::uuid IS NULL OR (w.user_id=? AND w.flight_id=?)) LIMIT 1) pick
-           WHERE (?::uuid IS NOT NULL OR o.due_at<=now()) AND (o.leased_until IS NULL OR o.leased_until<=now())
+           WHERE (?::uuid IS NOT NULL OR (NOT o.suspended AND o.due_at<=now())) AND (o.leased_until IS NULL OR o.leased_until<=now())
            AND o.departure_at<=now()+interval '24 hours' AND o.arrival_at>now()-interval '30 minutes'
            AND (o.valid_until IS NULL OR o.valid_until<=now())
            ORDER BY o.due_at LIMIT 1 FOR UPDATE OF o SKIP LOCKED)
@@ -105,7 +105,8 @@ class PulseWorker(
             val fresh = config.storageAllowed && data?.segmentVersion == job.version && received != null &&
                 received > now.minusSeconds(300) && received <= now && (older == null || received > older)
             val failures = if (fresh) 0 else job.failures + 1
-            val next = if (fresh && data.operationalStatus in setOf("CANCELLED","DIVERTED","RETURNED","ARRIVED")) null else nextPulseCheck(now, job.departure, job.arrival, data?.departure?.gate, failures)
+            val suspended = fresh && data.operationalStatus in setOf("CANCELLED","DIVERTED","RETURNED","ARRIVED")
+            val next = if (suspended) null else nextPulseCheck(now, job.departure, job.arrival, data?.departure?.gate, failures)
             jdbc.update("""UPDATE pulse_occurrence SET lease_id=NULL,leased_until=NULL,failures=?,due_at=?
                 WHERE occurrence_id=?""", failures, next?.plusSeconds(kotlin.random.Random.nextLong(31))?.let(Timestamp::from),
                 job.occurrence)
@@ -113,20 +114,21 @@ class PulseWorker(
             val prior = (row["prior"] as? String)?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) }
             val value = data.copy(segmentVersion = null, photo = null, filedRoute = null, modeS = null, delays = emptyList())
             val revision = (row["revision"] as Long) + 1
-            jdbc.update("""UPDATE pulse_occurrence SET observed_at=?,valid_until=?,reading=?::jsonb,revision=?
+            jdbc.update("""UPDATE pulse_occurrence SET observed_at=?,valid_until=?,reading=?::jsonb,revision=?,suspended=?
                 WHERE occurrence_id=?""", Timestamp.from(received), Timestamp.from(received.plusSeconds(300)),
-                pulseJson.encodeToString(value), revision, job.occurrence)
+                pulseJson.encodeToString(value), revision, suspended, job.occurrence)
             fun change(field: String, before: String?, after: String?) {
                 if (before == after) return
                 val id = jdbc.queryForObject("""INSERT INTO pulse_change(occurrence_id,revision,occurred_at,field,previous_value,next_value)
                     VALUES(?,?,?,?,?,?) RETURNING change_id""", Long::class.java, job.occurrence, revision,
                     Timestamp.from(received), field, before, after)!!
-                if (config.sends && field != "FORECAST") enqueue(id, job.occurrence, field, before)
+                if (config.sends && field != "FORECAST" && (!suspended || field == "STATUS")) enqueue(id, job.occurrence, field, before)
             }
             change("FORECAST", prior?.forecast?.departure?.toString(), value.forecast?.departure?.toString())
+            if (suspended) change("STATUS", prior?.operationalStatus, value.operationalStatus)
             change("GATE", prior?.departure?.gate, value.departure?.gate)
             change("TERMINAL", prior?.departure?.terminal, value.departure?.terminal)
-            change("STATUS", prior?.operationalStatus, value.operationalStatus)
+            if (!suspended) change("STATUS", prior?.operationalStatus, value.operationalStatus)
             change("TAIL", prior?.registration, value.registration)
             change("DEPARTURE", prior?.revisedDeparture, value.revisedDeparture)
             change("ARRIVAL", prior?.revisedArrival, value.revisedArrival)
@@ -142,6 +144,7 @@ class PulseWorker(
             JOIN flight_activity f ON f.activity_id=a.id
             WHERE w.occurrence_id=? AND a.row_version=w.segment_version AND a.deleted_at IS NULL
             AND f.flight_status='PLANNED' AND w.enabled AND d.expires_at>now() AND w.preferences->>'alerts'='true'
+            AND (d.activity_flight_id IS NULL OR d.activity_flight_id=w.flight_id)
             AND (? OR w.preferences->>'baggage' IN ('CHECKED','RECHECK'))
             AND (? OR w.preferences->>'collection'='true')
             AND (? OR w.preferences->>'quietStart' IS NULL OR

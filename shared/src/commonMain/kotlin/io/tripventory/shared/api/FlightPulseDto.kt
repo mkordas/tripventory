@@ -38,6 +38,7 @@ data class PulseStateDto(
     val reading: FlightDetailTimesDto? = null,
     val history: List<PulseChangeDto> = emptyList(),
     val more: Boolean = false,
+    val suspended: Boolean = false,
 )
 
 @Serializable
@@ -47,7 +48,7 @@ data class PulseSaveDto(val segmentVersion: Long, val revision: Long, val prefer
 data class PulseBatchDto(val flights: List<PulseStateDto> = emptyList())
 
 @Serializable
-data class PulseDeviceDto(val id: String, val platform: String, val token: String, val locale: String) {
+data class PulseDeviceDto(val id: String, val platform: String, val token: String, val locale: String, val flightId: String? = null) {
     override fun toString(): String = "PulseDeviceDto(redacted)"
 }
 

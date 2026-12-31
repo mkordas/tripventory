@@ -59,6 +59,23 @@ struct PulsePlan: Decodable {
 @MainActor
 enum PulseCards {
     private static var generation = 0
+    private static var observing: String?
+    private static var observer: Task<Void, Never>?
+
+    @available(iOS 16.2, *)
+    private static func observe(_ activity: Activity<PulseAttributes>) {
+        guard observing != activity.id else { return }
+        observing = activity.id
+        observer?.cancel()
+        let registration = UUID().uuidString.lowercased()
+        observer = Task {
+            for await token in activity.pushTokenUpdates {
+                guard !Task.isCancelled else { return }
+                NativePulsePlans.shared.registerActivity(flight: activity.attributes.id, id: registration,
+                    token: token.map { String(format: "%02x", $0) }.joined())
+            }
+        }
+    }
 
     static func apply(_ value: String) {
         guard let plans = try? JSONDecoder().decode([PulsePlan].self, from: Data(value.utf8)) else { return }
@@ -76,7 +93,7 @@ enum PulseCards {
                     guard delay > 0 else { continue }
                     let message = UNMutableNotificationContent()
                     message.title = plan.title
-                    message.body = plan.detail
+                    message.body = "Flight Pulse · T−\(hours) h"
                     message.userInfo = ["pulseLocal": plan.id, "expiry": plan.departure]
                     let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
                     guard current == generation else { return }
@@ -94,9 +111,12 @@ enum PulseCards {
                 let state = PulseAttributes.ContentState(title: plan.title, detail: plan.detail)
                 let content = ActivityContent(state: state, staleDate: Date(timeIntervalSince1970: min(plan.expires, plan.end)/1000))
                 if let item = activities.first(where: { $0.attributes.id == plan.id }) {
+                    observe(item)
                     await item.update(content)
                 } else {
-                    _ = try? Activity.request(attributes: PulseAttributes(id: plan.id), content: content, pushType: nil)
+                    if let item = try? Activity.request(attributes: PulseAttributes(id: plan.id), content: content, pushType: .token) {
+                        observe(item)
+                    }
                 }
             }
         }
