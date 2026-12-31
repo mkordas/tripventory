@@ -678,16 +678,24 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val phonePreview = openMatterhornMarkerPreview()
         assertMatterhornExperiencePills(phonePreview, checkList = false)
         val zoom = page.locator("#explore-map-zoom-in")
+        val phoneMap = page.locator("#explore-sight-map")
+        val navigation = page.locator("#navigation-explore")
+        // The 390 x 844 search fixture opens HALF, with a short map and a visible
+        // list. A floating card would cover the selected marker; the actual card
+        // hangs below the map, over the list, without consuming map height.
+        page.locator("#explore-sheet-collapse").waitFor()
         page.waitForCondition {
             val card = phonePreview.boundingBox() ?: return@waitForCondition false
             val control = zoom.boundingBox() ?: return@waitForCondition false
-            val map = page.locator("#explore-sight-map").boundingBox() ?: return@waitForCondition false
-            // The card floats inside the unchanged map, below its controls.
-            card.y >= control.y + control.height - 1.0 && card.y + card.height <= map.y + map.height + 1.0 &&
-                card.width >= map.width - 16.0
+            val map = phoneMap.boundingBox() ?: return@waitForCondition false
+            val nav = navigation.boundingBox() ?: return@waitForCondition false
+            val gap = card.y - (map.y + map.height)
+            map.height in 150.0..339.0 && gap in -1.0..16.0 &&
+                card.y >= control.y + control.height - 1.0 &&
+                card.x >= map.x - 1.0 && card.x + card.width <= map.x + map.width + 1.0 &&
+                card.width >= map.width - 16.0 && card.height > 0.0 && card.y + card.height <= nav.y + 1.0
         }
-        val selectedMap = checkNotNull(page.locator("#explore-sight-map").boundingBox())
-        val navigation = page.locator("#navigation-explore")
+        val selectedMap = checkNotNull(phoneMap.boundingBox())
         val placeId = checkNotNull(phonePreview.getAttribute("id")).removePrefix("explore-marker-preview-")
         val disclosure = phonePreview.locator("[id='explore-preview-impact-$placeId']")
         disclosure.waitFor()
@@ -748,6 +756,40 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val plainMap = checkNotNull(page.locator("#explore-sight-map").boundingBox())
         assertEquals(selectedMap.height, plainMap.height, 1.0, "Selecting a place must not resize the phone map")
         assertEquals(selectedMap.y, plainMap.y, 1.0, "Selecting a place must not move the phone map")
+
+        // Now explicitly collapse HALF to PEEK through the actual sheet control.
+        // The taller map must still support the original floating-card geometry;
+        // neither the map nor its controls may be pushed out of the viewport.
+        page.locator("#explore-sheet-collapse").clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page.locator("#explore-sheet-collapse")).hasCount(0)
+        phoneMap.requireFramedExploreMap()
+        page.waitForCondition { (phoneMap.boundingBox()?.height ?: 0.0) >= 340.0 }
+        val tallBefore = checkNotNull(phoneMap.boundingBox())
+        page.locator("#explore-map-art-sight-matterhorn").clickCompose(
+            requireWholeBounds = true, minimumStableMillis = 350L,
+        )
+        phonePreview.waitFor()
+        page.waitForCondition {
+            val card = phonePreview.boundingBox() ?: return@waitForCondition false
+            val control = zoom.boundingBox() ?: return@waitForCondition false
+            val map = phoneMap.boundingBox() ?: return@waitForCondition false
+            val nav = navigation.boundingBox() ?: return@waitForCondition false
+            map.height >= 340.0 && card.height > 0.0 &&
+                card.y >= control.y + control.height - 1.0 && card.y + card.height <= map.y + map.height + 1.0 &&
+                card.x >= map.x - 1.0 && card.x + card.width <= map.x + map.width + 1.0 &&
+                card.width >= map.width - 16.0 && card.y + card.height <= nav.y + 1.0
+        }
+        val tallSelected = checkNotNull(phoneMap.boundingBox())
+        assertEquals(tallBefore.y, tallSelected.y, 1.0, "The floating card must not move the tall map")
+        assertEquals(tallBefore.height, tallSelected.height, 1.0, "The floating card must not resize the tall map")
+        phonePreview.locator("[id^='explore-preview-close-']").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        phonePreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        val tallAfter = checkNotNull(phoneMap.boundingBox())
+        assertEquals(tallBefore.y, tallAfter.y, 1.0)
+        assertEquals(tallBefore.height, tallAfter.height, 1.0)
+        page.locator("#explore-sheet-expand").clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#explore-sheet-collapse").waitFor()
+        page.waitForCondition { (phoneMap.boundingBox()?.height ?: 0.0) in 150.0..339.0 }
         openGaudiComponents()
         val serialPreview = page.locator("[id^='explore-marker-preview-']").filter(
             Locator.FilterOptions().setHasText("Sagrada"),
