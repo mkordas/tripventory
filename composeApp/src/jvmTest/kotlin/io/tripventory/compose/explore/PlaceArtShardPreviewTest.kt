@@ -9,7 +9,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.clearSkikoComposeImplementation
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -48,7 +47,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
-import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,16 +56,15 @@ import kotlin.test.assertTrue
 /** Exercise candidate art through the app without replacing the approved release resources. */
 @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
 class PlaceArtShardPreviewTest {
+    // Skiko is shared with the JVM artwork CLI and renderer tests in this worker.
+    // Clearing its registry here invalidates the process-wide PlaceArtSkikoBootstrap.
     @BeforeTest
     fun initSkiko() { registerSkikoComposeImplementation() }
-
-    @AfterTest
-    fun cleanupSkiko() { clearSkikoComposeImplementation() }
 
     @Test
     fun reviewedShardResolvesOnMapAndOpensPlaceDetail() {
         val root = listOf(File("."), File("..")).first { File(it, "catalogue-art").isDirectory }
-        val registry = listOf("01", "02", "03").flatMap { shard ->
+        val registry = listOf("01", "02", "03", "04").flatMap { shard ->
             File(root, "catalogue-art/registry/non-unesco-$shard.tsv").readLines()
                 .filter { it.startsWith("sight-") }.map { it.split('\t') }
                 .also { assertEquals(26, it.size, "non-unesco/$shard") }
@@ -111,6 +108,10 @@ class PlaceArtShardPreviewTest {
         checkPlace("petronas-towers", "Wieże Petronas", "LANDMARK", GeoPoint(3.1579, 101.7116))
         checkPlace("manaslu", "Manaslu", "PEAK", GeoPoint(28.5497, 84.5597))
         checkPlace("milford-sound", "Milford Sound", "LANDMARK", GeoPoint(-44.6414, 167.8974))
+        checkPlace("wat-arun", "Wat Arun", "LANDMARK", GeoPoint(13.7437, 100.4889))
+        checkPlace("son-doong", "Jaskinia Sơn Đoòng", "CAVE", GeoPoint(17.4586, 106.2864))
+        checkPlace("cn-tower", "CN Tower", "LANDMARK", GeoPoint(43.6426, -79.3871))
+        checkPlace("niagara-falls", "Wodospad Niagara", "WATERFALL", GeoPoint(43.0962, -79.0377))
     }
 
     private fun openFromMap(

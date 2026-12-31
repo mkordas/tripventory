@@ -9,7 +9,7 @@ The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Vali
 | 01 | TV-837 | non-unesco/01 | 26 | 26 | 26 | 26 | 26 | [Approved](01/approval.json) · [Ticket](../../implementation/status/TV-837.md) |
 | 02 | TV-838 | non-unesco/02 | 26 | 26 | 26 | 26 | 26 | [Approved](02/approval.json) · [Ticket](../../implementation/status/TV-838.md) |
 | 03 | TV-839 | non-unesco/03 | 26 | 26 | 26 | 26 | 26 | [Approved](03/approval.json) · [Ticket](../../implementation/status/TV-839.md) |
-| 04 | TV-840 | non-unesco/04 | 26 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-840.md) |
+| 04 | TV-840 | non-unesco/04 | 26 | 26 | 26 | 26 | 0 | [Awaiting owner review](../../implementation/status/TV-840.md) |
 | 05 | TV-841 | non-unesco/05 | 26 | 4 | 4 | 4 | 4 | Pending |
 | 06 | TV-842 | non-unesco/06 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 07 | TV-843 | non-unesco/07 | 26 | 0 | 0 | 0 | 0 | Pending |
@@ -122,4 +122,11 @@ The owner approved all 26 drawings in revision 1. [G5 evidence](03/approval.json
 
 ## TV-840
 
-Preparing references and original artwork for 26 places in non-unesco/04.
+[Revision 1](https://github.com/mkordas/tripventory/commit/3944afb0fde50b0bc4a634bc5557b9db60666403) covers 26 places across Oceania, Asia, Europe and North America. The briefs cite 56 visual sources.
+
+- [Dark sheet 1](04/dark-1.png) · [Dark sheet 2](04/dark-2.png) · [Map sizes](04/map.png) · [Details](04/detail.png) · [Revisions](04/comparison.png)
+- All 26 passed G1–G4. The [review records](../../../catalogue-art/artwork-reviews/non-unesco/04) preserve all 32 blind answers. The first reviewer recognized 24 places or motifs. The second Eisriesenwelt drawing emphasizes hanging ice. The [six Banff versions](04/banff.png) show how the ridge and lake changed. The fifth passed recognition but lost the lake at 48 dp in factual review. The sixth restored the water and passed both checks. Final answers matched 22 names and four motifs. The wooded shore of Tongatapu now appears at icon scale and Waitomo has stronger contrast at 24 dp.
+- The [technical sheet](../../../catalogue-art/reviews/non-unesco/04/contact-sheet.png) has SHA-256 `cdd5e45a9742f3d4e2ed04be9470571785ada4df6656f4e455e8553d3e530324`. All four shards validate. The preview pack uses 29,970 bytes plus a 765-byte index. The protected release pack is unchanged.
+- 71 JVM tests passed. The preview resolves 104 keys and opens 23 places from the map, including [four new examples](04/app.png) with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv840-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Wait for owner review before TV-841.

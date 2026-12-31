@@ -77,32 +77,32 @@ TV-839	non-unesco/03	sight-fiordland	READY	264c77f7d3d62d1eea9b1e53b98ebeb38aa50
 TV-839	non-unesco/03	sight-hobbiton	READY	cf37036f9cc530c2478331650b5320a72f935cc26e18fe6b37230a343828e9b5	REVIEWED	approved	publication,rights
 TV-839	non-unesco/03	sight-milford-sound	READY	386bdf56dd98e817d8309d9e2fefbeec94022aa205c9347171db65798e81da7b	REVIEWED	approved	publication
 TV-839	non-unesco/03	sight-south-island-nz	READY	f0e3d85aa1e26fcb76d6e54c47b29323f18544c89d927f7cfc3306e97df3d2db	REVIEWED	approved	publication
-TV-840	non-unesco/04	sight-sutherland-falls	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-waitomo	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-broad-peak	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-gasherbrum-i	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-gasherbrum-ii	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-k2	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-nanga-parbat	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-palawan	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-bora-bora	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-tahiti	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-gardens-by-the-bay	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-marina-bay-sands	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-grand-palace-bangkok	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-koh-phi-phi	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-phuket	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-wat-arun	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-tonga-tongatapu	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-son-doong	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-dachstein-ice-cave	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-eisriesenwelt	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-grossglockner	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-banff	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-cn-tower	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-jasper	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-newfoundland	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-840	non-unesco/04	sight-niagara-falls	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
+TV-840	non-unesco/04	sight-sutherland-falls	READY	cbaf1b6f809bb5e8bde34a37efb8cd8b2cc8b535096f1be88193100cd46eb4df	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-waitomo	READY	22842598699ef2bc1f197a1a004d266f3e2ebc1b6a4a409bf055dc25b23203d7	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-broad-peak	READY	d233e3128ec0df0028051a904179ca05c698a1618a7425da21e025cea743604d	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-gasherbrum-i	READY	7d3afc7b2f4a941c5757bdf6719fcbca558d9d2b6e61c9186abf02918c0be5bb	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-gasherbrum-ii	READY	61da725577744cd46a73344d609661ed68b82c30be51375b6863ea0def594086	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-k2	READY	cb951f7fca35fb8ee46a5a644845ad5d7ed7f502e2223051d363626f126ebc9a	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-nanga-parbat	READY	e36d57ad3e901cc1a0231eef337b1251ddb0860dda170cddb9b4c456beaa1198	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-palawan	READY	7fe0e9cd58e5800cd6f4c190e036fb781c342da7f74c241ed2169ba7b10c8a5c	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-bora-bora	READY	28e8203acf4b8dba2eedf5ac22dd033a52ec916256b80796878d002dd44f8d1d	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-tahiti	READY	96e465fd2c44ed1855427cf336cb00587ac56396e5c8a9493db293b14fb2c021	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-gardens-by-the-bay	READY	2030c89ba4f6482d2c33d0b69e67426162968e00b5aee59a82e0025e1bf491a7	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-marina-bay-sands	READY	f2e2b74befda0bb36558db621c392ea479ae23138a189dd86f87fdd13dcb3910	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-grand-palace-bangkok	READY	2770f381d0e4204a752f10e1576f7b77df7ecaa1b2a1802defdb8052f8e4b491	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-koh-phi-phi	READY	a6e560cb5f77d5fdbb9364e28111b97ce8bac7fedb8e71a6ca911a2bdbba2884	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-phuket	READY	b1744d0fe3db7e0a6d5b32b49eefc85ecbe32facf0a93b419a76b18db5ebd7de	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-wat-arun	READY	1b2a0d38da547b90e13203812e79b10d91121dbb0f6fe53bb7c686a6fbb97a3b	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-tonga-tongatapu	READY	3de4eff22a850b9e1f1feaf110bc61220cd79266a635d4321b0f59334b3edfed	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-son-doong	READY	a68a077f42bb1ff8d0f7426cb298989bd7da8da94e47ae8c3bcd7a9d32106613	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-dachstein-ice-cave	READY	8e62a35b35246284403954ff343f3f367f843096b25b4eff60037e0b588505eb	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-eisriesenwelt	READY	83d7f2824ec97b03b31917033989495be0855836dcabfb441ca23017357ddc37	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-grossglockner	READY	1c07e826dc74edb8e54a0ef6320e3d3d53e8e69e9c09672e8c75e0b999cd2462	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-banff	READY	72b92ed03f4328e576b328252450f46be60fd2dc361c53e037d27d7e11af2a84	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-cn-tower	READY	bb25bbe82677d5076ed6b6980d025ffc28ac1f0d63b03538adb97d41c9d5cd64	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-jasper	READY	c8f5d585a8094ce104fe3db47dc262138c29d79f73fac6b5aed98345aa206cad	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-newfoundland	READY	9d2b66837635ddd97d31d969213d3fbf0224bb9cfa924692461c5993ca9cdfd0	REVIEWED	pending	G5,publication
+TV-840	non-unesco/04	sight-niagara-falls	READY	56b75b78eb08287230a5ab7a77187beab52be478167d03bf07a50165e27a3d9d	REVIEWED	pending	G5,publication
 TV-841	non-unesco/05	sight-eiger	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
 TV-841	non-unesco/05	sight-jungfrau	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
 TV-841	non-unesco/05	sight-matterhorn	READY	95ab437202ab98db825b913052569c004439cc6bd1d3cd61bd4dc1f2c6dd3577	REVIEWED	golden	none
