@@ -799,7 +799,33 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val tallAfter = checkNotNull(phoneMap.boundingBox())
         assertEquals(tallBefore.y, tallAfter.y, 1.0)
         assertEquals(tallBefore.height, tallAfter.height, 1.0)
-        page.locator("#explore-sheet-expand").clickComposeInMainList(minimumStableMillis = 350L)
+        // The PEEK sheet is deliberately docked flush above bottom navigation.
+        // Unlike a scrolling row, its full 48dp button can end exactly at the
+        // unobscured list edge; requiring arbitrary extra gutter causes endless
+        // wheel events over the map without ever moving this control.
+        val expandPeek = page.locator("#explore-sheet-expand")
+        val dock = page.locator("#main-bottom-navigation")
+        val dockFrame = checkNotNull(dock.boundingBox())
+        val expansionFrame = expandPeek.requireStablePaintedBounds(
+            verticalInset = 0.0,
+            browserBottomInset = requireNotNull(page.viewportSize()).height - dockFrame.y,
+            minimumTargetHeight = 48.0,
+        )
+        assertThat(expandPeek).isEnabled()
+        val qualified = page.locator("#explore-sheet-expand, #main-scroll-list, #main-bottom-navigation")
+            .evaluateAll("""(nodes, expected) => {
+                const rect = id => {
+                    const matches = nodes.filter(n => n.id === id && n.isConnected && n.getClientRects().length);
+                    return matches.length === 1 ? matches[0].getBoundingClientRect() : null;
+                };
+                const t = rect('explore-sheet-expand'), p = rect('main-scroll-list'), d = rect('main-bottom-navigation');
+                return !!t && !!p && !!d && t.width >= 48 && t.height >= 48 &&
+                    [t.x,t.y,t.width,t.height].every((v,i) => Math.abs(v-expected[i]) < 1) &&
+                    t.left >= p.left && t.right <= p.right && t.top >= p.top &&
+                    t.bottom <= p.bottom && t.bottom <= d.top;
+            }""", listOf(expansionFrame.x, expansionFrame.y, expansionFrame.width, expansionFrame.height))
+        assertTrue(qualified == true, "The complete painted PEEK button must remain above the actual navigation dock")
+        page.mouse().click(expansionFrame.x + expansionFrame.width / 2.0, expansionFrame.y + expansionFrame.height / 2.0)
         page.locator("#explore-sheet-collapse").waitFor()
         page.waitForCondition { (phoneMap.boundingBox()?.height ?: 0.0) in 150.0..339.0 }
         openGaudiComponents()
