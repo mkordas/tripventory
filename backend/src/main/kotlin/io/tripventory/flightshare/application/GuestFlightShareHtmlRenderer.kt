@@ -322,7 +322,7 @@ class GuestFlightShareHtmlRenderer {
       </div>
     </div>
     <div class="meta-strip">
-      <span class="tnum">${escapeHtml(listOf(share.legs.map { it.flightNumber }.filter { it.isNotBlank() }.distinct().joinToString(" / "), depDate).filter { it.isNotBlank() }.joinToString(" · "))}</span>
+      <span class="tnum">${escapeHtml(listOf(share.legs.map { it.flightNumber }.filter { it.isNotBlank() }.distinct().joinToString(" / "), depDate.takeUnless { it == arrDate }.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "))}</span>
       <span>${escapeHtml(freshnessText)}</span>
     </div>
     $delayedHtml
@@ -428,6 +428,15 @@ class GuestFlightShareHtmlRenderer {
     return isPl ? 'Dołączono jako gość (niezweryfikowany).' : 'Joined as an unverified guest.';
   }
   function showActive(role, nick, legIds){
+    const following = role === 'FOLLOWER';
+    if (bf && bjt) {
+      const multi = !!document.querySelector('.leg-cb');
+      bf.classList.toggle('hidden', following && !multi);
+      bf.textContent = following && multi ? (isPl ? 'Zapisz odcinki' : 'Save selection')
+        : (isPl ? 'Obserwuj lot' : 'Follow flight');
+      bjt.textContent = following ? (isPl ? 'Lecę z Tobą' : "I'm flying too")
+        : (isPl ? 'Edytuj udział' : 'Edit details');
+    }
     if (activeBanner && activeLabel) {
       const suffix = nick ? ' · ' + nick : '';
       activeLabel.textContent = roleText(role) + suffix;
@@ -440,6 +449,11 @@ class GuestFlightShareHtmlRenderer {
     }
   }
   function clearActive(){
+    if (bf && bjt) {
+      bf.classList.remove('hidden');
+      bf.textContent = isPl ? 'Obserwuj lot' : 'Follow flight';
+      bjt.textContent = isPl ? 'Lecę z Tobą' : "I'm flying too";
+    }
     currentGuestToken = null;
     if (hasStorage) { try { window.localStorage.removeItem(key); } catch(_) {} }
     if (activeBanner) activeBanner.classList.add('hidden');
@@ -744,6 +758,7 @@ input[type="text"],input:not([type]){width:100%;padding:12px 14px;border-radius:
 .leg-check input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .btn{min-height:48px;border-radius:999px;border:1px solid transparent;font-weight:700;font-size:.95rem;cursor:pointer;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
+.btn.hidden + .btn{grid-column:1/-1;}
 .btn.full{width:100%;margin-top:8px;}
 .btn.primary{background:var(--accent);color:var(--on-accent);}
 .btn.secondary{background:var(--surface-hi);color:var(--text);border-color:var(--line);}

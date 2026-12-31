@@ -110,6 +110,7 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
         page.evaluate("() => window.dispatchEvent(new Event('online'))")
         page.waitForFunction("() => document.querySelector('[data-testid=guest-flight-card]')?.dataset.refreshed === 'true'")
         assertTrue(leaveBtn.isVisible)
+        assertFalse(page.locator("#btn-follow").isVisible)
         assertTrue(leaveBtn.evaluate("el => el.getBoundingClientRect().bottom <= window.innerHeight") as Boolean)
         onFollowing()
         leaveBtn.click()
