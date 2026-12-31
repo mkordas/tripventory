@@ -20,13 +20,14 @@ SHA = re.compile(r"[0-9a-f]{40}")
 NO_RUNNER = "The job was not acquired by Runner of type hosted even after multiple attempts"
 BAD = {"failure", "timed_out", "action_required", "startup_failure", "cancelled"}
 TEST_STEPS = {
+    "JVM, shared, Compose and backend": ("Run JVM verification", "jvm-test-reports"),
     "JVM, shared and backend": ("Run JVM verification", "jvm-test-reports"),
     "JVM, shared, Compose and profiled backend packages": ("Run JVM verification", "jvm-test-reports"),
     "JVM backend tests (remaining packages)": ("Run remaining backend tests", "jvm-test-reports-backend-remaining"),
     **{f"Web E2E ({browser})": ("Run PostGIS-backed web E2E", f"web-e2e-{browser}")
        for browser in ("chromium", "firefox", "webkit")},
     **{f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E", f"web-e2e-chromium-{shard}")
-       for shard in ("explore", "flights", "wrapped", "places", "catalogue", "journeys", "discovery")},
+       for shard in ("explore", "flights", "wrapped", "places", "catalogue", "journeys", "explore-journeys", "discovery")},
     "Web E2E (chromium / full)": ("Run PostGIS-backed web E2E", "web-e2e-chromium"),
 }
 LIMIT = 60
@@ -182,6 +183,8 @@ def typed_job(repo, job):
         return (f"  MATRIX_GATE_FAILED {name}: this check runs no browser tests. "
                 "Inspect the shard outcomes before retrying."), None
     match = TEST_STEPS.get(name)
+    if name == "Web E2E (chromium / discovery)" and failed_step == "Run WebKit recovery":
+        match = ("Run WebKit recovery", "web-e2e-webkit-recovery")
     if (conclusion == "failure" and name.startswith("Web E2E (") and match
             and failed_step == "Verify the tested bundle revision"):
         return (f"  BUNDLE_NOT_VERIFIED {name}: no browser test evidence; "
@@ -211,6 +214,12 @@ def analyze(repo, run, jobs):
         if test:
             name, started = test
             relevant[name] = max(relevant.get(name, ("", 0)), (started, int(job["id"])))
+        # A failed Chromium step still permits the independent recovery probe.
+        if (job["name"] == "Web E2E (chromium / discovery)" and job.get("status") == "completed"
+                and job.get("conclusion") == "failure" and job.get("started_at")
+                and any(s["name"] == "Run WebKit recovery" and s.get("conclusion") == "failure"
+                        for s in job.get("steps") or [])):
+            relevant["web-e2e-webkit-recovery"] = (job["started_at"], int(job["id"]))
     if not jobs:
         lines.append("  No jobs reported; there is no test evidence.")
     if not relevant:
@@ -268,7 +277,8 @@ def sole_query_budget_failure(repo, run):
         if len(bad) != 1:
             return None
         job = bad[0]
-        if job.get("name") != "JVM, shared, Compose and profiled backend packages" or job.get("conclusion") != "failure":
+        if job.get("name") not in {"JVM, shared, Compose and backend",
+                                   "JVM, shared, Compose and profiled backend packages"} or job.get("conclusion") != "failure":
             return None
         failures = [s.get("name") for s in job.get("steps", []) if s.get("conclusion") == "failure"]
         if failures != ["Run JVM verification"] or not job.get("started_at"):
@@ -289,6 +299,13 @@ def sole_query_budget_failure(repo, run):
                 if (not members or sum(m.file_size for m in members) > MAX_ARCHIVE
                         or any(m.file_size > MAX_XML for m in members)):
                     return None
+                # A second JVM group can now crash in the same step without writing XML.
+                # Never classify a lone budget assertion from a partial combined report.
+                if job["name"] == "JVM, shared, Compose and backend":
+                    reported = {Path(m.filename).parent.as_posix() for m in members}
+                    groups = ("test", "queryBudgetTest", "remainingBackendTest", "productionLoggingTest")
+                    if any(f"backend/build/test-results/{group}" not in reported for group in groups):
+                        return None
                 for member in members:
                     root = ET.fromstring(archive.read(member))
                     if root.tag not in {"testsuite", "testsuites"}:

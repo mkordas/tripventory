@@ -39,7 +39,7 @@ EXCLUDED_FILES = frozenset({
     b"scripts/data/coordinate-provenance.json",
     # Separate store-readiness validation; it neither builds nor changes Wasm.
     b"scripts/test-store-readiness.py",
-    b".github/workflows/release-check.yml",
+    b".github/actions/release-check/action.yml",
     b".github/workflows/pr-title.yml", b".github/workflows/pr-body.yml",
     b".github/workflows/backlog-doctor.yml", b".github/workflows/pr-checks.yml",
     b".github/workflows/wasm-build-comparison.yml",

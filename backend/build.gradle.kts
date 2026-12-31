@@ -90,24 +90,44 @@ tasks.withType<Test>().configureEach {
     systemProperty("spring.test.context.cache.maxSize", "8")
 }
 
-// CI-only opt-in. Both workers keep JUnit execution sequential and each runner has
-// its own PostGIS container. The same package patterns define both complements.
+// CI-only opt-in. Keep each package group in a separate, sequential test JVM.
+// The combined job shares compilation and uses distinct reports for each task.
 val backendCiShard = providers.gradleProperty("tripventory.backendCiShard").orNull
 if (backendCiShard != null) {
-    require(backendCiShard == "profiled" || backendCiShard == "remaining") {
-        "tripventory.backendCiShard must be profiled or remaining"
+    require(backendCiShard in setOf("profiled", "remaining", "combined")) {
+        "tripventory.backendCiShard must be profiled, remaining or combined"
     }
     val profiledPackages = listOf("io.tripventory.performance.*", "io.tripventory.geography.*", "io.tripventory.aviation.*", "io.tripventory.timeline.*", "io.tripventory.achievements.*", "io.tripventory.story.*")
     tasks.named<Test>("test") {
         filter {
             isFailOnNoMatchingTests = true
             for (pattern in profiledPackages) {
-                if (backendCiShard == "profiled") includeTestsMatching(pattern)
+                if (backendCiShard != "remaining") includeTestsMatching(pattern)
                 else excludeTestsMatching(pattern)
             }
         }
     }
-    if (backendCiShard == "remaining") {
+    if (backendCiShard != "profiled") {
+        val remaining = if (backendCiShard == "combined") {
+            tasks.register<Test>("remainingBackendTest") {
+                description = "Run backend packages outside the profiled group in a fresh JVM."
+                group = "verification"
+                dependsOn(tasks.named("testClasses"))
+                mustRunAfter("queryBudgetTest")
+                testClassesDirs = sourceSets["test"].output.classesDirs
+                classpath = sourceSets["test"].runtimeClasspath
+                javaLauncher.set(javaToolchains.launcherFor {
+                    languageVersion.set(JavaLanguageVersion.of(21))
+                })
+                filter {
+                    isFailOnNoMatchingTests = true
+                    profiledPackages.forEach { excludeTestsMatching(it) }
+                }
+            }
+        } else {
+            tasks.named<Test>("test")
+        }
+
         // Spring Boot's logging system is JVM-global. After other Spring contexts have
         // initialized text logging, the prod probe can observe the wrong formatter.
         // Run that class exactly once in a fresh test worker, still required by this lane.
@@ -126,13 +146,13 @@ if (backendCiShard != null) {
                 isFailOnNoMatchingTests = true
             }
         }
-        tasks.named<Test>("test") {
+        remaining.configure {
             // Finalizers run even when the remaining suite has a failing test.
             finalizedBy(productionLoggingTest)
             filter { excludeTestsMatching(productionLoggingClass) }
         }
     }
-    if (backendCiShard == "profiled") {
+    if (backendCiShard != "remaining") {
         // Keep the latency gate on the same runner, but outside the worker that has
         // accumulated Spring contexts, heap pressure and test instrumentation.
         val queryBudgetClass = "io.tripventory.performance.QueryBudgetPerformanceTest"
