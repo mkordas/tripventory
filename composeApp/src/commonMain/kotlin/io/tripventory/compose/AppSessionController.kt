@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.shared.api.AirportDto
 import io.tripventory.shared.api.DashboardSummaryDto
@@ -89,7 +91,10 @@ internal class AppSessionController(
     private data class HistorySourceRead(val job: Job, val abort: () -> Unit)
     private var timedHistorySource: HistorySourceRead? = null
     private var datedHistorySource: HistorySourceRead? = null
-    private val _flightHistoryAvailability = MutableStateFlow(cachedHistoryAvailability())
+    // This session-owned state is observed directly by Compose, including the lazy header.
+    // Saved rows may be identical before and after the date-only receipt settles.
+    // An independent snapshot invalidation must still render the authoritative total.
+    private val _flightHistoryAvailability = mutableStateOf(cachedHistoryAvailability())
     private val _briefingAccessAllowed = MutableStateFlow(false)
     private var briefingHistoryResolved = false
     private var briefingPendingHydrated = false
@@ -111,7 +116,7 @@ internal class AppSessionController(
     private fun sessionActive(generation: Long) = !controllerClosed && generation == recapSessionGeneration
 
     val state: StateFlow<AddFlightState> = _state.asStateFlow()
-    val flightHistoryAvailability: StateFlow<FlightHistoryAvailability> = _flightHistoryAvailability.asStateFlow()
+    val flightHistoryAvailability: State<FlightHistoryAvailability> = _flightHistoryAvailability
     val briefingAccessAllowed = _briefingAccessAllowed.asStateFlow()
     val briefingMutations = _briefingMutations.asStateFlow()
     fun canReadFlightBriefing(flightId: String): Boolean =

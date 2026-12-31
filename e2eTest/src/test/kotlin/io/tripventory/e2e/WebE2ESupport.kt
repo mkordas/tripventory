@@ -1371,6 +1371,7 @@ abstract class WebE2ESupport {
                     "START", "TIMED_READ", "TIMED_OK", "TIMED_FAILED", "TIMED_CHECKED",
                     "DATE_READ", "DATE_OK", "DATE_FAILED", "DATE_CHECKED", "TIMED_CACHE_DONE",
                     "DATE_CACHE_DONE", "SETTLED_READY", "SETTLED_CACHED", "SETTLED_PARTIAL", "SETTLED_UNAVAILABLE",
+                    "UI_HEADER_LOADING", "UI_HEADER_READY", "UI_HEADER_CACHED", "UI_HEADER_PARTIAL", "UI_HEADER_UNAVAILABLE",
                 )) {
                 if (flightHistoryStages.size >= 24) flightHistoryStages.removeFirst()
                 flightHistoryStages.addLast(historyStage)

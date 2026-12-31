@@ -580,7 +580,7 @@ fun App(
         }
     }
     val state by controller.state.collectAsState()
-    val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
+    val flightHistoryAvailability by controller.flightHistoryAvailability
     val briefingAccessAllowed by controller.briefingAccessAllowed.collectAsState()
     val briefingMutations by controller.briefingMutations.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
@@ -901,7 +901,7 @@ fun App(
         dashboardState = dashboardState,
         displayLanguage = displayLanguage,
         exploreStore = exploreStore,
-        flightHistoryAvailability = flightHistoryAvailability,
+        flightHistoryAvailabilityState = controller.flightHistoryAvailability,
         funnelTelemetry = funnelTelemetry,
         briefingAccessAllowed = briefingAccessAllowed,
         briefingMutations = briefingMutations,

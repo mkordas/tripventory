@@ -206,6 +206,39 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `mounted wide history settles when the empty date-only source returns unchanged rows`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
+        val datePath = "**/api/v1/flights/date-only"
+        var pending: Route? = null
+        page.route(datePath) { route -> pending = route }
+        try {
+            page.navigate("$webBaseUrl/#/flights")
+            page.waitForCondition { pending != null }
+            val availability = page.locator("#flight-history-availability")
+            val total = page.locator("#flight-history-total")
+            val rows = page.locator("[id^='flight-item-']")
+            assertThat(rows).hasCount(2)
+            assertThat(availability).isVisible()
+            assertThat(total).hasText("—")
+            val request = checkNotNull(pending)
+            val response = page.waitForResponse(
+                { it.url().substringBefore('?').endsWith("/api/v1/flights/date-only") && it.request().method() == "GET" },
+                { request.resume(); pending = null },
+            )
+            assertTrue(response.ok(), "The real date-only source must succeed")
+            assertTrue(JsonParser.parseString(response.text()).asJsonArray.isEmpty)
+            // No reload, navigation, input or new row count may be needed to remove the spinner.
+            page.waitForReadyFlightHistory(Pattern.compile("2 flights"))
+            assertThat(rows).hasCount(2)
+        } finally {
+            pending?.resume()
+            page.unroute(datePath)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `unavailable wide history is not shown as an empty history`() = withFailureArtifact {
         allowExpectedConflictConsoleError = true
         var unavailable = true
