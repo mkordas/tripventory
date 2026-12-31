@@ -112,6 +112,10 @@ class PlaceArtShardPreviewTest {
         checkPlace("son-doong", "Jaskinia Sơn Đoòng", "CAVE", GeoPoint(17.4586, 106.2864))
         checkPlace("cn-tower", "CN Tower", "LANDMARK", GeoPoint(43.6426, -79.3871))
         checkPlace("niagara-falls", "Wodospad Niagara", "WATERFALL", GeoPoint(43.0962, -79.0377))
+        checkPlace("grand-palace-bangkok", "Wielki Pałac w Bangkoku", "LANDMARK", GeoPoint(13.75, 100.4913))
+        checkPlace("broad-peak", "Broad Peak", "PEAK", GeoPoint(35.8108, 76.5683))
+        checkPlace("dachstein-ice-cave", "Jaskinia lodowa Dachstein", "CAVE", GeoPoint(47.5333, 13.6167))
+        checkPlace("banff", "Park Narodowy Banff", "PARK", GeoPoint(51.4968, -115.9281))
     }
 
     private fun openFromMap(
