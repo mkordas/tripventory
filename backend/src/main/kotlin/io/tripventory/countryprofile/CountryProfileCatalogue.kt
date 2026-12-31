@@ -42,22 +42,12 @@ class CountryProfileCatalogue {
     private val byIso2: Map<String, String>
     final val dataVersion: String = "v2.0-2026-12-25"
 
-    // Only installed release packs are read. A changed English source invalidates an old translation.
-    private val headlines by lazy {
-        listOf("en", "pl", "fr", "it", "de", "pt", "es").associateWith { language ->
-            val path = "/catalogue/country-headlines-i18n/guide/$language.properties"
-            javaClass.getResourceAsStream(path)?.bufferedReader()?.use { reader ->
-                io.tripventory.shared.resources.Utf8Properties.parseStrict(reader.readText())
-            }
-        }
-    }
+    private val guide = CountryGuideTranslations()
 
-    fun headline(entry: RawEntry, languageTag: String?): String? {
-        val language = languageTag?.take(2)?.lowercase() ?: return entry.headline
-        val key = "guide.headline.${entry.mapKey}"
-        if (headlines["en"]?.get(key) != entry.headline) return entry.headline
-        return headlines[language]?.get(key)?.takeIf { it.isNotBlank() } ?: entry.headline
-    }
+    fun headline(entry: RawEntry, languageTag: String?): String? =
+        entry.headline?.let { guide.text(languageTag, "guide.headline.${entry.mapKey}", it).value }
+
+    fun localize(entry: RawEntry, languageTag: String?): LocalizedGuide = guide.localize(entry, languageTag)
 
     init {
         val essentialsRows = readTsv("catalogue/country-profile/essentials-core.tsv")

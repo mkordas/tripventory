@@ -528,10 +528,12 @@ class GenerateArtRegistryTest(unittest.TestCase):
         self.assertIn("roof", result["icon_guidance"])
 
     def test_draft_validation_rejects_missing_or_inactive_concepts(self):
+        # A published shard may contain no drafts at all.
         valid = {
-            "art_key": "sight-test", "subject": "Test Monument", "viewpoint": "frontal elevation",
-            "brief_review_status": "DRAFT", "must_show_features": "", "candidate_features": "arch|wall",
-            "signature_feature": "arch", "composition": "centre the arch", "accents": "ochre|slate", "notes": "Draft.",
+            "art_key": "fixture-ridge", "notes": "Draft study", "subject": "Ridge", "viewpoint": "From the valley",
+            "brief_review_status": "DRAFT", "must_show_features": "",
+            "candidate_features": "ridge|pan", "signature_feature": "ridge",
+            "composition": "Ridge above the pan", "accents": gen.ATLAS_PALETTE[0],
             "references": "https://example.org/a (Source A, CC0)|https://example.org/b (Source B, CC0)",
         }
         self.assertEqual([], gen.validate_brief_row(valid, "non-unesco/01"))
@@ -653,8 +655,9 @@ class GenerateArtRegistryTest(unittest.TestCase):
             cols[4] = "REVIEWED"
             lines[header_idx + 1] = "\t".join(cols)
             reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-            # A copied REVIEWED row may already have a binding. Exercise its absence explicitly.
+            # Remove only this fixture's copied binding, even if the source is already REVIEWED.
             art_review = tmp_root / "catalogue-art/artwork-reviews/non-unesco/01" / f"{key}.json"
+            art_review.parent.mkdir(parents=True, exist_ok=True)
             art_review.unlink(missing_ok=True)
             self.assertTrue(any(f"{key}: REVIEWED requires artwork review binding" in e
                                 for e in gen.check_artifacts(tmp_root)))
@@ -662,7 +665,6 @@ class GenerateArtRegistryTest(unittest.TestCase):
             # invalidate every existing REVIEWED artwork, not just this fixture.
             style = tmp_root / "catalogue-art/STYLE.md"
             original_direction = style.read_bytes()
-            art_review.parent.mkdir(parents=True, exist_ok=True)
             binding = {"schemaVersion": 1, "artKey": key, "svgSha256": sample_hash,
                        "placeSha256": gen.fingerprint(gen.asdict(place)),
                        "briefSha256": gen.fingerprint(rows[0]), "rendererVersion": "fixture-renderer",
