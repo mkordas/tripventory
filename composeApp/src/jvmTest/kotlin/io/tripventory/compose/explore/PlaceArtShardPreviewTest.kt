@@ -86,10 +86,24 @@ class PlaceArtShardPreviewTest {
                 }
             }
         }
-        val (key, id) = registry.single { it[1] == "table-mountain" }
-        val point = GeoPoint(-33.9628, 18.4098)
+        fun checkPlace(id: String, title: String, category: String, point: GeoPoint) {
+            val key = registry.single { it[1] == id }.first()
+            openFromMap(store, key, id, title, category, point)
+        }
+        checkPlace("table-mountain", "Table Mountain", "PEAK", GeoPoint(-33.9628, 18.4098))
+        checkPlace("madagascar", "Madagaskar", "ISLAND", GeoPoint(-18.7669, 46.8691))
+    }
+
+    private fun openFromMap(
+        store: PlaceArtStore,
+        key: String,
+        id: String,
+        title: String,
+        category: String,
+        point: GeoPoint,
+    ) {
         val node = MapNode.Place(id, point)
-        val metadata = MapNodeMetadata("Table Mountain", inkState = InkState.INKED, artKey = key, categoryCode = "PEAK")
+        val metadata = MapNodeMetadata(title, inkState = InkState.INKED, artKey = key, categoryCode = category)
         val size = IntSize(780, 1688)
         val camera = MapCameraState(point, 6.0).apply { updateViewport(size, 2f) }
         val opened = mutableStateOf<String?>(null)
@@ -100,8 +114,8 @@ class PlaceArtShardPreviewTest {
 
             override suspend fun entityDetail(entityId: String): EntityDetailDto? =
                 if (entityId != id) null else EntityDetailDto(
-                    id, "ATTRACTION", "Table Mountain", "ACTIVE", categoryCode = "PEAK",
-                    latitude = -33.9628, longitude = 18.4098, visited = true, artKey = key,
+                    id, "ATTRACTION", title, "ACTIVE", categoryCode = category,
+                    latitude = point.lat, longitude = point.lon, visited = true, artKey = key,
                 )
         }
         val scene = ImageComposeScene(size.width, size.height, Density(2f), coroutineContext = Dispatchers.Unconfined) {
@@ -137,7 +151,7 @@ class PlaceArtShardPreviewTest {
                 }, tag)
                 System.getenv("TRIPVENTORY_EXPLORE_PREVIEW_DIR")?.takeIf { it.isNotBlank() }?.let { dir ->
                     scene.render(frame++ * 32_000_000L).use { image ->
-                        File(dir).apply { mkdirs() }.resolve("$name.png")
+                        File(dir).apply { mkdirs() }.resolve("$id-$name.png")
                             .writeBytes(assertNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
                     }
                 }
