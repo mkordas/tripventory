@@ -7,7 +7,7 @@ The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Vali
 | Order | Ticket | Shard | Total | Drawn | Validated | Reviewed | Owner approval | Status |
 |---:|---|---|---:|---:|---:|---:|---:|---|
 | 01 | TV-837 | non-unesco/01 | 26 | 26 | 26 | 26 | 26 | [Approved](01/approval.json) · [Ticket](../../implementation/status/TV-837.md) |
-| 02 | TV-838 | non-unesco/02 | 26 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-838.md) |
+| 02 | TV-838 | non-unesco/02 | 26 | 26 | 26 | 26 | 0 | [Awaiting owner review](../../implementation/status/TV-838.md) |
 | 03 | TV-839 | non-unesco/03 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 04 | TV-840 | non-unesco/04 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 05 | TV-841 | non-unesco/05 | 26 | 4 | 4 | 4 | 4 | Pending |
@@ -85,4 +85,12 @@ The owner approved all 26 drawings in [revision 5](https://github.com/mkordas/tr
 
 ## TV-838
 
-Preparing references and original artwork for all 26 subjects in non-unesco/02.
+[Revision 1](https://github.com/mkordas/tripventory/commit/4f0e35c8a3bb4d3310d9a9b4439f978565fdc621) covers 26 drawings, 61 source entries and independent G3 checks. The final 48 dp blind choices matched all 19 names and seven motifs. Reviewers got 22 right on the first attempt. The [records](../../../catalogue-art/artwork-reviews/non-unesco/02) preserve all 47 choices. The lead artist revised the initial Shishapangma and Puncak Jaya studies.
+
+- [Dark sheet 1](02/dark-1.png) · [Dark sheet 2](02/dark-2.png) · [Small sizes](02/map.png) · [Details](02/detail.png) · [Revisions](02/comparison.png)
+- Wahiba Sands took two attempts, Puncak Jaya three and Rub' al Khali nine. The last desert view changes from parallel ridges to distinct star dunes. Confusion with Wahiba remains possible.
+- Shishapangma took eleven attempts. G3 rejected the narrow spikes in attempt nine. The distant plateau view was mistaken for Cho Oyu. The final close-up shows two low rises and a shallow saddle. The blind reviewer reported moderate confidence.
+- The [technical sheet](../../../catalogue-art/reviews/non-unesco/02/contact-sheet.png) has SHA-256 `fce24a9af843474b7f6e04c6e606fb61b5805fad2d1d4e512070ce6e9b95545e`. Both shards validate. The standalone preview chunk uses 38,744 bytes plus an 801-byte index. The protected release pack is unchanged.
+- 52 JVM tests and 34 Python tests passed. The JVM preview test resolves 52 keys and opens 12 places from the map, including [four new examples](02/app.png) with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv838-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Android, iOS and Web device checks and publication are pending.
+
+Wait for owner review before TV-839.

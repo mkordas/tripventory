@@ -67,12 +67,14 @@ class PlaceArtShardPreviewTest {
     @Test
     fun reviewedShardResolvesOnMapAndOpensPlaceDetail() {
         val root = listOf(File("."), File("..")).first { File(it, "catalogue-art").isDirectory }
-        val registry = File(root, "catalogue-art/registry/non-unesco-01.tsv").readLines()
-            .filter { it.startsWith("sight-") }.map { it.split('\t') }
-        assertEquals(26, registry.size)
+        val registry = listOf("01", "02").flatMap { shard ->
+            File(root, "catalogue-art/registry/non-unesco-$shard.tsv").readLines()
+                .filter { it.startsWith("sight-") }.map { it.split('\t') }
+                .also { assertEquals(26, it.size, "non-unesco/$shard") }
+        }
         val pack = PlaceArtPack.write(registry.map { row ->
             val key = row.first()
-            PlaceArtAuthoring.parse(key, File(root, "catalogue-art/places/non-unesco/01/$key.svg").readText())
+            PlaceArtAuthoring.parse(key, File(root, "catalogue-art/places/${row[2]}/$key.svg").readText())
         })
         assertEquals(registry.map { it.first() }.sorted(), PlaceArtPackIndex.decode(pack.indexBytes).artKeys())
         val store = PlaceArtStore(InMemoryPlaceArtByteSource(pack))
@@ -98,6 +100,10 @@ class PlaceArtShardPreviewTest {
         checkPlace("etosha", "Park Narodowy Etosha", "PARK", GeoPoint(-18.8556, 16.3294))
         checkPlace("seychelles-la-digue", "La Digue, Seszele", "ISLAND", GeoPoint(-4.3639, 55.8394))
         checkPlace("valley-of-the-kings", "Dolina Królów", "LANDMARK", GeoPoint(25.7402, 32.6014))
+        checkPlace("sydney-harbour-bridge", "Most Sydney Harbour Bridge", "LANDMARK", GeoPoint(-33.8523, 151.2108))
+        checkPlace("tiger-nest-monastery", "Klasztor Tygrysie Gniazdo", "LANDMARK", GeoPoint(27.4917, 89.3636))
+        checkPlace("borneo", "Borneo", "ISLAND", GeoPoint(0.9619, 114.5548))
+        checkPlace("golden-temple-amritsar", "Złota Świątynia w Amritsarze", "LANDMARK", GeoPoint(31.62, 74.8765))
     }
 
     private fun openFromMap(

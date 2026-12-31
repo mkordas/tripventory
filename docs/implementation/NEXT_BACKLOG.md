@@ -3476,7 +3476,7 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 
 ### TV-838 - Draw curated non-UNESCO miniatures, shard 02/8
 **IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-02
-- **Evidence:** [TV-838](status/TV-838.md) · [Campaign](../explore-art/campaign/README.md).
+- **Evidence:** [TV-838](status/TV-838.md) · [26 reviewed, awaiting G5](../explore-art/campaign/README.md#tv-838).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/02`.
 - **Accept:** every place of `non-unesco/02` is `REVIEWED` (G1–G4), contact sheet in each PR.
