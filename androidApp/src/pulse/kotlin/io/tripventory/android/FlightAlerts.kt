@@ -38,7 +38,7 @@ class FlightAlertService : FirebaseMessagingService() {
         val data = message.data
         val id = data["flight"]?.takeIf { it.matches(Regex("[a-f0-9-]{36}")) } ?: return
         val ttl = (data["expires"]?.toLongOrNull() ?: return) - System.currentTimeMillis()
-        if (ttl !in 1L..300000L || Build.VERSION.SDK_INT < 26) return
+        if (ttl !in 1L..300000L) return
         val revision = data["event"]?.toLongOrNull() ?: return
         val prefs = getSharedPreferences("pulse", MODE_PRIVATE)
         if (prefs.getString("device", null) != data["device"] || prefs.getLong(id, 0) >= revision) return
@@ -46,14 +46,20 @@ class FlightAlertService : FirebaseMessagingService() {
         val manager = getSystemService(NotificationManager::class.java)
         if (!manager.areNotificationsEnabled()) return
         val channel = if (data["urgent"] == "true") "pulse-important" else "pulse"
-        manager.createNotificationChannel(NotificationChannel(channel, "Flight Pulse" + if (channel == "pulse") "" else " !",
-            if (channel == "pulse") NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_HIGH))
+        val builder = if (Build.VERSION.SDK_INT >= 26) {
+            manager.createNotificationChannel(NotificationChannel(channel, "Flight Pulse" + if (channel == "pulse") "" else " !",
+                if (channel == "pulse") NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_HIGH))
+            Notification.Builder(this, channel).setTimeoutAfter(ttl)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }
         val intent = Intent(this, MainActivity::class.java).setAction("pulse.$id").putExtra("pulse", id)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val click = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val card = Notification.Builder(this, channel).setSmallIcon(R.mipmap.ic_launcher)
+        val card = builder.setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("Tripventory").setContentText(data["body"]).setContentIntent(click)
-            .setVisibility(Notification.VISIBILITY_PRIVATE).setTimeoutAfter(ttl).setAutoCancel(true).build()
+            .setVisibility(Notification.VISIBILITY_PRIVATE).setAutoCancel(true).build()
         try {
             manager.notify(id, 1, card)
             prefs.edit().putLong(id, revision).apply()
