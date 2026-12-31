@@ -208,6 +208,36 @@ class CountrySealIntegrationTest {
     }
 
     @Test
+    fun `same size seal edition changes the summary and atomic member page token`() {
+        fun nordics() = collections.list(userId).single { it.systemCode == "COUNTRY_SEAL_NORDICS" }
+        val before = nordics()
+        val priorToken = checkNotNull(before.editionToken)
+        val beforePage = collections.pagedMembers(userId, before.id, "ALL", null, 100)
+        assertEquals(priorToken, beforePage.editionToken)
+        val published = catalogLoader.catalog.publishedCountrySeals
+        val changed = published.map { entry ->
+            if (entry.slug == "nordics") entry.copy(memberIso3 = entry.memberIso3.map { if (it == "ISL") "POL" else it })
+            else entry
+        }
+        try {
+            sync.sync(changed)
+            val after = nordics()
+            assertEquals(before.id, after.id)
+            assertEquals(before.memberCount, after.memberCount)
+            assertTrue(checkNotNull(after.editionToken) > priorToken)
+            val page = collections.pagedMembers(userId, after.id, "ALL", null, 100)
+            assertEquals(after.editionToken, page.editionToken)
+            assertNull(page.nextCursor)
+            assertEquals(after.memberCount, page.items.size)
+            assertTrue(page.items.any { it.geoEntityId == countryIdByIso3("POL") })
+            assertTrue(page.items.none { it.geoEntityId == countryIdByIso3("ISL") })
+            assertEquals(after.editionToken, collections.getOne(userId, after.id).editionToken)
+        } finally {
+            sync.sync()
+        }
+    }
+
+    @Test
     fun `four of five stays partial on transit while independent visits across years complete and overlap awards once`() {
         val dnk = countryIdByIso3("DNK")
         val nor = countryIdByIso3("NOR")

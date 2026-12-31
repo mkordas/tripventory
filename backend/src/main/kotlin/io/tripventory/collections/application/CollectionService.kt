@@ -26,7 +26,9 @@ data class CollectionSummary(
     val systemCode: String? = null,
     /** i18n keys of a `SYSTEM_SET`; clients localize with these and fall back to [name]. */
     val nameKey: String? = null,
-    val descriptionKey: String? = null
+    val descriptionKey: String? = null,
+    /** Active membership revision, not a calendar date or a user's visited revision. */
+    val editionToken: Long? = null
 )
 
 data class CollectionMemberSummary(
@@ -266,7 +268,8 @@ class CollectionService(
         return CollectionSummary(
             rs.getObject("id", UUID::class.java), rs.getString("name"), rs.getString("description"),
             rs.getInt("member_count"), rs.getInt("visited_count"), rs.getTimestamp("created_at").toInstant().toString(),
-            rs.getString("collection_kind"), rs.getString("system_code"), rs.getString("name_key"), rs.getString("description_key")
+            rs.getString("collection_kind"), rs.getString("system_code"), rs.getString("name_key"), rs.getString("description_key"),
+            rs.getLong("row_version")
         )
     }
 }
@@ -309,7 +312,7 @@ private const val MAX_PAGE_SIZE = 200
 
 
 private const val COLLECTION_QUERY = """
-    SELECT c.id, c.name, c.description, c.created_at, c.collection_kind, c.system_code, c.name_key, c.description_key,
+    SELECT c.id, c.name, c.description, c.created_at, c.collection_kind, c.system_code, c.name_key, c.description_key, c.row_version,
            COUNT(cm.geo_entity_id) AS member_count,
            COUNT(CASE
                WHEN c.collection_kind = 'SYSTEM_SET' AND LEFT(c.system_code, 13) = 'COUNTRY_SEAL_' THEN seal_visited.geo_entity_id

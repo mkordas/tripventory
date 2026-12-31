@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -36,13 +37,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -66,11 +70,18 @@ import io.tripventory.compose.icons.CountrySealTileState
 import io.tripventory.compose.icons.rememberCountrySealCatalog
 import io.tripventory.shared.api.CollectionDto
 import io.tripventory.shared.api.CollectionMemberDto
+import io.tripventory.shared.api.CollectionMembersPageDto
 import io.tripventory.shared.api.MemberEvidenceItemDto
 import io.tripventory.shared.domain.achievements.CountrySealTier
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 
 internal const val COUNTRY_SEAL_CODE_PREFIX = "COUNTRY_SEAL_"
 internal const val COUNTRY_SEAL_EDITION = "2026-12-11"
+internal const val COUNTRY_SEAL_MEMBER_PAGE_SIZE = 100
+private const val COUNTRY_SEAL_MAX_MEMBERS = 249 // Once per canonical ISO-249 territory.
 
 /** Filter modes for the Country Seals compact tile grid (TV-349). */
 internal enum class CountrySealFilter { ALL, COMPLETED, WITHIN_REACH, REGIONS }
@@ -86,7 +97,10 @@ internal data class CountrySealTileItem(
     val region: String,
     val scope: String,
     val metadata: CountrySealMetadata?,
+    val editionToken: Long? = null,
 ) {
+    val readKey get() = CountrySealReadKey(collectionId, editionToken, total, collected)
+
     val state: CountrySealTileState
         get() = when {
             total <= 0 -> CountrySealTileState.UNAVAILABLE
@@ -99,6 +113,20 @@ internal data class CountrySealTileItem(
     val tier get() = if (total > 0) CountrySealTier.forMemberCount(total) else null
     val tpBonus: Int get() = tier?.trophyBonusTp ?: 0
 }
+
+/** Only stable collection identity is retained; mutable summaries are resolved from the current list. */
+internal class CountrySealSelection(val collectionId: String, private val apiIdentity: Any) {
+    fun resolve(api: Any, items: List<CountrySealTileItem>): CountrySealTileItem? =
+        if (apiIdentity !== api) null else items.singleOrNull { it.collectionId == collectionId }
+}
+
+/** A changed edition/count invalidates an in-flight member list even for the same seal ID. */
+internal data class CountrySealReadKey(
+    val collectionId: String,
+    val editionToken: Long?,
+    val total: Int,
+    val collected: Int,
+)
 
 /** Adaptive column count: 4 at 360 dp normal font, 3 when narrower or large text, 5–8 on wide desktop. */
 internal fun countrySealColumns(maxWidthDp: Float, fontScale: Float): Int = when {
@@ -164,7 +192,6 @@ internal fun CountrySealsSection(
     val strings = LocalUiStrings.current
     val catalog = rememberCountrySealCatalog()
     var filter by remember { mutableStateOf(CountrySealFilter.ALL) }
-    var selected by remember { mutableStateOf<CountrySealTileItem?>(null) }
 
     val items = remember(collections, catalog, strings) {
         collections
@@ -183,6 +210,7 @@ internal fun CountrySealsSection(
                     region = meta?.region ?: "World",
                     scope = meta?.scope ?: "editorial",
                     metadata = meta,
+                    editionToken = col.editionToken,
                 )
             }
             .sortedWith(
@@ -191,6 +219,18 @@ internal fun CountrySealsSection(
             )
     }
     if (items.isEmpty()) return
+    var selection by remember(api) { mutableStateOf<CountrySealSelection?>(null) }
+    val currentSelection = selection
+    val selectedItem = currentSelection?.resolve(api, items)
+    LaunchedEffect(currentSelection, selectedItem) {
+        // Clear a withdrawn seal or a retired API selection, never revive it later.
+        if (currentSelection != null && selectedItem == null && selection === currentSelection) selection = null
+    }
+    val sectionFocus = LocalFocusManager.current
+    val select: (CountrySealTileItem) -> Unit = {
+        sectionFocus.clearFocus(force = true)
+        selection = CountrySealSelection(it.collectionId, api)
+    }
 
     val completedCount = remember(items) { items.count { it.state == CountrySealTileState.COMPLETED } }
     val filtered = remember(items, filter) { filterCountrySeals(items, filter) }
@@ -267,24 +307,27 @@ internal fun CountrySealsSection(
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
-                                    SealGrid(group, columns, onSelect = { selected = it })
+                                    SealGrid(group, columns, onSelect = select)
                                 }
                             }
                         }
                     }
                 } else {
-                    SealGrid(filtered, columns, onSelect = { selected = it })
+                    SealGrid(filtered, columns, onSelect = select)
                 }
             }
         }
     }
 
-    selected?.let { item ->
-        CountrySealDetailDialog(
-            item = item,
-            api = api,
-            onDismiss = { selected = null },
-        )
+    selectedItem?.let { item ->
+        // The current selection and exact edition/progress own the pending read scope.
+        key(currentSelection, item.readKey) {
+            CountrySealDetailDialog(
+                item = item,
+                api = api,
+                onDismiss = { selection = null },
+            )
+        }
     }
 }
 
@@ -410,6 +453,70 @@ private fun CountrySealTile(
     }
 }
 
+/** One dialog-owned, on-demand read. A retry retires the failure immediately,
+ * and no second tap can schedule another request while the first is running. */
+internal class CountrySealMemberRead(private val expected: CountrySealReadKey) {
+    var members by mutableStateOf<List<CollectionMemberDto>?>(null)
+        private set
+    var failed by mutableStateOf(false)
+        private set
+    private var reading = false
+
+    fun beginRetry(): Boolean {
+        if (reading || !failed) return false
+        members = null
+        failed = false
+        return true
+    }
+
+    suspend fun load(read: suspend (cursor: String?) -> CollectionMembersPageDto) {
+        if (reading) return
+        reading = true
+        members = null
+        failed = false
+        try {
+            val result = cancellableRunCatching { readAll(read) }
+            // Some transports may return even after their owner has been retired.
+            currentCoroutineContext().ensureActive()
+            result.onSuccess { loaded -> members = loaded }.onFailure { failed = true }
+        } finally {
+            reading = false
+        }
+    }
+
+    private suspend fun readAll(read: suspend (String?) -> CollectionMembersPageDto): List<CollectionMemberDto> {
+        require(expected.total in 1..COUNTRY_SEAL_MAX_MEMBERS)
+        val maxPages = (expected.total + COUNTRY_SEAL_MEMBER_PAGE_SIZE - 1) / COUNTRY_SEAL_MEMBER_PAGE_SIZE
+        val loaded = mutableListOf<CollectionMemberDto>()
+        val ids = mutableSetOf<String>()
+        val cursors = mutableSetOf<String>()
+        var cursor: String? = null
+        var edition = expected.editionToken
+        repeat(maxPages) {
+            val page = read(cursor)
+            currentCoroutineContext().ensureActive()
+            // Each server page binds row_version and rows in REPEATABLE READ; the
+            // cursor also carries that token. Older summaries without a token bind
+            // to the first authoritative server page, never mix editions.
+            if (edition == null) edition = page.editionToken
+            check(page.editionToken == edition)
+            check(page.items.isNotEmpty() && page.items.size <= COUNTRY_SEAL_MEMBER_PAGE_SIZE)
+            check(page.items.all { ids.add(it.geoEntityId) })
+            loaded += page.items
+            check(loaded.size <= expected.total)
+            val next = page.nextCursor
+            if (next == null) {
+                check(loaded.size == expected.total && loaded.count { it.visited } == expected.collected)
+                return loaded.toList()
+            }
+            check(page.items.size == COUNTRY_SEAL_MEMBER_PAGE_SIZE && loaded.size < expected.total)
+            check(next.isNotBlank() && cursors.add(next))
+            cursor = next
+        }
+        error("Incomplete seal membership")
+    }
+}
+
 @Composable
 private fun CountrySealDetailDialog(
     item: CountrySealTileItem,
@@ -417,26 +524,21 @@ private fun CountrySealDetailDialog(
     onDismiss: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
-    var members by remember(item.collectionId) { mutableStateOf<List<CollectionMemberDto>?>(null) }
+    val memberRead = remember(item.readKey) { CountrySealMemberRead(item.readKey) }
+    val members = memberRead.members
+    val scope = rememberCoroutineScope()
     var evidenceById by remember(item.collectionId) { mutableStateOf<Map<String, MemberEvidenceItemDto>>(emptyMap()) }
     var showEvidence by remember(item.collectionId) { mutableStateOf(false) }
-    var memberFailed by remember(item.collectionId) { mutableStateOf(false) }
-    var memberAttempt by remember(item.collectionId) { mutableStateOf(0) }
     var evidenceFailed by remember(item.collectionId) { mutableStateOf(false) }
     var evidenceLoading by remember(item.collectionId) { mutableStateOf(false) }
     var evidenceAttempt by remember(item.collectionId) { mutableStateOf(0) }
 
-    LaunchedEffect(item.collectionId, memberAttempt) {
-        members = null
-        memberFailed = false
-        cancellableRunCatching { api.listCollectionMembers(item.collectionId) }
-            .onSuccess { loaded ->
-                // A failed or truncated response is not a seal with zero countries.
-                if (loaded.size == item.total && loaded.map { it.geoEntityId }.distinct().size == item.total) members = loaded
-                else memberFailed = true
-            }
-            .onFailure { memberFailed = true }
+    // Largest current seal has 84 members: ordinarily one atomic page. Future
+    // larger ISO-249 groups use at most three pages of the same verified edition.
+    suspend fun readMembers() = memberRead.load { cursor ->
+        api.collectionMembersPage(item.collectionId, cursor = cursor, query = "", limit = COUNTRY_SEAL_MEMBER_PAGE_SIZE)
     }
+    LaunchedEffect(memberRead) { readMembers() }
     LaunchedEffect(item.collectionId, showEvidence, members, evidenceAttempt) {
         evidenceById = emptyMap()
         evidenceFailed = false
@@ -445,11 +547,13 @@ private fun CountrySealDetailDialog(
         val visitedIds = members.orEmpty().filter { it.visited }.map { it.geoEntityId }.distinct()
         if (visitedIds.isEmpty()) return@LaunchedEffect
         evidenceLoading = true
-        cancellableRunCatching {
+        val result = cancellableRunCatching {
             // The evidence endpoint admits at most 50 IDs; the largest published
             // seal has 84 members. Every actual requested ID needs a response.
             visitedIds.chunked(50).flatMap { ids -> api.memberEvidence(ids, seal = true).items }
-        }.onSuccess { rows ->
+        }
+        currentCoroutineContext().ensureActive()
+        result.onSuccess { rows ->
             val returned = rows.associateBy { it.geoEntityId }
             if (rows.size == visitedIds.size && returned.keys == visitedIds.toSet()) evidenceById = returned
             else evidenceFailed = true
@@ -462,17 +566,23 @@ private fun CountrySealDetailDialog(
     val tierColor = tier?.accent() ?: MaterialTheme.colorScheme.primary
     val completed = item.state == CountrySealTileState.COMPLETED
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    val parentFocus = LocalFocusManager.current
+    // The app's SelectionContainer and the dialog have distinct layout roots on Web.
+    // Registering modal text with the parent selection registrar crashes a real retry
+    // click with "layouts are not part of the same hierarchy" (same as BoardRadarDialog).
+    DisableSelection { AlertDialog(
+        onDismissRequest = { parentFocus.clearFocus(force = true); onDismiss() },
         modifier = Modifier.testTag("country-seal-detail"),
         title = {
+            val focus = LocalFocusManager.current
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp).testTag("country-seal-detail-close")) {
+                    IconButton(onClick = { focus.clearFocus(force = true); onDismiss() },
+                        modifier = Modifier.size(48.dp).testTag("country-seal-detail-close")) {
                         Icon(Icons.Filled.Close, contentDescription = strings.text("country_seal.detail.close"))
                     }
                 }
@@ -500,6 +610,7 @@ private fun CountrySealDetailDialog(
             }
         },
         text = {
+            val focus = LocalFocusManager.current
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -547,11 +658,19 @@ private fun CountrySealDetailDialog(
                     fontWeight = FontWeight.SemiBold,
                 )
                 val loaded = members
-                if (memberFailed) {
+                if (memberRead.failed) {
                     Text(strings.text(UiText.GENERIC_ERROR), modifier = Modifier.testTag("country-seal-detail-error"))
-                    TextButton(onClick = { memberAttempt++ }, modifier = Modifier.testTag("country-seal-detail-retry")) {
-                        Text(strings.text(UiText.STATE_RETRY))
-                    }
+                    TextButton(
+                        onClick = {
+                            // Release the dialog's retiring focus target and issue the owner-scoped
+                            // read directly, rather than relying on an effect key being recomposed.
+                            focus.clearFocus(force = true)
+                            if (memberRead.beginRetry()) scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                                readMembers()
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("country-seal-detail-retry"),
+                    ) { Text(strings.text(UiText.STATE_RETRY)) }
                 } else if (loaded == null) {
                     LoadingState(tag = "country-seal-detail-loading")
                 } else {
@@ -612,14 +731,15 @@ private fun CountrySealDetailDialog(
                     if (evidenceLoading) LoadingState(tag = "country-seal-evidence-loading")
                     if (evidenceFailed) {
                         Text(strings.text(UiText.GENERIC_ERROR), modifier = Modifier.testTag("country-seal-evidence-error"))
-                        TextButton(onClick = { evidenceAttempt++ }, modifier = Modifier.testTag("country-seal-evidence-retry")) {
+                        TextButton(onClick = { focus.clearFocus(force = true); evidenceAttempt++ },
+                            modifier = Modifier.testTag("country-seal-evidence-retry")) {
                             Text(strings.text(UiText.STATE_RETRY))
                         }
                     }
                     if (loaded.any { it.visited } && !showEvidence) {
                         Spacer(modifier = Modifier.height(2.dp))
                         TextButton(
-                            onClick = { showEvidence = true },
+                            onClick = { focus.clearFocus(force = true); showEvidence = true },
                             modifier = Modifier.fillMaxWidth().testTag("country-seal-why-counts"),
                         ) {
                             Text(strings.text("country_seal.detail.why_counts"))
@@ -629,9 +749,10 @@ private fun CountrySealDetailDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            val focus = LocalFocusManager.current
+            TextButton(onClick = { focus.clearFocus(force = true); onDismiss() }) {
                 Text(strings.text("country_seal.detail.close"))
             }
         },
-    )
+    ) }
 }
