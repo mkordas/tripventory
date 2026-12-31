@@ -17,6 +17,10 @@ internal enum class GlobeRouteKind {
     REMAINING,
     /** The itinerary that was abandoned by a diversion. */
     ORIGINAL_PLAN,
+    /** Other airport pairs in a rotation, without measured ground tracks. */
+    CONTEXT_ESTIMATE,
+    /** Subsequent estimated legs of the assigned aircraft. */
+    ONWARD,
     /** Joins two recorded stretches without claiming where the aircraft flew. */
     MISSING_TELEMETRY,
 }

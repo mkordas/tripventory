@@ -20,7 +20,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import io.tripventory.compose.map.FlightZoomedRouteMap
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.SavedFlightOption
@@ -63,12 +62,12 @@ internal fun PulseRotation(
     } == true
     val fresh = latest?.fresh(now) == true && observed != null && (atStand || now - observed in 0 until 300000L) &&
         data?.assignedAt?.let { now - it in 0 until 300000L } != false
-    val legs = radar?.legs.orEmpty().ifEmpty {
+    val allLegs = radar?.legs.orEmpty().ifEmpty {
         data?.rotations.orEmpty().map {
             RadarLegDto(it.number, it.from, it.to, departure = null, scheduledArrival = it.scheduledStand, stand = it.expectedStand)
         }
     }.asReversed()
-    val inbound = legs.firstOrNull()?.takeIf { fresh && radar?.inbound != false && it.to == flight.originIata &&
+    val inbound = allLegs.firstOrNull()?.takeIf { fresh && radar?.inbound != false && it.to == flight.originIata &&
         (it.stand ?: it.runway ?: it.scheduledArrival ?: now) >= now - 21600000L }
     val start = flight.scheduledDepartureInstant?.let(::parseInstantMillis)
     val zone = flight.departureZone
@@ -194,15 +193,20 @@ internal fun PulseRotation(
                     Modifier.testTag("pulse-forecast"), style = MaterialTheme.typography.titleMedium)
             }
             val own = flight.originIata.orEmpty() to flight.destinationIata.orEmpty()
-            var selectedIndex by remember(session, flight.id, data.assignmentRevision, legs.map { it.number }) {
+            var limit by remember(session, flight.id, data.assignmentRevision) { mutableIntStateOf(3) }
+            val recent = allLegs.filter { it.status == "ARRIVED" }
+            val visible = recent.take(limit)
+            val legs = allLegs.filter { it !in recent || it in visible }
+            var selectedIndex by remember(session, flight.id, data.assignmentRevision, legs.map { it.number to it.departure }) {
                 mutableStateOf(if (inbound != null) 1 else 0)
             }
-            var more by remember(session, flight.id, data.assignmentRevision) { mutableStateOf(false) }
             val routes = listOf(own) + legs.map { it.from to it.to }
             val focused = routes.getOrNull(selectedIndex) ?: own
             val airspace = RouteAirspace.current
-            val map = remember(routes, airports, airspace) {
-                FlightRouteMapBuilder.build(routes.map { FlightRouteInput("PLANNED", it.first, it.second) },
+            val map = remember(routes, legs, airports, airspace) {
+                val drawable = listOf(own) + legs.filter { it.status !in setOf("CANCELLED", "DIVERTED", "RETURNED") }
+                    .map { it.from to it.to }
+                FlightRouteMapBuilder.build(drawable.map { FlightRouteInput("PLANNED", it.first, it.second) },
                     airspace = airspace, coordinateOf = { code -> airports[code]?.let {
                         GeoCoordinate.fromNullable(it.latitude, it.longitude)
                     } })
@@ -212,7 +216,8 @@ internal fun PulseRotation(
                 Column {
                     RadarRow("radar-own", selectedIndex == 0, flight.flightNumber, own.first, own.second,
                         listOfNotNull(label("own"), cities(own.first, own.second)).joinToString("  ·  ")) { selectedIndex = 0 }
-                    legs.take(if (more) 5 else 2).forEachIndexed { index, leg ->
+                    RadarRange(recent.size, limit) { limit = it }
+                    legs.forEachIndexed { index, leg ->
                         val where = airports[leg.to]?.timeZoneId ?: "UTC"
                         val at = leg.stand ?: leg.runway ?: leg.scheduledArrival
                         val delta = leg.stand?.let { actual -> leg.scheduledArrival?.let { (actual - it) / 60000 } }
@@ -232,14 +237,11 @@ internal fun PulseRotation(
                         RadarRow("radar-leg-$index", selectedIndex == index + 1, leg.number, leg.from, leg.to,
                             details.joinToString(" · ")) { selectedIndex = index + 1 }
                     }
-                    if (!more && legs.size > 2) TextButton({ more = true }, Modifier.heightIn(min = 48.dp)) {
-                        Text(strings.text("entity.set_show_more"))
-                    }
                 }
             }
             val route: @Composable () -> Unit = {
-                if (map.routes.isNotEmpty()) FlightZoomedRouteMap(map, focused.first + "  >  " + focused.second,
-                    Modifier.testTag("radar-map-${focused.first}-${focused.second}"), focus = focused)
+                if (map.routes.isNotEmpty()) RadarMap(map, focused, allLegs, flight.aircraftTypeCode,
+                    fresh && data.registration != null && radar?.reason !in setOf("CONFLICT", "STALE", "HISTORY"), now, zone, own, start)
             }
             val key = registrationKey(flight.actualAircraftRegistration ?: data.registration)
             val history = remember(session, key) {
@@ -278,8 +280,8 @@ internal fun PulseRotation(
                     }
                     Box(Modifier.weight(1f)) { route() }
                 } else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    timeline()
                     route()
+                    timeline()
                     pastFlights()
                 }
             }

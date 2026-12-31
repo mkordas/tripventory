@@ -351,7 +351,11 @@ internal class GlobeRenderer(
                 drawPath(scratch, color, style = Stroke((width * weight).dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = dash))
             fun dash(on: Float, off: Float) = PathEffect.dashPathEffect(floatArrayOf(on.dp.toPx(), off.dp.toPx()))
             when (route.kind) {
-                GlobeRouteKind.ORIGINAL_PLAN -> line(palette.muted.copy(alpha = 0.55f), 1.5f, dash(3f, 6f))
+                GlobeRouteKind.ONWARD -> {
+                    line(palette.night.copy(alpha = 0.5f), 4f)
+                    line(palette.glow, 2f, dash(5f, 5f))
+                }
+                GlobeRouteKind.CONTEXT_ESTIMATE, GlobeRouteKind.ORIGINAL_PLAN -> line(palette.muted.copy(alpha = 0.55f), 1.5f, dash(3f, 6f))
                 GlobeRouteKind.MISSING_TELEMETRY -> line(palette.muted.copy(alpha = 0.70f), 1.8f, dash(0.1f, 6f))
                 GlobeRouteKind.REMAINING -> {
                     line(palette.night.copy(alpha = 0.35f), 4f)
@@ -534,6 +538,7 @@ internal class GlobeRenderer(
         val SHALLOWS = listOf(9f to 0.16f, 4.5f to 0.30f)
         val GLOW = listOf(15f to 0.05f, 11.5f to 0.07f, 8.5f to 0.10f, 6f to 0.15f, 4f to 0.25f)
         val ROUTE_ORDER = listOf(
+            GlobeRouteKind.CONTEXT_ESTIMATE, GlobeRouteKind.ONWARD,
             GlobeRouteKind.ORIGINAL_PLAN, GlobeRouteKind.MISSING_TELEMETRY, GlobeRouteKind.REMAINING,
             GlobeRouteKind.ESTIMATED, GlobeRouteKind.RECORDED, GlobeRouteKind.LIVE,
         )

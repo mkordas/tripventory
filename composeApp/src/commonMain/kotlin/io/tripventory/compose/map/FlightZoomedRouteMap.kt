@@ -87,7 +87,7 @@ internal fun centreFlightMap(map: FlightRouteMap): Pair<Double, FlightRouteMap> 
 
 /** The route of one flight, zoomed in so both airports and the estimated route fill the card. Offline, like the world map. */
 @Composable
-internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false, countries: Map<String, String> = emptyMap(), focus: Pair<String, String>? = null) {
+internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false, countries: Map<String, String> = emptyMap(), focus: Pair<String, String>? = null, openGlobe: (() -> Unit)? = null) {
     val (centre, drawing) = remember(map) { centreFlightMap(map) }
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = loadFlightRouteBasemap() }
@@ -96,6 +96,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
     val ocean = if (dark) Color(0xFF091321) else Color(0xFFEAF4FB)
     val palette = rememberFlightRoutePalette()
     var globe by remember(map) { mutableStateOf(false) }
+    val showGlobe: () -> Unit = openGlobe ?: { globe = true }
     val globeLabel = LocalUiStrings.current.text(UiTextFlightJourney.VIEW_GLOBE) + " 3D"
     if (globe) FlightRouteGlobe(map, description, countries) { globe = false }
     androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -124,7 +125,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
             Canvas(Modifier.matchParentSize()
                 .background(Brush.verticalGradient(listOf(Color(0xFF112E49), ocean)))
                 .semantics { contentDescription = description }
-                .clickable(onClickLabel = globeLabel) { globe = true }
+                .clickable(onClickLabel = globeLabel, onClick = showGlobe)
                 .transformable(transform, canPan = { viewport.zoom > fitted.zoom + .01f })) {
                 clipRect {
                     withTransform({
@@ -171,7 +172,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                     Text(iata, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
             }
-            Surface(onClick = { globe = true },
+            Surface(onClick = showGlobe,
                 modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).testTag("flight-map-3d"),
                 shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = .94f)) {
                 Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {

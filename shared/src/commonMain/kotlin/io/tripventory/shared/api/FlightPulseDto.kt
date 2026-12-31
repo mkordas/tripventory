@@ -66,10 +66,16 @@ data class PulseForecastDto(
 
 /** Public observations, oldest first. A runway event is never a stand time. */
 @Serializable
+data class RadarPositionDto(
+    val latitude: Double, val longitude: Double, val reportedAt: Long, val heading: Double? = null,
+)
+
+@Serializable
 data class RadarLegDto(
     val number: String, val from: String, val to: String, val departure: Long?,
     val scheduledArrival: Long? = null, val stand: Long? = null, val runway: Long? = null,
     val status: String? = null, val updated: Long? = null,
+    val position: RadarPositionDto? = null,
 )
 
 @Serializable

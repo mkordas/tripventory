@@ -3,9 +3,23 @@ package io.tripventory.aviation
 import io.tripventory.aviation.infrastructure.aerodatabox.rotation
 import io.tripventory.shared.api.RadarLegDto
 import java.time.Instant
+import io.tripventory.aviation.infrastructure.aerodatabox.radarPosition
 import kotlin.test.*
 
 class FlightPulseRadarTest {
+    @Test
+    fun onlyMeasuredCoordinatesWithAnExplicitClockAreUsable() {
+        val json = tools.jackson.databind.json.JsonMapper.builder().build()
+        fun fix(raw: String) = json.readTree(raw).radarPosition()
+        val at = "2030-10-27T01:30:00Z"
+        assertNull(fix("""{"lat":42,"lon":11,"lastUpdatedUtc":"$at"}"""))
+        assertNull(fix("""{"lat":91,"lon":11,"reportedAtUtc":"$at"}"""))
+        assertNull(fix("""{"lat":44,"reportedAtUtc":"$at"}"""))
+        assertNull(fix("""{"lat":44,"lon":181,"reportedAtUtc":"$at"}"""))
+        assertEquals(123.0, fix("""{"lat":42,"lon":11,"track":{"deg":123},"reportedAtUtc":"$at"}""")?.heading)
+        assertEquals(0.0, fix("""{"lat":0,"lon":11,"reportedAtUtc":"$at"}""")?.latitude)
+    }
+
     @Test
     fun observationsSurviveGapsAndExcludeOwnAndFutureFlights() {
         val start = Instant.parse("2030-10-27T01:30:00Z")

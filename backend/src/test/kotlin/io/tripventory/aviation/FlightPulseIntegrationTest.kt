@@ -290,6 +290,7 @@ class FlightPulseIntegrationTest {
                 "arrival":{"airport":{"iata":"FRA"},"scheduledTime":{"utc":"$end"}}}]""", MediaType.APPLICATION_JSON))
         server.expect(requestTo("https://example.test/flights/reg/SYNTH/$date?dateLocalRole=Both&withLocation=true"))
             .andRespond(withSuccess("""[{"number":"ZZ 111","aircraft":{"reg":"synth"},"status":"EnRoute",
+                "location":{"lat":50.1,"lon":12.3,"reportedAtUtc":"${now.minusSeconds(30)}","trueTrack":{"deg":86.5}},
                 "lastUpdatedUtc":"$now","departure":{"airport":{"iata":"FRA"},"scheduledTime":{"utc":"${now.minusSeconds(600)}"}},
                 "arrival":{"airport":{"iata":"KRK"},"scheduledTime":{"utc":"${start.minusSeconds(3600)}"},"runwayTime":{"utc":"${start.plusSeconds(300)}"},
                 "revisedTime":{"utc":"${start.plusSeconds(600)}"}}}]""", MediaType.APPLICATION_JSON))
@@ -317,6 +318,8 @@ class FlightPulseIntegrationTest {
         val result = reader.manual(user, flight)
         server.verify()
         assertEquals(true, result.radar?.inbound)
+        assertEquals(io.tripventory.shared.api.RadarPositionDto(50.1, 12.3, now.minusSeconds(30).toEpochMilli(), 86.5),
+            result.radar?.legs?.single()?.position)
         assertEquals(start.plusSeconds(600).toEpochMilli(), result.radar?.legs?.single()?.stand)
         assertEquals(start.plusSeconds(2700).toEpochMilli(), result.forecast?.departure)
         assertEquals("ZZ111", result.rotations.single().number)

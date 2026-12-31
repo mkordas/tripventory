@@ -2,6 +2,7 @@ package io.tripventory.aviation.infrastructure.aerodatabox
 
 import io.tripventory.shared.api.AircraftRadarDto
 import io.tripventory.shared.api.RadarLegDto
+import io.tripventory.shared.api.RadarPositionDto
 import io.tripventory.shared.flight.registrationKey
 import tools.jackson.databind.JsonNode
 import java.time.Instant
@@ -21,6 +22,17 @@ internal fun AeroDataBoxClient.movements(tail: String, date: LocalDate): List<Ra
 private fun JsonNode.label(key: String) = path(key).takeIf { it.isString }?.asString()?.uppercase()
 private fun JsonNode.millis(key: String) = path(key).takeIf { it.isString }?.asString()?.let {
     runCatching { OffsetDateTime.parse(it.trim().replace(' ', 'T')).toInstant().toEpochMilli() }.getOrNull()
+}
+
+// A status timestamp is not an aircraft fix. Only retain a complete provider observation.
+internal fun JsonNode.radarPosition(): RadarPositionDto? {
+    fun JsonNode.number(key: String) = path(key).takeIf { it.isNumber }?.asDouble()?.takeIf(Double::isFinite)
+    val lat = number("lat")?.takeIf { it in -90.0..90.0 } ?: return null
+    val lon = number("lon")?.takeIf { it in -180.0..180.0 } ?: return null
+    val at = millis("reportedAtUtc") ?: return null
+    val heading = listOfNotNull(path("trueTrack").number("deg"), path("track").number("deg"), number("heading"))
+        .firstOrNull { it in 0.0..360.0 }
+    return RadarPositionDto(lat, lon, at, heading)
 }
 
 private fun JsonNode.movement(tail: String): RadarLegDto? {
@@ -43,7 +55,10 @@ private fun JsonNode.movement(tail: String): RadarLegDto? {
         else -> null
     }
     return RadarLegDto(number, dep.port() ?: return null, arr.port() ?: return null, start,
-        arr.path("scheduledTime").millis("utc"), stand, runway, status, millis("lastUpdatedUtc"))
+        arr.path("scheduledTime").millis("utc"), stand, runway, status, millis("lastUpdatedUtc"),
+        if (status == "DEPARTED") path("location").radarPosition()?.takeIf {
+            Instant.now().toEpochMilli() - it.reportedAt in 0L until 300000L
+        } else null)
 }
 
 internal fun rotation(rows: List<RadarLegDto>, origin: String, start: Instant, fetched: Long): AircraftRadarDto {
