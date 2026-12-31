@@ -22,7 +22,6 @@ import io.tripventory.shared.offline.store.MigratingStorage
 import io.tripventory.shared.offline.store.PlatformUnavailableStorage
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -894,23 +893,7 @@ class OfflineReadCache(
             return outcome == GenerationReceiptOutcome.Confirmed
         }
         if (receipt == null) return finish(GenerationReceiptOutcome.Failed)
-        // The foreground bound is still exactly two seconds. A timeout is not a failed transaction.
-        val immediate = withTimeoutOrNull(2_000L) { receipt() }
-        currentCoroutineContext().ensureActive()
-        if (!current()) return false
-        if (immediate != null) return finish(immediate)
-        if (launchLateReceipt == null) return finish(null)
-        publish(DateOnlyReceiptStatus.Pending)
-        // Bound the spinner, not the lifetime of the exact session-owned receipt.
-        val observer = launchLateReceipt {
-            if (current()) kotlinx.coroutines.coroutineScope {
-                val timer = launch { kotlinx.coroutines.delay(2_000L); retirePending() }
-                try { finish(receipt()) } finally { timer.cancel() }
-            }
-        }
-        // Also runs when the owner cancels before the coroutine body ever starts.
-        observer.invokeOnCompletion { retirePending() }
-        return false
+        return coordinateDateOnlyReceipt(receipt, launchLateReceipt, ::current, ::finish, ::publish, ::retirePending)
     }
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {

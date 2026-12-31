@@ -27,6 +27,8 @@ import io.tripventory.shared.offline.DateOnlyReceiptStatus
 import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -688,6 +690,60 @@ class AppSessionControllerTest {
         assertEquals(DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
         assertTrue(events.isEmpty())
         s.controller.close()
+    }
+
+    @Test
+    fun `a non-cooperative primary receipt never holds authorized online history past its foreground deadline`() = runTest {
+        val entered = CompletableDeferred<Unit>()
+        val held = CompletableDeferred<Boolean>()
+        val storage = object : OfflineCacheStorage by MapStorage() {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                assertTrue(keys.all { it.startsWith("tripventory.store.cache.acct-a.flights_date_only.") })
+                entered.complete(Unit)
+                // A platform transaction itself may not be cancellable. This
+                // deliberately models the receipt returning only after the
+                // foreground deadline, regardless of coroutine cancellation.
+                return withContext(NonCancellable) { held.await() }
+            }
+        }
+        val events = mutableListOf<LocalWriteResult>()
+        val s = setup(storage = storage, onSave = { key, result ->
+            if (key == OfflineReadCache.KEY_DATE_ONLY_FLIGHTS) events += result
+        })
+        try {
+            s.api.flights = listOf(flight("timed"))
+            s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
+            val loading = launch { s.controller.loadMyFlights() }
+            entered.await()
+            assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+            assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+            assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+            advanceTimeBy(2_000)
+            runCurrent()
+            assertTrue(loading.isCompleted, "The network-authoritative history must not await non-cooperative disk cancellation")
+            assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+            assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+            assertEquals(DateOnlyReceiptStatus.Pending, s.cache.dateOnlyReceipt.value.status)
+            assertFalse(held.isCompleted)
+            assertTrue(events.isEmpty(), "Online history is not proof of durable storage")
+            // Session shutdown must retire Pending even while IndexedDB's
+            // callback is still held (the observer cannot yet complete).
+            s.controller.close()
+            runCurrent()
+            assertFalse(held.isCompleted)
+            assertEquals(DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
+            s.controller.start(offline = true)
+            runCurrent()
+            assertFalse(held.isCompleted)
+            assertEquals(DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
+            held.complete(true)
+            runCurrent()
+            assertEquals(DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
+            assertTrue(events.isEmpty(), "A retired owner cannot publish successful offline storage")
+        } finally {
+            held.complete(false)
+            s.controller.close()
+        }
     }
 
     @Test
