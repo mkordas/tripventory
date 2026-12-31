@@ -506,7 +506,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(rows).hasCount(1)
         val removes = page.locator("[id^=collection-remove-]")
         assertThat(removes).hasCount(0)
-        page.locator("#collection-edit-members").clickCompose()
+        val edit = page.locator("#collection-edit-members")
+        edit.scrollComposeInMainList(minimumStableMillis = 350L)
+        edit.clickPaintedControl("main-scroll-list")
         assertThat(removes).hasCount(1)
         assertThat(page.locator("#collection-edit-members")).containsText("Done")
         removes.first().scrollComposeIntoView()
@@ -568,7 +570,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
             page.fillCompose("Add a place", name)
             val option = page.locator("#collection-add-$id")
             assertThat(option).containsText(name)
-            option.clickComposeAndDismiss()
+            option.scrollComposeInMainList(minimumStableMillis = 350L)
+            // Deferred catalogue shelves can grow above the search result after its
+            // first stable layout; reframe the actual painted row before the sole click.
+            option.clickPaintedControl("main-scroll-list", reframeOnShift = true)
+            option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
             assertThat(rows).hasCount(index + 1)
         }
         val strip = page.locator("#collection-timing-strip")

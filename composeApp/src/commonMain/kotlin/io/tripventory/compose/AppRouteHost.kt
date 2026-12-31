@@ -479,13 +479,13 @@ internal fun AppRouteHost(
             val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 rememberOverviewLedgerDemand(route, mainListState, accountNamespace)
             } else false
-            if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+            val overviewAnchorModifier = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
-            }
+            } else Modifier
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list")
-                    .then(rarityNavigation.listModifier).onSizeChanged { mainViewportPx = it.height },
+                    .then(rarityNavigation.listModifier).then(overviewAnchorModifier).onSizeChanged { mainViewportPx = it.height },
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
