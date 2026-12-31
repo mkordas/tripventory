@@ -1,0 +1,42 @@
+{
+  "pr": 1283,
+  "head": "c5077f800229552e8b0a45e4fe9f86331e3244b0",
+  "revision": "c5077f800229552e8b0a45e4fe9f86331e3244b0",
+  "spec": "auto",
+  "views": [
+    "overview-atlas-before-zoom-wide",
+    "overview-atlas-after-zoom-wide",
+    "overview-atlas-before-zoom-phone",
+    "overview-atlas-after-zoom-phone",
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-empty-phone",
+    "overview-period-sheet-phone",
+    "overview-year-phone",
+    "overview-range-phone",
+    "overview-first-atlas-phone",
+    "overview-collected-emblem-wide-dark",
+    "unesco-collection-desktop",
+    "unesco-filtered-desktop",
+    "unesco-filtered-mobile-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "overview-period-sheet-phone": "mobile",
+    "overview-year-phone": "mobile",
+    "overview-range-phone": "mobile",
+    "overview-first-atlas-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop",
+    "overview-atlas-before-zoom-wide": "desktop",
+    "overview-atlas-after-zoom-wide": "desktop",
+    "overview-atlas-before-zoom-phone": "mobile",
+    "overview-atlas-after-zoom-phone": "mobile",
+    "unesco-collection-desktop": "desktop",
+    "unesco-filtered-desktop": "desktop",
+    "unesco-filtered-mobile-dark": "mobile"
+  },
+  "key": "9ae43233ce52c90d"
+}
