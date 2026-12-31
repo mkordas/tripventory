@@ -51,10 +51,12 @@ class GeminiStoryParserAdapter(
             userParts = listOf(mapOf("text" to text))
         )
         val parsed = parsePayload(result.node, result.truncated)
-        return if (booking) parsed else parsed.copy(
+        if (booking) return parsed
+        val sanitized = parsed.copy(
             journeys = parsed.journeys.map { j -> j.copy(flights = j.flights.map { it.copy(passengerNames = emptyList()) }) },
             standaloneFlights = parsed.standaloneFlights.map { it.copy(passengerNames = emptyList()) }
         )
+        return PolishFlightCommand.normalize(text, sanitized)
     }
 
     companion object {
@@ -200,6 +202,9 @@ If the text says "mainly"/"przede wszystkim"/"mostly", set hasAdditionalUnlisted
 If the text says "drove through without stopping", "never went to", "cancelled", or "want to go", put it in suppressed (or visitIntent accordingly), NEVER as a completed visit.
 Keep age expressions ("when I was 18", "jak miałem 18 lat") as time.ageYears=18 with precision="UNKNOWN" — NEVER guess a year.
 Keep narrative residence cues ("I lived in London in 2010–2014") in contextCues.
+For flight-only stories use standaloneFlights in travel order, one per nonstop segment, including connections and returns. Leave journeys and standaloneVisits empty. Never duplicate flights as legs or treat flight endpoints as visits without an explicit visit or stay.
+A flight cue carries through connected segments and the return ("lot", "wylot", "powrotny"). A trailing date for a direction applies to all its segments unless individually dated. Preserve explicit years exactly, even historical years. Use YYYY-MM-DD for complete dates.
+Give nominative originPlace and destinationPlace and include IATA for stated airports or cities with one clear main airport (e.g. Krakowa -> Kraków, KRK). Do not guess between ambiguous airports.
 Omit flightNumber, times and dates the text does not state; never write placeholders such as "UNKNOWN".
 Reply with JSON only matching:
 {"journeys":[{"title","time":{"rawDate","precision","semantics","season","hemisphere","decade","ageYears","isBirthday","isChildhood","openEndDirection","relativeToAnchorYear","rawExpression","approximate"},"orderMode","originPlace","originCountry","originSource","returnPlace","returnCountry","returnSource","hasAdditionalUnlistedStops","notes","visits":[{"rawMention","canonicalNameHint","country","time":{...},"groupLabel","orderRank","repeatCountHint","visitIntent","sightingContext","notes","confidence"}],"legs":[{"travelMode","direction","originPlace","originCountry","originSource","destinationPlace","destinationCountry","destinationSource","afterMemberGroup","beforeMemberGroup","orderRank","notes"}],"flights":[{"flightNumber","originIata","destinationIata","originPlace","destinationPlace","departureDate","arrivalDate","departureTime","arrivalTime","confidence"}]}],"standaloneVisits":[...],"standaloneFlights":[...],"contextCues":[{"kind","placeName","country","year","periodStartYear","periodEndYear","rawExpression"}],"suppressed":[{"rawMention","reason"}],"unresolvedMentions":[...]}

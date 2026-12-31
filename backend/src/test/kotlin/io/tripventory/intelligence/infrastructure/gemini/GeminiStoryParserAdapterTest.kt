@@ -1,5 +1,10 @@
 package io.tripventory.intelligence.infrastructure.gemini
 
+import io.tripventory.intelligence.application.ExtractedFlight
+import io.tripventory.intelligence.application.ExtractedJourney
+import io.tripventory.intelligence.application.ExtractedLeg
+import io.tripventory.intelligence.application.ExtractedStory
+import io.tripventory.intelligence.application.ExtractedStoryVisit
 import io.tripventory.intelligence.application.TravelTextExtractionException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -25,6 +30,69 @@ class GeminiStoryParserAdapterTest {
         val server = MockRestServiceServer.bindTo(builder).build()
         val adapter = GeminiStoryParserAdapter(builder.build(), "gemini-2.5-flash", mapper, retryDelayMs = 1)
         return adapter to server
+    }
+
+    @Test
+    fun recoversMissingConnectionOnlyForAnEntireFlightCommand() {
+        val flight = ExtractedFlight(originPlace = "Berlin", destinationPlace = "Oslo", destinationIata = "OSL")
+        val journey = ExtractedJourney(
+            visits = listOf(ExtractedStoryVisit("Berlin")),
+            legs = listOf(
+                ExtractedLeg(originPlace = "Krakow", destinationPlace = "Berlin"),
+                ExtractedLeg(originPlace = "Berlin", destinationPlace = "Oslo")
+            ),
+            flights = listOf(flight)
+        )
+        val story = ExtractedStory(journeys = listOf(journey))
+        val command = "Dodaj lot z Krakowa do Berlina i z Berlina do Oslo 8 marca 2024"
+        val result = PolishFlightCommand.normalize(command, story)
+        assertEquals(
+            listOf(
+                ExtractedFlight(originPlace = "Kraków", destinationPlace = "Berlin", departureDate = "2024-03-08"),
+                flight.copy(departureDate = "2024-03-08")
+            ),
+            result.standaloneFlights
+        )
+        assertEquals(story, PolishFlightCommand.normalize("$command. Zwiedziłem też Berlin.", story))
+        assertEquals(story, PolishFlightCommand.normalize(command.replace("8 marca", "31 lutego"), story))
+        assertEquals(story, PolishFlightCommand.normalize("Odwołany $command", story))
+    }
+
+    @Test
+    fun connectedFlightCommandPreservesEachDirectionWithoutVisitsOrGroundLegs() {
+        val (adapter, server) = adapter()
+        val payload = """
+            {"journeys":[{
+                "visits":[{"rawMention":"Berlina"},{"rawMention":"Oslo"},{"rawMention":"Berlina"}],
+                "legs":[{"travelMode":"UNKNOWN"}],
+                "flights":[
+                    {"originPlace":"Krakow","destinationPlace":"Berlin","destinationIata":"BER"},
+                    {"originPlace":"Berlin","originIata":"BER","destinationIata":"OSL","departureDate":"2026-01-12"},
+                    {"originIata":"OSL","destinationIata":"BER","departureDate":"2026-02-06"},
+                    {"originIata":"BER","destinationPlace":"Krakow"}
+                ]
+            }]}
+        """.trimIndent()
+        val envelope = mapper.writeValueAsString(
+            mapOf("candidates" to listOf(mapOf("content" to mapOf("parts" to listOf(mapOf("text" to payload))))))
+        )
+        server.expect(method(HttpMethod.POST)).andRespond(withSuccess(envelope, MediaType.APPLICATION_JSON))
+        val result = adapter.extractStory(
+            "No-daj mój lot z Krakowa do Berlina, który wylot do Oslo 12 stycznia 2018 " +
+                "oraz powrotny z Oslo do Berlina i z Berlina do Krakowa 6 lutego 2018.",
+            todayIso = "2026-12-22"
+        )
+        server.verify()
+        assertTrue(result.journeys.isEmpty())
+        assertTrue(result.standaloneVisits.isEmpty())
+        assertEquals(
+            listOf("Kraków-BER", "BER-OSL", "OSL-BER", "BER-Kraków"),
+            result.standaloneFlights.map { "${it.originIata ?: it.originPlace}-${it.destinationIata ?: it.destinationPlace}" }
+        )
+        assertEquals(
+            listOf("2018-01-12", "2018-01-12", "2018-02-06", "2018-02-06"),
+            result.standaloneFlights.map { it.departureDate }
+        )
     }
 
     @Test
