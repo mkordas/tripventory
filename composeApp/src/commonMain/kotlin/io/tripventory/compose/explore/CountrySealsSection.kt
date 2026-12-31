@@ -48,15 +48,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
@@ -348,9 +351,12 @@ internal fun SealGrid(
     columns: Int,
     onSelect: (CountrySealTileItem) -> Unit,
 ) {
+    val largeText = LocalDensity.current.fontScale >= 1.5f
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.chunked(columns).forEach { row ->
-            Row(
+            if (largeText) {
+                EqualHeightSealRow(row, columns, onSelect)
+            } else Row(
                 // Match the tallest real title in this row, including uncapped large text.
                 modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -371,11 +377,49 @@ internal fun SealGrid(
     }
 }
 
+/**
+ * At large text the intrinsic height can under-measure the actual title/progress.
+ * Measure the same natural tile content at its final column width, then place only
+ * the displayed tiles at the tallest actual height. No probe exposes an action tag.
+ */
+@Composable
+private fun EqualHeightSealRow(
+    items: List<CountrySealTileItem>,
+    columns: Int,
+    onSelect: (CountrySealTileItem) -> Unit,
+) {
+    SubcomposeLayout(Modifier.fillMaxWidth()) { constraints ->
+        check(constraints.hasBoundedWidth)
+        val gap = 8.dp.roundToPx()
+        val available = (constraints.maxWidth - gap * (columns - 1)).coerceAtLeast(0)
+        val widths = IntArray(columns) { index -> available / columns + if (index < available % columns) 1 else 0 }
+        val naturalHeight = items.indices.maxOf { index ->
+            subcompose("measure-$index") {
+                CountrySealTile(items[index], onClick = {}, measureOnly = true)
+            }.single().measure(Constraints.fixedWidth(widths[index])).height
+        }
+        val height = naturalHeight.coerceIn(constraints.minHeight, constraints.maxHeight)
+        val displayed = items.indices.map { index ->
+            subcompose("display-$index") {
+                CountrySealTile(items[index], onClick = { onSelect(items[index]) })
+            }.single().measure(Constraints.fixed(widths[index], height))
+        }
+        layout(constraints.maxWidth, height) {
+            var x = 0
+            displayed.forEachIndexed { index, tile ->
+                tile.placeRelative(x, 0)
+                x += widths[index] + gap
+            }
+        }
+    }
+}
+
 @Composable
 private fun CountrySealTile(
     item: CountrySealTileItem,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    measureOnly: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val state = item.state
@@ -404,16 +448,18 @@ private fun CountrySealTile(
             .widthIn(min = 48.dp)
             .heightIn(min = 96.dp)
             .clip(RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick)
-            .testTag("country-seal-tile-${item.slug}")
-            .semantics(mergeDescendants = true) {
-                contentDescription = a11yText
-                stateDescription = stateText
-            },
+            .then(if (measureOnly) Modifier.clearAndSetSemantics {} else Modifier
+                .clickable(onClick = onClick)
+                .testTag("country-seal-tile-${item.slug}")
+                .semantics(mergeDescendants = true) {
+                    contentDescription = a11yText
+                    stateDescription = stateText
+                }),
     ) {
-        Box(modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 8.dp)) {
+        val contentSize = if (measureOnly) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
+        Box(modifier = contentSize.padding(horizontal = 4.dp, vertical = 8.dp)) {
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = contentSize,
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
@@ -433,7 +479,7 @@ private fun CountrySealTile(
                     overflow = TextOverflow.Ellipsis,
                 )
                 // Keep progress at the same baseline even when adjacent names wrap.
-                Spacer(Modifier.weight(1f))
+                Spacer(if (measureOnly) Modifier.height(0.dp) else Modifier.weight(1f))
                 Text(
                     text = if (state == CountrySealTileState.UNAVAILABLE) {
                         strings.text("country_seal.state.unavailable")

@@ -183,7 +183,10 @@ class CountrySealLayoutJvmTest {
                         val layouts = mutableListOf<TextLayoutResult>()
                         assertTrue(label.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true)
                         val layout = layouts.single()
-                        assertTrue(!layout.hasVisualOverflow, "$locale ${item.slug} $text is clipped at 200%")
+                        assertTrue(!layout.hasVisualOverflow,
+                            "$locale ${item.slug} $text is clipped at 200%: width=${layout.didOverflowWidth}, " +
+                                "height=${layout.didOverflowHeight}, size=${layout.size}, " +
+                                "constraints=${layout.layoutInput.constraints}, lines=${layout.lineCount}")
                         assertTrue(label.boundsInRoot.top >= bounds.top && label.boundsInRoot.bottom <= bounds.bottom &&
                             label.boundsInRoot.left >= bounds.left && label.boundsInRoot.right <= bounds.right)
                     }
