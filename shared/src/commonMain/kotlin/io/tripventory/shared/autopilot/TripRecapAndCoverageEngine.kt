@@ -88,6 +88,57 @@ class TripRecapAndCoverageEngine(
         return pieces
     }
 
+    /** Allocate already-filtered totals by measured movement, preserving the original segment totals. */
+    private fun measuredSlices(segment: AutopilotSegment, fixes: List<AutopilotSample>): List<AutopilotSegment> {
+        if (segment.isPrivate) return emptyList()
+        if (segment.startLocalDate == segment.endLocalDate && segment.startZoneId == segment.endZoneId) return listOf(segment)
+        val track = fixes.filter {
+            it.sessionId == segment.tripId && it.sequenceNo in segment.startSequenceNo..segment.endSequenceNo &&
+                it.epochMillis in segment.startEpochMillis..segment.endEpochMillis
+        }.sortedBy { it.sequenceNo }
+        if (track.size < 2 || track.first().epochMillis != segment.startEpochMillis ||
+            track.last().epochMillis != segment.endEpochMillis) return slices(segment)
+        val edges = mutableListOf<AutopilotSegment>()
+        for (index in 1 until track.size) {
+            val a = track[index - 1]
+            val b = track[index]
+            if (b.discontinuityBefore || b.epochMillis <= a.epochMillis || b.sequenceNo != a.sequenceNo + 1) return slices(segment)
+            val distance = AutopilotGeo.distanceMeters(a.latitude, a.longitude, b.latitude, b.longitude)
+            if (!distance.isFinite()) return slices(segment)
+            val rise = if (a.altitudeMeters != null && b.altitudeMeters != null)
+                (b.altitudeMeters - a.altitudeMeters).coerceAtLeast(0.0) else 0.0
+            edges += segment.copy(
+                startEpochMillis = a.epochMillis, endEpochMillis = b.epochMillis,
+                startZoneId = a.zoneId, endZoneId = b.zoneId,
+                startLocalDate = a.localDate, endLocalDate = b.localDate,
+                startSequenceNo = a.sequenceNo, endSequenceNo = b.sequenceNo,
+                distanceMeters = distance, elevationGainMeters = rise
+            )
+        }
+        val distance = edges.sumOf { it.distanceMeters }
+        val rise = edges.sumOf { it.elevationGainMeters }
+        return edges.flatMap { edge ->
+            val elapsed = edge.durationMillis.toDouble() / segment.durationMillis
+            val distanceWeight = if (distance > 0) edge.distanceMeters / distance else elapsed
+            val riseWeight = if (rise > 0) edge.elevationGainMeters / rise else elapsed
+            slices(edge.copy(distanceMeters = segment.distanceMeters * distanceWeight,
+                elevationGainMeters = segment.elevationGainMeters * riseWeight))
+        }
+    }
+
+    fun buildDays(
+        segments: List<AutopilotSegment>,
+        discoveries: List<ConfirmedDiscoveryFact>,
+        fixes: List<AutopilotSample>,
+        revision: Int = 1
+    ): List<DailyRecap> {
+        val pieces = segments.flatMap { measuredSlices(it, fixes) }
+        val byDate = pieces.groupBy { it.startLocalDate }
+        return dailyDates(pieces, discoveries).map { day ->
+            buildDailyRecap(day, byDate[day].orEmpty(), discoveries, revision)
+        }
+    }
+
     fun dailyDates(segments: List<AutopilotSegment>, discoveries: List<ConfirmedDiscoveryFact>): List<String> =
         (segments.flatMap(::slices).map { it.startLocalDate } +
             discoveries.filter { it.confirmed && !it.isAirportOnly && !it.isTransitOnly }.mapNotNull { it.localDate })
@@ -170,10 +221,10 @@ class TripRecapAndCoverageEngine(
         segments: List<AutopilotSegment>,
         discoveries: List<ConfirmedDiscoveryFact>,
         coverage: RegionalCoverageReport? = null,
-        revision: Int = 1
+        revision: Int = 1,
+        fixes: List<AutopilotSample> = emptyList()
     ): TripRecap {
-        val dates = dailyDates(segments, discoveries)
-        val daily = dates.map { d -> buildDailyRecap(d, segments, discoveries, revision) }
+        val daily = buildDays(segments, discoveries, fixes, revision)
         val totalKm = round(segments.filter { !it.isPrivate && it.mode != AutopilotMode.IDLE && it.mode != AutopilotMode.TRANSFER }.sumOf { it.distanceMeters } / 10.0) / 100.0
         val confirmed = discoveries.filter { it.confirmed && !it.isAirportOnly && !it.isTransitOnly }.distinctBy { it.geoEntityId }
         val best = confirmed.filter { it.score != null }.maxByOrNull { it.score!! }

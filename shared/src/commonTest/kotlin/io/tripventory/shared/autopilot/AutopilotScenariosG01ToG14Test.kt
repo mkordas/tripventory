@@ -200,6 +200,33 @@ class AutopilotScenariosG01ToG14Test {
     }
 
     @Test
+    fun gardaVisitsBelongOnlyToTheirOwnDay() {
+        val visits = listOf("Sirmione", "Lazise", "Cima Capi", "Arco", "Madonna", "Limone").mapIndexed { i, name ->
+            ConfirmedDiscoveryFact("p$i", name, "SIGHT", "ITA", 8.0 + (i % 2), true, true,
+                localDate = "2026-12-${28 + i / 2}")
+        }
+        val days = recap.buildDays(emptyList(), visits.reversed(), emptyList())
+        assertEquals(listOf("2026-12-28", "2026-12-29", "2026-12-30"), days.map { it.localDate })
+        assertEquals(listOf("Lazise", "Arco", "Limone"), days.map { it.bestDiscoveryName })
+        assertTrue(days.all { it.newDiscoveriesCount == 2 && it.exceptional9PlusCount == 1 })
+    }
+
+    @Test
+    fun ferryAcrossSpringDstIncludesIntermediateDayAndExcludesFinalMidnight() {
+        val start = kotlin.time.Instant.parse("2026-03-27T23:00:00Z").toEpochMilliseconds()
+        val end = kotlin.time.Instant.parse("2026-03-30T22:00:00Z").toEpochMilliseconds()
+        val ferry = AutopilotSegment("ferry", "trip", AutopilotMode.FERRY, 1.0, "GPS",
+            startEpochMillis = start, endEpochMillis = end,
+            startZoneId = "Europe/Rome", endZoneId = "Europe/Rome",
+            startLocalDate = "2026-03-28", endLocalDate = "2026-03-31",
+            startSequenceNo = 0, endSequenceNo = 10, distanceMeters = 71_000.0)
+        val days = recap.buildDays(listOf(ferry), emptyList(), emptyList())
+        assertEquals(listOf("2026-03-28", "2026-03-29", "2026-03-30"), days.map { it.localDate })
+        assertEquals(listOf(24.0, 23.0, 24.0), days.map { it.totalDistanceKm })
+        assertEquals(71L * 60L, days.sumOf { it.movingTimeMinutes })
+    }
+
+    @Test
     fun midnightDoesNotDuplicateDistanceOrDiscoveries() {
         val segment = AutopilotSegment("night", "trip", AutopilotMode.CAR, 1.0, "GPS",
             startEpochMillis = 85_800_000L, endEpochMillis = 87_000_000L,
@@ -213,6 +240,14 @@ class AutopilotScenariosG01ToG14Test {
         assertEquals(listOf(6.0, 6.0), days.map { it.totalDistanceKm })
         assertEquals(listOf(10L, 10L), days.map { it.movingTimeMinutes })
         assertEquals(listOf("Arco", "Limone"), days.map { it.bestDiscoveryName })
+        val fixes = listOf(0.0, 0.03, 0.04).mapIndexed { i, lon ->
+            s("fix$i", i.toLong(), 0, 0.0, lon, alt = if (i == 0) 0.0 else 20.0).copy(
+                sessionId = "trip", epochMillis = 85_800_000L + i * 600_000L,
+                localDate = if (i == 0) "1970-01-01" else "1970-01-02")
+        }
+        val measured = recap.buildDays(listOf(segment.copy(endSequenceNo = 2, elevationGainMeters = 20.0)), emptyList(), fixes)
+        assertEquals(listOf(9.0, 3.0), measured.map { it.totalDistanceKm })
+        assertEquals(listOf(20.0, 0.0), measured.map { it.filteredElevationGainM })
     }
 
     @Test

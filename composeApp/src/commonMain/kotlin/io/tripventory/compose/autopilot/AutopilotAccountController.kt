@@ -1111,7 +1111,7 @@ class AutopilotAccountController(
         pendingUndoRetryIds = discoveryProjector.pendingUndoRetries()
         scoreSummary = scoringEngine.scoreTrip(projected.discoveries)
         records = scoringEngine.computeRecords(curSegs, projected.discoveries)
-        dailyRecaps = recapEngine.dailyDates(curSegs, projected.discoveries).map { recapEngine.buildDailyRecap(it, curSegs, projected.discoveries) }
+        dailyRecaps = recapEngine.buildDays(curSegs, projected.discoveries, curSamples)
         coverageReport = projected.coverageReport
     }
 }
