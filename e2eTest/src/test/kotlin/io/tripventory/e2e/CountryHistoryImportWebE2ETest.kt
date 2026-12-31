@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -237,8 +239,21 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         page.locator("#country-history-input").waitFor()
         page.fillCompose("Country memories", "Poland\nCongo\nAtlantis\nFrance\nSvalbard", testTagOverride = "country-history-input", inMainList = true)
 
+        fun pickHistoricalYear(tag: String, year: Int) {
+            // The one-tap list contains only the latest eight years. At New Year
+            // 2019 moves into Earlier; exercise the real picker, not the clock.
+            val earlier = page.locator("#$tag-earlier")
+            earlier.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+            val choice = page.locator("#$tag-year-$year")
+            if (choice.count() == 0) {
+                if (earlier.getAttribute("aria-checked") != "true") earlier.clickComposeInMainList()
+                page.locator("#$tag-decade-${year / 10 * 10}").clickComposeInMainList()
+            }
+            choice.clickComposeInMainList()
+            assertThat(page.locator("#$tag")).containsText(year.toString())
+        }
         page.locator("#country-history-when").clickComposeInMainList()
-        page.locator("#country-history-when-year-2019").clickComposeInMainList()
+        pickHistoricalYear("country-history-when", 2019)
         assertThat(page.locator("#country-history-when")).containsText("2019")
 
         val stage = page.locator("#country-history-stage")
@@ -306,7 +321,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
 
         // A selected row must never confirm an older date than the one shown.
         page.locator("#country-history-when-p1").clickComposeInMainList()
-        page.locator("#country-history-when-p1-year-2020").clickComposeInMainList()
+        pickHistoricalYear("country-history-when-p1", 2020)
         page.locator("#country-history-when-p1-done").clickComposeInMainList()
         assertThat(confirmButton).isDisabled()
         val save = page.locator("#country-history-save-p1")

@@ -42,6 +42,19 @@ class OfflineTripsTest {
     }
 
     @Test
+    fun retentionUsesLocalArrivalIncludingOvernightAndActualCorrection() {
+        val overnight = flight("WAW", "NRT", "2026-11-30", "COMPLETED")
+            .copy(scheduledArrivalLocal = "2026-12-01T04:00")
+        assertEquals(setOf("JPN"), plan(overnight).keep)
+        assertEquals(emptySet(), plan(overnight.copy(actualArrivalLocal = "2026-11-30T23:55")).keep)
+        val delayed = overnight.copy(scheduledArrivalLocal = "2026-11-30T23:55", actualArrivalLocal = "2026-12-01T00:05")
+        assertEquals(setOf("JPN"), plan(delayed).keep)
+        assertEquals(emptySet(), plan(overnight.copy(scheduledArrivalLocal = null)).keep)
+        // The arrival-based retention must not cause a past trip to be downloaded again.
+        assertEquals(emptyList(), plan(overnight, delayed).trips)
+    }
+
+    @Test
     fun domesticFlightsCountAndCancelledOrVagueOnesDoNot() {
         assertEquals(listOf("POL"), keys(flight("WAW", "GDN", "2027-01-02"), flight("GDN", "WAW", "2027-01-04")))
         assertEquals(emptyList(), keys(flight("WAW", "ICN", "2027-01-02", "CANCELLED"), flight("WAW", "NRT", "2027-02-01", precision = "MONTH"),

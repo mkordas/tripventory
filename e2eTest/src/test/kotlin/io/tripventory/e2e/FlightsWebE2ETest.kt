@@ -3039,14 +3039,28 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        // At 390 x 844 the 717 px passport has 15 px of spare list height.
-        // Leave room for rounding on both edges and verify the actual fixed navigation below.
-        passport.scrollComposeInMainList(verticalInset = 4.0)
+        // The responsive layout can still expose wide semantic bounds shortly
+        // after resize. Wait for the actual phone column and fixed navigation
+        // before framing the complete passport, then require stable bounds.
+        page.waitForCondition {
+            val listBounds = page.locator("#main-scroll-list").boundingBox()
+            val navBounds = page.locator("#main-bottom-navigation").boundingBox()
+            val headerBounds = header.boundingBox()
+            val visitBounds = visits.boundingBox()
+            val stripBounds = strip.boundingBox()
+            listBounds != null && navBounds != null && headerBounds != null &&
+                visitBounds != null && stripBounds != null && right.count() == 0 &&
+                listBounds.width <= 390.0 && navBounds.y >= listBounds.y + listBounds.height - 1.0 &&
+                visitBounds.y >= headerBounds.y + headerBounds.height - 1 &&
+                stripBounds.y >= visitBounds.y + visitBounds.height - 1
+        }
+        passport.scrollComposeInMainList(verticalInset = 4.0, minimumStableMillis = 350L)
         val phonePassport = checkNotNull(passport.boundingBox())
         val phoneList = checkNotNull(page.locator("#main-scroll-list").boundingBox())
         val phoneNav = checkNotNull(page.locator("#main-bottom-navigation").boundingBox())
         assertTrue(phonePassport.y >= phoneList.y &&
-            phonePassport.y + phonePassport.height <= minOf(phoneList.y + phoneList.height, phoneNav.y))
+            phonePassport.y + phonePassport.height <= minOf(phoneList.y + phoneList.height, phoneNav.y),
+            "The complete phone passport must fit the scroll viewport: passport=$phonePassport, list=$phoneList, nav=$phoneNav")
         page.waitForCondition {
             val headerBounds = header.boundingBox()
             val visitBounds = visits.boundingBox()

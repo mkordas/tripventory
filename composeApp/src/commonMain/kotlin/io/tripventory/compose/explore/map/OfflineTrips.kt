@@ -25,7 +25,7 @@ private const val STAY_DAYS = 30
  * having arrived there before, so the way back is not a trip. A domestic flight always counts as one.
  */
 internal fun offlineTrips(flights: List<SavedFlightOption>, today: LocalDate, countryOf: (String) -> String?): OfflineTripPlan {
-    class Leg(val from: String?, val to: String?, val date: LocalDate)
+    class Leg(val from: String?, val to: String?, val date: LocalDate, val arrival: LocalDate)
 
     val legs = flights.asSequence()
         .filter { it.status !in setOf("CANCELLED", "SOFT_DELETED", "DELETED") && !it.isCoarseHistorical }
@@ -37,7 +37,15 @@ internal fun offlineTrips(flights: List<SavedFlightOption>, today: LocalDate, co
             Triple(flight, date, destination)
         }
         .sortedWith(compareBy({ it.second }, { it.first.scheduledDepartureLocal }, { it.first.id }))
-        .map { (flight, date, destination) -> Leg(flight.originIata?.let(countryOf), destination?.let(countryOf), date) }
+        .map { (flight, date, destination) ->
+            // The destination's local arrival may be on another calendar day.
+            // Prefer a recorded actual arrival, then the schedule; older records
+            // without either retain the conservative departure-date fallback.
+            val arrival = sequenceOf(flight.actualArrivalLocal, flight.scheduledArrivalLocal)
+                .filterNotNull().mapNotNull { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() }
+                .firstOrNull() ?: date
+            Leg(flight.originIata?.let(countryOf), destination?.let(countryOf), date, arrival)
+        }
         .toList()
     val trips = LinkedHashMap<String, OfflineTrip>()
     val keep = mutableSetOf<String>()
@@ -47,7 +55,7 @@ internal fun offlineTrips(flights: List<SavedFlightOption>, today: LocalDate, co
         val upcoming = leg.date >= today
         if (leg.to != null) {
             if (upcoming && (leg.to !in home || leg.to == leg.from) && leg.to !in trips) trips[leg.to] = OfflineTrip(leg.to, leg.date)
-            if (!upcoming && leg.date >= today.minus(STAY_DAYS, DateTimeUnit.DAY)) keep += leg.to
+            if (!upcoming && leg.arrival >= today.minus(STAY_DAYS, DateTimeUnit.DAY)) keep += leg.to
         }
         if (upcoming && leg.from != null) keep += leg.from
         if (leg.from != null && leg.from !in arrived) home += leg.from
