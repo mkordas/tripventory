@@ -26,6 +26,22 @@ class OfflineAirportProfileTest {
     )
 
     @Test
+    fun frozenCrownEditionRetainsAllFourteenCodesWithoutGuessingAirportIdentity() {
+        val edition = loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata }
+        assertEquals(setOf("BRR", "CVU", "DCY", "GIB", "HGL", "IXL", "LDH", "LUA", "LZY", "MAU", "SAB", "SBH", "SVJ", "TEX"), edition)
+        val sab = airport.copy(iataCode = "SAB", geoEntityId = "00000000-0000-4000-8000-000000000301", icaoCode = null)
+        val duplicate = sab.copy(geoEntityId = "00000000-0000-4000-8000-000000000302", lifecycleStatus = "CLOSED")
+        val resolution = io.tripventory.shared.offline.airports.AirportWorldSets.resolveCrownJewels(listOf(sab), edition)
+        assertEquals("SAB", resolution.member("SAB", sab.geoEntityId)?.iataCode)
+        assertNull(resolution.member("SAB", duplicate.geoEntityId))
+        assertEquals(14, resolution.editionSize)
+        val ambiguous = io.tripventory.shared.offline.airports.AirportWorldSets.resolveCrownJewels(listOf(sab, duplicate), edition)
+        assertNull(ambiguous.member("SAB", sab.geoEntityId))
+        assertNull(ambiguous.member("SAB", duplicate.geoEntityId))
+        assertEquals(14, ambiguous.editionSize)
+    }
+
+    @Test
     fun transportFailureClearsOnHttpResponseEvenWhenTheServerReturnsAnError() = runTest {
         var connected = false
         val client = HttpClient(MockEngine {
