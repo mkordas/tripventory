@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sugarloaf-mountain",
+  "placeSha256": "0acc5de408179dbc873d0c452930cdcd6b85a9bfeab99c216c95fa6a84d24226",
+  "briefSha256": "e421ab9cd35bb7f2613ec172d93ff3f6aa00af81365033f8a3836de5c9f95d4a",
+  "author": "Codex /root/andes8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bondinho_do_P%C3%A3o_de_A%C3%A7%C3%BAcar_by_Diego_Baravelli.jpg",
+      "title": "Bondinho do Pão de Açúcar by Diego Baravelli.jpg",
+      "author": "Diego Baravelli",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bondinho do Pão de Açúcar by Diego Baravelli.jpg — Diego Baravelli, CC BY-SA 4.0",
+      "features": [
+        "rounded Sugarloaf granite peak",
+        "small cable car on line",
+        "curving bay below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pao-de-acucar-2.jpg",
+      "title": "Pao-de-acucar-2.jpg",
+      "author": "Raphael de Siqueira Ferreira",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pao-de-acucar-2.jpg — Raphael de Siqueira Ferreira, CC BY-SA 3.0",
+      "features": [
+        "rounded Sugarloaf granite peak",
+        "curving bay below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cable_Car_Coming_Up_to_the_Sugarloaf_Mountain.jpg",
+      "title": "Cable Car Coming Up to the Sugarloaf Mountain.jpg",
+      "author": "Donatas Dabravolskas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cable Car Coming Up to the Sugarloaf Mountain.jpg — Donatas Dabravolskas, CC BY-SA 4.0",
+      "features": [
+        "small cable car on line",
+        "curving bay below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
