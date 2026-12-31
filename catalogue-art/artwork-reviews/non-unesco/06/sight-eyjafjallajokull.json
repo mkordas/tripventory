@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-eyjafjallajokull",
+    "svgSha256": "2fc1cf1382a69e8b373a46c0744294c3e4a326749c036cc7f569d72bd96fc67e",
+    "placeSha256": "9a7fef5accc7c9f646936c8078e862cd86af723b651fc56d2975b90b72f4536f",
+    "briefSha256": "cc2b8fb7f409408ad168a6b36eb25b8b96aa84c9fcef6286adb5c2f12f86a933",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "da1fb345089e29d2c15fb059f3ea23ae03e081a8d65068e1fd53fb82f2786dab",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/ice6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8259587020648967,
+        "nearestArtKey": "sight-wahiba-sands",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad snow-covered volcanic crown",
+            "dark broken lower slopes",
+            "small farm in green valley"
+        ],
+        "notes": "The broad, nearly level snow cap dips between jagged dark foothills. Three small red-roofed farm buildings stand together on the green valley floor.",
+        "inputBinding": [
+            "2fc1cf1382a69e8b373a46c0744294c3e4a326749c036cc7f569d72bd96fc67e",
+            "9a7fef5accc7c9f646936c8078e862cd86af723b651fc56d2975b90b72f4536f",
+            "cc2b8fb7f409408ad168a6b36eb25b8b96aa84c9fcef6286adb5c2f12f86a933",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "da1fb345089e29d2c15fb059f3ea23ae03e081a8d65068e1fd53fb82f2786dab",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-1f5c549deb4e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Eyjafjallajökull",
+                    "Stromboli",
+                    "Mount Vesuvius",
+                    "Mount Etna",
+                    "Hekla"
+                ],
+                "selectedCandidate": "Hekla",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Eyjafjallajökull",
+                "inputBinding": [
+                    "ef6a99b0845f164275dc19b5bdae07f6499962b56c946e326eefeb2254299d71",
+                    "9a7fef5accc7c9f646936c8078e862cd86af723b651fc56d2975b90b72f4536f",
+                    "cc2b8fb7f409408ad168a6b36eb25b8b96aa84c9fcef6286adb5c2f12f86a933",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "da1fb345089e29d2c15fb059f3ea23ae03e081a8d65068e1fd53fb82f2786dab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b3e57d2f249f322b64461fb9d735ea68e0d62b697197cd48c75a47896b8bc4d0"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Etna",
+                    "Eyjafjallajökull",
+                    "Stromboli",
+                    "Mount Vesuvius",
+                    "Hekla"
+                ],
+                "selectedCandidate": "Eyjafjallajökull",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06b",
+                "testId": "g4-1f5c549deb4e",
+                "expectedAnswer": "Eyjafjallajökull",
+                "inputBinding": [
+                    "2fc1cf1382a69e8b373a46c0744294c3e4a326749c036cc7f569d72bd96fc67e",
+                    "9a7fef5accc7c9f646936c8078e862cd86af723b651fc56d2975b90b72f4536f",
+                    "cc2b8fb7f409408ad168a6b36eb25b8b96aa84c9fcef6286adb5c2f12f86a933",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "da1fb345089e29d2c15fb059f3ea23ae03e081a8d65068e1fd53fb82f2786dab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "66e633e192e7520a99d6c60111dac752d67b34120a53bdd5367c30e94569c840"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-trevi-fountain",
+    "svgSha256": "71f18732b06e1abf42683670476c5b3050d4a686818a1c22948867a87a3630cf",
+    "placeSha256": "412dd38999b898e91e4a2ad27e0c77de28f2d4f38cfcc0e4381226930beb00cf",
+    "briefSha256": "f47109a17779f009b5963dbf4daf1921fb72702526e8760830710f338afcab90",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a67bd63b78f5c67fff9c634b7b76cbe805685a482355e0981051ed26f4286eee",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/italy6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8219512195121951,
+        "nearestArtKey": "sight-mont-blanc",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "standing Oceanus under a tall arch",
+            "flanking rocks",
+            "curved fountain basin"
+        ],
+        "notes": "Oceanus stands against the shadow of the tall central arch. Jagged rocks flank the descending water and the pale rim of the pool curves across the foreground.",
+        "inputBinding": [
+            "71f18732b06e1abf42683670476c5b3050d4a686818a1c22948867a87a3630cf",
+            "412dd38999b898e91e4a2ad27e0c77de28f2d4f38cfcc0e4381226930beb00cf",
+            "f47109a17779f009b5963dbf4daf1921fb72702526e8760830710f338afcab90",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a67bd63b78f5c67fff9c634b7b76cbe805685a482355e0981051ed26f4286eee",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-fdd4094c9e85",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Colosseum",
+                    "Etruscan Necropolises of Cerveteri and Tarquinia",
+                    "Villa Adriana (Tivoli)",
+                    "Villa d'Este, Tivoli",
+                    "Trevi Fountain"
+                ],
+                "selectedCandidate": "Trevi Fountain",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Trevi Fountain",
+                "inputBinding": [
+                    "71f18732b06e1abf42683670476c5b3050d4a686818a1c22948867a87a3630cf",
+                    "412dd38999b898e91e4a2ad27e0c77de28f2d4f38cfcc0e4381226930beb00cf",
+                    "f47109a17779f009b5963dbf4daf1921fb72702526e8760830710f338afcab90",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a67bd63b78f5c67fff9c634b7b76cbe805685a482355e0981051ed26f4286eee",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0e5e1a4b63bc70f8ee63ab263c98fcb59a8b597f733f685a0be6d8f0ce7eaa24"
+            }
+        ]
+    }
+}

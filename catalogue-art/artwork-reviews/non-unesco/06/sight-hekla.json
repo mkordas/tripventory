@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-hekla",
+    "svgSha256": "862113520985183a840381bd3431c7d586b61705c6001fd8bf592167aa8eb3e3",
+    "placeSha256": "3f4725f01ba86e07ccfd0c8c1938bb250d97cce1d086334e46f06601f40baca7",
+    "briefSha256": "ba35f677dd6b10b6d35a3e9a2a71b138488eca6b14e2003ca7806b48954d514d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2684859a1f1e477e33f77d64cb3667971e3bca436ff49224e8100640cc10a254",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/ice6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8326693227091634,
+        "nearestArtKey": "sight-table-mountain",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long asymmetrical volcanic ridge",
+            "patches of summit snow",
+            "dark lava flank"
+        ],
+        "notes": "A long low ridge rises unevenly above the plain. Broken strips of snow extend farther down the left shoulder, leaving the broad dark lava flank visible beneath.",
+        "inputBinding": [
+            "862113520985183a840381bd3431c7d586b61705c6001fd8bf592167aa8eb3e3",
+            "3f4725f01ba86e07ccfd0c8c1938bb250d97cce1d086334e46f06601f40baca7",
+            "ba35f677dd6b10b6d35a3e9a2a71b138488eca6b14e2003ca7806b48954d514d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2684859a1f1e477e33f77d64cb3667971e3bca436ff49224e8100640cc10a254",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-1f5c549deb4e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Vesuvius",
+                    "Eyjafjallajökull",
+                    "Mount Etna",
+                    "Hekla",
+                    "Stromboli"
+                ],
+                "selectedCandidate": "Mount Etna",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Hekla",
+                "inputBinding": [
+                    "c5a5b5502dc76349fee69bbc17b0ce08bdabefce4142757ce382ec9e99b0758c",
+                    "3f4725f01ba86e07ccfd0c8c1938bb250d97cce1d086334e46f06601f40baca7",
+                    "ba35f677dd6b10b6d35a3e9a2a71b138488eca6b14e2003ca7806b48954d514d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2684859a1f1e477e33f77d64cb3667971e3bca436ff49224e8100640cc10a254",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "947ca3a04bd03f9d14caa9703d5b8c73ea6921e349fb7846b4270499785e32c0"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Vesuvius",
+                    "Hekla",
+                    "Eyjafjallajökull",
+                    "Stromboli",
+                    "Mount Etna"
+                ],
+                "selectedCandidate": "Hekla",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06b",
+                "testId": "g4-1f5c549deb4e",
+                "expectedAnswer": "Hekla",
+                "inputBinding": [
+                    "862113520985183a840381bd3431c7d586b61705c6001fd8bf592167aa8eb3e3",
+                    "3f4725f01ba86e07ccfd0c8c1938bb250d97cce1d086334e46f06601f40baca7",
+                    "ba35f677dd6b10b6d35a3e9a2a71b138488eca6b14e2003ca7806b48954d514d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2684859a1f1e477e33f77d64cb3667971e3bca436ff49224e8100640cc10a254",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b989352dffef86cc24e3eae3d1dd6bcd6332e1f2a677b868c81208f2c8d07aad"
+            }
+        ]
+    }
+}

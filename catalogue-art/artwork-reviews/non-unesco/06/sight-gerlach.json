@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-gerlach",
+    "svgSha256": "b0e59e9b022eb0297c6362fc096a210e767c5fd07ae90f7d707d0dcce13e3692",
+    "placeSha256": "4ceca3c918901ea30c17b861ff7509dd675ee72f49bccdf9ae0bdb297cb0f309",
+    "briefSha256": "9c43bb694b633b790da911adaf13be98edd7e257cc537ca808e726c7075254ed",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ee8c56aa97f16daadbd035f65fbc5149218b5e7d883cbf3f84eb409b7842b373",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8466453674121406,
+        "nearestArtKey": "sight-elbrus",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad crenellated granite crest",
+            "dark rocky gullies",
+            "buttress below the crest"
+        ],
+        "notes": "The broad, notched granite skyline steps down on either side of the central crest. Deep dark gullies separate the projecting foreground buttress from the adjoining rock faces.",
+        "inputBinding": [
+            "b0e59e9b022eb0297c6362fc096a210e767c5fd07ae90f7d707d0dcce13e3692",
+            "4ceca3c918901ea30c17b861ff7509dd675ee72f49bccdf9ae0bdb297cb0f309",
+            "9c43bb694b633b790da911adaf13be98edd7e257cc537ca808e726c7075254ed",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ee8c56aa97f16daadbd035f65fbc5149218b5e7d883cbf3f84eb409b7842b373",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-1f5c549deb4e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jungfrau",
+                    "Gerlach Peak",
+                    "Eiger",
+                    "Grossglockner",
+                    "Rysy"
+                ],
+                "selectedCandidate": "Grossglockner",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Gerlach Peak",
+                "inputBinding": [
+                    "ed993fb00f235453d5e3115e0c1ef51d2a32bdd160047ea74999bdc10aaf4935",
+                    "4ceca3c918901ea30c17b861ff7509dd675ee72f49bccdf9ae0bdb297cb0f309",
+                    "9c43bb694b633b790da911adaf13be98edd7e257cc537ca808e726c7075254ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ee8c56aa97f16daadbd035f65fbc5149218b5e7d883cbf3f84eb409b7842b373",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "92a61370aa7d02525b8b8bebf145b2578d94ff3d6c6c376eda07bcc39044db31"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Grossglockner",
+                    "Rysy",
+                    "Jungfrau",
+                    "Eiger",
+                    "Gerlach Peak"
+                ],
+                "selectedCandidate": "Gerlach Peak",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06b",
+                "testId": "g4-1f5c549deb4e",
+                "expectedAnswer": "Gerlach Peak",
+                "inputBinding": [
+                    "b0e59e9b022eb0297c6362fc096a210e767c5fd07ae90f7d707d0dcce13e3692",
+                    "4ceca3c918901ea30c17b861ff7509dd675ee72f49bccdf9ae0bdb297cb0f309",
+                    "9c43bb694b633b790da911adaf13be98edd7e257cc537ca808e726c7075254ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ee8c56aa97f16daadbd035f65fbc5149218b5e7d883cbf3f84eb409b7842b373",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a243b5d97b847fe8e86b329c7852ba5044843f10f61fd8cf6e1d6f292afb28d8"
+            }
+        ]
+    }
+}

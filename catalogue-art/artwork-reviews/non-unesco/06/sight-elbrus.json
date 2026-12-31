@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-elbrus",
+    "svgSha256": "2b0d122d0171c85c1119c473d71a6c441a00a643cbd7959d94165bf97e4317fe",
+    "placeSha256": "dec0b7de8effa5597358ab1d1ae4cd2262e5df2c2381f802bab3dc4969fa11b2",
+    "briefSha256": "3fda27a7f697c0b85869ac329bb3764f1bc738e011f37568077b5729e0cd7495",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6a0d39481cec8fc76fc60028d3571571cee5e7caf3758314649991e70951763f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8445121951219512,
+        "nearestArtKey": "sight-uluru",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two rounded snow-covered summits",
+            "broad glaciated flanks",
+            "dark exposed lower ridges"
+        ],
+        "notes": "A shallow saddle separates the two rounded white tops. The ice spreads widely across both shoulders before meeting exposed dark ridges below.",
+        "inputBinding": [
+            "2b0d122d0171c85c1119c473d71a6c441a00a643cbd7959d94165bf97e4317fe",
+            "dec0b7de8effa5597358ab1d1ae4cd2262e5df2c2381f802bab3dc4969fa11b2",
+            "3fda27a7f697c0b85869ac329bb3764f1bc738e011f37568077b5729e0cd7495",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6a0d39481cec8fc76fc60028d3571571cee5e7caf3758314649991e70951763f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-fdd4094c9e85",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gerlach Peak",
+                    "Mount Olympus",
+                    "Mount Elbrus",
+                    "Rysy",
+                    "Grossglockner"
+                ],
+                "selectedCandidate": "Mount Elbrus",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Mount Elbrus",
+                "inputBinding": [
+                    "2b0d122d0171c85c1119c473d71a6c441a00a643cbd7959d94165bf97e4317fe",
+                    "dec0b7de8effa5597358ab1d1ae4cd2262e5df2c2381f802bab3dc4969fa11b2",
+                    "3fda27a7f697c0b85869ac329bb3764f1bc738e011f37568077b5729e0cd7495",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6a0d39481cec8fc76fc60028d3571571cee5e7caf3758314649991e70951763f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "68da057e7817b278cc9f28a587237982b03e0fb73b46bc9472ece52b9c01284c"
+            }
+        ]
+    }
+}
