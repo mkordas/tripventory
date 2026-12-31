@@ -191,6 +191,20 @@ final class PulseDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCe
         FlightPulseDevice.shared.complete(id: "", platform: "IOS", token: "")
     }
 
+    func application(_ application: UIApplication, didReceiveRemoteNotification info: [AnyHashable: Any],
+                     fetchCompletionHandler completion: @escaping (UIBackgroundFetchResult) -> Void) {
+        guard let data = info["pulse"] as? [String: String], data["end"] == "true",
+              let id = data["flight"], data["device"] == UserDefaults.standard.string(forKey: "pulse-device"),
+              let expires = Double(data["expires"] ?? ""), expires > Date().timeIntervalSince1970 * 1000 else {
+            completion(.noData)
+            return
+        }
+        let keys = [24,12,1].map { "pulse.\(id).\($0)" }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: keys)
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: keys)
+        completion(.newData)
+    }
+
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completion: @escaping () -> Void) {
         let info = response.notification.request.content.userInfo

@@ -133,6 +133,18 @@ class PulseWorker(
             change("DEPARTURE", prior?.revisedDeparture, value.revisedDeparture)
             change("ARRIVAL", prior?.revisedArrival, value.revisedArrival)
             change("BELT", prior?.arrival?.belt, value.arrival?.belt)
+            // Collapse only rows eligible for this actual recipient, after quiet hours and preferences.
+            if (config.sends) jdbc.update("""WITH ranked AS (
+                SELECT d.change_id,d.device_id,row_number() OVER (PARTITION BY d.device_id,d.flight_id ORDER BY
+                CASE WHEN c.field='STATUS' AND c.next_value IN ('CANCELLED','DIVERTED','RETURNED','ARRIVED') THEN 0
+                     WHEN c.field='GATE' AND c.previous_value IS NOT NULL THEN 1
+                     WHEN c.field='TERMINAL' AND c.previous_value IS NOT NULL THEN 2
+                     WHEN c.field='STATUS' THEN 3 WHEN c.field='GATE' THEN 4 WHEN c.field='TAIL' THEN 6 ELSE 5 END,
+                c.change_id) AS position
+                FROM pulse_delivery d JOIN pulse_change c USING(change_id)
+                WHERE c.occurrence_id=? AND c.revision=?)
+                DELETE FROM pulse_delivery d USING ranked r
+                WHERE r.position>1 AND r.change_id=d.change_id AND r.device_id=d.device_id""", job.occurrence, revision)
         }
     }
 

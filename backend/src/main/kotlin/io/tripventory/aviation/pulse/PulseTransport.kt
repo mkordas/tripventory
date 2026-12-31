@@ -37,7 +37,7 @@ internal fun pulsePayload(input: Map<String,String>): Map<String,String> {
     val index = listOf("UPDATE","GATE","TERMINAL","TAIL","DEPARTURE","ARRIVAL","BELT").indexOf(input["field"]).coerceAtLeast(0)
     val details = if (index == 0) "" else " · " + input["before"].orEmpty().let { if (it.isEmpty()) "" else "$it → " } +
         input["after"].orEmpty().ifEmpty { "—" }
-    return input.filterKeys { it in setOf("device","flight","event","expires","urgent") } + ("body" to (status ?: (labels[index] + details)))
+    return input.filterKeys { it in setOf("device","flight","event","expires","urgent","end") } + ("body" to (status ?: (labels[index] + details)))
 }
 
 internal fun signPulseToken(header: JsonObject, claims: JsonObject, pkcs8: String): String {
@@ -105,6 +105,7 @@ internal class PulseTransport(private val config: PulseConfig) {
                                     put("detail",data.getValue("body"))
                                 }
                             } else {
+                                if (input["end"] == "true") put("content-available", 1)
                                 putJsonObject("alert") { put("title","Tripventory"); put("body",data.getValue("body")) }
                                 put("thread-id",data.getValue("flight"))
                             }

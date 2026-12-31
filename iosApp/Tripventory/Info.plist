@@ -54,6 +54,7 @@
 	<string>Tripventory continues an explicitly started journey recording, or locally detects visits when you enable Travel Mode. Raw automatic-visit samples never leave your device.</string>
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>remote-notification</string>
 		<string>location</string>
 	</array>
 	<key>UIUserInterfaceStyle</key>

@@ -64,6 +64,16 @@ private fun schedulePulse(context: Context, json: String) {
     }
 }
 
+internal fun cancelPulseReminders(context: Context, flight: String) {
+    val storage = context.getSharedPreferences("pulse-local", Context.MODE_PRIVATE)
+    val keys = storage.getStringSet("alarms", emptySet()).orEmpty()
+    val matching = keys.filter { it.startsWith("$flight.") }
+    val manager = context.getSystemService(AlarmManager::class.java)
+    matching.forEach { manager.cancel(alarm(context, it, Intent(context, PulseReminder::class.java))) }
+    storage.edit().putStringSet("alarms", keys - matching.toSet()).apply()
+    context.getSystemService(NotificationManager::class.java).cancel(flight, 2)
+}
+
 class PulseReminder : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val id = intent.getStringExtra("flight") ?: return

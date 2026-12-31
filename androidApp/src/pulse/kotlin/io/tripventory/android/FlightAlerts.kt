@@ -42,6 +42,7 @@ class FlightAlertService : FirebaseMessagingService() {
         val revision = data["event"]?.toLongOrNull() ?: return
         val prefs = getSharedPreferences("pulse", MODE_PRIVATE)
         if (prefs.getString("device", null) != data["device"] || prefs.getLong(id, 0) >= revision) return
+        if (data["end"] == "true") cancelPulseReminders(this,id)
         val manager = getSystemService(NotificationManager::class.java)
         if (!manager.areNotificationsEnabled()) return
         val channel = if (data["urgent"] == "true") "pulse-important" else "pulse"

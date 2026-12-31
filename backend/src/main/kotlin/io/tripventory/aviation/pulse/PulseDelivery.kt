@@ -32,11 +32,12 @@ class PulseDelivery(private val jdbc: JdbcTemplate, private val config: PulseCon
             JOIN pulse_watch w ON w.flight_id=d.flight_id AND w.user_id=d.user_id AND w.revision=d.watch_version
             JOIN activity a ON a.id=w.flight_id AND a.user_id=w.user_id AND a.row_version=w.segment_version
             JOIN flight_activity f ON f.activity_id=a.id JOIN pulse_occurrence o ON o.occurrence_id=w.occurrence_id
-            JOIN pulse_change c ON c.change_id=d.change_id AND c.occurrence_id=o.occurrence_id AND c.revision=o.revision
+            JOIN pulse_change c ON c.change_id=d.change_id AND c.occurrence_id=o.occurrence_id
             WHERE d.lease_id=? AND (v.activity_flight_id IS NULL OR v.activity_flight_id=w.flight_id) AND w.enabled AND w.preferences->>'alerts'='true' AND a.deleted_at IS NULL
             AND f.flight_status='PLANNED' AND v.expires_at>now() AND d.expires_at>now() AND o.valid_until>now()
+            AND (NOT o.suspended OR c.field='STATUS')
             AND NOT EXISTS (SELECT 1 FROM pulse_change newer WHERE newer.occurrence_id=o.occurrence_id
-                AND newer.revision=c.revision AND newer.change_id<c.change_id AND newer.field IN ('STATUS','GATE','TERMINAL'))""",
+                AND newer.revision>c.revision AND newer.field=c.field)""",
             { rs, _ ->
                 val disclose = rs.getBoolean("disclose")
                 mapOf("device" to rs.getString("device_id"), "token" to rs.getString("token"),

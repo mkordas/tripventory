@@ -167,6 +167,10 @@ class FlightPulseIntegrationTest {
             jdbc.update("UPDATE pulse_occurrence SET due_at=now(),valid_until=now()")
             worker.finish(requireNotNull(worker.claim()), FlightDetailTimesDto(segmentVersion = version,
                 receivedAtUtc = Instant.now().toString(), operationalStatus = "CANCELLED"))
+            // An identical later observation must not silently invalidate the only pending alert.
+            jdbc.update("UPDATE pulse_occurrence SET valid_until=now()")
+            worker.finish(requireNotNull(worker.claim(user, flight)), FlightDetailTimesDto(segmentVersion = version,
+                receivedAtUtc = Instant.now().toString(), operationalStatus = "CANCELLED"))
             assertTrue(delivery.dispatch { sent += it; 202 })
             assertEquals("STATUS", sent.last()["field"])
             assertEquals("CANCELLED", sent.last()["after"])
