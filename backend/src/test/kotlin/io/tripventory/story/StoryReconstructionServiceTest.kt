@@ -184,4 +184,17 @@ class StoryReconstructionServiceTest {
         assertEquals(listOf("KRK-LHR", "LGW-KRK"), result.standaloneFlights.map { "${it.originIata}-${it.destinationIata}" })
         assertEquals(listOf(date, date), result.standaloneFlights.map { it.departureDate })
     }
+
+    @Test
+    fun codeInFreeNarrativeOnlySelectsTheEndpointThatMentionsIt() {
+        extracted = ExtractedStory(standaloneFlights = listOf(
+            flight.copy(originIata = "KRK", destinationIata = "LHR", destinationPlace = "London", destinationMention = "LHR"),
+            flight.copy(originPlace = "London", originMention = "Londynu")
+        ))
+        val result = parse("Do Londynu przyleciałam na LHR. Z Londynu wróciłam do Krakowa, nie pamiętam z którego lotniska.")
+        assertEquals("LHR", result.standaloneFlights.first().destinationIata)
+        val home = result.standaloneFlights.last()
+        assertNull(home.originAirportId)
+        assertEquals(listOf("LHR", "LGW"), home.originOptions.map { it.code })
+    }
 }

@@ -13,12 +13,16 @@ internal data class SpokenSegment(
     val date: String,
     /** Original text of the direction, including the shared date. */
     val evidence: String,
-    val returning: Boolean
+    val returning: Boolean,
+    val transferDestination: Boolean = false
 )
 
 /** Recognize only entire, explicitly dated flight commands. Resolution belongs to the caller. */
 internal object FlightCommandReader {
     private val token = Regex("""\b\d{1,2}\.\d{1,2}\.\d{4}\b|[^\s,.;:!?]+""")
+    private val durationPattern = Regex(
+        """(?:(?:\d+|jedna|dwie|trzy|cztery|piec|szesc|siedem|osiem|dziewiec|dziesiec|kilka|pol|poltorej) )?(?:godzine|godziny|godzin|minut|minuty)"""
+    )
     private val nameWord = Regex("""\p{L}[\p{L}\p{M}]*(?:[-'’][\p{L}\p{M}]+)*""")
     private val iso = Regex("""\d{4}-\d{2}-\d{2}""")
     private val numericDate = Regex("""(\d{1,2})\.(\d{1,2})\.(\d{4})""")
@@ -63,7 +67,8 @@ internal object FlightCommandReader {
             "rano", "wieczorem", "sluzbowo", "mniej", "pomylilem", "pomylilam", "przepraszam", "bez", "odwolany", "odwolano", "nie", "albo", "lub", "mial", "od", "przesiadka", "przesiadkami",
             "powrot", "powrotny", "w", "we", "na", "ale", "tez", "przez", "po", "tam",
             "zwiedzilem", "zwiedzilam", "odwiedzilem", "odwiedzilam", "bylem", "bylam", "nocleg", "noclegiem", "pobyt",
-            "pobytem", "zwiedzanie", "zwiedzaniem", "pociagiem", "autobusem", "samochodem", "gdzie")
+            "pobytem", "zwiedzanie", "zwiedzaniem", "pociagiem", "autobusem", "samochodem",
+            "koleja", "promem", "taksowka", "gdzie")
     )
     private val english = Grammar(
         Regex("""^(?:(?:(?:add|log|record|save) )?(?:(?:my|a|the) )?flights?|i flew|we flew) """),
@@ -128,7 +133,7 @@ internal object FlightCommandReader {
                 }
                 val route = RouteReader(text, words, keys, grammar, routeStart, routeEnd)
                 val legs = route.read(previous) ?: return false
-                for ((from, to) in legs) segments += SpokenSegment(from, to, day, evidence, returning)
+                for ((from, to) in legs) segments += SpokenSegment(from, to, day, evidence, returning, to in route.transfers)
                 previous = legs.last().second
                 parsed = true
                 if (leading) return true
@@ -189,6 +194,17 @@ internal object FlightCommandReader {
             return text.substring(words[first].range.first, words[cursor - 1].range.last + 1)
         }
 
+        val transfers = mutableSetOf<String>()
+
+        // A trailing "przez godzinę" describes elapsed time, not a stop.
+        private fun consumeDuration(): Boolean {
+            if (grammar !== polish || cursor >= end || keys[cursor] != "przez") return false
+            val duration = keys.subList(cursor + 1, end).joinToString(" ")
+            if (!durationPattern.matches(duration)) return false
+            cursor = end
+            return true
+        }
+
         private fun transferPhrase() = grammar.transfers.firstOrNull {
             cursor + it.size <= end && keys.subList(cursor, cursor + it.size) == it
         }
@@ -232,7 +248,9 @@ internal object FlightCommandReader {
                 if (cursor >= end || keys[cursor] != grammar.to) return null
                 cursor++
                 val to = endpoint() ?: return null
-                val after = hubs() ?: return null
+                val after = if (consumeDuration()) emptyList() else hubs() ?: return null
+                transfers += before
+                transfers += after
                 if (before.isNotEmpty() && after.isNotEmpty()) return null
                 val path = listOf(from) + before + after + to
                 for ((a, b) in path.zipWithNext()) {

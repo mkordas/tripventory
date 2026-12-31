@@ -206,4 +206,97 @@ class FreeFlightNarrativeTest {
         "Z Krakowa do Berlina i dalej do Oslo 7 maja 2019.",
         "Z Krakowa do Berlina na pewno nie polecieliśmy 7 maja 2019."
     ).map { text -> dynamicTest(text) { assertNull(FlightCommandReader.parse(text)) } }
+
+    @TestFactory
+    fun elapsedTimeIsNotALayover() = listOf("godzinę", "dwie godziny", "45 minut", "pół godziny").map { duration ->
+        val text = "7 maja 2019 lecieliśmy z Krakowa do Berlina przez $duration."
+        dynamicTest(text) {
+            val result = FlightSegmentReconstructor.normalize(text, ExtractedStory()) {
+                when (it) {
+                    "kraków" -> listOf("KRK")
+                    "berlin" -> listOf("BER")
+                    else -> emptyList()
+                }
+            }
+            val flight = result.standaloneFlights.single()
+            assertEquals("KRK", flight.originIata)
+            assertEquals("BER", flight.destinationIata)
+            assertEquals("2019-05-07", flight.departureDate)
+        }
+    }
+
+    @TestFactory
+    fun transitDoesNotSuppressFlightLegs() = listOf("TRANSIT_ONLY", "CANCELLED", "NEGATED", "HYPOTHETICAL", "PLANNED_EXCLUDED").map { reason ->
+        dynamicTest(reason) {
+            val story = ExtractedStory(suppressed = listOf(ExtractedSuppressed("FRA", reason)))
+            val text = "Lot z KRK przez FRA do JFK 7 maja 2019 i powrót tą samą trasą 10 maja 2019"
+            val result = FlightSegmentReconstructor.normalize(text, story)
+            if (reason == "TRANSIT_ONLY") {
+                assertEquals(listOf("KRK-FRA", "FRA-JFK", "JFK-FRA", "FRA-KRK"),
+                    result.standaloneFlights.map { "${it.originIata}-${it.destinationIata}" })
+                assertTrue(result.standaloneVisits.isEmpty() && result.journeys.isEmpty())
+                assertEquals(story.suppressed, result.suppressed)
+            } else assertEquals(story, result)
+        }
+    }
+
+    @TestFactory
+    fun groundTransportDoesNotBecomeAFlight() = mapOf(
+        "koleją" to "TRAIN", "promem" to "FERRY", "taksówką" to "CAR"
+    ).map { (word, mode) ->
+        val text = "Leciałem z Gdańska do Sztokholmu, a potem z Turku do Helsinek $word 7 maja 2019"
+        dynamicTest(text) {
+            assertNull(FlightCommandReader.parse(text))
+            val trip = ExtractedJourney(
+                flights = listOf(ExtractedFlight(originIata = "GDN", destinationIata = "ARN")),
+                legs = listOf(ExtractedLeg(mode, originPlace = "Turku", destinationPlace = "Helsinki"))
+            )
+            val story = ExtractedStory(journeys = listOf(trip), intent = StoryIntent.MIXED)
+            assertEquals(story, FlightSegmentReconstructor.normalize(text, story))
+            val ambiguous = text.replace(" $word", "")
+            assertEquals(2, requireNotNull(FlightCommandReader.parse(ambiguous)).size)
+            assertEquals(story, FlightSegmentReconstructor.normalize(ambiguous, story))
+        }
+    }
+
+    @Test
+    fun unverifiedHubCannotReplaceACorrectDirectFlight() {
+        val story = ExtractedStory(standaloneFlights = listOf(ExtractedFlight(originIata = "KRK", destinationIata = "BER")))
+        val text = "7 maja 2019 lecieliśmy z Krakowa do Berlina przez burzę."
+        assertEquals(story, FlightSegmentReconstructor.normalize(text, story))
+    }
+
+    @Test
+    fun unrelatedVisitCannotBeDroppedByACompleteCommand() {
+        val story = ExtractedStory(standaloneVisits = listOf(ExtractedStoryVisit("Oslo")))
+        assertEquals(story, FlightSegmentReconstructor.normalize("Lot z KRK do BER 7 maja 2019", story))
+    }
+
+    @Test
+    fun screenshotWithPartialAndIncorrectlyDatedExtraction() {
+        val text = "No-daj mój lot z Krakowa do Dubaju, który wylot do Colombo 19 stycznia 2006 " +
+            "oraz powrotny z Colombo do Dubaju i z Dubaju do Krakowa 2 lutego 2006."
+        val journey = ExtractedJourney(
+            visits = listOf("Dubaju", "Colombo", "Dubaju").map { ExtractedStoryVisit(it) },
+            legs = listOf("Krakow", "Dubai", "Colombo", "Dubai", "Krakow").zipWithNext { a, b ->
+                ExtractedLeg(originPlace = a, destinationPlace = b)
+            },
+            flights = listOf(
+                ExtractedFlight(originIata = "DXB", destinationIata = "CMB", departureDate = "2026-01-19"),
+                ExtractedFlight(originIata = "CMB", destinationIata = "DXB", departureDate = "2026-02-02")
+            )
+        )
+        val result = FlightSegmentReconstructor.normalize(text, ExtractedStory(journeys = listOf(journey))) {
+            when (it) {
+                "kraków", "krakow" -> listOf("KRK")
+                "dubaj", "dubai" -> listOf("DXB")
+                "colombo" -> listOf("CMB")
+                else -> emptyList()
+            }
+        }
+        assertTrue(result.journeys.isEmpty() && result.standaloneVisits.isEmpty())
+        assertEquals(listOf("2006-01-19", "2006-01-19", "2006-02-02", "2006-02-02"),
+            result.standaloneFlights.map { it.departureDate })
+        assertTrue(result.standaloneFlights.none { it.requiresConfirmation })
+    }
 }

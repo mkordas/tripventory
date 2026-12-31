@@ -2,6 +2,7 @@ package io.tripventory.story.application
 
 import io.tripventory.intelligence.application.ExtractedFlight
 import io.tripventory.intelligence.application.ExtractedStory
+import io.tripventory.intelligence.application.ExtractedStoryVisit
 import io.tripventory.intelligence.application.StoryIntent
 import io.tripventory.shared.offline.places.PlaceSearchIndex
 import java.time.LocalDate
@@ -13,16 +14,21 @@ internal object FlightSegmentReconstructor {
         story: ExtractedStory,
         airportCodes: (String) -> List<String> = { emptyList() }
     ): ExtractedStory {
-        if (story.truncated || story.suppressed.isNotEmpty()) return story
+        if (story.truncated || story.suppressed.any { it.reason != "TRANSIT_ONLY" }) return story
         val legs = story.journeys.flatMap { it.legs }
         val candidates = story.journeys.flatMap { it.flights } + story.standaloneFlights
         val endpoints = EndpointIndex(airportCodes)
         val command = FlightCommandReader.parse(text) ?: return semanticFlights(text, story, candidates, endpoints)
-        val fallback = legs.filter { it.travelMode == "FLIGHT" || it.travelMode == "UNKNOWN" }
+        if (legs.any { it.travelMode != "FLIGHT" && it.travelMode != "UNKNOWN" }) return story
+        val routes = command.map { endpoints.lookup(it.from) to endpoints.lookup(it.to) }
+        val visits = story.standaloneVisits + story.journeys.flatMap { it.visits }
+        if (!endpoints.canReplaceVisits(visits, routes)) return story
+        // A syntactic via-phrase alone cannot establish that the object is an airport.
+        if (command.indices.any { command[it].transferDestination && !routes[it].second.known }) return story
+        val fallback = legs
             .map { ExtractedFlight(originPlace = it.originPlace, destinationPlace = it.destinationPlace) }
         val remaining = candidates.toMutableList()
         val remainingLegs = fallback.toMutableList()
-        val routes = command.map { endpoints.lookup(it.from) to endpoints.lookup(it.to) }
         val spokenCodes = routes.flatMap { (from, to) -> listOfNotNull(from.explicit, to.explicit) }.toSet()
         // Reserve exact dates before consuming undated or incorrectly dated responses.
         // Otherwise an earlier missing flight can steal the later flight's number.
@@ -51,8 +57,8 @@ internal object FlightSegmentReconstructor {
                 )
             } else {
                 flight.copy(
-                    originMention = segment.from.takeIf { flight.originPlace == null } ?: flight.originMention,
-                    destinationMention = segment.to.takeIf { flight.destinationPlace == null } ?: flight.destinationMention,
+                    originMention = segment.from.takeIf { flight.originPlace == null || from.explicit != null } ?: flight.originMention,
+                    destinationMention = segment.to.takeIf { flight.destinationPlace == null || to.explicit != null } ?: flight.destinationMention,
                     originPlace = from.nominative(flight.originPlace),
                     destinationPlace = to.nominative(flight.destinationPlace),
                     originIata = from.segmentCode(flight.originIata, spokenCodes),
@@ -105,6 +111,19 @@ private class EndpointIndex(private val airportCodes: (String) -> List<String>) 
     private val cache = mutableMapOf<String, Endpoint>()
     private val catalogue = mutableMapOf<String, Set<String>>()
 
+    /** Only bare mentions of route endpoints can be artifacts of a flight command. */
+    fun canReplaceVisits(visits: List<ExtractedStoryVisit>, routes: List<Pair<Endpoint, Endpoint>>): Boolean {
+        if (visits.isEmpty()) return true
+        val stops = routes.flatMap { it.toList() }.distinct()
+        return visits.all { visit ->
+            val name = visit.canonicalNameHint ?: visit.rawMention
+            visit.notes.isNullOrBlank() && visit.sightingContext == null &&
+                visit.visitIntent in setOf("COMPLETED", "TRANSIT_ONLY") &&
+                visit.time?.semantics != "DURATION" && visit.time?.precision != "DATE_RANGE" &&
+                stops.any { it.matches(name, visit.rawMention, null, this) }
+        }
+    }
+
     fun matches(from: Endpoint, to: Endpoint, flight: ExtractedFlight) =
         from.matches(flight.originPlace, flight.originMention, flight.originIata, this) &&
             to.matches(flight.destinationPlace, flight.destinationMention, flight.destinationIata, this)
@@ -122,6 +141,8 @@ private class EndpointIndex(private val airportCodes: (String) -> List<String>) 
 
 private data class Endpoint(val word: String, val forms: List<String>, val codes: Set<String>) {
     val explicit = word.takeIf { it.matches(Regex("[A-Z]{3}")) }
+    val known get() = explicit != null || codes.isNotEmpty()
+
     // A code spoken for another leg does not disambiguate this city.
     fun segmentCode(suggested: String?, spokenCodes: Set<String>): String? =
         explicit ?: suggested?.takeUnless { codes.size > 1 && it.uppercase() in spokenCodes }
@@ -129,7 +150,7 @@ private data class Endpoint(val word: String, val forms: List<String>, val codes
     fun uniqueCode() = explicit ?: codes.singleOrNull()
 
     fun matches(place: String?, mention: String?, code: String?, index: EndpointIndex): Boolean {
-        if (explicit != null) return explicit.equals(code, true) ||
+        if (explicit != null) return explicit.equals(code, true) || (code == null && explicit.equals(mention, true)) ||
             (code == null && place != null && explicit in index.lookup(place).codes)
         if (mention != null && PlaceSearchIndex.fold(mention) == forms.first()) return true
         if (place == null) return code?.uppercase() in codes

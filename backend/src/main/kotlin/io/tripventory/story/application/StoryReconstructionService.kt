@@ -132,6 +132,7 @@ class StoryReconstructionService(
         val profileFirstName = if (request.booking) profiles.get(userId).firstName else null
         val suppressed = mutableListOf<StorySuppressedMentionDto>()
         extracted.suppressed.forEach { suppressed += StorySuppressedMentionDto(it.rawMention, it.reason) }
+        val singleFlight = extracted.standaloneFlights.size + extracted.journeys.sumOf { it.flights.size } == 1
         val missingFlights = mutableListOf<StoryMissingFlightDto>()
         val unresolved = extracted.unresolvedMentions.toMutableList()
         val seenInStory = mutableSetOf<String>()
@@ -176,7 +177,7 @@ class StoryReconstructionService(
             }
 
             val flights = ej.flights.mapIndexedNotNull { fIdx, ef ->
-                buildFlightDraft(ef, "$jKey-f-${fIdx + 1}", request.booking, profileFirstName, request.text, missingFlights)
+                buildFlightDraft(ef, "$jKey-f-${fIdx + 1}", request.booking, profileFirstName, request.text, singleFlight, missingFlights)
             }
 
             val legs = ej.legs.mapIndexed { lIdx, el ->
@@ -258,7 +259,7 @@ class StoryReconstructionService(
             sigPort?.enrichVisitsWithCityEquivalents(visits, emptySet(), null, emptySet()) ?: visits
         }
         val standaloneFlights = extracted.standaloneFlights.mapIndexedNotNull { idx, ef ->
-            buildFlightDraft(ef, "sf-${idx + 1}", request.booking, profileFirstName, request.text, missingFlights)
+            buildFlightDraft(ef, "sf-${idx + 1}", request.booking, profileFirstName, request.text, singleFlight, missingFlights)
         }
 
         // Deterministic base inference over explicit/narrative starts from story + saved history.
@@ -529,6 +530,7 @@ class StoryReconstructionService(
         booking: Boolean,
         profileFirstName: String?,
         source: String,
+        singleFlight: Boolean,
         missingFlights: MutableList<StoryMissingFlightDto>
     ): StoryFlightDraftDto? {
         val rawDate = validFlightDate(ef.departureDate)
@@ -543,10 +545,10 @@ class StoryReconstructionService(
             else -> LocalDate.now(ZoneOffset.UTC)
         }
         val origin = if (ef.requiresConfirmation) null else flightAirports.resolve(
-            ef.originIata, ef.originPlace, ef.originMention, lookupDate, booking, source
+            ef.originIata, ef.originPlace, ef.originMention, lookupDate, booking, source, singleFlight
         )
         val dest = if (ef.requiresConfirmation) null else flightAirports.resolve(
-            ef.destinationIata, ef.destinationPlace, ef.destinationMention, lookupDate, booking, source
+            ef.destinationIata, ef.destinationPlace, ef.destinationMention, lookupDate, booking, source, singleFlight
         )
         if (origin == null || dest == null) {
             missingFlights += StoryMissingFlightDto(

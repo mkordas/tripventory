@@ -21,12 +21,19 @@ internal class StoryAirportResolver(
     private fun List<AirportOption>.options() = map { AirportOptionDto(it.id.toString(), it.code, it.name) }
 
     fun resolve(
-        code: String?, place: String?, mention: String?, date: LocalDate, booking: Boolean, source: String
+        code: String?, place: String?, mention: String?, date: LocalDate, booking: Boolean, source: String, singleFlight: Boolean
     ): StoryAirport? {
         val name = (place?.takeIf { it.isNotBlank() } ?: mention)?.trim()?.takeIf { it.isNotEmpty() }
         val identifier = code?.trim()?.uppercase()?.takeIf { it.isNotBlank() }
-        val explicit = identifier != null && (booking ||
-            Regex("""\b${Regex.escape(identifier)}\b""", RegexOption.IGNORE_CASE).containsMatchIn(source))
+        // A code elsewhere in a narrative is not evidence for this endpoint.
+        val explicit = identifier != null && (booking || when {
+            mention.equals(identifier, true) || name.equals(identifier, true) ->
+                Regex("""\b${Regex.escape(identifier)}\b""", RegexOption.IGNORE_CASE).containsMatchIn(source)
+            singleFlight && name != null ->
+                Regex("""\b${Regex.escape(name)}\s*\(\s*${Regex.escape(identifier)}\s*\)""", RegexOption.IGNORE_CASE)
+                    .containsMatchIn(source)
+            else -> false
+        })
         val matches = if (name == null || explicit) emptyList() else
             placeForms(name).firstNotNullOfOrNull { form ->
                 catalogue.airportsForPlace(form).takeIf { it.isNotEmpty() }

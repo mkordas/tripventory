@@ -51,7 +51,7 @@ class FlightSegmentReconstructorTest {
             unresolvedMentions = listOf("DXB → CMB", "other", "Dubai → Colombo", "DXB → CMB")
         )
         val result = FlightSegmentReconstructor.normalize("Lot z DXB do CMB 2 maja 2024", story, ::airportCodes)
-        assertEquals(listOf(flight.copy(departureDate = "2024-05-02")), result.standaloneFlights)
+        assertEquals(listOf(flight.copy(originMention = "DXB", destinationMention = "CMB", departureDate = "2024-05-02")), result.standaloneFlights)
         assertEquals(story.unresolvedMentions, result.unresolvedMentions)
     }
 
