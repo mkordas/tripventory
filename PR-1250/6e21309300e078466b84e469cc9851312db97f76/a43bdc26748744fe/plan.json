@@ -1,0 +1,60 @@
+{
+  "pr": 1250,
+  "head": "6e21309300e078466b84e469cc9851312db97f76",
+  "revision": "6e21309300e078466b84e469cc9851312db97f76",
+  "spec": "autopilot-trips-desktop, autopilot-trips-mobile, autopilot-live-desktop, autopilot-live-mobile, autopilot-live-3d-desktop, autopilot-live-3d-mobile, autopilot-flight-desktop, autopilot-flight-mobile, autopilot-segments-desktop, autopilot-segments-mobile, autopilot-export-desktop, autopilot-export-mobile, autopilot-recap-desktop, autopilot-recap-mobile, autopilot-together-guest-desktop, autopilot-together-revoked-desktop, autopilot-settings-desktop, autopilot-settings-mobile",
+  "views": [
+    "autopilot-trips-desktop",
+    "autopilot-trips-mobile",
+    "autopilot-live-desktop",
+    "autopilot-live-mobile",
+    "autopilot-live-3d-desktop",
+    "autopilot-live-3d-mobile",
+    "autopilot-flight-desktop",
+    "autopilot-flight-mobile",
+    "autopilot-segments-desktop",
+    "autopilot-segments-mobile",
+    "autopilot-export-desktop",
+    "autopilot-export-mobile",
+    "autopilot-recap-desktop",
+    "autopilot-recap-mobile",
+    "autopilot-together-guest-desktop",
+    "autopilot-together-revoked-desktop",
+    "autopilot-settings-desktop",
+    "autopilot-settings-mobile"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "autopilot-trips-desktop": "desktop",
+    "autopilot-trips-mobile": "mobile",
+    "autopilot-live-desktop": "desktop",
+    "autopilot-live-mobile": "mobile",
+    "autopilot-live-3d-desktop": "desktop",
+    "autopilot-live-3d-mobile": "mobile",
+    "autopilot-flight-desktop": "desktop",
+    "autopilot-flight-mobile": "mobile",
+    "autopilot-segments-desktop": "desktop",
+    "autopilot-segments-mobile": "mobile",
+    "autopilot-export-desktop": "desktop",
+    "autopilot-export-mobile": "mobile",
+    "autopilot-recap-desktop": "desktop",
+    "autopilot-recap-mobile": "mobile",
+    "autopilot-together-guest-desktop": "desktop",
+    "autopilot-together-revoked-desktop": "desktop",
+    "autopilot-settings-desktop": "desktop",
+    "autopilot-settings-mobile": "mobile"
+  },
+  "key": "a43bdc26748744fe",
+  "merge": {
+    "revision": "8bb26bfc4c0da567b81fad0d39c4b3d0d9ac9aaa",
+    "base": "93e3796bdb3e1953b00c8bc276de4597b39ab241",
+    "run": 52997719031,
+    "attempt": 1,
+    "job": 164099736233,
+    "artifacts": {
+      "web-e2e-wasm-dist": 18344900945,
+      "web-e2e-backend-jar": 18343433685,
+      "web-e2e-revision": 18342944798
+    }
+  }
+}
