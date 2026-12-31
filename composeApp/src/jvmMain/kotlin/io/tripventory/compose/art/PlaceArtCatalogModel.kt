@@ -515,7 +515,7 @@ internal object BriefAndFactualReviewValidator {
                     errors += prefix + "the source-free golden reviewer must not author the artwork"
                 }
                 if (root["method"]?.stringOrNull() != "ORIGINAL_GOLDEN" ||
-                    root["originalWork"]?.let { it as? JsonPrimitive }?.booleanOrNull != true
+                    (root["originalWork"] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull != true
                 ) {
                     errors += prefix + "source-free golden review requires original-work attestation"
                 }
@@ -523,7 +523,7 @@ internal object BriefAndFactualReviewValidator {
                 if (!OWNER_REVIEW_URL.matches(reviewUrl)) {
                     errors += prefix + "source-free golden review requires an owner review or merged PR link"
                 }
-                val verified = (root["verifiedFeatures"] as? JsonArray)?.mapNotNull { it.stringOrNull() }
+                val verified = (root["verifiedFeatures"] as? JsonArray)?.map { it.stringOrNull() }
                 val required = brief.mustShowFeatures.toSet()
                 if (verified == null || verified.size != required.size || verified.toSet() != required) {
                     errors += prefix + "owner review must confirm the complete approved feature checklist"

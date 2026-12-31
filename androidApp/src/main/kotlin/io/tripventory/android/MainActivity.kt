@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import io.tripventory.android.BuildConfig
 import io.tripventory.compose.App
+import io.tripventory.compose.motion.export.AndroidMotionHost
 import io.tripventory.compose.initializePlatformWebBaseUrl
 import io.tripventory.compose.AndroidVoiceInput
 import io.tripventory.compose.platform.AndroidStoryAudioHost
@@ -18,6 +19,7 @@ class MainActivity : ComponentActivity() {
         AndroidTravelMode.install(this) // also opens the offline store
         AndroidVoiceInput.install(this)
         AndroidStoryAudioHost.install(this)
+        AndroidMotionHost.install(this)
         locationRecorder = AndroidGpsLocationRecorder(this)
         val googleAuthProvider = platformGoogleAuthProvider(this, BuildConfig.GOOGLE_WEB_CLIENT_ID)
         initializePlatformWebBaseUrl(BuildConfig.TRIPVENTORY_WEB_BASE_URL.takeIf { it.isNotBlank() })
@@ -26,10 +28,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        AndroidMotionHost.setForeground(true)
         AndroidTravelMode.onActivityStart(this)
     }
 
     override fun onStop() {
+        AndroidMotionHost.setForeground(false)
         AndroidTravelMode.onActivityStop()
         super.onStop()
     }
