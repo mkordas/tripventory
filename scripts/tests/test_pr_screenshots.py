@@ -79,6 +79,28 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(len(selected), 11)
         self.assertFalse(unknown)
 
+    def test_water_data_and_overview_mirror_have_relevant_visual_checkpoints(self):
+        arrival = "composeApp/src/commonMain/composeResources/files/country/arrival.tsv"
+        names, unknown = screens.select("auto", [arrival])
+        self.assertFalse(unknown)
+        new = [f"country-profile-water-{variant}-{size}"
+               for size in ("phone", "wide")
+               for variant in ("vatican", "vatican-detail", "regional", "regional-detail")]
+        self.assertTrue(set(new).issubset(names))
+        bridge_paths = [
+            "composeApp/src/commonMain/kotlin/io/tripventory/compose/PlatformBridge.kt",
+            "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/PlatformBridge.kt",
+        ]
+        for bridge in bridge_paths:
+            names, unknown = screens.select("auto", [bridge])
+            self.assertFalse(unknown)
+            self.assertIn("rarest-finds-wide-dark", names)
+            self.assertIn("rarest-finds-phone-dark", names)
+            self.assertIn("dark-only-overview-wide", names)
+            self.assertIn("dark-only-overview-phone", names)
+        owners = screens.scenario_owners(path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e")
+        self.assertEqual(len(set(owners[name] for name in new)), 2)
+
     def test_fingerprint_entry_copy_icons_and_api_have_actual_feature_evidence(self):
         names = {name for name, _ in screens.VIEWS["travel-fingerprint"]}
         self.assertEqual(len(names), 14)

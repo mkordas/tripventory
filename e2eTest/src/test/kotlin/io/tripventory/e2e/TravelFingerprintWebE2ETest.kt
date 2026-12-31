@@ -148,6 +148,15 @@ class TravelFingerprintWebE2ETest : WebE2ESupport() {
         preview.scrollComposeIntoView(minimumStableMillis = 350L)
         stableArtwork(preview)
         captureEvidence("travel-fingerprint-share-phone", stable = true)
+        // A 40-country history must use the full 15-second loop.
+        val loopControl = page.locator("#travel-fingerprint-design-loop")
+        loopControl.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(loopControl).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#travel-fingerprint-loop-help")).hasText(
+            "15 seconds, vertical, without sound. The Tripventory exporter on your computer turns this file into an MP4. The file lists your countries in order, without dates."
+        )
+        assertThat(page.locator("#travel-fingerprint-save-loop")).isVisible()
+        assertThat(page.locator("#travel-fingerprint-send")).hasCount(0)
     }
 
     @Test
@@ -260,8 +269,13 @@ class TravelFingerprintWebE2ETest : WebE2ESupport() {
         }
 
 
-        page.locator("#travel-fingerprint-design-loop").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
-        assertThat(page.locator("#travel-fingerprint-loop-help")).containsText("15 seconds")
+        // The four-country history uses the 12-second loop (not the 15-second large history).
+        val loopControl = page.locator("#travel-fingerprint-design-loop")
+        loopControl.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(loopControl).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#travel-fingerprint-loop-help")).hasText(
+            "12 seconds, vertical, without sound. The Tripventory exporter on your computer turns this file into an MP4. The file lists your countries in order, without dates."
+        )
         assertThat(page.locator("#travel-fingerprint-send")).hasCount(0)
         val loop = page.waitForDownload { page.locator("#travel-fingerprint-save-loop").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L) }
         assertEquals("tripventory-fingerprint-loop.json", loop.suggestedFilename())

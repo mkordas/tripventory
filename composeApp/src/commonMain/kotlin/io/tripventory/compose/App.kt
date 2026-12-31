@@ -680,6 +680,7 @@ fun App(
         else -> destinationScroll
     }
     val latestMainListState by rememberUpdatedState(mainListState)
+    val backStack = remember(accountNamespace) { RouteBackStack() }
     fun navigateInternal(target: AppRoute, explicitFeature: Boolean) {
         clearCapture()
         if (route !is AppRoute.Settings && target is AppRoute.Settings) {
@@ -694,6 +695,7 @@ fun App(
             mainListState.requestScrollToItem(0)
         }
         logbookMemory.navigating(route, target)
+        backStack.navigating(route, target)
         if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
         funnelTelemetry.featureRouteChanged(route, target, explicitFeature)
         route = target
@@ -702,6 +704,13 @@ fun App(
     fun navigate(target: AppRoute) = navigateInternal(target, explicitFeature = false)
     fun navigateFeature(target: AppRoute) = navigateInternal(target, explicitFeature = true)
     fun navigateTo(destination: AppDestination) = navigateFeature(destination.route())
+    PlatformBackHandler(enabled = route != AppRoute.Overview) { navigate(backStack.target()) }
+    // Composed after the route handler, so an open Flights panel closes first.
+    PlatformBackHandler(enabled = route == AppRoute.Flights && (showFlightEditor || showFlightTools)) {
+        showFlightEditor = false
+        showFlightTools = false
+        captureFocus = null
+    }
     fun openCapture(target: QuickCaptureTarget) {
         showQuickCapture = false
         navigate(target.route)
@@ -737,6 +746,7 @@ fun App(
                     latestMainListState.requestScrollToItem(0)
                 }
                 logbookMemory.navigating(route, current)
+                backStack.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
                 funnelTelemetry.featureRouteChanged(route, current, explicit = false)
                 route = current

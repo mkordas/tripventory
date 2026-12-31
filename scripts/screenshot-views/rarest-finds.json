@@ -8,8 +8,14 @@
       "rarest-finds-phone-dark",
       "mobile"
     ],
-    ["rarest-airport-country-wide", "desktop"],
-    ["rarest-airport-country-phone", "mobile"],
+    [
+      "rarest-airport-country-wide",
+      "desktop"
+    ],
+    [
+      "rarest-airport-country-phone",
+      "mobile"
+    ],
     [
       "airport-sets-empty-wide",
       "desktop"
@@ -19,7 +25,10 @@
       "mobile"
     ]
   ],
-  "paths": [],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/PlatformBridge.kt",
+    "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/PlatformBridge.kt"
+  ],
   "rules": [
     {
       "priority": 40,

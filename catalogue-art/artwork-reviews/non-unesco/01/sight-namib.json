@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-namib",
+    "svgSha256": "1e769391d1ba06d2e08223e35807d338a0bdfcaf49f1e4f5a30b7de17cd321cd",
+    "placeSha256": "f70fdfe56ad5c9418eda32124166ae0adb1373f863a6310d220c735fe2d1ed17",
+    "briefSha256": "4a0bef6ca5f978ee3c239afad4bf41b2ae35769ddad4ff997d912086f82dbe06",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "57070fb85351157be3fcf4c403db1f4c784f82536a4d06dc3041cc6cafac6f12",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7865497076023392,
+        "nearestArtKey": "sight-sahara",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep dunes falling to the shore",
+            "narrow foamy surf line",
+            "overlapping shaded sand ridges"
+        ],
+        "notes": "Layered dune faces descend to a thin diagonal surf line.",
+        "inputBinding": [
+            "1e769391d1ba06d2e08223e35807d338a0bdfcaf49f1e4f5a30b7de17cd321cd",
+            "f70fdfe56ad5c9418eda32124166ae0adb1373f863a6310d220c735fe2d1ed17",
+            "4a0bef6ca5f978ee3c239afad4bf41b2ae35769ddad4ff997d912086f82dbe06",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "57070fb85351157be3fcf4c403db1f4c784f82536a4d06dc3041cc6cafac6f12",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kalahari Desert",
+                    "Namib Desert",
+                    "Sahara",
+                    "Danakil Depression",
+                    "Sossusvlei Dunes"
+                ],
+                "selectedCandidate": "Namib Desert",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "Namib Desert",
+                "inputBinding": [
+                    "09b93c19cd5293290c1c39b32acedf618eaba02a55177144b71bc5612fc48457",
+                    "f70fdfe56ad5c9418eda32124166ae0adb1373f863a6310d220c735fe2d1ed17",
+                    "4a0bef6ca5f978ee3c239afad4bf41b2ae35769ddad4ff997d912086f82dbe06",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "57070fb85351157be3fcf4c403db1f4c784f82536a4d06dc3041cc6cafac6f12",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1ff52d63e6a1f8a9ca0266555338f52699f119294b049e4fab4c7333ab89f915"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sossusvlei Dunes",
+                    "Danakil Depression",
+                    "Namib Desert",
+                    "Sahara",
+                    "Kalahari Desert"
+                ],
+                "selectedCandidate": "Namib Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "Namib Desert",
+                "inputBinding": [
+                    "1e769391d1ba06d2e08223e35807d338a0bdfcaf49f1e4f5a30b7de17cd321cd",
+                    "f70fdfe56ad5c9418eda32124166ae0adb1373f863a6310d220c735fe2d1ed17",
+                    "4a0bef6ca5f978ee3c239afad4bf41b2ae35769ddad4ff997d912086f82dbe06",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "57070fb85351157be3fcf4c403db1f4c784f82536a4d06dc3041cc6cafac6f12",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "33d0bcccfb60c0649d1db1a9d8935d4ee60d072ad746498789a1bbf578e66817"
+            }
+        ]
+    }
+}

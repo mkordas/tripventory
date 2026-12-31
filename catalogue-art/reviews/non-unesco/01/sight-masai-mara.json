@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-masai-mara",
+  "placeSha256": "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
+  "briefSha256": "bb635db9e9e7d1a62523424400cba34042dccff3b35fb7d44d7fcd6aedfe2ba0",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:GnusAndZebrasInMaraMasai.jpg",
+      "title": "GnusAndZebrasInMaraMasai.jpg",
+      "author": "Key45",
+      "licence": "CC BY 2.0",
+      "attribution": "GnusAndZebrasInMaraMasai.jpg — Key45, CC BY 2.0",
+      "features": [
+        "zebra among the grazers",
+        "open grassland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wbeest_Mara.jpg",
+      "title": "Wbeest Mara.jpg",
+      "author": "T. R. Shankar Raman",
+      "licence": "CC BY 3.0",
+      "attribution": "Wbeest Mara.jpg — T. R. Shankar Raman, CC BY 3.0",
+      "features": [
+        "wildebeest gathered into a winding herd",
+        "open grassland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

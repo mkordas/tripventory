@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mauritius",
+  "placeSha256": "eeac75956882ffd31e52dd2060316b71594336cfc1919583b2d17ef4b36b2c15",
+  "briefSha256": "b6e5bf178e01d7618b0844942ef6243f929ed7ac3189f4c598bf8b1d7ba4af71",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ebony_Forest_Chamarel_-_View_of_Le_Morne_2.jpg",
+      "title": "Ebony Forest Chamarel - View of Le Morne 2.jpg",
+      "author": "S Molteno",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ebony Forest Chamarel - View of Le Morne 2.jpg — S Molteno, CC BY-SA 4.0",
+      "features": [
+        "steep isolated mountain block",
+        "shallow lagoon wrapping the peninsula"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Underwater_waterfall_Mauritius_HDR.jpg",
+      "title": "Underwater waterfall Mauritius HDR.jpg",
+      "author": "Christopher Brown",
+      "licence": "CC0",
+      "attribution": "Underwater waterfall Mauritius HDR.jpg — Christopher Brown, CC0",
+      "features": [
+        "steep isolated mountain block",
+        "shallow lagoon wrapping the peninsula",
+        "white reef break"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

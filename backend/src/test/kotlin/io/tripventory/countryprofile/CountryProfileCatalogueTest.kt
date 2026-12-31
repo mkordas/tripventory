@@ -171,7 +171,17 @@ class CountryProfileCatalogueTest {
         assertNotNull(isl.score.total)
         assertEquals(4, isl.score.recommendedDaysMin)
         assertEquals(14, isl.score.recommendedDaysMax)
-        assertEquals(isl.headline, catalogue.headline(isl, "pl-PL"))
+        // English source remains canonical; shipped Polish editorial copy is locale-specific.
+        assertEquals(isl.headline, catalogue.headline(isl, "en-US"))
+        assertEquals(isl.headline, catalogue.headline(isl, null))
+        assertEquals(
+            "Przejedź obwodnicą Islandii wśród wodospadów, plaż z czarnym piaskiem i lodowców.",
+            catalogue.headline(isl, "pl-PL"),
+        )
+        assertEquals(catalogue.headline(isl, "pl-PL"), catalogue.headline(isl, "pl"))
+        val localizedIceland = catalogue.localize(isl, "pl-PL")
+        assertEquals(catalogue.headline(isl, "pl-PL"), localizedIceland.headline)
+        assertTrue(!localizedIceland.machineTranslated)
         assertTrue(catalogue.byMapKey.values.flatMap { it.essentials.currencies }
             .all { io.tripventory.shared.countryprofile.SupportedFiatCurrencies.isSupported(it.code) })
         assertEquals(TapWaterVerdict.SAFE_TO_DRINK, isl.essentials.tapWater.verdict)

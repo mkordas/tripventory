@@ -198,6 +198,14 @@ class FingerprintMotionTest {
     }
 
     @Test
+    fun loopDurationScalesWithTheCountryCount() {
+        val expected = mapOf(1 to 10f, 3 to 10f, 4 to 12f, 11 to 12f, 12 to 15f, 40 to 15f, 249 to 15f)
+        for ((count, seconds) in expected) {
+            assertEquals(seconds, FingerprintReel(count).seconds, "$count countries")
+        }
+    }
+
+    @Test
     fun theFilmIsShortContinuousAndHasNoCutWhereItRepeats() {
         for (n in counts.filter { it > 0 }) {
             val reel = FingerprintReel(n)
