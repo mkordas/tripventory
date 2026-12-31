@@ -5,7 +5,7 @@
     "placeSha256": "c173fcb78e34f5edda68bb0cd9db51d11682766c97b160de3be04ab9e8af5bff",
     "briefSha256": "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-    "factualReviewSha256": "d6855d2dd61b236d340a49cdc217a1529a0d814b797b5cbdee0317faf7c82c0a",
+    "factualReviewSha256": "9c02bae22e766615f90c95dd029a428f9093b9ffc25ff446434e82519712ed4f",
     "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
     "author": "tv-890-golden-author",
     "g1": {
@@ -22,28 +22,28 @@
     },
     "g3": {
         "passed": true,
-        "reviewer": "fidelity-g3-20261230",
+        "reviewer": "fidelity-1245-followup",
         "reviewedOn": "2026-12-30",
         "verifiedFeatures": [
             "lotus-bud towers with taller central tower above long stepped gallery",
             "long stepped gallery base",
             "horizontal reflecting moat line"
         ],
-        "notes": "Nad schodkową galerią dominuje centralna wieża w kształcie pąka lotosu, pod galerią widać linię fosy z odbiciami.",
+        "notes": "The taller central lotus-bud tower stands above the stepped gallery, with a horizontal moat and reflection below.",
         "inputBinding": [
             "d46661a5ae8f4ae5caccaa657fca996b6313853b5e0f39fa29dcba3a8840a6fb",
             "c173fcb78e34f5edda68bb0cd9db51d11682766c97b160de3be04ab9e8af5bff",
             "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-            "d6855d2dd61b236d340a49cdc217a1529a0d814b797b5cbdee0317faf7c82c0a",
+            "9c02bae22e766615f90c95dd029a428f9093b9ffc25ff446434e82519712ed4f",
             "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
         ]
     },
     "g4": {
         "passed": true,
-        "reviewer": "recognition22-session",
+        "reviewer": "blind-1245-followup",
         "reviewedOn": "2026-12-30",
-        "testId": "g4-7ce73e291735",
+        "testId": "g4-b4854c4bcafc",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -93,6 +93,32 @@
                     "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
                     "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
                     "d6855d2dd61b236d340a49cdc217a1529a0d814b797b5cbdee0317faf7c82c0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7d1408650c4fa0ba92c7705dd71d64d3115f1a2097232be556ec359bdd04c631"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long stepped axial stone temple approach",
+                    "lotus-bud towers with taller central tower above long stepped gallery",
+                    "stepped seven-tier pyramid",
+                    "quiet documented memorial building silhouette",
+                    "octagonal brick temple tower with narrow recessed opening"
+                ],
+                "selectedCandidate": "lotus-bud towers with taller central tower above long stepped gallery",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "blind-1245-followup",
+                "testId": "g4-b4854c4bcafc",
+                "expectedAnswer": "lotus-bud towers with taller central tower above long stepped gallery",
+                "inputBinding": [
+                    "d46661a5ae8f4ae5caccaa657fca996b6313853b5e0f39fa29dcba3a8840a6fb",
+                    "c173fcb78e34f5edda68bb0cd9db51d11682766c97b160de3be04ab9e8af5bff",
+                    "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9c02bae22e766615f90c95dd029a428f9093b9ffc25ff446434e82519712ed4f",
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "7d1408650c4fa0ba92c7705dd71d64d3115f1a2097232be556ec359bdd04c631"
