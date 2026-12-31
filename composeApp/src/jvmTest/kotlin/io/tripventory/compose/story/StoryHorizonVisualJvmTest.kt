@@ -355,10 +355,39 @@ class StoryHorizonVisualJvmTest {
         }
     }
 
+    @Test
+    fun flightPickerClosesAfterOneDayAndNeverOffersAnEndDate() {
+        val flight = StoryFlightDraftDto("date-test", originAirportId = "a", destinationAirportId = "b",
+            originIata = "KRK", destinationIata = "BER", departureDate = "2018-01-12", timePrecision = "DATE_ONLY")
+        val tag = "story-flight-date-test"
+        var applied: StoryFlightDraftDto? = null
+        renderAndVerify("flight-single-date", 390, 1400, 1f, plStrings) {
+            StoryFlightEditor(flight, onApply = { applied = it }, onCancel = {})
+        }.use { ctx ->
+            ctx.click("$tag-date")
+            assertNotNull(ctx.findByTag("$tag-date-step-day"))
+            assertNull(ctx.findByTag("$tag-date-step-end"))
+            ctx.click("$tag-date-day-14")
+            assertNull(ctx.findByTag("$tag-date-step-day"))
+            assertNull(ctx.findByTag("$tag-date-step-end"))
+            ctx.click("$tag-apply")
+            assertEquals("2018-01-14", applied?.departureDate)
+        }
+    }
+
     private class RenderContext(
         private val scene: ImageComposeScene,
         private val roots: List<SemanticsNode>
     ) : AutoCloseable {
+        private var frame = 1_000_000_000L
+
+        fun click(tag: String) {
+            val node = requireNotNull(findByTag(tag)) { "Missing control $tag" }
+            check(node.config[SemanticsActions.OnClick].action!!.invoke())
+            frame += 32_000_000L
+            scene.render(nanoTime = frame)
+        }
+
         fun findByTag(tag: String): SemanticsNode? = walk().firstOrNull {
             it.config.getOrNull(SemanticsProperties.TestTag) == tag
         }

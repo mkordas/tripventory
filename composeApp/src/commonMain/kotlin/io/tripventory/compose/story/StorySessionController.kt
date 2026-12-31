@@ -747,7 +747,7 @@ internal class StorySessionController(
             current.missingFlights.singleOrNull { it.clientKey == missing.clientKey } ?: return
         }
         if (flight.originAirportId == null || flight.destinationAirportId == null ||
-            flight.originAirportId == flight.destinationAirportId || flight.departureDate == null) return
+            flight.originAirportId == flight.destinationAirportId || flight.departureDate == null || flight.invalidFlightDate) return
         val key = "sf-${Uuid.random()}"
         val next = current.withAddedFlight(
             flight.copy(clientKey = key, needsPassengerConfirmation = snapshot.booking, included = true), original
@@ -886,7 +886,7 @@ internal class StorySessionController(
         val snapshot = _state.value
         val current = snapshot.reconstruction ?: return
         if (snapshot.saving || !reviewRevision.canSave || current.hasUnresolvedSelectedVisit() ||
-            current.hasMissingFlight() || current.hasPendingAirportChoice()
+            current.hasMissingFlight() || current.hasPendingAirportChoice() || current.hasInvalidFlightDate()
         ) return
         _state.update { it.copy(saving = true, saveError = null) }
         val gen = draftGeneration

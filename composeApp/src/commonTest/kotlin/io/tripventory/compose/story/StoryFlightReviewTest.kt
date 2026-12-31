@@ -3,6 +3,7 @@ package io.tripventory.compose.story
 import io.tripventory.shared.api.AirportOptionDto
 import io.tripventory.shared.api.StoryFlightDraftDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
+import io.tripventory.shared.api.StoryLegDraftDto
 import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.api.StoryReconstructionDto
 import kotlin.test.Test
@@ -21,6 +22,33 @@ class StoryFlightReviewTest {
         flight("KRK", "BER", "2018-01-12"), flight("BER", "OSL", "2018-01-12"),
         flight("OSL", "BER", "2018-02-06"), flight("BER", "KRK", "2018-02-06")
     )
+
+    @Test
+    fun onlyMixedJourneysAndVisitsOfferAPeriodAlongsideFlights() {
+        val air = StoryLegDraftDto("leg", travelMode = "FLIGHT")
+        assertFalse(offersJourneyPeriod(true, false, emptyList()))
+        assertFalse(offersJourneyPeriod(false, false, listOf(air)))
+        assertFalse(offersJourneyPeriod(true, false, listOf(air.copy(travelMode = "UNKNOWN"))))
+        assertTrue(offersJourneyPeriod(true, true, listOf(air)))
+        assertTrue(offersJourneyPeriod(true, false, listOf(air.copy(travelMode = "TRAIN"))))
+        assertTrue(offersJourneyPeriod(false, true, emptyList()))
+    }
+
+    @Test
+    fun flightRangesBlockSaveWithoutRejectingOvernightFlightsOrHistoricalPrecision() {
+        val flight = flights.first()
+        for (precision in listOf("DATE_RANGE", "MONTH_RANGE", "YEAR_RANGE")) {
+            val invalid = flight.copy(timePrecision = precision)
+            assertTrue(StoryReconstructionDto(standaloneFlights = listOf(invalid)).hasInvalidFlightDate())
+            val group = StoryJourneyDraftDto("j", "Flights", flights = listOf(invalid))
+            assertTrue(StoryReconstructionDto(journeys = listOf(group)).hasInvalidFlightDate())
+            assertFalse(StoryReconstructionDto(journeys = listOf(group.copy(included = false))).hasInvalidFlightDate())
+        }
+        assertTrue(flight.copy(departureDate = "2018-01-12..2018-01-15").invalidFlightDate)
+        assertFalse(flight.copy(arrivalDate = "2018-01-13").invalidFlightDate)
+        assertFalse(flight.copy(timePrecision = "MONTH", departureDate = "2018-01-01").invalidFlightDate)
+        assertFalse(flight.copy(timePrecision = "YEAR", knownYear = 2018, departureDate = null).invalidFlightDate)
+    }
 
     @Test
     fun onlyIncludedFlightsWithUnselectedAirportOptionsBlockSaving() {

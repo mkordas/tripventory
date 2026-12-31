@@ -1,8 +1,26 @@
 package io.tripventory.compose.story
 
+import io.tripventory.compose.explore.parseIsoDate
+import io.tripventory.shared.api.StoryLegDraftDto
 import io.tripventory.shared.api.StoryReconstructionDto
 import io.tripventory.shared.api.StoryFlightDraftDto
 import io.tripventory.shared.api.StoryMissingFlightDto
+
+internal fun offersJourneyPeriod(hasFlights: Boolean, hasVisits: Boolean, legs: List<StoryLegDraftDto>): Boolean {
+    if (hasVisits) return true
+    val hasFlight = hasFlights || legs.any { it.travelMode == "FLIGHT" }
+    return !hasFlight || legs.any { it.travelMode != "FLIGHT" && it.travelMode != "UNKNOWN" }
+}
+
+// Keep historical month/year precision and independent overnight arrival dates.
+internal val StoryFlightDraftDto.invalidFlightDate: Boolean
+    get() = timePrecision.endsWith("_RANGE", ignoreCase = true) ||
+        departureDate?.let { parseIsoDate(it) == null } == true
+
+internal fun StoryReconstructionDto.hasInvalidFlightDate(): Boolean {
+    fun invalid(flight: StoryFlightDraftDto) = flight.included && flight.invalidFlightDate
+    return standaloneFlights.any(::invalid) || journeys.any { it.included && it.flights.any(::invalid) }
+}
 
 internal fun StoryReconstructionDto.hasUnresolvedSelectedVisit(): Boolean =
     (journeys.filter { it.included }.flatMap { it.visits } + standaloneVisits).any {

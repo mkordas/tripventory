@@ -161,6 +161,7 @@ internal fun JourneyDetailScreen(
                 initialReturnLabel = journey.returnLabel,
                 initialNotes = journey.notes,
                 initialLegs = journey.legs,
+                hasFlights = flightMembers.isNotEmpty(),
                 orderedVisits = visitMembers
                     .sortedBy { it.orderRank ?: Int.MAX_VALUE }
                     .map { it.memberId to it.displayName },

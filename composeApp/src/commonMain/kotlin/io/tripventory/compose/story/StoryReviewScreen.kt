@@ -136,7 +136,7 @@ internal fun StoryReviewScreen(
         (reconstruction.standaloneFlights.isNotEmpty() || missing.isNotEmpty())
     var flightEditor by remember { mutableStateOf<String?>(null) }
     val canSave = flightEditor == null && missing.isEmpty() && !saving && !recomputing && recomputeError == null && totalToSave > 0 &&
-        !hasUnresolvedSelected && !reconstruction.hasPendingAirportChoice() && !missingTimes &&
+        !hasUnresolvedSelected && !reconstruction.hasPendingAirportChoice() && !reconstruction.hasInvalidFlightDate() && !missingTimes &&
         (!needsPassenger || passengerNameMatches == true)
 
     Column(modifier = modifier.fillMaxSize().testTag("story-review-screen")) {
@@ -860,6 +860,7 @@ private fun StoryJourneyShowcase(
                 initialReturnLabel = journey.returnLabel,
                 initialNotes = journey.notes,
                 initialLegs = journey.legs,
+                hasFlights = journey.flights.any { it.included },
                 orderedVisits = journey.visits
                     .filter { it.included }
                     .sortedBy { it.orderRank ?: Int.MAX_VALUE }

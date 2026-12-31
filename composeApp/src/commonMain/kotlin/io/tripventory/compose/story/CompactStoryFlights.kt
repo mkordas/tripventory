@@ -44,6 +44,8 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.UiTextAviation
+import io.tripventory.compose.explore.parseIsoDate
 import io.tripventory.shared.api.StoryFlightDraftDto
 import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.flight.needsTimes
@@ -103,7 +105,7 @@ private fun AddFlight(
     val id = missing?.let { "missing-${it.clientKey}" } ?: ADD_FLIGHT
     if (editor == id) {
         var proposed by remember(id) { mutableStateOf<StoryFlightDraftDto?>(null) }
-        val date = missing?.departureDate
+        val date = missing?.departureDate?.let { parseIsoDate(it)?.toString() }
         StoryFlightEditor(
             StoryFlightDraftDto("manual-$index", departureDate = date, dateUnknown = date == null, timePrecision = "DATE_ONLY"),
             onApply = {
@@ -156,6 +158,7 @@ internal fun CompactStoryFlights(
     val scheme = MaterialTheme.colorScheme
     val dates = flights.map { flight ->
         when {
+            flight.invalidFlightDate -> null
             flight.knownYear != null -> flight.knownYear.toString()
             flight.timePrecision == "MONTH" -> flight.departureDate?.take(7)
             else -> flight.departureDate?.let(strings::date)
@@ -199,7 +202,7 @@ private fun FlightRow(
     ).joinToString(" → ")
     val toggle = strings.text(if (flight.included) UiTextStory.REVIEW_REMOVE else UiTextStory.REVIEW_RESTORE)
     val needsTimes = flight.included && flight.needsTimes
-    val warning = needsTimes || flight.needsAirportChoice
+    val warning = needsTimes || (flight.included && flight.invalidFlightDate) || flight.needsAirportChoice
     Surface(
         shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, if (warning) TripventorySemanticColors.warning else scheme.outlineVariant),
@@ -237,6 +240,10 @@ private fun FlightRow(
                 strings.text(UiTextStory.FLIGHT_PLANNED).takeIf { flight.status == "PLANNED" }
             )
             if (info.isNotEmpty()) Text(info.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+            if (flight.included && flight.invalidFlightDate && !editing) {
+                Text(strings.text(UiTextAviation.MF_P_DATE_MISSING, strings.text(UiTextAviation.MF_DEPARTURE_DATE)),
+                    style = MaterialTheme.typography.labelMedium, color = TripventorySemanticColors.warning)
+            }
             if (flight.needsAirportChoice && !editing) Text(strings.text(UiTextStory.FLIGHT_PICK),
                 style = MaterialTheme.typography.labelMedium, color = TripventorySemanticColors.warning)
             if (needsTimes && !editing) Text(strings.text(UiTextStory.FLIGHT_ADD_TIMES),

@@ -89,7 +89,7 @@ internal fun StoryFlightCard(
     val focus = LocalFocusManager.current
     var editing by remember { mutableStateOf(false) }
     val needsTimes = flight.included && flight.needsTimes
-    val warn = needsTimes || flight.needsAirportChoice || flight.needsPassengerConfirmation
+    val warn = needsTimes || (flight.included && flight.invalidFlightDate) || flight.needsAirportChoice || flight.needsPassengerConfirmation
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = scheme.surfaceContainerHigh,
@@ -115,7 +115,7 @@ internal fun StoryFlightCard(
                         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         Text(flight.destinationIata ?: flight.destinationLabel ?: unknown, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     }
-                    val date = flight.departureDate?.takeIf { flight.timePrecision == "DATE_ONLY" || flight.timePrecision == "EXACT_INSTANT" }
+                    val date = if (flight.invalidFlightDate) unknown else flight.departureDate?.takeIf { flight.timePrecision == "DATE_ONLY" || flight.timePrecision == "EXACT_INSTANT" }
                         ?.let(strings::date)
                         ?: flight.knownYear?.toString()
                         ?: flight.departureDate?.take(7)
@@ -132,6 +132,10 @@ internal fun StoryFlightCard(
                         color = scheme.onSurfaceVariant
                     )
                 }
+            }
+            if (flight.included && flight.invalidFlightDate && !editing) {
+                Text(strings.text(UiTextAviation.MF_P_DATE_MISSING, strings.text(UiTextAviation.MF_DEPARTURE_DATE)),
+                    style = MaterialTheme.typography.labelMedium, color = TripventorySemanticColors.warning)
             }
             if (flight.needsAirportChoice && !editing) {
                 Text(
@@ -185,7 +189,9 @@ internal fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFligh
     val focus = LocalFocusManager.current
     val today = rememberToday()
     val tag = "story-flight-${flight.clientKey}"
-    val exactDate = flight.departureDate?.takeIf { flight.timePrecision == "DATE_ONLY" || flight.timePrecision == "EXACT_INSTANT" }
+    val exactDate = flight.departureDate?.takeIf {
+        !flight.invalidFlightDate && (flight.timePrecision == "DATE_ONLY" || flight.timePrecision == "EXACT_INSTANT")
+    }
     var number by remember { mutableStateOf(storyFlightNumber(flight.flightNumber).orEmpty()) }
     var date by remember { mutableStateOf(exactDate.orEmpty()) }
     var departure by remember { mutableStateOf(flight.departureTime.orEmpty()) }
@@ -201,7 +207,7 @@ internal fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFligh
         StoryFlightAirport(strings.text(UiTextAviation.MF_ORIGIN), "$tag-origin", origin, flight.originOptions) { origin = it }
         StoryFlightAirport(strings.text(UiTextAviation.MF_DESTINATION), "$tag-destination", destination, flight.destinationOptions) { destination = it }
         StepDateField(
-            value = date, onValueChange = { date = it }, label = strings.text(UiTextStory.FLIGHT_DATE),
+            value = date, onValueChange = { date = it }, label = strings.text(UiTextAviation.MF_DEPARTURE_DATE),
             tag = "$tag-date", allowFuture = true, optional = false
         )
         if (date.isNotBlank()) {
@@ -241,7 +247,7 @@ internal fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFligh
                     )
                 },
                 enabled = numberValid && problem == null && origin.first != null && destination.first != null &&
-                    (date.isNotBlank() || flight.originAirportId != null || flight.needsAirportChoice),
+                    (date.isNotBlank() || (!flight.invalidFlightDate && (flight.originAirportId != null || flight.needsAirportChoice))),
                 modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-apply")
             ) { Text(strings.text(UiText.COMMON_OK)) }
         }
