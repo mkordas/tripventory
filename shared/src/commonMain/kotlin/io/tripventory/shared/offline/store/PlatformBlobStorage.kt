@@ -3,7 +3,7 @@ package io.tripventory.shared.offline.store
 import io.tripventory.shared.offline.OfflineCacheStorage
 
 /**
- * A durable key/value text store that is not limited by the `Settings` quota (browser `localStorage` caps a whole origin
+ * A durable key/value store for text and raw bytes that is not limited by the `Settings` quota (browser `localStorage` caps a whole origin
  * at about 5 MB). Backends: app files on Android and iOS, a directory on the JVM, IndexedDB on Wasm (no npm packages).
  *
  * Reads and writes stay synchronous, so [ChunkedLocalStore] and every caller keep their contract. Call [open] once
@@ -23,6 +23,8 @@ expect class PlatformBlobStorage(name: String) : OfflineCacheStorage {
     override fun getStringOrNull(key: String): String?
     override fun putString(key: String, value: String)
     override fun remove(key: String)
+    override fun putBytes(key: String, value: ByteArray)
+    override fun getBytesOrNull(key: String): ByteArray?
     override suspend fun getStringStrict(key: String): String?
     override suspend fun eraseDedicatedStore()
 }

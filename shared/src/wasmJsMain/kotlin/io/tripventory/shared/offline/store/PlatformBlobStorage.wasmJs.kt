@@ -70,7 +70,7 @@ private fun idbStopMapEpochObserver(token: String): Unit = js("""(() => {
 })()""")
 
 /** Calls [onEntry] for each value, not the reserved epoch; an old map instance cannot read a newer epoch. */
-private fun idbLoadAll(name: String, epoch: String?, onEntry: (String, String) -> Unit, onDone: (Boolean) -> Unit): Unit = js("""(() => {
+private fun idbLoadAll(name: String, epoch: String?, onEntry: (String, String?, JsAny?) -> Unit, onDone: (Boolean) -> Unit): Unit = js("""(() => {
     let finished = false;
     const finish = ok => { if (!finished) { finished = true; onDone(ok); } };
     try {
@@ -81,7 +81,10 @@ private fun idbLoadAll(name: String, epoch: String?, onEntry: (String, String) -
             request.onsuccess = () => {
                 const cursor = request.result;
                 if (cursor) {
-                    if (epoch == null || cursor.key !== '__tv_map_epoch_v1') onEntry(String(cursor.key), String(cursor.value));
+                    if (epoch == null || cursor.key !== '__tv_map_epoch_v1') {
+                        const value = cursor.value, raw = value instanceof Uint8Array;
+                        onEntry(String(cursor.key), raw ? null : String(value), raw ? value : null);
+                    }
                     cursor.continue();
                 }
             };
@@ -98,7 +101,7 @@ private fun idbLoadAll(name: String, epoch: String?, onEntry: (String, String) -
 })()""")
 
 /** Every map write/delete compares the durable epoch inside the same read/write transaction. */
-private fun idbWrite(name: String, key: String, value: String?, epoch: String?, onDone: (String?) -> Unit): Unit = js("""(() => {
+private fun idbWrite(name: String, key: String, value: JsAny?, epoch: String?, onDone: (String?) -> Unit): Unit = js("""(() => {
     let finished = false;
     const finish = result => { if (!finished) { finished = true; onDone(result); } };
     try {
@@ -167,18 +170,26 @@ private fun idbClear(name: String, epoch: String, onDone: (String?) -> Unit): Un
     } catch (_) { finish(null); }
 })()""")
 
+private fun newJsBytes(size: Int): JsAny = js("new Uint8Array(size)")
+private fun setJsByte(bytes: JsAny, at: Int, value: Byte): Unit = js("{ bytes[at] = value; }")
+private fun jsByte(bytes: JsAny, at: Int): Byte = js("(bytes[at] << 24 >> 24)")
+private fun jsSize(bytes: JsAny): Int = js("bytes.length")
+
 /**
  * IndexedDB (no origin-wide 5 MB cap) behind the synchronous [OfflineCacheStorage] contract: [open] loads every entry into
  * memory, reads are served from memory, and writes update memory at once and are submitted to IndexedDB in order.
  *
- * A flush rejected before `putString` returns is thrown from that call, with "quota" in the message for
+ * A flush rejected before `putString` or `putBytes` returns is thrown from that call, with "quota" in the message for
  * QuotaExceededError, so [ChunkedLocalStore] reports [LocalWriteResult.QuotaExceeded] and retries or restores. A flush
  * rejected later cannot fail the earlier call, so it is reported through [onDeferredFailure] against its own key. The
  * entry that failed to flush is dropped from memory, so a read never returns data that was not persisted; the checksum
  * then makes [ChunkedLocalStore.read] return null.
  */
 actual class PlatformBlobStorage actual constructor(private val name: String) : OfflineCacheStorage {
-    private val memory = HashMap<String, String>()
+    /** Bytes stay outside the Wasm heap and are copied in only when read. */
+    private class Entry(val text: String?, val bytes: JsAny?)
+
+    private val memory = HashMap<String, Entry>()
     private val writeFence = PendingWriteFence()
     private var opened = false
     private var mapEpoch: String? = null
@@ -196,8 +207,8 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
             if (mapEpoch == null) return false
         }
         val loaded = suspendCancellableCoroutine { cont ->
-            val fresh = HashMap<String, String>()
-            idbLoadAll(name, mapEpoch, { k, v -> fresh[k] = v }) { ok ->
+            val fresh = HashMap<String, Entry>()
+            idbLoadAll(name, mapEpoch, { key, text, bytes -> fresh[key] = Entry(text, bytes) }) { ok ->
                 if (ok) { memory.clear(); memory.putAll(fresh) }
                 if (cont.isActive) cont.resume(ok)
             }
@@ -226,11 +237,24 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
     }
 
     actual override fun getStringOrNull(key: String): String? =
-        if (isDedicatedStoreCurrent()) memory[key] else null
+        if (isDedicatedStoreCurrent()) memory[key]?.text else null
 
-    actual override fun putString(key: String, value: String) {
+    actual override fun getBytesOrNull(key: String): ByteArray? {
+        val bytes = (if (isDedicatedStoreCurrent()) memory[key]?.bytes else null) ?: return null
+        return ByteArray(jsSize(bytes)) { jsByte(bytes, it) }
+    }
+
+    actual override fun putString(key: String, value: String) = put(key, Entry(value, null), value.toJsString())
+
+    actual override fun putBytes(key: String, value: ByteArray) {
+        val bytes = newJsBytes(value.size)
+        for (at in value.indices) setJsByte(bytes, at, value[at])
+        put(key, Entry(null, bytes), bytes)
+    }
+
+    private fun put(key: String, entry: Entry, value: JsAny) {
         check(opened && isDedicatedStoreCurrent()) { "Offline storage is not open or map epoch retired" }
-        memory[key] = value
+        memory[key] = entry
         var failureDuringCall: String? = null
         val expectedEpoch = mapEpoch
         writeFence.submit(key, { done -> idbWrite(name, key, value, expectedEpoch, done) }) { error, synchronous ->
@@ -257,7 +281,7 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         check(writeFence.await(keys)) { "Map region writes are still pending" }
         val (ok, found) = suspendCancellableCoroutine<Pair<Boolean, Boolean>> { cont ->
             var found = false
-            idbLoadAll(name, checkNotNull(mapEpoch), { key, _ -> if (key in keys) found = true }) { success ->
+            idbLoadAll(name, checkNotNull(mapEpoch), { key, _, _ -> if (key in keys) found = true }) { success ->
                 if (cont.isActive) cont.resume(success to found)
             }
         }
@@ -270,7 +294,7 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         writeFence.awaitAll()
         val (ok, found) = suspendCancellableCoroutine<Pair<Boolean, Boolean>> { cont ->
             var found = false
-            idbLoadAll(name, checkNotNull(mapEpoch), { _, _ -> found = true }) { success ->
+            idbLoadAll(name, checkNotNull(mapEpoch), { _, _, _ -> found = true }) { success ->
                 if (cont.isActive) cont.resume(success to found)
             }
         }

@@ -11,15 +11,18 @@ The whole country, as detailed as 1,000 map images allow, then its largest citie
 
 | Country | Whole country to zoom | Cities at street level | Images | Size |
 | --- | --- | --- | --- | --- |
-| Vatican City | 13 | – | 11 | 0.5 MB |
-| Singapore | 13 | – | 67 | 3.5 MB |
-| Fiji | 12 | 19 | 708 | 8.1 MB |
-| Cyprus | 13 | – | 595 | 16.3 MB |
-| Portugal | 11 | 82 | 1,595 | 64.2 MB |
-| Poland | 10 | 15 | 1,598 | 81.1 MB |
-| United States | 7 | 19 | 1,588 | 88.8 MB |
+| Vatican City | 13 | – | 11 | 0.1 MB |
+| Singapore | 13 | – | 67 | 0.9 MB |
+| Fiji | 12 | 19 | 708 | 1.6 MB |
+| Cyprus | 13 | – | 595 | 2.6 MB |
+| Portugal | 11 | 82 | 1,595 | 14.3 MB |
+| Poland | 10 | 15 | 1,598 | 13.3 MB |
+| United States | 7 | 19 | 1,588 | 20.5 MB |
+| France | 9 | 37 | 1,586 | 22.7 MB |
 
-Each country is one immutable TVP1 `.pack` with an ordered header (address, lengths, SHA-256 per PNG). The bundled catalogue pins the exact HTTPS GCS bucket, edition, total byte length, header SHA-256 and full object SHA-256. Clients use bounded tile-aligned HTTP Range requests (at most 3 MiB), require exact 206 Content-Range and verify every returned tile; a 200 full-object response is rejected without consuming its body. Individual headers and PNGs stay below 2 MiB. No provider API, credentials, referrer, or redirected download.
+The images are lossy WebP at quality 50, encoded from the full-colour drawing. The same maps as 64-colour PNG took four to six times as much. Quality 40 would save another tenth, but thin roads start to break up. The app keeps the bytes as they are, so a map takes the same space on the device as in the file.
+
+Each country is one immutable TVP1 `.pack` with an ordered header (address, lengths, SHA-256 per image). The bundled catalogue pins the exact HTTPS GCS bucket, edition, total byte length, header SHA-256 and full object SHA-256. Clients use bounded tile-aligned HTTP Range requests (at most 3 MiB), require exact 206 Content-Range and verify every returned tile; a 200 full-object response is rejected without consuming its body. Individual headers and images stay below 2 MiB. No provider API, credentials, referrer, or redirected download.
 
 ## Source and licence
 
@@ -45,8 +48,8 @@ Poland takes a little over a minute on 4 cores. Do not commit data or map files.
 
 One dedicated public **Google Cloud Storage** bucket in project `tripventory-test`, region `europe-west3`, Standard storage and uniform bucket-level access. Existing GitHub Workload Identity Federation only, no JSON keys. No Cloudflare, R2, dynamic worker, DNS change or additional paid service.
 
-- Estimated ≤16 GB per world edition, about $0.30/month according to the agreed estimate; actual billing must be verified, including old retained editions and request costs. Download estimate ~$0.12/GB. Public objects expose download costs, so set a budget alert and monitor actual usage; alerts are not hard spending caps.
-- The eight publication shards independently cap upload bytes at 2 GB each, yielding a strict 16 GB upper cap per edition. If a shard is over budget, stop before uploading that shard; do not silently increase limits. Other already published objects are retained. Uneven shard sizing can conservatively block an edition, requiring an explicit revised partition rather than excess spend.
+- The owner approved up to about 16 GB per world edition. With WebP we expect 2–3 GB, well under $0.10/month for storage; not measured for the whole world yet, and actual billing must be verified, including old retained editions and request costs. Download estimate ~$0.12/GB. Public objects expose download costs, so set a budget alert and monitor actual usage; alerts are not hard spending caps.
+- The eight publication shards independently cap upload bytes at 750 MB each, yielding a strict 6 GB upper cap per edition. If a shard is over budget, stop before uploading that shard; do not silently increase limits. Other already published objects are retained. Uneven shard sizing can conservatively block an edition, requiring an explicit revised partition rather than excess spend.
 - No overwrites/deletion/lifecycle expiration of active editions. Retained previous edition URLs stay usable by existing clients. Each upload uses `if-generation-match=0`; an existing object is reused only after exact public metadata and cryptographic range proof. Reruns with different bytes fail rather than replacing files.
 - After configuration, verify the bucket is dedicated to these public map objects only. Never upload secrets, account data or application binaries.
 
@@ -70,7 +73,7 @@ In the protected GitHub environment `map-tiles`, set:
 ## Dry run, full publication, separate activation
 
 1. After this PR is merged and exact-main workflow is available, run **Publish our map tiles** with a recent source build, `countries=MCO SGP`, `publish=false`. One runner builds two packs and validates exact bytes/metadata; no auth, upload, or active index. Dry result deliberately has `baseUrl=null`.
-2. After actual two-country dry success and verified bucket/WIF/CORS, run the same workflow with empty countries and `publish=true`. An authenticated read-only preflight must pass before any of the eight expensive render shards runs (no upload, bounded object metadata only). Eight parts build 254 packs; no giant GitHub artifacts. Each pack validates locally (including bounded PNG chunk CRC, static pixel decode and all SHA-256 digests), uploads create-only and verifies anonymous HEAD (size + GCS computed MD5 + recorded SHA metadata) and exact 206 header and first tile with real CORS/bytes. Object creation and separate active index are never conflated.
+2. After actual two-country dry success and verified bucket/WIF/CORS, run the same workflow with empty countries and `publish=true`. An authenticated read-only preflight must pass before any of the eight expensive render shards runs (no upload, bounded object metadata only). Eight parts build 254 packs; no giant GitHub artifacts. Each pack validates locally (including the WebP structure and all SHA-256 digests; the renderer has already decoded every image), uploads create-only and verifies anonymous HEAD (size + GCS computed MD5 + recorded SHA metadata) and exact 206 header and first tile with real CORS/bytes. Object creation and separate active index are never conflated.
 3. Only the successful complete run emits a publication index pinned to `https://storage.googleapis.com/<approved-bucket>/countries/<edition>`. Verify exactly 254 objects and the full storage size. A later reviewed, separate index-only PR replaces the empty bundled file; application source stays unactivated until that decision. Keep the prior index and object paths unchanged—no overwrite, automatic eviction or lifecycle removal.
 4. Actual Chrome/browser CORS, cold offline restart, physical Android/iOS airplane mode, automatic unmetered download and account erasure must still be exercised before declaring the feature qualified. A new app edition deliberately retires old local map copies, but the prior hosted files remain available to old clients. Automatic downloads need a durable choice receipt matching a separately persisted device intent token and an explicitly known unmetered route before each request. When the device cannot confirm that intent, the current session disables downloads and the traveller sees a localized warning and direct OFF confirmation action; do not infer persistence across a restart if the warning is present. A route change may allow an already-issued bounded range to finish; later automatic requests fail closed. Do not treat synthetic tests, a dry render or the browser worker allowlist as physical handover or cold-start evidence.
 

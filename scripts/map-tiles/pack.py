@@ -7,7 +7,7 @@
 
 A pack holds the whole country as deep as BASE_TILES allows, then its largest cities down to street level until
 MAX_TILES. File: b"TVP1", header length (u32, big endian), JSON header {"runs": [[z, y, x0, x1], ...], "sizes": [...]},
-then the PNG tiles in run order. The app reads the header first and then only the parts it still misses.
+then the WebP tiles in run order. The app reads the header first and then only the parts it still misses.
 """
 import argparse
 import base64
@@ -21,7 +21,6 @@ import struct
 import subprocess
 import sys
 import tempfile
-import zlib
 
 import render
 
@@ -29,7 +28,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUTLINES = ROOT / "composeApp/src/commonMain/composeResources/files/map/world_territories.bin"
 MIN_ZOOM, MAX_ZOOM = 3, 13
 MAX_TILE, MAX_HEAD = 2 * 1024 * 1024, 2 * 1024 * 1024
-MAX_EDITION_BYTES = 16_000_000_000
+MAX_EDITION_BYTES = 6_000_000_000  # the largest country measured takes 23 MB
 MAX_SHARD_BYTES = MAX_EDITION_BYTES // 8
 BUCKET = re.compile(r"[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]")
 KEY = re.compile(r"[A-Z][A-Z_]{1,39}")
@@ -232,67 +231,17 @@ def _identities(key, edition):
         raise ValueError("Invalid country or source edition")
 
 
-def _png(tile):
-    """Bounded, non-interlaced 512px PNG, as produced by Mapnik's png8 renderer."""
-    if not 57 <= len(tile) <= MAX_TILE or tile[:8] != b"\x89PNG\r\n\x1a\n":
+def _webp(tile):
+    """One lossy 512px WebP frame and nothing else, as render.py writes it. render.py has also decoded it."""
+    if not 32 <= len(tile) <= MAX_TILE or tile[:4] != b"RIFF" or tile[8:16] != b"WEBPVP8 ":
         return False
-    depths = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8), 4: (8, 16), 6: (8, 16)}
-    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
-    at, palette, transparency, started, ended = 8, None, False, False, False
-    compressed = bytearray()
-    while at + 12 <= len(tile):
-        size = struct.unpack_from(">I", tile, at)[0]
-        stop = at + 12 + size
-        kind = tile[at+4:at+8]
-        if stop > len(tile) or not re.fullmatch(rb"[A-Za-z]{2}[A-Z][A-Za-z]", kind):
-            return False
-        data = memoryview(tile)[at+8:stop-4]
-        if zlib.crc32(memoryview(tile)[at+4:stop-4]) != struct.unpack_from(">I", tile, stop-4)[0]:
-            return False
-        if at == 8:
-            if kind != b"IHDR" or size != 13:
-                return False
-            w, h, depth, colour, compression, filtering, interlace = struct.unpack(">IIBBBBB", data)
-            if (w, h) != (512, 512) or depth not in depths.get(colour, ()) or compression or filtering or interlace:
-                return False
-        elif kind == b"IHDR":
-            return False
-        elif kind == b"PLTE":
-            if started or palette is not None or colour in (0, 4) or not 3 <= size <= 768 or size % 3:
-                return False
-            palette = size // 3
-            if colour == 3 and palette > 1 << depth:
-                return False
-        elif kind == b"tRNS":
-            if started or transparency or not ((colour == 0 and size == 2) or (colour == 2 and size == 6)
-                    or (colour == 3 and palette is not None and 1 <= size <= palette)):
-                return False
-            transparency = True
-        elif kind == b"IDAT":
-            if ended or colour == 3 and palette is None:
-                return False
-            started = True
-            compressed.extend(data)
-        elif kind == b"IEND":
-            if size or stop != len(tile) or not compressed:
-                return False
-            # Verify the bounded pixel stream before pinning the bytes consumed by native/browser image decoders.
-            stride = (512 * channels[colour] * depth + 7) // 8 + 1
-            expected = 512 * stride
-            try:
-                decoder = zlib.decompressobj()
-                pixels = decoder.decompress(compressed, expected + 1)
-            except zlib.error:
-                return False
-            return (len(pixels) == expected and decoder.eof and not decoder.unused_data
-                    and not decoder.unconsumed_tail and all(value <= 4 for value in pixels[::stride]))
-        else:
-            if not (kind[0] & 32) or kind in (b"acTL", b"fcTL", b"fdAT"):
-                return False  # unknown critical chunk, or animation not part of a static map
-            if started:
-                ended = True
-        at = stop
-    return False
+    riff, frame = struct.unpack_from("<I", tile, 4)[0], struct.unpack_from("<I", tile, 16)[0]
+    if riff + 8 != len(tile) or 20 + frame + frame % 2 != len(tile):
+        return False
+    tag = int.from_bytes(tile[20:23], "little")
+    # A shown key frame, its first partition inside the frame, then the start code and the size without scaling.
+    return (tag & 1 == 0 and tag >> 4 & 1 == 1 and 10 + (tag >> 5) < frame
+            and tile[23:26] == b"\x9d\x01\x2a" and struct.unpack_from("<HH", tile, 26) == (render.TILE, render.TILE))
 
 
 def write_country(out, key, edition, runs, tiles, levels, base, names):
@@ -303,8 +252,8 @@ def write_country(out, key, edition, runs, tiles, levels, base, names):
         raise ValueError("Invalid country tile order")
     if any(not MIN_ZOOM<=z<=MAX_ZOOM or not 0<=x<(1<<z) or not 0<=y<(1<<z) for z,x,y in keys):
         raise ValueError("Invalid country tile coordinates")
-    if not all(_png(tile) for tile in tiles):
-        raise ValueError("Invalid country PNG")
+    if not all(_webp(tile) for tile in tiles):
+        raise ValueError("Invalid country image")
     computed=[[z,sum(k[0]==z for k in keys),sum(len(t) for k,t in zip(keys,tiles) if k[0]==z)] for z in sorted({k[0] for k in keys})]
     if levels!=computed:
         raise ValueError("Level metadata mismatch")
@@ -327,7 +276,7 @@ def write_country(out, key, edition, runs, tiles, levels, base, names):
 
 
 def validate_pack(path, key, entry):
-    """Recheck exact immutable bytes and each declared PNG; stream by tile."""
+    """Recheck exact immutable bytes and each declared image; stream by tile."""
     _identities(key,entry["edition"])
     if path.stat().st_size!=entry["packBytes"]:
         raise ValueError("Pack length mismatch")
@@ -348,7 +297,7 @@ def validate_pack(path, key, entry):
             if not 24<=size<=MAX_TILE:
                 raise ValueError("Tile size cap")
             tile=f.read(size); sha.update(tile); md5.update(tile)
-            if len(tile)!=size or not _png(tile) or hashlib.sha256(tile).hexdigest()!=digest:
+            if len(tile)!=size or not _webp(tile) or hashlib.sha256(tile).hexdigest()!=digest:
                 raise ValueError("Tile digest mismatch")
         if f.read(1) or sha.hexdigest()!=entry["packSha256"] or base64.b64encode(md5.digest()).decode()!=entry["md5"]:
             raise ValueError("Pack digest mismatch")

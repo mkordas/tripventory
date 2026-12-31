@@ -11,13 +11,10 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.awt.Color
-import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.URI
 import java.time.LocalDate
-import java.util.Base64
 import javax.imageio.ImageIO
 
 /** Saved country maps in a real browser, with generated tiles only. No tile provider is configured or contacted. */
@@ -28,24 +25,13 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
     private val failure get() = page.locator("#offline-region-failure-$HERE")
     private val externalHosts = mutableSetOf<String>()
 
-    /** An invented chart pattern: warm paper with a grid, far from every Atlas colour. */
-    private fun generatedPng(): String {
-        val bitmap = BufferedImage(256, 256, BufferedImage.TYPE_INT_RGB)
-        for (y in 0 until 256) for (x in 0 until 256) {
-            val grid = x % 64 == 0 || y % 64 == 0
-            bitmap.setRGB(x, y, (if (grid) Color(176, 132, 60) else Color(226, 190, 118)).rgb)
-        }
-        val bytes = ByteArrayOutputStream().also { ImageIO.write(bitmap, "png", it) }.toByteArray()
-        return Base64.getEncoder().encodeToString(bytes)
-    }
-
     private fun openMap(remaining: Int, then: String = "fail") {
         val own = setOf(URI(webBaseUrl).host, URI(backendBaseUrl).host)
         context.onRequest { request ->
             val uri = URI(request.url())
             if (uri.scheme in setOf("http", "https") && uri.host !in own && uri.host != "api.open-meteo.com") externalHosts += uri.host
         }
-        context.addInitScript("window.TRIPVENTORY_SYNTHETIC_REGIONS={marker:'TV-834-SYNTHETIC',png:'${generatedPng()}'," +
+        context.addInitScript("window.TRIPVENTORY_SYNTHETIC_REGIONS={marker:'TV-834-SYNTHETIC',image:($GENERATED_WEBP)()," +
             "remaining:$remaining,then:'$then'};")
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()
@@ -361,6 +347,17 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
     private companion object {
         /** The country in the middle of the map when it opens, zoomed in five times. */
         const val HERE = "GHA"
+
+        /** An invented chart pattern as lossy WebP, like our own tiles: warm paper with a grid, far from every Atlas colour. */
+        const val GENERATED_WEBP = "() => { const c=document.createElement('canvas'); c.width=c.height=256; " +
+            "const g=c.getContext('2d',{alpha:false}); g.fillStyle='rgb(226,190,118)'; g.fillRect(0,0,256,256); " +
+            "g.fillStyle='rgb(176,132,60)'; for (let i=0;i<256;i+=64) { g.fillRect(i,0,1,256); g.fillRect(0,i,256,1); } " +
+            "const u=c.toDataURL('image/webp',0.5); if (!u.startsWith('data:image/webp;base64,')) return ''; const f=atob(u.slice(23)); " +
+            // Chromium adds a colour profile. Our tiles are the plain frame alone, and the app refuses anything else.
+            "const size=at => [3,2,1,0].reduce((n,i) => n*256+f.charCodeAt(at+i),0); let at=12; " +
+            "while (at<f.length && f.slice(at,at+4)!=='VP8 ') at+=8+size(at+4)+size(at+4)%2; " +
+            "const frame=f.slice(at,at+8+size(at+4)+size(at+4)%2), n=frame.length+4; " +
+            "return btoa('RIFF'+String.fromCharCode(n&255,n>>8&255,n>>16&255,0)+'WEBP'+frame); }"
         val READY = LocatorAssertions.ContainsTextOptions().setTimeout(30_000.0)
     }
 }

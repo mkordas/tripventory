@@ -5,6 +5,8 @@ import pathlib
 TILE = 512
 META = 8  # tiles per block side; labels are placed once per block, so they never break at a tile edge
 BUFFER = 256
+# A sixth of the size of a 64-colour PNG. Below 50, thin roads start to break up.
+FORMAT = "webp:quality=50:method=6:alpha=0"
 WORLD = 20037508.342789244
 FONTS = pathlib.Path(__file__).resolve().parents[2] / "composeApp/src/commonMain/composeResources/font"
 
@@ -107,7 +109,7 @@ _maps = {}
 
 
 def render_block(job):
-    """Draws the wanted (x, y) tiles of one block. Returns {(z, x, y): png}."""
+    """Draws the wanted (x, y) tiles of one block. Returns {(z, x, y): webp}."""
     import mapnik
     source, z, bx, by, wanted = job
     n = 1 << z
@@ -122,4 +124,9 @@ def render_block(job):
     area.zoom_to_box(mapnik.Box2d(bx * span - WORLD, WORLD - (by + side) * span, (bx + side) * span - WORLD, WORLD - by * span))
     image = mapnik.Image(side * TILE, side * TILE)
     mapnik.render(area, image, 2.0)  # 2.0: sizes above are in dp, pixels are doubled
-    return {(z, x, y): image.view((x - bx) * TILE, (y - by) * TILE, TILE, TILE).to_string("png8:c=64:z=9") for x, y in wanted}
+    images = {(z, x, y): image.view((x - bx) * TILE, (y - by) * TILE, TILE, TILE).to_string(FORMAT) for x, y in wanted}
+    for data in images.values():
+        read = mapnik.Image.from_string(data)  # raises when it cannot be decoded
+        if (read.width(), read.height()) != (TILE, TILE):
+            raise ValueError("Unreadable image")
+    return images

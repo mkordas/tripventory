@@ -91,7 +91,7 @@ internal class OfflineRegionTiles<T : Any>(
     private fun load(tile: RegionTile) = loads.start(tile) {
         val region = placed.firstOrNull { it.region.id == tile.regionId }?.region ?: return@start
         val bytes = regions.readTile(region, tile.key)
-        val size = bytes?.let(::pngDimensions)?.let { (w, h) -> w.toLong() * h * 4 }
+        val size = bytes?.let(::tileDimensions)?.let { (w, h) -> w.toLong() * h * 4 }
         val admission = if (bytes == null || size == null) ImageAdmission.INVALID else {
             cache.admit(tile, size, valid = { regions.isDrawable(region) }) {
                 decode(bytes)?.takeIf { sizeOf(it) in 1..size }

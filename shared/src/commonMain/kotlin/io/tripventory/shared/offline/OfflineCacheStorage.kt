@@ -16,6 +16,9 @@ interface OfflineCacheStorage {
     fun getStringOrNull(key: String): String?
     fun putString(key: String, value: String)
     fun remove(key: String)
+    /** Raw bytes, for a store that keeps images: text would need Base64 and a third more space. Replaces text under [key]. */
+    fun putBytes(key: String, value: ByteArray) { error("Binary values are unsupported") }
+    fun getBytesOrNull(key: String): ByteArray? = null
     /** Synchronous fail-closed admission for dedicated private storage; browser epochs may retire across tabs. */
     fun isDedicatedStoreCurrent(): Boolean = true
     /** Optional cross-process retirement event; caller also checks synchronous admission. */

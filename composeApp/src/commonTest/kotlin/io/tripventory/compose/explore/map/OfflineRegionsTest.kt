@@ -37,6 +37,7 @@ class OfflineRegionsTest {
     /** Counts entries and can refuse writes like a full disk or a browser quota. */
     private class Disk : OfflineCacheStorage {
         val values = mutableMapOf<String, String>()
+        val blobs = mutableMapOf<String, ByteArray>()
         var fenceToken: String? = null
         var refuseFence = false
         val fence = object : OfflineChoiceFence {
@@ -67,22 +68,29 @@ class OfflineRegionsTest {
         var holdPersistence: CompletableDeferred<Unit>? = null
         override suspend fun getStringStrict(key: String): String? {
             check(!failRead(key)) { "synthetic read failure" }
-            return values[key]
+            return values[key] ?: blobs[key]?.decodeToString()
         }
         override suspend fun eraseDedicatedStore() {
             check(!failErase) { "synthetic erase failure" }
             values.clear()
+            blobs.clear()
         }
         override fun putString(key: String, value: String) {
             if (refuse(key)) error("quota: synthetic")
             values[key] = value
         }
-        override fun remove(key: String) { if (!refuseRemove(key)) values.remove(key) }
-        override suspend fun awaitPersistence() { holdPersistence?.await(); lostLater.forEach(values::remove); lostLater.clear() }
+        override fun getBytesOrNull(key: String) = blobs[key]
+        override fun putBytes(key: String, value: ByteArray) {
+            if (refuse(key)) error("quota: synthetic")
+            blobs[key] = value
+        }
+        override fun remove(key: String) { if (!refuseRemove(key)) drop(key) }
+        private fun drop(key: String) { values.remove(key); blobs.remove(key) }
+        override suspend fun awaitPersistence() { holdPersistence?.await(); lostLater.forEach(::drop); lostLater.clear() }
         override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? =
             if (keys == setOf("tripventory.regions.choices.manifest") && keys.all { it !in values }) true else null
-        val tiles get() = values.keys.filter { it.matches(Regex("tripventory\\.regions\\.\\d+\\.\\d+")) }
-        fun size() = tiles.sumOf { values.getValue(it).length.toLong() }
+        val tiles get() = blobs.keys
+        fun size() = blobs.values.sumOf { it.size.toLong() }
     }
 
     /** Serves generated country files; [asked] lists the tile requests as `key@offset`, without the header reads. */
@@ -163,16 +171,16 @@ class OfflineRegionsTest {
         val saved = regions.regions.single()
         assertEquals(OfflineRegionState.READY, saved.state)
         val prefix = "tripventory.regions.${saved.slot}."
-        val intact = disk.values.getValue(prefix + "1")
-        disk.values.remove(prefix + "0")
-        disk.values.remove(prefix + "2")
+        val intact = disk.blobs.getValue(prefix + "1")
+        disk.blobs.remove(prefix + "0")
+        disk.blobs.remove(prefix + "2")
         assertNull(regions.readTile(saved, keys[0]))
         assertNull(regions.readTile(saved, keys[2]))
         disk.refuse = { it == prefix + "1" } // writing this intact tile would fail
         asked.clear()
         regions.start("POL"); advanceUntilIdle()
         assertEquals(OfflineRegionState.READY, regions.regions.single().state)
-        assertEquals(intact, disk.values[prefix + "1"])
+        assertContentEquals(intact, disk.blobs[prefix + "1"])
         val first = fixture.head.size
         val last = first + pngs[0].size + pngs[1].size
         assertEquals(listOf("bytes=$first-${first+pngs[0].size-1}", "bytes=$last-${last+pngs[2].size-1}"), asked)
@@ -237,12 +245,12 @@ class OfflineRegionsTest {
         val region = regions.regions.single()
         val key = provider.plan.keys()[3]
         val stored = "tripventory.regions.${region.slot}.3"
-        val other = disk.values.getValue("tripventory.regions.${region.slot}.4")
+        val other = disk.blobs.getValue("tripventory.regions.${region.slot}.4")
         // Altered bytes, a truncated value and another tile's intact value must all read as missing.
-        val good = disk.values.getValue(stored)
-        for (bad in listOf(good.dropLast(8) + "AAAAAAA=", good.take(20), other, "")) {
-            disk.values[stored] = bad
-            assertNull(regions.readTile(region, key), bad.take(40))
+        val good = disk.blobs.getValue(stored)
+        for (bad in listOf(good.copyOf().also { it[it.lastIndex] = 0 }, good.copyOf(20), other, ByteArray(0), ByteArray(99))) {
+            disk.blobs[stored] = bad
+            assertNull(regions.readTile(region, key), "${bad.size}")
         }
         assertEquals(OfflineRegionState.DAMAGED, regions.regions.single().state)
         assertEquals(1, regions.drawable().size) // the intact tiles stay usable
@@ -274,7 +282,7 @@ class OfflineRegionsTest {
         assertEquals(provider.plan.size, disk.tiles.size)
 
         val region = regions.regions.single()
-        disk.values.remove("tripventory.regions.${region.slot}.2")
+        disk.blobs.remove("tripventory.regions.${region.slot}.2")
         regions.readTile(region, provider.plan.keys()[2])
         provider.respond = { CompletableDeferred<Unit>().await(); TileFetchResult.Transient }
         regions.start("PRT"); runCurrent()
@@ -1030,7 +1038,7 @@ class OfflineRegionsTest {
         assertEquals(region.credits, tiles.creditsOf(listOf(saved)))
 
         // A damaged tile falls back to its parent; the region is flagged for repair.
-        disk.values["tripventory.regions.${region.slot}.${plan.indexOf(saved)}"] = "damaged"
+        disk.blobs["tripventory.regions.${region.slot}.${plan.indexOf(saved)}"] = "damaged".encodeToByteArray()
         tiles.close()
         tiles.show(listOf(saved), regions.drawable()); advanceUntilIdle()
         assertNull(tiles.peek(saved))

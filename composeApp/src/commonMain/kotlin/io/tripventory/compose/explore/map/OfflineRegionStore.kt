@@ -12,14 +12,16 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import kotlin.io.encoding.Base64
 import kotlin.random.Random
 
 /** Space for all countries together. Smaller on Web, where the browser store is mirrored in memory. */
 internal expect val offlineRegionLimitBytes: Long
 
-/** Upper bound for one country; the largest files need about 125 MiB. */
-private const val MAX_REGION_BYTES = 160L * 1024 * 1024
+/** Upper bound for one country; the largest files need about 20 MiB. */
+private const val MAX_REGION_BYTES = 64L * 1024 * 1024
+
+/** Upper bound for what is stored in front of each tile: its map, address and checksum. */
+internal const val MAX_TILE_HEADER_BYTES: Int = 64
 
 internal const val MAX_OFFLINE_REGIONS: Int = 24
 internal const val MAX_OFFLINE_REGION_TILES: Int = 2_000
@@ -246,12 +248,12 @@ internal class OfflineRegionStore(
         val at = plan(region).indexOf(key)
         if (at < 0) return@locked TileWrite.GONE
         val value = encode(region, key, bytes)
-        val growth = value.length - storedSize(region.slot, at)
+        val growth = value.size - storedSize(region.slot, at)
         while (regions.sumOf { it.bytes } + growth > totalLimit) if (!evict(id, region.automatic)) return@locked TileWrite.STORAGE_FULL
         while (true) {
             if (receipt != null && !isChoiceCurrent(receipt)) return@locked TileWrite.GONE
             try {
-                storage.putString(tileKey(region.slot, at), value)
+                storage.putBytes(tileKey(region.slot, at), value)
                 break
             } catch (error: Throwable) {
                 // Browser storage errors can arrive as JavaScript exceptions on Wasm.
@@ -374,20 +376,20 @@ internal class OfflineRegionStore(
     private fun storedBytes(region: OfflineRegion): Long =
         (0 until plan(region).size).sumOf { storedSize(region.slot, it) }
 
-    private fun storedSize(slot: Int, at: Int): Long = stored(slot, at)?.length?.toLong() ?: 0L
+    private fun storedSize(slot: Int, at: Int): Long = stored(slot, at)?.size?.toLong() ?: 0L
 
-    private fun stored(slot: Int, at: Int): String? =
-        runCatching { storage.getStringOrNull(tileKey(slot, at)) }.getOrNull()
+    private fun stored(slot: Int, at: Int): ByteArray? =
+        runCatching { storage.getBytesOrNull(tileKey(slot, at)) }.getOrNull()
 
-    private fun encode(region: OfflineRegion, key: TileKey, bytes: ByteArray): String =
-        header(region, key, checksum(bytes)) + Base64.encode(bytes)
+    private fun encode(region: OfflineRegion, key: TileKey, bytes: ByteArray): ByteArray =
+        header(region, key, checksum(bytes)).encodeToByteArray() + bytes
 
     private fun decode(region: OfflineRegion, at: Int, key: TileKey): ByteArray? {
         val value = stored(region.slot, at) ?: return null
-        val end = value.indexOf('\n')
-        if (end < 0) return null
-        val bytes = runCatching { Base64.decode(value, end + 1) }.getOrNull() ?: return null
-        return bytes.takeIf { value.startsWith(header(region, key, checksum(it))) }
+        val end = value.indexOf('\n'.code.toByte())
+        if (end !in 0 until MAX_TILE_HEADER_BYTES) return null
+        val bytes = value.copyOfRange(end + 1, value.size)
+        return bytes.takeIf { value.decodeToString(0, end + 1) == header(region, key, checksum(it)) }
     }
 
     private fun header(region: OfflineRegion, key: TileKey, checksum: String) =

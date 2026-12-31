@@ -514,7 +514,7 @@ internal class OfflineRegions(
             val at = (head.start(index) - from).toInt()
             val tile = bytes.copyOfRange(at, at + head.sizes[index])
             // Anything that is not a map image must not be saved as one.
-            if (pngDimensions(tile) == null) return OfflineRegionFailure.INTERRUPTED
+            if (tileDimensions(tile) == null) return OfflineRegionFailure.INTERRUPTED
             when (store.putTile(id, keys[index], tile, request.receipt)) {
                 TileWrite.STORED -> download = download?.let { it.copy(done = it.done + tile.size) }
                 TileWrite.STORAGE_FULL -> return OfflineRegionFailure.STORAGE_FULL

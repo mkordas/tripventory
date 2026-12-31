@@ -28,13 +28,18 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
     actual override suspend fun awaitPersistence() = Unit
 
     actual override fun getStringOrNull(key: String): String? =
-        file(key)?.takeIf { it.isFile }?.readText(Charsets.UTF_8)
+        getBytesOrNull(key)?.toString(Charsets.UTF_8)
 
-    actual override fun putString(key: String, value: String) {
+    actual override fun getBytesOrNull(key: String): ByteArray? =
+        file(key)?.takeIf { it.isFile }?.readBytes()
+
+    actual override fun putString(key: String, value: String) = putBytes(key, value.toByteArray(Charsets.UTF_8))
+
+    actual override fun putBytes(key: String, value: ByteArray) {
         val target = file(key) ?: throw IOException("Offline storage is not open")
         val temp = File(target.parentFile, target.name + TMP)
         try {
-            temp.writeText(value, Charsets.UTF_8)
+            temp.writeBytes(value)
             if (!temp.renameTo(target)) {
                 target.delete()
                 if (!temp.renameTo(target)) throw IOException("Could not replace offline file")

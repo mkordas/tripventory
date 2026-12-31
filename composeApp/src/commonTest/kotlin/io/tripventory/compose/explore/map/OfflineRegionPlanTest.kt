@@ -52,7 +52,7 @@ class OfflineRegionPlanTest {
         assertEquals(5, pack.detailFor(1_000_000))
         assertEquals(4, pack.detailFor(50_000)) // whole levels only
         assertNull(pack.detailFor(1_000))
-        assertTrue(pack.storedBytes(4) in 12_000..13_000)
+        assertTrue(pack.storedBytes(4) in 9_000L..9_200L) // the images and a short header each, nothing re-encoded
     }
 
     private fun box(west: Float, south: Float, east: Float, north: Float) =

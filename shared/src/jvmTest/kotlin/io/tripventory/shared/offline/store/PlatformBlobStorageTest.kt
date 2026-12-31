@@ -5,6 +5,7 @@ import kotlinx.coroutines.test.runTest
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
@@ -31,6 +32,22 @@ class PlatformBlobStorageTest {
         second.remove("a/b:c")
         assertNull(second.getStringOrNull("a/b:c"))
         assertNull(second.getStringOrNull("never"))
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun `bytes are stored as they are, without text encoding`() = runTest {
+        val dir = createTempDirectory("blob").toFile()
+        val bytes = ByteArray(1_000) { it.toByte() }
+        opened(dir).also { assertTrue(it.open()) }.putBytes("tile", bytes)
+
+        val second = opened(dir).also { assertTrue(it.open()) }
+        assertContentEquals(bytes, second.getBytesOrNull("tile"))
+        assertEquals(1_000L, dir.walk().filter { it.isFile }.sumOf { it.length() })
+        second.putString("tile", "text")
+        assertEquals("text", second.getStringOrNull("tile"))
+        second.remove("tile")
+        assertNull(second.getBytesOrNull("tile"))
         dir.deleteRecursively()
     }
 

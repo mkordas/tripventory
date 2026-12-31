@@ -4,11 +4,15 @@ package io.tripventory.shared.offline.store
 
 import io.tripventory.shared.offline.OfflineCacheStorage
 import kotlinx.cinterop.ObjCObjectVar
+import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
+import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
 import platform.Foundation.NSApplicationSupportDirectory
+import platform.Foundation.NSData
+import platform.Foundation.NSDataWritingAtomic
 import platform.Foundation.NSError
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSString
@@ -19,6 +23,7 @@ import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.stringWithContentsOfFile
 import platform.Foundation.writeToFile
+import platform.posix.memcpy
 
 /** One file per key under Application Support (app-private, excluded from nothing the user manages). */
 actual class PlatformBlobStorage actual constructor(private val name: String) : OfflineCacheStorage {
@@ -51,12 +56,23 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         return NSString.stringWithContentsOfFile(file, NSUTF8StringEncoding, null)
     }
 
-    actual override fun putString(key: String, value: String) {
+    actual override fun getBytesOrNull(key: String): ByteArray? {
+        val data = path(key)?.let(NSFileManager.defaultManager::contentsAtPath) ?: return null
+        val bytes = ByteArray(data.length.toInt())
+        if (bytes.isNotEmpty()) bytes.usePinned { memcpy(it.addressOf(0), data.bytes, data.length) }
+        return bytes
+    }
+
+    actual override fun putString(key: String, value: String) = putBytes(key, value.encodeToByteArray())
+
+    actual override fun putBytes(key: String, value: ByteArray) {
         val file = path(key) ?: error("Offline storage is not open")
+        val data = if (value.isEmpty()) NSData()
+        else value.usePinned { NSData.create(bytes = it.addressOf(0), length = value.size.toULong()) }
         memScoped {
             val error = alloc<ObjCObjectVar<NSError?>>()
-            // atomically = true writes a temp file and renames it, so a crash never leaves a half-written value.
-            val ok = NSString.create(string = value).writeToFile(file, true, NSUTF8StringEncoding, error.ptr)
+            // Atomic: writes a temp file and renames it, so a crash never leaves a half-written value.
+            val ok = data.writeToFile(file, NSDataWritingAtomic, error.ptr)
             if (!ok) {
                 val reason = error.value?.localizedDescription ?: "write failed"
                 throw RuntimeException(if (error.value?.code == 640L) "quota: $reason" else reason)

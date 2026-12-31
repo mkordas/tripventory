@@ -8,7 +8,6 @@ import tempfile
 from types import SimpleNamespace
 import struct
 import unittest
-import zlib
 from unittest.mock import patch
 import urllib.error
 import xml.etree.ElementTree as ElementTree
@@ -22,19 +21,10 @@ import publish  # noqa: E402
 APP = ROOT / "composeApp/src/commonMain/kotlin/io/tripventory/compose"
 
 
-def png_chunk(kind, data):
-    return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data))
-
-
-def png_tile(marker=0):
-    # A genuine indexed-colour PNG, matching Mapnik png8 structure and 512px tile dimensions.
-    width=height=512
-    signature=b"\x89PNG\r\n\x1a\n"
-    ihdr=struct.pack(">IIBBBBB",width,height,8,3,0,0,0)
-    palette=bytes((15,30,45,230,220,210))
-    pixels=(b"\0"+bytes((marker,))*width)*height
-    return (signature+png_chunk(b"IHDR",ihdr)+png_chunk(b"PLTE",palette)
-             +png_chunk(b"IDAT",zlib.compress(pixels))+png_chunk(b"IEND",b""))
+def webp_tile(marker=0):
+    """The container and frame header render.py produces; the coded pixels are filler."""
+    frame=(1<<4|8<<5).to_bytes(3,"little")+b"\x9d\x01\x2a"+struct.pack("<HH",512,512)+bytes((marker,))*30
+    return b"RIFF"+struct.pack("<I",12+len(frame))+b"WEBPVP8 "+struct.pack("<I",len(frame))+frame
 
 
 class MapTilesTest(unittest.TestCase):
@@ -82,7 +72,7 @@ class MapTilesTest(unittest.TestCase):
     def test_index_is_what_the_app_bundles(self):
         with tempfile.TemporaryDirectory() as folder:
             folder=pathlib.Path(folder)
-            tile=png_tile()
+            tile=webp_tile()
             pack.write_country(folder,"MCO","20261231",[[3,2,4,4]],[tile],[[3,1,len(tile)]],3,[])
             made=json.loads(pack.index(folder,expected=["MCO"],require_packs=True))
         bundled=json.loads((ROOT / "composeApp/src/commonMain/composeResources/files/map/offline_countries.json").read_text())
@@ -114,10 +104,10 @@ class GcsRangePackTest(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.folder=pathlib.Path(self.temp.name)
-        self.png=png_tile()
-        self.second=png_tile(1)
-        pack.write_country(self.folder,"MCO","20261231",[[3,2,4,5]],[self.png,self.second],
-                           [[3,2,len(self.png)+len(self.second)]],3,[])
+        self.first=webp_tile()
+        self.second=webp_tile(1)
+        pack.write_country(self.folder,"MCO","20261231",[[3,2,4,5]],[self.first,self.second],
+                           [[3,2,len(self.first)+len(self.second)]],3,[])
         self.entry=json.loads((self.folder/"MCO.json").read_text())
         self.file=(self.folder/"MCO.pack").read_bytes()
         self.url="https://storage.googleapis.com/maps-example/countries/20261231/MCO.pack"
@@ -127,35 +117,29 @@ class GcsRangePackTest(unittest.TestCase):
         self.assertEqual(self.file[:4],b"TVP1")
         self.assertEqual(hashlib.sha256(self.file).hexdigest(),self.entry["packSha256"])
         head=json.loads(self.file[8:self.entry["head"]])
-        self.assertEqual(head["hashes"],[hashlib.sha256(self.png).hexdigest(),hashlib.sha256(self.second).hexdigest()])
+        self.assertEqual(head["hashes"],[hashlib.sha256(self.first).hexdigest(),hashlib.sha256(self.second).hexdigest()])
         (self.folder/"MCO.pack").write_bytes(self.file[:-1]+b"y")
         with self.assertRaisesRegex(ValueError,"Tile digest mismatch"):
             pack.validate_pack(self.folder/"MCO.pack","MCO",self.entry)
 
-    def test_png_structure_and_bounded_decode_are_required_before_pinning(self):
-        image=self.png
-        self.assertTrue(pack._png(image))
-        self.assertTrue(pack._png(self.second))
-        header=image[:33]
-        palette=image[33:51]
-        end=png_chunk(b"IEND",b"")
+    def test_only_one_whole_lossy_image_is_pinned(self):
+        image=self.first
+        self.assertTrue(pack._webp(image))
+        def changed(at,value): return image[:at]+value+image[at+len(value):]
         invalid = (
-            image[:24], image[:-1], image+b"x",  # fake header, truncated, trailing bytes
-            image[:29]+bytes((image[29]^1,))+image[30:],  # IHDR CRC
-            header+header[8:]+image[33:],  # duplicate IHDR
-            header+image[51:],  # indexed without palette
-            image[:-12],  # no IEND
-            header+palette+png_chunk(b"IDAT",b"not-zlib")+end,
-            header+palette+png_chunk(b"IDAT",zlib.compress(b"\0"*270000))+end,
-            header+palette+png_chunk(b"IDAT",zlib.compress((b"\x05"+bytes(512))*512))+end,
-            header+palette+png_chunk(b"IDAT",zlib.compress(b"\0"*512))+end,
-            header+palette+png_chunk(b"IDAT",zlib.compress((b"\0"+bytes(512))*512)+b"x")+end,
-            header+palette+png_chunk(b"IDAT",b"")+png_chunk(b"tEXt",b"key\0value")+image[51:],
+            image[:24], image[:-1], image+b"x",  # truncated, trailing bytes
+            b"\x89PNG\r\n\x1a\n"+bytes(60),
+            changed(12,b"VP8L"), changed(12,b"VP8X"),  # lossless, or with alpha, animation or metadata
+            changed(16,struct.pack("<I",12)),  # frame shorter than its container
+            changed(20,bytes((image[20]|1,))),  # not a key frame
+            changed(20,bytes((image[20]&~16,))),  # hidden frame
+            changed(20,b"\xf0\xff\xff"),  # first partition longer than the frame
+            changed(23,b"\0"), changed(26,struct.pack("<H",256)), changed(28,struct.pack("<H",512|1<<14)),
         )
         for candidate in invalid:
-            with self.subTest(length=len(candidate)):
-                self.assertFalse(pack._png(candidate))
-                with self.assertRaisesRegex(ValueError,"Invalid country PNG"):
+            with self.subTest(candidate=candidate[:32]):
+                self.assertFalse(pack._webp(candidate))
+                with self.assertRaisesRegex(ValueError,"Invalid country image"):
                     pack.write_country(self.folder,"SGP","20261231",[[3,2,4,4]],[candidate],
                                        [[3,1,len(candidate)]],3,[])
 

@@ -33,11 +33,15 @@ internal class VerifiedRangeFixture(
 }
 
 class OfflineStaticCountryTest {
-    private fun png(marker: Byte) = ByteArray(33).also {
-        byteArrayOf(0x89.toByte(), 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a).copyInto(it)
-        it[18] = 2; it[22] = 2; it[32] = marker
+    /** The start of a 512 px lossy WebP. */
+    private fun webp(marker: Byte) = ByteArray(33).also {
+        "RIFF".encodeToByteArray().copyInto(it)
+        it[4] = 25
+        "WEBPVP8 ".encodeToByteArray().copyInto(it, 8)
+        byteArrayOf(0x9d.toByte(), 0x01, 0x2a, 0, 2, 0, 2).copyInto(it, 23)
+        it[32] = marker
     }
-    private val fixture = VerifiedRangeFixture("POL","20261231", listOf(png(1),png(2),png(3),png(4)),
+    private val fixture = VerifiedRangeFixture("POL","20261231", listOf(webp(1),webp(2),webp(3),webp(4)),
         "[[3,2,4,6],[4,5,9,9]]","[[3,3,99],[4,1,33]]")
     private val head get() = fixture.head
 

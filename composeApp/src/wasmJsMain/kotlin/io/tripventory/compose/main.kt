@@ -81,8 +81,8 @@ private external fun syntheticEarthMisaligned(): Boolean
 
 // Evidence-only maps for saved countries, on the same loopback terms: generated pixels, no provider, no URL.
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("() => { const f=window.TRIPVENTORY_SYNTHETIC_REGIONS; return (['localhost','127.0.0.1','[::1]'].includes(location.hostname) && f?.marker === 'TV-834-SYNTHETIC' && typeof f.png === 'string' && f.png.length <= 87382) ? f.png : ''; }")
-private external fun syntheticRegionPng(): String
+@JsFun("() => { const f=window.TRIPVENTORY_SYNTHETIC_REGIONS; return (['localhost','127.0.0.1','[::1]'].includes(location.hostname) && f?.marker === 'TV-834-SYNTHETIC' && typeof f.image === 'string' && f.image.length <= 87382) ? f.image : ''; }")
+private external fun syntheticRegionImage(): String
 
 /** 'ok' while the test still grants requests, then 'hold' or 'fail'. */
 @OptIn(ExperimentalWasmJsInterop::class)
@@ -91,17 +91,17 @@ private external fun takeSyntheticRegionTile(): String
 
 @OptIn(ExperimentalEncodingApi::class)
 private fun localRegionEvidenceSource(): OfflineTileSource? {
-    val png = syntheticRegionPng().takeIf { it.isNotEmpty() }
+    val image = syntheticRegionImage().takeIf { it.isNotEmpty() }
         ?.let { runCatching { Base64.decode(it) }.getOrNull() } ?: return null
     val packs = listOf(
-        SyntheticPack("GHA", west = -6.0, south = 2.0, east = 4.0, north = 13.0, cities = listOf("Accra", "Kumasi", "Tamale", "Tema")) { png },
-        SyntheticPack("DEU", west = 5.9, south = 47.3, east = 15.0, north = 55.0, maxZoom = 6, cities = listOf("Berlin", "Hamburg")) { png },
-        SyntheticPack("SGP", west = 103.6, south = 1.2, east = 104.0, north = 1.5, maxZoom = 9) { png },
-        SyntheticPack("PRT", west = -9.5, south = 37.0, east = -6.2, north = 42.1, maxZoom = 6) { png },
-        SyntheticPack("JPN", west = 129.0, south = 31.0, east = 145.8, north = 45.5, maxZoom = 6) { png },
-        SyntheticPack("NOR", west = 4.6, south = 58.0, east = 31.0, north = 71.2, maxZoom = 5) { png },
+        SyntheticPack("GHA", west = -6.0, south = 2.0, east = 4.0, north = 13.0, cities = listOf("Accra", "Kumasi", "Tamale", "Tema")) { image },
+        SyntheticPack("DEU", west = 5.9, south = 47.3, east = 15.0, north = 55.0, maxZoom = 6, cities = listOf("Berlin", "Hamburg")) { image },
+        SyntheticPack("SGP", west = 103.6, south = 1.2, east = 104.0, north = 1.5, maxZoom = 9) { image },
+        SyntheticPack("PRT", west = -9.5, south = 37.0, east = -6.2, north = 42.1, maxZoom = 6) { image },
+        SyntheticPack("JPN", west = 129.0, south = 31.0, east = 145.8, north = 45.5, maxZoom = 6) { image },
+        SyntheticPack("NOR", west = 4.6, south = 58.0, east = 31.0, north = 71.2, maxZoom = 5) { image },
     )
-    return syntheticRegionSource(Clock.System.now(), packs) { _, _, bytes ->
+    return syntheticRegionSource(Clock.System.now(), packs, batchBytes = 4 * image.size) { _, _, bytes ->
         var turn = takeSyntheticRegionTile()
         while (turn == "hold") {
             delay(100L)

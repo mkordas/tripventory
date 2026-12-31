@@ -38,8 +38,8 @@ internal class OfflineCountryPack(
     val packSha256: String? = null,
 ) {
     class Level(val zoom: Int, val tiles: Int, val bytes: Long) {
-        /** What the level takes on the device: tiles are kept as text, each with a short header. */
-        val storedBytes: Long get() = bytes * 4 / 3 + tiles * (STORED_HEADER_BYTES + 3)
+        /** What the level takes on the device: each tile has a short header. */
+        val storedBytes: Long get() = bytes + tiles * MAX_TILE_HEADER_BYTES
     }
 
     init { require(headBytes > 8 && levels.isNotEmpty()) }
@@ -59,10 +59,6 @@ internal class OfflineCountryPack(
     }
 
     fun storedBytes(throughZoom: Int): Long = levels.filter { it.zoom <= throughZoom }.sumOf { it.storedBytes }
-
-    private companion object {
-        const val STORED_HEADER_BYTES = 64L
-    }
 }
 
 /** The published edition: where the country files are and what each holds. Empty until an edition is published. */
@@ -215,7 +211,7 @@ internal class KtorOfflinePackReader(
         if (result !is TileFetchResult.Ok) return@withLock result
         for (i in first until after) {
             val tile = result.bytes.copyOfRange((head.start(i) - from).toInt(), (head.start(i + 1) - from).toInt())
-            if (contentSha256Hex(tile) != head.hashes[i] || pngDimensions(tile) != (512 to 512)) return@withLock deny(403)
+            if (contentSha256Hex(tile) != head.hashes[i] || tileDimensions(tile) != (512 to 512)) return@withLock deny(403)
         }
         result
     }
