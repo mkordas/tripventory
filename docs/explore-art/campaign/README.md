@@ -23,7 +23,7 @@ From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each 
 | 11 | TV-847 | unesco-cultural/03 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-847.md) |
 | 12 | TV-848 | unesco-cultural/04 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-848.md) |
 | 13 | TV-849 | unesco-cultural/05 | 39 | 39 | 39 | 39 | 1 | [Awaiting owner review](../../implementation/status/TV-849.md) |
-| 14 | TV-850 | unesco-cultural/06 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-850.md) |
+| 14 | TV-850 | unesco-cultural/06 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-850.md) |
 | 15 | TV-851 | unesco-cultural/07 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 16 | TV-852 | unesco-cultural/08 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 17 | TV-853 | unesco-cultural/09 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -282,4 +282,13 @@ The JVM map and detail views show Shibam’s tower houses, the Jam minaret in it
 
 ## TV-850
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/1e38f555faa4046550d4118c6091b2c2862b2340) adds 39 drawings with 99 source citations. Queued for combined G5 review.
+
+- [app](14/app.png) · [comparison-1](14/comparison-1.png) · [comparison-2](14/comparison-2.png) · [comparison-3](14/comparison-3.png) · [dark-1](14/dark-1.png) · [dark-2](14/dark-2.png) · [dark-3](14/dark-3.png) · [detail](14/detail.png) · [map](14/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/06) cover 42 blind answers. The first reviewer matched 37 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/06/contact-sheet.png) has SHA-256 `c9c71198f328a3a632be712dd225177cc85237be9950351e45db713190cf73f8`. The preview uses 62,749 bytes plus a 955-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 439 keys and opens 67 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv850-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+The approved Bali landscape remains unchanged. The Sangiran motif is a documented Stegodon molar. Chengde passed on the second blind review after emphasizing the wooded hill and double crown. Dholavira passed on the third review with foreground wall courses framing the dry reservoir. Earlier selections remain in each record.
+
+The JVM map markers and corresponding cards show the Temple of Heaven, the Great Wall, Nan Madol and Agra Fort. At this zoom the map omits the small island under the Nan Madol marker. All thirteen earlier shards passed validation.
