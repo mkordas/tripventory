@@ -1053,11 +1053,15 @@
           const a = document.createElement("a"); a.href = s.place.href; a.textContent = s.place.name;
           h.appendChild(a);
           const details = [s.place.countries, Number.isFinite(s.place.score) ? s.place.score + " / 100" : ""];
-          p.textContent = [...details.filter(Boolean), s.reason].join(" · ");
+          const meta = document.createElement("span");
+          meta.className = "small tnum";
+          meta.textContent = details.filter(Boolean).join(" · ");
+          meta.hidden = !meta.textContent;
+          p.textContent = s.reason;
           const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-mini";
           btn.textContent = t("js.wn.exclude");
           btn.addEventListener("click", () => { excluded.add(s.place.slug); renderWhereNext(); });
-          card.append(ey, h, p, btn);
+          card.append(ey, h, meta, p, btn);
         }
         results.appendChild(card);
       });
