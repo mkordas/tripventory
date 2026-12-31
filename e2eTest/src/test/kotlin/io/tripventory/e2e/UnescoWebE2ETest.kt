@@ -123,16 +123,37 @@ class UnescoWebE2ETest : WebE2ESupport() {
         waitForCollectionsAnchor(page)
     }
 
+    /** One physical click after the actual deep-link relocation and canvas hover have settled. */
+    private fun Locator.clickWorldSetToggle() {
+        val bottomInset = if (checkNotNull(page.viewportSize()).width < 600) 112.0 else 0.0
+        scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        assertThat(this).hasAttribute("aria-label", "Show items")
+        check(isEnabled()) { "World collection disclosure is disabled" }
+        var target = requireStablePaintedBounds(browserBottomInset = bottomInset, verticalInset = 0.0, reframeOnShift = true)
+        repeat(4) {
+            page.mouse().move(target.x + target.width / 2.0, target.y + target.height / 2.0)
+            val hovered = requireStablePaintedBounds(browserBottomInset = bottomInset, verticalInset = 0.0, reframeOnShift = true)
+            // A hover may itself trigger a Compose frame. Only click if the actual
+            // painted control is still precisely under the pointer after that frame.
+            if (kotlin.math.abs(hovered.x - target.x) < 1.0 && kotlin.math.abs(hovered.y - target.y) < 1.0 &&
+                kotlin.math.abs(hovered.width - target.width) < 1.0 && kotlin.math.abs(hovered.height - target.height) < 1.0) {
+                page.mouse().click(hovered.x + hovered.width / 2.0, hovered.y + hovered.height / 2.0,
+                    com.microsoft.playwright.Mouse.ClickOptions().setDelay(50.0))
+                assertThat(this).hasAttribute("aria-label", "Hide items")
+                return
+            }
+            target = hovered
+        }
+        error("World collection disclosure moved during physical hover")
+    }
+
     @Test
     @Tag("smoke")
     fun `curated collection shows bounded read only member rows`() = withFailureArtifact {
         openCollectionDeepLink()
         val toggle = page.locator("#world-set-toggle-unesco-heritage")
         // The direct Collections anchor can settle before the button's painted frame.
-        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
-        assertThat(toggle).hasAttribute("aria-label", "Show items")
-        toggle.clickPaintedControl("main-scroll-list")
-        assertThat(toggle).hasAttribute("aria-label", "Hide items")
+        toggle.clickWorldSetToggle()
         val unescoRows = page.locator("[id^=world-set-member-unesco-heritage-]")
         val iconRows = page.locator("[id^=world-set-member-unesco-sights-]")
         assertThat(unescoRows).hasCount(30)
@@ -445,10 +466,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val toggle = page.locator("#world-set-toggle-unesco-sights")
         val rows = page.locator("[id^=world-set-member-unesco-sights-]")
         val pager = page.locator("#world-set-more-unesco-sights")
-        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
         assertThat(rows).hasCount(0)
-        toggle.clickPaintedControl("main-scroll-list")
-        assertThat(toggle).hasAttribute("aria-label", "Hide items")
+        toggle.clickWorldSetToggle()
         val taj = rows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(taj).hasCount(1, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
@@ -467,12 +486,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Expansion is local UI state and the remount must not race a conditional toggle.
         page.reload()
         assertThat(progress).containsText("1 / 250", progressTimeout)
-        toggle.scrollComposeInMainList()
-        assertThat(toggle).hasAttribute("aria-label", "Show items")
+        waitForCollectionsAnchor(page)
         assertThat(pager).hasCount(0)
         assertThat(rows).hasCount(0)
-        toggle.clickPaintedControl("main-scroll-list")
-        assertThat(toggle).hasAttribute("aria-label", "Hide items")
+        toggle.clickWorldSetToggle()
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,
             com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
@@ -673,12 +690,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             // Geometry-only settling can still hit stale Compose accessibility
             // coordinates while the collection canvas is remeasuring. Use the
             // same actual painted-control witness as the bounded-member test.
-            toggle.scrollComposeInMainList(minimumStableMillis = 350L)
-            assertThat(toggle).hasAttribute("aria-label", "Show items")
-            toggle.clickPaintedControl("main-scroll-list")
-            // One explicit click must actually change the disclosure state;
-            // never retry the click or infer expansion from a later filter.
-            assertThat(toggle).hasAttribute("aria-label", "Hide items")
+            toggle.clickWorldSetToggle()
             mixed.waitFor()
         }
         if (evidenceRequested("unesco-summary-wide")) {

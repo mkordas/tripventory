@@ -1221,14 +1221,27 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val map = page.locator("#explore-sight-map")
         map.requireFramedExploreMap()
         val phone = checkNotNull(page.viewportSize()).width < 520
-        if (phone) {
+        val selectedPhoneMap = if (phone) {
+            // The caller has physically expanded PEEK back to HALF. On this short map
+            // the serial parent must hang BELOW the map, exactly like the Matterhorn
+            // card: floating here would cover both the parent and its component pins.
+            // The taller PEEK floating-card contract is independently asserted above.
+            val navigation = page.locator("#navigation-explore")
+            assertThat(page.locator("#explore-sheet-collapse")).isVisible()
             page.waitForCondition {
                 val mapBox = map.boundingBox() ?: return@waitForCondition false
                 val cardBox = preview.boundingBox() ?: return@waitForCondition false
-                // The phone card floats inside the map and leaves a usable band above it.
-                cardBox.y - mapBox.y >= 100.0 && cardBox.y + cardBox.height <= mapBox.y + mapBox.height + 1.0
+                val control = zoom.boundingBox() ?: return@waitForCondition false
+                val nav = navigation.boundingBox() ?: return@waitForCondition false
+                val gap = cardBox.y - (mapBox.y + mapBox.height)
+                mapBox.height in 150.0..339.0 && gap in -1.0..16.0 &&
+                    cardBox.y >= control.y + control.height - 1.0 &&
+                    cardBox.x >= mapBox.x - 1.0 && cardBox.x + cardBox.width <= mapBox.x + mapBox.width + 1.0 &&
+                    cardBox.width >= mapBox.width - 16.0 && cardBox.height > 0.0 &&
+                    cardBox.y + cardBox.height <= nav.y + 1.0
             }
-        }
+            stablePhoneMapFrame()
+        } else null
 
         // A settling camera can dispose a previously visible Compose node. Resolve
         // the exposed pin and its actual pointer coordinates together on each frame.
@@ -1297,6 +1310,12 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertEquals(expectedParent, preview.getAttribute("id"))
         assertEquals(1, page.locator("[id^='explore-marker-preview-']").count())
         assertTrue(page.url().endsWith("#/explore"))
+        if (selectedPhoneMap != null) {
+            val after = stablePhoneMapFrame()
+            assertPhoneMapLayoutUnchanged(selectedPhoneMap, after)
+            assertEquals(selectedPhoneMap.mapX, after.mapX, 1.0, "A serial component tap must not scroll the map horizontally")
+            assertEquals(selectedPhoneMap.mapY, after.mapY, 1.0, "A serial component tap must not scroll the map vertically")
+        }
     }
 
     @Test
