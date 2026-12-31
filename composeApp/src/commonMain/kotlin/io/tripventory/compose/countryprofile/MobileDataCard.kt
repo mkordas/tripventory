@@ -18,7 +18,7 @@ import io.tripventory.compose.UiTextCountryProfile
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.shared.connect.*
-import io.tripventory.shared.countryprofile.CountryProfileDto
+import io.tripventory.shared.countryprofile.ChecklistItemDto
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -59,10 +59,12 @@ private val carriers = mapOf(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun MobileDataCard(
-    profile: CountryProfileDto,
+    mapKey: String,
+    name: String,
     state: MobileState,
     directory: TravellerDirectory,
-    toggle: (String, Boolean) -> Unit,
+    item: ChecklistItemDto? = null,
+    toggle: ((String, Boolean) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val uri = LocalUriHandler.current
@@ -70,10 +72,10 @@ internal fun MobileDataCard(
     val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val advice = state.rules.decide(Visit(
-        profile.mapKey, today, state.line,
+        mapKey, today, state.line,
         network = if (state.onboard) Network.ONBOARD else Network.LAND,
         alternativeTariff = state.alternative,
-        alreadyConnected = profile.checklist.any { it.key == "mobile-data" && it.completed },
+        alreadyConnected = item?.completed == true,
     ), today)
     val color = if (advice.verdict == Verdict.INCLUDED) MaterialTheme.colorScheme.primary
         else MaterialTheme.colorScheme.tertiary
@@ -115,7 +117,7 @@ internal fun MobileDataCard(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp).testTag("cp-mobile-details"),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("$title · ${profile.name}", style = MaterialTheme.typography.titleLarge)
+            Text("$title · $name", style = MaterialTheme.typography.titleLarge)
             Text("SIM · ${line ?: "?"} · $today")
             Text(verdict, color = color)
             if (advice.verdict != Verdict.INCLUDED) Text(warning)
@@ -138,13 +140,13 @@ internal fun MobileDataCard(
                 label = { Text(strings.text("cp.net.onboard")) }, modifier = Modifier.testTag("cp-mobile-onboard"))
             FilterChip(state.alternative, { state.alternative = !state.alternative },
                 label = { Text(strings.text("cp.net.alternative")) })
-            profile.checklist.find { it.key == "mobile-data" }?.let { item ->
+            if (item != null && toggle != null) {
                 FilterChip(item.completed, { toggle(item.key, !item.completed) },
                     label = { Text(strings.text("cp.net.done")) }, modifier = Modifier.testTag("cp-mobile-done"))
             }
             Text(strings.text("cp.net.calls"))
             if (!state.onboard) Text(strings.text("cp.net.ship"))
-            if (profile.mapKey == "SABA") Text(strings.text("cp.net.saba"))
+            if (mapKey == "SABA") Text(strings.text("cp.net.saba"))
             if (state.line == "POL") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     carriers.forEach { (name, url) ->
@@ -154,7 +156,7 @@ internal fun MobileDataCard(
             }
             Text(strings.text("cp.net.setup"))
             Text(strings.text("cp.net.other"))
-            TextButton({ uri.openUri(state.rules.source(profile.mapKey)) }) {
+            TextButton({ uri.openUri(state.rules.source(mapKey)) }) {
                 Text("European Commission · $CHECKED")
             }
             Text("Tripventory Connect", style = MaterialTheme.typography.labelSmall)

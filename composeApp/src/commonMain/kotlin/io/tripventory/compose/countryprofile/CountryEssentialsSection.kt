@@ -420,7 +420,10 @@ internal fun CountryEssentialsSection(
             }
         } }
 
-        MobileDataCard(profile, mobile, directory, onToggleChecklist)
+        MobileDataCard(
+            profile.mapKey, profile.name, mobile, directory,
+            profile.checklist.find { it.key == "mobile-data" }, onToggleChecklist,
+        )
 
         // Pocket-reference FX card
         val localCurr = ess.currencies.firstOrNull()
