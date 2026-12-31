@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1271": {
-      "owner": "dot-tv834-rollover-01010044",
-      "expectedHead": "5c66eea0d405eddcc243c191fbf78915abf0d281",
-      "baseHead": "b6372a5d83e356b379b500b58cfa2ac6f013a92d",
-      "leaseUntil": "2026-12-31T23:53:24.016Z"
-    }
-  }
+  "leases": {}
 }
