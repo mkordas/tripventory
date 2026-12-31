@@ -1,5 +1,6 @@
 package io.tripventory.android
 
+import android.util.Log
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
@@ -29,15 +30,30 @@ class AddFlightScreenSmokeTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    // These markers are captured in the existing per-test logcat artifacts. They record only
+    // fixed test stages, not UI content or input data. A missing END identifies the operation
+    // in progress when the original failure escaped; it does not swallow or retry that failure.
+    private inline fun <T> stage(name: String, action: () -> T): T {
+        Log.i("TripventoryUiStages", "BEGIN $name")
+        val result = action()
+        Log.i("TripventoryUiStages", "END $name")
+        return result
+    }
+
     @Test
     fun addFlightScreenAndAccessibleFieldsAreVisible() {
         // The route is kept in memory for the whole test process, so every test selects its own screen first.
-        composeRule.onNodeWithTag("navigation-flights").performClick()
-        composeRule.onNodeWithTag("open-flight-editor").assertIsDisplayed().performClick()
-        composeRule.onNodeWithText("Origin airport", substring = true).fetchSemanticsNode()
-        composeRule.onNodeWithText("Departure date").fetchSemanticsNode()
-        composeRule.onNodeWithTag("origin-airport-field").performTextInput("KRK")
-        composeRule.onNodeWithText("Destination airport").fetchSemanticsNode()
+        stage("flight.navigate") { composeRule.onNodeWithTag("navigation-flights").performClick() }
+        val editor = stage("flight.editor-visible") {
+            composeRule.onNodeWithTag("open-flight-editor").assertIsDisplayed()
+        }
+        stage("flight.open-editor") { editor.performClick() }
+        stage("flight.origin-semantics") {
+            composeRule.onNodeWithText("Origin airport", substring = true).fetchSemanticsNode()
+        }
+        stage("flight.date-semantics") { composeRule.onNodeWithText("Departure date").fetchSemanticsNode() }
+        stage("flight.origin-text-input") { composeRule.onNodeWithTag("origin-airport-field").performTextInput("KRK") }
+        stage("flight.destination-semantics") { composeRule.onNodeWithText("Destination airport").fetchSemanticsNode() }
     }
 
     @Test
@@ -50,38 +66,54 @@ class AddFlightScreenSmokeTest {
 
     @Test
     fun roadTripCaptureAndHistoricalEntryControlsExistInTheSharedAndroidUi() {
-        composeRule.onNodeWithTag("navigation-road_trips").performClick()
-        composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasText("Trips"))
-        composeRule.onAllNodesWithText("Trips").get(0).assertIsDisplayed()
+        stage("trips.navigate") { composeRule.onNodeWithTag("navigation-road_trips").performClick() }
+        stage("trips.scroll-heading") {
+            composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasText("Trips"))
+        }
+        stage("trips.heading-visible") { composeRule.onAllNodesWithText("Trips").get(0).assertIsDisplayed() }
         val record = composeRule.onNodeWithTag("road-trip-record-button")
-        record.assertDoesNotExist()
-        composeRule.onNodeWithTag("road-trip-show-record").assertIsDisplayed().performClick()
-        record.assertIsEnabled()
-        composeRule.onNode(
-            hasContentDescription("Dismiss") and hasAnyAncestor(hasTestTag("road-trip-record-card"))
-        ).performClick()
-        record.assertDoesNotExist()
-        composeRule.onNodeWithTag("road-trip-show-record").assertIsDisplayed()
+        stage("trips.record-open") {
+            record.assertDoesNotExist()
+            composeRule.onNodeWithTag("road-trip-show-record").assertIsDisplayed().performClick()
+            record.assertIsEnabled()
+        }
+        stage("trips.record-dismiss") {
+            composeRule.onNode(
+                hasContentDescription("Dismiss") and hasAnyAncestor(hasTestTag("road-trip-record-card"))
+            ).performClick()
+            record.assertDoesNotExist()
+            composeRule.onNodeWithTag("road-trip-show-record").assertIsDisplayed()
+        }
         // Compact windows start with a single action. Wide windows already show the fields.
         val editor = composeRule.onNodeWithTag("road-trip-editor")
-        if (hasClickAction().matches(editor.fetchSemanticsNode())) {
-            composeRule.onNodeWithTag("road-trip-city-search").assertDoesNotExist()
-            composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasTestTag("road-trip-editor"))
-            editor.assertIsDisplayed().performClick()
+        if (stage("trips.editor-semantics") { hasClickAction().matches(editor.fetchSemanticsNode()) }) {
+            stage("trips.editor-expand") {
+                composeRule.onNodeWithTag("road-trip-city-search").assertDoesNotExist()
+                composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasTestTag("road-trip-editor"))
+                editor.assertIsDisplayed().performClick()
+            }
         }
-        composeRule.onNodeWithTag("road-trip-city-search").fetchSemanticsNode()
-        composeRule.onNodeWithTag("road-trip-dates").fetchSemanticsNode()
+        stage("trips.editor-fields") {
+            composeRule.onNodeWithTag("road-trip-city-search").fetchSemanticsNode()
+            composeRule.onNodeWithTag("road-trip-dates").fetchSemanticsNode()
+        }
         // The mode is a compact drop-down: open it, see another option, pick one, and the field shows the choice.
-        composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasTestTag("trip-mode"))
-        composeRule.onNodeWithTag("trip-mode").assertIsDisplayed().performClick()
+        stage("trips.mode-open") {
+            composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasTestTag("trip-mode"))
+            composeRule.onNodeWithTag("trip-mode").assertIsDisplayed().performClick()
+        }
         // Expose the menu option inside the popup scroll container on shorter phone windows.
-        composeRule.onNodeWithTag("trip-mode-HIKING").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("trip-mode-FERRY").performScrollTo().performClick()
+        stage("trips.mode-select") {
+            composeRule.onNodeWithTag("trip-mode-HIKING").performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithTag("trip-mode-FERRY").performScrollTo().performClick()
+        }
         // The dropdown anchor owns the action, its child owns the selected label.
-        composeRule.onNode(
-            hasText("Ferry") and hasAnyAncestor(hasTestTag("trip-mode")),
-            useUnmergedTree = true
-        ).assertIsDisplayed()
+        stage("trips.mode-confirm") {
+            composeRule.onNode(
+                hasText("Ferry") and hasAnyAncestor(hasTestTag("trip-mode")),
+                useUnmergedTree = true
+            ).assertIsDisplayed()
+        }
     }
 
     @Test
