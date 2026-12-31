@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:main-9681-web-e2e": {
+      "owner": "dot-p0-main-9681-1713",
+      "expectedHead": "250eeeabcbfce27992b1288b02a565d42c6349aa",
+      "baseHead": "250eeeabcbfce27992b1288b02a565d42c6349aa",
+      "leaseUntil": "2026-12-31T17:23:00Z"
+    }
+  }
 }
