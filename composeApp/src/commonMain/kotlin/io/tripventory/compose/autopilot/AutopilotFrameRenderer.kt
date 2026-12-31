@@ -112,8 +112,13 @@ object AutopilotFrameRenderer {
         if (allLats.isNotEmpty() && allLons.isNotEmpty()) {
             val minLat = allLats.min()
             val maxLat = allLats.max()
-            val minLon = allLons.min()
-            val maxLon = allLons.max()
+            val rawMinLon = allLons.min()
+            val rawMaxLon = allLons.max()
+            val wrappedLons = allLons.map { if (it < 0.0) it + 360.0 else it }
+            val acrossDateLine = (rawMaxLon - rawMinLon) > 180.0 &&
+                (wrappedLons.max() - wrappedLons.min()) < (rawMaxLon - rawMinLon)
+            val minLon = if (acrossDateLine) wrappedLons.min() else rawMinLon
+            val maxLon = if (acrossDateLine) wrappedLons.max() else rawMaxLon
             val padX = width * 0.14f
             val padTop = height * 0.18f
             val padBottom = height * 0.24f
@@ -123,7 +128,8 @@ object AutopilotFrameRenderer {
             val spanLat = (maxLat - minLat).coerceAtLeast(0.01)
 
             fun project(lat: Double, lon: Double): Pair<Float, Float> {
-                val u = ((lon - minLon) / spanLon).toFloat()
+                val adjLon = if (acrossDateLine && lon < 0.0) lon + 360.0 else lon
+                val u = ((adjLon - minLon) / spanLon).toFloat()
                 val v = (1.0 - (lat - minLat) / spanLat).toFloat()
                 val px = padX + u * usableW
                 val py = if (is3D) {
@@ -145,6 +151,7 @@ object AutopilotFrameRenderer {
                 for (i in 1 until take) {
                     val prev = run.samples[i - 1]
                     val curr = run.samples[i]
+                    if (!acrossDateLine && abs(curr.longitude - prev.longitude) > 180.0) continue
                     val (x0, y0) = project(prev.latitude, prev.longitude)
                     val (x1, y1) = project(curr.latitude, curr.longitude)
                     drawLine(pixels, width, height, x0, y0, x1, y1, color, thickness = if (is3D) 4 else 3)

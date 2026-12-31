@@ -20,7 +20,8 @@ private data class StoredPrivacyZoneList(
 
 /**
  * Account-scoped local persistence for Autopilot preferences (decoupling cold-start offline
- * capture from remote sync) and user-defined local privacy zones (R03 / AP18 / OD-07/08/60).
+ * capture from remote sync), granular consents (enabling process-death recovery), and
+ * user-defined local privacy zones (R03 / AP18 / OD-07/08/60).
  */
 class AutopilotLocalPreferencesStore(
     private val storage: OfflineCacheStorage?,
@@ -29,6 +30,7 @@ class AutopilotLocalPreferencesStore(
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val prefsKey = "tripventory.autopilot.prefs.v1.$accountNamespace"
     private val zonesKey = "tripventory.autopilot.privacy_zones.v1.$accountNamespace"
+    private val consentsKey = "tripventory.autopilot.consents.v1.$accountNamespace"
 
     fun loadPrefs(): Pair<AutopilotPreferencesDto, Boolean>? {
         val raw = storage?.getStringOrNull(prefsKey) ?: return null
@@ -38,6 +40,21 @@ class AutopilotLocalPreferencesStore(
 
     fun savePrefs(prefs: AutopilotPreferencesDto, pendingRemoteSync: Boolean) {
         storage?.putString(prefsKey, json.encodeToString(StoredLocalAutopilotPrefs(prefs, pendingRemoteSync)))
+    }
+
+    fun loadConsents(): io.tripventory.shared.autopilot.AutopilotConsentMatrix? {
+        val raw = storage?.getStringOrNull(consentsKey) ?: return null
+        return runCatching {
+            json.decodeFromString<io.tripventory.shared.autopilot.AutopilotConsentMatrix>(raw)
+        }.getOrNull()
+    }
+
+    fun saveConsents(matrix: io.tripventory.shared.autopilot.AutopilotConsentMatrix) {
+        storage?.putString(consentsKey, json.encodeToString(matrix))
+    }
+
+    fun clearConsents() {
+        storage?.remove(consentsKey)
     }
 
     fun loadPrivacyZones(): List<LocalPrivacyZone> {

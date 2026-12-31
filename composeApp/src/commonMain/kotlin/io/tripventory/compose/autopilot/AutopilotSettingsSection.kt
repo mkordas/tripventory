@@ -125,6 +125,12 @@ fun AutopilotSettingsSection(
                     onUpdatePrefs(prefs.copy(autoStartAfterFlight = it))
                 }
             }
+            Text(
+                text = strings.text(UiTextAutopilot.FLIGHT_POLICY_NOTE),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("autopilot-flight-policy-note")
+            )
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(

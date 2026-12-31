@@ -100,7 +100,7 @@ class AutopilotFlightCoordinator(
                     lastFixInTerminalByFlight[flight.segmentId] = latestSample.epochMillis
                     val depWindow = (flight.scheduledDepartureMs - 4 * HOUR_MS)..(flight.scheduledDepartureMs + HOUR_MS)
                     if (latestSample.epochMillis in depWindow &&
-                        (latestSample.speedMps ?: 0.0) < 30.0 &&
+                        latestSample.speedMps?.let { it.isFinite() && it in 0.0..29.999 } == true &&
                         latestSample.epochMillis > (departureFenceHitByFlight[flight.segmentId] ?: Long.MIN_VALUE)) {
                         departureFenceHitByFlight[flight.segmentId] = latestSample.epochMillis
                     }
@@ -190,7 +190,7 @@ class AutopilotFlightCoordinator(
         }
         val arrivedAtDestination = explicitLandingFixMs != null ||
             (arrDistM != null && arrDistM <= LandingDetector.FENCE_RADIUS_M &&
-                latestSample?.speedMps?.let { it >= 0.0 && it * 3.6 < LandingDetector.MAX_LANDING_GROUND_SPEED_KMH } == true)
+                (latestSample?.speedMps == null || latestSample.speedMps?.let { it.isFinite() && it >= 0.0 && it * 3.6 < LandingDetector.MAX_LANDING_GROUND_SPEED_KMH } == true))
         val landingFixMs = explicitLandingFixMs ?: if (arrivedAtDestination) latestSample?.epochMillis else null
 
         val lastTerminalMs = lastFixInTerminalByFlight[flight.segmentId]
@@ -217,7 +217,7 @@ class AutopilotFlightCoordinator(
                 arrivalFenceFixAtMs = landingFixMs,
                 arrivalFixLat = latestSample.latitude,
                 arrivalFixLon = latestSample.longitude,
-                groundSpeedKmh = (latestSample.speedMps ?: 0.0) * 3.6,
+                groundSpeedKmh = latestSample.speedMps?.takeIf { it.isFinite() && it >= 0.0 }?.times(3.6),
                 nowMs = nowMs
             )
         } else {

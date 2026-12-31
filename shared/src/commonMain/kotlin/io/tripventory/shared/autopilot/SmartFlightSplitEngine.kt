@@ -82,13 +82,15 @@ class LandingDetector {
         arrivalFenceFixAtMs: Long,
         arrivalFixLat: Double,
         arrivalFixLon: Double,
-        groundSpeedKmh: Double,
+        groundSpeedKmh: Double?,
         nowMs: Long
     ): LandingDecision {
         if (flight.status != "PLANNED") return LandingDecision.Ignore
         val distToArrM = AutopilotGeo.distanceMeters(arrivalFixLat, arrivalFixLon, flight.arrivalLat, flight.arrivalLon)
         if (!distToArrM.isFinite() || distToArrM > FENCE_RADIUS_M) return LandingDecision.Ignore
-        if (groundSpeedKmh >= MAX_LANDING_GROUND_SPEED_KMH) return LandingDecision.Ignore
+        if (groundSpeedKmh != null && (!groundSpeedKmh.isFinite() || groundSpeedKmh < 0.0 || groundSpeedKmh >= MAX_LANDING_GROUND_SPEED_KMH)) {
+            return LandingDecision.Ignore
+        }
 
         val earliestValid = flight.scheduledArrivalMs - 60 * MINUTE_MS
         val latestValid = flight.scheduledArrivalMs + 6 * HOUR_MS
@@ -104,7 +106,8 @@ class LandingDetector {
             arrivalFenceFixEarlyAtMs <= flight.scheduledDepartureMs + halfBlockMs
 
         val withinAutoWindow = arrivalFenceFixAtMs <= flight.scheduledArrivalMs + 90 * MINUTE_MS
-        val credibleAuto = leftDeparture && !wasAlreadyAtArrival && !flight.isShortOrHelicopter &&
+        val hasGroundSpeed = groundSpeedKmh != null
+        val credibleAuto = hasGroundSpeed && leftDeparture && !wasAlreadyAtArrival && !flight.isShortOrHelicopter &&
             !flight.isSameAirportLoop && withinAutoWindow
 
         return if (credibleAuto) {
@@ -118,6 +121,7 @@ class LandingDetector {
         } else {
             val why = when {
                 flight.isSameAirportLoop -> "SAME_AIRPORT_SCENIC_LOOP"
+                !hasGroundSpeed -> "MISSING_GROUND_SPEED"
                 flight.isShortOrHelicopter -> "SHORT_ROUTE_OR_HELICOPTER"
                 wasAlreadyAtArrival -> "ALREADY_AT_ARRIVAL_EARLY"
                 !leftDeparture -> "MISSING_DEPARTURE_EVIDENCE"
@@ -326,7 +330,7 @@ class SmartFlightSplitEngine(
         arrivalFenceFixAtMs: Long,
         arrivalFixLat: Double,
         arrivalFixLon: Double,
-        groundSpeedKmh: Double,
+        groundSpeedKmh: Double?,
         nowMs: Long
     ): LandingDecision = landingDetector.evaluate(
         flight, departureFenceFixAtMs, userTappedDeparted, arrivalFenceFixEarlyAtMs,
