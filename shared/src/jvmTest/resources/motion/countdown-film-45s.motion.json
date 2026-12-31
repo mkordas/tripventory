@@ -1,0 +1,3400 @@
+{
+  "schemaVersion": 2,
+  "capabilityVersion": "motion-composition-draft-2",
+  "revision": 1,
+  "purpose": "EDITORIAL_PUBLIC",
+  "format": "STORY_9_16",
+  "locale": "en",
+  "seed": 1251,
+  "context": {
+    "kind": "EDITORIAL_TOPIC",
+    "ref": "syn-film-countdown-45s"
+  },
+  "privacy": {},
+  "scenes": [
+    {
+      "id": "film_hook",
+      "frames": 180,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "hook_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "MAP_BACKGROUND",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ]
+          }
+        },
+        {
+          "id": "hook",
+          "placement": {
+            "width": 840,
+            "height": 120,
+            "anchor": "CENTER"
+          },
+          "content": {
+            "type": "TEXT",
+            "spans": [
+              {
+                "type": "KEY",
+                "key": "motion.travel.demo.hook",
+                "style": "EMPHASIS"
+              }
+            ]
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "question",
+          "placement": {
+            "width": 840,
+            "height": 140,
+            "anchor": "CENTER",
+            "y": 280
+          },
+          "content": {
+            "type": "TEXT",
+            "spans": [
+              {
+                "type": "KEY",
+                "key": "motion.travel.demo.question"
+              }
+            ]
+          },
+          "startFrame": 60
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "hook",
+          "property": "OPACITY",
+          "keyframes": [
+            {
+              "frame": 0,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 30,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "question",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 60,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 100,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              },
+              "easing": "EASE_IN_OUT_CUBIC"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "film_compare",
+      "frames": 180,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "compare_map",
+          "placement": {
+            "width": 1000,
+            "height": 420,
+            "y": 40
+          },
+          "content": {
+            "type": "MAP_BACKGROUND",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ]
+          }
+        },
+        {
+          "id": "compare_title",
+          "placement": {
+            "width": 880,
+            "height": 80,
+            "x": 60,
+            "y": 470
+          },
+          "content": {
+            "type": "TEXT",
+            "spans": [
+              {
+                "type": "KEY",
+                "key": "motion.travel.demo.title",
+                "style": "EMPHASIS"
+              }
+            ]
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "runway_label",
+          "placement": {
+            "width": 430,
+            "height": 50,
+            "x": 40,
+            "y": 560
+          },
+          "content": {
+            "type": "TEXT",
+            "spans": [
+              {
+                "type": "KEY",
+                "key": "motion.compare.runwayStrip"
+              }
+            ]
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "distance_label",
+          "placement": {
+            "width": 430,
+            "height": 50,
+            "x": 530,
+            "y": 560
+          },
+          "content": {
+            "type": "TEXT",
+            "spans": [
+              {
+                "type": "KEY",
+                "key": "motion.compare.endpointDistance"
+              }
+            ]
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "runway_stat",
+          "placement": {
+            "width": 430,
+            "height": 110,
+            "x": 40,
+            "y": 620
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "SYN-RWY-09 strip",
+            "value": 3700,
+            "unit": "m",
+            "method": "runway-strip"
+          }
+        },
+        {
+          "id": "distance_stat",
+          "placement": {
+            "width": 430,
+            "height": 110,
+            "x": 530,
+            "y": 620
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "SYN-RT-10 endpoints",
+            "value": 811,
+            "unit": "km",
+            "method": "great-circle"
+          }
+        },
+        {
+          "id": "compare_values",
+          "placement": {
+            "width": 900,
+            "height": 90,
+            "x": 50,
+            "y": 750
+          },
+          "content": {
+            "type": "COMPARISON",
+            "left": {
+              "amount": 3700,
+              "startFrame": 24,
+              "durationFrames": 90,
+              "unit": "m"
+            },
+            "right": {
+              "amount": 811000,
+              "startFrame": 24,
+              "durationFrames": 90,
+              "unit": "m"
+            }
+          }
+        },
+        {
+          "id": "compare_source",
+          "placement": {
+            "width": 900,
+            "height": 60,
+            "x": 50,
+            "y": 860
+          },
+          "content": {
+            "type": "TEXT",
+            "spans": [
+              {
+                "type": "KEY",
+                "key": "motion.travel.demo.source"
+              }
+            ]
+          },
+          "startFrame": 0
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "runway_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 0,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 40,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "distance_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 0,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 40,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rank_10",
+      "frames": 216,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "slot_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ],
+            "routes": [
+              {
+                "id": "syn_r10",
+                "rank": 10,
+                "distanceKm": 811,
+                "originLabel": "Quillon",
+                "destinationLabel": "Rivane",
+                "origin": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 54,
+                "durationFrames": 108
+              },
+              {
+                "id": "syn_r9",
+                "rank": 9,
+                "distanceKm": 2021,
+                "originLabel": "Ostara",
+                "destinationLabel": "Pelagos",
+                "origin": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 75000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 130000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r8",
+                "rank": 8,
+                "distanceKm": 3368,
+                "originLabel": "Mirelle",
+                "destinationLabel": "Norvia",
+                "origin": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 65000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r7",
+                "rank": 7,
+                "distanceKm": 4874,
+                "originLabel": "Kalei",
+                "destinationLabel": "Lumen",
+                "origin": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 55000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 126000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r6",
+                "rank": 6,
+                "distanceKm": 6334,
+                "originLabel": "Imara",
+                "destinationLabel": "Jorune",
+                "origin": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 45000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 122000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r5",
+                "rank": 5,
+                "distanceKm": 7611,
+                "originLabel": "Galea",
+                "destinationLabel": "Haven",
+                "origin": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 35000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 116000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r4",
+                "rank": 4,
+                "distanceKm": 8564,
+                "originLabel": "Eluna",
+                "destinationLabel": "Faron",
+                "origin": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 25000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 108000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r3",
+                "rank": 3,
+                "distanceKm": 9275,
+                "originLabel": "Cindra",
+                "destinationLabel": "Dorala",
+                "origin": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 15000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 100000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r2",
+                "rank": 2,
+                "distanceKm": 9452,
+                "originLabel": "Solace",
+                "destinationLabel": "Trellis",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 5000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 90000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              },
+              {
+                "id": "syn_r1",
+                "rank": 1,
+                "distanceKm": 9452,
+                "originLabel": "Asteria",
+                "destinationLabel": "Borealia",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 0
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              }
+            ]
+          }
+        },
+        {
+          "id": "slot_badge",
+          "placement": {
+            "width": 100,
+            "height": 52,
+            "x": 70,
+            "y": 76
+          },
+          "content": {
+            "type": "RANK_BADGE",
+            "rank": 10
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "slot_stat",
+          "placement": {
+            "width": 430,
+            "height": 130,
+            "x": 40,
+            "y": 590
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "Quillon to Rivane",
+            "value": 811,
+            "unit": "km",
+            "method": "great-circle"
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "slot_counter",
+          "placement": {
+            "width": 430,
+            "height": 90,
+            "x": 40,
+            "y": 730
+          },
+          "content": {
+            "type": "COUNTER",
+            "value": {
+              "amount": 811,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            }
+          },
+          "startFrame": 54
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "slot_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 54,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 84,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rank_09",
+      "frames": 216,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "slot_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ],
+            "routes": [
+              {
+                "id": "syn_r10",
+                "rank": 10,
+                "distanceKm": 811,
+                "originLabel": "Quillon",
+                "destinationLabel": "Rivane",
+                "origin": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r9",
+                "rank": 9,
+                "distanceKm": 2021,
+                "originLabel": "Ostara",
+                "destinationLabel": "Pelagos",
+                "origin": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 75000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 130000000
+                },
+                "startFrame": 54,
+                "durationFrames": 108
+              },
+              {
+                "id": "syn_r8",
+                "rank": 8,
+                "distanceKm": 3368,
+                "originLabel": "Mirelle",
+                "destinationLabel": "Norvia",
+                "origin": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 65000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r7",
+                "rank": 7,
+                "distanceKm": 4874,
+                "originLabel": "Kalei",
+                "destinationLabel": "Lumen",
+                "origin": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 55000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 126000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r6",
+                "rank": 6,
+                "distanceKm": 6334,
+                "originLabel": "Imara",
+                "destinationLabel": "Jorune",
+                "origin": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 45000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 122000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r5",
+                "rank": 5,
+                "distanceKm": 7611,
+                "originLabel": "Galea",
+                "destinationLabel": "Haven",
+                "origin": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 35000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 116000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r4",
+                "rank": 4,
+                "distanceKm": 8564,
+                "originLabel": "Eluna",
+                "destinationLabel": "Faron",
+                "origin": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 25000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 108000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r3",
+                "rank": 3,
+                "distanceKm": 9275,
+                "originLabel": "Cindra",
+                "destinationLabel": "Dorala",
+                "origin": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 15000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 100000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r2",
+                "rank": 2,
+                "distanceKm": 9452,
+                "originLabel": "Solace",
+                "destinationLabel": "Trellis",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 5000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 90000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              },
+              {
+                "id": "syn_r1",
+                "rank": 1,
+                "distanceKm": 9452,
+                "originLabel": "Asteria",
+                "destinationLabel": "Borealia",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 0
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              }
+            ]
+          }
+        },
+        {
+          "id": "slot_badge",
+          "placement": {
+            "width": 100,
+            "height": 52,
+            "x": 70,
+            "y": 76
+          },
+          "content": {
+            "type": "RANK_BADGE",
+            "rank": 9
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "slot_stat",
+          "placement": {
+            "width": 430,
+            "height": 130,
+            "x": 40,
+            "y": 590
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "Ostara to Pelagos",
+            "value": 2021,
+            "unit": "km",
+            "method": "great-circle"
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "slot_counter",
+          "placement": {
+            "width": 430,
+            "height": 90,
+            "x": 40,
+            "y": 730
+          },
+          "content": {
+            "type": "COUNTER",
+            "value": {
+              "amount": 2021,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            }
+          },
+          "startFrame": 54
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "slot_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 54,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 84,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rank_08",
+      "frames": 216,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "slot_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ],
+            "routes": [
+              {
+                "id": "syn_r10",
+                "rank": 10,
+                "distanceKm": 811,
+                "originLabel": "Quillon",
+                "destinationLabel": "Rivane",
+                "origin": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r9",
+                "rank": 9,
+                "distanceKm": 2021,
+                "originLabel": "Ostara",
+                "destinationLabel": "Pelagos",
+                "origin": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 75000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 130000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r8",
+                "rank": 8,
+                "distanceKm": 3368,
+                "originLabel": "Mirelle",
+                "destinationLabel": "Norvia",
+                "origin": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 65000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 54,
+                "durationFrames": 108
+              },
+              {
+                "id": "syn_r7",
+                "rank": 7,
+                "distanceKm": 4874,
+                "originLabel": "Kalei",
+                "destinationLabel": "Lumen",
+                "origin": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 55000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 126000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r6",
+                "rank": 6,
+                "distanceKm": 6334,
+                "originLabel": "Imara",
+                "destinationLabel": "Jorune",
+                "origin": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 45000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 122000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r5",
+                "rank": 5,
+                "distanceKm": 7611,
+                "originLabel": "Galea",
+                "destinationLabel": "Haven",
+                "origin": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 35000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 116000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r4",
+                "rank": 4,
+                "distanceKm": 8564,
+                "originLabel": "Eluna",
+                "destinationLabel": "Faron",
+                "origin": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 25000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 108000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r3",
+                "rank": 3,
+                "distanceKm": 9275,
+                "originLabel": "Cindra",
+                "destinationLabel": "Dorala",
+                "origin": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 15000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 100000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r2",
+                "rank": 2,
+                "distanceKm": 9452,
+                "originLabel": "Solace",
+                "destinationLabel": "Trellis",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 5000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 90000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              },
+              {
+                "id": "syn_r1",
+                "rank": 1,
+                "distanceKm": 9452,
+                "originLabel": "Asteria",
+                "destinationLabel": "Borealia",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 0
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              }
+            ]
+          }
+        },
+        {
+          "id": "slot_badge",
+          "placement": {
+            "width": 100,
+            "height": 52,
+            "x": 70,
+            "y": 76
+          },
+          "content": {
+            "type": "RANK_BADGE",
+            "rank": 8
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "slot_stat",
+          "placement": {
+            "width": 430,
+            "height": 130,
+            "x": 40,
+            "y": 590
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "Mirelle to Norvia",
+            "value": 3368,
+            "unit": "km",
+            "method": "great-circle"
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "slot_counter",
+          "placement": {
+            "width": 430,
+            "height": 90,
+            "x": 40,
+            "y": 730
+          },
+          "content": {
+            "type": "COUNTER",
+            "value": {
+              "amount": 3368,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            }
+          },
+          "startFrame": 54
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "slot_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 54,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 84,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rank_07",
+      "frames": 216,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "slot_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ],
+            "routes": [
+              {
+                "id": "syn_r10",
+                "rank": 10,
+                "distanceKm": 811,
+                "originLabel": "Quillon",
+                "destinationLabel": "Rivane",
+                "origin": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r9",
+                "rank": 9,
+                "distanceKm": 2021,
+                "originLabel": "Ostara",
+                "destinationLabel": "Pelagos",
+                "origin": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 75000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 130000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r8",
+                "rank": 8,
+                "distanceKm": 3368,
+                "originLabel": "Mirelle",
+                "destinationLabel": "Norvia",
+                "origin": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 65000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r7",
+                "rank": 7,
+                "distanceKm": 4874,
+                "originLabel": "Kalei",
+                "destinationLabel": "Lumen",
+                "origin": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 55000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 126000000
+                },
+                "startFrame": 54,
+                "durationFrames": 108
+              },
+              {
+                "id": "syn_r6",
+                "rank": 6,
+                "distanceKm": 6334,
+                "originLabel": "Imara",
+                "destinationLabel": "Jorune",
+                "origin": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 45000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 122000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r5",
+                "rank": 5,
+                "distanceKm": 7611,
+                "originLabel": "Galea",
+                "destinationLabel": "Haven",
+                "origin": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 35000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 116000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r4",
+                "rank": 4,
+                "distanceKm": 8564,
+                "originLabel": "Eluna",
+                "destinationLabel": "Faron",
+                "origin": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 25000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 108000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r3",
+                "rank": 3,
+                "distanceKm": 9275,
+                "originLabel": "Cindra",
+                "destinationLabel": "Dorala",
+                "origin": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 15000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 100000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r2",
+                "rank": 2,
+                "distanceKm": 9452,
+                "originLabel": "Solace",
+                "destinationLabel": "Trellis",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 5000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 90000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              },
+              {
+                "id": "syn_r1",
+                "rank": 1,
+                "distanceKm": 9452,
+                "originLabel": "Asteria",
+                "destinationLabel": "Borealia",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 0
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              }
+            ]
+          }
+        },
+        {
+          "id": "slot_badge",
+          "placement": {
+            "width": 100,
+            "height": 52,
+            "x": 70,
+            "y": 76
+          },
+          "content": {
+            "type": "RANK_BADGE",
+            "rank": 7
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "slot_stat",
+          "placement": {
+            "width": 430,
+            "height": 130,
+            "x": 40,
+            "y": 590
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "Kalei to Lumen",
+            "value": 4874,
+            "unit": "km",
+            "method": "great-circle"
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "slot_counter",
+          "placement": {
+            "width": 430,
+            "height": 90,
+            "x": 40,
+            "y": 730
+          },
+          "content": {
+            "type": "COUNTER",
+            "value": {
+              "amount": 4874,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            }
+          },
+          "startFrame": 54
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "slot_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 54,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 84,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rank_06",
+      "frames": 216,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "slot_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ],
+            "routes": [
+              {
+                "id": "syn_r10",
+                "rank": 10,
+                "distanceKm": 811,
+                "originLabel": "Quillon",
+                "destinationLabel": "Rivane",
+                "origin": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r9",
+                "rank": 9,
+                "distanceKm": 2021,
+                "originLabel": "Ostara",
+                "destinationLabel": "Pelagos",
+                "origin": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 75000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 130000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r8",
+                "rank": 8,
+                "distanceKm": 3368,
+                "originLabel": "Mirelle",
+                "destinationLabel": "Norvia",
+                "origin": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 65000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r7",
+                "rank": 7,
+                "distanceKm": 4874,
+                "originLabel": "Kalei",
+                "destinationLabel": "Lumen",
+                "origin": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 55000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 126000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r6",
+                "rank": 6,
+                "distanceKm": 6334,
+                "originLabel": "Imara",
+                "destinationLabel": "Jorune",
+                "origin": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 45000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 122000000
+                },
+                "startFrame": 54,
+                "durationFrames": 108
+              },
+              {
+                "id": "syn_r5",
+                "rank": 5,
+                "distanceKm": 7611,
+                "originLabel": "Galea",
+                "destinationLabel": "Haven",
+                "origin": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 35000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 116000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r4",
+                "rank": 4,
+                "distanceKm": 8564,
+                "originLabel": "Eluna",
+                "destinationLabel": "Faron",
+                "origin": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 25000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 108000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r3",
+                "rank": 3,
+                "distanceKm": 9275,
+                "originLabel": "Cindra",
+                "destinationLabel": "Dorala",
+                "origin": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 15000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 100000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r2",
+                "rank": 2,
+                "distanceKm": 9452,
+                "originLabel": "Solace",
+                "destinationLabel": "Trellis",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 5000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 90000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              },
+              {
+                "id": "syn_r1",
+                "rank": 1,
+                "distanceKm": 9452,
+                "originLabel": "Asteria",
+                "destinationLabel": "Borealia",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 0
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              }
+            ]
+          }
+        },
+        {
+          "id": "slot_badge",
+          "placement": {
+            "width": 100,
+            "height": 52,
+            "x": 70,
+            "y": 76
+          },
+          "content": {
+            "type": "RANK_BADGE",
+            "rank": 6
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "slot_stat",
+          "placement": {
+            "width": 430,
+            "height": 130,
+            "x": 40,
+            "y": 590
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "Imara to Jorune",
+            "value": 6334,
+            "unit": "km",
+            "method": "great-circle"
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "slot_counter",
+          "placement": {
+            "width": 430,
+            "height": 90,
+            "x": 40,
+            "y": 730
+          },
+          "content": {
+            "type": "COUNTER",
+            "value": {
+              "amount": 6334,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            }
+          },
+          "startFrame": 54
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "slot_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 54,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 84,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rank_05",
+      "frames": 216,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "slot_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ],
+            "routes": [
+              {
+                "id": "syn_r10",
+                "rank": 10,
+                "distanceKm": 811,
+                "originLabel": "Quillon",
+                "destinationLabel": "Rivane",
+                "origin": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r9",
+                "rank": 9,
+                "distanceKm": 2021,
+                "originLabel": "Ostara",
+                "destinationLabel": "Pelagos",
+                "origin": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 75000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 130000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r8",
+                "rank": 8,
+                "distanceKm": 3368,
+                "originLabel": "Mirelle",
+                "destinationLabel": "Norvia",
+                "origin": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 65000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r7",
+                "rank": 7,
+                "distanceKm": 4874,
+                "originLabel": "Kalei",
+                "destinationLabel": "Lumen",
+                "origin": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 55000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 126000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r6",
+                "rank": 6,
+                "distanceKm": 6334,
+                "originLabel": "Imara",
+                "destinationLabel": "Jorune",
+                "origin": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 45000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 122000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r5",
+                "rank": 5,
+                "distanceKm": 7611,
+                "originLabel": "Galea",
+                "destinationLabel": "Haven",
+                "origin": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 35000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 116000000
+                },
+                "startFrame": 54,
+                "durationFrames": 108
+              },
+              {
+                "id": "syn_r4",
+                "rank": 4,
+                "distanceKm": 8564,
+                "originLabel": "Eluna",
+                "destinationLabel": "Faron",
+                "origin": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 25000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 108000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r3",
+                "rank": 3,
+                "distanceKm": 9275,
+                "originLabel": "Cindra",
+                "destinationLabel": "Dorala",
+                "origin": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 15000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 100000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r2",
+                "rank": 2,
+                "distanceKm": 9452,
+                "originLabel": "Solace",
+                "destinationLabel": "Trellis",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 5000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 90000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              },
+              {
+                "id": "syn_r1",
+                "rank": 1,
+                "distanceKm": 9452,
+                "originLabel": "Asteria",
+                "destinationLabel": "Borealia",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 0
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              }
+            ]
+          }
+        },
+        {
+          "id": "slot_badge",
+          "placement": {
+            "width": 100,
+            "height": 52,
+            "x": 70,
+            "y": 76
+          },
+          "content": {
+            "type": "RANK_BADGE",
+            "rank": 5
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "slot_stat",
+          "placement": {
+            "width": 430,
+            "height": 130,
+            "x": 40,
+            "y": 590
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "Galea to Haven",
+            "value": 7611,
+            "unit": "km",
+            "method": "great-circle"
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "slot_counter",
+          "placement": {
+            "width": 430,
+            "height": 90,
+            "x": 40,
+            "y": 730
+          },
+          "content": {
+            "type": "COUNTER",
+            "value": {
+              "amount": 7611,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            }
+          },
+          "startFrame": 54
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "slot_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 54,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 84,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rank_04",
+      "frames": 216,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "slot_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ],
+            "routes": [
+              {
+                "id": "syn_r10",
+                "rank": 10,
+                "distanceKm": 811,
+                "originLabel": "Quillon",
+                "destinationLabel": "Rivane",
+                "origin": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r9",
+                "rank": 9,
+                "distanceKm": 2021,
+                "originLabel": "Ostara",
+                "destinationLabel": "Pelagos",
+                "origin": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 75000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 130000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r8",
+                "rank": 8,
+                "distanceKm": 3368,
+                "originLabel": "Mirelle",
+                "destinationLabel": "Norvia",
+                "origin": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 65000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r7",
+                "rank": 7,
+                "distanceKm": 4874,
+                "originLabel": "Kalei",
+                "destinationLabel": "Lumen",
+                "origin": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 55000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 126000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r6",
+                "rank": 6,
+                "distanceKm": 6334,
+                "originLabel": "Imara",
+                "destinationLabel": "Jorune",
+                "origin": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 45000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 122000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r5",
+                "rank": 5,
+                "distanceKm": 7611,
+                "originLabel": "Galea",
+                "destinationLabel": "Haven",
+                "origin": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 35000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 116000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r4",
+                "rank": 4,
+                "distanceKm": 8564,
+                "originLabel": "Eluna",
+                "destinationLabel": "Faron",
+                "origin": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 25000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 108000000
+                },
+                "startFrame": 54,
+                "durationFrames": 108
+              },
+              {
+                "id": "syn_r3",
+                "rank": 3,
+                "distanceKm": 9275,
+                "originLabel": "Cindra",
+                "destinationLabel": "Dorala",
+                "origin": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 15000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 100000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r2",
+                "rank": 2,
+                "distanceKm": 9452,
+                "originLabel": "Solace",
+                "destinationLabel": "Trellis",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 5000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 90000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              },
+              {
+                "id": "syn_r1",
+                "rank": 1,
+                "distanceKm": 9452,
+                "originLabel": "Asteria",
+                "destinationLabel": "Borealia",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 0
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              }
+            ]
+          }
+        },
+        {
+          "id": "slot_badge",
+          "placement": {
+            "width": 100,
+            "height": 52,
+            "x": 70,
+            "y": 76
+          },
+          "content": {
+            "type": "RANK_BADGE",
+            "rank": 4
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "slot_stat",
+          "placement": {
+            "width": 430,
+            "height": 130,
+            "x": 40,
+            "y": 590
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "Eluna to Faron",
+            "value": 8564,
+            "unit": "km",
+            "method": "great-circle"
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "slot_counter",
+          "placement": {
+            "width": 430,
+            "height": 90,
+            "x": 40,
+            "y": 730
+          },
+          "content": {
+            "type": "COUNTER",
+            "value": {
+              "amount": 8564,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            }
+          },
+          "startFrame": 54
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "slot_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 54,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 84,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rank_03",
+      "frames": 216,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "slot_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ],
+            "routes": [
+              {
+                "id": "syn_r10",
+                "rank": 10,
+                "distanceKm": 811,
+                "originLabel": "Quillon",
+                "destinationLabel": "Rivane",
+                "origin": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r9",
+                "rank": 9,
+                "distanceKm": 2021,
+                "originLabel": "Ostara",
+                "destinationLabel": "Pelagos",
+                "origin": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 75000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 130000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r8",
+                "rank": 8,
+                "distanceKm": 3368,
+                "originLabel": "Mirelle",
+                "destinationLabel": "Norvia",
+                "origin": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 65000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r7",
+                "rank": 7,
+                "distanceKm": 4874,
+                "originLabel": "Kalei",
+                "destinationLabel": "Lumen",
+                "origin": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 55000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 126000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r6",
+                "rank": 6,
+                "distanceKm": 6334,
+                "originLabel": "Imara",
+                "destinationLabel": "Jorune",
+                "origin": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 45000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 122000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r5",
+                "rank": 5,
+                "distanceKm": 7611,
+                "originLabel": "Galea",
+                "destinationLabel": "Haven",
+                "origin": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 35000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 116000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r4",
+                "rank": 4,
+                "distanceKm": 8564,
+                "originLabel": "Eluna",
+                "destinationLabel": "Faron",
+                "origin": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 25000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 108000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r3",
+                "rank": 3,
+                "distanceKm": 9275,
+                "originLabel": "Cindra",
+                "destinationLabel": "Dorala",
+                "origin": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 15000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 100000000
+                },
+                "startFrame": 54,
+                "durationFrames": 108
+              },
+              {
+                "id": "syn_r2",
+                "rank": 2,
+                "distanceKm": 9452,
+                "originLabel": "Solace",
+                "destinationLabel": "Trellis",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 5000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 90000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              },
+              {
+                "id": "syn_r1",
+                "rank": 1,
+                "distanceKm": 9452,
+                "originLabel": "Asteria",
+                "destinationLabel": "Borealia",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 0
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              }
+            ]
+          }
+        },
+        {
+          "id": "slot_badge",
+          "placement": {
+            "width": 100,
+            "height": 52,
+            "x": 70,
+            "y": 76
+          },
+          "content": {
+            "type": "RANK_BADGE",
+            "rank": 3
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "slot_stat",
+          "placement": {
+            "width": 430,
+            "height": 130,
+            "x": 40,
+            "y": 590
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "Cindra to Dorala",
+            "value": 9275,
+            "unit": "km",
+            "method": "great-circle"
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "slot_counter",
+          "placement": {
+            "width": 430,
+            "height": 90,
+            "x": 40,
+            "y": 730
+          },
+          "content": {
+            "type": "COUNTER",
+            "value": {
+              "amount": 9275,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            }
+          },
+          "startFrame": 54
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "slot_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 54,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 84,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rank_02",
+      "frames": 216,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "slot_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ],
+            "routes": [
+              {
+                "id": "syn_r10",
+                "rank": 10,
+                "distanceKm": 811,
+                "originLabel": "Quillon",
+                "destinationLabel": "Rivane",
+                "origin": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r9",
+                "rank": 9,
+                "distanceKm": 2021,
+                "originLabel": "Ostara",
+                "destinationLabel": "Pelagos",
+                "origin": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 75000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 130000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r8",
+                "rank": 8,
+                "distanceKm": 3368,
+                "originLabel": "Mirelle",
+                "destinationLabel": "Norvia",
+                "origin": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 65000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r7",
+                "rank": 7,
+                "distanceKm": 4874,
+                "originLabel": "Kalei",
+                "destinationLabel": "Lumen",
+                "origin": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 55000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 126000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r6",
+                "rank": 6,
+                "distanceKm": 6334,
+                "originLabel": "Imara",
+                "destinationLabel": "Jorune",
+                "origin": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 45000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 122000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r5",
+                "rank": 5,
+                "distanceKm": 7611,
+                "originLabel": "Galea",
+                "destinationLabel": "Haven",
+                "origin": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 35000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 116000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r4",
+                "rank": 4,
+                "distanceKm": 8564,
+                "originLabel": "Eluna",
+                "destinationLabel": "Faron",
+                "origin": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 25000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 108000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r3",
+                "rank": 3,
+                "distanceKm": 9275,
+                "originLabel": "Cindra",
+                "destinationLabel": "Dorala",
+                "origin": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 15000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 100000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r2",
+                "rank": 2,
+                "distanceKm": 9452,
+                "originLabel": "Solace",
+                "destinationLabel": "Trellis",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 5000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 90000000
+                },
+                "startFrame": 54,
+                "durationFrames": 108,
+                "tieGroup": "top_distance"
+              },
+              {
+                "id": "syn_r1",
+                "rank": 1,
+                "distanceKm": 9452,
+                "originLabel": "Asteria",
+                "destinationLabel": "Borealia",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 0
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "startFrame": 216,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              }
+            ]
+          }
+        },
+        {
+          "id": "slot_badge",
+          "placement": {
+            "width": 100,
+            "height": 52,
+            "x": 70,
+            "y": 76
+          },
+          "content": {
+            "type": "RANK_BADGE",
+            "rank": 2
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "slot_stat",
+          "placement": {
+            "width": 430,
+            "height": 130,
+            "x": 40,
+            "y": 590
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "Solace to Trellis",
+            "value": 9452,
+            "unit": "km",
+            "method": "great-circle"
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "slot_counter",
+          "placement": {
+            "width": 430,
+            "height": 90,
+            "x": 40,
+            "y": 730
+          },
+          "content": {
+            "type": "COUNTER",
+            "value": {
+              "amount": 9452,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            }
+          },
+          "startFrame": 54
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "slot_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 54,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 84,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rank_01",
+      "frames": 216,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "slot_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ],
+            "routes": [
+              {
+                "id": "syn_r10",
+                "rank": 10,
+                "distanceKm": 811,
+                "originLabel": "Quillon",
+                "destinationLabel": "Rivane",
+                "origin": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r9",
+                "rank": 9,
+                "distanceKm": 2021,
+                "originLabel": "Ostara",
+                "destinationLabel": "Pelagos",
+                "origin": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 75000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 130000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r8",
+                "rank": 8,
+                "distanceKm": 3368,
+                "originLabel": "Mirelle",
+                "destinationLabel": "Norvia",
+                "origin": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 65000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r7",
+                "rank": 7,
+                "distanceKm": 4874,
+                "originLabel": "Kalei",
+                "destinationLabel": "Lumen",
+                "origin": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 55000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 126000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r6",
+                "rank": 6,
+                "distanceKm": 6334,
+                "originLabel": "Imara",
+                "destinationLabel": "Jorune",
+                "origin": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 45000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 122000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r5",
+                "rank": 5,
+                "distanceKm": 7611,
+                "originLabel": "Galea",
+                "destinationLabel": "Haven",
+                "origin": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 35000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 116000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r4",
+                "rank": 4,
+                "distanceKm": 8564,
+                "originLabel": "Eluna",
+                "destinationLabel": "Faron",
+                "origin": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 25000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 108000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r3",
+                "rank": 3,
+                "distanceKm": 9275,
+                "originLabel": "Cindra",
+                "destinationLabel": "Dorala",
+                "origin": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 15000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 100000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r2",
+                "rank": 2,
+                "distanceKm": 9452,
+                "originLabel": "Solace",
+                "destinationLabel": "Trellis",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 5000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 90000000
+                },
+                "startFrame": 54,
+                "durationFrames": 108,
+                "tieGroup": "top_distance"
+              },
+              {
+                "id": "syn_r1",
+                "rank": 1,
+                "distanceKm": 9452,
+                "originLabel": "Asteria",
+                "destinationLabel": "Borealia",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 0
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "startFrame": 54,
+                "durationFrames": 108,
+                "tieGroup": "top_distance"
+              }
+            ]
+          }
+        },
+        {
+          "id": "slot_badge",
+          "placement": {
+            "width": 100,
+            "height": 52,
+            "x": 70,
+            "y": 76
+          },
+          "content": {
+            "type": "RANK_BADGE",
+            "rank": 1
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "slot_stat",
+          "placement": {
+            "width": 430,
+            "height": 130,
+            "x": 40,
+            "y": 590
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "Asteria to Borealia",
+            "value": 9452,
+            "unit": "km",
+            "method": "great-circle"
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "slot_counter",
+          "placement": {
+            "width": 430,
+            "height": 90,
+            "x": 40,
+            "y": 730
+          },
+          "content": {
+            "type": "COUNTER",
+            "value": {
+              "amount": 9452,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            }
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "tie_badge",
+          "placement": {
+            "width": 100,
+            "height": 52,
+            "x": 830,
+            "y": 76
+          },
+          "content": {
+            "type": "RANK_BADGE",
+            "rank": 2
+          }
+        },
+        {
+          "id": "tie_stat",
+          "placement": {
+            "width": 430,
+            "height": 130,
+            "x": 530,
+            "y": 590
+          },
+          "content": {
+            "type": "STAT_CARD",
+            "label": "Solace to Trellis",
+            "value": 9452,
+            "unit": "km",
+            "method": "great-circle"
+          },
+          "startFrame": 54
+        },
+        {
+          "id": "tie_compare",
+          "placement": {
+            "width": 900,
+            "height": 90,
+            "x": 50,
+            "y": 840
+          },
+          "content": {
+            "type": "COMPARISON",
+            "left": {
+              "amount": 9452,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            },
+            "right": {
+              "amount": 9452,
+              "startFrame": 54,
+              "durationFrames": 108,
+              "unit": "km"
+            },
+            "equalityKey": "motion.compare.tie"
+          },
+          "startFrame": 54
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "slot_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 54,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 84,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        },
+        {
+          "nodeId": "tie_stat",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 54,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 84,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "film_end_hold",
+      "frames": 180,
+      "background": "SURFACE",
+      "nodes": [
+        {
+          "id": "held_map",
+          "placement": {
+            "width": 1000,
+            "height": 520,
+            "y": 40
+          },
+          "content": {
+            "type": "RANKED_ROUTE_MAP",
+            "countries": [
+              "FR",
+              "US",
+              "JP",
+              "BR",
+              "AU",
+              "ZA"
+            ],
+            "routes": [
+              {
+                "id": "syn_r10",
+                "rank": 10,
+                "distanceKm": 811,
+                "originLabel": "Quillon",
+                "destinationLabel": "Rivane",
+                "origin": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 80000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r9",
+                "rank": 9,
+                "distanceKm": 2021,
+                "originLabel": "Ostara",
+                "destinationLabel": "Pelagos",
+                "origin": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 75000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 70000000,
+                  "longitudeMicroDegrees": 130000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r8",
+                "rank": 8,
+                "distanceKm": 3368,
+                "originLabel": "Mirelle",
+                "destinationLabel": "Norvia",
+                "origin": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 65000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 60000000,
+                  "longitudeMicroDegrees": 128000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r7",
+                "rank": 7,
+                "distanceKm": 4874,
+                "originLabel": "Kalei",
+                "destinationLabel": "Lumen",
+                "origin": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 55000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 50000000,
+                  "longitudeMicroDegrees": 126000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r6",
+                "rank": 6,
+                "distanceKm": 6334,
+                "originLabel": "Imara",
+                "destinationLabel": "Jorune",
+                "origin": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 45000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 40000000,
+                  "longitudeMicroDegrees": 122000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r5",
+                "rank": 5,
+                "distanceKm": 7611,
+                "originLabel": "Galea",
+                "destinationLabel": "Haven",
+                "origin": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 35000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 30000000,
+                  "longitudeMicroDegrees": 116000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r4",
+                "rank": 4,
+                "distanceKm": 8564,
+                "originLabel": "Eluna",
+                "destinationLabel": "Faron",
+                "origin": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 25000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 20000000,
+                  "longitudeMicroDegrees": 108000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r3",
+                "rank": 3,
+                "distanceKm": 9275,
+                "originLabel": "Cindra",
+                "destinationLabel": "Dorala",
+                "origin": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 15000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 10000000,
+                  "longitudeMicroDegrees": 100000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0
+              },
+              {
+                "id": "syn_r2",
+                "rank": 2,
+                "distanceKm": 9452,
+                "originLabel": "Solace",
+                "destinationLabel": "Trellis",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 5000000
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 90000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              },
+              {
+                "id": "syn_r1",
+                "rank": 1,
+                "distanceKm": 9452,
+                "originLabel": "Asteria",
+                "destinationLabel": "Borealia",
+                "origin": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 0
+                },
+                "destination": {
+                  "latitudeMicroDegrees": 0,
+                  "longitudeMicroDegrees": 85000000
+                },
+                "startFrame": 0,
+                "durationFrames": 0,
+                "tieGroup": "top_distance"
+              }
+            ]
+          }
+        },
+        {
+          "id": "closing",
+          "placement": {
+            "width": 880,
+            "height": 120,
+            "anchor": "CENTER",
+            "y": 200
+          },
+          "content": {
+            "type": "TEXT",
+            "spans": [
+              {
+                "type": "KEY",
+                "key": "motion.travel.demo.end",
+                "style": "EMPHASIS"
+              }
+            ]
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "hold_source",
+          "placement": {
+            "width": 900,
+            "height": 60,
+            "x": 50,
+            "y": 900
+          },
+          "content": {
+            "type": "TEXT",
+            "spans": [
+              {
+                "type": "KEY",
+                "key": "motion.travel.demo.source"
+              }
+            ]
+          },
+          "startFrame": 0
+        },
+        {
+          "id": "final_total",
+          "placement": {
+            "width": 430,
+            "height": 90,
+            "x": 285,
+            "y": 730
+          },
+          "content": {
+            "type": "COUNTER",
+            "value": {
+              "amount": 9452,
+              "startFrame": 0,
+              "durationFrames": 60,
+              "unit": "km"
+            }
+          }
+        }
+      ],
+      "tracks": [
+        {
+          "nodeId": "closing",
+          "property": "REVEAL",
+          "keyframes": [
+            {
+              "frame": 0,
+              "value": {
+                "type": "SCALAR",
+                "amount": 0
+              }
+            },
+            {
+              "frame": 40,
+              "value": {
+                "type": "SCALAR",
+                "amount": 1000
+              },
+              "easing": "EASE_IN_OUT_CUBIC"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

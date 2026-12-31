@@ -96,6 +96,10 @@ private external fun failStartup()
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     markStartup("tv:wasm-main")
+    if (startConnectConsent()) {
+        finishStartup()
+        return
+    }
     installWebPulse()
     OfflineMode.browserOnline(window.navigator.onLine)
     window.addEventListener("offline", { OfflineMode.browserOnline(false) })

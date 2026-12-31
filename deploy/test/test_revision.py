@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -107,6 +108,25 @@ class SelectionTest(unittest.TestCase):
 
 
 class PackageTest(unittest.TestCase):
+    def test_test_image_routes_connect_to_backend_on_phone_origin(self):
+        image = Path(__file__).with_name("Dockerfile").read_text()
+        for key, value in {
+            "ENABLED": "true", "ISSUER_URL": ORIGIN, "WEB_BASE_URL": ORIGIN,
+            "RESOURCE_URL": ORIGIN + "/mcp",
+            "CHATGPT_REDIRECT_URI": "https://chatgpt.com/connector_platform_oauth_redirect",
+        }.items():
+            self.assertIn(f"TRIPVENTORY_CONNECT_{key}={value}", image.split())
+        nginx = Path(__file__).with_name("nginx.conf").read_text()
+        routes = re.findall(r"location ~ (\S+) \{([^{}]+)\}", nginx)
+        proxy = [re.compile(pattern) for pattern, body in routes if "proxy_pass http://127.0.0.1:8081;" in body]
+        for path in ["/explore", "/api/v1/connect/consent", "/actuator/health", "/mcp", "/oauth2/register",
+                     "/oauth2/authorize", "/oauth2/token", "/oauth2/revoke", "/oauth2/userinfo",
+                     "/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource",
+                     "/.well-known/oauth-protected-resource/mcp"]:
+            self.assertTrue(any(rule.match(path) for rule in proxy), path)
+        for path in ["/", "/mcp-other", "/actuator/env", "/app/", "/app/index.html"]:
+            self.assertFalse(any(rule.match(path) for rule in proxy), path)
+
     def test_selected_revision_is_used_and_mixed_artifacts_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "artifacts"
