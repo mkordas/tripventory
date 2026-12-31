@@ -141,6 +141,7 @@ jobs:
 
   index:
     needs: draw
+    if: ${{ !cancelled() && needs.draw.result == 'success' }}
     environment: map-tiles
     runs-on: ubuntu-24.04
     timeout-minutes: 10
