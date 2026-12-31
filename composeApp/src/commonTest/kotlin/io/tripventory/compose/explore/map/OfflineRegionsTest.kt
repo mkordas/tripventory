@@ -511,7 +511,7 @@ class OfflineRegionsTest {
         val releasePersistence = CompletableDeferred<Unit>()
         val disk = Disk()
         val ranges = mutableListOf<String>()
-        val sources = OfflineTileSources.reviewed(fixture.catalogue) {
+        fun newSources() = OfflineTileSources.reviewed(fixture.catalogue) {
             HttpClient(MockEngine(MockEngineConfig().apply {
                 dispatcher = StandardTestDispatcher(testScheduler)
                 addHandler { request ->
@@ -526,6 +526,7 @@ class OfflineRegionsTest {
                 }
             }))
         }
+        val sources = newSources()
         val first = regions(disk, sources)
         first.open()
         val other = regions(disk, sources)
@@ -541,7 +542,9 @@ class OfflineRegionsTest {
         advanceUntilIdle()
         assertEquals(OfflineRegionState.PARTIAL, first.regionOf("POL")?.state)
         assertTrue(first.drawable().isEmpty())
-        val restarted = regions(disk, sources)
+        // A cold launch constructs a new source/reader, unlike a second handle in the same process.
+        assertEquals(2, ranges.size)
+        val restarted = regions(disk, newSources())
         restarted.open()
         assertEquals(OfflineRegionState.PARTIAL, restarted.regionOf("POL")?.state)
         assertFalse(restarted.automatic)
