@@ -237,20 +237,25 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         page.locator("#autopilot-map-zoom-in").clickCompose()
         page.locator("#autopilot-map-recenter").clickCompose()
         page.locator("#autopilot-map-3d-toggle").clickCompose()
-        captureEvidence("autopilot-live-3d-desktop", stable = true)
+        captureResponsiveEvidence("autopilot-live-3d-desktop", "autopilot-live-3d-mobile", page.locator("#autopilot-back-btn"),
+            phoneBottomInset = 12.0, restoreListGeometry = false)
 
         // 5. Exercise tabs: Segments (2), Replay/Export (3) with real download check, Recap (4), Together (5).
         page.locator("#autopilot-tab-2").clickCompose()
         val segCard = page.locator("#autopilot-seg-$segmentId")
         segCard.scrollComposeIntoView()
         assertThat(segCard).isVisible()
-        captureEvidence("autopilot-segments-desktop", stable = true)
+        captureResponsiveEvidence("autopilot-segments-desktop", "autopilot-segments-mobile", segCard,
+            phoneBottomInset = 12.0, restoreListGeometry = false)
 
         page.locator("#autopilot-tab-3").clickCompose()
         val durChip = page.locator("#autopilot-duration-0")
         durChip.scrollComposeIntoView()
         durChip.clickCompose()
         val exportBtn = page.locator("#autopilot-export-btn")
+        exportBtn.scrollComposeIntoView()
+        captureResponsiveEvidence("autopilot-export-desktop", "autopilot-export-mobile", exportBtn,
+            phoneBottomInset = 12.0, restoreListGeometry = false)
         exportBtn.scrollComposeIntoView()
         val download = page.waitForDownload { exportBtn.clickCompose() }
         val dlPath = download.path()
@@ -266,7 +271,8 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         val recordsCard = page.locator("#autopilot-records-card")
         recordsCard.scrollComposeIntoView()
         assertThat(recordsCard).isVisible()
-        captureEvidence("autopilot-recap-desktop", stable = true)
+        captureResponsiveEvidence("autopilot-recap-desktop", "autopilot-recap-mobile", recordsCard,
+            phoneBottomInset = 12.0, restoreListGeometry = false)
 
         // 6. Travel Together: create expiring invite + QR, verify isolated anonymous guest context,
         // then revoke from owner context and verify a fresh guest gets uniform 404 unavailable.
