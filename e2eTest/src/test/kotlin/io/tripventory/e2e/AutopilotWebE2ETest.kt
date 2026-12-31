@@ -242,14 +242,14 @@ class AutopilotWebE2ETest : WebE2ESupport() {
             phoneBottomInset = 12.0, restoreListGeometry = false)
 
         // 5. Exercise tabs: Segments (2), Replay/Export (3) with real download check, Recap (4), Together (5).
-        page.locator("#autopilot-tab-2").clickCompose()
+        page.locator("#autopilot-tab-2").apply { scrollComposeIntoView(); clickPaintedControl("autopilot-live-screen", reframeOnShift = true) }
         val segCard = page.locator("#autopilot-seg-$segmentId")
         segCard.scrollComposeIntoView()
         assertThat(segCard).isVisible()
         captureResponsiveEvidence("autopilot-segments-desktop", "autopilot-segments-mobile", segCard,
             phoneBottomInset = 12.0, restoreListGeometry = false)
 
-        page.locator("#autopilot-tab-3").clickCompose()
+        page.locator("#autopilot-tab-3").apply { scrollComposeIntoView(); clickPaintedControl("autopilot-live-screen", reframeOnShift = true) }
         val durChip = page.locator("#autopilot-duration-0")
         durChip.scrollComposeIntoView()
         durChip.clickCompose()
@@ -268,7 +268,7 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         )
         page.locator("#autopilot-export-status").waitFor()
 
-        page.locator("#autopilot-tab-4").clickCompose()
+        page.locator("#autopilot-tab-4").apply { scrollComposeIntoView(); clickPaintedControl("autopilot-live-screen", reframeOnShift = true) }
         val recordsCard = page.locator("#autopilot-records-card")
         recordsCard.scrollComposeIntoView()
         assertThat(recordsCard).isVisible()
@@ -277,7 +277,7 @@ class AutopilotWebE2ETest : WebE2ESupport() {
 
         // 6. Travel Together: create expiring invite + QR, verify isolated anonymous guest context,
         // then revoke from owner context and verify a fresh guest gets uniform 404 unavailable.
-        page.locator("#autopilot-tab-5").clickCompose()
+        page.locator("#autopilot-tab-5").apply { scrollComposeIntoView(); clickPaintedControl("autopilot-live-screen", reframeOnShift = true) }
         val createBtn = page.locator("#autopilot-together-create")
         createBtn.scrollComposeIntoView()
         createBtn.clickCompose()
