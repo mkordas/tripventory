@@ -131,7 +131,7 @@ internal fun FlightQrHostPanel(
     val countdown = formatMmSs(remainingSeconds)
     val firstLeg = session.legs.firstOrNull()
     val lastLeg = session.legs.lastOrNull()
-    val route = firstLeg?.let { "${it.originIata} → ${lastLeg?.destinationIata ?: it.destinationIata}" }.orEmpty()
+    val route = firstLeg?.let { "${it.originIata}-${lastLeg?.destinationIata ?: it.destinationIata}" }.orEmpty()
     val flightNo = firstLeg?.flightNumber?.takeIf { it.isNotBlank() }
     val localDate = firstLeg?.scheduledDepartureLocal?.take(10)?.let { formatLocalizedShortDate(it, strings.language.code) }
     val senderLabel = session.senderDisplayName?.takeIf { it.isNotBlank() && !it.equals("Traveller", ignoreCase = true) }
