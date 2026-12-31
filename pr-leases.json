@@ -1,4 +1,1 @@
-{
-  "schema": 1,
-  "leases": {}
-}
+{"schema":1,"leases":{"pr:1195":{"owner":"dot-b1424-route-extraction","expectedHead":"e7f242b27b6cae87d019974b8f73e343ffd02522","baseHead":"5fba5089b3d8ff6c5b9fed227b48a0b03ac8bbdd","leaseUntil":"2026-12-31T13:39:48.868Z"}}}
