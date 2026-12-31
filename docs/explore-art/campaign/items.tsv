@@ -129,32 +129,32 @@ TV-841	non-unesco/05	sight-mount-olympus	READY	3823231ea9f03bcf11ea67191ef7a663b
 TV-841	non-unesco/05	sight-santorini-oia	READY	e23232a7a12875b6b798029abe18761851b79c3a27f117df87319406d149809c	REVIEWED	approved	publication
 TV-841	non-unesco/05	sight-santorini	READY	2adc3551fa718ebcdefd616fbfccb5b25c0d4225d33a174ba95292c72f28c223	REVIEWED	golden	publication
 TV-841	non-unesco/05	sight-greenland	READY	98b2514076b0022201a956fcf151c5354b5579979a4bfb49cd36f7bbfe0f6f12	REVIEWED	approved	publication
-TV-842	non-unesco/06	sight-krka-falls	READY	abda38fa8fd98a3ee28f982c7743b2be8d80d529c9370e2c938ea4f05dd3a8f6	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-hungarian-parliament	READY	aa122b07869d9da9d967df255359fb4cface7423d011af1c812c6497facddd2b	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-eyjafjallajokull	READY	2fc1cf1382a69e8b373a46c0744294c3e4a326749c036cc7f569d72bd96fc67e	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-gullfoss	READY	7338864de7b330245bb9ee8c6d3ce3881f37cd84cff28e5a621c4c2c6babc9ea	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-hekla	READY	862113520985183a840381bd3431c7d586b61705c6001fd8bf592167aa8eb3e3	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-krka-falls	READY	20f20fab29504a7276f228c8184814f245314ab1ec43373688fd2e570bc6aac8	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-hungarian-parliament	READY	67825bb13db24798a07fffa358150627613fd6bf0d9998e40cf17165cb925d0e	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-eyjafjallajokull	READY	4ac153e776c75714febcb65469536873e708cc5931f5b21c4bd1bca9008e2e0c	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-gullfoss	READY	6a3e4c400e896294c42d1314a57c6bf9b668db858dbb05062c03df0209e886d9	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-hekla	READY	c427368a2d273a2282a078784e7d0ccd66b252a27eefa4abea043e1a5c48fc36	REVIEWED	pending	G5,publication
 TV-842	non-unesco/06	sight-iceland	DRAFT		BRIEFED	excluded	whole-country-or-territory
-TV-842	non-unesco/06	sight-skogafoss	READY	c800939de70a445bf81b85d1c2385f4739f83014765acb888f508ada28b42adf	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-vatnajokull	READY	359c23ee7bc8d380271a5d3963c35caf1df12b7cc2d8a1a98fbd7c2bb415b763	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-blue-grotto	READY	30e2d400e3fe4e6d1f2fe557a7cdec4d9fbc425291e359fe6b6144b12b714226	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-doges-palace	READY	0c227f79e7e2afe5f9ac776a024b845309ee49f44c15699b848e9a5fa57266b9	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-vesuvius	READY	4f1fae56ed55b8738cee59b97f25f42ec8f02b5735b6460defb4faf2fe4388b7	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-sardinia	READY	bc5611c39e444cb804295ca419b5796a8138d9c216923e7ef53ffc706b3fff4a	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-sicily	READY	8d7c9f817979129d71a9e3e87841774b46d967cb9b5dddcc7d53ccfdcb8d4d4a	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-stromboli	READY	2e157ae52640ef05155467120db082f1cfdc8f10461ad419b548ff1e1a05291f	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-trevi-fountain	READY	71f18732b06e1abf42683670476c5b3050d4a686818a1c22948867a87a3630cf	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-skogafoss	READY	f87ab7ad0a144e5b067bada3ba16af255ab3d363b851fdf58f77556dc7fdf808	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-vatnajokull	READY	e6bfad9842ad59d12bd13733dd64b4ac7518989ed5740271b2c47fc8bffa543a	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-blue-grotto	READY	1bcc12cbf82bb91e0d932e29dcb3f8c58a2a7dfd7a39ce885c70d77fb477c72d	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-doges-palace	READY	1edb2b5264a0ea0992adf33bb06fee0fd0d5bd526d5e261af2917bc46f1f434d	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-vesuvius	READY	1b007137ca1b46d18834061edc5737e2d66ad5850c3f698f64d680981b87c080	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-sardinia	READY	75bddb2182ea3a3649ae5a1741bbed7b1b18257b7c8de40f62d0c5a0ad00c158	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-sicily	READY	6d9312ff52cb8b8b5651cc2128886a1c0aa89a9d438f4fa2e5153e1058d8f499	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-stromboli	READY	7e8df287ae04d2e7635a69884ca30920e3b0955638cfa34ed39302417ccce26b	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-trevi-fountain	READY	7416e9e32ec6aa38b1be99adb728bf7e64a5a3b2288f1f7528d3a3cb5b5ec8ea	REVIEWED	pending	G5,publication
 TV-842	non-unesco/06	sight-malta	DRAFT		BRIEFED	excluded	whole-country-or-territory
-TV-842	non-unesco/06	sight-lofoten	READY	c7e6b6678099cf5db517793600d66bf7b029d10c0839db98d6c1fcecadd5f8ad	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-rysy	READY	57d347b8e8a73b0545444f730c285cc6d4d350b2a313209340e0e56d15341028	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-tatra	READY	6638f5965ba06bb0edbd3592326dff75f7667964792f850e1e88e25550f36c57	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-madeira	READY	bb3f0851112c865cc38670a4bc5c6fa2f0468b6ac621239bcaa7ab607941733c	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-azores-sao-miguel	READY	6c399360d30b51251b36142d850dfb42bc9ba22816f0fecd91d10e0a5cd9dfe4	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-elbrus	READY	2b0d122d0171c85c1119c473d71a6c441a00a643cbd7959d94165bf97e4317fe	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-lofoten	READY	4abc8d7aa9980ac1b5876bdbd113f4621228f88fdcadee37257bcba4e46abb6e	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-rysy	READY	f9ba9628f1244892eee6513c94aafc113f6d038b8413290a9cbaebc761b195a5	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-tatra	READY	f06becf8bb93cea2c70c2f288c8affb980abb13f55edab674d2cb3ee2ab9967c	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-madeira	READY	de304ff12aac3f60205467265ceb87ee7b22f76c05d9bc98d359374c1455f4a1	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-azores-sao-miguel	READY	48ae2323feb54e3a93e1dac4547e1d6eecc55c1b5d917cafe1c55287af3b22d9	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-elbrus	READY	4cb5919971d139eadc38653265d12437f0d402005b64d7f80954e7ab86befaa3	REVIEWED	pending	G5,publication
 TV-842	non-unesco/06	sight-svalbard	DRAFT		BRIEFED	excluded	whole-country-or-territory
-TV-842	non-unesco/06	sight-gerlach	READY	b0e59e9b022eb0297c6362fc096a210e767c5fd07ae90f7d707d0dcce13e3692	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-postojna	READY	a20d83b05c80daf71211d971be1ff9c7d49b9b04605e4ef9407df755b7d07d42	REVIEWED	pending	G5,publication
-TV-842	non-unesco/06	sight-triglav	READY	39be2ffefe489fe7a5e85e72f79aac8216040ee56f5b9e5d26e86f0cddc656f1	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-gerlach	READY	22732d2d9c03e19b8196a1080d48f3d68ea64ff7f4cdf34e41a21f731421b371	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-postojna	READY	f81923924fdfcc523ac770e30bbf34212dd9c412810b2444a3d99b094cbfd383	REVIEWED	pending	G5,publication
+TV-842	non-unesco/06	sight-triglav	READY	0f0c2993c290dd90b8f9035fdebe126a8742b397bd655a368cc1e851d153e5ae	REVIEWED	pending	G5,publication
 TV-843	non-unesco/07	sight-gotland	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
 TV-843	non-unesco/07	sight-blue-mosque	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
 TV-843	non-unesco/07	sight-mount-ararat	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack

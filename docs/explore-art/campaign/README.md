@@ -154,13 +154,25 @@ The owner approved all 26 drawings in revision 2. [G5 evidence](04/approval.json
 
 The owner approved all 26 drawings in revision 1. [G5 evidence](05/approval.json) records the reviewed hashes. Platform checks and publication are separate.
 
-## TV-842
+## TV-842 revision 1 archive
 
 [Revision 1](https://github.com/mkordas/tripventory/commit/311a0285cbf9866ee77e6b207c5ae513d01abf79) adds 23 place drawings based on 57 visual references. Iceland, Malta and Svalbard stay BRIEFED without SVGs. The whole-shard readiness check still reports these three draft briefs. The canonical final audit also requires a decision on the excluded entries before publication.
 
 - [Dark sheet 1](06/dark-1.png) · [Dark sheet 2](06/dark-2.png) · [Map sizes](06/map.png) · [Details](06/detail.png) · [Revisions](06/comparison.png)
-- The [review records](../../../catalogue-art/artwork-reviews/non-unesco/06) retain 27 blind answers. The first reviewer recognized 19 of 23. A second reviewer identified all four revisions. Eyjafjallajökull has a broader ice cap, Hekla a lower ridge, Gerlach a wider granite crest and Cala Goloritzé a larger arch and cove.
-- The [technical sheet](../../../catalogue-art/reviews/non-unesco/06/contact-sheet.png) has SHA-256 `bf6ac3a777e1951c5cb1069fee78fb8b004649b5951146db878fa05cc366eb94`. The preview pack uses 26,285 bytes plus a 641-byte index. The protected release pack is unchanged.
+- The [review records](https://github.com/mkordas/tripventory/blob/cda23c0e01f6469145be14d7d3b9869c61557773/catalogue-art/artwork-reviews/non-unesco/06) retain 27 blind answers. The first reviewer recognized 19 of 23. A second reviewer identified all four revisions. Eyjafjallajökull has a broader ice cap, Hekla a lower ridge, Gerlach a wider granite crest and Cala Goloritzé a larger arch and cove.
+- The [technical sheet](https://github.com/mkordas/tripventory/blob/cda23c0e01f6469145be14d7d3b9869c61557773/catalogue-art/reviews/non-unesco/06/contact-sheet.png) has SHA-256 `bf6ac3a777e1951c5cb1069fee78fb8b004649b5951146db878fa05cc366eb94`. The preview pack uses 26,285 bytes plus a 641-byte index. The protected release pack is unchanged.
 - 71 JVM tests passed. The preview resolves 153 keys and opens 35 places from the map with fixture data. The [screenshots](06/app.png) cover the Hungarian Parliament, Skógafoss, Trevi Fountain and Rysy. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv842-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+The owner requested changes to all 23 drawings.
+
+## TV-842 revision 2
+
+[Revision 2](https://github.com/mkordas/tripventory/commit/cabda86271379eeb815447ae884440a6a5170d33) revises all 23 subjects. Compare the profiles of Hekla and Vesuvius at 24 dp, the rebuilt Venetian arcades, the stepped Trevi cascade and the reflected ridge at Morskie Oko. Iceland, Malta and Svalbard remain outside the artwork scope.
+
+- [Dark sheet 1](06/dark-1-r2.png) · [Dark sheet 2](06/dark-2-r2.png) · [Map sizes](06/map-r2.png) · [Details](06/detail-r2.png)
+- Before and after [01–08](06/changes-1-r2.png), [09–16](06/changes-2-r2.png), [17–23](06/changes-3-r2.png).
+- The [review records](../../../catalogue-art/artwork-reviews/non-unesco/06) retain 52 blind answers across both revisions. The first pass on the revised drawings matched 22 of 23. A fresh reviewer identified the redesigned Krka terraces and the adjusted profile of Vesuvius. [Recognition fix](https://github.com/mkordas/tripventory/commit/7dabe1fa) prevents the short and UNESCO titles of Vatnajökull appearing together in a name question. The new packet includes four distinct alternatives.
+- [Technical sheet](../../../catalogue-art/reviews/non-unesco/06/contact-sheet.png) SHA-256 `fc3f7220bc900f14f917502c2054caf274f1e61569a59d9becc6b1e7fdc5ebcd`. The pack uses 32,535 bytes plus a 641-byte index. Six shards validate. The separate whole-shard readiness command still flags the three excluded draft briefs.
+- 72 JVM tests passed. [Map and detail screenshots](06/app-r2.png) use fixture data. Device and browser verification and release packaging remain open.
 
 Wait for owner review before TV-843.
