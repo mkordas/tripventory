@@ -24,6 +24,7 @@ class IosDeviceLocationRecorder : DeviceLocationRecorder {
     private val manager = CLLocationManager()
     private var sampleCallback: ((DeviceLocationSample) -> Unit)? = null
     private var errorCallback: ((DeviceLocationError) -> Unit)? = null
+    private var updating = false
     private var startedAtIso8601: String = ""
 
     // Keep an NSObject-based Objective-C delegate separate from the Kotlin recorder implementation.
@@ -37,23 +38,29 @@ class IosDeviceLocationRecorder : DeviceLocationRecorder {
         manager.delegate = delegate
         manager.desiredAccuracy = kCLLocationAccuracyBest
         manager.distanceFilter = 10.0
-        manager.allowsBackgroundLocationUpdates = true
         manager.pausesLocationUpdatesAutomatically = false
         manager.showsBackgroundLocationIndicator = true
     }
 
     override fun start(languageTag: String, onSample: (DeviceLocationSample) -> Unit, onError: (DeviceLocationError) -> Unit) {
+        if (sampleCallback != null) return
         sampleCallback = onSample
         errorCallback = onError
         startedAtIso8601 = Clock.System.now().minus(30.seconds).toString().toIso8601Seconds()
-        handleAuthorizationChanged()
+        if (CLLocationManager.authorizationStatus() == kCLAuthorizationStatusNotDetermined) {
+            manager.requestWhenInUseAuthorization()
+        } else {
+            handleAuthorizationChanged()
+        }
     }
 
     override fun stop() {
-        manager.stopUpdatingLocation()
         sampleCallback = null
         errorCallback = null
         startedAtIso8601 = ""
+        updating = false
+        manager.stopUpdatingLocation()
+        manager.allowsBackgroundLocationUpdates = false
     }
 
     private fun handleLocations(locations: List<*>) {
@@ -78,12 +85,28 @@ class IosDeviceLocationRecorder : DeviceLocationRecorder {
     }
 
     private fun handleAuthorizationChanged() {
+        // Core Location also calls the delegate on initialization and after unrelated Settings changes.
+        if (sampleCallback == null) return
         when (CLLocationManager.authorizationStatus()) {
-            kCLAuthorizationStatusAuthorizedAlways -> manager.startUpdatingLocation()
-            kCLAuthorizationStatusAuthorizedWhenInUse, kCLAuthorizationStatusNotDetermined -> manager.requestAlwaysAuthorization()
-            kCLAuthorizationStatusDenied -> errorCallback?.invoke(DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED)
-            else -> errorCallback?.invoke(DeviceLocationError.IOS_LOCATION_ALWAYS_REQUIRED)
+            kCLAuthorizationStatusAuthorizedAlways, kCLAuthorizationStatusAuthorizedWhenInUse -> {
+                if (updating) return
+                // A visible, user-started session can continue with When In Use access while the screen is locked.
+                updating = true
+                manager.allowsBackgroundLocationUpdates = true
+                manager.startUpdatingLocation()
+            }
+            kCLAuthorizationStatusNotDetermined -> if (updating) failAuthorization(DeviceLocationError.LOCATION_PERMISSION_REVOKED)
+            kCLAuthorizationStatusDenied -> failAuthorization(DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED)
+            else -> failAuthorization(DeviceLocationError.IOS_LOCATION_ALWAYS_REQUIRED)
         }
+    }
+
+    private fun failAuthorization(initialError: DeviceLocationError) {
+        val report = errorCallback
+        // Only an initial refusal may trigger cleanup of a newly created, empty route.
+        val error = if (updating) DeviceLocationError.LOCATION_PERMISSION_REVOKED else initialError
+        stop()
+        report?.invoke(error)
     }
 
     private fun NSDate.toUtcIso8601(): String = NSISO8601DateFormatter().stringFromDate(this)
