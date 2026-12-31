@@ -1,7 +1,7 @@
 {
   "pr": 1251,
-  "head": "0c79b17fd7432b55d04b58f9534393d44c4e1299",
-  "revision": "0c79b17fd7432b55d04b58f9534393d44c4e1299",
+  "head": "8c4e99a307e7e052f25e20bbee2b59230d994e6e",
+  "revision": "8c4e99a307e7e052f25e20bbee2b59230d994e6e",
   "spec": "explore mobile, flight-detail mobile",
   "views": [
     "explore-phone",
@@ -51,16 +51,16 @@
     "flight-detail-source-phone-dark": "mobile"
   },
   "merge": {
-    "revision": "58ff3564ec322302ff832ed0b47b48aa033a917a",
-    "base": "1ea4e18ea630d158260da367cf808cafc2a872d3",
-    "run": 52785010006,
+    "revision": "37be65d65c365a7e715349487a49b8defd362874",
+    "base": "209a58d60d0b621b487a2cd4f1149ecf52b205a2",
+    "run": 52877103136,
     "attempt": 1,
-    "job": 163396591111,
+    "job": 163709628897,
     "artifacts": {
-      "web-e2e-wasm-dist": 18257379747,
-      "web-e2e-backend-jar": 18256579447,
-      "web-e2e-revision": 18256579435
+      "web-e2e-wasm-dist": 18296446252,
+      "web-e2e-backend-jar": 18296162071,
+      "web-e2e-revision": 18295884361
     }
   },
-  "key": "87e36b7d50092708"
+  "key": "29bc8c01afbd0f7d"
 }
