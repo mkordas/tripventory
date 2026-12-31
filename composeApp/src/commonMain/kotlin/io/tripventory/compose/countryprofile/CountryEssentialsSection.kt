@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.stateDescription
@@ -49,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -93,6 +95,7 @@ internal fun CountryEssentialsSection(
         ((ess.power.voltageMax ?: Int.MAX_VALUE) < home.low || (ess.power.voltageMin ?: 0) > home.high)
     val activePassport = travellerSettings.activePassport(strings.language.code, platformLanguageTag())
     val passportAssumed = activePassport != null && travellerSettings.passportNationalities.isEmpty()
+    val sectionFocus = LocalFocusManager.current
     var detail by remember(profile.mapKey) { mutableStateOf("") }
     var expandedList by remember(profile.mapKey) { mutableStateOf(false) }
     val voltage = listOfNotNull(ess.power.voltageMin, ess.power.voltageMax).distinct().joinToString("–")
@@ -225,7 +228,18 @@ internal fun CountryEssentialsSection(
             }
         }
 
-        if (detail.isNotEmpty()) Dialog(onDismissRequest = { detail = "" }) {
+        // The app's outer SelectionContainer and this modal use different layout roots on Web.
+        // Never register modal text with its parent selection registrar: a real desktop click
+        // otherwise throws "layouts are not part of the same hierarchy" before dismissing.
+        if (detail.isNotEmpty()) DisableSelection { Dialog(onDismissRequest = {
+            sectionFocus.clearFocus(force = true)
+            detail = ""
+        }) {
+            val dialogFocus = LocalFocusManager.current
+            fun closeDetail() {
+                dialogFocus.clearFocus(force = true)
+                detail = ""
+            }
             Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp).testTag("cp-detail"),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -384,7 +398,7 @@ internal fun CountryEssentialsSection(
                         }
                     }
                     if (openSettings != null && detail in setOf("power", "entry") && profile.dataVersion != "offline") {
-                        TextButton(onClick = { detail = ""; openSettings() }) {
+                        TextButton(onClick = { closeDetail(); openSettings() }) {
                             Text(strings.text(UiTextCountryProfile.SETTINGS_TITLE) + "  ›")
                         }
                     }
@@ -398,12 +412,12 @@ internal fun CountryEssentialsSection(
                             Text(listOfNotNull(url.substringAfter("://").substringBefore('/'), source.reviewedAt).joinToString(" · "))
                         }
                     }
-                    TextButton(onClick = { detail = "" }, modifier = Modifier.testTag("cp-detail-close")) {
+                    TextButton(onClick = ::closeDetail, modifier = Modifier.testTag("cp-detail-close")) {
                         Text(strings.text("country.close"))
                     }
                 }
             }
-        }
+        } }
 
         // Pocket-reference FX card
         val localCurr = ess.currencies.firstOrNull()

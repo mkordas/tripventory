@@ -549,6 +549,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         if (touch) close.tapCompose(bottomInset = 8.0, minimumStableMillis = 350L)
         else close.clickCompose(bottomInset = 8.0, requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(page.locator("#cp-detail")).hasCount(0)
+        check(pageErrors.isEmpty()) { "Country detail close produced a browser error: ${pageErrors.joinToString()}" }
         check(page.url().endsWith("#/country/$key"))
         assertThat(page.locator("#cp-tile-water")).isVisible()
     }

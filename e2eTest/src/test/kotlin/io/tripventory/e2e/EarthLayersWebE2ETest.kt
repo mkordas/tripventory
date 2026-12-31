@@ -232,14 +232,41 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `phone Hybrid keeps credit outside map and withdraws on offline and expiry`() = withFailureArtifact {
-        // A delayed offline-catalogue refresh can still be downloading after the
-        // map is ready. Observe the actual response body finishing, including a
-        // refresh that completes while the credit sheet is open.
-        var finishedSnapshot: Request? = null
-        page.onRequestFinished { request ->
-            if (request.method() == "GET" && URI(request.url()).path == "/api/v1/places/snapshot") {
-                finishedSnapshot = request
+        // The global catalogue and Explore can each request a snapshot. A finished
+        // first response does not imply the later background refresh is settled.
+        // Observe exact real request identities through body completion, and require
+        // an idle interval before deliberately cutting the browser connection.
+        val snapshotUrl = backendRequest("/api/v1/places/snapshot").build().uri().toString()
+        fun isSnapshot(request: Request) = request.method() == "GET" && request.url() == snapshotUrl
+        val pendingSnapshots = mutableSetOf<Request>()
+        val responseStatuses = mutableMapOf<Request, Int>()
+        val completedSnapshots = mutableSetOf<Request>()
+        var lastSnapshotActivity = System.nanoTime()
+        var offlineAcknowledged = false
+        var offlineSnapshotReads = 0
+        page.onRequest { request ->
+            if (isSnapshot(request)) {
+                pendingSnapshots += request
+                lastSnapshotActivity = System.nanoTime()
+                if (offlineAcknowledged) offlineSnapshotReads++
             }
+        }
+        page.onResponse { response ->
+            if (isSnapshot(response.request())) responseStatuses[response.request()] = response.status()
+        }
+        page.onRequestFinished { request ->
+            if (isSnapshot(request)) {
+                pendingSnapshots -= request
+                completedSnapshots += request
+                lastSnapshotActivity = System.nanoTime()
+            }
+        }
+        page.onRequestFailed { request ->
+            if (isSnapshot(request)) {
+                pendingSnapshots -= request
+                lastSnapshotActivity = System.nanoTime()
+            }
+            // WebE2ESupport still records and fails every genuine transport error.
         }
         openFixture()
         val baseline = terrainFraction()
@@ -250,16 +277,22 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         captureEvidence("earth-hybrid-credit-phone")
         page.locator("#earth-credit-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(page.locator("#earth-credit-details")).hasCount(0)
-        page.waitForCondition { finishedSnapshot != null }
-        val snapshot = checkNotNull(checkNotNull(finishedSnapshot).response())
-        assertTrue(snapshot.ok() || snapshot.status() == 304, "Place snapshot must finish before going offline")
+        page.waitForCondition {
+            completedSnapshots.isNotEmpty() && pendingSnapshots.isEmpty() &&
+                System.nanoTime() - lastSnapshotActivity >= 500_000_000L
+        }
+        assertTrue(completedSnapshots.all { responseStatuses[it]?.let { status -> status in 200..299 || status == 304 } == true },
+            "Every completed place snapshot must have a successful response before going offline")
         try {
             context.setOffline(true)
             assertThat(page.locator("#offline-mode")).isVisible()
+            offlineAcknowledged = true
             assertThat(credit).hasCount(0)
             map.scrollComposeIntoView()
             page.waitForCondition { terrainFraction() <= baseline + 0.05 }
+            assertTrue(offlineSnapshotReads == 0, "Do not start a place snapshot read after offline acknowledgement")
         } finally {
+            offlineAcknowledged = false
             context.setOffline(false)
         }
         awaitDrawn(baseline)
