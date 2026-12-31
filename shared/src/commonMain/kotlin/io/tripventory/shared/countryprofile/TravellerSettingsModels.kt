@@ -84,7 +84,14 @@ data class TravellerSettingsDto(
     val migratedFromFitCurrency: String? = null,
     val updatedAt: String? = null,
     val deviceConfirmed: Boolean = false,
+    /** The traveller removed their passport on purpose, so no default may be assumed. */
+    val passportDeclined: Boolean = false,
 ) {
+    /** Chosen passport, or the one assumed from language and region until the traveller decides. */
+    fun activePassport(uiLanguage: String, deviceLanguageTag: String): String? =
+        passportNationalities.firstOrNull()
+            ?: if (passportDeclined) null else assumedPassport(uiLanguage, deviceLanguageTag)
+
     /**
      * Suggests defaults from [countryKey] ONLY for fields that have not yet been explicitly set.
      * Never overwrites an explicit reference currency or guesses citizenship from location.
@@ -126,4 +133,18 @@ data class TravellerSettingsDto(
             migratedFromFitCurrency = norm,
         )
     }
+}
+
+private val LANGUAGE_HOME = mapOf("de" to "DE", "es" to "ES", "fr" to "FR", "it" to "IT", "pt" to "PT")
+
+/**
+ * Display-only citizenship guess, never stored. Polish implies PL. Other languages prefer
+ * the device region in that language, then their home country. English needs a region.
+ */
+fun assumedPassport(uiLanguage: String, deviceLanguageTag: String): String? {
+    val language = uiLanguage.lowercase()
+    if (language == "pl") return "PL"
+    val parts = deviceLanguageTag.split('-', '_')
+    val region = parts.drop(1).firstOrNull { it.length == 2 && it.all(Char::isLetter) }?.uppercase()
+    return region?.takeIf { parts.first().equals(language, ignoreCase = true) } ?: LANGUAGE_HOME[language]
 }

@@ -67,12 +67,45 @@
     [
       "country-profile-visit-consent-phone",
       "mobile"
+    ],
+    [
+      "country-profile-water-vatican-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-water-vatican-detail-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-water-regional-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-water-regional-detail-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-water-vatican-wide",
+      "desktop"
+    ],
+    [
+      "country-profile-water-vatican-detail-wide",
+      "desktop"
+    ],
+    [
+      "country-profile-water-regional-wide",
+      "desktop"
+    ],
+    [
+      "country-profile-water-regional-detail-wide",
+      "desktop"
     ]
   ],
   "paths": [
     "composeApp/src/**/countryprofile/*.kt",
     "composeApp/src/commonMain/composeResources/font/cp_native_*",
     "composeApp/src/**/TravellerSettingsSection.kt",
-    "e2eTest/src/**/CountryProfileWebE2ETest.kt"
+    "e2eTest/src/**/CountryProfileWebE2ETest.kt",
+    "composeApp/src/commonMain/composeResources/files/country/arrival.tsv"
   ]
 }

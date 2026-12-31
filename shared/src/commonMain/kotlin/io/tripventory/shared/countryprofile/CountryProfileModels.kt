@@ -515,6 +515,8 @@ data class CountryProfileDto(
     val similarCountryKeys: List<String> = emptyList(),
     val dataVersion: String = "v1",
     val allowManualCountryMarking: Boolean = false,
+    /** True when any shown public copy came from Google Translate and needs its badge. */
+    val machineTranslated: Boolean = false,
 )
 
 @Serializable
