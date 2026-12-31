@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-arabian-rub-al-khali",
-    "svgSha256": "24cb1471d7e481555866b40c1aeaf97797257ab485927ccff495d599e02ec716",
+    "svgSha256": "9b2178b4f3268178ccc9a0bbb8f9256208192c94765f114956dc40978fb49721",
     "placeSha256": "f105aa3b4ad00d2756806d154d7264e5e72bfe19a8f50fff26ae0da56a99a891",
     "briefSha256": "b76a97110b4b116c53320775e80011fcea9f863d7cc847e25b1d6f3364937e79",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -10,14 +10,14 @@
     "author": "Codex /root",
     "g1": {
         "passed": true,
-        "occupancyRatio": 0.8265398550724637,
+        "occupancyRatio": 0.8378623188405796,
         "legibleAt24dp": true,
         "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.8248730964467005,
-        "nearestArtKey": "sight-lalibela",
+        "maxIoU": 0.8355855855855856,
+        "nearestArtKey": "sight-virunga",
         "siblingReviews": []
     },
     "g3": {
@@ -29,9 +29,9 @@
             "hooked dune crests",
             "isolated star dunes at the eastern edge"
         ],
-        "notes": "Parallel sand ridges enter diagonally from the lower left. Hooked tips and shaded lee faces echo Rub al Khali 002, while the separate radiating arms of the star dunes at right follow the eastern transition in the Sand Sea satellite image.",
+        "notes": "The diagonal parallel chains show hooked crests and shaded edges as in Rub al Khali 002. Pale gaps separate the smaller radiating star dunes on the right, preserving the eastward change in dune shape seen in the satellite views.",
         "inputBinding": [
-            "24cb1471d7e481555866b40c1aeaf97797257ab485927ccff495d599e02ec716",
+            "9b2178b4f3268178ccc9a0bbb8f9256208192c94765f114956dc40978fb49721",
             "f105aa3b4ad00d2756806d154d7264e5e72bfe19a8f50fff26ae0da56a99a891",
             "b76a97110b4b116c53320775e80011fcea9f863d7cc847e25b1d6f3364937e79",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex /root/blind02i",
+        "reviewer": "Codex /root/blind02o",
         "reviewedOn": "2026-12-31",
-        "testId": "g4-34a62c239939",
+        "testId": "g4-4375069df41f",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -278,6 +278,110 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "2de9145a4eb44ccf9d79ffd658d2ec437d4b2f3534e1140db4b1b4381220be4b"
+            },
+            {
+                "attemptNumber": 10,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sahara",
+                    "White Desert",
+                    "Rub' al Khali",
+                    "Danakil Depression",
+                    "Wahiba Sands"
+                ],
+                "selectedCandidate": "Sahara",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02l",
+                "testId": "g4-4eb7d8b1701f",
+                "expectedAnswer": "Rub' al Khali",
+                "inputBinding": [
+                    "ccf677684048b1095b17fbf7c9f41916c67466fd8825fe9112bd02ba8bad6b77",
+                    "f105aa3b4ad00d2756806d154d7264e5e72bfe19a8f50fff26ae0da56a99a891",
+                    "b76a97110b4b116c53320775e80011fcea9f863d7cc847e25b1d6f3364937e79",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6156f7ca14ebd6f798a7d769cbb600e20029283ecd7dc46c19f358c987da01ca",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bf55396de292826be2b80eb5ac131954037c35dde100b220f21be84953695bce"
+            },
+            {
+                "attemptNumber": 11,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rub' al Khali",
+                    "Wahiba Sands",
+                    "Danakil Depression",
+                    "White Desert",
+                    "Sahara"
+                ],
+                "selectedCandidate": "Wahiba Sands",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02m",
+                "testId": "g4-67a5165dba98",
+                "expectedAnswer": "Rub' al Khali",
+                "inputBinding": [
+                    "a69acf7efeec60ce804badeb1bfcc789915c0068b8428e59920472489d1f2b70",
+                    "f105aa3b4ad00d2756806d154d7264e5e72bfe19a8f50fff26ae0da56a99a891",
+                    "b76a97110b4b116c53320775e80011fcea9f863d7cc847e25b1d6f3364937e79",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6156f7ca14ebd6f798a7d769cbb600e20029283ecd7dc46c19f358c987da01ca",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "71b9cf8b728169eb1e3981d59cc112c0f2249092ca345f5713c1701da4fe4552"
+            },
+            {
+                "attemptNumber": 12,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rub' al Khali",
+                    "White Desert",
+                    "Danakil Depression",
+                    "Wahiba Sands",
+                    "Sahara"
+                ],
+                "selectedCandidate": "Sahara",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02n",
+                "testId": "g4-c74376af3d23",
+                "expectedAnswer": "Rub' al Khali",
+                "inputBinding": [
+                    "1cf218de71d56303fcb3bf5fe3cab7abbc93b0a6c4b046edaf36e97ebf181e58",
+                    "f105aa3b4ad00d2756806d154d7264e5e72bfe19a8f50fff26ae0da56a99a891",
+                    "b76a97110b4b116c53320775e80011fcea9f863d7cc847e25b1d6f3364937e79",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6156f7ca14ebd6f798a7d769cbb600e20029283ecd7dc46c19f358c987da01ca",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bc0dcd1cc7499eceb4e92f46bc529890117444436722008c5ddd503863938812"
+            },
+            {
+                "attemptNumber": 13,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sahara",
+                    "Wahiba Sands",
+                    "Danakil Depression",
+                    "White Desert",
+                    "Rub' al Khali"
+                ],
+                "selectedCandidate": "Rub' al Khali",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02o",
+                "testId": "g4-4375069df41f",
+                "expectedAnswer": "Rub' al Khali",
+                "inputBinding": [
+                    "9b2178b4f3268178ccc9a0bbb8f9256208192c94765f114956dc40978fb49721",
+                    "f105aa3b4ad00d2756806d154d7264e5e72bfe19a8f50fff26ae0da56a99a891",
+                    "b76a97110b4b116c53320775e80011fcea9f863d7cc847e25b1d6f3364937e79",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6156f7ca14ebd6f798a7d769cbb600e20029283ecd7dc46c19f358c987da01ca",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a2b8170b44b290031120101e53bc5081cb7ca11a0b2c255e00d41779d3de6163"
             }
         ]
     }

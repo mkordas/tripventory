@@ -2,7 +2,7 @@
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
 sight-wahiba-sands	wahiba-sands	non-unesco/02	false	REVIEWED	c9938f7a0ee336c07a9dab1980d8bbcf12824e13a90a01f05af47ac376b0d43b	
-sight-arabian-rub-al-khali	arabian-rub-al-khali	non-unesco/02	false	REVIEWED	24cb1471d7e481555866b40c1aeaf97797257ab485927ccff495d599e02ec716	
+sight-arabian-rub-al-khali	arabian-rub-al-khali	non-unesco/02	false	REVIEWED	9b2178b4f3268178ccc9a0bbb8f9256208192c94765f114956dc40978fb49721	
 sight-great-victoria-desert	great-victoria-desert	non-unesco/02	false	REVIEWED	bbca9d8a7a5c60dcfe441cab0313e347ed03c5378cebd80cfb56beb5280397bd	
 sight-kakadu	kakadu	non-unesco/02	false	REVIEWED	5f0e4473901cc43709c9e56c3b4e1e6aef83a17e98f097e9db9fb40f4228d828	
 sight-mount-kosciuszko	mount-kosciuszko	non-unesco/02	false	REVIEWED	b06a7d9142e5c674298f8a90867f47376336bd6ec007afb7ee3cd8f15e8de7d3	
@@ -12,7 +12,7 @@ sight-tiger-nest-monastery	tiger-nest-monastery	non-unesco/02	false	REVIEWED	34f
 sight-detian-falls	detian-falls	non-unesco/02	false	REVIEWED	96784004bc8ecf4525aae3d00e8f4136d33005ccf193e23960c68404a10c9de8	
 sight-great-wall	great-wall	non-unesco/02	true	REVIEWED	acbb7da67946a6695b9e604745bf8276298cfbfa8867bee030418060acbc940c	
 sight-reed-flute-cave	reed-flute-cave	non-unesco/02	false	REVIEWED	7e4a56d022a943a8338d5633487d6223c0d90d0acff50baea7127e2c39078068	
-sight-shishapangma	shishapangma	non-unesco/02	false	REVIEWED	998c04a851b3ff49f9f23b2e5936aeb6849a51beb786ddedfae3f46c4c5b2dbb	
+sight-shishapangma	shishapangma	non-unesco/02	false	REVIEWED	a35cbcb98014c1296767c74c2380c1b0d47fa9d51b2c13740c724edf4403556e	
 sight-taklamakan	taklamakan	non-unesco/02	false	REVIEWED	8d6146ee5b028ad7f68e7c4f404b7297110da023ffff658c99885785fe180c2b	
 sight-bund-shanghai	bund-shanghai	non-unesco/02	true	REVIEWED	30a470c5060a7024a38818ddaf6d3c4628833efb0f1e6a2c65c59b8970444499	
 sight-fiji-viti-levu	fiji-viti-levu	non-unesco/02	false	REVIEWED	a8cc6b4bbc4b423106d0e0d46c7036ec46b126ad4570acae82c90c9504fa5e6f	
@@ -24,6 +24,6 @@ sight-puncak-jaya	puncak-jaya	non-unesco/02	false	REVIEWED	c82ad8c96af9a59ec9f18
 sight-golden-temple-amritsar	golden-temple-amritsar	non-unesco/02	false	REVIEWED	a840b7fd3c0798d0105354d90e6e2bb07000847e72918cc87c31b597b7e95409	
 sight-jim-corbett	jim-corbett	non-unesco/02	false	REVIEWED	0ea931083ff033e79bdfe908a9ac0fd3544a7b826ef51be2f31b92b25e0e8b9f	
 sight-jog-falls	jog-falls	non-unesco/02	false	REVIEWED	ee9ea4b5fd306bc77af4c5b3c7ac717002315f9a305cac2c10718753ed198528	
-sight-ranthambore	ranthambore	non-unesco/02	false	REVIEWED	6196229b946cde12b5ad187e2895d83f5869c6611b2f51e0f6ffcadf744687f2	
+sight-ranthambore	ranthambore	non-unesco/02	false	REVIEWED	cdd57dd35690db7c5da4ebeb585e5446e9cd2b63625fa22e7834c5adf1ce4d2e	
 sight-thar	thar	non-unesco/02	false	REVIEWED	315a4ab8d2c6a3af00380a4acc49f8d5ac171e5577769e2e2c6aab9aa5c81239	
 sight-varanasi-ghats	varanasi-ghats	non-unesco/02	false	REVIEWED	ef59e1b55883034a45d35a83bf318c4d5cdda25402a553cd2fe0bb6eb030eb73	
