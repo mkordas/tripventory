@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
+import java.time.Duration
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -88,9 +90,13 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val tab = page.locator("#country-memories-open")
         tab.waitFor()
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
+        // The freshly mounted country map may compete with the software-rendered
+        // mobile canvas. Keep all geometry/painted-frame checks and one real click;
+        // give their bounded observations time to complete under CI contention.
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { tab.clickComposeInMainList() }
+            Page.WaitForResponseOptions().setTimeout(45_000.0),
+            { tab.clickComposeInMainList(minimumStableMillis = 350L, timeout = Duration.ofSeconds(30)) }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
@@ -128,7 +134,8 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         admitRetry = false
         val offlineRead = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { tab.clickComposeInMainList() }
+            Page.WaitForResponseOptions().setTimeout(45_000.0),
+            { tab.clickComposeInMainList(minimumStableMillis = 350L, timeout = Duration.ofSeconds(30)) }
         )
         assertEquals(409, offlineRead.status())
         assertThat(page.locator("#country-memories-back")).isVisible()

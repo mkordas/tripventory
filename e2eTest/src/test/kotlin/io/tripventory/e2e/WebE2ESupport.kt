@@ -395,11 +395,13 @@ abstract class WebE2ESupport {
         horizontalFraction: Double = 0.5,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
+        timeout: Duration = Duration.ofSeconds(15),
     ) {
-        require(minimumStableMillis >= 0L)
+        require(minimumStableMillis >= 0L && !timeout.isZero && !timeout.isNegative)
         require(horizontalFraction in 0.0..1.0) { "Invalid horizontal click fraction: $horizontalFraction" }
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0)
-        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis)
+        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset,
+            minimumStableMillis = minimumStableMillis, timeout = timeout)
         check(isEnabled()) { "Compose target is disabled: $this" }
         page().mouse().click(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
