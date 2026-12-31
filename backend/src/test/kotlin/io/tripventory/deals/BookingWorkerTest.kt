@@ -103,7 +103,7 @@ class BookingWorkerTest {
         jdbc.update("""INSERT INTO deal_variant(id,lead_id,itinerary,verified_at,link_checked_until,rights_until,
             publish_until,provider) SELECT gen_random_uuid(),lead_id,
             itinerary||jsonb_build_object('id','00000000-'||i,'regular',454678),
-            verified_at+interval '1 second',link_checked_until,rights_until,publish_until,provider
+            verified_at,link_checked_until,rights_until,publish_until,provider
             FROM deal_variant CROSS JOIN generate_series(1,501) i""")
         assertEquals(offer.id,feed.page().rows.single().id)
         jdbc.execute("""INSERT INTO geo_entity VALUES (3,'ACTIVE');
@@ -125,7 +125,7 @@ class BookingWorkerTest {
         val wizz = feed.page().rows.single { it.origin=="KTW" }
         assertNull(wizz.price(false))
         assertEquals(5500L,wizz.price(true))
-        val variant = jdbc.queryForObject("SELECT id FROM deal_variant WHERE NOT withdrawn AND itinerary->>'id'=?",
+        val variant = jdbc.queryForObject("SELECT id FROM deal_variant WHERE NOT withdrawn AND itinerary->>'club' IS NOT NULL AND itinerary->>'id'=?",
             UUID::class.java,wizz.id)!!
         fun wdcAlert(member: Boolean): Boolean {
             val recipient = UUID.randomUUID()

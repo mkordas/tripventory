@@ -46,6 +46,12 @@ class DealsWebE2ETest : WebE2ESupport() {
         page.locator("#deal-details-fixture").clickCompose()
         scrollTo("#deal-expanded-fixture")
         captureEvidence("deals-details-wide")
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.reload()
+        page.locator("#explore-deals").waitFor()
+        page.locator("#explore-deals").clickCompose()
+        assertThat(page.getByText("204.28 PLN · WDC")).isVisible()
+        assertThat(page.locator("#deal-undo-FNC")).hasCount(0)
     }
 
     @Test
@@ -60,6 +66,7 @@ class DealsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun mobileOffers() = withFailureArtifact {
         openOffers()
+        aboveNavigation("#deals-wdc")
         captureEvidence("deals-list-phone")
         saveAction("#deals-wdc")
         assertThat(page.getByText("204.28 PLN · WDC")).isVisible()
@@ -67,6 +74,7 @@ class DealsWebE2ETest : WebE2ESupport() {
         scrollTo("#deal-hide-fixture")
         saveAction("#deal-hide-fixture")
         assertThat(page.locator("#deal-undo-FNC")).isVisible()
+        aboveNavigation("#deal-undo-FNC")
         captureEvidence("deals-hidden-phone")
         saveAction("#deal-undo-FNC")
         assertThat(page.locator("#deal-fixture")).isVisible()
@@ -74,6 +82,7 @@ class DealsWebE2ETest : WebE2ESupport() {
         scrollTo("#deal-details-fixture")
         page.locator("#deal-details-fixture").clickCompose()
         scrollTo("#deal-expanded-fixture")
+        aboveNavigation("#deal-expanded-fixture")
         captureEvidence("deals-details-phone")
     }
 
@@ -82,6 +91,10 @@ class DealsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun mobileRadar() = withFailureArtifact {
         openRadar()
+        val reason = page.getByText("NO_ADAPTER")
+        page.mouse().move(200.0,500.0)
+        page.mouse().wheel(0.0,165.0)
+        page.waitForCondition { reason.boundingBox()?.let { it.y > 95 && it.y + it.height < 830 } == true }
         captureEvidence("deals-radar-phone")
     }
 
@@ -114,9 +127,16 @@ class DealsWebE2ETest : WebE2ESupport() {
             "inbound":[{"from":"FNC","to":"KTW","carrier":"W6","departure":"2030-02-04T13:00:00Z",
             "arrival":"2030-02-04T18:00:00Z","fromZone":"UTC","toZone":"UTC+01:00"}],
             "destinationCity":"Funchal","country":"PT","region":"CANARIES_MADEIRA","island":true,"bagKg":10,
-            "regular":23906,"club":20428,"checked":"2026-12-31T12:00:00Z","expires":"2030-01-31T09:00:00Z"}]}""")
+            "regular":23906,"club":20428,"checked":"2026-12-31T12:00:00Z","expires":"2030-01-31T09:00:00Z"},
+            {"id":"fixture2","source":"TEST","outbound":[{"from":"KRK","to":"TFS","carrier":"FR",
+            "departure":"2030-01-17T10:00:00Z","arrival":"2030-01-17T15:00:00Z","fromZone":"UTC+01:00","toZone":"UTC"}],
+            "inbound":[{"from":"TFS","to":"KRK","carrier":"FR","departure":"2030-01-24T11:00:00Z",
+            "arrival":"2030-01-24T16:00:00Z","fromZone":"UTC","toZone":"UTC+01:00"}],
+            "destinationCity":"Tenerife","country":"ES","region":"CANARIES_MADEIRA","island":true,
+            "regular":31900,"checked":"2026-12-31T12:00:00Z","expires":"2030-01-16T09:00:00Z"}]}""")
         page.navigate("$webBaseUrl/#/explore/map")
-        page.locator("#explore-deals").clickCompose(minimumStableMillis=350)
+        page.locator("#explore-deals").waitFor()
+        page.locator("#explore-deals").clickCompose()
         saveAction("#deals-origin-BOTH")
         assertThat(page.locator("#deal-fixture")).isVisible()
         assertThat(page.getByText("239.06 PLN")).isVisible()
@@ -133,9 +153,10 @@ class DealsWebE2ETest : WebE2ESupport() {
     private fun scrollTo(id: String) {
         val bounds = checkNotNull(page.locator("#deals-results").boundingBox())
         page.mouse().move(bounds.x+bounds.width/2,bounds.y+bounds.height/2)
+        val bottom = bounds.y + if (id.startsWith("#deal-expanded-")) 260.0 else bounds.height - 8
         page.waitForCondition {
             val action = page.locator(id).boundingBox()
-            if (action!=null && action.y>=bounds.y && action.y+action.height<=bounds.y+bounds.height-8) true
+            if (action!=null && action.y>=bounds.y && action.y+action.height<=bottom) true
             else {
                 page.mouse().wheel(0.0,if (action!=null && action.y<bounds.y) -100.0 else 100.0)
                 false
@@ -152,9 +173,12 @@ class DealsWebE2ETest : WebE2ESupport() {
 
     private fun openFilters() {
         page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-deals").waitFor()
         page.locator("#explore-deals").clickCompose()
+        assertThat(page.locator("#deals-no-origin")).isVisible()
+        saveAction("#deals-origin-BOTH")
         assertThat(page.locator("#deals-empty")).isVisible()
-        page.locator("#deals-wdc").clickCompose()
+        saveAction("#deals-wdc")
         page.locator("#deals-filter").clickCompose()
         assertThat(page.locator("#deals-apply")).isVisible()
     }

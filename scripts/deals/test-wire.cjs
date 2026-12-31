@@ -57,3 +57,13 @@ assert.equal(ctx.sendDeals().repeated,1);
 assert.ok(props.has("ACK_TEST"));
 assert.equal(requests,2);
 console.log("Loopback signed import, replay, lost ACK and recovery passed");
+ctx.UrlFetchApp.fetch=(_,options)=>post(options);
+for (const status of ["NONE","NO_ACCESS"]) {
+  const payload=JSON.stringify({version:1,test:true,status,results:[]});
+  ctx.Date=class extends Date { static now(){return Date.now()-600000;} };
+  assert.equal(ctx.deliverDeals_(ctx.PropertiesService.getScriptProperties(),payload),null);
+  ctx.Date=Date;
+  const ack=ctx.deliverDeals_(ctx.PropertiesService.getScriptProperties(),payload);
+  assert.equal(ack.new+ack.repeated+ack.rejected,0);
+}
+console.log("Clock skew, NONE and NO_ACCESS passed");

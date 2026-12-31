@@ -64,18 +64,13 @@ internal class DealConfirmation(private val jdbc: JdbcTemplate, private val rada
         val limit = deadline.atOffset(ZoneOffset.UTC)
         val time = checked.atOffset(ZoneOffset.UTC)
         val canonical = fingerprint(input)
-        val prior = jdbc.query("""SELECT itinerary::text FROM deal_variant WHERE lead_id=? AND fingerprint=?
-            AND provider=? AND NOT withdrawn AND rights_until>? AND link_checked_until>? ORDER BY verified_at DESC LIMIT 1""",
-            { rs,_ -> Json.decodeFromString<Deal>(rs.getString(1)) },input.lead,canonical,offer.source,
-            now.atOffset(ZoneOffset.UTC),now.atOffset(ZoneOffset.UTC)).singleOrNull()
-            ?.takeIf { it.bookingUrl==offer.bookingUrl && it.eligible(kotlin.time.Instant.parse(now.toString())) }
-        val projected = offer.copy(regular=offer.regular ?: prior?.regular,club=offer.club ?: prior?.club,
-            checked=prior?.let { minOf(Instant.parse(it.checked),checked).toString() } ?: offer.checked,
-            id=UUID.nameUUIDFromBytes((canonical ?: "${input.lead}|${offer.outbound}|${offer.inbound}|${row["fare"]}|${offer.bagKg}|${offer.selfTransfer}").toByteArray()).toString(),
-            expires=minOf(deadline,prior?.let { Instant.parse(it.expires) } ?: deadline).toString(),placeId=null,placeName=null,onwardKm=null)
+        // A refresh replaces only its own fare. The read projection joins comparable live fares.
+        val projected = offer.copy(regular=price.takeUnless { club },club=price.takeIf { club },
+            id=UUID.nameUUIDFromBytes((canonical ?: "${input.lead}|${offer.outbound}|${offer.inbound}|$club|${offer.bagKg}|${offer.selfTransfer}").toByteArray()).toString(),
+            expires=deadline.toString(),placeId=null,placeName=null,onwardKm=null)
         val publish = projected.qualifyingFares(policy) != null
-        jdbc.update("UPDATE deal_variant SET withdrawn=true WHERE lead_id=? AND itinerary->>'id'=?",
-            input.lead,projected.id)
+        jdbc.update("""UPDATE deal_variant SET withdrawn=true WHERE lead_id=? AND itinerary->>'id'=?
+            AND (itinerary->>'club' IS NOT NULL)=?""",input.lead,projected.id,club)
         jdbc.update("""INSERT INTO deal_variant(id,lead_id,itinerary,verified_at,link_checked_until,rights_until,
             publish_until,provider,fingerprint,checked_link_host) VALUES (?,?,?::jsonb,?,?,?,?,?,?,?)""",
             id,input.lead,Json.encodeToString(projected),time,limit,limit,if (publish) limit else null,

@@ -66,10 +66,11 @@ internal class Publication(private val jdbc: JdbcTemplate, private val policy: R
                    least(l.expires_at,v.rights_until,v.link_checked_until,
                      CASE WHEN ? THEN l.expires_at ELSE v.publish_until END) AS cutoff
                    FROM deal_variant v JOIN deal_lead l ON v.lead_id=l.id
-                   WHERE l.test=? AND (?::uuid IS NULL OR l.id=?) AND (?::uuid IS NULL OR v.id=?)
+                   WHERE l.test=? AND $retainedLead AND (?::uuid IS NULL OR l.id=?) AND (?::uuid IS NULL OR v.id=?)
                    AND (v.itinerary->>'id',v.id::text) > (?,?)
                    AND (NOT ? OR NOT EXISTS (SELECT 1 FROM deal_variant newer
                        WHERE newer.lead_id=v.lead_id AND newer.itinerary->>'id'=v.itinerary->>'id'
+                       AND (newer.itinerary->>'club' IS NOT NULL)=(v.itinerary->>'club' IS NOT NULL)
                        AND newer.verified_at>v.verified_at))
                    AND (? OR (NOT v.withdrawn AND l.state='PUBLISHED' AND v.publish_until>?))
                    AND l.expires_at>? AND v.rights_until>? AND v.link_checked_until>? AND v.verified_at<=?

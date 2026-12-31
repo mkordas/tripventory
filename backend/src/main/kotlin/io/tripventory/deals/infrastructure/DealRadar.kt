@@ -59,7 +59,7 @@ class DealRadar(private val jdbc: JdbcTemplate, private val clock: java.time.Clo
                 sources.containsAll(candidate.disabled))
             val totals = jdbc.queryForList(
                 """SELECT region, return_date IS NOT NULL AS rt, amount_minor FROM deal_lead l
-                   JOIN deal_price p ON p.lead_id=l.id WHERE l.test=? AND currency='PLN'
+                   JOIN deal_price p ON p.lead_id=l.id WHERE l.test=? AND $retainedLead AND currency='PLN'
                    ORDER BY received_at DESC LIMIT 1000""", test
             )
             sample = totals.size
@@ -74,8 +74,6 @@ class DealRadar(private val jdbc: JdbcTemplate, private val clock: java.time.Clo
             if (action != "PREVIEW") {
                 active = candidate.copy(version = current.version + 1)
                 jdbc.update("INSERT INTO deal_policy(version, settings) VALUES (?,?::jsonb)", active.version, Json.encodeToString(active))
-                jdbc.update("UPDATE deal_budget SET paused=paused OR ?,cap=least(cap,?) WHERE reset_at>now()",
-                    active.paused, active.cap)
                 jdbc.update("INSERT INTO deal_audit(action,revision) VALUES (?,?)",action,active.version)
             }
         } else if (action != "READ") {
@@ -88,9 +86,11 @@ class DealRadar(private val jdbc: JdbcTemplate, private val clock: java.time.Clo
                     "No current fare within policy with fresh authorization, itinerary and link")
                 for (offer in eligible) {
                     jdbc.update("""UPDATE deal_variant SET publish_until=least(rights_until,link_checked_until),
-                        withdrawn=false WHERE lead_id=? AND itinerary->>'id'=? AND verified_at=(
-                        SELECT max(verified_at) FROM deal_variant WHERE lead_id=? AND itinerary->>'id'=?)""",
-                        id,offer.id,id,offer.id)
+                        withdrawn=false WHERE lead_id=? AND itinerary->>'id'=? AND NOT EXISTS (
+                        SELECT 1 FROM deal_variant newer WHERE newer.lead_id=deal_variant.lead_id
+                        AND newer.itinerary->>'id'=deal_variant.itinerary->>'id'
+                        AND (newer.itinerary->>'club' IS NOT NULL)=(deal_variant.itinerary->>'club' IS NOT NULL)
+                        AND newer.verified_at>deal_variant.verified_at)""",id,offer.id)
                 }
             }
             if (jdbc.update("UPDATE deal_lead SET state=?,revision=revision+1 WHERE id=? AND test=? AND revision=?",
@@ -110,7 +110,7 @@ class DealRadar(private val jdbc: JdbcTemplate, private val clock: java.time.Clo
                   ARRAY(SELECT a.action||' '||a.happened_at::text FROM deal_audit a
                       WHERE a.lead_id=l.id ORDER BY a.id DESC LIMIT 5) AS history
                FROM deal_lead l JOIN deal_price p ON p.lead_id=l.id
-               WHERE test=? AND upper(origin||' '||destination||' '||source||' '||state) LIKE ?
+               WHERE test=? AND $retainedLead AND upper(origin||' '||destination||' '||source||' '||state) LIKE ?
                AND (?::text IS NULL OR source=?) AND (?::text IS NULL OR state=?)
                AND (?::bigint IS NULL OR amount_minor<=?)
                AND (?::integer IS NULL OR received_at>=now()-(? * interval '1 day'))
@@ -138,6 +138,7 @@ class DealRadar(private val jdbc: JdbcTemplate, private val clock: java.time.Clo
         val hints = jdbc.query(
             """SELECT h.* FROM deal_hint h WHERE test=? AND lead_id IS NULL AND expires_at>now() AND
                (SELECT count(*) FROM deal_grant g WHERE g.source IN ('API.SH',h.provider)
+                AND h.fetched_at+g.ttl_seconds*interval '1 second'>now()
                 AND g.checked_at<=now() AND g.until_at>now() AND retrieval AND commercial AND history)=2
                AND upper(origin||' '||target||' '||provider) LIKE ?
                AND (?::text IS NULL OR provider=?) AND (?::text IS NULL OR reason=?)

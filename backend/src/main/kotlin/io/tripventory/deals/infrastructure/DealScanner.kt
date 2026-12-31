@@ -134,13 +134,25 @@ internal class DealWake(private val scanner: DealScanner) {
     fun run(@org.springframework.web.bind.annotation.PathVariable hour: Long) = scanner.start(hour)
 }
 
+// Source permissions can be shortened or withdrawn after ingestion.
+internal const val retainedLead = """(l.test OR (
+    SELECT count(*) FROM deal_grant g WHERE
+    ((l.source='TASKS' AND g.source='Gemini Apps') OR (l.source<>'TASKS' AND g.source IN ('API.SH',l.source)))
+    AND g.retrieval AND g.commercial AND g.history AND g.checked_at<=now() AND g.until_at>now()
+    AND l.observed_at + g.ttl_seconds*interval '1 second'>now()
+    )=CASE WHEN l.source='TASKS' THEN 1 ELSE 2 END)"""
+
 @Component
 internal class DealExpiry(private val jdbc: JdbcTemplate) {
     @Scheduled(fixedDelay = 60000)
     fun clean() {
-        jdbc.update("DELETE FROM deal_hint WHERE expires_at<=now()")
+        jdbc.update("""DELETE FROM deal_hint h WHERE expires_at<=now() OR (NOT test AND
+            (SELECT count(*) FROM deal_grant g WHERE g.source IN ('API.SH',h.provider)
+            AND g.retrieval AND g.history AND g.commercial AND g.checked_at<=now() AND g.until_at>now()
+            AND h.fetched_at+g.ttl_seconds*interval '1 second'>now())<>2)""")
         jdbc.update("DELETE FROM deal_variant WHERE rights_until<=now()")
-        jdbc.update("DELETE FROM deal_lead WHERE expires_at<=now()")
+        jdbc.update("DELETE FROM deal_lead l WHERE expires_at<=now() OR NOT $retainedLead")
+        jdbc.update("DELETE FROM deal_receipt WHERE received_at<now()-interval '7 days'")
     }
 }
 

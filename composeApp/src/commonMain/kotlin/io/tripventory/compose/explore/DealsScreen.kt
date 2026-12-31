@@ -41,7 +41,7 @@ internal fun ColumnScope.DealsScreen(
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var rows by remember { mutableStateOf<List<Deal>?>(null) }
-    var filter by remember { mutableStateOf(DealFilter()) }
+    var filter by remember { mutableStateOf(DealFilter(origins=emptySet())) }
     var draft by remember { mutableStateOf<DealFilter?>(null) }
     var hidden by remember { mutableStateOf(listOf<String>()) }
     var compact by remember { mutableStateOf(false) }
@@ -202,8 +202,12 @@ internal fun ColumnScope.DealsScreen(
             Text(strings.text(if (draft == null) "entity.back" else "common.cancel"))
         }
         Spacer(Modifier.weight(0.1f))
-        Text(current.origins.sorted().joinToString(" / ") + " · " + visible.size,
-            style=MaterialTheme.typography.labelLarge)
+        if (current.origins.isNotEmpty()) {
+            val lastCheck = visible.maxByOrNull { kotlin.time.Instant.parse(it.checked) }?.checked
+            Text(current.origins.sorted().joinToString(" / ") + " · " + visible.size +
+                (lastCheck?.let { " · " + it.substringAfter('T').take(5) + " UTC" } ?: ""),
+                style=MaterialTheme.typography.labelLarge)
+        }
     }
     BoxWithConstraints(panel.weight(1f)) {
         val columns = if (maxWidth >= 800.dp && !compact) 2 else 1
@@ -221,7 +225,7 @@ internal fun ColumnScope.DealsScreen(
                 Text("${current.budgetMajor} ${current.budgetCurrency} · " + strings.text("deals.error"))
             }
             if (draft != null) Text(strings.text("deals.depart"),style=MaterialTheme.typography.labelLarge)
-            if (current.origins.isEmpty()) Text(strings.text("deals.pilot"))
+            if (current.origins.isEmpty()) Text(strings.text("deals.pilot"), Modifier.testTag("deals-no-origin"))
             if (offline) Text(strings.text("common.state.offline"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (selection in listOf(setOf("KRK"), setOf("KTW"), pilotOrigins)) {
@@ -299,7 +303,8 @@ internal fun ColumnScope.DealsScreen(
                         Text(strings.text("deals.error"))
                         TextButton({ attempt++ }) { Text(strings.text("common.state.retry")) }
                     }
-                    rows == null -> LinearProgressIndicator()
+                    rows == null && !offline -> LinearProgressIndicator()
+                    current.origins.isEmpty() || offline -> Unit
                     rows.isNullOrEmpty() -> {
                         Text(strings.text(when (status) {
                             "PAUSED" -> "deals.pausedFeed"
@@ -338,6 +343,10 @@ internal fun ColumnScope.DealsScreen(
                     if (group.size < columns) Spacer(Modifier.weight(1f))
                 }
             }
+            if (rows.orEmpty().any { it.source in setOf("DEMO","TEST") }) item {
+                FilterChip(alerts, { alerts = !alerts }, { Text(strings.text("deals.alerts")) },
+                    enabled = prefs != null && !offline)
+            }
         }
         }
     }
@@ -349,7 +358,7 @@ internal fun ColumnScope.DealsScreen(
             filter = current
             scope.launch { results.scrollToItem(0) }
             exit()
-        }, Modifier.weight(1.5f).testTag("deals-apply")) {
+        }, Modifier.weight(1.5f).testTag("deals-apply"), enabled=current.origins.isNotEmpty()) {
             Text(strings.text("deals.show", visible.size))
         }
     }
@@ -428,7 +437,8 @@ private fun DealCard(
                     EntityWantActions(store,place,name,{ onVisit(place) },afterChange,history.places?.contains(place) == true)
                 }
                 if (onFlights != null) TextButton(onFlights) { Text(strings.text("flight.timeline.title")) }
-                val link = row.bookingUrl
+                val offline by OfflineMode.disconnected.collectAsState()
+                val link = row.bookingUrl?.takeUnless { offline }
                 if (link != null && Regex("https://(www[.]ryanair[.]com|www[.]kayak[.]pl|wizzair[.]com|r[.]pl)/[a-zA-Z0-9/_-]{0,300}").matches(link)) {
                     TextButton({ if (row.eligible(Clock.System.now())) uri.openUri(link) }) { Text(strings.text(if (row.genericLink) "deals.engine" else "deals.source")) }
                 }

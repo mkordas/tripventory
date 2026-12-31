@@ -99,16 +99,16 @@ internal class DealJobs(
         }
     }
 
-    private fun take(test: Boolean, phase: String, at: Instant): Work? {
+    private fun take(test: Boolean, phase: String, at: Instant, previous: String): Work? {
         val stamp = at.atOffset(ZoneOffset.UTC)
         val token = UUID.randomUUID()
         return jdbc.query("""WITH ranked AS (
-            SELECT l.id,j.fare,row_number() OVER (PARTITION BY origin,source ORDER BY j.due,l.id,j.fare) AS turn
+            SELECT l.id,j.fare,origin||'/'||source AS bucket,row_number() OVER (PARTITION BY origin,source ORDER BY j.due,l.id,j.fare) AS turn
             FROM deal_job j JOIN deal_lead l ON l.id=j.lead_id
             WHERE l.test=? AND j.phase=? AND j.due<=? AND j.attempts<5 AND l.expires_at>?
               AND l.state IN ('REVIEW','VERIFY','PUBLISHED') AND l.departure>=?),
             chosen AS (SELECT j.lead_id,j.fare FROM ranked r JOIN deal_job j ON r.id=j.lead_id AND r.fare=j.fare
-                WHERE j.phase=? AND j.due<=? ORDER BY r.turn,j.due,r.id,j.fare LIMIT 1 FOR UPDATE OF j SKIP LOCKED),
+                WHERE j.phase=? AND j.due<=? ORDER BY r.turn,(r.bucket>?) DESC,r.bucket,j.due,r.id,j.fare LIMIT 1 FOR UPDATE OF j SKIP LOCKED),
             claimed AS (UPDATE deal_job j SET lease=?,due=?::timestamptz+interval '2 minutes',
                 attempts=attempts+1,reason='RUNNING' FROM chosen c WHERE j.lead_id=c.lead_id AND j.fare=c.fare
                 AND j.phase=? RETURNING j.*)
@@ -120,7 +120,7 @@ internal class DealJobs(
                 rs.getObject("charter") as? Boolean,rs.getObject("bag_kg") as? Int,rs.getObject("stops") as? Int,
                 rs.getObject("self_transfer") as? Boolean),rs.getString("source"),token,rs.getInt("attempts"),
                 rs.getLong("amount_minor"),rs.getString("currency")) },
-            test,phase,stamp,stamp,stamp.toLocalDate(),phase,stamp,token,stamp,phase).singleOrNull()
+            test,phase,stamp,stamp,stamp.toLocalDate(),phase,stamp,previous,token,stamp,phase).singleOrNull()
     }
 
     fun drain(test: Boolean, calendar: ((Scan,UUID) -> Boolean)? = null) {
@@ -128,10 +128,12 @@ internal class DealJobs(
             FROM deal_lead l WHERE j.lead_id=l.id AND l.test=? AND j.attempts>=5 AND j.lease IS NOT NULL AND j.due<=?""",
             test,clock.instant().atOffset(ZoneOffset.UTC))
         val phase = if (calendar == null) "BOOKING" else "CALENDAR"
+        var previous = ""
         repeat(128) {
             val policy = radar.policy()
             if (policy.paused) return
-            val work = take(test,phase,clock.instant()) ?: return
+            val work = take(test,phase,clock.instant(),previous) ?: return
+            previous = work.query.origin + "/" + work.source
             val destination = work.query.destination
             val iso = country(destination)
             val conflict = iso == null || work.query.country?.let { it != iso } == true ||
@@ -157,7 +159,7 @@ internal class DealJobs(
                         if (calendar(scan.copy(slot=scan.slot+"-"+clock.instant().epochSecond/3600),q.lead)) "MATCH" else "RETRY"
                     }
                     else -> {
-                        receipt = provider!!.lookup(q)?.takeIf { it.lead==q.lead && it.offer.source==provider.provider &&
+                        receipt = provider!!.lookup(q)?.takeIf { it.lead==q.lead && it.offer.source==provider.provider && it.offer.country==iso &&
                             (if (q.club) it.offer.club else it.offer.regular)!=null }
                         if (receipt==null) "UNAVAILABLE" else "CHECK"
                     }
