@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.ExploreStateStore
 import io.tripventory.compose.explore.ExploreStoreSnapshot
@@ -36,6 +37,13 @@ internal fun rememberWrappedAtlas(
     var edition by remember(store, catalogue, locale, attempt, revision) { mutableStateOf<ExploreCatalogue?>(null) }
     var finished by remember(store, catalogue, locale, attempt, revision) { mutableStateOf(false) }
     val snapshot by store.snapshot.collectAsState()
+    val artStore = LocalPlaceArtStore.current
+    // Only places with history can reach a sheet, so only their drawings are looked up.
+    var illustrated by remember(artStore, edition, snapshot.state) { mutableStateOf<Set<String>?>(null) }
+    LaunchedEffect(artStore, edition, snapshot.state) {
+        illustrated = edition?.places?.filter { it.id in snapshot.state.evidencesByPlace }?.mapNotNull { it.artKey }
+            ?.filter { key -> cancellableRunCatching { artStore.get(key) }.getOrNull() != null }?.toSet()
+    }
     LaunchedEffect(store, catalogue, attempt) {
         cancellableRunCatching { catalogue.refresh() }
         prepared = true
@@ -55,10 +63,13 @@ internal fun rememberWrappedAtlas(
             store.ensureFullHistory()
         }
     }
-    if (loaded != null && snapshot.canWrap(account, loaded.version)) {
-        return remember(loaded, snapshot.state) { WrappedAtlas(WrappedExplore(loaded.places, snapshot.state)) }
+    val art = illustrated
+    if (loaded != null && art != null && snapshot.canWrap(account, loaded.version)) {
+        return remember(loaded, snapshot.state, art) {
+            WrappedAtlas(WrappedExplore(loaded.places, snapshot.state) { it != null && it in art })
+        }
     }
-    if (!finished || snapshot.historyLoading ||
+    if (!finished || (loaded != null && art == null) || snapshot.historyLoading ||
         (loaded != null && loaded.version == snapshot.catalogueEdition && snapshot.historyRevision != null &&
             !snapshot.historyLoaded && snapshot.historyError == null)
     ) return WrappedAtlas(notice = "explore.ledger_history_loading")
