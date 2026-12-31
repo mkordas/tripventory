@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sutherland-falls",
+  "placeSha256": "662ab477144e5fd33874f56d7b403ed1bb9d34527c3ee698e47c131dd7c12b68",
+  "briefSha256": "5d6350984bfca06ea3cde62990cac6b40fadd5276f01222eab9317907890a7f1",
+  "author": "Codex /root/peaks4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sutherland_Falls_2011.jpg",
+      "title": "Sutherland Falls 2011.jpg",
+      "author": "Javier Sánchez Portero",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sutherland Falls 2011.jpg — Javier Sánchez Portero, CC BY-SA 3.0",
+      "features": [
+        "three successive white drops",
+        "steep enclosing mountain walls",
+        "wet forest at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sutherland_Falls_-_2013.04_-_panoramio.jpg",
+      "title": "Sutherland Falls - 2013.04 - panoramio.jpg",
+      "author": "rheins",
+      "licence": "CC BY 3.0",
+      "attribution": "Sutherland Falls - 2013.04 - panoramio.jpg — rheins, CC BY 3.0",
+      "features": [
+        "steep enclosing mountain walls",
+        "wet forest at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

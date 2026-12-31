@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-k2",
+  "placeSha256": "67ccf3f609517afba0c030e63824610475e28101ddac52f938b882e08a251149",
+  "briefSha256": "d92258d96d3768cabda977aa0a544a8457cc08e26d143a0dad4d09d3d2e6869e",
+  "author": "Codex /root/peaks4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chogori.jpg",
+      "title": "Chogori.jpg",
+      "author": "Zacharie Grossen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Chogori.jpg — Zacharie Grossen, CC BY-SA 4.0",
+      "features": [
+        "steep pyramidal summit with a short snow cap",
+        "sharp dark rib descending from the summit",
+        "glaciated flanks above a narrow rocky valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:K2_Abruzzi_Spur.jpg",
+      "title": "K2 Abruzzi Spur.jpg",
+      "author": "derivative work: EMajor (talk) K2_2006.jpg: Svy123",
+      "licence": "CC BY 3.0",
+      "attribution": "K2 Abruzzi Spur.jpg — derivative work: EMajor (talk) K2_2006.jpg: Svy123, CC BY 3.0",
+      "features": [
+        "steep pyramidal summit with a short snow cap",
+        "sharp dark rib descending from the summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

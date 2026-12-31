@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-grand-palace-bangkok",
+    "svgSha256": "2770f381d0e4204a752f10e1576f7b77df7ecaa1b2a1802defdb8052f8e4b491",
+    "placeSha256": "b9e7ed3cf17e29037048d8fbd549f281da81fb5b7ede71df05daa9473b428d1a",
+    "briefSha256": "b21afbb169ca20dfa54d0cffc554f20e4ad141b6e201ff8dac8a4e3d4eae567e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "48c39dd9e1b5b35fc85ee9ba495bbf8c9c9e3789ef64cc7f1e46895ce6cec030",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/isles4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7857142857142857,
+        "nearestArtKey": "sight-annapurna",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pointed gold chedi",
+            "cluster of steep tiered red and green roofs",
+            "white perimeter wall"
+        ],
+        "notes": "The pointed golden chedi rises behind overlapping red and green roof tiers. A white wall turns a corner around the group as in the elevated compound view.",
+        "inputBinding": [
+            "2770f381d0e4204a752f10e1576f7b77df7ecaa1b2a1802defdb8052f8e4b491",
+            "b9e7ed3cf17e29037048d8fbd549f281da81fb5b7ede71df05daa9473b428d1a",
+            "b21afbb169ca20dfa54d0cffc554f20e4ad141b6e201ff8dac8a4e3d4eae567e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "48c39dd9e1b5b35fc85ee9ba495bbf8c9c9e3789ef64cc7f1e46895ce6cec030",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wat Arun",
+                    "Grand Palace, Bangkok",
+                    "The Ancient Town of Si Thep and its Associated Dvaravati Monuments",
+                    "Historic Town of Sukhothai and Associated Historic Towns",
+                    "Historic City of Ayutthaya"
+                ],
+                "selectedCandidate": "Grand Palace, Bangkok",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Grand Palace, Bangkok",
+                "inputBinding": [
+                    "2770f381d0e4204a752f10e1576f7b77df7ecaa1b2a1802defdb8052f8e4b491",
+                    "b9e7ed3cf17e29037048d8fbd549f281da81fb5b7ede71df05daa9473b428d1a",
+                    "b21afbb169ca20dfa54d0cffc554f20e4ad141b6e201ff8dac8a4e3d4eae567e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "48c39dd9e1b5b35fc85ee9ba495bbf8c9c9e3789ef64cc7f1e46895ce6cec030",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bc6e59d9b7058207af61d7d0904516065a8bc782233e082697893c818c8b2979"
+            }
+        ]
+    }
+}

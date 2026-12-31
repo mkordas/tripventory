@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-gasherbrum-ii",
+    "svgSha256": "61da725577744cd46a73344d609661ed68b82c30be51375b6863ea0def594086",
+    "placeSha256": "f52b6892c3d4e24ebe510964763bc1e10c52a1707eb18fceb8377329a14dc228",
+    "briefSha256": "a0ec4928b557c6c56777541ce4fed803d86fff865f1ae94c5aba581ac35eb93f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c721b370638686abf4ca587b5b4ae411257743814ad26e3b2a7b5ef3568bc939",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7551963048498845,
+        "nearestArtKey": "unesco-1194",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "single snow pyramid above a long rising ridge",
+            "high broken ice wall below",
+            "small expedition tents on the ice"
+        ],
+        "notes": "A single snowy pyramid rises above a long ridge and a fractured wall of ice. Two orange tents mark the foreground camp below the wall.",
+        "inputBinding": [
+            "61da725577744cd46a73344d609661ed68b82c30be51375b6863ea0def594086",
+            "f52b6892c3d4e24ebe510964763bc1e10c52a1707eb18fceb8377329a14dc228",
+            "a0ec4928b557c6c56777541ce4fed803d86fff865f1ae94c5aba581ac35eb93f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c721b370638686abf4ca587b5b4ae411257743814ad26e3b2a7b5ef3568bc939",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gasherbrum II",
+                    "K2",
+                    "Nanga Parbat",
+                    "Broad Peak",
+                    "Gasherbrum I"
+                ],
+                "selectedCandidate": "Gasherbrum II",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Gasherbrum II",
+                "inputBinding": [
+                    "61da725577744cd46a73344d609661ed68b82c30be51375b6863ea0def594086",
+                    "f52b6892c3d4e24ebe510964763bc1e10c52a1707eb18fceb8377329a14dc228",
+                    "a0ec4928b557c6c56777541ce4fed803d86fff865f1ae94c5aba581ac35eb93f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c721b370638686abf4ca587b5b4ae411257743814ad26e3b2a7b5ef3568bc939",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6aeea71b3058009990e6e1c6939f1c1c4f2bff80fff0e13adffc2f9141688abd"
+            }
+        ]
+    }
+}

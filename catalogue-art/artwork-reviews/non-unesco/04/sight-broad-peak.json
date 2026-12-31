@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-broad-peak",
+    "svgSha256": "d233e3128ec0df0028051a904179ca05c698a1618a7425da21e025cea743604d",
+    "placeSha256": "3d7702b85b7da8cce6e06a19ab0c6ba945f3531b46b2bd6d1d8cc841a77c9ada",
+    "briefSha256": "73d00edfd279ad65e3ba5e2acb67b6ad82b43520eaa811ff0dfe1eb8af2790aa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c68a9313cd3c75d824b9f5a21286c7ceca22882b9f9fe63ab88919c736cf37f3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7916666666666666,
+        "nearestArtKey": "sight-mount-kosciuszko",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long high crest with successive summit points",
+            "steep snow slopes",
+            "dark triangular ribs meeting the ice"
+        ],
+        "notes": "The crest runs across several shallow steps above steep snowfields. Dark triangular spurs rise from the ice beneath that wide summit, as seen from Concordia.",
+        "inputBinding": [
+            "d233e3128ec0df0028051a904179ca05c698a1618a7425da21e025cea743604d",
+            "3d7702b85b7da8cce6e06a19ab0c6ba945f3531b46b2bd6d1d8cc841a77c9ada",
+            "73d00edfd279ad65e3ba5e2acb67b6ad82b43520eaa811ff0dfe1eb8af2790aa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c68a9313cd3c75d824b9f5a21286c7ceca22882b9f9fe63ab88919c736cf37f3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gasherbrum II",
+                    "K2",
+                    "Broad Peak",
+                    "Nanga Parbat",
+                    "Gasherbrum I"
+                ],
+                "selectedCandidate": "Broad Peak",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Broad Peak",
+                "inputBinding": [
+                    "d233e3128ec0df0028051a904179ca05c698a1618a7425da21e025cea743604d",
+                    "3d7702b85b7da8cce6e06a19ab0c6ba945f3531b46b2bd6d1d8cc841a77c9ada",
+                    "73d00edfd279ad65e3ba5e2acb67b6ad82b43520eaa811ff0dfe1eb8af2790aa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c68a9313cd3c75d824b9f5a21286c7ceca22882b9f9fe63ab88919c736cf37f3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e57b90b682b126fd77d90aa26b9c6d79dad5ff47ef4c465b60c8496412803aff"
+            }
+        ]
+    }
+}
