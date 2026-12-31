@@ -74,6 +74,17 @@ internal class LedgerFlights(
             !io.tripventory.compose.hasPendingBriefingCorrection(pending, it.id) }
     }
 
+    fun knownDealAirports(): Set<String>? {
+        if (!availability.hasKnownTotal || inFlightCorrections.isNotEmpty()) return null
+        return routes().flatMap { flight ->
+            when (flight.status) {
+                "COMPLETED" -> listOf(flight.originIata, flight.destinationIata)
+                "DIVERTED" -> listOfNotNull(flight.originIata, flight.actualDestinationIata)
+                else -> emptyList()
+            }
+        }.filter { it.length == 3 }.toSet().ifEmpty { null }
+    }
+
     private fun routes(): List<FlightRouteInput> {
         val active = projectableAirportMutations(pending)
         val removed = mutableSetOf<String>()

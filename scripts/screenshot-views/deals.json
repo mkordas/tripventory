@@ -1,0 +1,9 @@
+{
+  "checkpoints": [
+    ["deals-filters-wide", "desktop"],
+    ["deals-filters-phone", "mobile"],
+    ["deals-empty-wide", "desktop"],
+    ["deals-empty-phone", "mobile"]
+  ],
+  "paths": ["composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/DealsScreen.kt"]
+}

@@ -110,7 +110,7 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
 
-interface TravelDataApi {
+interface TravelDataApi : TravellerProfileApi {
     suspend fun countriesProgress(): CountryProgressDto
     /** Explorer `TP`, Achievement families and their tier evidence (TV-241); null when the API is not configured. */
     suspend fun achievements(): AchievementsDto? = null
@@ -123,16 +123,6 @@ interface TravelDataApi {
     /** Why each visited country counts across flights, road trips and visits; empty when unavailable. */
     suspend fun countryReasons(): List<CountryReasonsDto> = emptyList()
     suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto
-    /** Fetches the full Country Profile for a UUID, curated mapKey, ISO-3 or ISO-2 key; null when unavailable. */
-    suspend fun countryProfile(key: String): io.tripventory.shared.countryprofile.CountryProfileDto? = null
-    /** Fetches bounded public reference FX rates (base -> quotes) from the shared cache / Frankfurter v2. */
-    suspend fun fxRates(base: String, quotes: Set<String>): io.tripventory.shared.countryprofile.FxRatesResponseDto? = null
-    suspend fun setCountryChecklistItem(countryKey: String, itemKey: String, completed: Boolean) {}
-    suspend fun setCountrySaved(countryKey: String, saved: Boolean): Boolean = saved
-    suspend fun getTravellerSettings(): TravellerSettingsDto? = null
-    suspend fun updateTravellerSettings(
-        settings: TravellerSettingsDto
-    ): TravellerSettingsDto = settings
     /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
     suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest, compare: Boolean = false,
@@ -926,6 +916,10 @@ class KtorTravelDataApi(
             setBody(mapOf("saved" to saved))
         }.body()
         res["saved"] ?: saved
+    }
+
+    override suspend fun flightDeals(): List<io.tripventory.shared.deals.Deal> = call { token ->
+        http.get("$baseUrl/api/v1/deals") { auth(token) }.body()
     }
 
     override suspend fun getTravellerSettings(): TravellerSettingsDto? = call { token ->

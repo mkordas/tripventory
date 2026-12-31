@@ -1,0 +1,118 @@
+package io.tripventory.shared.deals
+
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.Serializable
+import kotlin.time.Instant
+
+val pilotOrigins = setOf("KRK", "KTW")
+
+@Serializable
+data class DealLeg(
+    val from: String, val to: String, val carrier: String,
+    val departure: String, val arrival: String, val fromZone: String, val toZone: String,
+) {
+    val start get() = Instant.parse(departure)
+    val end get() = Instant.parse(arrival)
+    val localStart get() = start.toLocalDateTime(TimeZone.of(fromZone))
+    val localEnd get() = end.toLocalDateTime(TimeZone.of(toZone))
+}
+
+/** A checked price for one adult, economy including mandatory fees, in PLN grosz. */
+@Serializable
+data class Deal(
+    val id: String, val outbound: List<DealLeg>, val inbound: List<DealLeg> = emptyList(),
+    val regular: Long?, val club: Long? = null, val region: String, val country: String,
+    val checked: String, val expires: String, val source: String,
+    val charter: Boolean = false, val bagKg: Int? = null, val placeId: String? = null,
+) {
+    val origin get() = outbound.first().from
+    val destination get() = outbound.last().to
+    val roundTrip get() = inbound.isNotEmpty()
+    val stops get() = outbound.lastIndex + inbound.lastIndex.coerceAtLeast(0)
+    val savings get() = if (regular != null && club != null && club < regular) regular - club else null
+    fun price(wdc: Boolean) = if (wdc && club != null) minOf(regular ?: club, club) else regular
+
+    fun eligible(now: Instant): Boolean = runCatching {
+        val legs = outbound + inbound
+        origin in pilotOrigins && origin != destination &&
+            (!roundTrip || inbound.first().from == destination && inbound.last().to == origin) &&
+            legs.all { it.from != it.to && it.start < it.end && it.localStart.year > 0 && it.localEnd.year > 0 } &&
+            legs.zipWithNext().all { (a,b) -> a.to == b.from && a.end < b.start } &&
+            outbound.first().start > now && Instant.parse(checked) <= now && now < Instant.parse(expires) &&
+            listOfNotNull(regular, club).let { it.isNotEmpty() && it.all { p -> p > 0 } }
+    }.getOrDefault(false)
+
+    fun breakType(): Break? {
+        if (!roundTrip) return null
+        val go = outbound.first().localStart
+        val back = inbound.last().localEnd
+        val hours = (inbound.first().start - outbound.last().end).inWholeHours
+        if (hours < 6) return null
+        val days = go.date.daysUntil(back.date)
+        return when {
+            days == 0 -> Break.DAY
+            back.date.dayOfWeek != DayOfWeek.SUNDAY -> null
+            days == 1 || days == 2 && go.hour >= 17 -> Break.WEEKEND
+            else -> null
+        }
+    }
+}
+
+enum class Break { DAY, WEEKEND }
+enum class Segment { ALL, OW, RT, WEEKEND, DAY, CHARTER, SAVED }
+enum class Order { MATCH, PRICE, DATE }
+
+data class DealHistory(
+    val countries: Set<String>? = null, val airports: Set<String>? = null,
+    val places: Set<String>? = null, val wanted: Set<String> = emptySet(),
+    val hidden: Set<String> = emptySet(),
+)
+
+data class DealFilter(
+    val origins: Set<String> = pilotOrigins, val wdc: Boolean = false, val budget: Long? = null,
+    val segment: Segment = Segment.ALL, val direct: Boolean = false, val bagKg: Int? = null,
+    val month: String? = null, val carriers: Set<String> = emptySet(), val regions: Set<String> = emptySet(),
+    val newCountry: Boolean = false, val newAirport: Boolean = false, val newPlace: Boolean = false,
+    val order: Order = Order.MATCH,
+) {
+    fun select(rows: List<Deal>, now: Instant, history: DealHistory = DealHistory()): List<Deal> {
+        fun country(d: Deal) = history.countries?.contains(d.country) == false
+        fun airport(d: Deal) = history.airports?.contains(d.destination) == false
+        fun place(d: Deal) = d.placeId != null && history.places?.contains(d.placeId) == false
+        fun saved(d: Deal) = d.placeId != null && d.placeId in history.wanted
+        fun score(d: Deal): Int {
+            val cap = budget ?: 300000L
+            val price = d.price(wdc)!!
+            return (if (price >= cap) 0 else ((cap - price) / (cap / 40).coerceAtLeast(1)).coerceAtMost(40).toInt()) +
+                (if (country(d)) 20 else 0) + (if (place(d)) 15 else 0) + (if (airport(d)) 10 else 0) +
+                (10 - 5 * d.stops).coerceAtLeast(0) + (if (saved(d)) 5 else 0)
+        }
+        val comparator = when (order) {
+            Order.MATCH -> compareByDescending<Deal> { score(it) }
+            Order.PRICE -> compareBy { it.price(wdc) }
+            Order.DATE -> compareBy { it.outbound.first().start }
+        }
+        return rows.filter { d ->
+            if (!d.eligible(now) || d.origin !in origins || d.id in history.hidden ||
+                d.destination in history.hidden || d.country in history.hidden || d.placeId in history.hidden ||
+                (d.price(wdc) ?: return@filter false) > (budget ?: Long.MAX_VALUE)) return@filter false
+            (!direct || d.stops == 0) && (bagKg == null || (d.bagKg ?: -1) >= bagKg) &&
+                (month == null || d.outbound.first().localStart.date.toString().startsWith(month)) &&
+                (regions.isEmpty() || d.region in regions) &&
+                (carriers.isEmpty() || (d.outbound + d.inbound).all { it.carrier in carriers }) &&
+                (!newCountry || country(d)) && (!newAirport || airport(d)) && (!newPlace || place(d)) &&
+                when (segment) {
+                    Segment.ALL -> true
+                    Segment.OW -> !d.roundTrip
+                    Segment.RT -> d.roundTrip
+                    Segment.DAY -> d.breakType() == Break.DAY
+                    Segment.WEEKEND -> d.breakType() == Break.WEEKEND
+                    Segment.CHARTER -> d.charter
+                    Segment.SAVED -> saved(d)
+                }
+        }.distinctBy { it.id }.sortedWith(comparator.thenBy { it.price(wdc) }.thenBy { it.id })
+    }
+}

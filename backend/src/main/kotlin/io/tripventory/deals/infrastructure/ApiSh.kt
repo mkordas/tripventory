@@ -1,0 +1,101 @@
+package io.tripventory.deals.infrastructure
+
+import io.tripventory.deals.Scan
+import io.tripventory.shared.deals.pilotOrigins
+import kotlinx.serialization.json.*
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import java.time.LocalDate
+import java.time.OffsetDateTime
+
+/** A lead never establishes a bookable itinerary, even if a calendar has a precise fare. */
+data class FareHint(
+    val destination: String, val minor: Long, val currency: String,
+    val departure: LocalDate?, val returnDate: LocalDate?, val club: Boolean,
+)
+
+fun verification(origin: String, destination: String, day: LocalDate, wizz: Boolean): List<Scan> {
+    require(origin in pilotOrigins && destination.matches(Regex("[A-Z]{3}")) && destination != origin)
+    val common = mapOf("from" to origin, "to" to destination, "date_from" to day.toString(),
+        "date_to" to day.toString(), "fresh" to "1")
+    val key = "verify-$origin-$destination-$day"
+    if (!wizz) return listOf(Scan("$key-fr", "ryanair/v1/fares", common + ("currency" to "PLN")))
+    return listOf("regular","wdc").map { type ->
+        Scan("$key-w6-$type", "wizzair/v1/fares", common + mapOf("price_type" to type, "adults" to "1"))
+    }
+}
+
+private fun JsonObject.field(key: String) = (get(key) as? JsonPrimitive)?.contentOrNull
+private fun JsonObject.child(key: String) = get(key) as? JsonObject
+private fun String?.date() = this?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+fun Scan.readHints(body: JsonObject): List<FareHint> {
+    val wizz = path == "wizzair/v1/fares"
+    val calendar = wizz || path == "ryanair/v1/fares"
+    if (wizz && (body.field("price_type") != params["price_type"] ||
+            body.child("from")?.field("code") != params["from"] ||
+            body.child("to")?.field("code") != params["to"] ||
+            body.child("passengers")?.field("adults") != "1")) return emptyList()
+    if (calendar && !wizz && (body.field("from") != params["from"] ||
+            body.field("to") != params["to"])) return emptyList()
+    val key = when {
+        calendar -> "days"
+        path == "google-flights/v1/deals" -> "deals"
+        else -> "destinations"
+    }
+    return (body[key] as? JsonArray).orEmpty().mapNotNull { item ->
+        val row = item as? JsonObject ?: return@mapNotNull null
+        if (calendar && row.field("date") != params["date_from"]) return@mapNotNull null
+        if (calendar && !wizz && (row.field("sold_out") != "false" || row.field("unavailable") != "false")) {
+            return@mapNotNull null
+        }
+        if (wizz && (row.field("city_group_airport") != "false" ||
+                (row.field("flights")?.toIntOrNull() ?: 0) <= 0)) return@mapNotNull null
+        val destination = when (path) {
+            "skyscanner/v1/everywhere" -> row.field("code")
+            "google-flights/v1/deals" -> row.field("destination")
+            "kiwi/v1/deals" -> row.child("destination")?.field("airport")
+            else -> params["to"]
+        } ?: return@mapNotNull null
+        val price = row.child("price")
+        val currency = price?.field("currency") ?: row.field("currency") ?: body.field("currency")
+        if (currency !in setOf("PLN","GBP","USD","EUR")) return@mapNotNull null
+        val amount = price?.field("amount") ?: row.field("price") ?: return@mapNotNull null
+        if (!amount.matches(Regex("[0-9]{1,7}(\\.[0-9]{1,2})?"))) return@mapNotNull null
+        val minor = amount.toBigDecimal().movePointRight(2).longValueExact()
+        if (minor <= 0) return@mapNotNull null
+        FareHint(destination, minor, currency!!, (row.field("date") ?: row.field("start_date")).date(),
+            row.field("end_date").date(), params["price_type"] == "wdc")
+    }
+}
+
+/** Deliberately not a Spring bean. No authorization issuer or live trigger is installed. */
+internal class ApiSh(private val budget: DealBudget, private val key: String) {
+    private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8))
+        .followRedirects(HttpClient.Redirect.NEVER).build()
+
+    fun execute(scan: Scan, period: OffsetDateTime, maxCost: Int, balance: Int?, retrievalAllowed: Boolean): List<FareHint> {
+        require(retrievalAllowed && key.isNotBlank())
+        val uri = URI(scan.url)
+        require(uri.host == "api.api.sh" && uri.rawAuthority == uri.host && uri.path in setOf(
+            "/ryanair/v1/fares", "/wizzair/v1/fares", "/skyscanner/v1/everywhere",
+            "/google-flights/v1/deals", "/kiwi/v1/deals"))
+        val request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(40)).header("x-api-key", key).GET().build()
+        check(budget.reserve(period, scan.slot, maxCost, balance))
+        val response = http.send(request, HttpResponse.BodyHandlers.ofInputStream())
+        val json = response.body().use { stream ->
+            check(response.statusCode() == 200)
+            val bytes = stream.readNBytes(2_000_001)
+            check(bytes.size <= 2_000_000)
+            Json.parseToJsonElement(bytes.decodeToString()).jsonObject
+        }
+        val charged = json.field("credits_used")?.toIntOrNull() ?: error("Unknown charge")
+        val header = response.headers().firstValue("x-credits-used").orElse("").toIntOrNull()
+        check(header == charged)
+        budget.settle(scan.slot, charged)
+        return scan.readHints(json)
+    }
+}
