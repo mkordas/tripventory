@@ -1,67 +1,15 @@
 # Tripventory Connect: Distribution & Live Verification Checklist
 
-> Not ready for distribution. Read-only DCR preview only; the production browser consent path and separately authenticated mutation approval are release blockers. Remote CIMD is disabled.
+> Pending live verification. Production linking defaults to off. Do not enable the local profile on a deployment.
 
-This checklist captures every external owner action required to publish Tripventory Connect across consumer AI ecosystems after deploying the backend.
+## 0. ChatGPT consent and visit review
 
-## 0. First-party browser consent: implementation and release gate
-
-This path is **not implemented**. Keep the Connect deployment flag off by default. The
-existing enabled read-only DCR fixture is for controlled test clients, not evidence that
-consumer browser consent works. Raw browser authorization GET/POST and authorization-code
-exchange and client registration require an explicitly active, standalone `local` profile;
-a mixed profile or default profile is insufficient. Outside that harness, discovery
-advertises refresh/revocation but not creating new connections. Do not promise linking until the tests below pass.
-
-- [ ] **Authorize entry and immutable request.** In `ConnectOAuthController` and
-  `ConnectOAuthService`, validate the registered client and exact callback before redirecting
-  anywhere. Validate response type, read-only scopes, resource audience and PKCE S256.
-  Store the validated client ID, exact redirect, resource, ordered scope set, PKCE challenge,
-  original state and expiry in a new Flyway migration and `JdbcConnectOAuthRepository`
-  operation. Persist only the digest of a random short-lived request handle. Do not persist
-  user-supplied return URLs, first-party access tokens or refresh tokens. On missing/invalid
-  callback, show the error locally. Issue a no-store response and redirect only to the
-  configured trusted first-party Web route with the opaque handle in the fragment.
-- [ ] **First-party route and authentication.** Add a dedicated route to shared
-  `domain/AppRoute.kt` and its URL codec, with a Web-hosted consent surface in
-  `AppRouteHost.kt`. Use the existing Web `GoogleAuthProvider` /
-  `WasmCookieAuthSessionClient` and `/api/v1/auth/sessions/google` or `/refresh`
-  for normal sign-in/session recovery. Preserve the handle across sign-in, not in history,
-  analytics, logs or persistent browser storage. Use the existing authenticated
-  `TravelDataApi` transport for JSON claim and decision calls (handle in body).
-  Require a valid `FirstPartySessionAuthenticationToken`; the
-  `AuthenticatedSessionPrincipal` already contains both user ID and session ID.
-  Do not accept refresh cookies directly as consent authentication, broaden cookie scope,
-  or send any session credential in a URL.
-- [ ] **Claim, review and decide.** In a first-party controller under
-  `/api/v1/connect/consent`, atomically bind the unexpired request on first authenticated
-  claim to both that principal's user and session; same-session refresh can reread it, but a
-  different account/session cannot claim or consume it. Show the server-owned client name
-  and exact read permissions with explicit Approve and Deny controls. No approval on load
-  or sign-in. In one DB transaction, revalidate the registered callback, consume the request
-  exactly once for that same principal before issuing a code with existing
-  `ConnectOAuthService` helpers, and never issue a code for denial. Reject expired handles
-  and stale clients, and clean up expired records. Remove or close the legacy raw-form
-  authorization decision path for browser operation; it must not bypass the consent record.
-- [ ] **Safe return.** Return only the server-constructed registered callback URL for the
-  explicit decision. Preserve original state and issuer; use the PKCE-bound code on approval
-  and the standard access-denied outcome on denial. The first-party Web page performs
-  top-level navigation, never forwards its bearer header, and drops the handle from browser
-  history. Expired and invalid requests show a first-party recovery view without offering
-  arbitrary navigation.
-- [ ] **Production-profile proof without live providers.** Add HTTP integration using the
-  production `SecurityConfiguration`, real PostGIS and real
-  `FirstPartySessionAuthenticationFilter`, with a deterministic Google credential verifier
-  fixture, not the permissive local user resolver. Verify disabled routes, anonymous and
-  Connect bearer rejection, exact-callback validation, claim after normal sign-in, no code
-  prior to click, successful/denied returns, wrong account/session and expiry, one decision
-  under concurrent requests, and exchange with the bound client/redirect/PKCE. Add actual
-  phone and wide browser evidence against the first-party Web/API origins, including
-  sign-in recovery and denial; check the response/URL never carries a session credential.
-- [ ] **Separate scope.** Even after the browser read-only flow passes, keep MCP writes
-  unadvertised and uncallable. Write approval needs a separately authenticated first-party
-  action bound to the exact operation, payload, account and connection, plus its own tests.
-  Real provider account linking and directory submission are later acceptance gates.
+- [ ] Apply V1200_1274 and deploy the Web shell and API together. Verify the Web session uses the correct API origin, Google client and HTTPS cookie settings. Disable framing of the Web shell and redact request headers, OAuth codes and bodies in logs.
+- [ ] Configure TRIPVENTORY_CONNECT_ENABLED=true, TRIPVENTORY_CONNECT_DCR_ENABLED=true and TRIPVENTORY_CONNECT_CHATGPT_REDIRECT_URI with the exact callback shown by ChatGPT. For RFC 9207 this is normally https://chatgpt.com/connector_platform_oauth_redirect. An empty callback disables browser linking. Do not enable remote CIMD.
+- [ ] Request discovery:read travel:read for planning. Add visits:request explicitly for visit proposals. No grant permits direct MCP writes. Verify claim, deny, state and issuer return, PKCE exchange, replay, expiry, account isolation, revocation and deletion with a disposable account.
+- [ ] Validate ChatGPT search_places using a linked city and attraction. Check missing permissions, both filters, pagination and missing city links. A missing result conveys no visit status.
+- [ ] Ask for a visit, follow the returned /#connect= link in the signed-in Web app and verify place, date and account. Approval writes once, denial writes nothing. Re-query history. A proposal expires after ten minutes. Unused rows are purged during subsequent request creation.
+- [ ] Verify desktop and phone sign-in, explicit approval, denial and cancellation. Check that logs, browser storage and history contain no session or consent secrets. Publish only after live verification. Roll back by disabling Connect.
 
 ## 1. Infrastructure & Environment Variables
 - [ ] Provision public HTTPS domain for `TRIPVENTORY_CONNECT_ISSUER_URL` (e.g. `https://api.tripventory.app`).

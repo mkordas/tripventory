@@ -1,6 +1,7 @@
 package io.tripventory.connect.application
 
 import io.micrometer.core.instrument.MeterRegistry
+import io.tripventory.connect.application.tools.ProposeVisitTool
 import io.tripventory.connect.domain.ConnectPrincipal
 import io.tripventory.connect.domain.ConnectScope
 import io.tripventory.connect.domain.JsonRpcError
@@ -85,14 +86,14 @@ class McpServerService(
                     "title" to "Tripventory Connect",
                     "version" to "1.0.0"
                 ),
-                "instructions" to "Tripventory is the user's authoritative personal Travel OS. Always distinguish Tripventory data from external research or estimates. Before planning a city itinerary, use search_places with the city ID to check recorded visits when authorized. Skip visited attractions unless the user asks for repeats. A city visit does not imply a sight visit. Treat missing history as unknown. This stage supports read-only tools. Mutations are disabled."
+                "instructions" to "Tripventory is the user's authoritative personal Travel OS. Always distinguish Tripventory data from external research or estimates. Before planning a city itinerary, use search_places with the city ID to check recorded visits when authorized. Skip visited attractions unless the user asks for repeats. A city visit does not imply a sight visit. Treat missing history as unknown. If propose_place_visit is available, show the user the approval link. Only the user can save the visit in Tripventory."
             )
         )
     }
 
     private fun handleToolsList(id: Any?, principal: ConnectPrincipal): JsonRpcResponse {
         val visible = toolsByName.values
-            .filter { isReadOnlyTool(it) && principal.hasAllScopes(it.requiredScopes) }
+            .filter { isAllowedTool(it) && principal.hasAllScopes(it.requiredScopes) }
             .sortedBy { it.name }
             .map { it.toDefinition() }
         return JsonRpcResponse(id = id, result = mapOf("tools" to visible))
@@ -120,7 +121,7 @@ class McpServerService(
             )
         }
 
-        if (!isReadOnlyTool(handler)) {
+        if (!isAllowedTool(handler)) {
             return JsonRpcResponse(
                 id = id,
                 error = JsonRpcError(JsonRpcError.INSUFFICIENT_SCOPE, "Connect mutations are disabled")
@@ -176,8 +177,9 @@ class McpServerService(
         return JsonRpcResponse(id = id, result = mapOf("description" to description, "messages" to messages))
     }
 
-    private fun isReadOnlyTool(handler: McpToolHandler): Boolean =
-        handler.annotations.readOnlyHint && handler.requiredScopes.all { it in ConnectScope.allSupportedValues() }
+    private fun isAllowedTool(handler: McpToolHandler): Boolean =
+        (handler is ProposeVisitTool && handler.enabled()) ||
+            (handler.annotations.readOnlyHint && handler.requiredScopes.all { it in ConnectScope.allSupportedValues() })
 
     private fun recordMetrics(toolName: String, outcome: String, startNanos: Long) {
         val elapsedNanos = System.nanoTime() - startNanos

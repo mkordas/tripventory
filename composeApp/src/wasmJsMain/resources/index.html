@@ -228,6 +228,11 @@
         window.removeEventListener("tripventory-startup-failed", onFailure);
         window.removeEventListener("error", onError, true);
         window.removeEventListener("unhandledrejection", onRejection);
+        if (app.querySelector('main[data-connect-consent="true"]')) {
+          app.inert = false;
+          shell.remove();
+          return;
+        }
         const canvas = primaryCanvas();
         if (!canvas) return failed("CANVAS");
         watchCanvas(canvas);
