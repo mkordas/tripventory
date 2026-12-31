@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
@@ -67,9 +68,9 @@ internal fun CalendarGrid(
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.widthIn(max = 336.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        // Column headings stop growing at 140% text so that the longest one still fits its seventh of a narrow phone.
+        // Column headings stop growing at 130% text so that the longest one still fits its seventh of a narrow phone.
         val density = LocalDensity.current
-        CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.4f))) {
+        CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
             Row(Modifier.fillMaxWidth().padding(bottom = 2.dp)) {
                 WEEKDAY_KEYS.forEachIndexed { index, key ->
                     Text(
@@ -112,7 +113,7 @@ internal fun CalendarGrid(
                                 modifier = Modifier.weight(1f).semantics { role = Role.Checkbox }.testTag(tag(date)),
                             ) {
                                 Box(Modifier.heightIn(min = 40.dp), contentAlignment = Alignment.Center) {
-                                    Text(
+                                    DayNumber(
                                         "${date.dayOfMonth}", style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = if (isSelected || date == today) FontWeight.Bold else FontWeight.Medium,
                                     )
@@ -123,5 +124,14 @@ internal fun CalendarGrid(
                 }
             }
         }
+    }
+}
+
+/** Day numbers grow up to 160% text: beyond that two digits no longer fit a seventh of a narrow phone and would break apart. */
+@Composable
+private fun DayNumber(text: String, style: TextStyle, fontWeight: FontWeight) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.6f))) {
+        Text(text, style = style, fontWeight = fontWeight, maxLines = 1, softWrap = false)
     }
 }
