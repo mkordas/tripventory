@@ -175,4 +175,13 @@ class StoryReconstructionServiceTest {
         assertNull(onward.originAirportId)
         assertEquals(listOf("LHR", "LGW"), onward.originOptions.map { it.code })
     }
+
+    @Test
+    fun spokenRoundTripWithAnAirportChangeReachesReviewWithoutExtraTransfers() {
+        val result = parse("Pamiętam, że trzeciego czerwca 2024 poleciałam z KRK do LHR. " +
+            "Potem z LGW poleciałam do KRK.")
+        assertTrue(result.journeys.isEmpty() && result.standaloneVisits.isEmpty() && result.missingFlights.isEmpty())
+        assertEquals(listOf("KRK-LHR", "LGW-KRK"), result.standaloneFlights.map { "${it.originIata}-${it.destinationIata}" })
+        assertEquals(listOf(date, date), result.standaloneFlights.map { it.departureDate })
+    }
 }

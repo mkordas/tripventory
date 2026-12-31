@@ -4,6 +4,7 @@ import io.tripventory.intelligence.application.ExtractedFlight
 import io.tripventory.intelligence.application.ExtractedStory
 import io.tripventory.intelligence.application.StoryIntent
 import io.tripventory.shared.offline.places.PlaceSearchIndex
+import java.time.LocalDate
 
 /** Provider-neutral. Only a fully understood command can replace inferred visits. */
 internal object FlightSegmentReconstructor {
@@ -16,7 +17,7 @@ internal object FlightSegmentReconstructor {
         val legs = story.journeys.flatMap { it.legs }
         val candidates = story.journeys.flatMap { it.flights } + story.standaloneFlights
         val endpoints = EndpointIndex(airportCodes)
-        val command = FlightCommandReader.parse(text) ?: return semanticFlights(story, candidates, endpoints)
+        val command = FlightCommandReader.parse(text) ?: return semanticFlights(text, story, candidates, endpoints)
         val fallback = legs.filter { it.travelMode == "FLIGHT" || it.travelMode == "UNKNOWN" }
             .map { ExtractedFlight(originPlace = it.originPlace, destinationPlace = it.destinationPlace) }
         val remaining = candidates.toMutableList()
@@ -66,9 +67,11 @@ internal object FlightSegmentReconstructor {
         )
     }
 
+    private val returnFirst = Regex("""^\s*(?:zaczne od powrotu|najpierw opowiem o powrocie|starting with the return flight)\b""")
+
     // Any language. Do not discard visits, ground travel or unmatched flight occurrences.
     private fun semanticFlights(
-        story: ExtractedStory, flights: List<ExtractedFlight>, endpoints: EndpointIndex
+        text: String, story: ExtractedStory, flights: List<ExtractedFlight>, endpoints: EndpointIndex
     ): ExtractedStory {
         if (story.intent != StoryIntent.FLIGHTS_ONLY || story.standaloneVisits.isNotEmpty() ||
             story.journeys.any { it.visits.isNotEmpty() }
@@ -87,7 +90,13 @@ internal object FlightSegmentReconstructor {
         // Two representations with no matching endpoints cannot be reliably interleaved.
         if (ordered.isNotEmpty() && remaining.isNotEmpty()) return story
         val result = ordered.ifEmpty { remaining }
-        return if (result.isEmpty()) story else story.copy(journeys = emptyList(), standaloneFlights = result)
+        if (result.isEmpty()) return story
+        // A retrospective may start with the return journey. Only reorder complete
+        // dates with an explicit cue, keeping same-day connections in provider order.
+        val chronological = if (result.size > 1 && returnFirst.containsMatchIn(PlaceSearchIndex.fold(text)) &&
+            result.all { flight -> flight.departureDate?.let { runCatching { LocalDate.parse(it) }.isSuccess } == true }
+        ) result.sortedBy { it.departureDate } else result
+        return story.copy(journeys = emptyList(), standaloneFlights = chronological)
     }
 }
 

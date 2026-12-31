@@ -48,17 +48,19 @@ internal object FlightCommandReader {
     }
 
     private val polish = Grammar(
-        Regex("""^(?:(?:(?:dodaj|no[- ]daj|zapisz) (?:mi |prosze )?)?(?:moj |moje )?loty?|lecial[ae]m|polecial[ae]m) """),
-        Regex(""" (?:oraz |i |a )?(?:lot )?(?:powrotny|powrot|z powrotem|w drodze powrotnej|wrocilem|wrocilam|wracalem|wracalam) """),
+        Regex("""^(?:(?:(?:dodaj|no[- ]daj|zapisz) (?:mi |prosze )?)?(?:moj |moje )?loty?|${PolishFlightNarration.flightVerbs.joinToString("|")}) """),
+        Regex(""" (?:oraz |i |a |no i |potem )?(?:lot )?(?:powrotny|powrot|z powrotem|w drodze powrotnej|wrocil[ae]m|wrocilismy|wrocilysmy|wracal[ae]m|wracalismy|wracalysmy) """),
         setOf("i", "oraz", "a"),
-        setOf("ktory", "kolejny", "dalej", "stamtad", "potem", "nastepnie"),
-        setOf("wylot", "lot"),
+        setOf("ktory", "kolejny", "dalej", "stamtad", "pozniej", "potem", "nastepnie"),
+        setOf("wylot", "lot", "samolotem") + PolishFlightNarration.flightVerbs,
         setOf("z", "ze"),
         "do",
         listOf(listOf("przez"), listOf("via"), listOf("z", "przesiadka", "w"),
             listOf("z", "przesiadka", "we"), listOf("z", "przesiadkami", "w"), listOf("z", "przesiadkami", "we")),
         setOf("ta sama trasa", "tak samo"),
-        setOf("bez", "odwolany", "odwolano", "nie", "albo", "lub", "mial", "od", "przesiadka", "przesiadkami",
+        setOf("sam", "sama", "razem", "zawodowo", "pierwszy", "wczoraj", "dzisiaj", "jutro", "juz", "bezposrednio",
+            "chyba", "okolo", "moze", "czy", "znaczy", "raczej", "prawdopodobnie", "jednak",
+            "rano", "wieczorem", "sluzbowo", "mniej", "pomylilem", "pomylilam", "przepraszam", "bez", "odwolany", "odwolano", "nie", "albo", "lub", "mial", "od", "przesiadka", "przesiadkami",
             "powrot", "powrotny", "w", "we", "na", "ale", "tez", "przez", "po", "tam",
             "zwiedzilem", "zwiedzilam", "odwiedzilem", "odwiedzilam", "bylem", "bylam", "nocleg", "noclegiem", "pobyt",
             "pobytem", "zwiedzanie", "zwiedzaniem", "pociagiem", "autobusem", "samochodem", "gdzie")
@@ -73,7 +75,7 @@ internal object FlightCommandReader {
         "to",
         listOf(listOf("via"), listOf("with", "a", "layover", "in"), listOf("with", "a", "connection", "in")),
         setOf("the same way", "by the same route", "via the same route"),
-        setOf("train", "bus", "car", "hotel", "overnight", "sightseeing", "was", "or", "not", "never", "return", "returning", "back", "i", "we", "also", "but", "in", "on", "at", "for", "with", "via",
+        setOf("probably", "maybe", "around", "roughly", "actually", "train", "bus", "car", "hotel", "overnight", "sightseeing", "was", "or", "not", "never", "return", "returning", "back", "i", "we", "also", "but", "in", "on", "at", "for", "with", "via",
             "before", "after", "where", "visited", "stayed", "visit", "stay", "cancelled", "canceled")
     )
 
@@ -81,9 +83,14 @@ internal object FlightCommandReader {
         val words = token.findAll(text).toList()
         val keys = words.map { PlaceSearchIndex.fold(it.value) }
         val command = keys.joinToString(" ")
-        val grammar = if (polish.prefix.containsMatchIn(command)) polish else english
-        val prefix = grammar.prefix.find(command) ?: return null
-        val prefixSize = prefix.value.count { it == ' ' }
+        val grammar = if (english.prefix.containsMatchIn(command)) english else polish
+        val intro = if (grammar === polish) PolishFlightNarration.introductionSize(command) else 0
+        val prefix = grammar.prefix.find(keys.drop(intro).joinToString(" "))
+        val prefixSize = when {
+            prefix != null -> intro + prefix.value.count { it == ' ' }
+            grammar === polish && narrativeStart(keys, intro) -> intro
+            else -> return null
+        }
         val turns = grammar.turnaround.findAll(command).toList()
         if (turns.size > 1) return null
         val turn = turns.singleOrNull()
@@ -105,7 +112,11 @@ internal object FlightCommandReader {
                 val leading = dateStart == start
                 if (dateStart == groupStart && !leading) return false
                 val routeStart = if (leading) limit else groupStart
-                val routeEnd = if (leading) end else dateStart
+                val routeEnd = when {
+                    leading -> end
+                    grammar === polish -> PolishFlightNarration.beforeDate(keys, routeStart, dateStart)
+                    else -> dateStart
+                }
                 val evidenceEnd = if (leading) end else limit
                 val evidence = text.substring(words[evidenceStart].range.first, words[evidenceEnd - 1].range.last + 1)
                 // Reverse only explicitly repeated itineraries, never infer a transfer between airports.
@@ -133,6 +144,20 @@ internal object FlightCommandReader {
             if (!direction(start, words.size, true)) return null
         }
         return segments
+    }
+
+    // Accept a date before the verb or a verb immediately after a complete route.
+    // A bare "from ... to ..." is not evidence that the speaker flew.
+    private fun narrativeStart(keys: List<String>, start: Int): Boolean {
+        val verb = keys.indexOfFirst { it in PolishFlightNarration.flightVerbs }
+        if (verb <= start) return false
+        if (keys[start] in polish.from) {
+            if (verb > start + 1 && (start + 1 until verb).none { keys[it] in polish.boundaries }) return true
+            val suffix = date(keys, polish) ?: return false
+            return verb == keys.size - suffix.second - 1
+        }
+        val leading = date(keys.subList(start, verb), polish) ?: return false
+        return leading.second == verb - start
     }
 
     private class RouteReader(
@@ -188,12 +213,21 @@ internal object FlightCommandReader {
             val legs = mutableListOf<Pair<String, String>>()
             var previous = initial
             while (cursor < end) {
+                if (previous != null && grammar === polish) {
+                    cursor += PolishFlightNarration.transferSize(keys, cursor, end)
+                }
                 consume(grammar.conjunction)
                 consume(grammar.transition)
                 consume(grammar.flight)
                 val from = if (transferPhrase() == null && consume(grammar.from)) {
-                    endpoint() ?: return null
+                    val origin = endpoint() ?: return null
+                    if (grammar === polish) consume(PolishFlightNarration.flightVerbs)
+                    origin
                 } else previous ?: return null
+                if (grammar === polish) {
+                    if (cursor < end && keys[cursor] == "juz") cursor++
+                    if (cursor < end && keys[cursor] == "bezposrednio") cursor++
+                }
                 val before = hubs() ?: return null
                 if (cursor >= end || keys[cursor] != grammar.to) return null
                 cursor++
@@ -233,11 +267,19 @@ internal object FlightCommandReader {
                 val first = words[end - 3]
                 val second = words[end - 2]
                 val month = months[if (monthFirst) first else second] ?: return null
-                val match = day.matchEntire(if (monthFirst) second else first) ?: return null
-                val number = match.groupValues[1].toInt()
-                val ordinal = match.groupValues[2]
-                if (ordinal.isNotEmpty() && (!englishDate || ordinal != ordinalSuffix(number))) return null
-                end -= 3
+                val match = day.matchEntire(if (monthFirst) second else first)
+                val number = if (match != null) {
+                    val value = match.groupValues[1].toInt()
+                    val ordinal = match.groupValues[2]
+                    if (ordinal.isNotEmpty() && (!englishDate || ordinal != ordinalSuffix(value))) return null
+                    end -= 3
+                    value
+                } else {
+                    if (englishDate) return null
+                    val (value, size) = PolishFlightNarration.ordinal(words, end - 3) ?: return null
+                    end -= 2 + size
+                    value
+                }
                 LocalDate.of(last.toInt(), month, number)
             }
         } catch (_: DateTimeException) {
