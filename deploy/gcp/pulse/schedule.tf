@@ -2,10 +2,10 @@
 # Cloud Run Job using the backend image with TRIPVENTORY_PULSE_RUNONCE=true.
 variable "scheduler" {
   type = object({
-    project_id      = string
-    region          = string
-    job_name        = string
-    invoker_email   = string
+    project_id    = string
+    region        = string
+    job_name      = string
+    invoker_email = string
   })
   default = null
 }
