@@ -662,7 +662,8 @@ class GenerateArtRegistryTest(unittest.TestCase):
             cols[4] = "REVIEWED"
             lines[header_idx + 1] = "\t".join(cols)
             reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-            self.assertTrue(any("artwork review binding" in e for e in gen.check_artifacts(tmp_root)))
+            self.assertTrue(any(f"{key}: REVIEWED requires artwork review binding" in e
+                                for e in gen.check_artifacts(tmp_root)))
             # Keep the copied catalogue's real direction: changing it would
             # invalidate every existing REVIEWED artwork, not just this fixture.
             style = tmp_root / "catalogue-art/STYLE.md"

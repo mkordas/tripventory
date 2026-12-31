@@ -912,6 +912,8 @@ abstract class WebE2ESupport {
         val geometry = locator(listOf(
             "main-scroll-list", toggleId, contentId, "explore-hub", "explore-map-screen",
             "first-atlas-skip", "explore-ledger-screen", "explore-ledger-loading", "navigation-overview",
+            "overview-disclosure-predecessors-ready", "overview-disclosure-shelf-ready",
+            "overview-unvisited-airports-loading", "offline-copy-notice", "experience-wow-calendar",
         ).joinToString(", ") { "#$it" })
         data class Node(val id: String, val rect: OverviewDisclosureRect?, val enabled: Boolean)
         data class Snapshot(val nodes: List<Node>, val width: Double, val height: Double, val route: String,
@@ -1003,6 +1005,20 @@ abstract class WebE2ESupport {
                 viewport?.let { clippedViewport(it, this) }, nodes.singleOrNull { it.id == toggleId }?.enabled == true)
         }
 
+        fun sameOptional(before: OverviewDisclosureRect?, after: OverviewDisclosureRect?) =
+            if (after == null) before == null else after.unchanged(before)
+
+        fun Snapshot.predecessorsSettled() =
+            nodes.count("overview-disclosure-predecessors-ready") == 1 &&
+            nodes.count("overview-disclosure-shelf-ready") == 1 &&
+            nodes.count("overview-unvisited-airports-loading") == 0
+
+        fun stablePredecessors(before: Snapshot, after: Snapshot) =
+            before.predecessorsSettled() && after.predecessorsSettled() &&
+            sameOptional(before.nodes.bounds("offline-copy-notice"), after.nodes.bounds("offline-copy-notice")) &&
+            sameOptional(before.nodes.bounds("explore-hub"), after.nodes.bounds("explore-hub")) &&
+            sameOptional(before.nodes.bounds("experience-wow-calendar"), after.nodes.bounds("experience-wow-calendar"))
+
         fun reveal(opened: Boolean): Snapshot {
             val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
             var stableTarget: OverviewDisclosureRect? = null
@@ -1014,9 +1030,14 @@ abstract class WebE2ESupport {
             var lastSample = ""
             var lastGate = "awaiting placed target"
             var nudgedUnpaintedTrigger = false
+            var previousPaint: ByteArray? = null
+            var matchingPaintFrames = 0
+            var paintStableSince = 0L
+            fun resetPaint() { previousPaint = null; matchingPaintFrames = 0; paintStableSince = 0L }
             while (System.nanoTime() < deadline) {
                 val snapshot = sample(deadline)
                 if (snapshot == null) {
+                    resetPaint()
                     stableTarget = null
                     stableViewport = null
                     stableClip = null
@@ -1043,8 +1064,9 @@ abstract class WebE2ESupport {
                 val clip = viewport?.let { clippedViewport(it, snapshot) }
                 lastSample = "list=$viewport target=$target clip=$clip"
                 if (viewport != null && target != null && clip != null && target.inside(clip)) {
-                    if (!opened && nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
-                        lastGate = "semantic trigger absent, duplicate or disabled"
+                    if (!opened && (nodes.singleOrNull { it.id == toggleId }?.enabled != true || !snapshot.predecessorsSettled())) {
+                        lastGate = "semantic trigger absent, duplicate, disabled or predecessors unsettled"
+                        resetPaint()
                         stableTarget = null
                         stableViewport = null
                         stableClip = null
@@ -1054,6 +1076,7 @@ abstract class WebE2ESupport {
                     if (target.unchanged(stableTarget) && viewport.unchanged(stableViewport) && clip.unchanged(stableClip)) {
                         stableFrames++
                     } else {
+                        resetPaint()
                         stableTarget = target
                         stableViewport = viewport
                         stableClip = clip
@@ -1071,9 +1094,11 @@ abstract class WebE2ESupport {
                             val painted = pixels?.let { javax.imageio.ImageIO.read(it.inputStream()) }
                             val live = sample(deadline)
                             val liveTarget = live?.let { revalidateOverviewDisclosure(snapshot.witness(), it.witness()) }
-                            if (painted == null || !hasOverviewDisclosureOutline(painted) || live == null || liveTarget == null) {
+                            if (pixels == null || painted == null || !hasOverviewDisclosureOutline(painted) ||
+                                live == null || liveTarget == null || !stablePredecessors(snapshot, live)) {
                                 lastGate = "initial paint/current-frame rejected: paint=${painted != null && hasOverviewDisclosureOutline(painted)} " +
                                     "before=${snapshot.witness()} live=${live?.witness()}"
+                                resetPaint()
                                 stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
                                 // One bounded real scroll below the preceding airport cards allows the
                                 // layout to rebind; never click an unverified rectangle or retry a click.
@@ -1085,6 +1110,13 @@ abstract class WebE2ESupport {
                                 }
                                 continue
                             }
+                            // Require three identical real frames over at least 350 ms plus
+                            // the original and final actual Compose geometry witnesses.
+                            if (previousPaint?.contentEquals(pixels) == true) matchingPaintFrames++ else {
+                                matchingPaintFrames = 0; paintStableSince = System.nanoTime()
+                            }
+                            previousPaint = pixels
+                            if (matchingPaintFrames < 2 || System.nanoTime() - paintStableSince < 350_000_000L) continue
                             // Do all potentially slow semantics queries BEFORE the last
                             // paint witness. The last failing trace had >1s between its
                             // exact, correctly painted pill and the eventual click; a late
@@ -1094,12 +1126,14 @@ abstract class WebE2ESupport {
                                 // Anchor against the original paint too, not a series
                                 // of individually small but cumulative shifts.
                                 revalidateOverviewDisclosure(snapshot.witness(), finalWitness)?.takeIf {
-                                    revalidateOverviewDisclosure(live.witness(), finalWitness) != null
+                                    revalidateOverviewDisclosure(live.witness(), finalWitness) != null &&
+                                        lastSampled != null && stablePredecessors(snapshot, lastSampled) && stablePredecessors(live, lastSampled)
                                 }
                             }
                             // The final sample must use the SAME actual Compose authority
                             // as the first paint, never the stale native mirror rectangle.
                             if (finalTarget == null) {
+                                resetPaint()
                                 lastGate = "final actual-frame rejected: live=${live.witness()} final=${lastSampled?.witness()}"
                                 stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
                                 continue
@@ -1107,6 +1141,7 @@ abstract class WebE2ESupport {
                             val finalPixels = paintFrame(deadline, PaintBounds(finalTarget.x, finalTarget.y, finalTarget.width, finalTarget.height))
                             if (finalPixels == null || !pixels!!.contentEquals(finalPixels) ||
                                 System.nanoTime() >= deadline) {
+                                resetPaint()
                                 lastGate = "final paint bytes rejected: captured=${finalPixels != null} " +
                                     "equal=${finalPixels != null && pixels?.contentEquals(finalPixels) == true}"
                                 stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
@@ -1127,6 +1162,7 @@ abstract class WebE2ESupport {
                     }
                     continue
                 }
+                resetPaint()
                 stableTarget = null
                 stableViewport = null
                 stableClip = null
