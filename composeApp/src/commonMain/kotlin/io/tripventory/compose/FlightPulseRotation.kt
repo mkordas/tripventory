@@ -181,11 +181,11 @@ internal fun PulseRotation(
                 val date = pulseTime(start, zone).substringBefore(' ')
                 val departure = if (date == pulseTime(stand, zone).substringBefore(' ')) time(start) else pulseTime(start, zone)
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(label("gap") + "  " + margin.available + " min", Modifier.padding(end = 8.dp), style = type.labelLarge)
+                    Text(label("gap") + "  " + margin.available + "\u00a0min", Modifier.padding(end = 8.dp), style = type.labelLarge)
                     Text("$planned  $departure", style = type.labelLarge)
                 }
                 StandBar(margin.available, turn)
-                if (turn != null) Text(label("turn") + "  " + turn.range.first + "–" + turn.range.last + " min",
+                if (turn != null) Text(label("turn") + "  " + turn.range.first + "–\u2060" + turn.range.last + " min",
                     style = type.bodySmall, color = colors.secondary)
             } else Text(label("missing"), style = type.bodyMedium, color = colors.secondary)
             Spacer(Modifier.height(12.dp))
@@ -250,19 +250,22 @@ internal fun PulseRotation(
             val pastFlights: @Composable () -> Unit = {
                 if (history.isNotEmpty()) {
                     var show by remember(key) { mutableStateOf(false) }
-                    TextButton({ show = !show }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("radar-history")) {
+                    TextButton({ show = !show }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("radar-history"),
+                        shape = MaterialTheme.shapes.small) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(label("history"))
                                 if (!show) Text(history.first().routeLabel + "  ·  " + history.first().scheduledDepartureLocal.orEmpty().take(10),
                                     color = colors.onSurfaceVariant, style = type.bodySmall)
                             }
-                            Text(history.size.toString() + if (show) "  −" else "  +")
+                            Text(history.size.toString() + if (show) "  -" else "  +")
                         }
                     }
                     if (show) history.forEach { past ->
-                        TextButton({ open?.invoke(past.id) }, enabled = open != null, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(past.flightNumber + " · " + past.routeLabel + " · " + past.scheduledDepartureLocal.orEmpty().take(10))
+                        TextButton({ open?.invoke(past.id) }, enabled = open != null, shape = MaterialTheme.shapes.small,
+                            modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(past.flightNumber + " · " + past.routeLabel + " · " + past.scheduledDepartureLocal.orEmpty().take(10),
+                                color = if (open == null) colors.onSurfaceVariant else colors.primary)
                         }
                     }
                 }

@@ -88,7 +88,8 @@ internal fun RadarProfile(code: String?, model: String?, registration: String?) 
         }) {
             RadarArtwork(code, model)
         }
-        Text(listOfNotNull(model, registration).joinToString("   ·   "), style = MaterialTheme.typography.labelLarge,
+        val separator = if (LocalDensity.current.fontScale > 1.4f) "\n" else "   ·   "
+        Text(listOfNotNull(model, registration).joinToString(separator), style = MaterialTheme.typography.labelLarge,
             color = colors.onPrimaryContainer, textAlign = TextAlign.Center)
     }
 }
