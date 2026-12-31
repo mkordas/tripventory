@@ -24,7 +24,7 @@ From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each 
 | 12 | TV-848 | unesco-cultural/04 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-848.md) |
 | 13 | TV-849 | unesco-cultural/05 | 39 | 39 | 39 | 39 | 1 | [Awaiting owner review](../../implementation/status/TV-849.md) |
 | 14 | TV-850 | unesco-cultural/06 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-850.md) |
-| 15 | TV-851 | unesco-cultural/07 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-851.md) |
+| 15 | TV-851 | unesco-cultural/07 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-851.md) |
 | 16 | TV-852 | unesco-cultural/08 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 17 | TV-853 | unesco-cultural/09 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 18 | TV-854 | unesco-cultural/10 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -295,4 +295,13 @@ The JVM map markers and corresponding cards show the Temple of Heaven, the Great
 
 ## TV-851
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/2347d23d4039779d347c6ca9f9dac9c106ba5e40) adds 39 drawings with 95 source citations. Queued for combined G5 review.
+
+- [app](15/app.png) · [comparison-1](15/comparison-1.png) · [comparison-2](15/comparison-2.png) · [comparison-3](15/comparison-3.png) · [dark-1](15/dark-1.png) · [dark-2](15/dark-2.png) · [dark-3](15/dark-3.png) · [detail](15/detail.png) · [map](15/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/07) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/07/contact-sheet.png) has SHA-256 `4562e95697998da979c3f5222433aecdc7cda384d29fe537158c7a2cfbd84a19`. The preview uses 59,592 bytes plus a 930-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 479 keys and opens 71 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv851-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Taj Mahal retains its golden source, production/unesco-0252.svg. The preview loads it as sight-taj-mahal using the approved bytes. G3 corrections include the verge at Pattadakal, the trees behind the Ahom burial mound and the bands behind the Konârak wheel.
+
+The JVM map markers and corresponding cards show Hampi’s stone chariot, Qutb Minar, the windcatchers of Yazd and the stepped tomb at Pasargadae. Fourteen earlier shards passed validation.

@@ -73,20 +73,21 @@ class PlaceArtShardPreviewTest {
                 .filter { it.startsWith("sight-") }.map { it.split('\t') }
                 .also { assertEquals(if (shard == "08") 25 else 26, it.size, "non-unesco/$shard") }
                 .filterNot { it.first() in excluded }
-        } + (1..6).flatMap { number ->
+        } + (1..7).flatMap { number ->
             val shard = number.toString().padStart(2, '0')
             File(root, "catalogue-art/registry/unesco-cultural-$shard.tsv").readLines()
                 .filter { it.startsWith("unesco-") || it.startsWith("sight-") }.map { it.split('\t') }
                 .also { assertEquals(if (number in setOf(1, 5)) 39 else 40, it.size, "unesco-cultural/$shard") }
         }
-        assertEquals(439, registry.size)
+        assertEquals(479, registry.size)
         val pack = PlaceArtPack.write(registry.map { row ->
             val key = row.first()
             val directory = when (key) {
-                "sight-matterhorn", "sight-eiffel-tower" -> "production"
+                "sight-matterhorn", "sight-eiffel-tower", "sight-taj-mahal" -> "production"
                 else -> row[2]
             }
-            PlaceArtAuthoring.parse(key, File(root, "catalogue-art/places/$directory/$key.svg").readText())
+            val filename = if (key == "sight-taj-mahal") "unesco-0252" else key
+            PlaceArtAuthoring.parse(key, File(root, "catalogue-art/places/$directory/$filename.svg").readText())
         })
         assertEquals(registry.map { it.first() }.sorted(), PlaceArtPackIndex.decode(pack.indexBytes).artKeys())
         val store = PlaceArtStore(InMemoryPlaceArtByteSource(pack))
@@ -171,6 +172,10 @@ class PlaceArtShardPreviewTest {
         checkPlace("438", "Wielki Mur Chiński", "LANDMARK", GeoPoint(40.03923, 111.34474))
         checkPlace("1503", "Nan Madol", "LANDMARK", GeoPoint(6.83972, 158.33083))
         checkPlace("251", "Fort w Agrze", "LANDMARK", GeoPoint(27.17981, 78.02153))
+        checkPlace("241", "Hampi", "LANDMARK", GeoPoint(15.31444, 76.47167))
+        checkPlace("233", "Kutb Minar", "LANDMARK", GeoPoint(28.52583, 77.18528))
+        checkPlace("1544", "Jazd", "LANDMARK", GeoPoint(31.89611, 54.36454))
+        checkPlace("1106", "Pasargady", "LANDMARK", GeoPoint(30.19383, 53.16729))
     }
 
     private fun openFromMap(
