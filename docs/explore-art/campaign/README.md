@@ -14,7 +14,7 @@ From TV-842 onward the owner wants specific places only. Exclude whole countries
 | 04 | TV-840 | non-unesco/04 | 26 | 26 | 26 | 26 | 26 | [Approved](04/approval.json) · [Ticket](../../implementation/status/TV-840.md) |
 | 05 | TV-841 | non-unesco/05 | 26 | 26 | 26 | 26 | 26 | [Approved](05/approval.json) · [Ticket](../../implementation/status/TV-841.md) |
 | 06 | TV-842 | non-unesco/06 | 23 | 23 | 23 | 23 | 23 | [Approved](06/approval.json) · [Ticket](../../implementation/status/TV-842.md) |
-| 07 | TV-843 | non-unesco/07 | 26 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-843.md) |
+| 07 | TV-843 | non-unesco/07 | 26 | 26 | 26 | 26 | 0 | [Awaiting owner review](../../implementation/status/TV-843.md) |
 | 08 | TV-844 | non-unesco/08 | 22 | 1 | 1 | 1 | 1 | Pending |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -179,4 +179,11 @@ The owner approved all 23 in-scope drawings in revision 2. [G5 evidence](06/appr
 
 ## TV-843
 
-Preparing 26 place drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/7df8f41fe47f7611b0cd827821466176de63b02f) adds 26 place drawings based on 70 visual references. Denali shows the summit and glaciated flanks. The park view follows a braided river across tundra.
+
+- [Dark sheet 1](07/dark-1.png) · [Dark sheet 2](07/dark-2.png) · [Map sizes](07/map.png) · [Details](07/detail.png) · [Revisions](07/comparison.png)
+- The [review records](../../../catalogue-art/artwork-reviews/non-unesco/07) retain 27 blind answers. The first reviewer recognized 25 of 26. A second reviewer identified the redesigned Denali National Park after the first reviewer selected Glacier. A single high massif now rises above open tundra and braided channels.
+- The [technical sheet](../../../catalogue-art/reviews/non-unesco/07/contact-sheet.png) has SHA-256 `c0272fdb70cd25dc3dc07866e136eb39a2fef737e7e5c289e73497f877c2aa6f`. The preview pack uses 33,520 bytes plus a 774-byte index. The protected release pack is unchanged.
+- 72 JVM tests passed. The preview resolves 179 keys and opens 39 places from the map with fixture data. The [screenshots](07/app.png) cover Golden Gate Bridge, Yosemite Falls, Zion and St. Peter’s Basilica. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv843-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification, Hollywood Sign commercial rights review and publication remain pending.
+
+Wait for owner review before TV-844.
