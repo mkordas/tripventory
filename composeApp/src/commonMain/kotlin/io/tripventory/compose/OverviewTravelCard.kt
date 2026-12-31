@@ -59,6 +59,11 @@ import io.tripventory.shared.offline.airports.AirportWorldSets
 import io.tripventory.shared.offline.airports.RarestVisitedAirports
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.OverviewReadGrant
+import io.tripventory.shared.offline.OverviewReadIdentity
+import io.tripventory.shared.offline.grantOverviewStats
+import io.tripventory.shared.offline.persistOwnedOverview
+import io.tripventory.compose.story.LocalStoryScope
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import kotlin.time.Clock
@@ -143,9 +148,20 @@ internal fun OverviewTravelCard(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val owner = LocalStoryScope.current
+    val receiptScope = LocalOverviewReceiptScope.current ?: scope
+    val overviewApi = remember(api, owner) { if (owner == null) api else owner.reviewApi(api) }
+    fun ownerCurrent() = owner?.current() != false
+    fun stampCurrent(stamp: io.tripventory.shared.offline.PrivateReadRevocations, periodKey: String? = null): Boolean =
+        ownerCurrent() && stamp.currentFor(readCache.privateReadRevocations.value, "overview-stats") &&
+            !readCache.privateReadDenied("overview-stats") && (periodKey == null ||
+            stamp.currentFor(readCache.privateReadRevocations.value, periodKey) && !readCache.privateReadDenied(periodKey))
     val landmarkPins = remember(sightsState.sights) { collectedLandmarkPins(sightsState.sights.orEmpty()) }
-    var years by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
-    var eraYears by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
+    var yearsStamp by remember(accountNamespace, readCache, owner) { mutableStateOf(readCache.privateReadRevocations.value) }
+    var yearsSource by remember(accountNamespace, readCache, owner) { mutableStateOf<String?>(null) }
+    var erasStamp by remember(accountNamespace, readCache, owner) { mutableStateOf(readCache.privateReadRevocations.value) }
+    var years by remember(accountNamespace, readCache, owner) { mutableStateOf<List<Int>>(emptyList()) }
+    var eraYears by remember(accountNamespace, readCache, owner) { mutableStateOf<List<Int>>(emptyList()) }
     // A month or custom range lives with this screen; a year stays with the app session as before.
     var savedCustom by rememberSaveable(accountNamespace) { mutableStateOf("") }
     val custom = OverviewPeriod.decodeCustom(savedCustom)
@@ -164,9 +180,10 @@ internal fun OverviewTravelCard(
     val disconnected by OfflineMode.disconnected.collectAsState()
     val airportHistoryFrame = privateHistoryFrame(readCache, privateAirportHistoryKeys)
     val privateHistoryDenied = airportHistoryFrame.denied
-    var stats by remember(accountNamespace, readCache, year, savedCustom) {
+    var statsStamp by remember(accountNamespace, readCache, year, savedCustom, owner) { mutableStateOf(readCache.privateReadRevocations.value) }
+    var stats by remember(accountNamespace, readCache, year, savedCustom, owner) {
         mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year, through, custom), OverviewStatsDto.serializer())
-            .takeUnless { readCache.privateReadDenied(overviewScope) })
+            .takeIf { stampCurrent(statsStamp, statsKey(year, through, custom)) && it != null && it.year == year && it.through == through && it.from == from && it.to == to })
     }
     var atlasHeroVisible by remember(accountNamespace, year, savedCustom, through) { mutableStateOf(false) }
     var progress by remember(readCache) { mutableStateOf(readCache.load(countryScope, CountryProgressDto.serializer())
@@ -227,71 +244,69 @@ internal fun OverviewTravelCard(
         if (countryPrefsVersion > 0 && countryReadCurrent(progressRevision))
             readCache.load(countryScope, CountryProgressDto.serializer())?.let { progress = it }
     }
-    LaunchedEffect(api, accountNamespace, readCache, year, savedCustom, requestedThrough, refreshKey, reload, countryPrefsVersion, disconnected) {
+    LaunchedEffect(overviewApi, accountNamespace, readCache, year, savedCustom, requestedThrough, refreshKey, reload, countryPrefsVersion, disconnected) {
         val target = requestedThrough
-        val periodKey = statsKey(year, target, custom)
-        val cached = readCache.load(periodKey, OverviewStatsDto.serializer()).takeUnless {
-            readCache.privateReadDenied(overviewScope) || readCache.privateReadDenied(periodKey)
+        val identity = OverviewReadIdentity.Stats((target?.let { OverviewPeriod.Through(it) } ?: selectedPeriod).analyticsPeriod())
+        val periodKey = identity.key
+        val cachedStamp = readCache.privateReadRevocations.value
+        val cached = readCache.load(periodKey, OverviewStatsDto.serializer()).takeIf {
+            it != null && identity.matches(it) && stampCurrent(cachedStamp, periodKey)
         }
         if (cached != null && target != through) {
             stats = cached
+            statsStamp = cachedStamp
             through = target
         }
         freshAtlasStats = false
         if (disconnected) {
             through = target
-            stats = cached ?: stats?.takeIf { it.year == year && it.through == target && it.from == from && it.to == to &&
-                !readCache.privateReadDenied(overviewScope) && !readCache.privateReadDenied(periodKey) }
+            if (cached != null) { stats = cached; statsStamp = cachedStamp }
+            else stats = stats?.takeIf { identity.matches(it) && stampCurrent(statsStamp, periodKey) }
             return@LaunchedEffect
         }
-        val attempt = readCache.beginPrivateRead(overviewScope)
-        val periodAttempt = readCache.beginPrivateRead(periodKey)
+        if (overviewApi == null || !ownerCurrent()) return@LaunchedEffect
+        val attempt = readCache.beginOverviewRead(identity)
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
-        val response = cancellableRunCatching { api.overviewStats(year, zone, target, from, to) }
+        val response = cancellableRunCatching { overviewApi.overviewStats(year, zone, target, from, to) }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!readCache.currentPrivateRead(overviewScope, attempt) ||
-            !readCache.currentPrivateRead(periodKey, periodAttempt)) return@LaunchedEffect
+        if (!ownerCurrent() || !readCache.currentOverviewRead(attempt)) return@LaunchedEffect
         through = target
-        val loaded = response.getOrNull()
-        val fresh = loaded?.takeIf { it.year == year && it.through == target && it.from == from && it.to == to }
+        val fresh = response.getOrNull()?.takeIf(identity::matches)
         if (fresh != null) {
-            if (!readCache.resolvePrivateRead(periodKey, periodAttempt, true, listOf(periodKey)) ||
-                !readCache.resolvePrivateRead(overviewScope, attempt, true, readCache.overviewPeriodKeys().toList() + periodKey)) return@LaunchedEffect
-            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            val grant = readCache.grantOverviewStats(attempt, fresh, ::ownerCurrent)
+            if (grant == OverviewReadGrant.Rejected || !ownerCurrent() || !readCache.currentOverviewRead(attempt)) return@LaunchedEffect
+            statsStamp = readCache.privateReadRevocations.value
             stats = fresh
             freshAtlasStats = true
-            readCache.saveOverviewPeriod(periodKey, OverviewStatsDto.serializer(), fresh) {
-                readCache.currentPrivateRead(overviewScope, attempt) &&
-                    readCache.currentPrivateRead(periodKey, periodAttempt)
-            }
-            if (fresh.availableYears.isNotEmpty()) years = fresh.availableYears
+            if (fresh.availableYears.isNotEmpty()) { years = fresh.availableYears; yearsStamp = statsStamp; yearsSource = periodKey }
+            if (grant == OverviewReadGrant.Ordinary)
+                readCache.persistOwnedOverview(attempt, fresh, ::ownerCurrent) { observe -> receiptScope.launch { observe() } }
         } else {
             val error = response.exceptionOrNull()
-            val denied = isAuthoritativeDenial(error)
-            val retryable = error?.let(::isRetryableForOfflineRead) == true
-            if (denied) {
-                val keys = readCache.overviewPeriodKeys().toList() + listOf(statsKey(null), periodKey)
+            if (isAuthoritativeDenial(error)) {
                 stats = null; years = emptyList(); eraYears = emptyList()
-                if (readCache.resolvePrivateRead(overviewScope, attempt, false, keys)) keys.distinct().forEach(readCache::remove)
-                readCache.resolvePrivateRead(periodKey, periodAttempt, false, listOf(periodKey))
-            } else if (!retryable) {
-                // Mismatched period, null, 4xx validation, or decode failure must not display wrong figures or deny cached history.
-                stats = cached.takeUnless { readCache.privateReadDenied(overviewScope) || readCache.privateReadDenied(periodKey) }
-            } else stats = (cached ?: stats?.takeIf { it.year == year && it.through == target && it.from == from && it.to == to })
-                .takeUnless { readCache.privateReadDenied(overviewScope) || readCache.privateReadDenied(periodKey) }
+                readCache.denyOverviewRead(attempt, ::ownerCurrent)
+            } else {
+                if (cached != null && stampCurrent(cachedStamp, periodKey)) { stats = cached; statsStamp = cachedStamp }
+                else if (error?.let(::isRetryableForOfflineRead) != true) stats = null
+                else stats = stats?.takeIf { identity.matches(it) && stampCurrent(statsStamp, periodKey) }
+            }
         }
     }
-    LaunchedEffect(logbook, accountNamespace, refreshKey, disconnected, overviewScope in denials) {
-        if (disconnected || overviewScope in denials) return@LaunchedEffect
+    LaunchedEffect(logbook, accountNamespace, refreshKey, disconnected, overviewScope in denials, owner) {
+        if (disconnected || overviewScope in denials || !ownerCurrent()) return@LaunchedEffect
+        val stamp = readCache.privateReadRevocations.value
         val eras = logbook?.let { cancellableRunCatching { it.eras() }.getOrNull() } ?: return@LaunchedEffect
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!readCache.privateReadDenied(overviewScope)) eraYears = eras.map { it.year }
+        if (stampCurrent(stamp)) { eraYears = eras.map { it.year }; erasStamp = stamp }
     }
     LaunchedEffect(denials) {
         if (overviewScope in denials) { stats = null; years = emptyList(); eraYears = emptyList() }
         if (readCache.privateReadDenied(countryScope)) progress = null
     }
-    val eraStops = remember(eraYears, years) { EraStops.of(eraYears, years) }
+    val visibleYears = years.takeIf { yearsStamp.currentFor(revocations, overviewScope) && stampCurrent(yearsStamp, yearsSource) }.orEmpty()
+    val visibleEras = eraYears.takeIf { erasStamp.currentFor(revocations, overviewScope) && stampCurrent(erasStamp) }.orEmpty()
+    val eraStops = remember(visibleEras, visibleYears) { EraStops.of(visibleEras, visibleYears) }
     // A refresh can drop the chosen year from the stops; the scrubber then goes back to all time instead of disagreeing with the figures.
     LaunchedEffect(eraStops) { requestedThrough?.let { if (eraStops.years.isNotEmpty() && it !in eraStops.years) requestedThrough = null } }
     LaunchedEffect(api, readCache, refreshKey, reload, countryPrefsVersion, disconnected) {
@@ -320,7 +335,11 @@ internal fun OverviewTravelCard(
     // Only the flights of the chosen year are drawn, like the figures above them.
     val routes = if (privateHistoryDenied) null else rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey, year, through, days)
     val selection = remember(visibleProgress) { CountryCategorySelection.fromProgress(visibleProgress) }
-    val current = stats.takeUnless { overviewScope in denials || statsKey(year, through, custom) in denials }
+    val current = stats.takeIf { value ->
+        val key = statsKey(year, through, custom)
+        value != null && statsStamp.currentFor(revocations, overviewScope) && stampCurrent(statsStamp, key) &&
+            value.year == year && value.through == through && value.from == from && value.to == to
+    }
     val figuresPeriod = through?.let { OverviewPeriod.Through(it) } ?: selectedPeriod
     val figures = if (figuresPeriod == OverviewPeriod.AllTime) lifetime else rememberTravelAnalytics(
         api, readCache, accountNamespace, figuresPeriod, compare = true,

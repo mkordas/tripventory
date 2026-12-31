@@ -21,11 +21,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalUriHandler
+import io.tripventory.compose.GoogleTranslateAttributionBadge
 import io.tripventory.compose.LocalPlaceQuickActions
+import io.tripventory.compose.UiTextSettings
+import io.tripventory.shared.resources.GoogleTranslateAttribution
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextCountryProfile
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.countryprofile.CountryProfileDto
+
+private const val VISITED_EVIDENCE = "Recorded in your visited countries catalogue"
+
+internal fun regionSlug(name: String): String = name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
 
 /** Atlas records & superlatives section + My story evidence section. */
 @Composable
@@ -51,14 +59,16 @@ internal fun CountryAtlasSection(
                         fontWeight = FontWeight.SemiBold,
                     )
                     atlas.superlatives.forEach { row ->
+                        val total = row.worldTotalWithData.toString()
                         val rankText = if ((row.worldReverseRank ?: 999) < (row.worldRank ?: 999)) {
-                            "#${row.worldReverseRank} smallest (of ${row.worldTotalWithData})"
+                            strings.text("cp.atlas.rank_smallest", row.worldReverseRank.toString(), total)
                         } else {
-                            "#${row.worldRank} (of ${row.worldTotalWithData})"
+                            strings.text("cp.atlas.rank", row.worldRank.toString(), total)
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
-                                text = row.metricKey.replace('_', ' '),
+                                text = strings.text("cp.atlas.metric.${row.metricKey}"),
+                                modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             Text(
@@ -80,13 +90,13 @@ internal fun CountryAtlasSection(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                atlas.capital?.let { FactRow("Capital", it) }
+                atlas.capital?.let { FactRow(strings.text("cp.atlas.capital"), it) }
                 atlas.endonym?.let { FactRow(strings.text("cp.atlas.native_name"), it, nativeMapKey = profile.mapKey) }
-                atlas.regionName?.let { FactRow("Region", it) }
-                atlas.areaTotalKm2?.let { FactRow("Area", "${it.toLong()} km²") }
-                profile.population?.let { FactRow("Population", "$it") }
-                atlas.highestPointName?.let { FactRow("Highest", "$it (${atlas.highestPointMeters ?: "?"} m)") }
-                atlas.meanAltitudeMeters?.let { FactRow("Mean altitude", "$it m") }
+                atlas.regionName?.let { FactRow(strings.text("cp.atlas.region"), strings.text("cp.region.${regionSlug(it)}")) }
+                atlas.areaTotalKm2?.let { FactRow(strings.text("cp.atlas.area"), "${strings.decimal(it, 0)} km²") }
+                profile.population?.let { FactRow(strings.text("cp.atlas.population"), strings.decimal(it.toDouble(), 0)) }
+                atlas.highestPointName?.let { FactRow(strings.text("cp.atlas.highest"), "$it (${atlas.highestPointMeters ?: "?"} m)") }
+                atlas.meanAltitudeMeters?.let { FactRow(strings.text("cp.atlas.mean_altitude"), "$it m") }
                 if (atlas.memorableFact != null) {
                     HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(vertical = 4.dp))
                     Text(
@@ -97,10 +107,22 @@ internal fun CountryAtlasSection(
                     atlas.memorableFactSource?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    if (profile.machineTranslated) CountryTranslationBadge()
                 }
             }
         }
     }
+}
+
+/** Required attribution next to Google-translated public country copy. */
+@Composable
+internal fun CountryTranslationBadge() {
+    val uriHandler = LocalUriHandler.current
+    GoogleTranslateAttributionBadge(
+        contentDescription = LocalUiStrings.current.text(UiTextSettings.ABOUT_GOOGLE_BADGE_A11Y),
+        tag = "cp-google-badge",
+        onClick = { runCatching { uriHandler.openUri(GoogleTranslateAttribution.GOOGLE_TRANSLATE_URL) } },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -154,16 +176,17 @@ internal fun CountryStorySection(
                     }
                 }
             } else {
-                st.lastVisitedOn?.let { FactRow("Last visited", it, accent = Color(0xFF48B591)) }
-                FactRow("Country Mastery", "${st.masteryEarned} / ${st.masteryTotal}", accent = Color(0xFFDEB878))
+                st.lastVisitedOn?.let { FactRow(strings.text("cp.atlas.last_visited"), it, accent = Color(0xFF48B591)) }
+                FactRow(strings.text("cp.atlas.mastery"), "${st.masteryEarned} / ${st.masteryTotal}", accent = Color(0xFFDEB878))
                 st.evidenceItems.forEach { ev ->
-                    Text(ev, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // The server's one fixed evidence sentence is UI copy, not data.
+                    Text(if (ev == VISITED_EVIDENCE) strings.text("cp.atlas.visited_evidence") else ev, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (profile.tripContext.because != null) {
                 HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
                 Text(
-                    text = "Because: ${profile.tripContext.because}",
+                    text = strings.text("cp.atlas.because", profile.tripContext.because.orEmpty()),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

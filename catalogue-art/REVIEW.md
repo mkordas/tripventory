@@ -45,7 +45,7 @@ Three distinct responsibilities keep factual and visual gates honest:
    ```bash
    scripts/place-art.sh sheet --shard <group>/<nn> --out build/place-art/sheets/<group>-<nn>.png
    ```
-   Embed the generated PNG in every shard PR (`<= 20` places per PR).
+   Embed the generated PNG in every shard PR, including a full-shard PR.
 3. **Run G1 + whole-edition G2 automated checks (`DRAWN` status):**
    ```bash
    scripts/place-art.sh validate --shard <group>/<nn>

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-serengeti",
+  "placeSha256": "d34569cf297035942f3e722ef247319a81f2463ee8cc277e3cc015bf660e34b4",
+  "briefSha256": "5d7b01e164741926cbd329a53332f55d29e679389347504c57d3621e8a67088a",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Serengeti-Landscape-2012.JPG",
+      "title": "Serengeti-Landscape-2012.JPG",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Serengeti-Landscape-2012.JPG — Bjørn Christian Tørrissen, CC BY-SA 3.0",
+      "features": [
+        "single spreading flat-crowned tree",
+        "wide grass plain",
+        "low distant hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Serengeti_-_plains.jpg",
+      "title": "Serengeti - plains.jpg",
+      "author": "tommorphy",
+      "licence": "CC BY 2.0",
+      "attribution": "Serengeti - plains.jpg — tommorphy, CC BY 2.0",
+      "features": [
+        "single spreading flat-crowned tree",
+        "wide grass plain",
+        "low distant hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
