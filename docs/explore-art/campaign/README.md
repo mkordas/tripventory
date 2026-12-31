@@ -16,8 +16,8 @@ From TV-842 onward the owner wants specific places only. Exclude whole countries
 | 06 | TV-842 | non-unesco/06 | 23 | 23 | 23 | 23 | 23 | [Approved](06/approval.json) · [Ticket](../../implementation/status/TV-842.md) |
 | 07 | TV-843 | non-unesco/07 | 26 | 26 | 26 | 26 | 26 | [Approved](07/approval.json) · [Ticket](../../implementation/status/TV-843.md) |
 | 08 | TV-844 | non-unesco/08 | 22 | 22 | 22 | 22 | 22 | [Approved](08/approval.json) · [Ticket](../../implementation/status/TV-844.md) |
-| 09 | TV-845 | unesco-cultural/01 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-845.md) |
-| 10 | TV-846 | unesco-cultural/02 | 40 | 0 | 0 | 0 | 0 | Pending |
+| 09 | TV-845 | unesco-cultural/01 | 39 | 39 | 39 | 39 | 39 | [Approved](09/approval.json) · [Ticket](../../implementation/status/TV-845.md) |
+| 10 | TV-846 | unesco-cultural/02 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-846.md) |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 12 | TV-848 | unesco-cultural/04 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 13 | TV-849 | unesco-cultural/05 | 39 | 1 | 1 | 1 | 1 | Pending |
@@ -217,4 +217,8 @@ Independent JVM screenshot review by Codex /root/ui09, fixture data and in-memor
 | Fort Jesus | Pass, ochre bastion visible with reduced detail | Pass, dense facets and full title fit |
 | Djenné | Pass, three towers are distinct | Pass, complete facade and accented title |
 
-Wait for owner review before TV-846.
+The owner approved all 39 in-scope drawings in revision 1. [G5 evidence](09/approval.json) records the reviewed hashes. Platform checks and publication are separate.
+
+## TV-846
+
+Preparing 40 new drawings.
