@@ -66,6 +66,14 @@ class DealIntegrationTest {
         val radar = DealRadar(jdbc)
         fun command(c: RadarCommand) = tx.execute { radar.execute(c, true) }!!
         val initial = command(RadarCommand())
+        val admin = io.tripventory.deals.infrastructure.DealAdmin(radar,env)
+        val api = MockMvcBuilders.standaloneSetup(admin).build()
+        val response = api.perform(post("/api/v1/admin/deals").contentType("application/json")
+            .content("""{"action":"READ"}""")).andReturn().response
+        assertEquals(200,response.status)
+        assertContains(response.contentAsString,initial.rows.single().id)
+        assertContains(initial.prompt, "\"test\":true")
+        assertEquals(false,admin.access(null).body)
         val live = tx.execute { radar.execute(RadarCommand(), false) }!!
         assertTrue(live.rows.isEmpty() && live.hints.isEmpty() && live.remaining == null)
         assertFalse(initial.rows.single().match)

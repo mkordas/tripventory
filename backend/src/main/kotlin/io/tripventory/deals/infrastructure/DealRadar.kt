@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException
 import java.util.UUID
 
 @RestController
-class DealAdmin(private val radar: DealRadar) {
+class DealAdmin(private val radar: DealRadar, private val env: org.springframework.core.env.Environment) {
     @GetMapping("/api/v1/deals/admin-access")
     fun access(authentication: Authentication?) = ResponseEntity.ok().cacheControl(CacheControl.noStore())
         .body(authentication?.authorities?.any { it.authority == "SCOPE_tripventory.catalogue.write" } == true)
@@ -24,7 +24,7 @@ class DealAdmin(private val radar: DealRadar) {
     @PostMapping("/api/v1/admin/deals")
     @PreAuthorize("hasAuthority('SCOPE_tripventory.catalogue.write')")
     fun review(@RequestBody command: RadarCommand) = ResponseEntity.ok().cacheControl(CacheControl.noStore())
-        .body(radar.execute(command, test = false))
+        .body(radar.execute(command, test = env.matchesProfiles("local")))
 }
 
 @Service
@@ -128,7 +128,7 @@ class DealRadar(private val jdbc: JdbcTemplate) {
                 rs.getBoolean("club"),rs.getTimestamp("expires_at").toInstant().toString()) },
             "%${command.query.uppercase()}%",command.offset)
         return RadarPage(active,rows.take(25),rows.size > 25,
-            Research.prompt(active.limits.mapValues { it.value.ow to it.value.rt },active.version),
+            Research.prompt(active.limits.mapValues { it.value.ow to it.value.rt },active.version,test),
             balance?.get("spent") as? Int,(balance?.get("held") as? Number)?.toInt(),
             balance?.get("reset_at")?.toString(),sources,versions,affected,hints,balance?.get("remaining") as? Int)
     }

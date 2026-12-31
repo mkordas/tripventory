@@ -21,7 +21,7 @@ fun matchesAlert(offer: Deal, prefs: DealPreferences, history: DealHistory, poli
     val quiet = if (prefs.quietStart > prefs.quietEnd) localHour >= prefs.quietStart || localHour < prefs.quietEnd
         else localHour in prefs.quietStart until prefs.quietEnd
     if (quiet || offer.source in policy.disabled) return false
-    val filter = prefs.filter ?: return false
+    val filter = prefs.filter?.atRate(io.tripventory.shared.deals.DealFx.PLN) ?: return false
     val threshold = policy.limits[offer.region] ?: return false
     val amount = offer.price(filter.wdc) ?: return false
     if (amount > (if (offer.roundTrip) threshold.rt else threshold.ow)) return false

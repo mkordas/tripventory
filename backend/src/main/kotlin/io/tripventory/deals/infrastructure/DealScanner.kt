@@ -46,11 +46,13 @@ internal class DealScanner(
         if (key.isBlank()) return
         discovery(at, kiwi).forEach { run(it,at) }
         val rules = radar.policy()
-        if (rules.paused || rules.verification == 0) return
+        if (rules.paused || rules.verification == 0 || "Gemini Apps" in rules.disabled) return
         val candidates = jdbc.queryForList(
             """SELECT l.id,origin,destination,departure,carrier,region,amount_minor
                FROM deal_lead l JOIN deal_price p ON l.id=p.lead_id
-               WHERE NOT test AND state IN ('VERIFY','REVIEW') AND expires_at>now() AND departure>=current_date
+               WHERE NOT test AND source='TASKS' AND EXISTS (SELECT 1 FROM deal_grant WHERE source='Gemini Apps'
+                   AND retrieval AND history AND commercial AND checked_at<=now() AND until_at>now())
+               AND state IN ('VERIFY','REVIEW') AND expires_at>now() AND departure>=current_date
                AND return_date IS NULL AND carrier IN ('FR','W6') AND currency='PLN' AND charter IS NOT TRUE
                AND coalesce(stops,0)=0 AND NOT EXISTS (SELECT 1 FROM deal_confirmation c WHERE c.lead_id=l.id)
                ORDER BY (state='VERIFY') DESC,amount_minor,received_at DESC LIMIT 50""")
@@ -100,10 +102,10 @@ internal class DealScanner(
         hints.take(500).forEachIndexed { index, hint ->
             if (hint.destination.length !in 2..100 || hint.departure?.let { it !in today..today.plusDays(365) } == true ||
                 hint.returnDate?.let { it !in (hint.departure ?: today)..today.plusDays(365) } == true) return@forEachIndexed
-            if (lead != null) {
+            if (lead != null && hint.departure?.toString() == scan.params["date_from"]) {
                 jdbc.update("""INSERT INTO deal_confirmation(lead_id,checked_at,kind,currency,amount_minor,club)
-                    VALUES (?,now(),'CALENDAR',?,?,?) ON CONFLICT DO NOTHING""",
-                    lead,hint.currency,hint.minor,hint.club)
+                    VALUES (?,now(),'CALENDAR',?,NULL,?) ON CONFLICT DO NOTHING""",
+                    lead,hint.currency,hint.club)
             }
             jdbc.update("""INSERT INTO deal_hint(slot,position,origin,target,provider,departure,return_date,
                 currency,minor,club,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING""",

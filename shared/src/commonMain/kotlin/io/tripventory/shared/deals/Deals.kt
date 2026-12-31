@@ -86,7 +86,20 @@ data class DealFilter(
     val islandsOnly: Boolean = false, val continents: Set<String> = emptySet(),
     val startDate: String? = null, val endDate: String? = null,
     val connectionsOnly: Boolean = false,
+    val budgetCurrency: String? = null, val budgetMajor: Long? = null,
 ) {
+    fun withBudget(amount: Long?, fx: DealFx) = copy(
+        budget = amount?.let(fx::groszForBudget),
+        budgetCurrency = amount?.let { fx.currency },
+        budgetMajor = amount,
+    )
+
+    fun atRate(fx: DealFx): DealFilter {
+        if (budgetMajor == null) return this
+        // Never allow a stale conversion to increase a saved spending limit.
+        return copy(budget = if (budgetCurrency == fx.currency) fx.groszForBudget(budgetMajor) else 0L)
+    }
+
     fun select(rows: List<Deal>, now: Instant, history: DealHistory = DealHistory()): List<Deal> {
         fun country(d: Deal) = history.countries?.contains(d.country) == false
         fun airport(d: Deal) = history.airports?.contains(d.destination) == false

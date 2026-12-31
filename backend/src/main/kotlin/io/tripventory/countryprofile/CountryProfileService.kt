@@ -118,6 +118,9 @@ class CountryProfileService(
         val next = current.dealPreferences
         val changedBases = current.homeAirportIatas != settings.homeAirportIatas
         val changedClub = current.wizzDiscountClub != settings.wizzDiscountClub
+        if ((changedBases || changedClub) && next.version != settings.dealPreferences.version) {
+            throw org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT)
+        }
         val merged = if (!changedBases && !changedClub) next else next.copy(
             version = next.version + 1,
             filter = next.filter?.copy(

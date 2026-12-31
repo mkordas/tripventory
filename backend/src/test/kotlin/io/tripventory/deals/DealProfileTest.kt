@@ -34,6 +34,10 @@ class DealProfileTest {
         val eur = DealFx.from("EUR","0.25")!!
         assertEquals("51.07 EUR",eur.format(20428,false))
         assertEquals(22000L,eur.groszForBudget(55))
+        val filter = DealFilter().withBudget(100, eur)
+        assertEquals(40000L,filter.budget)
+        assertEquals(33333L,filter.atRate(DealFx.from("EUR","0.30")!!).budget)
+        assertEquals(0L,filter.atRate(DealFx.PLN).budget)
         assertFalse(DealPreferences(filter = DealFilter(origins=setOf("WAW"))).valid())
         assertFalse(DealPreferences(filter = DealFilter(direct=true,connectionsOnly=true)).valid())
         assertFalse(DealPreferences(hidden=listOf("private text")).valid())

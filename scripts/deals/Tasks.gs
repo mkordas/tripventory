@@ -12,6 +12,10 @@ function collectDeals_(send) {
     const checkpoint = "ACK_" + list;
     const cursor = props.getProperty(checkpoint);
     const start = new Date();
+    const last = props.getProperty(checkpoint + "_last");
+    const started = props.getProperty(checkpoint + "_started");
+    if (send && !started) props.setProperty(checkpoint + "_started",start.toISOString());
+    let latest = last ? Date.parse(last) : 0;
     const args = {maxResults:100, showCompleted:true, showHidden:true};
     if (cursor) args.updatedMin = new Date(Date.parse(cursor)-300000).toISOString();
     const done = JSON.parse(props.getProperty(checkpoint + "_partial") || "[]");
@@ -23,6 +27,8 @@ function collectDeals_(send) {
       catch (_) { return "READ_FAILED"; }
       for (const task of page.items || []) {
         if (!/^TV-DEALS-v1 /.test(task.title || "")) continue;
+        const updated = Date.parse(task.updated);
+        if (!Number.isFinite(updated) || updated > start.getTime()+300000) { malformed=true; continue; }
         seen++;
         const marker = task.id + "@" + task.updated;
         if (send && done.includes(marker)) { repeated++; continue; }
@@ -46,7 +52,8 @@ function collectDeals_(send) {
         if (ack === "FORMAT") { malformed = true; continue; }
         if (!ack || !Number.isInteger(ack.rejected) || !Number.isInteger(ack.new) || !Number.isInteger(ack.repeated) ||
             Math.min(ack.new,ack.repeated,ack.rejected) < 0 || ack.new + ack.repeated + ack.rejected !== batch.results.length) return "NO_ACK";
-        if (ack.rejected) malformed = true;
+        if (ack.rejected) { malformed = true; continue; }
+        latest = Math.max(latest,updated);
         done.push(marker);
         // The server deduplicates observations across retries. Evict old ACKs
         // rather than blocking new deliveries behind a malformed older task.
@@ -58,14 +65,14 @@ function collectDeals_(send) {
       args.pageToken = page.nextPageToken;
     } while (args.pageToken);
 
-    if (send && !malformed) props.setProperty(checkpoint + "_partial", "[]");
-    if (!seen) {
-      const last = props.getProperty(checkpoint + "_last");
-      return last && start.getTime()-Date.parse(last)>12600000 ? "STALE" : "NO_RUN";
-    }
     if (send && !malformed) {
-      props.setProperty(checkpoint, start.toISOString());
-      props.setProperty(checkpoint + "_last", start.toISOString());
+      if (latest) props.setProperty(checkpoint + "_last",new Date(latest).toISOString());
+      props.setProperty(checkpoint,start.toISOString());
+    }
+    if (!seen || (send && !added && !malformed && !denied)) {
+      const reference = latest || (started && Date.parse(started));
+      if (reference && start.getTime()-reference>12600000) return "STALE";
+      if (!seen && !malformed) return "NO_RUN";
     }
     if (malformed) return "FORMAT";
     if (denied) return "NO_ACCESS";

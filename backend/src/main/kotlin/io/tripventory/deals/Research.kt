@@ -27,7 +27,7 @@ object Research {
         )
     }
 
-    fun prompt(rules: Map<String, Pair<Long, Long>> = limits, version: Int = 1) = """
+    fun prompt(rules: Map<String, Pair<Long, Long>> = limits, version: Int = 1, test: Boolean = false) = """
         Wyszukaj w dozwolonych źródłach PL i EN nowe lub odświeżone oferty z ostatnich 3 h
         (raz dziennie 24 h) z KRK i KTW na cały świat do 365 dni. Wszystkie linie, OW i RT,
         przesiadki, czartery Rainbow i WDC. 1 dorosły, economy, opłaty obowiązkowe.
@@ -40,7 +40,7 @@ object Research {
         tylko JSON, maks. 8000 znaków i 10 ofert. status: OK, NONE lub NO_ACCESS. Dla ostatnich dwóch
         offers musi być puste. Każdy trop wymaga linku i ceny. Nieznane opcjonalne pola ustaw na null.
         Przykład wyłącznie formatu (nie kopiuj danych, każda obserwacja ma nowy UUID):
-        {"version":1,"ruleVersion":$version,"test":false,"status":"OK","offers":[{"id":"00000000-0000-4000-8000-000000000001",
+        {"version":1,"ruleVersion":$version,"test":$test,"status":"OK","offers":[{"id":"00000000-0000-4000-8000-000000000001",
         "origin":"KRK","destinationIata":"GDN","countryIso2":"PL","departureDate":"2027-02-01","returnDate":null,
         "tripType":"OW","carrier":"FR","amount":"66.00","currency":"PLN","membership":"REGULAR","charter":false,
         "stops":0,"selfTransfer":false,"baggage":null,"sourceUrl":"https://www.kayak.pl/loty/","region":"EUROPE",

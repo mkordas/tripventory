@@ -12,7 +12,7 @@ ctx.deliverDeals_=()=>{sent++;return ack?{new:0,repeated:1,rejected:0}:null;};
 const row={id:"792aeea6-734a-4cf8-96ab-c3c63900b774",observed:"2026-12-31T12:00:00Z",
  origin:"KRK",destination:"GDN",departure:"2027-02-01",returnDate:null,region:"EUROPE",
  amountMinor:6600,fare:"REGULAR",url:"https://www.kayak.pl/loty/"};
-const task={id:"TEST1",updated:row.observed,title:"TV-DEALS-v1 TEST",notes:JSON.stringify({version:1,test:true,results:[row]})};
+const task={id:"TEST1",updated:new Date().toISOString(),title:"TV-DEALS-v1 TEST",notes:JSON.stringify({version:1,test:true,results:[row]})};
 assert.equal(ctx.validDeal_({...row,private:"ignored"}),false);
 pages=[{items:[{title:"unrelated"},task],nextPageToken:"1"},{items:[{...task,id:"TEST2"}]}];
 assert.equal(ctx.previewDeals(),"PREVIEW");
@@ -40,6 +40,16 @@ pages=[{items:[{...task,notes:JSON.stringify({...rich,status:"NO_ACCESS",offers:
 assert.equal(ctx.previewDeals(),"NO_ACCESS");
 pages=[{items:Array.from({length:300},(_,i)=>({...task,id:"TEST-"+i}))}];
 assert.equal(ctx.sendDeals().repeated,300);
-assert.equal(props.get("ACK_TEST_partial"),"[]");
+assert.ok(props.get("ACK_TEST_partial").length <= 8000);
+pages=[{items:[task]}];
+assert.equal(ctx.sendDeals().repeated,1);
+const before=sent;
+assert.equal(ctx.sendDeals().repeated,1);
+assert.equal(sent,before);
+pages=[{items:[{...task,id:"TEST-negative"}]}];
 ctx.deliverDeals_=()=>({new:2,repeated:-1,rejected:0});
 assert.equal(ctx.sendDeals(),"NO_ACK");
+pages=[{items:[]}];
+props.delete("ACK_TEST_last");
+props.set("ACK_TEST_started",new Date(Date.now()-14400000).toISOString());
+assert.equal(ctx.sendDeals(),"STALE");

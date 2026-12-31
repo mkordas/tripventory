@@ -62,13 +62,24 @@ internal fun ColumnScope.DealsScreen(
         value = cancellableRunCatching { airports.all().filter { it.lifecycleStatus == "ACTIVE" }
             .associateBy { it.iataCode } }.getOrDefault(emptyMap())
     }
-    fun save() {
+    fun save(retry: Boolean = false) {
         val prior = prefs ?: return
         val target = prior.copy(filter=filter,compact=compact,hidden=hidden,alerts=alerts)
         if (target == prior || saving) return
         saving = true
         scope.launch {
-            cancellableRunCatching { api.saveDeals(target) }.onSuccess {
+            cancellableRunCatching {
+                val remote = if (retry) api.getTravellerSettings()?.dealPreferences else null
+                if (remote != null && remote.version != prior.version) {
+                    // A concurrent edit wins. Reload instead of overwriting newer hidden destinations.
+                    filter = remote.filter ?: DealFilter()
+                    draft = null
+                    hidden = remote.hidden
+                    compact = remote.compact
+                    alerts = remote.alerts
+                    remote
+                } else api.saveDeals(target)
+            }.onSuccess {
                 prefs = it
                 saveError = false
             }.onFailure { saveError = true }
@@ -113,7 +124,7 @@ internal fun ColumnScope.DealsScreen(
             }
         }.onFailure { failure = true }
     }
-    val current = draft ?: filter
+    val current = (draft ?: filter).atRate(fx)
     val known by produceState<Set<String>?>(null, ledger, airports) {
         value = null
         if (ledger?.availability?.hasKnownTotal == true) {
@@ -156,7 +167,7 @@ internal fun ColumnScope.DealsScreen(
         focus.clearFocus(force = true)
         if (draft != null) draft = null else close()
     }
-    if (saveError) TextButton({ saveError = false; save() }) { Text(strings.text("deals.saveError")) }
+    if (saveError) TextButton({ saveError = false; save(retry = true) }) { Text(strings.text("deals.saveError")) }
     TextButton(onClick = ::exit, enabled = !saving) { Text(strings.text(if (draft == null) "entity.back" else "common.cancel")) }
     BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
         val columns = if (maxWidth >= 800.dp && !compact) 2 else 1
@@ -167,6 +178,9 @@ internal fun ColumnScope.DealsScreen(
             visible.maxByOrNull { kotlin.time.Instant.parse(it.checked) }?.let {
                 Text(strings.text("live.odyssey.updated", strings.dateTime(it.checked) + " UTC"),
                     style = MaterialTheme.typography.bodySmall)
+            }
+            if (current.budgetCurrency != null && current.budgetCurrency != fx.currency) {
+                Text("${current.budgetMajor} ${current.budgetCurrency} · " + strings.text("deals.error"))
             }
             if (current.origins.isEmpty()) Text(strings.text("deals.pilot"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -197,16 +211,17 @@ internal fun ColumnScope.DealsScreen(
         if (draft != null) {
             item {
                 var amount by remember(fx, current.budget == null) {
-                    mutableStateOf(current.budget?.let { fx.format(it,false).substringBefore('.') .substringBefore(' ') }.orEmpty())
+                    mutableStateOf(current.budgetMajor?.takeIf { fx.currency == current.budgetCurrency }?.toString()
+                        ?: current.budget?.let { fx.format(it,false).substringBefore('.') .substringBefore(' ') }.orEmpty())
                 }
                 OutlinedTextField(amount, { value ->
                     if (value.length <= 6 && value.all { it in '0'..'9' }) {
                         amount = value
-                        draft = current.copy(budget = value.toLongOrNull()?.let(fx::groszForBudget))
+                        draft = current.withBudget(value.toLongOrNull(), fx)
                     }
                 }, label = { Text(strings.text("deals.budget").replace("PLN", fx.currency)) }, singleLine = true)
                 Slider((amount.toFloatOrNull() ?: 5000f).coerceAtMost(5000f),
-                    { amount = it.toInt().toString(); draft = current.copy(budget = fx.groszForBudget(it.toLong())) }, valueRange = 0f..5000f,
+                    { amount = it.toInt().toString(); draft = current.withBudget(it.toLong(), fx) }, valueRange = 0f..5000f,
                     modifier = Modifier.testTag("deals-budget"))
                 DealCriteria(current,suggestions,history) { draft = it }
                 if (known != null) FilterChip(current.newAirport, { draft = current.copy(newAirport = !current.newAirport) },

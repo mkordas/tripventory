@@ -20,6 +20,10 @@ data class DealPreferences(
             hidden.size > 500 || hidden.distinct().size != hidden.size ||
             hidden.any { !it.matches(Regex("[A-Z]{2,3}|[0-9a-f-]{36}")) }) return false
         val f = filter ?: return true
+        if (f.budgetMajor != null || f.budgetCurrency != null) {
+            if (f.budgetMajor == null || f.budgetMajor !in 0..999999 || f.budget == null ||
+                !io.tripventory.shared.countryprofile.SupportedFiatCurrencies.isSupported(f.budgetCurrency.orEmpty())) return false
+        }
         return listOfNotNull(f.minNights,f.maxNights).all { it in 0..365 } &&
             (f.minNights ?: 0) <= (f.maxNights ?: 365) &&
             (!f.direct || !f.connectionsOnly) && f.continents.size <= 8 &&

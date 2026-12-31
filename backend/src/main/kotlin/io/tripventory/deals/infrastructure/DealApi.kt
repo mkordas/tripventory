@@ -57,6 +57,15 @@ class DealIngress(
         jdbc.queryForList("SELECT pg_advisory_xact_lock(1291, 1)")
         val now = Instant.now()
         if (signedAt !in now.epochSecond - 300..now.epochSecond + 300) throw ResponseStatusException(HttpStatus.UNAUTHORIZED)
+        if (!batch.test) {
+            val policy = DealRadar(jdbc).policy()
+            val allowed = jdbc.queryForObject("""SELECT count(*) FROM deal_grant
+                WHERE source='Gemini Apps' AND retrieval AND commercial AND history
+                AND checked_at<=now() AND until_at>=now()+interval '1 day' AND ttl_seconds=86400""", Int::class.java)
+            if (policy.paused || "Gemini Apps" in policy.disabled || allowed != 1) {
+                throw ResponseStatusException(HttpStatus.FORBIDDEN)
+            }
+        }
         jdbc.update("DELETE FROM deal_receipt WHERE received_at < now() - interval '20 minutes'")
         if (jdbc.queryForObject("SELECT count(*) FROM deal_receipt WHERE received_at > now() - interval '1 minute'",
                 Int::class.java)!! >= 12) throw ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS)
