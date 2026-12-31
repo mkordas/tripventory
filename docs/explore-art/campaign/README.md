@@ -22,7 +22,7 @@ From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each 
 | 10 | TV-846 | unesco-cultural/02 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-846.md) |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-847.md) |
 | 12 | TV-848 | unesco-cultural/04 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-848.md) |
-| 13 | TV-849 | unesco-cultural/05 | 39 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-849.md) |
+| 13 | TV-849 | unesco-cultural/05 | 39 | 39 | 39 | 39 | 1 | [Awaiting owner review](../../implementation/status/TV-849.md) |
 | 14 | TV-850 | unesco-cultural/06 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 15 | TV-851 | unesco-cultural/07 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 16 | TV-852 | unesco-cultural/08 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -269,4 +269,13 @@ In the JVM captures the Bahla towers, Hegra façade, Bosra stage and blue door o
 
 ## TV-849
 
-Preparing 38 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/ac6936cd0bdab75f02e9ff61ae1ff893b78997fe) adds 38 drawings with 89 source citations. Queued for combined G5 review.
+
+- [app](13/app.png) · [comparison-1](13/comparison-1.png) · [comparison-2](13/comparison-2.png) · [comparison-3](13/comparison-3.png) · [dark-1](13/dark-1.png) · [dark-2](13/dark-2.png) · [dark-3](13/dark-3.png) · [detail](13/detail.png) · [map](13/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/05) cover 40 blind answers. The first reviewer matched 37 of 38 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/05/contact-sheet.png) has SHA-256 `d3df156cb3c2e570f60acad89f670f62f963e1f47b0cb28c68767a101f9624b5`. The preview uses 53,709 bytes plus a 914-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 399 keys and opens 63 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv849-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Uluru keeps its golden artwork. The Jingdezhen bottle is a property-wide motif with a new underglaze pattern. Lushan went through two revisions after blind selections of Wuyi and Hongcun. The final reviewer recognized its forested cliff and cloud banks. All three attempts remain in the record.
+
+The JVM map and detail views show Shibam’s tower houses, the Jam minaret in its gorge, Bagerhat’s mosque and a Fujian tulou. All twelve earlier shards passed validation after the final redraw.
