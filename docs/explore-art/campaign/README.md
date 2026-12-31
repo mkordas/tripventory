@@ -14,8 +14,8 @@ From TV-842 onward the owner wants specific places only. Exclude whole countries
 | 04 | TV-840 | non-unesco/04 | 26 | 26 | 26 | 26 | 26 | [Approved](04/approval.json) · [Ticket](../../implementation/status/TV-840.md) |
 | 05 | TV-841 | non-unesco/05 | 26 | 26 | 26 | 26 | 26 | [Approved](05/approval.json) · [Ticket](../../implementation/status/TV-841.md) |
 | 06 | TV-842 | non-unesco/06 | 23 | 23 | 23 | 23 | 23 | [Approved](06/approval.json) · [Ticket](../../implementation/status/TV-842.md) |
-| 07 | TV-843 | non-unesco/07 | 26 | 26 | 26 | 26 | 0 | [Awaiting owner review](../../implementation/status/TV-843.md) |
-| 08 | TV-844 | non-unesco/08 | 22 | 1 | 1 | 1 | 1 | Pending |
+| 07 | TV-843 | non-unesco/07 | 26 | 26 | 26 | 26 | 26 | [Approved](07/approval.json) · [Ticket](../../implementation/status/TV-843.md) |
+| 08 | TV-844 | non-unesco/08 | 22 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-844.md) |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -186,4 +186,8 @@ The owner approved all 23 in-scope drawings in revision 2. [G5 evidence](06/appr
 - The [technical sheet](../../../catalogue-art/reviews/non-unesco/07/contact-sheet.png) has SHA-256 `c0272fdb70cd25dc3dc07866e136eb39a2fef737e7e5c289e73497f877c2aa6f`. The preview pack uses 33,520 bytes plus a 774-byte index. The protected release pack is unchanged.
 - 72 JVM tests passed. The preview resolves 179 keys and opens 39 places from the map with fixture data. The [screenshots](07/app.png) cover Golden Gate Bridge, Yosemite Falls, Zion and St. Peter’s Basilica. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv843-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification, Hollywood Sign commercial rights review and publication remain pending.
 
-Wait for owner review before TV-844.
+The owner approved all 26 in-scope drawings in revision 1. [G5 evidence](07/approval.json) records the reviewed hashes. Platform checks and publication are separate.
+
+## TV-844
+
+Preparing 21 new drawings. Iguazu Falls remains approved. Cuba, Jamaica and Saint Lucia are excluded by owner direction.
