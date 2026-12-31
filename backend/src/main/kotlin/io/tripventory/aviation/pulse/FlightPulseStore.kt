@@ -34,6 +34,7 @@ class PulseConfig {
     var gateway = ""
     var gatewayKey = ""
     var background = 0
+    var feedKey = ""
     val storageAllowed get() = sharedUseApproved && retentionHours in 1..167
     val enabled get() = storageAllowed && monitoring && entitlement &&
         scope.matches(Regex("[a-z][a-z0-9-]{0,31}")) && daily in 1..billing && billing <= 1_000_000 &&

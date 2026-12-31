@@ -43,7 +43,7 @@ internal fun pulseDeadlineInstant(date: String, time: String, zoneId: String): L
     actualFlightOffsets(local, zoneId)?.singleOrNull()?.let { local.toInstant(it).toEpochMilliseconds() }
 }.getOrNull()
 
-private val labels = mapOf(
+internal val pulseDeadlineLabels = mapOf(
     PulseDeadline.GATE to UiTextAviation.AIRPORT_GATE, PulseDeadline.CHECK_IN to UiTextAviation.PULSE_CHECKIN,
     PulseDeadline.BAG_DROP to UiTextAviation.PULSE_BAG, PulseDeadline.CAR to UiTextAviation.PULSE_CAR,
     PulseDeadline.HOTEL to UiTextAviation.PULSE_HOTEL, PulseDeadline.TRAIN to UiText.MODE_TRAIN,
@@ -110,13 +110,13 @@ internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) 
     Column(Modifier.fillMaxWidth().testTag("pulse-deadlines"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(strings.text(UiTextAviation.PULSE_SCOPE, zone), style = MaterialTheme.typography.bodySmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            labels.forEach { (type, label) ->
+            pulseDeadlineLabels.forEach { (type, label) ->
                 FilterChip(selected = type == kind, onClick = { focus.clearFocus(force = true); kind = type },
                     label = { Text(strings.text(label)) }, modifier = Modifier.testTag("pulse-kind-${type.name}"))
             }
         }
         androidx.compose.runtime.key(kind) {
-            val label = strings.text(labels.getValue(kind))
+            val label = strings.text(pulseDeadlineLabels.getValue(kind))
             StepDateField(input.date, { if (it.isBlank()) inputs.remove(kind) else inputs[kind] = input.copy(date = it) }, label, "pulse-date", allowFuture = true)
             if (input.date.isNotEmpty()) {
                 CompactTimeField(input.time, "$label · $zone", "pulse-time",
@@ -145,7 +145,7 @@ internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) 
                 revised != null -> "AeroDataBox"
                 else -> strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED)
             }
-            Text(strings.text(UiTextAviation.PULSE_MARGIN, strings.text(labels.getValue(margin.kind)),
+            Text(strings.text(UiTextAviation.PULSE_MARGIN, strings.text(pulseDeadlineLabels.getValue(margin.kind)),
                 margin.minutes.first, margin.minutes.last, source), style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag("pulse-margin"), color = when (margin.risk) {
                     PulseRisk.MISSED_LIKELY -> MaterialTheme.colorScheme.error
@@ -161,5 +161,46 @@ internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) 
             }
             PulseSettings(flight, strings, session, deadlines, inputs.isEmpty() || margin != null)
         }
+    }
+}
+
+internal fun connectionDeadlineMargin(
+    arrival: Long, paths: List<io.tripventory.shared.api.PulseDeadlineDto>, zone: String, baggage: String,
+): PulseMargin? {
+    val steps = paths.mapNotNull { item ->
+        val kind = PulseDeadline.entries.find { it.name == item.kind } ?: return@mapNotNull null
+        if (!kind.beforeDeparture || item.zone != zone || kind == PulseDeadline.BAG_DROP && baggage == "CABIN")
+            return@mapNotNull null
+        val at = pulseDeadlineInstant(item.date, item.time, zone) ?: return@mapNotNull null
+        PulsePath(kind, PulseWindow.exact(at), item.minimum..item.maximum)
+    }
+    return limitingMargin(PulseWindow.exact(arrival), steps)
+}
+
+@Composable
+internal fun PulseOnward(flight: SavedFlightOption, strings: UiStrings, open: ((String) -> Unit)?) {
+    val session = LocalPulseSession.current ?: return
+    val plan = session.states[flight.id]?.preferences ?: return
+    val to = plan.onwardId ?: return
+    val next = session.history.firstOrNull { it.id == to && it.status == "PLANNED" } ?: return
+    if (flight.status != "PLANNED" || flight.actualArrivalLocal != null) return
+    val now = pulseClock()
+    val estimate = session[flight]?.takeIf { it.fresh(now) }?.revisedArrival
+    val arrival = estimate ?: flight.scheduledArrivalInstant?.let(::parseInstantMillis) ?: return
+    val margin = connectionDeadlineMargin(arrival, session.states[to]?.preferences?.deadlines.orEmpty(),
+        next.departureZone, plan.baggage)
+    if (margin != null) {
+        Text(strings.text(UiTextAviation.PULSE_MARGIN, strings.text(pulseDeadlineLabels.getValue(margin.kind)),
+            margin.minutes.first, margin.minutes.last,
+            if (estimate == null) strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED) else "AeroDataBox"),
+            modifier = Modifier.testTag("pulse-onward-margin"), style = MaterialTheme.typography.titleMedium,
+            color = when (margin.risk) {
+                PulseRisk.MISSED_LIKELY -> MaterialTheme.colorScheme.error
+                PulseRisk.HIGH, PulseRisk.TIGHT -> TripventorySemanticColors.warning
+                PulseRisk.COMFORTABLE -> MaterialTheme.colorScheme.primary
+            })
+    }
+    if (open != null) TextButton(onClick = { open(to) }, modifier = Modifier.testTag("pulse-onward")) {
+        Text(strings.text(UiTextAviation.PULSE_ONWARD) + " · " + next.flightNumber + " · " + next.originIata + " → " + next.destinationIata)
     }
 }

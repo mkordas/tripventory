@@ -135,6 +135,7 @@ internal fun FlightDetailPage(
     canReadBriefing: () -> Boolean = { true },
     onFlightLiveUpdated: () -> Unit = {},
     pulseHistory: List<SavedFlightOption>? = null,
+    pulseOpen: ((String) -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -209,8 +210,10 @@ internal fun FlightDetailPage(
                 }
                 if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
                 if (!briefingBlockedByPendingCorrection) {
+                    PulseRotation(flight, airports, strings)
                     FlightProviderTimes(flight, api, strings, canReadBriefing)
                     FlightPulseSummary(flight, pulseHistory, strings)
+                    PulseOnward(flight, strings, pulseOpen)
                     FlightPulseDeadline(flight, strings)
                 }
                 androidx.compose.runtime.key(flight.id, api, travelApi) {

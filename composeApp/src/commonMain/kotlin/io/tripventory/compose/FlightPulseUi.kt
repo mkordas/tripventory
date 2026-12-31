@@ -64,6 +64,7 @@ internal fun FlightPulseSummary(flight: SavedFlightOption, history: List<SavedFl
     val preview = remember(history, tail) {
         history?.let { io.tripventory.shared.flight.newFleetTail(it, tail) }
     }
+    if (history != null) PulseMilestones(flight, history, tail, strings)
     fun signed(minutes: Long) = if (minutes > 0) "+$minutes" else minutes.toString()
     if (outcome != null && (outcome.departureMinutes != 0L || outcome.arrivalMinutes != 0L)) {
         Column(Modifier.testTag("pulse-outcome"), verticalArrangement = Arrangement.spacedBy(4.dp)) {

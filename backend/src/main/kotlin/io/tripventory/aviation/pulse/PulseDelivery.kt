@@ -49,12 +49,12 @@ class PulseDelivery(private val jdbc: JdbcTemplate, private val config: PulseCon
             WHERE d.lease_id=? AND w.enabled AND w.preferences->>'alerts'='true' AND a.deleted_at IS NULL
             AND f.flight_status='PLANNED' AND v.expires_at>now() AND d.expires_at>now() AND o.valid_until>now()
             AND NOT EXISTS (SELECT 1 FROM pulse_change newer WHERE newer.occurrence_id=o.occurrence_id
-                AND newer.revision=c.revision AND newer.change_id<c.change_id AND newer.field IN ('GATE','TERMINAL'))""",
+                AND newer.revision=c.revision AND newer.change_id<c.change_id AND newer.field IN ('STATUS','GATE','TERMINAL'))""",
             { rs, _ ->
-                val disclose = rs.getBoolean("disclose")
+                val disclose = rs.getBoolean("disclose") && rs.getString("field") != "STATUS"
                 mapOf("device" to rs.getString("device_id"), "token" to rs.getString("token"),
                     "platform" to rs.getString("platform"), "locale" to rs.getString("locale"),
-                    "urgent" to (rs.getString("field") in setOf("GATE","TERMINAL") && rs.getString("previous_value") != null).toString(),
+                    "urgent" to (rs.getString("field") == "STATUS" || rs.getString("field") in setOf("GATE","TERMINAL") && rs.getString("previous_value") != null).toString(),
                     "event" to rs.getString("change_id"), "flight" to rs.getString("flight_id"),
                     "expires" to rs.getTimestamp("expires_at").time.toString(),
                     "field" to if (disclose) rs.getString("field") else "UPDATE",

@@ -116,6 +116,6 @@ internal fun pulseConnections(
 ): Map<String, FlightConnection> {
     val session = LocalPulseSession.current
     val now = pulseClock()
-    val arrivals = remember(session, flights, now) { session?.arrivals(flights, now).orEmpty() }
+    val arrivals = session?.arrivals(flights, now).orEmpty()
     return remember(flights, airports, arrivals) { flightConnections(flights, airports, arrivals) }
 }

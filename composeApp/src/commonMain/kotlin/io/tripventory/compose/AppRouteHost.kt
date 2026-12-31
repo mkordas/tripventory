@@ -671,6 +671,7 @@ internal fun AppRouteHost(
                     item {
                         val selectedFlight = state.savedFlights.firstOrNull { it.id == detail.flightId }
                         FlightDetailPage(
+                            pulseOpen = { navigate(AppRoute.FlightDetail(it)) },
                             pulseHistory = state.savedFlights.takeIf { flightHistoryAvailability == FlightHistoryAvailability.READY },
                             airportCatalogue = airportCatalogue, compactDetail = chrome.focusedNarrowDetail,
                             flight = selectedFlight,

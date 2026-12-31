@@ -50,3 +50,15 @@ data class PulseBatchDto(val flights: List<PulseStateDto> = emptyList())
 data class PulseDeviceDto(val id: String, val platform: String, val token: String, val locale: String) {
     override fun toString(): String = "PulseDeviceDto(redacted)"
 }
+
+@Serializable
+data class PulseRotationDto(
+    val number: String, val from: String, val to: String, val registration: String,
+    val scheduledStand: Long, val earliestStand: Long, val expectedStand: Long, val latestStand: Long,
+)
+
+@Serializable
+data class PulseForecastDto(
+    val issued: Long, val version: Int, val departure: Long, val arrival: Long?,
+    val earliest: Long, val latest: Long, val turn: Int, val buffer: Long,
+)

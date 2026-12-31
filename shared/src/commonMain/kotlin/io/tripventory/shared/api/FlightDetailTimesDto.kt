@@ -26,6 +26,10 @@ data class FlightDetailTimesDto(
     val revisedArrivalUtc: String? = null,
     /** Set only after validating the private segment again, outside the shared provider cache. */
     val segmentVersion: Long? = null,
+    val rotations: List<PulseRotationDto> = emptyList(),
+    val forecast: PulseForecastDto? = null,
+    val operationalStatus: String? = null,
+    val observedAtUtc: String? = null,
 )
 
 @Serializable

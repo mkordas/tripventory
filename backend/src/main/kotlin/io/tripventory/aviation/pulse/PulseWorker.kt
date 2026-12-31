@@ -73,18 +73,18 @@ class PulseWorker(
                 FOR UPDATE""", job.occurrence, job.lease, job.owner, job.flight, job.watch, job.version).singleOrNull()
                 ?: return@executeWithoutResult
             val now = (row["stamp"] as Timestamp).toInstant()
-            val received = data?.receivedAtUtc?.let { Instant.parse(it) }
+            val received = (data?.observedAtUtc ?: data?.receivedAtUtc)?.let { Instant.parse(it) }
             val older = (row["observed_at"] as? Timestamp)?.toInstant()
             val fresh = config.storageAllowed && data?.segmentVersion == job.version && received != null &&
                 received > now.minusSeconds(300) && received <= now && (older == null || received > older)
             val failures = if (fresh) 0 else job.failures + 1
-            val next = nextPulseCheck(now, job.departure, job.arrival, data?.departure?.gate, failures)
+            val next = if (fresh && data.operationalStatus in setOf("CANCELLED","DIVERTED","RETURNED","ARRIVED")) null else nextPulseCheck(now, job.departure, job.arrival, data?.departure?.gate, failures)
             jdbc.update("""UPDATE pulse_occurrence SET lease_id=NULL,leased_until=NULL,failures=?,due_at=?
                 WHERE occurrence_id=?""", failures, next?.plusSeconds(kotlin.random.Random.nextLong(31))?.let(Timestamp::from),
                 job.occurrence)
             if (!fresh) return@executeWithoutResult
             val prior = (row["prior"] as? String)?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) }
-            val value = data.copy(segmentVersion = null, photo = null, filedRoute = null, modeS = null, delays = emptyList())
+            val value = data.copy(segmentVersion = null, receivedAtUtc = received.toString(), photo = null, filedRoute = null, modeS = null, delays = emptyList())
             val revision = (row["revision"] as Long) + 1
             jdbc.update("""UPDATE pulse_occurrence SET observed_at=?,valid_until=?,reading=?::jsonb,revision=?
                 WHERE occurrence_id=?""", Timestamp.from(received), Timestamp.from(received.plusSeconds(300)),
@@ -94,8 +94,10 @@ class PulseWorker(
                 val id = jdbc.queryForObject("""INSERT INTO pulse_change(occurrence_id,revision,occurred_at,field,previous_value,next_value)
                     VALUES(?,?,?,?,?,?) RETURNING change_id""", Long::class.java, job.occurrence, revision,
                     Timestamp.from(received), field, before, after)!!
-                if (config.sends) enqueue(id, job.occurrence, field, before)
+                if (config.sends && field != "FORECAST") enqueue(id, job.occurrence, field, before)
             }
+            change("STATUS", prior?.operationalStatus, value.operationalStatus)
+            change("FORECAST", prior?.forecast?.departure?.toString(), value.forecast?.departure?.toString())
             change("GATE", prior?.departure?.gate, value.departure?.gate)
             change("TERMINAL", prior?.departure?.terminal, value.departure?.terminal)
             change("TAIL", prior?.registration, value.registration)
@@ -106,7 +108,7 @@ class PulseWorker(
     }
 
     private fun enqueue(id: Long, occurrence: UUID, field: String, before: String?) {
-        val urgent = before != null && field in setOf("GATE", "TERMINAL")
+        val urgent = field == "STATUS" || before != null && field in setOf("GATE", "TERMINAL")
         jdbc.update("""INSERT INTO pulse_delivery(change_id,device_id,user_id,flight_id,watch_version,due_at,expires_at)
             SELECT ?,d.device_id,w.user_id,w.flight_id,w.revision,now(),now()+interval '5 minutes'
             FROM pulse_watch w JOIN pulse_device d USING(user_id) JOIN activity a ON a.id=w.flight_id AND a.user_id=w.user_id

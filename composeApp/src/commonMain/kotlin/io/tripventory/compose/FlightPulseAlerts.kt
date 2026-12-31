@@ -103,11 +103,19 @@ internal fun PulseSettings(
                 "TAIL" -> UiTextAviation.FLIGHTD_PLANE_REGISTRATION
                 "DEPARTURE" -> UiTextAviation.FLIGHT_DETAIL_DEPARTURE
                 "ARRIVAL" -> UiTextAviation.FLIGHT_DETAIL_ARRIVAL
+                "FORECAST" -> UiTextAviation.PULSE_FORECAST
+                "STATUS" -> UiTextAviation.PULSE_STATUS
                 else -> UiTextAviation.PULSE_BELT
             }
             val at = runCatching { Instant.parse(event.at).toLocalDateTime(TimeZone.of(flight.departureZone))
                 .toString().take(16).replace('T', ' ') }.getOrNull() ?: (event.at.take(16) + " UTC")
-            Text("$at · ${strings.text(label)} · ${event.before ?: "—"} → ${event.after ?: "—"}")
+            fun format(raw: String?): String = when {
+                raw == null -> "—"
+                event.field == "STATUS" -> pulseStatus(raw, strings)
+                event.field == "FORECAST" -> raw.toLongOrNull()?.let { pulseTime(it, flight.departureZone) } ?: "—"
+                else -> raw
+            }
+            Text("$at · ${strings.text(label)} · ${format(event.before)} → ${format(event.after)}")
         }
         if (more) TextButton(enabled = !busy, onClick = { scope.launch { sync(before = pages.last().id) } }) {
             Text(strings.text(UiTextAirportContacts.MORE))
