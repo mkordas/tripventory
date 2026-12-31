@@ -303,6 +303,7 @@ env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 \
   "--spring.web.resources.static-locations=file:$bundle/web/" \
   --spring.web.resources.cache.cachecontrol.no-store=true \
   "--tripventory.local.preview-static-root=file:$bundle/web/" \
+  --tripventory.local.preview-app-root=true \
   --server.compression.enabled=true --server.compression.min-response-size=1024 \
   --server.compression.mime-types=application/wasm,application/javascript,text/javascript,text/html,text/css,text/plain,application/json,application/xml,text/xml,image/svg+xml \
   --tripventory.local.demo-data.enabled="$fresh" --tripventory.local.demo-data.preview=true \
@@ -318,7 +319,15 @@ for _ in {1..150}; do
   sleep 1
 done
 curl -fsS --max-time 2 "$url/actuator/health/readiness" >/dev/null
-curl -fsS "$url/" | grep -q 'composeApp.js'
+# Public SSR owns / in ordinary deployments; Lite must serve its scoped app.
+# Buffer this short HTML response before matching instead of allowing an early
+# grep exit to break curl's pipe, and keep the first invariant visible in CI.
+if ! root_html="$(curl -fsS --max-time 10 "$url/")" || [[ "$root_html" != *composeApp.js* ]]; then
+  echo "Preview smoke failed: scoped root did not serve the Compose app shell" >&2
+  tail -n 60 "$state/backend.log" >&2 || true
+  exit 1
+fi
+unset root_html
 curl -fsS -o /dev/null "$url/composeApp.js"
 if $fresh; then
   # Exact persisted counts, not merely the fixture file lengths.

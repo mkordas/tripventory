@@ -74,6 +74,7 @@ launch_arguments false false
 cmp "$tmp/expected" "$tmp/backend.log"
 printf '%s\n' '--server.address=127.0.0.1' '--server.forward-headers-strategy=framework' \
   "--spring.web.resources.static-locations=file:$tmp/web assets/" \
+  '--tripventory.local.preview-app-root=true' \
   '--spring.web.resources.cache.cachecontrol.no-store=true' >> "$tmp/expected"
 launch_arguments true false
 cmp "$tmp/expected" "$tmp/backend.log"

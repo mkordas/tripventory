@@ -152,6 +152,7 @@ check_time
     --spring.datasource.username=tripventory --spring.datasource.password=preview-local-only \
     --spring.datasource.hikari.maximum-pool-size=4 --spring.datasource.hikari.minimum-idle=0 \
     "--spring.web.resources.static-locations=file:$bundle/web/" \
+    --tripventory.local.preview-app-root=true \
     "--tripventory.local.preview-static-root=file:$bundle/web/" \
     --spring.web.resources.cache.cachecontrol.no-store=true --management.endpoints.web.exposure.include=health \
     --tripventory.local.demo-data.enabled=false --tripventory.local.demo-data.preview=true \
