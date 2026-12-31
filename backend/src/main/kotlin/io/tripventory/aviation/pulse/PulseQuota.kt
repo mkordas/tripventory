@@ -35,7 +35,7 @@ class PulseQuota(
         val radar = operation == "RADAR"
         if (radar && (!config.radarEnabled || leg.get() == null)) return false
         if (units !in 1..3) return false
-        val charge = units * (config.radarUnits.takeIf { it in 1..100 } ?: 1)
+        val charge = if (radar) config.radarUnits else units * config.tierTwoUnits.coerceIn(1, 100)
         if (!config.monitoring) return leg.get() == null
         if (!available || units <= 0) return false
         val id = leg.get()

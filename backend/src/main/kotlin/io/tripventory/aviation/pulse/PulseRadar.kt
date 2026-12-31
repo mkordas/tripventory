@@ -26,7 +26,7 @@ class PulseRadar(
             data.rotations.isNotEmpty() || data.radar != null || data.runwayDeparture != null ||
             data.operationalStatus !in setOf(null, "SCHEDULED", "BOARDING") ||
             job.departure <= now || job.departure > now.plusSeconds(21600) ||
-            data.providerDepartureUtc != job.departure.toString() ||
+            data.providerDepartureUtc != job.departure.toString() || data.confirmedOperator == null ||
             data.receivedAtUtc?.let { Instant.parse(it) > now.minusSeconds(300) } != true) return data
         val tail = registrationKey(data.registration) ?: return data.also { count("unknown") }
         val origin = job.origin ?: return data
@@ -44,18 +44,18 @@ class PulseRadar(
         }
         // One initial automatic lookup and one final check. Swaps still share the lifetime ceiling.
         if (!manual && previous != null && job.departure > now.plusSeconds(5400)) return data.copy(radar = previous)
-        val current = read(client, tail, date) ?: return data
+        val current = read(job, client, tail, date) ?: return data
         var result = rotation(current.second, origin, job.departure, current.first)
         if (result.reason == "EMPTY" && data.scheduledDeparture!!.substring(11, 13).toInt() < 6) {
-            read(client, tail, date.minusDays(1))?.let {
+            read(job, client, tail, date.minusDays(1))?.let {
                 result = rotation(it.second + current.second, origin, job.departure, minOf(it.first, current.first))
             }
         }
         count(result.reason ?: "matched")
-        return data.withRotation(result, job.departure, origin, now, config.turns)
+        return data.withRotation(result, job.departure, origin, Instant.now(), config.turns)
     }
 
-    private fun read(api: AeroDataBoxClient, tail: String, date: LocalDate): Pair<Long, List<RadarLegDto>>? {
+    private fun read(job: PulseLease, api: AeroDataBoxClient, tail: String, date: LocalDate): Pair<Long, List<RadarLegDto>>? {
         val key = "adb:${config.scope}:$tail:$date:both:location"
         val token = UUID.randomUUID()
         // The conflict predicate checks expiry under the row lock, including a concurrent publication.
@@ -81,9 +81,12 @@ class PulseRadar(
         }
         return jdbc.query("""UPDATE pulse_radar_cache SET movements=?::jsonb,fetched_at=clock_timestamp(),
             expires_at=clock_timestamp()+? * interval '1 second',lease=NULL
-            WHERE cache_key=? AND lease=? AND expires_at>clock_timestamp() RETURNING fetched_at""",
+            WHERE cache_key=? AND lease=? AND expires_at>clock_timestamp()
+            AND EXISTS (SELECT 1 FROM pulse_occurrence o WHERE o.occurrence_id=? AND o.lease_id=?
+                AND o.leased_until>clock_timestamp() AND EXISTS(SELECT 1 $ACTIVE AND w.user_id=?
+                AND w.flight_id=? AND w.revision=? AND w.segment_version=?)) RETURNING fetched_at""",
             { rs, _ -> rs.getTimestamp(1).time to items }, pulseJson.encodeToString(items),
-            if (items.isEmpty()) 600 else 300, key, token).singleOrNull()
+            if (items.isEmpty()) 600 else 300, key, token, job.occurrence, job.lease, job.owner, job.flight, job.watch, job.version).singleOrNull()
     }
 }
 

@@ -51,7 +51,10 @@ internal fun PulseRotation(
     val now = pulseClock()
     val radar = data?.radar
     val observed = radar?.observed ?: latest?.received
-    val fresh = latest?.fresh(now) == true && observed != null && now - observed in 0 until 300000L &&
+    val atStand = radar?.legs?.lastOrNull()?.let { leg ->
+        leg.status == "ARRIVED" && leg.stand?.let { now - it in 0..21600000L } == true && radar.inbound
+    } == true
+    val fresh = latest?.fresh(now) == true && observed != null && (atStand || now - observed in 0 until 300000L) &&
         data?.assignedAt?.let { now - it in 0 until 300000L } != false
     val legs = radar?.legs.orEmpty().ifEmpty {
         data?.rotations.orEmpty().map {
@@ -66,7 +69,7 @@ internal fun PulseRotation(
     fun label(key: String) = strings.text("flight.radar_$key")
     fun time(value: Long) = pulseTime(value, zone).substringAfter(' ')
     val stand = inbound?.stand
-    val turn = radar?.let { r ->
+    val turn = radar?.takeIf { now - it.observed in 0 until 300000L }?.let { r ->
         val low = r.turnLow ?: return@let null
         val high = r.turnHigh ?: return@let null
         val median = r.turnTypical?.takeIf { it in low..high && low > 0 } ?: return@let null
@@ -98,13 +101,13 @@ internal fun PulseRotation(
             TextButton(onClick = { toggle(!expanded) }, enabled = data != null,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("pulse-rotation")) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(strings.text(UiTextAviation.PULSE_ROTATION) + if (expanded) "  −" else "  +")
+                    Text(strings.text(UiTextAviation.PULSE_ROTATION) + if (expanded) "  −" else if (data != null) "  +" else "")
                     Text(headline, color = colors.onSurface, style = MaterialTheme.typography.titleLarge)
                     if (margin != null && stand != null) {
                         val value = when {
                             range == null -> label("gap") + " " + margin.available
                             range.first <= 0 && range.last >= 0 -> label("uncertain") + " " + range.first + "…+" + range.last
-                            else -> label("buffer") + " ≈ " + margin.typical
+                            else -> label("buffer") + " ≈ " + (if ((margin.typical ?: 0) > 0) "+" else "") + margin.typical
                         }
                         Text(label("stand") + " ≈ " + time(stand) + " · $value min", color = colors.onSurface)
                     }

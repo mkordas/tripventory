@@ -38,6 +38,11 @@ class FlightRadarTest {
                 rotations = listOf(PulseRotationDto("ZZ101", "BIO", "MXP", "SYN-TH", stand, stand, stand, stand)),
                 radar = AircraftRadarDto("PULSE", now, inbound = true, turnLow = 30, turnTypical = 35, turnHigh = 40))
             session.record(flight, data)
+            fun airport(code: String, city: String, lat: Double, lon: Double) = AirportSnapshotEntryDto(
+                code, code, name = city, cityName = city, latitude = lat, longitude = lon,
+                timeZoneId = "Europe/Rome", lifecycleStatus = "ACTIVE")
+            val airports = listOf(airport("BIO", "Bilbao", 43.30, -2.91),
+                airport("MXP", "Milano", 45.63, 8.73), airport("KRK", "Kraków", 50.07, 19.78)).associateBy { it.iataCode }
             val density = Density(1f, if (width == 320) 2f else 1f)
             val strings = UiStrings(UiLanguages.fromTag(locale))
             var expanded by mutableStateOf(false)
@@ -46,7 +51,7 @@ class FlightRadarTest {
                     CompositionLocalProvider(LocalPulseSession provides session, LocalUiStrings provides strings, LocalDensity provides density) {
                         Surface(Modifier.fillMaxSize()) {
                             Column(Modifier.verticalScroll(rememberScrollState()).padding(8.dp)) {
-                                PulseRotation(flight, emptyMap(), strings, expanded, { expanded = it }, null)
+                                PulseRotation(flight, airports, strings, expanded, { expanded = it }, null)
                             }
                         }
                     }

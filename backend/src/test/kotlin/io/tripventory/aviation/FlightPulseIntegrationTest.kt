@@ -249,6 +249,7 @@ class FlightPulseIntegrationTest {
             manual = 10
             radarBudget = 30
             radarUnits = 2
+            tierTwoUnits = 2
         }
         val env = MockEnvironment().withProperty("tripventory.flight.aerodatabox.enabled", "true")
         val replicas = List(2) { PulseQuota(cfg, jdbc, transactionManager, env) }

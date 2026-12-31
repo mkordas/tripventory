@@ -53,6 +53,7 @@ internal class AeroDataBoxDetailTimes(
             "CANCELED", "CANCELLED" -> "CANCELLED"
             "CANCELEDUNCERTAIN" -> "UNKNOWN_CANCELLATION"
             "DIVERTED" -> "DIVERTED"
+            "RETURNED" -> "RETURNED"
             "ENROUTE", "APPROACHING", "DEPARTED" -> "DEPARTED"
             "ARRIVED" -> "ARRIVED"
             "BOARDING" -> "BOARDING"

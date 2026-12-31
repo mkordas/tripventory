@@ -24,9 +24,10 @@ class PulseConfig {
     var radar = false
     var radarLimit = 5
     var radarUnits = 0
+    var tierTwoUnits = 1
     var radarBudget = 0
     var turns: List<RadarTurn> = emptyList()
-    val radarEnabled get() = enabled && radar && radarLimit in 1..5 && radarUnits in 1..100 && radarBudget in 1 until background
+    val radarEnabled get() = enabled && radar && radarLimit in 1..5 && radarUnits in 1..100 && tierTwoUnits == radarUnits && radarBudget in 1 until background
     var retentionHours = 0
     var sharedUseApproved = false
     var entitlement = false

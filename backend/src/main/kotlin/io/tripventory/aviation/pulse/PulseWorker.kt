@@ -32,7 +32,7 @@ internal fun nextPulseCheck(now: Instant, departure: Instant, arrival: Instant, 
     return now.plusSeconds(maxOf(seconds, if (failures > 0) 300L shl failures.coerceAtMost(6) else 300L))
 }
 
-private const val ACTIVE = """ FROM pulse_watch w JOIN activity a ON a.id=w.flight_id AND a.user_id=w.user_id
+internal const val ACTIVE = """ FROM pulse_watch w JOIN activity a ON a.id=w.flight_id AND a.user_id=w.user_id
     JOIN flight_activity f ON f.activity_id=a.id WHERE w.enabled AND a.deleted_at IS NULL
     AND a.row_version=w.segment_version AND f.flight_status='PLANNED' AND w.occurrence_id=o.occurrence_id """
 
@@ -187,7 +187,7 @@ class PulseWorker(
 
     @Scheduled(fixedDelay = 60000, initialDelay = 30000)
     fun expire() {
-        jdbc.update("DELETE FROM pulse_radar_cache WHERE expires_at<=now() OR ?", !config.radarEnabled)
+        jdbc.update("DELETE FROM pulse_radar_cache WHERE expires_at<=now()")
         jdbc.update("DELETE FROM pulse_delivery WHERE expires_at<=now()")
         jdbc.update("DELETE FROM pulse_device WHERE expires_at<=now() OR session_id IN (SELECT id FROM auth_session WHERE revoked_at IS NOT NULL)")
         jdbc.update("DELETE FROM pulse_attempt WHERE attempted_at<now()-interval '745 hours'")
