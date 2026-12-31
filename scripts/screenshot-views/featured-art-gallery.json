@@ -1,0 +1,23 @@
+{
+  "checkpoints": [
+    [
+      "featured-art-original-wide",
+      "desktop"
+    ],
+    [
+      "featured-art-original-phone",
+      "mobile"
+    ],
+    [
+      "featured-art-fallback-wide",
+      "desktop"
+    ],
+    [
+      "featured-art-fallback-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "e2eTest/src/**/FeaturedArtGalleryWebE2ETest.kt"
+  ]
+}
