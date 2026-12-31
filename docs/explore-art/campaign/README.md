@@ -17,7 +17,7 @@ From TV-842 onward the owner wants specific places only. Exclude whole countries
 | 07 | TV-843 | non-unesco/07 | 26 | 26 | 26 | 26 | 26 | [Approved](07/approval.json) · [Ticket](../../implementation/status/TV-843.md) |
 | 08 | TV-844 | non-unesco/08 | 22 | 22 | 22 | 22 | 22 | [Approved](08/approval.json) · [Ticket](../../implementation/status/TV-844.md) |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 39 | 39 | 39 | 39 | [Approved](09/approval.json) · [Ticket](../../implementation/status/TV-845.md) |
-| 10 | TV-846 | unesco-cultural/02 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-846.md) |
+| 10 | TV-846 | unesco-cultural/02 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-846.md) |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 12 | TV-848 | unesco-cultural/04 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 13 | TV-849 | unesco-cultural/05 | 39 | 1 | 1 | 1 | 1 | Pending |
@@ -221,4 +221,20 @@ The owner approved all 39 in-scope drawings in revision 1. [G5 evidence](09/appr
 
 ## TV-846
 
-Preparing 40 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/76deeb3d7ed43afa81d1e9163b79bbe2ef90f62b) adds 40 drawings with 105 source citations. The Siyadi House pin matches UNESCO component 1364rev-015a by coordinates. The Dilmun landscape shows the rounded mounds shared across the burial fields.
+
+- [Dark sheet 1](10/dark-1.png) · [Dark sheet 2](10/dark-2.png) · [Dark sheet 3](10/dark-3.png) · [Map sizes](10/map.png) · [Details](10/detail.png) · [Revisions 1](10/comparison-1.png) · [Revisions 2](10/comparison-2.png)
+- The [review records](../../../catalogue-art/artwork-reviews/unesco-cultural/02) retain 40 blind answers for 40 drawings. All matched on the first attempt. The Caracalla arch, Faya ridge and Twyfelfontein engraving were the closest calls.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/02/contact-sheet.png) has SHA-256 `63bd718ea68cee3bfef473684ddacad1e906b30f215edf90f7c6c10e8590b3f4`. The preview pack uses 32,972 bytes plus a 929-byte index. The protected release pack is unchanged.
+- 73 JVM tests passed. The preview resolves 280 keys and opens 51 places from the map with fixture data. The [screenshots](10/app.png) cover Agadez, Gorée, Mapungubwe and Djémila. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv846-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+JVM Compose preview review, fixture data and in-memory pack.
+
+| Place | Map | Detail |
+|---|---|---|
+| Agadez | Pass, narrow minaret remains visible | Pass, beams and entrance fit |
+| Gorée | Pass, central passage stays open | Pass, both stairs and label fit |
+| Mapungubwe | Pass, gold rhino stands out | Pass, horn and tail visible against dark background |
+| Djémila | Pass, single arch remains legible | Pass, hillside shows through the opening |
+
+Wait for owner review before TV-847.
