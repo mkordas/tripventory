@@ -166,6 +166,8 @@ internal fun OverviewDiscovery(
     val collectionsInView = remember { BringIntoViewRequester() }
     var personalCollectionsReady by remember(accountNamespace, active, showSets) { mutableStateOf(false) }
     var anchorInterrupted by remember(accountNamespace, focusSegment, active) { mutableStateOf(false) }
+    val rootAnchorRetired = io.tripventory.compose.LocalOverviewAnchorRetired.current
+    fun anchorCancelled() = anchorInterrupted || rootAnchorRetired?.value == true
     var query by remember(accountNamespace) { mutableStateOf("") }
     var selectedCategory by remember(accountNamespace) { mutableStateOf(OmniSearchCategory.ALL) }
     var selectedRarities by remember(accountNamespace) { mutableStateOf<Set<RarityTier>>(emptySet()) }
@@ -320,11 +322,11 @@ internal fun OverviewDiscovery(
             "collections" -> if (showSets) collectionsInView else return@LaunchedEffect
             else -> return@LaunchedEffect
         }
-        snapshotFlow { sectionsReady || anchorInterrupted }.first { it }
-        if (anchorInterrupted) return@LaunchedEffect
+        snapshotFlow { sectionsReady || anchorCancelled() }.first { it }
+        if (anchorCancelled()) return@LaunchedEffect
         withFrameNanos { }
         withFrameNanos { }
-        if (!anchorInterrupted) target.bringIntoView()
+        if (!anchorCancelled()) target.bringIntoView()
     }
 
     LaunchedEffect(query, selectedCategory, selectedUnescoKinds, api, placeCatalogue, accountNamespace, active, showSets) {

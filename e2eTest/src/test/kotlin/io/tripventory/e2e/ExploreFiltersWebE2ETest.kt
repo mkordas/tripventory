@@ -235,34 +235,41 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         }
         assertThat(page.locator("#explore-section-collections")).hasCount(0)
         assertTrue(heldPage == null, "A country link must not load collapsed collection members")
+        assertTrue(page.url().endsWith("#/explore/countries"))
         if (interrupt) {
             val marker = requireNotNull(country.boundingBox())
             val scroll = requireNotNull(list.boundingBox())
-            // Move toward the top, where content before Countries provides room.
-            // Inserting the delayed shelf then moves Countries further down, not back
-            // into view. The country anchor must not override this real user scroll.
-            page.mouse().move(scroll.x + 12.0, scroll.y + scroll.height / 2.0)
-            page.mouse().wheel(0.0, -scroll.height * 1.8)
-            val geometry = page.locator("#main-scroll-list, #main-bottom-navigation, #explore-section-countries")
+            val nav = requireNotNull(page.locator("#main-bottom-navigation").boundingBox())
+            // Move the heading toward the lower edge but keep the preceding
+            // discovery hub mounted. A fixed 1.8-viewport wheel overshoots the
+            // entire lazy hub into personal records, where the shelf cannot exist.
+            val unobscured = nav.y - scroll.y
+            val wantedTop = maxOf(nav.y - unobscured / 8.0, marker.y + marker.height + 24.0)
+            val wheel = (marker.y - wantedTop).coerceIn(-unobscured * 0.9, -80.0)
+            assertTrue(wheel < 0 && wantedTop > marker.y + marker.height)
+            page.mouse().move(scroll.x + maxOf(24.0, scroll.width * 0.06), scroll.y + unobscured / 2.0)
+            page.mouse().wheel(0.0, wheel)
+            val geometry = page.locator("#main-scroll-list, #main-bottom-navigation, #explore-hub, #overview-sets, #explore-section-countries")
             page.waitForCondition {
-                // A genuinely scrolled-away lazy heading can detach. Observe
-                // the pane, navigation and heading in one frame without a
-                // blocking locator wait that would consume the held request.
                 geometry.evaluateAll("""nodes => {
                     const one = id => nodes.filter(n => n.id === id && n.isConnected);
                     const pane = one('main-scroll-list'), nav = one('main-bottom-navigation'), heading = one('explore-section-countries');
-                    if (pane.length !== 1 || nav.length !== 1 || heading.length > 1) return false;
+                    const hub = one('explore-hub'), sets = one('overview-sets');
+                    if (pane.length !== 1 || nav.length !== 1 || hub.length !== 1 || sets.length !== 1 || heading.length > 1) return false;
                     const p = pane[0].getBoundingClientRect(), n = nav[0].getBoundingClientRect();
-                    if (p.height <= 0 || p.width <= 0 || n.height <= 0) return false;
-                    if (!heading.length) return true;
-                    const h = heading[0].getBoundingClientRect();
-                    return h.top > n.top && h.top > ${marker.y + marker.height};
+                    const h = heading[0]?.getBoundingClientRect(), s = sets[0].getBoundingClientRect();
+                    if (p.height <= 0 || p.width <= 0 || n.height <= 0 || s.width <= 0 || s.height <= 0 ||
+                        s.top < p.top || s.bottom > n.top) return false;
+                    // Accept a detached heading only when the actual preceding
+                    // disclosure is still framed, never when the whole hub detached.
+                    return !h || (h.top > ${marker.y + marker.height} && h.top >= n.top - (n.top-p.top)/4);
                 }""") == true
             }
         }
         val shelf = requireNotNull(heldShelf)
         val shelfResponse = page.waitForResponse({ it.request() === shelf.request() }) { shelf.resume() }
         assertTrue(shelfResponse.ok(), "The real One Away shelf must load")
+        assertTrue(page.url().endsWith("#/explore/countries"), "The wheel must not navigate away")
         assertTrue(JsonParser.parseString(shelfResponse.text()).asJsonArray.any {
             it.asJsonObject.get("geoEntityId").asString == heldId
         }, "The delayed shelf must contain the seeded Yellowstone visit")

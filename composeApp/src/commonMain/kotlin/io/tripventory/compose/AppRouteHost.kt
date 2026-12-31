@@ -482,9 +482,9 @@ internal fun AppRouteHost(
             val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 rememberOverviewLedgerDemand(route, mainListState, accountNamespace)
             } else false
-            val overviewAnchorModifier = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+            val overviewAnchor = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
-            } else Modifier
+            } else null
             // The browser accessibility scroller keeps its own native scroll offset and
             // last-applied Compose position. Reusing its node for Overview and a detail
             // route can reset only the native offset while leaving the restored canvas
@@ -499,7 +499,7 @@ internal fun AppRouteHost(
             androidx.compose.runtime.key(scrollSurface) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier).then(overviewAnchorModifier),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier).then(overviewAnchor?.modifier ?: Modifier),
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
@@ -666,7 +666,7 @@ internal fun AppRouteHost(
                         timelineReader = unvisitedTimeline,
                     )
                     if (overviewWidgetsVisible) {
-                        overviewPlaceWidgets(route, viewportHeight, overviewLedgerDemanded, placeContent)
+                        overviewPlaceWidgets(route, viewportHeight, overviewLedgerDemanded, overviewAnchor?.retired, placeContent)
                     }
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
