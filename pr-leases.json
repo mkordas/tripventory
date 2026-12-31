@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1239": {
-      "owner": "dot-recovery-0807-1239",
-      "expectedHead": "ba4618ac44f7d695b13bc19a0bf5c61b5952fcc5",
-      "baseHead": "76fbe67433df0fca0c05d8af0405531b1b9798e2",
-      "leaseUntil": "2026-12-31T07:15:35.391Z"
-    }
-  }
+  "leases": {}
 }
