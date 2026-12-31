@@ -64,3 +64,21 @@ private external fun recordOverviewDisclosureLayout(
 internal actual fun platformRecordOverviewDisclosureLayout(
     tag: String, x: Double, y: Double, width: Double, height: Double,
 ) = recordOverviewDisclosureLayout(tag, x, y, width, height)
+
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("""(x, y, width, height) => {
+    if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    if (location.hash !== '#/explore/collections' || ![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+        delete window.__tripventoryNationalParksChoiceLayout;
+    } else {
+        window.__tripventoryNationalParksChoiceLayout = { route: location.hash, rect: [x, y, width, height] };
+    }
+}""")
+private external fun recordNationalParksChoiceLayout(
+    x: Double, y: Double, width: Double, height: Double,
+)
+
+internal actual fun platformRecordNationalParksChoiceLayout(
+    x: Double, y: Double, width: Double, height: Double,
+) = recordNationalParksChoiceLayout(x, y, width, height)

@@ -16,3 +16,8 @@ actual fun platformSubscribeDevEvents(
 internal actual fun platformRecordOverviewDisclosureLayout(
     tag: String, x: Double, y: Double, width: Double, height: Double,
 ) = Unit
+
+
+internal actual fun platformRecordNationalParksChoiceLayout(
+    x: Double, y: Double, width: Double, height: Double,
+) = Unit

@@ -25,3 +25,9 @@ expect fun platformSubscribeDevEvents(
 internal expect fun platformRecordOverviewDisclosureLayout(
     tag: String, x: Double, y: Double, width: Double, height: Double,
 )
+
+
+/** Local-browser evidence for the public National Parks choice only; no account or collection data. */
+internal expect fun platformRecordNationalParksChoiceLayout(
+    x: Double, y: Double, width: Double, height: Double,
+)

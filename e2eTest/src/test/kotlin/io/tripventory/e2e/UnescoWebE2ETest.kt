@@ -390,37 +390,101 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
         openCollectionDeepLink()
+        val catalogue = httpClient.send(
+            backendRequest("/api/v1/collections").GET().build(), HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, catalogue.statusCode())
+        val parkCollection = JsonParser.parseString(catalogue.body()).asJsonArray
+            .map { it.asJsonObject }
+            .single { it.get("systemCode")?.takeIf { value -> value.isJsonPrimitive }?.asString == "WORLD_NATIONAL_PARKS" }
+        val collectionId = java.util.UUID.fromString(parkCollection.get("id").asString).toString()
+        assertEquals(32, parkCollection.get("memberCount").asInt)
+        val membersPath = "/api/v1/collections/$collectionId/members"
+        fun parameters(url: String): Map<String, String> {
+            val query = java.net.URI.create(url).rawQuery ?: return emptyMap()
+            val entries = query.split('&')
+            val values = entries.associate { entry ->
+                val (key, value) = entry.split('=', limit = 2)
+                java.net.URLDecoder.decode(key, Charsets.UTF_8) to java.net.URLDecoder.decode(value, Charsets.UTF_8)
+            }
+            return values.takeIf { it.size == entries.size } ?: emptyMap()
+        }
+        fun matches(request: com.microsoft.playwright.Request, cursor: String?): Boolean =
+            request.method() == "GET" && java.net.URI.create(request.url()).path == membersPath &&
+                parameters(request.url()) == (mapOf("filter" to "ALL", "limit" to "30") +
+                    if (cursor == null) emptyMap() else mapOf("cursor" to cursor))
+
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
-        parks.clickComposeInMainList()
-        parks.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        parks.scrollComposeInMainList(minimumStableMillis = 350L, gutterOnly = true)
+        val initial = page.waitForResponse({ matches(it.request(), null) }) {
+            parks.clickPaintedControl("main-scroll-list", reframeMainList = true, nationalParksLayoutWitness = true)
+        }
+        assertEquals(200, initial.status())
+        val initialPage = JsonParser.parseString(initial.text()).asJsonObject
+        assertEquals(30, initialPage.getAsJsonArray("items").size())
+        val firstCursor = initialPage.get("nextCursor").asString
+        assertTrue(firstCursor.isNotBlank())
+        parks.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
         val firstPark = requireNotNull(rows.first().getAttribute("id"))
-        var rejected = false
-        var restarted = false
-        page.route(Pattern.compile(".*/api/v1/collections/[^/]+/members[?].*")) { route ->
-            val url = route.request().url()
-            if (!rejected && url.contains("cursor=")) {
-                rejected = true
+        assertEquals(initialPage.getAsJsonArray("items")[0].asJsonObject.get("geoEntityId").asString,
+            firstPark.removePrefix("collection-member-row-").removeSuffix("-published"))
+        page.waitForCondition { page.evaluate("() => !window.__tripventoryNationalParksChoiceLayout") == true }
+        val next = page.locator("#collection-more-members")
+        val previous = page.locator("#collection-previous-members")
+        assertThat(previous).isDisabled()
+
+        var rejectedUrl: String? = null
+        val observed = mutableListOf<Pair<String?, Int>>()
+        page.onResponse { response ->
+            when {
+                matches(response.request(), firstCursor) -> observed += firstCursor to response.status()
+                matches(response.request(), null) -> observed += null to response.status()
+            }
+        }
+        // Canonical UUID only; the Java regex crosses the Playwright JS driver.
+        page.route(Pattern.compile(".*/api/v1/collections/$collectionId/members[?].*")) { route ->
+            if (rejectedUrl == null && matches(route.request(), firstCursor)) {
+                rejectedUrl = route.request().url()
+                expectedBadRequestResourceUrls += requireNotNull(rejectedUrl)
                 route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
                     .setStatus(400).setContentType("application/problem+json")
                     .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                     .setBody("""{"status":400,"code":"bad_request","detail":"Bad request","reason":"cursor is stale: the collection changed, restart from the first page"}"""))
             } else {
-                if (rejected && !url.contains("cursor=")) restarted = true
                 route.resume()
             }
         }
-        page.locator("#collection-more-members").clickComposeInMainList()
-        page.waitForCondition { restarted }
+        next.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { observed.size >= 2 }
+        assertEquals(listOf(firstCursor to 400, null to 200), observed)
+        assertTrue(rejectedUrl != null, "A real cursor request must have been rejected")
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
-        // The rejected request is deliberate; do not hide any other browser errors.
-        consoleErrors.removeAll { it.contains("400") && it.contains("Failed to load resource") }
-        page.locator("#collection-more-members").clickComposeInMainList()
+        assertThat(previous).isDisabled()
+        assertThat(next).isEnabled()
+        assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
+        val second = page.waitForResponse({ matches(it.request(), firstCursor) }) {
+            next.clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        assertEquals(200, second.status())
+        assertEquals(2, JsonParser.parseString(second.text()).asJsonObject.getAsJsonArray("items").size())
         assertThat(rows).hasCount(2)
-        page.locator("#collection-previous-members").clickComposeInMainList()
+        assertThat(rows.first()).not().hasAttribute("id", firstPark)
+        assertThat(next).isDisabled()
+        assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
+        val returned = page.waitForResponse({ matches(it.request(), null) }) {
+            previous.clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        assertEquals(200, returned.status())
+        assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
+        assertThat(previous).isDisabled()
+        assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
+        assertEquals(listOf(firstCursor to 400, null to 200, firstCursor to 200, null to 200), observed)
+        assertTrue(pageErrors.isEmpty(), "Cursor recovery must not produce an uncaught page error")
     }
 
     @Test

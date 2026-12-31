@@ -160,6 +160,7 @@ abstract class WebE2ESupport {
     protected val allowedServerErrorFragments = mutableSetOf<String>()
     protected val expectedNotFoundResourceUrls = mutableSetOf<String>()
     protected val expectedForbiddenResourceUrls = mutableSetOf<String>()
+    protected val expectedBadRequestResourceUrls = mutableSetOf<String>()
 
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
@@ -181,6 +182,7 @@ abstract class WebE2ESupport {
         allowedServerErrorFragments.clear()
         expectedNotFoundResourceUrls.clear()
         expectedForbiddenResourceUrls.clear()
+        expectedBadRequestResourceUrls.clear()
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
@@ -1255,7 +1257,9 @@ abstract class WebE2ESupport {
                     message.text().startsWith("Failed to load resource: the server responded with a status of 403 ")
                 val snapshotDisconnected = isDisconnectedSnapshotConsole(sourceUrl, message.text(), disconnectSnapshotUrl)
                 if (snapshotDisconnected) println("AIRPORT_OFFLINE_SNAPSHOT_CONSOLE phase=disconnecting")
-                if (!expectedNotFound && !expectedForbidden) consoleErrors += message.text()
+                val expectedBadRequest = sourceUrl in expectedBadRequestResourceUrls &&
+                    message.text().startsWith("Failed to load resource: the server responded with a status of 400 ")
+                if (!expectedNotFound && !expectedForbidden && !expectedBadRequest) consoleErrors += message.text()
                 Files.writeString(artifacts.resolve("console-errors.log"), message.text() + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             }
         }
@@ -1490,11 +1494,13 @@ abstract class WebE2ESupport {
     // Locator unions preserve Playwright's traversal of Compose's open shadow roots.
     private data class PaintLayout(val target: PaintBounds, val pane: PaintBounds, val notice: PaintBounds?)
 
-    private fun Locator.paintLayout(containerId: String, deadline: Long, allowSettledNotice: Boolean): PaintLayout? {
+    private fun Locator.paintLayout(
+        containerId: String, deadline: Long, allowSettledNotice: Boolean, nationalParksLayoutWitness: Boolean,
+    ): PaintLayout? {
         if (System.nanoTime() >= deadline) return null
         val raw = evaluateAll(
             """(nodes, args) => {
-                const {containerId, allowSettledNotice} = args;
+                const {containerId, allowSettledNotice, nationalParksLayoutWitness} = args;
                 if (nodes.length < 2 || nodes.length > 3 || nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
                     getComputedStyle(n).visibility !== 'visible')) return [];
                 const containers = nodes.filter(n => n.id === containerId);
@@ -1506,8 +1512,22 @@ abstract class WebE2ESupport {
                     const b = n.getBoundingClientRect();
                     return [b.x, b.y, b.width, b.height];
                 };
-                return [...rect(targets[0]), ...rect(containers[0]), ...(notices.length ? rect(notices[0]) : [])];
-            }""", mapOf("containerId" to containerId, "allowSettledNotice" to allowSettledNotice),
+                let target = rect(targets[0]);
+                if (nationalParksLayoutWitness) {
+                    const actual = window.__tripventoryNationalParksChoiceLayout;
+                    if (targets[0].id !== 'collection-select-WORLD_NATIONAL_PARKS' ||
+                        location.hash !== '#/explore/collections' || actual?.route !== location.hash ||
+                        !Array.isArray(actual.rect) || actual.rect.length !== 4 ||
+                        !actual.rect.every(Number.isFinite) || actual.rect[2] <= 0 || actual.rect[3] <= 0) return [];
+                    for (let parent = targets[0]; parent; parent = parent.parentElement || parent.getRootNode()?.host) {
+                        if (parent.matches(':disabled,[aria-disabled="true"],[inert],[aria-hidden="true"]')) return [];
+                    }
+                    // The native mirror identifies the enabled tile but must never supply its click or crop coordinates.
+                    target = actual.rect;
+                }
+                return [...target, ...rect(containers[0]), ...(notices.length ? rect(notices[0]) : [])];
+            }""", mapOf("containerId" to containerId, "allowSettledNotice" to allowSettledNotice,
+                "nationalParksLayoutWitness" to nationalParksLayoutWitness),
         ) as? List<*> ?: return null
         if (raw.size !in setOf(8, 12) || System.nanoTime() >= deadline) return null
         val values = raw.map { (it as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null }
@@ -1531,10 +1551,14 @@ abstract class WebE2ESupport {
      * identical painted target frames over at least 350 ms, and re-read the complete geometry
      * after each capture. This runs even when no screenshot publication was requested.
      */
-    protected fun Locator.clickPaintedControl(containerId: String, reframeMainList: Boolean = false) {
+    protected fun Locator.clickPaintedControl(
+        containerId: String, reframeMainList: Boolean = false, nationalParksLayoutWitness: Boolean = false,
+    ) {
         check(isEnabled()) { "Compose target is disabled: $this" }
         val box = requireStablePaintedBounds(
-            verticalInset = 0.0, containerId = containerId, reframeMainList = reframeMainList,
+            verticalInset = if (nationalParksLayoutWitness) 8.0 else 0.0,
+            containerId = containerId, reframeMainList = reframeMainList,
+            nationalParksLayoutWitness = nationalParksLayoutWitness,
         )
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
@@ -1560,10 +1584,12 @@ abstract class WebE2ESupport {
         containerId: String = "main-scroll-list",
         allowSettledNotice: Boolean = false,
         reframeMainList: Boolean = false,
+        nationalParksLayoutWitness: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         require(minimumStableMillis >= 0L)
         require(!reframeMainList || containerId == "main-scroll-list")
+        require(!nationalParksLayoutWitness || containerId == "main-scroll-list")
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
         // The storage receipt banner appears asynchronously and shifts the content by
         // a full row. By default any notice invalidates the sample until it clears.
@@ -1590,7 +1616,7 @@ abstract class WebE2ESupport {
             previousFrame = null; previousTarget = null; previousList = null; previousNotice = null; equalFrames = 0
         }
         page().waitForCondition({
-            val (target, pane, notice) = pair.paintLayout(containerId, deadline, allowSettledNotice) ?: run {
+            val (target, pane, notice) = pair.paintLayout(containerId, deadline, allowSettledNotice, nationalParksLayoutWitness) ?: run {
                 reset(); return@waitForCondition false
             }
             val viewport = checkNotNull(page().viewportSize())
@@ -1622,7 +1648,7 @@ abstract class WebE2ESupport {
                 return@waitForCondition false
             }
             val frame = page().paintFrame(deadline, target)
-            val (currentTarget, currentList, currentNotice) = pair.paintLayout(containerId, deadline, allowSettledNotice) ?: run {
+            val (currentTarget, currentList, currentNotice) = pair.paintLayout(containerId, deadline, allowSettledNotice, nationalParksLayoutWitness) ?: run {
                 reset(); return@waitForCondition false
             }
             if (frame == null || !same(target, currentTarget) || !same(pane, currentList) || !sameNotice(notice, currentNotice)) {

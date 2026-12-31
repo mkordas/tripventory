@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +60,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -726,8 +729,25 @@ private fun CollectionChoice(
         else -> collection.nameKey?.let { key -> strings.text(key).takeIf { it != key } } ?: collection.name
     }
     val tint = MaterialTheme.colorScheme.primary
+    // Record only this public picker tile in the local browser. Its real placement can
+    // move during deferred collection-anchor hydration while the native mirror lags.
+    val density = LocalDensity.current.density
+    val layoutEvidence = if (!selected && collection.systemCode == "WORLD_NATIONAL_PARKS" && platformIsDevEnvironment()) {
+        DisposableEffect(Unit) {
+            onDispose { platformRecordNationalParksChoiceLayout(0.0, 0.0, 0.0, 0.0) }
+        }
+        Modifier.onGloballyPositioned { coordinates ->
+            if (coordinates.isAttached) {
+                val point = coordinates.positionInWindow()
+                platformRecordNationalParksChoiceLayout(
+                    (point.x / density).toDouble(), (point.y / density).toDouble(),
+                    (coordinates.size.width / density).toDouble(), (coordinates.size.height / density).toDouble(),
+                )
+            }
+        }
+    } else Modifier
     Surface(
-        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        modifier = modifier.fillMaxWidth().then(layoutEvidence).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { stateDescription = strings.text(UiText.COLLECTION_PROGRESS, title, collection.visitedCount, collection.memberCount) },
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
