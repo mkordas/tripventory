@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1271": {
-      "owner": "dot-tv834-dry-index",
-      "expectedHead": "e3a1e81debe51758db2975926bcc98fafa20af3d",
-      "baseHead": "93e3796bdb3e1953b00c8bc276de4597b39ab241",
-      "leaseUntil": "2026-12-31T16:09:30Z"
-    }
-  }
+  "leases": {}
 }
