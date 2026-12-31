@@ -35,7 +35,7 @@ class DealIntegrationTest {
         val tx = TransactionTemplate(DataSourceTransactionManager(db))
         val env = MockEnvironment().apply { setActiveProfiles("local") }
         val secret = UUID.randomUUID().toString()
-        val mvc = MockMvcBuilders.standaloneSetup(DealIngress(jdbc, env, secret)).build()
+        val mvc = MockMvcBuilders.standaloneSetup(DealIngress(jdbc, env, tx, secret)).build()
         val now = Instant.now()
         val lead = Lead(UUID.randomUUID().toString(), now.toString(), "KRK","GDN",
             LocalDate.now().plusDays(10).toString(), null, "EUROPE", 6600,
@@ -61,7 +61,10 @@ class DealIntegrationTest {
         repeat(2) { demo.run(DefaultApplicationArguments()) }
         val offers = Json.decodeFromString<List<io.tripventory.shared.deals.Deal>>(DealFeed(jdbc, env).list())
         assertEquals(3, offers.size)
+        assertTrue(offers.all { Instant.parse(it.expires) <= Instant.now().plusSeconds(60) })
         assertEquals("[]", DealFeed(jdbc, MockEnvironment()).list())
+        jdbc.update("UPDATE deal_variant SET withdrawn=true")
+        assertEquals("[]", DealFeed(jdbc, env).list())
         val start = OffsetDateTime.now().minusDays(1)
         jdbc.update("INSERT INTO deal_budget VALUES (?,?,1000,998,false,true)", start, start.plusDays(31))
         val budget = DealBudget(jdbc)

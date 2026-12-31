@@ -265,7 +265,7 @@ internal fun PlaceContent(
         if (dealsOpen) {
             io.tripventory.compose.PlatformBackHandler(enabled = true) { dealsOpen = false }
             androidx.compose.runtime.key(accountNamespace) {
-                DealsScreen(api, airportCatalogue, ledgerFlights, onOpenEntity) { dealsOpen = false }
+                DealsScreen(api, airportCatalogue, readCache, offlineOutbox, ledgerFlights, onOpenEntity) { dealsOpen = false }
             }
             return@Column
         }

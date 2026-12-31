@@ -12,7 +12,7 @@ import org.springframework.core.env.Environment
 import org.springframework.http.HttpStatus
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.access.prepost.PreAuthorize
-import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RestController
@@ -27,10 +27,10 @@ import java.util.UUID
 class DealIngress(
     private val jdbc: JdbcTemplate,
     private val env: Environment,
+    private val transaction: TransactionTemplate,
     @Value("\${tripventory.deals.ingest-secret:}") private val secret: String,
 ) {
     @PostMapping("/api/internal/deals/observations", consumes = ["application/json"])
-    @Transactional
     fun accept(request: HttpServletRequest): Map<String, Int> {
         if (secret.isBlank()) throw ResponseStatusException(HttpStatus.NOT_FOUND)
         val now = Instant.now()
@@ -46,6 +46,10 @@ class DealIngress(
         if (batch.version != 1 || batch.results.size > 20 || batch.test != env.matchesProfiles("local")) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST)
         }
+        return transaction.execute { store(nonce, batch, now) }!!
+    }
+
+    private fun store(nonce: String, batch: Batch, now: Instant): Map<String, Int> {
         // Serialize the short critical section across instances. Keep receipts past both skew windows.
         jdbc.queryForList("SELECT pg_advisory_xact_lock(1291, 1)")
         jdbc.update("DELETE FROM deal_receipt WHERE received_at < now() - interval '20 minutes'")
@@ -101,15 +105,20 @@ class DealFeed(private val jdbc: JdbcTemplate, private val env: Environment) {
     @GetMapping("/api/v1/deals", produces = ["application/json"])
     fun list(): String {
         val now = kotlin.time.Clock.System.now()
-        val rows = jdbc.queryForList(
-            """SELECT itinerary::text FROM deal_variant v JOIN deal_lead l ON v.lead_id=l.id
+        val rows = jdbc.query(
+            """SELECT itinerary::text, least(expires_at,rights_until,link_checked_until,publish_until,
+                   now() + interval '60 seconds') AS cutoff FROM deal_variant v JOIN deal_lead l ON v.lead_id=l.id
                WHERE NOT withdrawn AND test=? AND verified_at <= now() AND expires_at > now()
                AND rights_until > now() AND link_checked_until > now() AND publish_until > now()
-               ORDER BY publish_until DESC LIMIT 500""", String::class.java, env.matchesProfiles("local"),
+               ORDER BY publish_until DESC LIMIT 500""", { rs, _ ->
+                val row = rs.getString(1)
+                val cutoff = kotlin.time.Instant.parse(rs.getTimestamp(2).toInstant().toString())
+                runCatching { Json.decodeFromString<Deal>(row) }.getOrNull()?.takeIf { it.eligible(now) }?.let {
+                    it.copy(expires = minOf(kotlin.time.Instant.parse(it.expires), cutoff).toString())
+                }
+            }, env.matchesProfiles("local"),
         )
         // Use the shared wire contract without Jackson's computed properties.
-        return Json.encodeToString(rows.mapNotNull { row ->
-            runCatching { Json.decodeFromString<Deal>(row.orEmpty()) }.getOrNull()?.takeIf { it.eligible(now) }
-        })
+        return Json.encodeToString(rows.filterNotNull())
     }
 }

@@ -20,7 +20,9 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ColumnScope.DealsScreen(
-    api: TravelDataApi, airports: AirportOfflineCatalogue, ledger: LedgerFlights?,
+    api: TravelDataApi, airports: AirportOfflineCatalogue,
+    cache: io.tripventory.shared.offline.OfflineReadCache,
+    outbox: io.tripventory.shared.offline.OfflineOutbox, ledger: LedgerFlights?,
     onOpenEntity: ((String) -> Unit)?, close: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -35,7 +37,7 @@ internal fun ColumnScope.DealsScreen(
     var now by remember { mutableStateOf(Clock.System.now()) }
     LaunchedEffect(Unit) {
         while (true) {
-            delay(30000)
+            delay(1000)
             now = Clock.System.now()
         }
     }
@@ -48,12 +50,23 @@ internal fun ColumnScope.DealsScreen(
                     wdc = it.wizzDiscountClub,
                 )
             }
-            rows = api.flightDeals()
-            now = Clock.System.now()
+            while (true) {
+                rows = api.flightDeals()
+                now = Clock.System.now()
+                delay(45000)
+            }
         }.onFailure { failure = true }
     }
     val current = draft ?: filter
-    val known = remember(ledger) { ledger?.knownDealAirports() }
+    val known by produceState<Set<String>?>(null, ledger, airports) {
+        if (ledger?.availability?.hasKnownTotal == true) {
+            value = cancellableRunCatching {
+                val catalogue = airports.all()
+                val visited = io.tripventory.compose.loadVisitedAirportIds(catalogue, cache, outbox)
+                catalogue.filter { it.geoEntityId in visited }.map { it.iataCode }.toSet().ifEmpty { null }
+            }.getOrNull()
+        }
+    }
     val history = DealHistory(airports = known, hidden = hidden.toSet())
     val visible = remember(rows, current, history, now) { current.select(rows.orEmpty(), now, history) }
     fun exit() {

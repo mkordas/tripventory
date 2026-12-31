@@ -9,8 +9,12 @@ const ctx = vm.createContext({
 });
 vm.runInContext(require("node:fs").readFileSync(__dirname+"/Tasks.gs","utf8"),ctx);
 ctx.deliverDeals_=()=>{sent++;return ack?{new:0,repeated:1,rejected:0}:null;};
-const task={title:"TV-DEALS-v1 TEST",notes:'{"version":1,"test":true,"results":[{}]}'};
-pages=[{items:[{title:"unrelated"},task],nextPageToken:"1"},{items:[task]}];
+const row={id:"792aeea6-734a-4cf8-96ab-c3c63900b774",observed:"2026-12-31T12:00:00Z",
+ origin:"KRK",destination:"GDN",departure:"2027-02-01",returnDate:null,region:"EUROPE",
+ amountMinor:6600,fare:"REGULAR",url:"https://www.kayak.pl/loty/"};
+const task={id:"TEST1",updated:row.observed,title:"TV-DEALS-v1 TEST",notes:JSON.stringify({version:1,test:true,results:[row]})};
+assert.equal(ctx.validDeal_({...row,private:"ignored"}),false);
+pages=[{items:[{title:"unrelated"},task],nextPageToken:"1"},{items:[{...task,id:"TEST2"}]}];
 assert.equal(ctx.previewDeals(),"PREVIEW");
 assert.equal(sent,0);
 assert.equal(ctx.sendDeals(),"NO_ACK");
