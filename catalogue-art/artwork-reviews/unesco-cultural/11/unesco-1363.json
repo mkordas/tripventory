@@ -5,7 +5,7 @@
     "placeSha256": "3dcb484fe95ccf4505b9345bf675936c45860144cc0c6b8fedfb173ffaea0703",
     "briefSha256": "2d1f29283d97ac10810d6f202f67688c066bd9dab339798e2c4c403e1fe8a5d8",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-    "factualReviewSha256": "5b44e9947e68b1e883a7b0220146af54c11ae69398e051f7f7461ee27d3f8687",
+    "factualReviewSha256": "1c31834749ed0e21a840b2681e07e745e0032ce7a195cdf6eada3c849e0f9a6d",
     "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
     "author": "tv-890-golden-author",
     "g1": {
@@ -22,7 +22,7 @@
     },
     "g3": {
         "passed": true,
-        "reviewer": "fidelity-g3-20261230",
+        "reviewer": "fidelity-1245-followup",
         "reviewedOn": "2026-12-30",
         "verifiedFeatures": [
             "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
@@ -30,21 +30,21 @@
             "timber walkway plank to shore",
             "distant alpine mountain ridge backdrop"
         ],
-        "notes": "Alpine peaks now flank the steep thatched roof behind the dwelling. Separate piles descend into the lake, and a sloping timber walkway approaches the raised platform from the left.",
+        "notes": "A textured pitched roof covers the timber dwelling. Three piles, a sloping plank walkway, lake water and mountain peaks remain visible.",
         "inputBinding": [
             "2a1cad11248e456973c960cd20770b3e4d454f2dc23825cb7a7cec3f93d84042",
             "3dcb484fe95ccf4505b9345bf675936c45860144cc0c6b8fedfb173ffaea0703",
             "2d1f29283d97ac10810d6f202f67688c066bd9dab339798e2c4c403e1fe8a5d8",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-            "5b44e9947e68b1e883a7b0220146af54c11ae69398e051f7f7461ee27d3f8687",
+            "1c31834749ed0e21a840b2681e07e745e0032ce7a195cdf6eada3c849e0f9a6d",
             "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
         ]
     },
     "g4": {
         "passed": true,
-        "reviewer": "finalrecognition-session",
+        "reviewer": "blind-1245-followup",
         "reviewedOn": "2026-12-30",
-        "testId": "g4-f584588b152d",
+        "testId": "g4-b4854c4bcafc",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -94,6 +94,32 @@
                     "2d1f29283d97ac10810d6f202f67688c066bd9dab339798e2c4c403e1fe8a5d8",
                     "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
                     "5b44e9947e68b1e883a7b0220146af54c11ae69398e051f7f7461ee27d3f8687",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9e512bf2ec057038821ba58097128f15805d21e86715cef53928256d07bb6078"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
+                    "long crenellated defensive wall climbing hill",
+                    "twin Baroque abbey towers",
+                    "red train crossing curved Landwasser viaduct",
+                    "Bern's curved Aare river peninsula"
+                ],
+                "selectedCandidate": "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "blind-1245-followup",
+                "testId": "g4-b4854c4bcafc",
+                "expectedAnswer": "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
+                "inputBinding": [
+                    "2a1cad11248e456973c960cd20770b3e4d454f2dc23825cb7a7cec3f93d84042",
+                    "3dcb484fe95ccf4505b9345bf675936c45860144cc0c6b8fedfb173ffaea0703",
+                    "2d1f29283d97ac10810d6f202f67688c066bd9dab339798e2c4c403e1fe8a5d8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1c31834749ed0e21a840b2681e07e745e0032ce7a195cdf6eada3c849e0f9a6d",
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "9e512bf2ec057038821ba58097128f15805d21e86715cef53928256d07bb6078"

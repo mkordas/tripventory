@@ -64,6 +64,14 @@ internal object PlaceArtG1Gate {
     private const val TAJ_MAHAL_SHA256 = "26f3139a9096feb8503b48c3d0dc28bf0c1bd85cf0d27b52fa054215b90187a1"
     private const val ART_SIDE_96 = 96.0 * (1.0 - 2.0 * 0.04)
 
+    // Only the exact palette mismatches merged in #1245 are grandfathered.
+    private val approvedLegacyAccents = mapOf(
+        "sight-taj-mahal" to (TAJ_MAHAL_SHA256 to listOf("ice", "teal")),
+        "sight-matterhorn" to ("95ab437202ab98db825b913052569c004439cc6bd1d3cd61bd4dc1f2c6dd3577" to listOf("slate", "ice")),
+        "sight-eiffel-tower" to ("ba7f601c27b96ed088d3b234976520b3fc5910eb88b5d6c3c6124e953d2fc2fc" to listOf("slate", "copper")),
+        "sight-colosseum" to ("b34f891f0b6b35966aeb2dc0a747437992049a038f741f5eadb991ab2d2f5af7" to listOf("ochre", "terracotta"))
+    )
+
     // The owner accepted only the original 82-pixel Taj Mahal silhouette.
     fun acceptsOccupancy(artKey: String, svgSha256: String, ratio: Double): Boolean =
         if (artKey == "sight-taj-mahal" && svgSha256 == TAJ_MAHAL_SHA256) {
@@ -94,6 +102,7 @@ internal object PlaceArtG1Gate {
             return null to G1Result(artKey, false, null, listOf("$artKey: missing SVG file ${svgFile.path}"))
         }
         val svgBytes = svgFile.readBytes()
+        val svgHash = sha256Hex(svgBytes)
         val svgSource = svgBytes.toString(Charsets.UTF_8)
         val drawing = try {
             PlaceArtAuthoring.parse(artKey, svgSource)
@@ -108,9 +117,8 @@ internal object PlaceArtG1Gate {
             }
             val expectedA1 = brief.accents[0]
             val expectedA2 = if (brief.accents.size >= 2) brief.accents[1] else expectedA1
-            val historical = setOf("sand", "pine")
-            val svgUsesHistorical = drawing.accent1.key in historical || drawing.accent2.key in historical
-            if (!svgUsesHistorical && (drawing.accent1.key != expectedA1 || drawing.accent2.key != expectedA2)) {
+            val mismatch = drawing.accent1.key != expectedA1 || drawing.accent2.key != expectedA2
+            if (mismatch && approvedLegacyAccents[artKey] != (svgHash to brief.accents)) {
                 errors += "$artKey: G1 SVG data-accents (${drawing.accent1.key},${drawing.accent2.key}) " +
                     "must match brief accents (${brief.accents.joinToString(",")})"
             }
@@ -135,7 +143,7 @@ internal object PlaceArtG1Gate {
             errors += "$artKey: G1 silhouette touches or clips outer frame edge (${bbox96.minX}..${bbox96.maxX}, ${bbox96.minY}..${bbox96.maxY})"
         }
         val occupancyRatio = max(bbox96.width, bbox96.height) / ART_SIDE_96
-        if (!acceptsOccupancy(artKey, sha256Hex(svgBytes), occupancyRatio)) {
+        if (!acceptsOccupancy(artKey, svgHash, occupancyRatio)) {
             errors += "$artKey: G1 bounding-box occupancy %.1f%% violates the approved occupancy rule".format(occupancyRatio * 100.0)
         }
 
