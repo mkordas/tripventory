@@ -25,6 +25,11 @@ fun MainViewController(): UIViewController {
     }
 }
 
+/** The Swift launcher exposes this only to Debug UI tests. */
+fun OsmBasemapSmokeViewController(): UIViewController = ComposeUIViewController {
+    io.tripventory.compose.explore.map.OsmBasemapSmokeHost()
+}
+
 /** Debug/simulator smoke entry point for TV-541 live v1/v2 vector playback verification. */
 fun MobileMotionPlaybackSmokeViewController(): UIViewController = ComposeUIViewController {
     MobileVectorPlaybackSmokeHost()

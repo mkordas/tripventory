@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-grand-canyon",
+  "placeSha256": "9ac413ff1e59d215003bc4716d7bbe87f3bffff0f98b8fdc1169c1e4bc6f1f6b",
+  "briefSha256": "bb18970d15f9154f88d4887201506ceccd9bbff482c3002a4739196b8313596c",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "deep terraced canyon gorge with horizontal rock strata",
+    "horizontal banded red-rock strata walls",
+    "stepped central buttes and mesas",
+    "winding Colorado River ribbon far below"
+  ],
+  "sources": []
+}

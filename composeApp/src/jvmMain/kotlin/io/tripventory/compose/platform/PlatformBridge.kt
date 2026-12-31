@@ -9,7 +9,7 @@ actual fun platformRouteHash(): String = memoryHash
 
 internal actual fun platformNeedsOverviewSemanticsRebind(): Boolean = false
 
-internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean? = false
+internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double, repair: Boolean): Boolean? = false
 
 actual fun platformSetRouteHash(hash: String) {
     memoryHash = hash
@@ -101,10 +101,7 @@ internal actual fun platformMotionExportBridge(): io.tripventory.compose.motion.
     io.tripventory.compose.motion.export.PlatformMotionExportBridge(
         platform = io.tripventory.compose.motion.export.MotionExportPlatformTarget.DESKTOP,
         // Production desktop export requires TV-514 qualified adapter and TV-547 clearance; no cloud fallback.
-        encoder = io.tripventory.compose.motion.export.UnsupportedLocalMotionEncoder(
-            io.tripventory.compose.motion.export.MotionExportPlatformTarget.DESKTOP,
-            io.tripventory.compose.motion.export.MotionExportUnavailableReason.CLEARANCE_PENDING,
-        ),
+        encoder = io.tripventory.compose.motion.export.desktopMotionEncoder(),
         artifactStoreFactory = {
             runCatching {
                 val base = java.nio.file.Paths.get(System.getProperty("user.home", "."), ".tripventory", "motion-artifacts")

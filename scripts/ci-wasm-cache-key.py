@@ -31,6 +31,9 @@ EXCLUDED_FILES = frozenset({
     b"scripts/e2e-run-metrics.py",
     # The place-art launcher only invokes the JVM authoring/classpath task.
     b"scripts/place-art.sh",
+    b"scripts/compare-gradle-snapshots.py",
+    b".github/workflows/gradle-dependency-snapshot.yml",
+    b"scripts/ci-queue-report.py",
     # Coordinate evidence changes do not change any packed coordinates. The
     # importer outputs and all actual catalogue inputs remain fingerprinted.
     b"scripts/data/coordinate-provenance.json",

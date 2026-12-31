@@ -7,3 +7,7 @@ backend/src/main/resources/catalogue/experience/*.tsv whitespace=-blank-at-eol
 
 # The eighth field can be empty. validate-attraction-achievements.py checks widths and spaces.
 backend/src/main/resources/catalogue/standalone-sights.tsv whitespace=-blank-at-eol
+
+# Empty sibling_of keeps a trailing tab so registry rows stay seven columns.
+catalogue-art/registry/*.tsv whitespace=-blank-at-eol
+catalogue-art/fixtures/registry/*.tsv whitespace=-blank-at-eol
