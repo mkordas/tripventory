@@ -225,6 +225,7 @@ internal fun AppRouteHost(
     )
     val storyVoiceCapability = remember { io.tripventory.compose.platform.platformStoryVoiceCapability() }
     val evidenceReturnMemory = remember(accountNamespace) { io.tripventory.compose.explore.EvidenceReturnMemory() }
+    val overviewDisclosures = io.tripventory.compose.explore.rememberOverviewDiscoveryDisclosures(accountNamespace)
     val openEvidenceTarget = evidenceReturnMemory.opener(navigate)
     val returnMemory = rememberProfileReturnMemory(accountNamespace, route)
     val quickActions = rememberPlaceQuickActions(
@@ -313,10 +314,15 @@ internal fun AppRouteHost(
                             if (!isSettings) navigate(AppRoute.Settings())
                         }
                     }
-                    // Scrolled content must stop below the status bar. Focused detail pads inside its own list instead.
-                    val topInset = if (chrome.focusedNarrowDetail) Modifier else
-                        Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                    Column(modifier = Modifier.weight(1f).fillMaxSize().then(topInset)) {
+                    // Apply the safe inset to the column even for focused detail routes.
+                    Column(modifier = Modifier.weight(1f).fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).then(
+                        if (route == AppRoute.Overview && !dashboardState.loading && !airportCatalogueRefreshPending &&
+                            flightHistoryAvailability != FlightHistoryAvailability.LOADING &&
+                            (overviewSights.sights != null || overviewSights.loadError) &&
+                            (!overviewPrefs.showRarityVaultPreview || !rarestFinds.loading))
+                            Modifier.testTag("overview-disclosure-predecessors-ready") else Modifier
+                    )) {
                         OfflineModeNotice()
                         DevBuildBadge(
                             enabled = showDeveloperBadge,
@@ -427,6 +433,11 @@ internal fun AppRouteHost(
             } else null
             val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
                 rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
+            val previewFocus = androidx.compose.ui.platform.LocalFocusManager.current
+            PlatformBackHandler(enabled = preview?.open == true) {
+                previewFocus.clearFocus(force = true)
+                preview?.close()
+            }
             val listLayout = resolveAppListLayout(route, expandedLayout, chrome, isFirstRunOverview, isExploreMapPhone, safeInsets)
             val compactTrips = listLayout.compactTrips
             val placeContent = rememberPlaceContentRenderer(
@@ -459,6 +470,7 @@ internal fun AppRouteHost(
                 navigateTo = navigateTo,
                 navigateFeature = navigateFeature,
                 evidenceReturnMemory = evidenceReturnMemory,
+                overviewDisclosures = overviewDisclosures.takeIf { route == AppRoute.Overview && platformNeedsOverviewSemanticsRebind() },
                 onOpenEvidenceTarget = openEvidenceTarget,
                 refreshOfflineQueue = { controller.refreshPendingMutations() },
             )
@@ -481,12 +493,24 @@ internal fun AppRouteHost(
             val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 rememberOverviewLedgerDemand(route, mainListState, accountNamespace)
             } else false
-            if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+            val overviewAnchorModifier = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
-            }
+            } else Modifier
+            // The browser accessibility scroller keeps its own native scroll offset and
+            // last-applied Compose position. Reusing its node for Overview and a detail
+            // route can reset only the native offset while leaving the restored canvas
+            // unchanged. Give the two surfaces independent composition identities, but
+            // keep their LazyListState and navigation gesture guards outside this boundary.
+            // Retain saveable disclosures and nested lazy-item state on both surfaces;
+            // the holder itself belongs exclusively to this account.
+            androidx.compose.runtime.key(accountNamespace) {
+            val scrollSurfaceState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+            val scrollSurface = if (route == AppRoute.Overview || !platformNeedsOverviewSemanticsRebind()) "overview" else "other"
+            scrollSurfaceState.SaveableStateProvider(scrollSurface) {
+            androidx.compose.runtime.key(scrollSurface) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier).then(overviewAnchorModifier),
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
@@ -968,7 +992,7 @@ internal fun AppRouteHost(
                 if (route is AppRoute.StampAlbum) item { placeContent(ExploreSection.ALBUM) }
                 geoNamesAttributionItem(route, selectedDestination, isCountryMemories, isOverviewPage,
                     overviewWidgetsVisible, uriHandler, strings)
-            }}
+            }}}}}
                             if (chrome.showFloatingCapture && !isFirstRunOverview) {
                                 FloatingActionButton(
                                     onClick = { showQuickCapture = true },

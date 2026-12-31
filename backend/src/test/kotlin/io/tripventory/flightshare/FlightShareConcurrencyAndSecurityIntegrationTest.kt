@@ -225,6 +225,16 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
         val leg2Id = created.legs.last().flightId
 
         val guest = guestService.guestJoin(token1, GuestJoinRequestDto(ShareParticipantRole.FOLLOWER, "Mama"))
+        for ((prefix, language) in listOf("/s/flight/" to "en", "/pl/s/flight/" to "pl")) {
+            val page = http.send(
+                HttpRequest.newBuilder(URI.create("http://localhost:$port$prefix$token1")).GET().build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(200, page.statusCode())
+            assertTrue(page.body().contains("""lang="$language" """.trim()))
+            assertTrue(page.body().contains("/app/#/fly/$token1"))
+            assertTrue(page.body().contains("TK1272"))
+        }
         // Host renews TWICE (token1 -> token2 -> token3).
         val renewed1 = shareService.renewSessionAdmissions(host, sessionId)
         val token2 = renewed1.shareUrl!!.substringAfter("/f/")

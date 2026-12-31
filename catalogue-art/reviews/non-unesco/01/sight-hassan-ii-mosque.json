@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-hassan-ii-mosque",
+  "placeSha256": "bd9e7470dc0e12916e1485ac8b73b932f6ae456b2bc2f37094c51d753a6128fe",
+  "briefSha256": "78a47711955b77386ef161acb3b1202cc2f5a99fdeaaa898437f8d21afe2fda8",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Minaret_de_Casablanca.jpg",
+      "title": "Minaret de Casablanca.jpg",
+      "author": "Farid mernissi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Minaret de Casablanca.jpg — Farid mernissi, CC BY-SA 4.0",
+      "features": [
+        "narrow stepped crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sunshine_on_mosque_Hassan_II_in_Casablanca,_Morocco_-_Flickr_-_Milamber%27s_portfolio.jpg",
+      "title": "Sunshine on mosque Hassan II in Casablanca, Morocco - Flickr - Milamber's portfolio.jpg",
+      "author": "Milamber's portfolio",
+      "licence": "CC BY 2.0",
+      "attribution": "Sunshine on mosque Hassan II in Casablanca, Morocco - Flickr - Milamber's portfolio.jpg — Milamber's portfolio, CC BY 2.0",
+      "features": [
+        "single tall square minaret",
+        "lower pitched roof",
+        "waves in the foreground",
+        "narrow stepped crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

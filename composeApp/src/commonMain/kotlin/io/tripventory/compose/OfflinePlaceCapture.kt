@@ -3,6 +3,7 @@ package io.tripventory.compose
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.russhwolf.settings.Settings
+import io.tripventory.compose.flight.journey.isRejectedJourneyTransport
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.SettingsCacheStorage
@@ -22,7 +23,18 @@ private const val PLACE_REFRESH_TIMEOUT_MS = 90_000L
 @Composable
 internal fun rememberPlaceCatalogue(api: TravelDataApi, preferences: Settings): PlaceOfflineCatalogue = remember(api) {
     val store = PlaceLocalStore(previewReferenceStorage(OfflineStorageProvider.cacheStorage(SettingsCacheStorage(preferences))))
-    PlaceOfflineCatalogue(store, PlaceCatalogSync({ known -> api.placeSnapshot(known) }, store))
+    PlaceOfflineCatalogue(store, PlaceCatalogSync({ known -> readPlaceSnapshotTransport { api.placeSnapshot(known) } }, store))
+}
+
+// Ktor Wasm emits a plain Error with the typed JsError cause when a browser fetch
+// is rejected. Convert only that transport failure at the public catalogue boundary;
+// PlaceCatalogSync then preserves any verified copy and cancellation/fatal errors
+// retain their normal propagation. Do not blanket-catch Error in bestEffort.
+internal suspend fun <T> readPlaceSnapshotTransport(block: suspend () -> T): T = try {
+    block()
+} catch (error: Error) {
+    if (error::class != Error::class || !isRejectedJourneyTransport(error)) throw error
+    throw IllegalStateException("Place snapshot request failed", error)
 }
 
 /**

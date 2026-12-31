@@ -97,6 +97,7 @@ internal fun PlaceContent(
     onAlbumRouteChanged: ((String?, String?) -> Unit)? = null,
     onOpenPrivacySettings: (() -> Unit)? = null,
     evidenceReturnMemory: EvidenceReturnMemory? = null,
+    overviewDisclosures: OverviewDiscoveryDisclosures? = null,
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
     ledgerFlights: LedgerFlights? = null,
     airportCatalogueRefreshPending: Boolean = false,
@@ -161,6 +162,7 @@ internal fun PlaceContent(
             },
             refreshOfflineQueue = refreshOfflineQueue,
             evidenceReturnMemory = evidenceReturnMemory,
+            overviewDisclosures = overviewDisclosures,
             onOpenEvidenceTarget = onOpenEvidenceTarget,
         )
         ExploreSection.VISITS -> VisitHistoryCard(
@@ -257,6 +259,10 @@ internal fun PlaceContent(
 
         // Quick capture navigates directly to the Visits form. The Map never mounts a second editor.
         if (candidatePreviewOpen) {
+            io.tripventory.compose.PlatformBackHandler(enabled = true) {
+                focusManager.clearFocus(force = true)
+                candidatePreviewOpen = false
+            }
             TextButton(
                 onClick = {
                     focusManager.clearFocus(force = true)

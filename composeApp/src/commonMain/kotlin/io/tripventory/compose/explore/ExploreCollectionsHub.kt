@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,7 +35,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,13 +63,20 @@ import io.tripventory.compose.common.ScreenStateKind
 import io.tripventory.compose.common.resolveScreenState
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.icons.CollectibleCategory
-import io.tripventory.compose.loadVisitedAirportIds
+import io.tripventory.compose.loadAirportFactSnapshot
+import io.tripventory.compose.PrivateHistoryProjection
+import io.tripventory.compose.privateAirportHistoryKeys
+import io.tripventory.compose.crownCatalogueNotice
+import io.tripventory.shared.offline.airports.VisitedAirports
+import io.tripventory.compose.loadAirportCrownJewels
 import io.tripventory.compose.rarity.RarityFilterBar
 import io.tripventory.compose.rarity.toggled
 import io.tripventory.compose.searchPlaceDtos
 import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.isAuthoritativeDenial
 import io.tripventory.compose.privateHistoryFrame
+import io.tripventory.compose.platformIsDevEnvironment
+import io.tripventory.compose.platformRecordOverviewDisclosureLayout
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.LastMemberDto
@@ -81,6 +96,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.time.Clock
+
+/** Only the user's disclosure choices, not private catalogue data, survive lazy-item disposal. */
+internal class OverviewDiscoveryDisclosures(
+    val sets: androidx.compose.runtime.MutableState<Boolean>,
+    val countries: androidx.compose.runtime.MutableState<Boolean>,
+)
+
+/** Call outside the lazy list so even a pruned offscreen item cannot lose its choices. */
+@Composable
+internal fun rememberOverviewDiscoveryDisclosures(accountNamespace: String): OverviewDiscoveryDisclosures =
+    key(accountNamespace) {
+        val sets = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        val countries = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        remember(sets, countries) { OverviewDiscoveryDisclosures(sets, countries) }
+    }
 
 /**
  * Overview discovery widgets with legacy deep links,
@@ -111,6 +141,7 @@ internal fun OverviewDiscovery(
     onShowHuntOnMap: (Set<String>) -> Unit,
     refreshOfflineQueue: suspend () -> Unit,
     evidenceReturnMemory: EvidenceReturnMemory? = null,
+    overviewDisclosures: OverviewDiscoveryDisclosures? = null,
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
@@ -119,14 +150,22 @@ internal fun OverviewDiscovery(
     val countriesInView = remember { BringIntoViewRequester() }
     var systemIds by remember(accountNamespace) { mutableStateOf(emptyMap<String, String>()) }
     val restoringEvidence = remember(focusSegment, active) { evidenceReturnMemory?.peekRestore()?.memberEntityId != null }
-    var showSets by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
+    val defaultSets = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
         mutableStateOf(focusSegment == "collections" || restoringEvidence)
     }
-    var showCountries by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
+    val defaultCountries = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
         mutableStateOf(focusSegment == "countries")
+    }
+    var showSets by (overviewDisclosures?.sets ?: defaultSets)
+    var showCountries by (overviewDisclosures?.countries ?: defaultCountries)
+    LaunchedEffect(overviewDisclosures, restoringEvidence) {
+        // An explicit evidence return must still reopen the collections surface.
+        if (restoringEvidence && overviewDisclosures != null) showSets = true
     }
     val detailsOpen = showSets || showCountries
     val collectionsInView = remember { BringIntoViewRequester() }
+    var personalCollectionsReady by remember(accountNamespace, active, showSets) { mutableStateOf(false) }
+    var anchorInterrupted by remember(accountNamespace, focusSegment, active) { mutableStateOf(false) }
     var query by remember(accountNamespace) { mutableStateOf("") }
     var selectedCategory by remember(accountNamespace) { mutableStateOf(OmniSearchCategory.ALL) }
     var selectedRarities by remember(accountNamespace) { mutableStateOf<Set<RarityTier>>(emptySet()) }
@@ -154,8 +193,22 @@ internal fun OverviewDiscovery(
     var unescoLoading by remember(accountNamespace, unescoLanguage) { mutableStateOf(false) }
     var unescoFresh by remember(accountNamespace, unescoLanguage) { mutableStateOf(false) }
     var unescoError by remember(accountNamespace, unescoLanguage) { mutableStateOf<Throwable?>(null) }
-    var airports by remember(accountNamespace) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
-    var visitedAirportIds by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
+    val airportRevision by airportCatalogue.revision.collectAsState()
+    val airportFrame = privateHistoryFrame(readCache, privateAirportHistoryKeys)
+    var loadedAirportRows by remember(accountNamespace, airportCatalogue, airportRevision) {
+        mutableStateOf(emptyList<AirportSnapshotEntryDto>())
+    }
+    var airportSetsReadSettled by remember(accountNamespace, airportCatalogue, airportRevision, readCache, airportFrame.key) {
+        mutableStateOf(false)
+    }
+    val airports = loadedAirportRows.takeIf { airportCatalogue.revision.value == airportRevision }.orEmpty()
+    var airportVisitProjection by remember(accountNamespace, readCache, offlineOutbox, airportCatalogue, airportRevision, airportFrame.key) {
+        mutableStateOf<PrivateHistoryProjection<Pair<Set<String>, Boolean>>?>(null)
+    }
+    val airportVisitFacts = airportVisitProjection?.takeIf { airportCatalogue.revision.value == airportRevision }
+        ?.visible(readCache, privateAirportHistoryKeys)
+    val visitedAirportIds = airportVisitFacts?.first.orEmpty()
+    val airportHistoryKnown = airportVisitFacts?.second == true
     var setsSettled by remember(accountNamespace) { mutableStateOf(false) }
     var setsError by remember(accountNamespace) { mutableStateOf<Throwable?>(null) }
     var setsReload by remember(accountNamespace) { mutableStateOf(0) }
@@ -179,14 +232,33 @@ internal fun OverviewDiscovery(
         }
     }
 
+    LaunchedEffect(airportCatalogue, airportRevision, accountNamespace, readCache, offlineOutbox, airportFrame.key,
+        countryPrefsVersion, active, detailsOpen, setsReload) {
+        if (!active || !detailsOpen) return@LaunchedEffect
+        val requestedRevision = airportRevision
+        val stamp = readCache.privateReadRevocations.value
+        val loadedAirports = cancellableRunCatching { airportCatalogue.all() }.getOrDefault(emptyList())
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (airportCatalogue.revision.value != requestedRevision) return@LaunchedEffect
+        loadedAirportRows = loadedAirports
+        if (airportFrame.denied) {
+            airportSetsReadSettled = true
+            return@LaunchedEffect
+        }
+        val facts = cancellableRunCatching { loadAirportFactSnapshot(readCache, offlineOutbox) }.getOrNull()
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (airportCatalogue.revision.value != requestedRevision) return@LaunchedEffect
+        val next = facts?.let {
+            PrivateHistoryProjection(readCache, stamp, VisitedAirports.ids(loadedAirports, it.flights, it.visits) to it.complete)
+        }
+        airportVisitProjection = next?.takeIf { it.visible(readCache, privateAirportHistoryKeys) != null }
+        airportSetsReadSettled = true
+    }
+
     LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active, detailsOpen, setsReload) {
         if (!active || !detailsOpen) return@LaunchedEffect
         setsSettled = false
         setsError = null
-        val loadedAirports = runCatching { airportCatalogue.all() }.getOrDefault(emptyList())
-        airports = loadedAirports
-        visitedAirportIds = runCatching { loadVisitedAirportIds(loadedAirports, readCache, offlineOutbox) }.getOrDefault(emptySet())
-
         cancellableRunCatching { api.countriesProgress() }.onSuccess { progress ->
             countryProgress = progress
             readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
@@ -239,7 +311,8 @@ internal fun OverviewDiscovery(
     // A late One Away shelf or catalogue inserts rows above the deep-link target.
     // Wait for the first settled layout, including failed/empty responses. Reloads
     // must not pull the user back to the heading after they have scrolled away.
-    val sectionsReady by rememberUpdatedState(setsSettled && !unescoLoading && lastMembers != null)
+    val sectionsReady by rememberUpdatedState(setsSettled && !unescoLoading && lastMembers != null &&
+        (focusSegment != "countries" || !showSets || personalCollectionsReady))
     LaunchedEffect(focusSegment, active, accountNamespace, showCountries, showSets) {
         if (!active || restoringEvidence) return@LaunchedEffect
         val target = when (focusSegment) {
@@ -247,10 +320,11 @@ internal fun OverviewDiscovery(
             "collections" -> if (showSets) collectionsInView else return@LaunchedEffect
             else -> return@LaunchedEffect
         }
-        snapshotFlow { sectionsReady }.first { it }
+        snapshotFlow { sectionsReady || anchorInterrupted }.first { it }
+        if (anchorInterrupted) return@LaunchedEffect
         withFrameNanos { }
         withFrameNanos { }
-        target.bringIntoView()
+        if (!anchorInterrupted) target.bringIntoView()
     }
 
     LaunchedEffect(query, selectedCategory, selectedUnescoKinds, api, placeCatalogue, accountNamespace, active, showSets) {
@@ -348,8 +422,12 @@ internal fun OverviewDiscovery(
         OmniSearchEngine.browseByRarity(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds, sights = allSights)
     }
 
-    val airportSets = remember(airports, visitedAirportIds) {
-        AirportWorldSets.progress(airports, visitedAirportIds).filter { it.total > 0 }
+    val crownJewelIatas = remember { loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata } }
+    val crownCatalogueSettled = airportSetsReadSettled && airportCatalogue.revision.value == airportRevision
+    val airportSets = remember(airports, visitedAirportIds, crownJewelIatas, airportHistoryKnown, crownCatalogueSettled) {
+        if (!crownCatalogueSettled) emptyList()
+        else AirportWorldSets.progress(airports, visitedAirportIds, crownJewelIatas, crownHistoryKnown = airportHistoryKnown)
+            .filter { it.total > 0 }
     }
 
     fun handleResultClick(item: OmniSearchResult) {
@@ -455,14 +533,20 @@ internal fun OverviewDiscovery(
                     AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextAviation.SET_EXTREME to RarityTier.EPIC
                     AirportWorldSet.POLAR_RUNWAYS -> UiTextAviation.SET_POLAR to RarityTier.LEGENDARY
                     AirportWorldSet.VAULTED_LEGENDS -> UiTextAviation.SET_VAULTED to RarityTier.MYTHIC
+                    AirportWorldSet.CROWN_JEWELS -> UiTextAviation.SET_CROWN_JEWELS to RarityTier.EPIC
                 }
                 val visitedIds = setProgress.visited.mapTo(HashSet()) { it.geoEntityId }
                 add(
                     WorldSetSummary(
                         id = "airports-${setProgress.set.name.lowercase()}",
                         title = strings.text(titleKey),
+                        subtitle = listOfNotNull(crownCatalogueNotice(setProgress, strings),
+                            strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE)
+                                .takeIf { setProgress.crownCoverage != null && !setProgress.historyKnown })
+                            .joinToString(" ").ifBlank { null },
                         collected = setProgress.done,
                         total = setProgress.total,
+                        progressPartial = setProgress.crownProgressPartial,
                         category = CollectibleCategory.TRANSPORT_HUB,
                         accentTier = tier,
                         members = setProgress.members.map { airport ->
@@ -481,7 +565,19 @@ internal fun OverviewDiscovery(
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth().testTag("explore-hub"),
+        modifier = Modifier.fillMaxWidth().testTag("explore-hub")
+            .pointerInput(accountNamespace, focusSegment, active) {
+                if (!active || focusSegment !in setOf("countries", "collections")) return@pointerInput
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        // A user's scroll or press owns their position. Observe, never consume.
+                        if (event.type == PointerEventType.Scroll || event.type == PointerEventType.Press) {
+                            anchorInterrupted = true
+                        }
+                    }
+                }
+            },
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         val countryNames = remember(sights, unescoSights) {
@@ -493,7 +589,14 @@ internal fun OverviewDiscovery(
             countryNames = countryNames,
             onShowOnMap = onShowHuntOnMap,
         )
-        if (active && onOpenEntity != null) ExperienceWowCalendar(api, accountNamespace, allSights, collectionScores, onOpenEntity)
+        if (active && onOpenEntity != null) {
+            // An empty/failed completed One Away read is just as settled as a populated one.
+            Box(Modifier.fillMaxWidth().then(
+                if (lastMembers != null) Modifier.testTag("overview-disclosure-shelf-ready") else Modifier
+            )) {
+                ExperienceWowCalendar(api, accountNamespace, allSights, collectionScores, onOpenEntity)
+            }
+        }
 
         OverviewDisclosureButton(
             label = strings.text(UiTextWorld.OVERVIEW_PLACES_AND_SETS),
@@ -694,6 +797,7 @@ internal fun OverviewDiscovery(
                 canBrowseSystemSet = canBrowseSystemSet,
                 onBrowseSystemSet = onBrowseSystemSet,
                 onSystemCollections = { systemIds = it },
+                onLayoutSettled = { personalCollectionsReady = it },
                 representedSystemCodes = buildSet {
                     if (sights.isNotEmpty()) add("WORLD_ICONS_250")
                     if (unescoSights.isNotEmpty()) add("WORLD_UNESCO")
@@ -753,9 +857,24 @@ private fun OverviewDisclosureButton(
     tag: String,
     onClick: () -> Unit,
 ) {
+    val density = LocalDensity.current.density
+    val development = platformIsDevEnvironment()
+    val layoutEvidence = if (development) {
+        DisposableEffect(tag) {
+            onDispose { platformRecordOverviewDisclosureLayout(tag, 0.0, 0.0, 0.0, 0.0) }
+        }
+        Modifier.onGloballyPositioned { coordinates ->
+            if (coordinates.isAttached) {
+                val point = coordinates.positionInWindow()
+                platformRecordOverviewDisclosureLayout(tag,
+                    (point.x / density).toDouble(), (point.y / density).toDouble(),
+                    (coordinates.size.width / density).toDouble(), (coordinates.size.height / density).toDouble())
+            }
+        }
+    } else Modifier
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().testTag(tag),
+        modifier = Modifier.fillMaxWidth().testTag(tag).then(layoutEvidence),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

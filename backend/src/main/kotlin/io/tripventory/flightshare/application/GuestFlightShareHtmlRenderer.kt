@@ -140,7 +140,7 @@ class GuestFlightShareHtmlRenderer {
       '<div class="links-row">' +
       '<button type="button" class="link-btn" id="r-ics" data-testid="guest-calendar-link">' + esc(isPl ? 'Zapisz w kalendarzu (.ics)' : 'Save to calendar (.ics)') + '</button>' +
       '<button type="button" class="link-btn" id="r-copy">' + esc(isPl ? 'Kopiuj szczegóły' : 'Copy flight') + '</button>' +
-      '<a class="link-btn" href="/#/fly/' + encodeURIComponent(token) + '" data-testid="guest-open-app-link">' + esc(isPl ? 'Otwórz w aplikacji' : 'Open in Tripventory') + '</a>' +
+      '<a class="link-btn" href="/app/#/fly/' + encodeURIComponent(token) + '" data-testid="guest-open-app-link">' + esc(isPl ? 'Otwórz w aplikacji' : 'Open in Tripventory') + '</a>' +
       '</div></section>';
     root.classList.remove('hidden');
     ${liveRefreshScript()}
@@ -216,7 +216,7 @@ class GuestFlightShareHtmlRenderer {
             QrCodeMatrix.encode(url).toSvg(quietZone = 4, modulePx = 3, darkHex = "#101522", lightHex = "#FFFFFF")
         }.getOrNull()
         val admissionsOpen = share.state == "ACTIVE"
-        val appHref = "/#/fly/$safeToken"
+        val appHref = "/app/#/fly/$safeToken"
 
         val delayedHtml = if (status?.kind == SharedFlightStatusKind.DELAYED && !status.primaryTimeLocal.isNullOrBlank()) {
             val revised = escapeHtml(status.primaryTimeLocal!!.substringAfter('T', status.primaryTimeLocal!!).take(5))
@@ -618,7 +618,9 @@ class GuestFlightShareHtmlRenderer {
       const request = controller = new AbortController();
       const changed = () => controller !== request || request.signal.aborted || snapshot !== credential();
       try {
-        const response = await fetch('/f/' + encodeURIComponent(token), {
+        const route = window.location.pathname.startsWith('/pl/s/flight/') ? '/pl/s/flight/' :
+          window.location.pathname.startsWith('/s/flight/') ? '/s/flight/' : '/f/';
+        const response = await fetch(route + encodeURIComponent(token), {
           signal: request.signal, cache: 'no-store', redirect: 'error',
           headers: snapshot ? {'Tripventory-Guest-Token': snapshot, 'Tripventory-Card': '1'} : {'Tripventory-Card': '1'}
         });

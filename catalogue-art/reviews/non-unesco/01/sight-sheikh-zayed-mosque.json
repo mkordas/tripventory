@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sheikh-zayed-mosque",
+  "placeSha256": "29b75649f8f2aec374ec55bbd94e8d2bf1fb1f8e11d33bb95ef243df2a550df2",
+  "briefSha256": "0095a501f17a0bc603583fd806486d09aa2993a2e6e4b5efe876160bfd839fad",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://en.wikipedia.org/wiki/File:Front_of_Sheikh_Zayed_Mosque.jpg",
+      "title": "Front of Sheikh Zayed Mosque.jpg",
+      "author": "FritzDaCat",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Front of Sheikh Zayed Mosque.jpg — FritzDaCat, CC BY-SA 3.0",
+      "features": [
+        "cluster of white domes",
+        "slender tiered minaret",
+        "repeating open arcade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/File:Sheikh_Zayed_Mosque_view.jpg",
+      "title": "Sheikh Zayed Mosque view.jpg",
+      "author": "Wikiemirati",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sheikh Zayed Mosque view.jpg — Wikiemirati, CC BY-SA 4.0",
+      "features": [
+        "cluster of white domes",
+        "slender tiered minaret",
+        "repeating open arcade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
