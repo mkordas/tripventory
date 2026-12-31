@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1283": {
-      "owner": "dot-p0-collections-shelf-1729",
-      "expectedHead": "d75a317eee08c099c127220ef72a818e7f370bd7",
-      "baseHead": "250eeeabcbfce27992b1288b02a565d42c6349aa",
-      "leaseUntil": "2026-12-31T17:39:00Z"
-    }
-  }
+  "leases": {}
 }
