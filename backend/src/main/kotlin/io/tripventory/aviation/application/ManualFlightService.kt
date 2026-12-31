@@ -31,7 +31,7 @@ import java.time.format.DateTimeParseException
 import java.util.UUID
 
 /** Published when a new PLANNED manual flight is persisted (never for COMPLETED/DATE_ONLY historical entries). */
-data class PlannedFlightCreatedEvent(val userId: UUID, val flightId: UUID)
+data class PlannedFlightCreatedEvent(val userId: UUID, val flightId: UUID, val privateFlight: Boolean = false)
 
 /** Local airport time as the user knows it; [utcOffset] is only required when the local time is ambiguous (clock change). */
 data class ManualFlightMoment(val localDateTime: String, val utcOffset: String? = null)
@@ -152,8 +152,8 @@ class ManualFlightService(
             provenance = if (completed) FlightFieldProvenance(actualDeparture = "MANUAL_USER", actualArrival = "MANUAL_USER") else FlightFieldProvenance()
         )
         val saved = repository.saveWithAirports(activity, origin.airport.geoEntityId, destination.airport.geoEntityId)
-        if (command.status == FlightStatus.PLANNED && !command.excludeFromRecurringSharing) {
-            eventPublisher?.publishEvent(PlannedFlightCreatedEvent(userId = userId, flightId = saved.id))
+        if (command.status == FlightStatus.PLANNED) {
+            eventPublisher?.publishEvent(PlannedFlightCreatedEvent(userId, saved.id, command.excludeFromRecurringSharing))
         }
         return ManualFlightResult(saved, created = true)
     }

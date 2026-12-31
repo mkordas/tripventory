@@ -116,10 +116,21 @@ class FlightRecurringShareService(
         }
     }
 
+    // Commit exclusions together with the flight, before any after-commit delivery or retry.
+    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
+    fun protectPrivateFlight(event: PlannedFlightCreatedEvent) {
+        if (!event.privateFlight) return
+        val outgoing = audience.listRecurringSharesForUser(event.userId).filter { it.senderUserId == event.userId }
+        for (candidate in outgoing.sortedBy { it.id }) {
+            val share = audience.lockRecurringShareForUpdate(candidate.id) ?: continue
+            if (share.status != "REVOKED") audience.setRecurringExclusion(share.id, event.flightId, true)
+        }
+    }
+
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     fun onPlannedFlightCreated(event: PlannedFlightCreatedEvent) {
-        deliverNewPlannedFlight(event.userId, event.flightId)
+        if (!event.privateFlight) deliverNewPlannedFlight(event.userId, event.flightId)
     }
 
     /** Delivers a newly created PLANNED flight to eligible ACTIVE recurring-share recipients as read-only followers. */
@@ -131,12 +142,14 @@ class FlightRecurringShareService(
         if (activeShares.isEmpty()) return 0
 
         val now = clock.instant()
+        val lockedShares = activeShares.sortedBy { it.id }.mapNotNull { candidate ->
+            audience.lockRecurringShareForUpdate(candidate.id)?.takeIf {
+                it.status == "ACTIVE" && it.activatedAt != null && it.activatedAt == candidate.activatedAt
+            }
+        }
         val alreadyInvited = audience.alreadyInvitedOrJoinedPeerIdsForFlight(senderUserId, flightId)
         var delivered = 0
-        for (candidate in activeShares.sortedBy { it.id }) {
-            val share = audience.lockRecurringShareForUpdate(candidate.id) ?: continue
-            if (share.status != "ACTIVE" || share.activatedAt != candidate.activatedAt) continue
-            if (share.activatedAt == null) continue
+        for (share in lockedShares) {
             val recipientId = share.recipientUserId
             if (recipientId == senderUserId || recipientId in alreadyInvited) continue
             if (audience.isBlockedEitherWay(senderUserId, recipientId)) continue

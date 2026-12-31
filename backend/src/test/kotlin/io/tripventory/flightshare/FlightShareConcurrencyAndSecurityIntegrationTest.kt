@@ -494,7 +494,7 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
         recurringService.updateRecurringShareStatus(parent, shareId, "ACTIVE")
 
         // A private flight must not be delivered even briefly to an already active follower.
-        manualFlights.create(
+        val privateFlight = manualFlights.create(
             host,
             ManualFlightCommand(
                 clientMutationId = UUID.randomUUID(), flightNumber = "LO3904",
@@ -503,7 +503,8 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
                 arrival = ManualFlightMoment("2027-10-09T12:30"),
                 status = FlightStatus.PLANNED, excludeFromRecurringSharing = true,
             ),
-        )
+        ).id
+        assertEquals(0, recurringService.deliverNewPlannedFlight(host, privateFlight))
         assertTrue(shareService.getInbox(parent).followingFlights.isEmpty())
 
         // Real delivery: creating a NEW PLANNED flight automatically delivers it as read-only DIRECT_ONLY follower.
@@ -520,7 +521,7 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
         recurringService.setRecurringExclusion(host, shareId, newFlight, true)
         assertTrue(shareService.getInbox(parent).followingFlights.single().revoked)
         assertTrue(shareService.getInbox(parent).recurringShares.single().excludedFlightIds.isEmpty())
-        assertEquals(listOf(newFlight.toString()), shareService.getInbox(host).recurringShares.single().excludedFlightIds)
+        assertEquals(setOf(privateFlight.toString(), newFlight.toString()), shareService.getInbox(host).recurringShares.single().excludedFlightIds.toSet())
 
         // REVOKED is terminal; re-creating requires fresh recipient consent in PENDING.
         recurringService.updateRecurringShareStatus(host, shareId, "REVOKED")
