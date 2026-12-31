@@ -33,7 +33,7 @@ The disabled hosted preflight only checks the presence of `ANDROID_KEYSTORE_B64`
 
 ## 3. Dry run and verification
 
-Before merge: the separate Release pipeline checks workflow runs actionlint, shellcheck, synthetic fail-closed tests for both environments and the real Gradle dry-run graph. It has read-only permissions, no release environment and no signing/cloud credentials.
+For affected pull requests and pushes to main, the PR checks workflow runs the release validation action. It checks workflow and shell syntax, tests both environments with synthetic inputs and verifies the Gradle graph with a dry run. The job has read-only permissions and no release environment, signing credentials or cloud credentials.
 
 After the release workflow is present on the default branch, open Actions → Release (manual, dry run by default) → Run workflow. Choose staging or production and leave dry_run enabled. Verify the summary names the target and SHA, the graph checks passed and Deploy: none is shown. Both targets use the same secret-free plan.
 
