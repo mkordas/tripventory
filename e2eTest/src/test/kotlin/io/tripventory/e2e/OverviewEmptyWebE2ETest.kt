@@ -13,7 +13,7 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `fresh account overview renders its stats without travel`() = withFailureArtifact {
+    fun `fresh account overview shows one invitation and no tiles`() = withFailureArtifact {
         val dashboard = Pattern.compile("/api/v1/dashboard/summary(?:\\?.*)?$")
         val held = mutableListOf<Route>()
         var hold = true
@@ -68,9 +68,14 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
         }
         dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
-        val flights = page.locator("#overview-stats-flights")
-        assertThat(flights).hasText(Pattern.compile("^0\\s*Flights flown$"))
-        flights.scrollComposeInMainList(verticalInset = 24.0)
+        val invitation = page.locator("#overview-empty-invitation")
+        assertThat(invitation).isVisible()
+        assertThat(page.locator("#overview-stats-flights")).hasCount(0)
+        assertThat(page.locator("#overview-stats-airports")).hasCount(0)
+        page.locator("#overview-empty-capture").scrollComposeInMainList(verticalInset = 24.0)
+        assertThat(page.getByText("Your saved flight and visit history is incomplete")).hasCount(0)
+        assertThat(page.getByText("Standout airports from your travels")).hasCount(0)
+        assertThat(page.getByText("Top Sights Collection")).hasCount(0)
         captureEvidence("overview-empty-phone")
         // The normal heading must return when the first-run hero is dismissed. Use the
         // shadow-aware locator union so an unmounted lazy header never blocks scrolling.

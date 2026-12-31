@@ -470,6 +470,14 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("collections-visited-phone")
     }
 
+    /** The seeded airport sets load asynchronously and move the personal collection form. */
+    private fun awaitPersonalCollectionShelf() {
+        page.locator("#world-set-countries").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        page.locator("#world-set-airports-crown_jewels").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        assertThat(page.locator("#explore-sets-loading")).hasCount(0)
+        assertThat(page.locator("#explore-unesco-loading")).hasCount(0)
+    }
+
     @Test
     @Tag("smoke")
     fun `personal collection only exposes removal in edit mode`() = withFailureArtifact {
@@ -477,7 +485,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Wait for the loaded catalogue and featured set before interacting with the canvas.
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
-        page.locator("#collection-new-toggle").clickComposeInMainList(minimumStableMillis = 350L)
+        awaitPersonalCollectionShelf()
+        val newCollection = page.locator("#collection-new-toggle")
+        newCollection.scrollComposeInMainList(minimumStableMillis = 350L)
+        // Catalogue shelves can still grow above the control. Require stable
+        // painted bounds and reframe before the single physical click.
+        newCollection.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Collection UI regression")
         page.locator("#collection-create").clickCompose()
@@ -490,9 +503,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(rows).hasCount(1)
         val removes = page.locator("[id^=collection-remove-]")
         assertThat(removes).hasCount(0)
+        awaitPersonalCollectionShelf()
         val edit = page.locator("#collection-edit-members")
         edit.scrollComposeInMainList(minimumStableMillis = 350L)
-        edit.clickPaintedControl("main-scroll-list")
+        edit.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         assertThat(removes).hasCount(1)
         assertThat(page.locator("#collection-edit-members")).containsText("Done")
         removes.first().scrollComposeIntoView()
@@ -506,9 +520,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(removes).hasCount(0)
         // Browser coordinates alone are insufficient after a resize/reload: the
         // main scroll viewport starts below fixed chrome. Use the actual list bounds.
-        page.locator("#collection-edit-members").clickComposeInMainList(
-            browserBottomInset = 112.0, minimumStableMillis = 350L,
-        )
+        awaitPersonalCollectionShelf()
+        val phoneEdit = page.locator("#collection-edit-members")
+        phoneEdit.scrollComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
+        val phoneEditBounds = phoneEdit.requireStablePaintedBounds(browserBottomInset = 112.0,
+            verticalInset = 0.0, minimumTargetHeight = 47.5, reframeOnShift = true)
+        page.mouse().click(phoneEditBounds.x + phoneEditBounds.width / 2.0, phoneEditBounds.y + phoneEditBounds.height / 2.0)
         assertThat(removes).hasCount(1)
         assertThat(page.locator("#collection-edit-members")).containsText("Done")
         // Keep both the evidence and pointer target above fixed bottom navigation.
@@ -539,7 +556,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         openCollectionDeepLink()
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
-        page.locator("#collection-new-toggle").clickComposeInMainList(minimumStableMillis = 350L)
+        awaitPersonalCollectionShelf()
+        val newCollection = page.locator("#collection-new-toggle")
+        newCollection.scrollComposeInMainList(minimumStableMillis = 350L)
+        // Catalogue shelves can still grow above the control. Require stable
+        // painted bounds and reframe before the single physical click.
+        newCollection.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Spring city landmarks")
         page.locator("#collection-create").clickCompose()

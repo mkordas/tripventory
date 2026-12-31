@@ -69,6 +69,11 @@ class JdbcStagedProposalRepository(
         { rs, _ -> rs.getString("code") }, geoEntityId
     ).firstOrNull()
 
+    fun hasAirportCode(code: String): Boolean = jdbc.queryForObject(
+        "SELECT EXISTS (SELECT 1 FROM airport_detail WHERE current_iata_code = ?)",
+        Boolean::class.java, code
+    ) == true
+
     /** The country an airport lies in, if known. */
     fun countryOfAirport(airportId: UUID): UUID? = jdbc.query(
         "SELECT country_geo_entity_id FROM airport_detail WHERE geo_entity_id = ?",

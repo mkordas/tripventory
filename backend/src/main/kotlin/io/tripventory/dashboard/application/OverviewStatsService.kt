@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.DateTimeException
 import java.time.Instant
+import java.time.LocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.UUID
@@ -69,6 +71,9 @@ data class OverviewStats(
     val yearOnlyFlights: Int = 0,
     val possibleFlights: Int = 0,
     val minutesCoverage: StatisticsCoverage = timeInAirCoverage,
+    /** Month or custom range: the inclusive local days of the figures, or null for other periods. */
+    val from: String? = null,
+    val to: String? = null,
 )
 
 /**
@@ -93,21 +98,31 @@ class OverviewStatsService(
         through: Int? = null,
         studioFlightCalendar: Boolean = false,
         phaseObserver: ((String, Long) -> Unit)? = null,
+        from: String? = null,
+        to: String? = null,
     ): OverviewStats {
         require(year == null || year in 1900..2200) { "Year must be between 1900 and 2200" }
         require(through == null || through in 1900..2200) { "Through year must be between 1900 and 2200" }
         require(year == null || through == null) { "Use either year or through, not both" }
+        val range = overviewRange(from, to)
+        require(range == null || (year == null && through == null)) { "Use one period form" }
         // Which calendar years the figures cover: all (null period), exactly [year], or every year up to [through].
         val inPeriod: (Int?) -> Boolean = when {
             year != null -> { y -> y == year }
             through != null -> { y -> y != null && y <= through }
+            range != null -> { y -> y != null && y >= range.start.year && y <= range.endInclusive.year }
             else -> { _ -> true }
         }
-        val allTime = year == null && through == null
+        val allTime = year == null && through == null && range == null
         val zone = zone(requestedTimeZone)
         val (countryOptions, flightOverview) = phase(phaseObserver, "flight-read") { countries.overviewFlights(userId) }
         val landings = flightOverview.landings
-        val period = when { year != null -> AnalyticsPeriod.Year(year); through != null -> AnalyticsPeriod.Through(through); else -> AnalyticsPeriod.Lifetime }
+        val period = when {
+            year != null -> AnalyticsPeriod.Year(year)
+            through != null -> AnalyticsPeriod.Through(through)
+            range != null -> AnalyticsPeriod.Range(range.start.toKotlinLocalDate(), range.endInclusive.toKotlinLocalDate())
+            else -> AnalyticsPeriod.Lifetime
+        }
         val sources = phase(phaseObserver, "non-flight-sources") {
             countryEvidence.read(userId, countryOptions, landings)
         }
@@ -124,7 +139,7 @@ class OverviewStatsService(
                     origin, destination, routeDistances[route], flight.carrier, flight.scheduledDepartureDate, flight.timePrecision,
                     flight.originAirportId, flight.destinationAirportId, flight.coherentDuration)
             }
-            OverviewHighlights.summarize(flights, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar) to
+            OverviewHighlights.summarize(flights, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar, within = range) to
                 overviewAirportCounts(flightOverview, period)
         }
         val years = flightStats.availableYears.toMutableSet()
@@ -146,7 +161,7 @@ class OverviewStatsService(
         val countryRows = TravelAnalytics.countryOverview(AnalyticsFacts(evidence = sources), period)
         val countryIds = countryRows.keys.associateWith(UUID::fromString)
         val airportsByCountry = overviewAirportIatas(landings, sources, countryIds) { date ->
-            allTime || inPeriod(landingYear(date))
+            allTime || (inPeriod(landingYear(date)) && (range == null || arrivalWithin(date, range)))
         }
         val (total, visited) = phase(phaseObserver, "country-catalog") {
             countries.overviewCountries(userId, acceptLanguage, countryOptions, landings,
@@ -155,6 +170,8 @@ class OverviewStatsService(
         return OverviewStats(
             year = year,
             through = through,
+            from = range?.start?.toString(),
+            to = range?.endInclusive?.toString(),
             availableYears = years.sortedDescending(),
             visitedCountries = visited.size,
             totalCountries = total,
@@ -196,6 +213,36 @@ class OverviewStatsService(
         if (observer == null) return block()
         val start = System.nanoTime()
         return block().also { observer(name, System.nanoTime() - start) }
+    }
+
+    private fun overviewRange(from: String?, to: String?): ClosedRange<LocalDate>? {
+        if (from == null && to == null) return null
+        fun day(value: String?): LocalDate {
+            val text = requireNotNull(value) { "from and to are required together" }
+            require(Regex("\\d{4}-\\d{2}-\\d{2}").matches(text)) { "Invalid ISO date" }
+            val date = try { LocalDate.parse(text) } catch (_: DateTimeException) { throw IllegalArgumentException("Invalid ISO date") }
+            require(date.year in 1900..2200) { "Date year must be between 1900 and 2200" }
+            return date
+        }
+        val start = day(from)
+        val end = day(to)
+        require(start <= end) { "from must not be after to" }
+        return start..end
+    }
+
+    /** A coarse arrival (month or year) counts only when all of it fits the range. */
+    private fun arrivalWithin(arrivedOn: String, range: ClosedRange<LocalDate>): Boolean {
+        val parts = arrivedOn.take(10).split('-')
+        val year = parts.getOrNull(0)?.toIntOrNull() ?: return false
+        val month = parts.getOrNull(1)?.toIntOrNull()
+        val day = parts.getOrNull(2)?.toIntOrNull()
+        val start = LocalDate.of(year, month ?: 1, day ?: 1)
+        val end = when {
+            day != null -> start
+            month != null -> start.withDayOfMonth(start.lengthOfMonth())
+            else -> start.withDayOfYear(start.lengthOfYear())
+        }
+        return start >= range.start && end <= range.endInclusive
     }
 
     private fun landingYear(arrivedOn: String): Int? = arrivedOn.substringBefore('-').toIntOrNull()

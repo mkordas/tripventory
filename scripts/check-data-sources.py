@@ -98,8 +98,15 @@ def main() -> int:
     ]
     if len(unesco_blocker) != 1:
         failed.append("attributions.json must contain exactly one UNESCO_LICENSE_REVIEW release blocker")
+    elif unesco_blocker[0].get("status") == "OWNER_APPROVED_PENDING_VERIFICATION":
+        if (unesco_blocker[0].get("ownerDecisionRef") != "docs/legal/DATA_SOURCES.md#unesco-distribution"
+                or "## UNESCO distribution" not in DATA_SOURCES_MD.read_text(encoding="utf-8")):
+            failed.append("UNESCO conditional approval needs a documented distribution decision")
+        for key in ("unesco_datahub", "unesco_cc"):
+            if sources.get(key, {}).get("licenseUrl") != "https://creativecommons.org/licenses/by-sa/4.0/":
+                failed.append(f"{key} must link to CC BY-SA 4.0")
     elif unesco_blocker[0].get("status") != "PENDING_OWNER_DECISION":
-        failed.append("UNESCO release blocker must stay PENDING_OWNER_DECISION until the owner decides")
+        failed.append("UNESCO release blocker cannot be cleared without distribution verification")
 
     header_refs = load_header_refs()
     if not header_refs:

@@ -221,10 +221,10 @@
   "releaseBlockers": [
     {
       "id": "unesco_sharealike_distribution",
-      "status": "PENDING_OWNER_DECISION",
-      "summary": "The bundled UNESCO whc001 snapshot and derived catalogue are CC BY-SA 4.0. Tripventory must record an explicit owner decision on ShareAlike compliance for redistribution in the freemium/commercial app before release.",
+      "status": "OWNER_APPROVED_PENDING_VERIFICATION",
+      "summary": "Owner approved redistribution of adapted World Heritage data under CC BY-SA 4.0 on 2026-12-31, conditional on verifying attribution, change notices and ShareAlike on the deployed surface.",
       "dataDoctorCode": "UNESCO_LICENSE_REVIEW",
-      "ownerDecisionRef": "OD-57 (residual data-rights acceptance is not third-party licence clearance)"
+      "ownerDecisionRef": "docs/legal/DATA_SOURCES.md#unesco-distribution"
     }
   ]
 }
