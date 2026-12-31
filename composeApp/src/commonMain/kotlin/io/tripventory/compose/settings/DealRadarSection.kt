@@ -58,7 +58,7 @@ internal fun DealRadarSection(api: TravelDataApi) {
             val balance = data.remaining
             if (balance == null) Text(strings.text("deals.balance")) else Text("API.SH · $balance / 1000")
             data.hints.forEach { hint ->
-                Text("${hint.origin} → ${hint.target} · ${hint.provider} · ${hint.date ?: "—"}")
+                Text("${hint.origin} – ${hint.target} · ${hint.provider} · ${hint.date ?: "—"}")
                 Text("${hint.minor / 100}.${(hint.minor % 100).toString().padStart(2,'0')} ${hint.currency}" +
                     (if (hint.club) " · WDC" else "") + " · ${strings.dateTime(hint.expires)} UTC")
             }
@@ -120,7 +120,7 @@ internal fun DealRadarSection(api: TravelDataApi) {
             if (data.rows.isEmpty()) Text(strings.text("deals.none"))
             for (row in data.rows) {
                 HorizontalDivider()
-                Text("${row.origin} → ${row.destination} · ${strings.date(row.date)}",style=MaterialTheme.typography.titleMedium)
+                Text("${row.origin} – ${row.destination} · ${strings.date(row.date)}",style=MaterialTheme.typography.titleMedium)
                 Text("${DealFx.PLN.format(row.minor,strings.language.code != "en")} · ${row.fare} · ${row.state}")
                 Text(strings.text(if (row.match) "deals.meets" else "deals.above"))
                 Text("${row.source} · ${strings.dateTime(row.observed)} UTC")
@@ -134,8 +134,8 @@ internal fun DealRadarSection(api: TravelDataApi) {
                 }
             }
             Row {
-                if (offset > 0) TextButton({ run(RadarCommand(offset=offset-25,query=query)) }) { Text("← ${offset/25}") }
-                if (data.next) TextButton({ run(RadarCommand(offset=offset+25,query=query)) }) { Text("${offset/25+2} →") }
+                if (offset > 0) TextButton({ run(RadarCommand(offset=offset-25,query=query)) }) { Text("< ${offset/25}") }
+                if (data.next) TextButton({ run(RadarCommand(offset=offset+25,query=query)) }) { Text("${offset/25+2} >") }
             }
         }
     }

@@ -219,10 +219,10 @@ internal fun ColumnScope.DealsScreen(
                         amount = value
                         draft = current.withBudget(value.toLongOrNull(), fx)
                     }
-                }, label = { Text(strings.text("deals.budget").replace("PLN", fx.currency)) }, singleLine = true)
+                }, label = { Text(strings.text("deals.budget").replace("PLN", fx.currency)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Slider((amount.toFloatOrNull() ?: 5000f).coerceAtMost(5000f),
                     { amount = it.toInt().toString(); draft = current.withBudget(it.toLong(), fx) }, valueRange = 0f..5000f,
-                    modifier = Modifier.testTag("deals-budget"))
+                    modifier = Modifier.padding(horizontal = 8.dp).testTag("deals-budget"))
                 DealCriteria(current,suggestions,history) { draft = it }
                 if (known != null) FilterChip(current.newAirport, { draft = current.copy(newAirport = !current.newAirport) },
                     { Text(strings.text("deals.new")) })
@@ -261,7 +261,7 @@ internal fun ColumnScope.DealsScreen(
                 }
                 if (hidden.isNotEmpty()) FlowRow {
                     hidden.forEach { id ->
-                        TextButton({ hidden = hidden - id }) { Text(strings.text("sightach.undo") + " · " + id.take(8)) }
+                        TextButton({ hidden = hidden - id }, Modifier.testTag("deal-undo-" + id)) { Text(strings.text("sightach.undo") + " · " + id.take(8)) }
                     }
                 }
 
@@ -328,7 +328,12 @@ private fun DealCard(
             if (row.source == "DEMO") Text("DEMO", style = MaterialTheme.typography.labelMedium)
             if (!compact) Text(listOfNotNull(destination?.cityName ?: row.destinationCity, row.country).joinToString(" · "),
                 style = MaterialTheme.typography.titleLarge)
-            Text("${row.origin}  →  ${row.destination}", style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(row.origin, style = MaterialTheme.typography.titleMedium)
+                Icon(io.tripventory.compose.StatIcons.FlightTakeoff, null, Modifier.size(18.dp))
+                Text(row.destination, style = MaterialTheme.typography.titleMedium)
+            }
             Text(listOfNotNull(row.outbound.first().localStart.date, row.inbound.firstOrNull()?.localStart?.date).joinToString(" – ") { strings.date(it.toString()) })
             Text(money(price) + if (price == row.club && price != row.regular) " · WDC" else "",
                 style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
@@ -337,7 +342,7 @@ private fun DealCard(
                 " · " + strings.text("deals.stops", row.stops))
             if (expanded) {
                 for (leg in row.outbound + row.inbound) {
-                    Text("${leg.carrier} · ${leg.from} ${strings.dateTime(leg.localStart.toString())} → ${leg.to} ${strings.dateTime(leg.localEnd.toString())}")
+                    Text("${leg.carrier} · ${leg.from} ${strings.dateTime(leg.localStart.toString())} – ${leg.to} ${strings.dateTime(leg.localEnd.toString())}")
                 }
                 Text(strings.text("flightd.duration", (row.outbound.last().end - row.outbound.first().start).toString()))
                 row.inbound.firstOrNull()?.let { back ->
@@ -364,11 +369,11 @@ private fun DealCard(
                 if (place != null) TextButton({ hide(place) }) { Text(strings.text("deals.hidePlace")) }
             }
             FlowRow {
-                TextButton({ expanded = !expanded }) { Text(strings.text("deals.details")) }
+                TextButton({ expanded = !expanded }, Modifier.testTag("deal-details-" + row.id)) { Text(strings.text("deals.details")) }
                 destination?.let { airport ->
                     if (onOpenEntity != null) TextButton({ onOpenEntity(airport.geoEntityId) }) { Text(airport.name) }
                 }
-                TextButton({ hide(row.destination) }) { Text(strings.text("deals.hide")) }
+                TextButton({ hide(row.destination) }, Modifier.testTag("deal-hide-" + row.id)) { Text(strings.text("deals.hide")) }
             }
         }
     }
