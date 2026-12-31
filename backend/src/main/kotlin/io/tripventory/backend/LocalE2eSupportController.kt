@@ -61,6 +61,8 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM place_want_revision WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM place_want_episode WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM pulse_device WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM pulse_watch WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
         // Live moments and sharing circles (TV-1051, TV-1060, TV-1061).

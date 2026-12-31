@@ -50,6 +50,8 @@ class AeroDataBoxProperties {
 @Profile("!geonames-import")
 @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["enabled"], havingValue = "true")
 class AeroDataBoxConfiguration {
+    @org.springframework.beans.factory.annotation.Autowired
+    private var pulseQuota: io.tripventory.aviation.pulse.PulseQuota? = null
     @Bean
     fun aeroDataBoxClient(properties: AeroDataBoxProperties, metrics: MeterRegistry, jdbc: JdbcTemplate): AeroDataBoxClient {
         require(properties.apiKey.isNotBlank()) {
@@ -98,7 +100,9 @@ class AeroDataBoxConfiguration {
                 properties.journeyDailyRequests, properties.journeyWindowRequests)
             budget::reserve
         } else null
-        return AeroDataBoxClient(client, properties, metrics, reserveJourneyBudget = reserve)
+        return AeroDataBoxClient(client, properties, metrics, reserveJourneyBudget = reserve).also {
+            it.sharedBudget = pulseQuota?.let { quota -> quota::reserve }
+        }
     }
 
     @Bean

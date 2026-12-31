@@ -1,0 +1,206 @@
+package io.tripventory.aviation
+
+import io.tripventory.aviation.application.ManualFlightCommand
+import io.tripventory.aviation.application.ManualFlightMoment
+import io.tripventory.aviation.application.ManualFlightService
+import io.tripventory.aviation.domain.FlightStatus
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import java.util.UUID
+import io.tripventory.aviation.pulse.*
+import io.tripventory.shared.api.*
+import org.springframework.mock.env.MockEnvironment
+import java.util.concurrent.Executors
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(
+    classes = [TripventoryApplication::class],
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    properties = ["tripventory.local.demo-data.enabled=false", "tripventory.pulse.shared-use-approved=true", "tripventory.pulse.retention-hours=6"],
+)
+@ActiveProfiles("local")
+class FlightPulseIntegrationTest {
+
+    @Autowired private lateinit var jdbc: JdbcTemplate
+
+    @Autowired private lateinit var transactionManager: PlatformTransactionManager
+    private val user: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
+    private val otherUser: UUID = UUID.fromString("22222222-2222-4222-8222-222222222222")
+
+    @BeforeEach
+    fun reset() {
+        for (uid in listOf(user, otherUser)) {
+            jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", uid)
+            jdbc.update("DELETE FROM pulse_watch WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM live_moment_outbox WHERE moment_id IN (SELECT id FROM live_moment WHERE user_id = ?)", uid)
+            jdbc.update("DELETE FROM live_moment WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM live_moment_suppression WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM circle_consent WHERE circle_id IN (SELECT id FROM sharing_circle WHERE user_id = ?)", uid)
+            jdbc.update("DELETE FROM sharing_circle WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM flight_change_audit WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM visit_episode_country_scope WHERE visit_episode_id IN (SELECT id FROM visit_episode WHERE user_id = ?)", uid)
+            jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", uid)
+            jdbc.update("DELETE FROM activity WHERE user_id = ?", uid)
+        }
+    }
+    private fun createTimedFlight(
+        owner: UUID = user,
+        originIata: String = "KRK",
+        originZone: String = "Europe/Warsaw",
+        destinationIata: String = "FRA",
+        destinationZone: String = "Europe/Berlin",
+        departureInstant: Instant,
+        arrivalInstant: Instant,
+        status: FlightStatus = FlightStatus.PLANNED,
+        flightNumber: String = "LH1363",
+    ): UUID {
+        val depZoned = departureInstant.truncatedTo(ChronoUnit.MINUTES).atZone(ZoneId.of(originZone))
+        val arrZoned = arrivalInstant.truncatedTo(ChronoUnit.MINUTES).atZone(ZoneId.of(destinationZone))
+        return manualFlights.create(
+            owner,
+            ManualFlightCommand(
+                clientMutationId = UUID.randomUUID(),
+                flightNumber = flightNumber,
+                originIata = originIata,
+                destinationIata = destinationIata,
+                departure = ManualFlightMoment(depZoned.toLocalDateTime().toString(), depZoned.offset.id),
+                arrival = ManualFlightMoment(arrZoned.toLocalDateTime().toString(), arrZoned.offset.id),
+                status = status,
+            ),
+        ).id
+    }
+
+    @Autowired private lateinit var store: FlightPulseStore
+    @Autowired private lateinit var worker: PulseWorker
+    @Autowired private lateinit var manualFlights: ManualFlightService
+
+    @Test
+    fun sharedReadAndLeaseFencing() {
+        val start = Instant.now().plusSeconds(3600)
+        fun watch(owner: UUID): UUID {
+            val id = createTimedFlight(owner, departureInstant = start, arrivalInstant = start.plusSeconds(5400))
+            val current = store.detail(owner, id, null)
+            store.save(owner, id, PulseSaveDto(current.segmentVersion, 0, PulsePreferencesDto(enabled = true)))
+            return id
+        }
+        val id = watch(user)
+        watch(otherUser)
+        assertThrows(io.tripventory.common.NotFoundException::class.java) { store.detail(otherUser, id, null) }
+        val old = requireNotNull(worker.claim())
+        assertNull(worker.claim())
+        fun due() = jdbc.update("UPDATE pulse_occurrence SET leased_until=now(),due_at=now(),valid_until=now() WHERE occurrence_id=?", old.occurrence)
+        fun publish(job: PulseLease, gate: String) = worker.finish(job, FlightDetailTimesDto(
+            segmentVersion = job.version, receivedAtUtc = Instant.now().toString(), departure = FlightStationDto("KRK", gate = gate)))
+        due()
+        val lease = requireNotNull(worker.claim())
+        publish(old, "INVALID")
+        publish(lease, "A08")
+        for (gate in listOf("A24", "A08")) {
+            due()
+            publish(requireNotNull(worker.claim()), gate)
+        }
+        assertEquals(listOf("A08","A24","A08"), store.detail(user, id, null).history.map { it.after })
+        assertEquals("A08", store.batch(otherUser).flights.single().reading?.departure?.gate)
+        due()
+        val pending = requireNotNull(worker.claim())
+        store.save(pending.owner, pending.flight, PulseSaveDto(pending.version, pending.watch, PulsePreferencesDto()))
+        publish(pending, "INVALID")
+        assertTrue(store.batch(pending.owner).flights.isEmpty())
+        assertEquals(3L, jdbc.queryForObject("SELECT count(*) FROM pulse_change WHERE occurrence_id=?", Long::class.java, old.occurrence))
+    }
+
+    @Autowired private lateinit var config: PulseConfig
+    @Autowired private lateinit var delivery: PulseDelivery
+
+    @Test
+    fun deliveryRechecksOwnerConsentAndNeverExposesTheGateByDefault() {
+        val start = Instant.now().plusSeconds(3600)
+        val flight = createTimedFlight(departureInstant = start, arrivalInstant = start.plusSeconds(5400))
+        val current = store.detail(user, flight, null)
+        val device = UUID.randomUUID()
+        val preferences = PulsePreferencesDto(enabled = true, alerts = true)
+        val version = current.segmentVersion
+        config.gateway = "https://example.invalid/v1/pulse"
+        config.gatewayKey = "SYNTH".repeat(7)
+        config.delivery = true
+        try {
+            store.register(user, PulseDeviceDto(device.toString(), "WEB", "SYNTH".repeat(4), "pl"))
+            store.save(user, flight, PulseSaveDto(version, 0, preferences))
+            fun gate(value: String) {
+                val job = requireNotNull(worker.claim())
+                worker.finish(job, FlightDetailTimesDto(segmentVersion = version, receivedAtUtc = Instant.now().toString(),
+                    departure = FlightStationDto("KRK", gate = value)))
+            }
+            gate("A08")
+            val sent = mutableListOf<Map<String,String>>()
+            assertTrue(delivery.dispatch { sent += it; 202 })
+            assertEquals("UPDATE", sent.single()["field"])
+            assertEquals("", sent.single()["after"])
+            jdbc.update("UPDATE pulse_occurrence SET due_at=now(),valid_until=now()")
+            gate("A24")
+            store.save(user, flight, PulseSaveDto(version, 1, PulsePreferencesDto()))
+            assertFalse(delivery.dispatch { error("Revoked") })
+        } finally {
+            config.delivery = false
+            store.forget(user, device)
+        }
+    }
+
+    @Test
+    fun independentReplicasShareWeightedLimit() {
+        val cfg = PulseConfig().apply {
+            monitoring = true
+            sharedUseApproved = true
+            retentionHours = 2
+            entitlement = true
+            scope = "test-" + UUID.randomUUID().toString().take(12)
+            daily = 10
+            billing = 20
+            background = 10
+            perEndpoint = 15
+            perFlight = 5
+            manual = 3
+        }
+        val env = MockEnvironment().withProperty("tripventory.flight.aerodatabox.enabled", "true")
+        val replicas = List(2) { PulseQuota(cfg, jdbc, transactionManager, env) }
+        val leg = UUID.randomUUID()
+        val pool = Executors.newFixedThreadPool(4)
+        try {
+            val requests = List(16) { i -> pool.submit<Boolean> {
+                val quota = replicas[i % 2]
+                quota.monitor(leg) { quota.reserve("DETAIL_PLAN", 2) }
+            } }
+            assertEquals(2, requests.count { it.get() })
+            assertTrue(replicas.first().reserve("DETAIL_DELAYS", 3))
+            assertFalse(replicas.last().reserve("DETAIL", 1))
+        } finally { pool.shutdownNow() }
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_flight_pulse_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}
