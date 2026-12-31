@@ -72,7 +72,7 @@ internal fun AtlasButton(icon: ImageVector, label: String, tag: String, click: (
 @Composable
 // The header also lives in the fullscreen dialog and hosts tooltips. Their text
 // must never join the parent page's SelectionRegistrar across layout roots.
-internal fun AtlasHeader(stats: OverviewStatsDto?, controls: AtlasControls) = DisableSelection {
+internal fun AtlasHeader(title: String, controls: AtlasControls) = DisableSelection {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var open by remember { mutableStateOf(false) }
@@ -80,26 +80,11 @@ internal fun AtlasHeader(stats: OverviewStatsDto?, controls: AtlasControls) = Di
         val wide = maxWidth.value / LocalDensity.current.fontScale >= 760f
         val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
         val landscape = controls.full && window.width > window.height && window.height / LocalDensity.current.density < 540
-        val metrics = listOf(
-            UiTextWorld.OVERVIEW_STAT_COUNTRIES to stats?.visitedCountries,
-            UiText.NAV_FLIGHTS to stats?.flights,
-            UiTextWorld.OVERVIEW_STATS_AIRPORTS to stats?.airports
-        )
-        @Composable fun metric(key: String, count: Int?) {
-            Column {
-                Text(count?.toString() ?: "—", style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.SemiBold)
-                Text(strings.text(key), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
         Column {
             Row(Modifier.fillMaxWidth().padding(vertical = if (wide && !landscape) 12.dp else 0.dp).padding(start = if (wide) 24.dp else 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.text(UiTextWorld.OVERVIEW_STATS_TITLE), Modifier.weight(1f),
+                Text(title, Modifier.weight(1f).testTag("overview-period-title"),
                     style = if (wide) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold)
-                if (wide && !landscape) Row(Modifier.weight(1.65f).padding(end = 32.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    metrics.forEach { (key, count) -> metric(key, count) }
-                }
                 AtlasButton(TripventoryIcons.Tune, strings.text(UiTextWorld.ATLAS_LAYERS), "atlas-layers") {
                     open = !open
                 }
@@ -122,31 +107,20 @@ internal fun AtlasHeader(stats: OverviewStatsDto?, controls: AtlasControls) = Di
                     }
                 }
             }
-            if (!wide && !landscape) BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 12.dp)) {
-                val columns = if (maxWidth.value / LocalDensity.current.fontScale < 255) 2 else 3
-                FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = columns, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    metrics.forEach { (key, count) ->
-                        Column(Modifier.weight(1f)) {
-                            metric(key, count)
-                        }
-                    }
-                }
-            }
         }
     }
 }
 
 @Composable
-internal fun AtlasTime(stops: EraStops, years: List<Int>, year: Int?, through: Int?, committedThrough: Int?,
-                       ready: Boolean, changeYear: (Int?) -> Unit, changeThrough: (Int?) -> Unit) {
+internal fun AtlasTime(stops: EraStops, through: Int?, committedThrough: Int?,
+                       ready: Boolean, changeThrough: (Int?) -> Unit) {
     if (stops.years.isEmpty()) return
     val strings = LocalUiStrings.current
     val all = strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME)
-    val period = year?.toString() ?: committedThrough?.let { strings.text(UiTextWorld.ATLAS_THROUGH, it) } ?: all
-    var open by remember { mutableStateOf(false) }
+    val period = committedThrough?.let { strings.text(UiTextWorld.ATLAS_THROUGH, it) } ?: all
     val lifecycle = io.tripventory.compose.motion.rememberMotionAppLifecycle()
     val generation = lifecycle.current.pauseGeneration
-    var playing by remember(stops, year, generation) { mutableStateOf(false) }
+    var playing by remember(stops, generation) { mutableStateOf(false) }
     val reduced = rememberReducedMotion() || platformPrefersReducedMotion()
     val index = stops.indexOf(through)
     val end = stops.allTimeIndex
@@ -164,30 +138,11 @@ internal fun AtlasTime(stops: EraStops, years: List<Int>, year: Int?, through: I
     val focus = LocalFocusManager.current
     DisableSelection {
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.widthIn(max = 144.dp)) {
-                TextButton(onClick = { playing = false; open = !open }, modifier = Modifier.testTag("atlas-period")) {
-                    Text(period, Modifier.weight(1f, fill = false).testTag("overview-era-label"))
-                    if (through != committedThrough) Text("…")
-                    else Icon(Icons.Default.ArrowDropDown, strings.text(UiText.YEAR))
-                }
+            Row(Modifier.widthIn(max = 144.dp).heightIn(min = 48.dp).padding(horizontal = 8.dp).testTag("atlas-period"),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(period, Modifier.testTag("overview-era-label"), style = MaterialTheme.typography.labelLarge)
+                if (through != committedThrough) Text("…")
             }
-            if (open) {
-                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
-                    (listOf<Int?>(null) + years).forEach { y ->
-                        TextButton(onClick = {
-                            focus.clearFocus(force = true)
-                            open = false
-                            changeThrough(null)
-                            changeYear(y)
-                        }, modifier = Modifier.testTag("overview-stats-year-${y ?: "all"}").semantics {
-                            selected = y == year && through == null
-                        }) { Text(y?.toString() ?: all) }
-                    }
-                }
-            } else if (year != null) {
-                Spacer(Modifier.weight(1f))
-                TextButton(onClick = { changeYear(null) }) { Text(all) }
-            } else {
                 if (!reduced) AtlasButton(if (playing) TripventoryIcons.Pause else Icons.Default.PlayArrow,
                     strings.text(if (playing) UiTextMotion.PAUSE else UiTextMotion.PLAY), "atlas-play") {
                     if (!playing && index == end) changeThrough(stops.throughAt(0))
@@ -232,7 +187,6 @@ internal fun AtlasTime(stops: EraStops, years: List<Int>, year: Int?, through: I
                         drawCircle(Color.White, 3.dp.toPx(), at(index))
                     })
                 }
-            }
         }
     }
 }
@@ -242,7 +196,8 @@ internal class AtlasHistory(
     val flights: List<io.tripventory.shared.domain.SavedFlightOption>,
     val year: Int?,
     val through: Int?,
-    val open: (String) -> Unit
+    val open: (String) -> Unit,
+    val within: ClosedRange<kotlinx.datetime.LocalDate>? = null,
 ) {
     fun matches(route: io.tripventory.shared.flight.FlightRoute) = flights.filter { flight ->
         val date = flight.year()
@@ -252,7 +207,11 @@ internal class AtlasHistory(
             "UNCONFIRMED" -> FlightRouteStyle.UNCONFIRMED
             else -> null
         }
-        style == route.style && (year == null || date == year) &&
+        val departed = airlineDepartureDate(
+            (flight.departureSpanStart ?: flight.actualDepartureLocal ?: flight.scheduledDepartureLocal)?.take(10))
+        val inRange = within == null || (departed != null && departed >= within.start &&
+            (airlineDepartureDate(flight.departureSpanEnd) ?: departed) <= within.endInclusive)
+        style == route.style && inRange && (year == null || date == year) &&
             (through == null || (date != null && date <= through)) &&
             ((flight.fromIata() == route.originIata && flight.toIata() == route.destinationIata) ||
                 (flight.fromIata() == route.destinationIata && flight.toIata() == route.originIata))
