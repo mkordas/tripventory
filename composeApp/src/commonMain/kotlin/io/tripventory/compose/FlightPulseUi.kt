@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.SavedFlightOption
-import io.tripventory.shared.flight.newFleetType
 import io.tripventory.shared.flight.nextPulseFlight
 import io.tripventory.shared.flight.pulseOutcome
 import kotlin.time.Clock
@@ -33,7 +32,7 @@ internal fun pulseClock(): Long {
             now = Clock.System.now().toEpochMilliseconds()
         }
     }
-    return now
+    return maxOf(now, Clock.System.now().toEpochMilliseconds())
 }
 
 @Composable
@@ -59,7 +58,12 @@ internal fun NextPulseFlight(history: List<SavedFlightOption>, strings: UiString
 @Composable
 internal fun FlightPulseSummary(flight: SavedFlightOption, history: List<SavedFlightOption>?, strings: UiStrings) {
     val outcome = remember(flight) { flight.pulseOutcome() }
-    val preview = remember(history, flight) { history?.let { newFleetType(it, flight) } }
+    val reading = LocalPulseSession.current?.get(flight)
+    val tail = if (reading != null && reading.fresh(pulseClock())) reading.registration?.trim()?.uppercase() else null
+    // The existing potential card owns aircraft types and country previews.
+    val preview = remember(history, tail) {
+        history?.let { io.tripventory.shared.flight.newFleetTail(it, tail) }
+    }
     fun signed(minutes: Long) = if (minutes > 0) "+$minutes" else minutes.toString()
     if (outcome != null && (outcome.departureMinutes != 0L || outcome.arrivalMinutes != 0L)) {
         Column(Modifier.testTag("pulse-outcome"), verticalArrangement = Arrangement.spacedBy(4.dp)) {

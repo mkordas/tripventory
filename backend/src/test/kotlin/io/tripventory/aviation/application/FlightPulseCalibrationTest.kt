@@ -31,6 +31,10 @@ class FlightPulseCalibrationTest {
             assertEquals(0.0, score.calibrationError, .000001)
             assertTrue(result.enabled)
             assertEquals(listOf(0, 21, 79), result.probabilities)
+            val missing = late.take(100).map { it.copy(occurrence = "LATE-" + it.occurrence) }
+            val sparse = FlightPulseCalibration.evaluate(training + test + missing, split, asOf, horizon, 60)
+            assertEquals(2.0 / 3, requireNotNull(sparse.report).coverage)
+            assertFalse(sparse.enabled)
             val drift = test.map { it.copy(forecastMinutes = 140) }
             assertFalse(FlightPulseCalibration.evaluate(training + drift, split, asOf, horizon, 60).enabled)
             assertFalse(FlightPulseCalibration.evaluate(training + test.take(10), split, asOf, horizon, 60).enabled)

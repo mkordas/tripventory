@@ -42,7 +42,7 @@ internal class FlightPulseSession {
             val label = data.receivedAtUtc.orEmpty().take(16).replace('T', ' ')
             (listOf(GateChange(received, label, "$before → $after")) + changes).take(12)
         } else changes
-        byFlight[flight.id] = PulseReading(flight.rowVersion, received, after,
+        byFlight[flight.id] = PulseReading(flight.rowVersion, received, after, data.registration,
             data.revisedArrivalUtc?.let(::parseInstantMillis), history,
             if (changed) received else prior?.changedAt?.takeIf { after != null && before == after })
     }
@@ -51,12 +51,12 @@ internal class FlightPulseSession {
 internal data class GateChange(val at: Long, val utc: String, val description: String)
 
 internal data class PulseReading(
-    val rowVersion: Long, val received: Long, val gate: String?, val revisedArrival: Long?,
+    val rowVersion: Long, val received: Long, val gate: String?, val registration: String?, val revisedArrival: Long?,
     val changes: List<GateChange>, val changedAt: Long?,
 ) {
     fun accepts(data: FlightDetailTimesDto): Boolean {
         val stamp = data.receivedAtUtc?.let(::parseInstantMillis) ?: return false
-        return stamp > received || stamp == received && gate == data.departure?.gate &&
+        return stamp > received || stamp == received && gate == data.departure?.gate && registration == data.registration &&
             revisedArrival == data.revisedArrivalUtc?.let(::parseInstantMillis)
     }
 

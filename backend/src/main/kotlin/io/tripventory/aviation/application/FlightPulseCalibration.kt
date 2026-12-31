@@ -49,17 +49,21 @@ internal object FlightPulseCalibration {
         samples: List<PulseSample>, split: Instant, asOf: Instant, horizon: Int, forecastMinutes: Int,
     ): PulseCalibration {
         require(horizon in horizons && split < asOf)
-        val selected = samples.asSequence().filter {
-            it.licensed && it.occurrence.isNotBlank() && it.available in it.actual..asOf &&
-                it.issued < it.actual && it.issued <= it.scheduled.minusSeconds(horizon * 60L)
-        }.groupBy { it.occurrence }.values.mapNotNull { rows ->
-            if (rows.any { it.scheduled != rows.first().scheduled || it.actual != rows.first().actual }) return@mapNotNull null
-            val latest = rows.maxOf { it.issued }
-            rows.filter { it.issued == latest }.distinct().singleOrNull()
+        val eligible = samples.asSequence().filter {
+            it.licensed && it.occurrence.isNotBlank() && it.available in it.actual..asOf
+        }.groupBy { it.occurrence }.values.filter { rows ->
+            rows.all { it.scheduled == rows.first().scheduled && it.actual == rows.first().actual }
         }
-        val errors = selected.filter { it.available < split && it.forecastMinutes != null }.map { it.residual() }
-        val test = selected.filter { it.issued >= split }
-        val covered = test.filter { it.forecastMinutes != null }
+        fun cutoff(row: PulseSample) = row.scheduled.minusSeconds(horizon * 60L)
+        fun select(rows: List<PulseSample>): PulseSample? {
+            val candidates = rows.filter { it.issued < it.actual && it.issued <= cutoff(it) }
+            val latest = candidates.maxOfOrNull { it.issued } ?: return null
+            return candidates.filter { it.issued == latest }.distinct().singleOrNull()
+        }
+        val errors = eligible.mapNotNull(::select)
+            .filter { it.available < split && it.forecastMinutes != null }.map { it.residual() }
+        val test = eligible.filter { cutoff(it.first()) >= split }
+        val covered = test.mapNotNull(::select).filter { it.issued >= split && it.forecastMinutes != null }
         if (errors.isEmpty() || covered.isEmpty()) return PulseCalibration(horizon, null, false)
         val low = errors.quantile(.1)
         val high = errors.quantile(.9)

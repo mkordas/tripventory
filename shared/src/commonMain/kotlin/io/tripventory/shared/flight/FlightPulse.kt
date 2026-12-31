@@ -95,11 +95,11 @@ fun nextPulseFlight(history: List<SavedFlightOption>, now: Long): SavedFlightOpt
             else flight to start
         }.minWithOrNull(compareBy({ it.second }, { it.first.id }))?.first
 
-/** A preview only. Rebuild when history or the assigned type changes. */
-fun newFleetType(history: List<SavedFlightOption>, flight: SavedFlightOption): String? {
-    val type = flight.aircraftTypeCode?.trim()?.uppercase()?.takeIf(String::isNotEmpty) ?: return null
-    if (flight.status != "PLANNED") return null
+/** Preview only. PersonalFleet omits untyped tails, so include those registrations separately. */
+fun newFleetTail(history: List<SavedFlightOption>, assigned: String?): String? {
+    val tail = assigned?.trim()?.uppercase()?.takeIf(String::isNotEmpty) ?: return null
     val flown = history.filter { it.status == "COMPLETED" }.distinctBy { it.id }
         .map { FlownAircraft(it.aircraftTypeCode, it.actualAircraftRegistration) }
-    return type.takeUnless { PersonalFleet.build(flown, emptyMap()).any { entry -> entry.typeCode == type } }
+    if (flown.any { it.typeCode.isNullOrBlank() && it.registration?.trim()?.uppercase() == tail }) return null
+    return tail.takeUnless { PersonalFleet.build(flown, emptyMap()).any { entry -> entry.tails.any { it.first == tail } } }
 }

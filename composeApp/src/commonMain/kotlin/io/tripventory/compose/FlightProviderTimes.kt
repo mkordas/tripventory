@@ -38,7 +38,7 @@ internal fun FlightProviderTimes(
         var unavailable by remember { mutableStateOf(false) }
         val reading = session?.get(flight)
         val changes = reading?.changes.orEmpty()
-        val now = maxOf(pulseClock(), kotlin.time.Clock.System.now().toEpochMilliseconds())
+        val now = pulseClock()
         val data = times
         val received = data?.receivedAtUtc?.let(::parseInstantMillis)
         val age = received?.takeIf { it <= now }?.let { (now - it) / 60_000 }

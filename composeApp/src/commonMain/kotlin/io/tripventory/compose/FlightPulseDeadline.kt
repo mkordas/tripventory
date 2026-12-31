@@ -23,17 +23,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.parseInstantMillis
+import io.tripventory.shared.domain.plannedConnectionLeg
 import io.tripventory.shared.flight.PulseDeadline
 import io.tripventory.shared.flight.PulsePath
 import io.tripventory.shared.flight.PulseRisk
 import io.tripventory.shared.flight.PulseWindow
 import io.tripventory.shared.flight.limitingMargin
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.offsetAt
 import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Duration.Companion.hours
 
 private data class DeadlineInput(
     val date: String = "", val time: String = "", val minimum: String = "", val maximum: String = "",
@@ -42,10 +39,7 @@ private data class DeadlineInput(
 // Reject skipped and repeated local times. No device-zone fallback.
 internal fun pulseDeadlineInstant(date: String, time: String, zoneId: String): Long? = runCatching {
     val local = LocalDateTime.parse("${date}T$time")
-    val zone = TimeZone.of(zoneId)
-    val instant = local.toInstant(zone)
-    val offsets = listOf(-24, 0, 24).map { zone.offsetAt(instant + it.hours) }.distinct()
-    offsets.map { local.toInstant(it) }.singleOrNull { it.toLocalDateTime(zone) == local }?.toEpochMilliseconds()
+    actualFlightOffsets(local, zoneId)?.singleOrNull()?.let { local.toInstant(it).toEpochMilliseconds() }
 }.getOrNull()
 
 private val labels = mapOf(
@@ -71,7 +65,9 @@ internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) 
     var kind by remember(flight.id) { mutableStateOf(PulseDeadline.GATE) }
     val input = inputs[kind] ?: DeadlineInput()
     val now = pulseClock()
+    val departure = flight.plannedConnectionLeg()?.departureUtcMillis
     val revised = session?.get(flight)?.takeIf { it.fresh(now) }?.revisedArrival
+        ?.takeIf { departure != null && it > departure }
     val zone = flight.arrivalZone
     val paths = inputs.mapNotNull { (type, fields) ->
         val stop = pulseDeadlineInstant(fields.date, fields.time, zone) ?: return@mapNotNull null
