@@ -29,7 +29,7 @@ These sources are not named in catalogue headers but are included in the registe
 | `ourairports` | Airport CSV import for the world catalogue |
 | `open_meteo` | Airport and flight weather summaries from public coordinates |
 | `carto_osm` | Explore basemap tiles (with on-map attribution when enabled) |
-| `openstreetmap_own_tiles` | Our own map tiles for areas saved offline, Poland only |
+| `openstreetmap_own_tiles` | Our own map files for countries saved offline |
 
 ## Register entries
 
@@ -73,7 +73,7 @@ These sources are not named in catalogue headers but are included in the registe
 - **Licence:** map data © OpenStreetMap contributors under [ODbL 1.0](https://www.openstreetmap.org/copyright); the images are our own
 - **URL:** https://www.openstreetmap.org/copyright, copied from a [Protomaps daily build](https://docs.protomaps.com/basemaps/downloads)
 - **Attribution:** © OpenStreetMap contributors
-- **Where shown:** Explore map attribution control (`explore-map-attribution`) while a saved area is on screen; see `scripts/map-tiles/README.md`.
+- **Where shown:** Explore map attribution control (`explore-map-attribution`) while a saved country is on screen; see `scripts/map-tiles/README.md`.
 
 ### `unesco_datahub`
 

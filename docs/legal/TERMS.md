@@ -36,7 +36,7 @@ The app integrates services you interact with under their own terms:
 | Google | Authentication | `AuthSessionController` |
 | Open-Meteo | Weather | `AirportWeather.kt` |
 | CARTO / OSM | Map tiles | `OsmBasemap` stack |
-| OpenStreetMap, drawn and hosted by us | Map areas saved for offline use, Poland only | `OfflineRegionSource.kt` |
+| OpenStreetMap, drawn and hosted by us | Country maps saved for offline use | `OfflineRegionSource.kt` |
 | Google Gemini (optional) | Paste-to-structure parsing | `GeminiTravelParserAdapter` |
 
 Your use of those services may be subject to separate agreements.

@@ -1,23 +1,7 @@
 #!/usr/bin/env python3
-"""Render our own map tiles for one region from an OpenStreetMap extract.
-
-  extract:  go-pmtiles extract https://build.protomaps.com/<yyyymmdd>.pmtiles poland.pmtiles --bbox="$(render.py --print-box)" --maxzoom=13
-  render:   python3 render.py poland.pmtiles out/
-
-Writes out/<z>/<x>/<y>.png, 512 px for a 256 dp tile, plus out/manifest.json. Every tile that touches the
-region's box exists. See README.md for the licence and how the tiles are published.
-"""
-import argparse
-import hashlib
-import json
-import math
-import multiprocessing
+"""The look of our own map tiles, drawn with Mapnik from an OpenStreetMap extract. Used by pack.py."""
 import pathlib
-import time
 
-# west, south, east, north. Must equal PolandTiles.COVERAGE in OfflineRegionSource.kt.
-REGIONS = {"poland": (14.07, 48.95, 24.2, 54.9)}
-ATTRIBUTION = "© OpenStreetMap contributors"
 TILE = 512
 META = 8  # tiles per block side; labels are placed once per block, so they never break at a tile edge
 BUFFER = 256
@@ -119,83 +103,23 @@ def style_xml(source, z):
     return (f'<Map srs="epsg:3857" background-color="{WATER}" buffer-size="{BUFFER}">' + "".join(layers) + "</Map>")
 
 
-def tile_range(box, z):
-    """Inclusive tile columns and rows that touch the box."""
-    n = 1 << z
-    west, south, east, north = box
-
-    def row(lat):
-        return (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n
-    return (int((west + 180) / 360 * n), int((east + 180) / 360 * n), int(row(north)), int(row(south)))
-
-
-def blocks(box, first, last):
-    for z in range(first, last + 1):
-        x0, x1, y0, y1 = tile_range(box, z)
-        for bx in range(x0 - x0 % META, x1 + 1, META):
-            for by in range(y0 - y0 % META, y1 + 1, META):
-                yield z, bx, by, (x0, x1, y0, y1)
-
-
 _maps = {}
 
 
 def render_block(job):
+    """Draws the wanted (x, y) tiles of one block. Returns {(z, x, y): png}."""
     import mapnik
-    source, out, (z, bx, by, (x0, x1, y0, y1)) = job
+    source, z, bx, by, wanted = job
     n = 1 << z
     side = min(META, n)
-    if z not in _maps:
+    if (source, z) not in _maps:
         if not _maps:
             mapnik.register_fonts(str(FONTS))
-        _maps[z] = mapnik.Map(side * TILE, side * TILE)
-        mapnik.load_map_from_string(_maps[z], style_xml(source, z))
+        _maps[source, z] = mapnik.Map(side * TILE, side * TILE)
+        mapnik.load_map_from_string(_maps[source, z], style_xml(source, z))
+    area = _maps[source, z]
     span = 2 * WORLD / n
-    _maps[z].zoom_to_box(mapnik.Box2d(bx * span - WORLD, WORLD - (by + side) * span, (bx + side) * span - WORLD, WORLD - by * span))
+    area.zoom_to_box(mapnik.Box2d(bx * span - WORLD, WORLD - (by + side) * span, (bx + side) * span - WORLD, WORLD - by * span))
     image = mapnik.Image(side * TILE, side * TILE)
-    mapnik.render(_maps[z], image, 2.0)  # 2.0: sizes above are in dp, pixels are doubled
-    count = size = 0
-    for x in range(max(bx, x0), min(bx + side, x1 + 1)):
-        for y in range(max(by, y0), min(by + side, y1 + 1)):
-            data = image.view((x - bx) * TILE, (y - by) * TILE, TILE, TILE).to_string("png8:c=64:z=9")
-            path = pathlib.Path(out, str(z), str(x), f"{y}.png")
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
-            count, size = count + 1, size + len(data)
-    return z, count, size
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("source", type=pathlib.Path, nargs="?")
-    parser.add_argument("out", type=pathlib.Path, nargs="?")
-    parser.add_argument("--region", choices=REGIONS, default="poland")
-    parser.add_argument("--min-zoom", type=int, default=3)
-    parser.add_argument("--max-zoom", type=int, default=13)
-    parser.add_argument("--box", type=lambda text: tuple(map(float, text.split(","))), help="smaller box, for trying a style")
-    parser.add_argument("--print-box", action="store_true", help="print the region's box for the extract, then stop")
-    args = parser.parse_args()
-    if args.print_box:
-        print(",".join(map(str, REGIONS[args.region])))
-        return
-    if not args.source or not args.out:
-        parser.error("source and out are required")
-    box = args.box or REGIONS[args.region]
-    jobs = [(str(args.source.resolve()), str(args.out), block) for block in blocks(box, args.min_zoom, args.max_zoom)]
-    totals, started = {}, time.time()
-    with multiprocessing.Pool() as pool:
-        for z, count, size in pool.imap_unordered(render_block, jobs):
-            tiles, size_so_far = totals.get(z, (0, 0))
-            totals[z] = (tiles + count, size_so_far + size)
-    for z, (count, size) in sorted(totals.items()):
-        print(f"z{z}: {count} tiles, {size / 1e6:.1f} MB, {size / count / 1000:.1f} KB each")
-    print(f"{sum(c for c, _ in totals.values())} tiles, {sum(s for _, s in totals.values()) / 1e6:.0f} MB in {time.time() - started:.0f} s")
-    args.out.joinpath("manifest.json").write_text(json.dumps({
-        "region": args.region, "box": box, "minZoom": args.min_zoom, "maxZoom": args.max_zoom, "tilePixels": TILE,
-        "attribution": ATTRIBUTION, "sourceSha256": hashlib.file_digest(args.source.open("rb"), "sha256").hexdigest(),
-        "tiles": {z: {"count": count, "bytes": size} for z, (count, size) in sorted(totals.items())},
-    }, indent=2) + "\n")
-
-
-if __name__ == "__main__":
-    main()
+    mapnik.render(area, image, 2.0)  # 2.0: sizes above are in dp, pixels are doubled
+    return {(z, x, y): image.view((x - bx) * TILE, (y - by) * TILE, TILE, TILE).to_string("png8:c=64:z=9") for x, y in wanted}

@@ -1,12 +1,31 @@
-# Our own map tiles
+# Our own offline maps
 
-`render.py` draws map images from OpenStreetMap data, for areas people save to use offline. Only Poland for now ([OD-66](../../docs/architecture/OWNER_DECISIONS.md)). The live map still uses CARTO.
+These scripts draw one offline map file per country from OpenStreetMap data ([OD-67](../../docs/architecture/OWNER_DECISIONS.md)). The app downloads the file of a country and uses it without a connection. The live map still uses CARTO.
+
+- `pack.py` plans, draws and packs a country.
+- `render.py` holds the map style and draws the images.
+
+## What a file holds
+
+The whole country, as detailed as 1,000 map images allow, then its largest cities down to street level (zoom 13) until 1,600 images. Vatican City is street level everywhere; the United States are complete to zoom 7 with 19 cities below that. The parts of the United Kingdom, Bonaire and similar groups share the file of their parent. Antarctica has none.
+
+| Country | Whole country to zoom | Cities at street level | Images | Size |
+| --- | --- | --- | --- | --- |
+| Vatican City | 13 | – | 11 | 0.5 MB |
+| Singapore | 13 | – | 67 | 3.5 MB |
+| Fiji | 12 | 19 | 708 | 8.1 MB |
+| Cyprus | 13 | – | 595 | 16.3 MB |
+| Portugal | 11 | 82 | 1,595 | 64.2 MB |
+| Poland | 10 | 15 | 1,598 | 81.1 MB |
+| United States | 7 | 19 | 1,588 | 88.8 MB |
+
+A file starts with a list of its images, so the app reads that first and then only the parts it misses. Requests are ordinary HTTP ranges against a storage bucket; there is no server of ours.
 
 ## Source and licence
 
-The data is OpenStreetMap, under the Open Database License (ODbL). We copy Poland out of a [Protomaps daily build](https://docs.protomaps.com/basemaps/downloads), which is OpenStreetMap data already cut into map tiles, and draw our own images from it. Protomaps asks people to copy what they need and not to link to its files from an app, which is what this does.
+The data is OpenStreetMap, under the Open Database License (ODbL). We copy the parts we need out of a [Protomaps daily build](https://docs.protomaps.com/basemaps/downloads), which is OpenStreetMap data already cut into map tiles, and draw our own images from it. Protomaps asks people to copy what they need and not to link to its files from an app, which is what this does.
 
-- The app must show "© OpenStreetMap contributors". Every saved area stores that credit.
+- The app must show "© OpenStreetMap contributors". Every saved country stores that credit.
 - The images are ours to host and to let people save. If we ever publish a changed copy of the data itself, that copy must stay open.
 - The style is our own. Labels use the bundled Inter font (OFL). Mapnik (LGPL) runs only here and is not part of the app.
 - Do not draw the `landcover` layer without checking its credit first. It does not come from OpenStreetMap.
@@ -15,34 +34,33 @@ The data is OpenStreetMap, under the Open Database License (ODbL). We copy Polan
 ## Try it locally
 
 ```sh
-go install github.com/protomaps/go-pmtiles@v1.31.2
-go-pmtiles extract https://build.protomaps.com/<yyyymmdd>.pmtiles poland.pmtiles --bbox="$(python3 scripts/map-tiles/render.py --print-box)" --maxzoom=13
+go install github.com/protomaps/go-pmtiles@v1.31.2      # must be on PATH
 pip install -r scripts/map-tiles/requirements.txt
-python3 scripts/map-tiles/render.py poland.pmtiles out --min-zoom 8 --max-zoom 12 --box 20.85,52.1,21.2,52.35   # Warsaw only
+python3 scripts/map-tiles/pack.py --build <yyyymmdd> --out packs MCO POL
 ```
 
-Do not commit data or tiles.
+Poland takes a little over a minute on 4 cores. Do not commit data or map files.
 
 ## Set up hosting once
 
-This needs the owner, because it creates a public bucket that costs money. Estimate from the first render and list prices, to be confirmed on the bill:
+This needs the owner, because it creates a public bucket that costs money. Estimate from the countries above and list prices, to be confirmed on the bill:
 
-- About 68,000 images, 1.8 GB. Storage: about $0.04 a month. Uploading an edition: about $0.35.
-- Downloads: about $0.12 per GB, so less than one cent for the largest area a phone can save. The bucket is public, so keep a budget alert on the project.
+- At most 16 GB for the world, about $0.30 a month.
+- Downloads: about $0.12 per GB, so about one cent for a large country. The bucket is public, so keep a budget alert on the project.
 
 ```sh
 gcloud storage buckets create gs://$BUCKET --project=$PROJECT --location=europe-west3 --uniform-bucket-level-access
 gcloud storage buckets add-iam-policy-binding gs://$BUCKET --member=allUsers --role=roles/storage.objectViewer
-echo '[{"origin":["*"],"method":["GET"],"responseHeader":["Content-Type"],"maxAgeSeconds":86400}]' > cors.json
+echo '[{"origin":["*"],"method":["GET"],"responseHeader":["Range","Content-Range","Content-Length","Content-Type"],"maxAgeSeconds":86400}]' > cors.json
 gcloud storage buckets update gs://$BUCKET --cors-file=cors.json
 gcloud storage buckets add-iam-policy-binding gs://$BUCKET --member=serviceAccount:$PUBLISHER --role=roles/storage.objectUser
 ```
 
-In the GitHub environment `map-tiles`, set the variables `MAP_TILES_BUCKET`, `MAP_TILES_SERVICE_ACCOUNT` and `GCP_WORKLOAD_IDENTITY_PROVIDER`.
+Browsers need the `Range` headers in that list. In the GitHub environment `map-tiles`, set the variables `MAP_TILES_BUCKET`, `MAP_TILES_SERVICE_ACCOUNT` and `GCP_WORKLOAD_IDENTITY_PROVIDER`.
 
 ## Publish an edition
 
-1. Run the workflow **Publish our map tiles** with a recent build date and `publish` on.
-2. Put the address it prints into `PolandTiles.BASE_URL` in `OfflineRegionSource.kt` and open a pull request. That switches the feature on.
+1. Run the workflow **Publish our map tiles** with a recent build date and `publish` on. To try it first, name a few countries and leave `publish` off.
+2. Download `offline_countries.json` from the finished run and replace the file of that name in `composeApp/src/commonMain/composeResources/files/map/` in a pull request. That switches the feature on; no code changes.
 
-A new edition retires areas saved from the old one, so people download them again.
+A new edition retires the countries saved from the old one, so people download them again.

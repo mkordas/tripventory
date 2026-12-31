@@ -841,6 +841,7 @@ fun App(
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
         io.tripventory.compose.story.LocalStoryScope provides storyScope,
     ) {
+    io.tripventory.compose.explore.map.OfflineMapsForTrips(state.savedFlights.takeIf { flightHistoryAvailability.hasKnownTotal }, airportCatalogue, airportRevision)
     Column(Modifier.fillMaxSize()) {
     if (googleAccount?.isDemo == true && signOutProvider != null) {
         TripventoryTheme {

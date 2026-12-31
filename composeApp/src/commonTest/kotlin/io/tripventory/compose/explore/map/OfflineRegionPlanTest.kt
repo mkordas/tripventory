@@ -1,10 +1,6 @@
 package io.tripventory.compose.explore.map
 
 import io.tripventory.compose.map.WorldMapRing
-import io.tripventory.shared.explore.GeoBounds
-import kotlin.math.PI
-import kotlin.math.atan
-import kotlin.math.sinh
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -12,16 +8,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class OfflineRegionPlanTest {
-    private fun lon(x: Double, z: Int) = x / (1 shl z) * 360.0 - 180.0
-    private fun lat(y: Double, z: Int) = atan(sinh(PI * (1.0 - 2.0 * y / (1 shl z)))) * 180.0 / PI
-    private fun cells(runs: List<TileRun>) = TilePlan(runs).keys().map { it.x to it.y }.toSet()
-
-    /** Closed ring through tile coordinates of level [z]. */
-    private fun ring(z: Int, vararg points: Pair<Double, Double>): WorldMapRing {
-        val coordinates = points.flatMap { (x, y) -> listOf(lon(x, z).toFloat(), lat(y, z).toFloat()) }.toFloatArray()
-        return WorldMapRing("SYNTH", coordinates, -180f, 180f, -85f, 85f)
-    }
-
     @Test
     fun indexFollowsPlanOrderAndRejectsTilesOutside() {
         val plan = TilePlan(listOf(TileRun(3, 2, 1, 3), TileRun(3, 2, 6, 7), TileRun(4, 5, 0, 1)))
@@ -35,52 +21,49 @@ class OfflineRegionPlanTest {
         shorter.keys().forEach { assertEquals(plan.indexOf(it), shorter.indexOf(it)) }
     }
 
+    /** The bytes `scripts/map-tiles/pack.py` writes; its test checks the same example. */
     @Test
-    fun boundsCoverExactlyTheTouchedTiles() {
-        val z = 5
-        val inside = GeoBounds(south = lat(11.9, z), west = lon(4.1, z), north = lat(10.1, z), east = lon(6.5, z))
-        assertEquals((4..6).flatMap { x -> (10..11).map { x to it } }.toSet(), cells(boundsLevel(inside, z)))
-        assertEquals(1 shl 6, TilePlan(boundsLevel(GeoBounds.WORLD, 3)).size)
+    fun headerSaysWhereEachTileStarts() {
+        val json = """{"runs":[[3,2,4,5],[4,5,9,9]],"sizes":[10,20,30]}"""
+        val bytes = "TVP1".encodeToByteArray() + byteArrayOf(0, 0, 0, json.length.toByte()) + json.encodeToByteArray()
+        val head = assertNotNull(OfflinePackHead.decode(bytes))
+        assertEquals(listOf(TileKey(3, 4, 2), TileKey(3, 5, 2), TileKey(4, 9, 5)), head.plan.keys())
+        assertEquals(listOf(0L, 10L, 30L, 60L), (0..3).map { head.start(it) - bytes.size })
+        assertEquals(listOf(0..1, 2..2), head.batches(listOf(0, 1, 2), target = 30))
+        assertEquals(listOf(0..0, 2..2), head.batches(listOf(0, 2), target = 100)) // never re-reads a saved tile
+        assertEquals(listOf(0..0, 1..1, 2..2), head.batches(listOf(0, 1, 2), target = 1)) // a large tile goes alone
+        assertNull(OfflinePackHead.decode(bytes.copyOf(bytes.size - 1)))
+        assertNull(OfflinePackHead.decode("<html>not found</html>".encodeToByteArray()))
+        assertNull(OfflinePackHead.decode(bytes.decodeToString().replace("20,30]", "20]  ").encodeToByteArray()))
     }
 
     @Test
-    fun boundsAcrossTheAntimeridianKeepBothSidesOnly() {
-        val z = 4
-        val fiji = GeoBounds(south = lat(8.9, z), west = lon(15.2, z), north = lat(8.1, z), east = lon(0.8, z))
-        assertTrue(fiji.crossesAntimeridian)
-        assertEquals(setOf(15 to 8, 0 to 8), cells(boundsLevel(fiji, z)))
+    fun indexIsEmptyUntilAnEditionIsPublished() {
+        assertNull(OfflineCountryCatalogue.decode("""{"baseUrl":null,"countries":{}}"""))
+        assertNull(OfflineCountryCatalogue.decode("""{"baseUrl":"http://plain.example/x","countries":{"POL":{"head":99,"levels":[[3,1,9]]}}}"""))
+        val text = """{"baseUrl":"https://maps.example/world/20261231/","countries":{"POL":""" +
+            """{"head":13808,"levels":[[3,1,3000],[4,2,6000],[5,4,90000]],"base":4,"cities":["Warszawa"],"cityCount":15}}}"""
+        val catalogue = assertNotNull(OfflineCountryCatalogue.decode(text))
+        assertEquals("20261231", catalogue.edition)
+        val pack = catalogue.packs.getValue("POL")
+        assertEquals(15, pack.cityCount)
+        assertEquals(5, pack.detailFor(1_000_000))
+        assertEquals(4, pack.detailFor(50_000)) // whole levels only
+        assertNull(pack.detailFor(1_000))
+        assertTrue(pack.storedBytes(4) in 12_000..13_000)
     }
 
-    @Test
-    fun outlineFillsTheInsideAndLeavesOutTheBoundingBoxCorner() {
-        // An L in tile units of level 5: the notch x 13..15, y 10..12 belongs to the box but not to the shape.
-        val shape = ring(5, 10.5 to 10.5, 12.5 to 10.5, 12.5 to 13.5, 15.5 to 13.5, 15.5 to 15.5, 10.5 to 15.5)
-        val expected = (10..12).flatMap { x -> (10..15).map { x to it } } + (13..15).flatMap { x -> (13..15).map { x to it } }
-        assertEquals(expected.toSet(), cells(outlineLevel(listOf(shape), 5)))
-    }
+    private fun box(west: Float, south: Float, east: Float, north: Float) =
+        WorldMapRing("SYNTH", floatArrayOf(west, south, east, south, east, north, west, north), west, east, south, north)
 
     @Test
-    fun outlineKeepsAThinDiagonalAndAnEnclaveHole() {
-        val sliver = ring(5, 2.2 to 2.2, 5.8 to 5.8, 5.7 to 5.8)
-        val tiles = cells(outlineLevel(listOf(sliver), 5))
-        assertTrue((2..5).all { (it to it) in tiles }, tiles.toString())
-        val outer = ring(5, 10.5 to 10.5, 19.5 to 10.5, 19.5 to 19.5, 10.5 to 19.5)
-        val hole = ring(5, 12.5 to 12.5, 17.5 to 12.5, 17.5 to 17.5, 12.5 to 17.5)
-        val filled = cells(outlineLevel(listOf(outer, hole), 5))
-        assertTrue((15 to 15) !in filled)
-        assertTrue((11 to 15) in filled && (12 to 15) in filled && (18 to 18) in filled)
-    }
-
-    @Test
-    fun levelsAreAddedWholeUntilTheLimit() {
-        val area = GeoBounds(south = 46.0, west = 7.0, north = 47.0, east = 8.0)
-        val small = assertNotNull(planLevels(10, 10) { boundsLevel(area, it) })
-        val large = assertNotNull(planLevels(10, 100) { boundsLevel(area, it) })
-        assertTrue(small.size <= 10 && large.size <= 100)
-        assertTrue(small.maxZoom < large.maxZoom)
-        assertEquals(OFFLINE_MIN_TILE_ZOOM, large.runs.first().z)
-        assertEquals(cells(boundsLevel(area, small.maxZoom)), cells(small.runs.filter { it.z == small.maxZoom }))
-        assertNull(planLevels(10, 63) { boundsLevel(GeoBounds.WORLD, it) })
-        assertNull(planLevels(10, 100) { outlineLevel(emptyList(), it) })
+    fun outlineKeepsTheMainlandLargeAndJoinsTheAntimeridian() {
+        val split = countryOutline(listOf(box(170f, -5f, 180f, 5f), box(-180f, -5f, -175f, 5f)))
+        assertEquals(2, split.size)
+        assertEquals(0f, split.flatten().minOf { it.x }, 0.01f)
+        assertEquals(1f, split.flatten().maxOf { it.x }, 0.01f)
+        assertEquals(split[0].maxOf { it.x }, split[1].minOf { it.x }, 0.01f)
+        assertEquals(1, countryOutline(listOf(box(0f, 40f, 10f, 50f), box(-60f, 3f, -59f, 4f))).size)
+        assertTrue(countryOutline(emptyList()).isEmpty())
     }
 }

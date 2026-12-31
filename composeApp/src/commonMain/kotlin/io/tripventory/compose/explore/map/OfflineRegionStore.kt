@@ -16,10 +16,13 @@ import kotlinx.serialization.json.Json
 import kotlin.io.encoding.Base64
 import kotlin.random.Random
 
-/** Space for all regions together. Smaller on Web, where the browser store is mirrored in memory. */
+/** Space for all countries together. Smaller on Web, where the browser store is mirrored in memory. */
 internal expect val offlineRegionLimitBytes: Long
 
-internal const val MAX_OFFLINE_REGIONS: Int = 6
+/** Upper bound for one country; the largest files need about 125 MiB. */
+private const val MAX_REGION_BYTES = 160L * 1024 * 1024
+
+internal const val MAX_OFFLINE_REGIONS: Int = 24
 internal const val MAX_OFFLINE_REGION_TILES: Int = 2_000
 
 @Serializable
@@ -41,9 +44,10 @@ internal data class OfflineRegion(
     val slot: Int,
     val sourceId: String,
     val edition: String,
-    /** Map key of the country the region was saved for or around; null over open sea. */
-    val territoryKey: String?,
-    val wholeCountry: Boolean,
+    /** Map key of the saved country. */
+    val territoryKey: String,
+    /** Downloaded for an upcoming flight, not asked for by hand. Only these make room for others. */
+    val automatic: Boolean,
     val runs: List<TileRun>,
     val credits: List<TileCredit>,
     val state: OfflineRegionState,
@@ -63,7 +67,11 @@ internal fun OfflineRegion.drawable(nowMs: Long): Boolean =
 private const val CLOCK_SLACK_MS = 24L * 60 * 60 * 1000
 private const val TOUCH_INTERVAL_MS = 60L * 60 * 1000
 
-internal enum class TileWrite { STORED, REGION_FULL, STORAGE_FULL, GONE }
+internal enum class TileWrite { STORED, STORAGE_FULL, GONE }
+
+/** What the account chose about automatic downloads. [declined] holds trip countries removed or cancelled by hand. */
+@Serializable
+internal data class OfflineTripChoices(val automatic: Boolean? = null, val declined: Set<String> = emptySet())
 
 /**
  * Downloaded map tiles in their own platform blob store, with a checksummed index in a [ChunkedLocalStore].
@@ -73,7 +81,7 @@ internal enum class TileWrite { STORED, REGION_FULL, STORAGE_FULL, GONE }
  * altered bytes, reads as missing rather than as the wrong place. The index is written before the first tile
  * and only marks a region finished once every tile reads back.
  *
- * [owner] is the signed-in account. Saved areas show where someone looked, so another account on the same
+ * [owner] is the signed-in account. Saved countries show where someone travels, so another account on the same
  * device starts empty.
  */
 internal class OfflineRegionStore(
@@ -82,7 +90,7 @@ internal class OfflineRegionStore(
     private val dispatcher: CoroutineDispatcher,
     private val clockMs: () -> Long,
     val totalLimit: Long = offlineRegionLimitBytes,
-    val regionLimit: Long = totalLimit / 2,
+    val regionLimit: Long = minOf(totalLimit / 2, MAX_REGION_BYTES),
 ) {
     init { require(regionLimit in 1..totalLimit) }
 
@@ -90,6 +98,7 @@ internal class OfflineRegionStore(
     private val json = Json { ignoreUnknownKeys = true }
     private val serializer = ListSerializer(OfflineRegion.serializer())
     private val index = ChunkedLocalStore(storage, "tripventory.regions.index")
+    private val choices = ChunkedLocalStore(storage, "tripventory.regions.choices")
     private var regions: List<OfflineRegion> = emptyList()
     private val plans = HashMap<String, TilePlan>()
 
@@ -100,6 +109,7 @@ internal class OfflineRegionStore(
         if (saved == null) {
             // First use, another account or an unreadable index. Slots make every leftover reachable.
             repeat(MAX_OFFLINE_REGIONS) { clearSlot(it) }
+            if (choices.storedLabel() != owner) choices.clear()
             regions = emptyList()
             save()
             return@locked regions
@@ -117,18 +127,32 @@ internal class OfflineRegionStore(
 
     suspend fun list(): List<OfflineRegion> = locked { regions }
 
-    /** Reserves a slot and records the region before any tile exists. Null when the device refuses to save it. */
+    suspend fun choices(): OfflineTripChoices = locked {
+        choices.read()?.takeIf { choices.storedLabel() == owner }
+            ?.let { runCatching { json.decodeFromString(OfflineTripChoices.serializer(), it) }.getOrNull() } ?: OfflineTripChoices()
+    }
+
+    suspend fun choose(value: OfflineTripChoices) = locked {
+        choices.write(json.encodeToString(OfflineTripChoices.serializer(), value), owner)
+    }
+
+    /**
+     * Reserves a slot and room for [expectedBytes], then records the region before any tile exists. Null when
+     * there is no room: maps saved by hand are never removed for another one.
+     */
     suspend fun begin(
-        source: OfflineTileSource, plan: TilePlan, territoryKey: String?, wholeCountry: Boolean, expiresAt: Long,
+        source: OfflineTileSource, plan: TilePlan, territoryKey: String, automatic: Boolean, expiresAt: Long, expectedBytes: Long,
     ): OfflineRegion? = locked {
         require(plan.size in 1..MAX_OFFLINE_REGION_TILES)
-        while (regions.size >= MAX_OFFLINE_REGIONS) if (!evict(null)) return@locked null
+        while (regions.size >= MAX_OFFLINE_REGIONS || regions.sumOf { it.bytes } + expectedBytes > totalLimit) {
+            if (!evict(null, automatic)) return@locked null
+        }
         val slot = (0 until MAX_OFFLINE_REGIONS).first { free -> regions.none { it.slot == free } }
         val now = clockMs()
         val region = OfflineRegion(
             id = Random.nextLong(1, Long.MAX_VALUE).toString(36), slot = slot,
             sourceId = source.id, edition = source.edition,
-            territoryKey = territoryKey, wholeCountry = wholeCountry,
+            territoryKey = territoryKey, automatic = automatic,
             runs = plan.runs, credits = source.credits, state = OfflineRegionState.PARTIAL,
             bytes = 0, createdAt = now, expiresAt = expiresAt, usedAt = now,
         )
@@ -140,6 +164,13 @@ internal class OfflineRegionStore(
         }
     }
 
+    /** Asked for by hand after all: it stays when the trip is over and never makes room for another map. */
+    suspend fun keep(id: String) = locked {
+        val region = find(id)?.takeIf { it.automatic } ?: return@locked
+        replace(region.copy(automatic = false))
+        save()
+    }
+
     /** Tiles still to fetch, coarsest first. Reads and verifies every stored one, and counts the space again. */
     suspend fun missing(id: String): List<TileKey> = locked {
         val region = find(id)?.let { it.copy(bytes = storedBytes(it)) } ?: return@locked emptyList()
@@ -147,15 +178,14 @@ internal class OfflineRegionStore(
         plan(region).keys().filterIndexed { at, key -> decode(region, at, key) == null }
     }
 
-    /** Stores one tile, removing expired and then least recently used other regions when space is needed. */
+    /** Stores one tile. Expired maps and, for a map asked for by hand, automatic ones make room when needed. */
     suspend fun putTile(id: String, key: TileKey, bytes: ByteArray): TileWrite = locked {
         val region = find(id) ?: return@locked TileWrite.GONE
         val at = plan(region).indexOf(key)
         if (at < 0) return@locked TileWrite.GONE
         val value = encode(region, key, bytes)
         val growth = value.length - storedSize(region.slot, at)
-        if (region.bytes + growth > regionLimit) return@locked TileWrite.REGION_FULL
-        while (regions.sumOf { it.bytes } + growth > totalLimit) if (!evict(id)) return@locked TileWrite.STORAGE_FULL
+        while (regions.sumOf { it.bytes } + growth > totalLimit) if (!evict(id, region.automatic)) return@locked TileWrite.STORAGE_FULL
         while (true) {
             try {
                 storage.putString(tileKey(region.slot, at), value)
@@ -163,7 +193,7 @@ internal class OfflineRegionStore(
             } catch (error: Throwable) {
                 // Browser storage errors can arrive as JavaScript exceptions on Wasm.
                 if (error is CancellationException || error is Error) throw error
-                if (error.message?.contains("quota", ignoreCase = true) != true || !evict(id)) return@locked TileWrite.STORAGE_FULL
+                if (error.message?.contains("quota", ignoreCase = true) != true || !evict(id, region.automatic)) return@locked TileWrite.STORAGE_FULL
             }
         }
         replace(checkNotNull(find(id)).let { it.copy(bytes = it.bytes + growth) })
@@ -174,21 +204,6 @@ internal class OfflineRegionStore(
         val region = find(id) ?: return@locked null
         val at = plan(region).indexOf(key)
         if (at < 0) null else decode(region, at, key)
-    }
-
-    /** Ends the region at [zoom], removing finer tiles, so a pack that reached its size limit is still complete. */
-    suspend fun trimTo(id: String, zoom: Int): Boolean = locked {
-        val region = find(id) ?: return@locked false
-        val before = plan(region)
-        val after = before.through(zoom)
-        if (after.size == 0) return@locked false
-        // The shorter plan goes first: tiles past its end are unreachable even if removal is interrupted.
-        val freed = (after.size until before.size).sumOf { storedSize(region.slot, it) }
-        plans.remove(id)
-        replace(region.copy(runs = after.runs, bytes = region.bytes - freed))
-        if (!save()) return@locked false
-        clearSlot(region.slot, from = after.size)
-        true
     }
 
     /** Marks the region finished once every tile is durably stored and reads back; otherwise it stays as it was. */
@@ -225,9 +240,10 @@ internal class OfflineRegionStore(
         regions = emptyList()
         plans.clear()
         index.clear()
+        choices.clear()
         repeat(MAX_OFFLINE_REGIONS) { clearSlot(it) }
         storage.awaitPersistence()
-        check(index.storedLabel() == null && (0 until MAX_OFFLINE_REGIONS).all(::slotEmpty)) { "Map regions remain on the device" }
+        check(index.storedLabel() == null && choices.storedLabel() == null && (0 until MAX_OFFLINE_REGIONS).all(::slotEmpty)) { "Map regions remain on the device" }
     }
 
     /** One storage step at a time, off the UI thread. A started step always completes, so counts stay true. */
@@ -245,9 +261,9 @@ internal class OfflineRegionStore(
     private fun save(): Boolean =
         index.write(json.encodeToString(serializer, regions), owner) == LocalWriteResult.Stored
 
-    private fun evict(active: String?): Boolean {
+    private fun evict(active: String?, forAutomatic: Boolean): Boolean {
         val now = clockMs()
-        val victim = regions.filter { it.id != active }
+        val victim = regions.filter { it.id != active && (now >= it.expiresAt || it.automatic && !forAutomatic) }
             .minWithOrNull(compareBy({ now < it.expiresAt }, { it.usedAt })) ?: return false
         remove(victim.id)
         return true
@@ -263,9 +279,8 @@ internal class OfflineRegionStore(
         save()
     }
 
-    /** Covers the whole slot, not only the current plan, so an interrupted trim leaves nothing behind. */
-    private fun clearSlot(slot: Int, from: Int = 0) {
-        for (at in from until MAX_OFFLINE_REGION_TILES) {
+    private fun clearSlot(slot: Int) {
+        for (at in 0 until MAX_OFFLINE_REGION_TILES) {
             // Looking first spares the browser thousands of empty delete transactions.
             if (stored(slot, at) != null) bestEffort { storage.remove(tileKey(slot, at)) }
         }

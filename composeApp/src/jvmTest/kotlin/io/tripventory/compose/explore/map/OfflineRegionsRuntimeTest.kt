@@ -1,6 +1,5 @@
 package io.tripventory.compose.explore.map
 
-import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,14 +36,13 @@ class OfflineRegionsRuntimeTest {
             bytes[18] = 1
             bytes[22] = 1
         }
-        val sources = listOf(syntheticRegionSource(Clock.System.now()) { TileFetchResult.Ok(png) })
-        val view = OfflineRegionTarget.View(GeoBounds(south = 46.0, west = 7.0, north = 47.0, east = 8.0), null)
+        val sources = listOf(syntheticRegionSource(Clock.System.now(), listOf(SyntheticPack("CHE", 6.0, 45.8, 10.5, 47.8) { png })))
         try {
             for (account in listOf("synthetic-a", "synthetic-b")) withContext(main) {
                 val regions = assertNotNull(OfflineRegionsRuntime.forAccount(account, sources))
                 assertEquals(regions, OfflineRegionsRuntime.forAccount(account, sources))
                 assertTrue(regions.regions.isEmpty())
-                regions.start(view)
+                regions.start("CHE")
                 withTimeout(20_000) { while (regions.busy) delay(10) }
                 assertEquals(OfflineRegionState.READY, regions.regions.single().state)
                 assertTrue(files() > 2)

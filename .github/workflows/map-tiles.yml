@@ -1,15 +1,18 @@
 name: Publish our map tiles
 
-# Started by hand, about once a year. Draws the Poland tiles for saved map areas (OD-66) and uploads them as a new
-# edition. The app keeps using the edition named in PolandTiles.BASE_URL until a pull request changes it.
+# Started by hand, about once a year. Draws one offline map file per country (OD-67) and uploads them as a new edition.
+# The app keeps using the edition named in offline_countries.json until a pull request replaces that file.
 on:
   workflow_dispatch:
     inputs:
       build:
         description: Protomaps daily build to use, yyyymmdd (builds are kept for about a week)
         required: true
+      countries:
+        description: Country keys to try out, such as "POL PRT". Empty builds the whole world
+        default: ''
       publish:
-        description: Upload the tiles. Otherwise only draw them and report their size
+        description: Upload the files. Otherwise only draw them and report their size
         type: boolean
         default: false
 
@@ -21,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  poland:
+  draw:
     if: github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
     environment: map-tiles
     runs-on: ubuntu-24.04
@@ -29,10 +32,24 @@ jobs:
       contents: read
       id-token: write
     timeout-minutes: 180
+    strategy:
+      # One failed part can be run again on its own.
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
     env:
       BUILD: ${{ inputs.build }}
+      COUNTRIES: ${{ inputs.countries }}
+      PUBLISH: ${{ inputs.publish }}
+      PART: ${{ matrix.part }}
       BUCKET: ${{ vars.MAP_TILES_BUCKET }}
     steps:
+      - name: Check the input
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^20[0-9]{6}$ ]]
+          [[ "$COUNTRIES" =~ ^[A-Z_\ ]*$ ]]
+          if [[ "$PUBLISH" == true && -n "$COUNTRIES" ]]; then echo "An edition holds every country"; exit 1; fi
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
@@ -43,18 +60,19 @@ jobs:
         with:
           go-version: '1.27'
           cache: false
-      - name: Copy Poland out of the OpenStreetMap build
+      - name: Draw the maps
         run: |
           set -euo pipefail
-          [[ "$BUILD" =~ ^20[0-9]{6}$ ]]
           go install github.com/protomaps/go-pmtiles@v1.31.2
-          "$(go env GOPATH)/bin/go-pmtiles" extract "https://build.protomaps.com/$BUILD.pmtiles" "$RUNNER_TEMP/poland.pmtiles" \
-            --bbox="$(python3 scripts/map-tiles/render.py --print-box)" --maxzoom=13
-      - name: Draw the tiles
-        run: |
-          set -euo pipefail
+          PATH="$(go env GOPATH)/bin:$PATH"
           pip install -r scripts/map-tiles/requirements.txt
-          python3 scripts/map-tiles/render.py "$RUNNER_TEMP/poland.pmtiles" "$RUNNER_TEMP/tiles"
+          mkdir -p "$RUNNER_TEMP/packs"
+          if [[ -z "$COUNTRIES" ]]; then
+            python3 scripts/map-tiles/pack.py --build "$BUILD" --out "$RUNNER_TEMP/packs" --shard "$PART/8"
+          elif [[ "$PART" == 0 ]]; then
+            read -ra keys <<< "$COUNTRIES"
+            python3 scripts/map-tiles/pack.py --build "$BUILD" --out "$RUNNER_TEMP/packs" "${keys[@]}"
+          fi
       - uses: google-github-actions/auth@v3
         if: inputs.publish
         with:
@@ -62,16 +80,50 @@ jobs:
           service_account: ${{ vars.MAP_TILES_SERVICE_ACCOUNT }}
       - uses: google-github-actions/setup-gcloud@v3
         if: inputs.publish
-      - name: Upload the edition
+      - name: Upload this part
         if: inputs.publish
         run: |
           set -euo pipefail
           [[ "$BUCKET" =~ ^[a-z0-9][a-z0-9._-]+$ ]]
-          target="gs://$BUCKET/poland/$BUILD"
-          # An edition never changes once it is out: phones and browsers keep its tiles for a year.
-          # The manifest goes up last, so its presence means the edition is complete.
-          if gcloud storage ls "$target/manifest.json" >/dev/null 2>&1; then echo "Edition $BUILD already exists"; exit 1; fi
-          mv "$RUNNER_TEMP/tiles/manifest.json" "$RUNNER_TEMP/manifest.json"
-          gcloud storage cp --recursive --cache-control='public, max-age=31536000, immutable' "$RUNNER_TEMP/tiles/*" "$target/"
-          gcloud storage cp "$RUNNER_TEMP/manifest.json" "$target/manifest.json"
-          echo "https://storage.googleapis.com/$BUCKET/poland/$BUILD" >> "$GITHUB_STEP_SUMMARY"
+          # A published file never changes: an app may have read half of it. --no-clobber keeps the first upload.
+          gcloud storage cp --no-clobber --cache-control='public, max-age=31536000, immutable' \
+            "$RUNNER_TEMP"/packs/*.pack "gs://$BUCKET/countries/$BUILD/"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: index-${{ matrix.part }}
+          path: ${{ runner.temp }}/packs/*.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  index:
+    needs: draw
+    environment: map-tiles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      BUILD: ${{ inputs.build }}
+      BUCKET: ${{ vars.MAP_TILES_BUCKET }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: index-*
+          path: ${{ runner.temp }}/index
+          merge-multiple: true
+      - name: Write the index the app bundles
+        run: |
+          set -euo pipefail
+          python3 scripts/map-tiles/pack.py --index "$RUNNER_TEMP/index" \
+            --base-url "https://storage.googleapis.com/$BUCKET/countries/$BUILD" > offline_countries.json
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json
+          packs = json.load(open("offline_countries.json"))["countries"]
+          size = sum(level[2] for pack in packs.values() for level in pack["levels"])
+          print(f"{len(packs)} countries, {size / 1e9:.1f} GB. Put offline_countries.json from this run into the app.")
+          PY
+      - uses: actions/upload-artifact@v5
+        with:
+          name: offline_countries
+          path: offline_countries.json

@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Mouse
+import com.microsoft.playwright.assertions.LocatorAssertions
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.LoadState
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -13,14 +14,16 @@ import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.net.URI
+import java.time.LocalDate
 import java.util.Base64
 import javax.imageio.ImageIO
 
-/** Saved map areas in a real browser, with generated tiles only. No tile provider is configured or contacted. */
+/** Saved country maps in a real browser, with generated tiles only. No tile provider is configured or contacted. */
 class OfflineRegionsWebE2ETest : WebE2ESupport() {
     private val map get() = page.locator("#explore-sight-map")
     private val openList get() = page.locator("#offline-regions-open")
-    private val status get() = page.locator("#offline-region-status")
+    private val status get() = page.locator("#offline-region-status-$HERE")
+    private val failure get() = page.locator("#offline-region-failure-$HERE")
     private val externalHosts = mutableSetOf<String>()
 
     /** An invented chart pattern: warm paper with a grid, far from every Atlas colour. */
@@ -83,11 +86,8 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
         assertThat(credit).containsText("Tripventory test tiles")
     }
 
-    private fun saveView() {
-        openList()
-        page.locator("#offline-region-save-view").press()
-        assertThat(status).containsText("available until", READY)
-    }
+    /** An action of the country under the map: save, cancel, resume or remove. */
+    private fun act(action: String) = page.locator("#offline-region-$action-$HERE").press()
 
     /** Runs [action] on the browser store of saved tiles: `(store, keys)` with every key present. */
     private fun onTileStore(action: String): Any? = page.evaluate(
@@ -118,15 +118,15 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
-    fun `a saved area draws with its credit while disconnected and leaves nothing when removed`() = withFailureArtifact {
+    fun `a saved country draws with its credit while disconnected and leaves nothing when removed`() = withFailureArtifact {
         openMap(remaining = 6, then = "hold")
         val atlas = savedMapFraction()
         assertTrue(atlas < 0.05, "The Atlas must not look like the generated tiles: $atlas")
         assertThat(page.locator("#explore-map-attribution")).hasCount(0)
         openList()
-        page.locator("#offline-region-save-view").press()
+        act("save")
         assertThat(status).containsText("Downloading")
-        assertThat(page.locator("#offline-region-cancel")).isVisible()
+        assertThat(page.locator("#offline-region-cancel-$HERE")).isVisible()
         captureEvidence("offline-regions-saving-wide")
         supply(remaining = 1_000)
         assertThat(status).containsText("available until", READY)
@@ -158,8 +158,8 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
         }
 
         openList()
-        page.locator("#offline-region-remove").press()
-        assertThat(status).hasCount(0)
+        act("remove")
+        assertThat(page.locator("#offline-region-save-$HERE")).isVisible()
         closeList()
         map.scrollComposeIntoView()
         page.waitForCondition { savedMapFraction() < 0.05 }
@@ -174,20 +174,20 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
     fun `an interrupted download resumes after a reload and a damaged tile is repaired`() = withFailureArtifact {
         openMap(remaining = 6)
         openList()
-        page.locator("#offline-region-save-view").press()
-        assertThat(page.locator("#offline-region-failure")).containsText("Connection lost", READY)
+        act("save")
+        assertThat(failure).containsText("Connection lost", READY)
         assertThat(status).containsText("Paused")
         captureEvidence("offline-regions-interrupted-phone")
         closeList()
         map.scrollComposeIntoView()
-        assertTrue(savedMapFraction() < 0.05, "An unfinished area must not be drawn")
+        assertTrue(savedMapFraction() < 0.05, "An unfinished country must not be drawn")
 
-        // The init script grants six more tiles, then the test lets the rest through.
+        // The init script grants six more requests, then the test lets the rest through.
         reloadMap()
         supply(remaining = 1_000)
         openList()
         assertThat(status).containsText("Paused")
-        page.locator("#offline-region-resume").press()
+        act("resume")
         assertThat(status).containsText("available until", READY)
         captureEvidence("offline-regions-saved-phone")
         closeList()
@@ -197,11 +197,11 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
         assertTrue(damaged.toInt() > 6)
         reloadMap()
         openList()
-        assertThat(page.locator("#offline-region-failure")).containsText("damaged", READY)
+        assertThat(failure).containsText("damaged", READY)
         supply(remaining = 1_000)
-        page.locator("#offline-region-resume").press()
+        act("resume")
         assertThat(status).containsText("available until", READY)
-        assertThat(page.locator("#offline-region-failure")).hasCount(0)
+        assertThat(failure).hasCount(0)
         closeList()
         awaitSavedMap()
         assertEquals(emptySet<String>(), externalHosts)
@@ -209,13 +209,12 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
-    fun `cancelling removes the area and without a permitted source there is nothing to save`() = withFailureArtifact {
+    fun `cancelling removes the country and without a permitted source there is nothing to save`() = withFailureArtifact {
         openMap(remaining = 6, then = "hold")
         openList()
-        page.locator("#offline-region-save-view").press()
-        page.locator("#offline-region-cancel").press()
-        assertThat(status).hasCount(0)
-        assertThat(page.locator("#offline-region-save-view")).isEnabled()
+        act("save")
+        act("cancel")
+        assertThat(page.locator("#offline-region-save-$HERE")).isVisible()
         page.waitForCondition { (onTileStore("return keys.length;") as Number).toInt() == 0 }
         closeList()
 
@@ -225,7 +224,35 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
         assertEquals(emptySet<String>(), externalHosts)
     }
 
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `an upcoming flight downloads its country once switched on`() = withFailureArtifact {
+        val day = LocalDate.now().plusDays(20)
+        seedManualFlight("LH1363", "KRK", "FRA", "${day}T08:00", "${day}T09:40", status = "PLANNED")
+        seedManualFlight("SQ325", "FRA", "SIN", "${day}T21:00", "${day.plusDays(1)}T16:00", status = "PLANNED")
+        openMap(remaining = 1_000)
+        openList()
+        val trip = page.locator("#offline-trip-status-SGP")
+        assertThat(trip).isVisible(LocatorAssertions.IsVisibleOptions().setTimeout(30_000.0))
+        // A browser waits to be asked; phones do this by default.
+        assertThat(page.locator("#offline-trip-save-DEU")).isVisible()
+        page.locator("#offline-trips-automatic").press()
+        assertThat(trip).containsText("available until", READY)
+        assertThat(page.locator("#offline-trip-status-DEU")).containsText("available until")
+        captureEvidence("offline-regions-trips-phone")
+
+        page.fillCompose("Find a country", "norw", testTagOverride = "offline-regions-search")
+        assertThat(page.locator("#offline-region-NOR")).isVisible()
+        assertThat(page.locator("#offline-region-$HERE")).hasCount(0)
+        page.locator("#offline-region-save-NOR").press()
+        assertThat(page.locator("#offline-region-status-NOR")).containsText("available until", READY)
+        assertEquals(emptySet<String>(), externalHosts)
+    }
+
     private companion object {
-        val READY = com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(30_000.0)
+        /** The country in the middle of the map when it opens, zoomed in five times. */
+        const val HERE = "GHA"
+        val READY = LocatorAssertions.ContainsTextOptions().setTimeout(30_000.0)
     }
 }
