@@ -12,6 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.platform.testTag
 import io.tripventory.compose.map.FlightZoomedRouteMap
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -130,11 +133,12 @@ internal fun PulseRotation(
                     Modifier.testTag("pulse-forecast"), style = MaterialTheme.typography.titleMedium)
             }
             val own = flight.originIata.orEmpty() to flight.destinationIata.orEmpty()
-            var selected by remember(session, flight.id, data.assignmentRevision, legs.map { it.number }) {
-                mutableStateOf(inbound?.let { it.from to it.to } ?: own)
+            var selectedIndex by remember(session, flight.id, data.assignmentRevision, legs.map { it.number }) {
+                mutableStateOf(if (inbound != null) 1 else 0)
             }
             var more by remember(session, flight.id, data.assignmentRevision) { mutableStateOf(false) }
             val routes = listOf(own) + legs.map { it.from to it.to }
+            val focused = routes.getOrNull(selectedIndex) ?: own
             val airspace = RouteAirspace.current
             val map = remember(routes, airports, airspace) {
                 FlightRouteMapBuilder.build(routes.map { FlightRouteInput("PLANNED", it.first, it.second) },
@@ -144,8 +148,10 @@ internal fun PulseRotation(
             }
             val timeline: @Composable () -> Unit = {
                 Column {
-                    TextButton({ selected = own }, Modifier.heightIn(min = 48.dp).testTag("radar-own"), shape = MaterialTheme.shapes.small) {
-                        Text(label("own") + " · " + flight.flightNumber + " · " + own.first + "  >  " + own.second)
+                    TextButton({ selectedIndex = 0 }, Modifier.heightIn(min = 48.dp).semantics { selected = selectedIndex == 0 }.testTag("radar-own"), shape = MaterialTheme.shapes.small) {
+                        Text(label("own") + " · " + flight.flightNumber + " · " + own.first + "  >  " + own.second,
+                            color = if (selectedIndex == 0) colors.primary else colors.onSurface,
+                            textDecoration = if (selectedIndex == 0) TextDecoration.Underline else null)
                     }
                     legs.take(if (more) 5 else 2).forEachIndexed { index, leg ->
                         val where = airports[leg.to]?.timeZoneId ?: "UTC"
@@ -156,11 +162,12 @@ internal fun PulseRotation(
                             leg.runway != null -> label("runway")
                             else -> strings.text(UiTextAviation.PULSE_SCHEDULED)
                         }
-                        TextButton({ selected = leg.from to leg.to }, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .testTag("radar-leg-$index")) {
+                        TextButton({ selectedIndex = index + 1 }, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .semantics { selected = selectedIndex == index + 1 }.testTag("radar-leg-$index")) {
                             Column(Modifier.fillMaxWidth()) {
                                 Text(leg.number + " · " + port(leg.from) + "  >  " + port(leg.to),
-                                    color = if (selected == (leg.from to leg.to)) colors.primary else colors.onSurface)
+                                    textDecoration = if (selectedIndex == index + 1) TextDecoration.Underline else null,
+                                    color = if (selectedIndex == index + 1) colors.primary else colors.onSurface)
                                 leg.status?.let { Text(pulseStatus(it, strings), color = colors.onSurfaceVariant) }
                                 if (at != null) Text(kind + " " + pulseTime(at, where) + " · " + where +
                                     (delta?.takeIf { it != 0L }?.let { "  " + (if (it > 0) "+" else "") + it + " min" } ?: ""),
@@ -175,8 +182,8 @@ internal fun PulseRotation(
                 }
             }
             val route: @Composable () -> Unit = {
-                if (map.routes.isNotEmpty()) FlightZoomedRouteMap(map, selected.first + "  >  " + selected.second,
-                    Modifier.testTag("radar-map-${selected.first}-${selected.second}"), focus = selected)
+                if (map.routes.isNotEmpty()) FlightZoomedRouteMap(map, focused.first + "  >  " + focused.second,
+                    Modifier.testTag("radar-map-${focused.first}-${focused.second}"), focus = focused)
             }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 if (maxWidth >= 740.dp * LocalDensity.current.fontScale) Row {

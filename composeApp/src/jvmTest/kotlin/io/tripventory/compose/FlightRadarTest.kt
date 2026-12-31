@@ -81,8 +81,12 @@ class FlightRadarTest {
                 } == true })
                 click("pulse-rotation")
                 render("open")
+                fun selectedRoutes() = nodes().filter { it.config.getOrNull(SemanticsProperties.Selected) == true }
+                    .mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }.filter { it.startsWith("radar-") }
+                assertTrue(selectedRoutes() == listOf("radar-leg-0"))
                 click("radar-own")
                 render("selected")
+                assertTrue(selectedRoutes() == listOf("radar-own"))
                 assertTrue(nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-map-MXP-KRK" })
                 click("radar-leg-0")
                 render("inbound")
