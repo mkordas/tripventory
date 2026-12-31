@@ -131,8 +131,8 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         frameCard()
     }
 
-    private fun frameCard() {
-        val card = page.locator("#flight-best-window")
+    private fun frameCard(tag: String = "flight-best-window") {
+        val card = page.locator("#$tag")
         card.scrollComposeInMainList()
         val bounds = checkNotNull(card.boundingBox())
         val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
@@ -239,12 +239,15 @@ class BestWindowWebE2ETest : WebE2ESupport() {
 
     private fun openCityLightsFlight(kind: String) {
         page.addInitScript("""localStorage.setItem("tripventory.ui.language", "de");""")
-        installCityLightsRoute(mixed = kind == "mixed")
+        if (kind != "noclock") installCityLightsRoute(mixed = kind == "mixed")
         val body = when (kind) {
             "night" -> seedManualFlight("LO3004", "KRK", "CDG", "2032-12-21T23:30", "2032-12-22T01:30", status = "PLANNED")
             // The real backend interprets these in the actual airport zones (CET in March before DST).
             "mixed" -> seedManualFlight("LO3004", "KRK", "CDG", "2032-03-20T18:00", "2032-03-20T20:00", status = "PLANNED")
-            else -> seedManualFlight("LO3004", "KRK", "CDG", "2032-12-21", "2032-12-21", timePrecision = "DATE_ONLY", status = "PLANNED")
+            // The real API accepts a date-only record only as completed history.
+            "noclock" -> seedManualFlight("LO3004", "KRK", "CDG", "2020-12-21", "2020-12-21",
+                timePrecision = "DATE_ONLY", status = "COMPLETED")
+            else -> error("Unknown city lights scenario: $kind")
         }
         val seeded = JsonParser.parseString(body).asJsonObject
         if (kind == "mixed") {
@@ -258,11 +261,18 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         }
         val id = seeded.get("id").asString
         page.navigate("$webBaseUrl/#/flights/$id")
-        page.locator("#flight-best-window-verdict").waitFor()
         if (kind == "noclock") {
-            page.locator("#flight-best-window").getByText("Die Flugzeit ist unbekannt. Einige Orte liegen beim Überflug vielleicht im Dunkeln.").waitFor()
+            // Capture an actual historical record without claiming the future-only Best Window card.
+            // BestWindowCardJvmTest separately exercises the defensive unknown-time WindowPanel.
+            val note = page.locator("#flight-detail-date-only-note")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(note).containsText(
+                "Nur Datum: Die Zeiten dieses Flugs sind nicht bekannt und werden weder angezeigt noch erfunden.",
+            )
+            frameCard("flight-detail-date-only-note")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-best-window")).hasCount(0)
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-best-window-city-lights")).hasCount(0)
         } else {
+            page.locator("#flight-best-window-verdict").waitFor()
             page.locator("#flight-best-window-city-lights").waitFor()
             page.locator("#flight-best-window-city-30000000-0000-4000-8000-000000001266").waitFor()
             if (kind == "mixed") {
@@ -271,8 +281,8 @@ class BestWindowWebE2ETest : WebE2ESupport() {
                     page.locator("#flight-best-window-city-30000000-0000-4000-8000-000000001267"),
                 ).hasCount(0)
             }
+            frameCard()
         }
-        frameCard()
     }
 
     @Test
