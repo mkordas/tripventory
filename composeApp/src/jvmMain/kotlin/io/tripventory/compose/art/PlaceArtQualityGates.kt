@@ -13,51 +13,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-internal sealed interface ValidateMode {
-    data class Shard(val shardName: String) : ValidateMode
-    data object Final : ValidateMode
-}
-
-internal data class G1Metrics(
-    val occupancyRatio: Double,
-    val subjectOccupancyRatio: Double,
-    val spanPreservationRatio: Double,
-    val downsampleIoU: Double,
-    val solidPixelsDark24: Int,
-    val solidPixelsLight24: Int,
-    val connectedComponents24: Int
-)
-
-internal data class G1Result(
-    val artKey: String,
-    val passed: Boolean,
-    val metrics: G1Metrics?,
-    val errors: List<String>
-)
-
-internal data class G2PairScore(
-    val leftKey: String,
-    val rightKey: String,
-    val iou: Double,
-    val siblings: Boolean,
-    val iconDiffDark: Double?,
-    val iconDiffLight: Double?
-)
-
-internal data class ValidationReport(
-    val modeLabel: String,
-    val totalTargetRows: Int,
-    val reviewedCount: Int,
-    val drawnCount: Int,
-    val briefedCount: Int,
-    val rejectedCount: Int,
-    val errors: List<String>,
-    val g1MetricsByKey: Map<String, G1Metrics> = emptyMap(),
-    val flaggedNearDuplicates: List<G2PairScore> = emptyList()
-) {
-    val passed: Boolean get() = errors.isEmpty()
-}
-
 internal object PlaceArtG1Gate {
     const val MIN_OCCUPANCY = 0.70
     const val MAX_OCCUPANCY = 0.92
@@ -587,6 +542,11 @@ internal object PlaceArtValidator {
         val allRows = edition.shards.values.flatMap { it.registryRows }
         val (siblingGroups, siblingErrors) = PlaceArtG2Gate.buildSiblingGroups(allRows)
         errors += siblingErrors
+        if (mode == ValidateMode.Featured) {
+            errors += PlaceArtFeaturedEdition.identityErrors(edition)
+        }
+        val requireReviewed = mode == ValidateMode.Final || mode == ValidateMode.Featured
+        val featuredKeys = PlaceArtFeaturedEdition.CANONICAL_KEYS.toSet()
 
         val targetRowsByShard: Map<String, List<ArtRegistryRow>> = when (mode) {
             is ValidateMode.Shard -> {
@@ -608,6 +568,11 @@ internal object PlaceArtValidator {
                     errors += "Canonical bijection mismatch in --final: missing=${missing.size}, extra=${extra.size}"
                 }
                 edition.shards.mapValues { (_, s) -> s.registryRows }
+            }
+            ValidateMode.Featured -> {
+                edition.shards.mapValues { (_, s) ->
+                    s.registryRows.filter { it.artKey in featuredKeys }
+                }.filterValues { it.isNotEmpty() }
             }
         }
 
@@ -655,7 +620,7 @@ internal object PlaceArtValidator {
             val shardData = edition.shards.getValue(shardName)
             val briefsByKey = shardData.briefRows.associateBy { it.artKey }
 
-            if (!(mode is ValidateMode.Shard && mode.shardName == "golden")) {
+            if (!(mode is ValidateMode.Shard && mode.shardName == "golden") && mode != ValidateMode.Featured) {
                 val shardSvgDir = File(edition.artRoot, "places/$shardName")
                 if (shardSvgDir.isDirectory) {
                     val expectedKeys = shardData.registryRows.map { it.artKey }.toSet()
@@ -699,17 +664,17 @@ internal object PlaceArtValidator {
                     "BRIEFED" -> {
                         if (row.sourceHash.isNotEmpty()) errors += "${row.artKey}: BRIEFED row must not have source_hash"
                         if (shardSvg.isFile) errors += "${row.artKey}: BRIEFED row must not have an SVG file (${shardSvg.path})"
-                        if (mode == ValidateMode.Final) errors += "${row.artKey}: --final requires REVIEWED, found BRIEFED"
+                        if (requireReviewed) errors += "${row.artKey}: ${reviewedGateLabel(mode)} requires REVIEWED, found BRIEFED"
                     }
                     "REJECTED" -> {
                         if (row.sourceHash.isNotEmpty() && (!SHA256_RE.matches(row.sourceHash) || !svgFile.isFile || sha256Hex(svgFile) != row.sourceHash)) {
                             errors += "${row.artKey}: REJECTED source_hash does not match SVG bytes"
                         }
-                        if (mode == ValidateMode.Final) errors += "${row.artKey}: --final cannot pass with REJECTED row"
+                        if (requireReviewed) errors += "${row.artKey}: ${reviewedGateLabel(mode)} cannot pass with REJECTED row"
                     }
                     "DRAWN", "REVIEWED" -> {
-                        if (mode == ValidateMode.Final && row.status != "REVIEWED") {
-                            errors += "${row.artKey}: --final requires REVIEWED, found ${row.status}"
+                        if (requireReviewed && row.status != "REVIEWED") {
+                            errors += "${row.artKey}: ${reviewedGateLabel(mode)} requires REVIEWED, found ${row.status}"
                         }
                         if (!svgFile.isFile) {
                             errors += "${row.artKey}: ${row.status} requires existing SVG (${svgFile.path})"
@@ -771,9 +736,14 @@ internal object PlaceArtValidator {
             }
         }
 
+        if (mode == ValidateMode.Featured && (total != PlaceArtFeaturedEdition.DENOMINATOR || reviewed != PlaceArtFeaturedEdition.DENOMINATOR)) {
+            errors += "Featured edition requires ${PlaceArtFeaturedEdition.DENOMINATOR}/${PlaceArtFeaturedEdition.DENOMINATOR} REVIEWED originals, found REVIEWED=$reviewed of $total"
+        }
+
         val modeLabel = when (mode) {
             is ValidateMode.Shard -> "shard:${mode.shardName}"
             ValidateMode.Final -> "final"
+            ValidateMode.Featured -> "featured"
         }
         return ValidationReport(
             modeLabel = modeLabel,
@@ -787,6 +757,9 @@ internal object PlaceArtValidator {
             flaggedNearDuplicates = flaggedPairs
         )
     }
+
+    private fun reviewedGateLabel(mode: ValidateMode): String =
+        if (mode == ValidateMode.Featured) "--featured" else "--final"
 
     private fun validateReviewedEvidence(
         edition: LoadedEdition,

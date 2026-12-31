@@ -6,10 +6,17 @@ final class TripventoryLaunchTests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        XCTAssertTrue(
-            app.staticTexts["Your travel in numbers"].waitForExistence(timeout: 30),
-            "The shared Compose screen should appear after the Xcode host launches"
-        )
+        // The dashboard now has separate empty and populated layouts, and
+        // the title includes the active period for returning travellers.
+        // Confirm the real Overview screen, not only the old English exact title.
+        let overview = app.descendants(matching: .any)["navigation-overview"].firstMatch
+        guard overview.waitForExistence(timeout: 20) else {
+            XCTFail("The shared Compose navigation must appear after the Xcode host launches")
+            return
+        }
+        overview.tap()
+        XCTAssertTrue(chromeOverviewReady(app, timeout: 30),
+                      "Overview must render its real atlas title and empty invitation or period figures")
     }
     func testSharedExploreKeepsPackagedMapWithoutACartoKey() {
         let app = XCUIApplication()
@@ -182,8 +189,16 @@ final class TripventoryLaunchTests: XCTestCase {
         }
         let app = XCUIApplication()
         app.launch()
-        guard app.staticTexts["Your travel in numbers"].waitForExistence(timeout: 30) else {
+        guard chromeOverviewReady(app, timeout: 30) else {
             XCTFail("Normal local Overview must launch before native chrome evidence")
+            return
+        }
+        // This is a genuine OS permission alert from the previous failure.
+        // Do not tap or suppress it: normal startup has no location user action.
+        let locationAlert = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            .alerts.matching(NSPredicate(format: "label CONTAINS[c] %@", "use your location")).firstMatch
+        guard !locationAlert.waitForExistence(timeout: 3) else {
+            XCTFail("Passive Overview launch unexpectedly requested location authorization")
             return
         }
         let worldmark = app.descendants(matching: .any)["overview-worldmark"].firstMatch
@@ -195,7 +210,7 @@ final class TripventoryLaunchTests: XCTestCase {
         guard chromeFramed(settings, in: app) else { return }
         settings.tap()
         let settingsBack = chromeElement(app, id: "settings-back", label: "Back")
-        let settingsHeading = chromeElement(app, id: "settings-heading", label: "Settings")
+        let settingsHeading = chromeElement(app, id: "settings-heading", label: "Settings", kind: .other)
         guard settingsHeading.waitForExistence(timeout: 15) else {
             XCTFail("Settings must be a real destination, not a navigation overlay")
             return
@@ -203,7 +218,7 @@ final class TripventoryLaunchTests: XCTestCase {
         try requireChromeLocalSession(app)
         guard chromeFramed(settingsBack, in: app) else { return }
         settingsBack.tap()
-        guard app.staticTexts["Your travel in numbers"].waitForExistence(timeout: 20) else {
+        guard chromeOverviewReady(app, timeout: 20) else {
             XCTFail("The local account check must return to Overview")
             return
         }
@@ -220,7 +235,7 @@ final class TripventoryLaunchTests: XCTestCase {
         let explore = chromeElement(app, id: "navigation-explore", label: "Explore")
         guard chromeFramed(explore, in: app) else { return }
         explore.tap()
-        let exploreMap = chromeElement(app, id: "explore-sight-map", label: "Explore map")
+        let exploreMap = chromeElement(app, id: "explore-sight-map", label: "Explore map", kind: .other)
         let exploreSettings = chromeElement(app, id: "navigation-options", label: "Settings")
         guard exploreMap.waitForExistence(timeout: 20),
               chromeFramed(exploreSettings, in: app), chromeFramed(explore, in: app) else {
@@ -244,7 +259,7 @@ final class TripventoryLaunchTests: XCTestCase {
         guard chromeFramed(addFlight, in: app) else { return }
         try requireChromeUnpopulatedFlights(app)
         addFlight.tap()
-        let origin = chromeElement(app, id: "origin-airport-field", label: "Origin airport or flight number")
+        let origin = chromeElement(app, id: "origin-airport-field", label: "Origin airport or flight number", kind: .textView)
         guard chromeFramed(origin, in: app) else { return }
         let flightFields = app.textFields
         for index in 0..<flightFields.count {
@@ -276,8 +291,27 @@ final class TripventoryLaunchTests: XCTestCase {
 #endif
     }
 
+    /// Verify the real period-aware atlas and content without navigating to it.
+    /// The title now includes the selected period; an exact old label is stale.
+    private func chromeOverviewReady(_ app: XCUIApplication, timeout: TimeInterval) -> Bool {
+        let title = app.staticTexts.matching(identifier: "overview-period-title").firstMatch
+        guard title.waitForExistence(timeout: timeout) else { return false }
+        let content = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == %@ OR identifier == %@", "overview-empty-capture", "overview-period-headline"
+        )).firstMatch
+        let deadline = ProcessInfo.processInfo.systemUptime + 15
+        repeat {
+            // One real OR query, without a nested waiter interrupting AX
+            // while it resolves an absent empty-state invitation.
+            if content.exists, ProcessInfo.processInfo.systemUptime <= deadline { return true }
+            guard ProcessInfo.processInfo.systemUptime + 0.35 <= deadline else { break }
+            Thread.sleep(forTimeInterval: 0.35)
+        } while ProcessInfo.processInfo.systemUptime < deadline
+        return false
+    }
+
     private func requireChromeLocalSession(_ app: XCUIApplication) throws {
-        let local = chromeElement(app, id: "settings-account-display-name", label: "Local session")
+        let local = chromeElement(app, id: "settings-account-display-name", label: "Local session", kind: .staticText)
         let signOut = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier == %@ OR label == %@", "settings-sign-out", "Sign out")
         ).firstMatch
@@ -301,54 +335,75 @@ final class TripventoryLaunchTests: XCTestCase {
         }
     }
 
-    /// Prefer the shared Compose accessibility identifier; use the existing
-    /// English accessible label when a native accessibility bridge omits it.
-    private func chromeElement(_ app: XCUIApplication, id: String, label: String) -> XCUIElement {
+    /// Native controls have stable accessibility identifiers. Query the actual
+    /// control type first so a slow hosted simulator does not scan every node.
+    /// Keep the identifier and English label fallbacks for bridge variations.
+    private func chromeElement(
+        _ app: XCUIApplication, id: String, label: String, kind: XCUIElement.ElementType = .button
+    ) -> XCUIElement {
+        let typed = app.descendants(matching: kind).matching(identifier: id).firstMatch
+        if typed.waitForExistence(timeout: 5) { return typed }
         let identified = app.descendants(matching: .any)[id].firstMatch
         return identified.waitForExistence(timeout: 5) ? identified : app.descendants(matching: .any)[label].firstMatch
     }
 
-    /// Require the real native visible frame and, for controls, a valid hit
-    /// target. When XCTest exposes the status bar, also assert its actual frame.
-    /// Full-screen attachments preserve the OS bar for independent visual review.
+    /// The actual native application frame and status bar, no synthetic insets.
+    /// If XCTest does not expose a status bar, full-screen attachments still
+    /// preserve OS chrome for visual review.
+    private func chromeWindowGeometry(_ app: XCUIApplication) -> (window: CGRect, status: CGRect?) {
+        let window = app.frame
+        let status = app.statusBars.firstMatch
+        return (window, status.exists ? status.frame : nil)
+    }
+
+    /// Verify two independently read native frames at least 350ms apart. A
+    /// timed predicate waiter can interrupt the nested XCUI query itself
+    /// (XCTFuture Code=1001 "Interrupted by waiter"), even while the control
+    /// remains visible. Do not fetch an element snapshot or nest such a waiter.
+    /// Keep the original 15-second settling budget without interrupting an
+    /// in-flight AX acquisition. Reject an observation that finishes too late.
     private func chromeFramed(_ element: XCUIElement, in app: XCUIApplication, actionable: Bool = true) -> Bool {
         guard element.waitForExistence(timeout: 15) else {
             XCTFail("Missing native chrome element")
             return false
         }
-        var previous: CGRect?
-        var stableSince: Date?
-        let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            guard element.exists, !actionable || element.isHittable else {
-                previous = nil
-                stableSince = nil
-                return false
+        var observation = "no native frame"
+        func sample() -> CGRect? {
+            // Accessibility existence alone is not actionable proof. Both
+            // observations must have the real native hit target.
+            let hit = actionable ? element.isHittable : element.exists
+            guard hit else {
+                observation = actionable ? "native control is not hittable" : "native element is missing"
+                return nil
             }
             let frame = element.frame
-            let window = app.frame
-            guard !frame.isEmpty, window.insetBy(dx: -1, dy: -1).contains(frame) else {
-                previous = nil
-                stableSince = nil
-                return false
-            }
-            let status = app.statusBars.firstMatch
-            if status.exists && !status.frame.isEmpty && frame.minY < status.frame.maxY - 1 {
-                previous = nil
-                stableSince = nil
-                return false
-            }
-            if previous != frame {
-                previous = frame
-                stableSince = Date()
-                return false
-            }
-            return stableSince.map { Date().timeIntervalSince($0) >= 0.35 } ?? false
-        }, object: nil)
-        guard XCTWaiter.wait(for: [settled], timeout: 15) == .completed else {
-            XCTFail("Native chrome did not settle into a visible safe frame")
-            return false
+            let geometry = chromeWindowGeometry(app)
+            observation = "frame=\(frame), hittable=\(hit), window=\(geometry.window), status=\(String(describing: geometry.status))"
+            guard !frame.isEmpty, !frame.isNull, !frame.isInfinite,
+                  !geometry.window.isEmpty, geometry.window.insetBy(dx: -1, dy: -1).contains(frame) else { return nil }
+            if let status = geometry.status, !status.isEmpty, frame.minY < status.maxY - 1 { return nil }
+            return frame
         }
-        return true
+        let deadline = ProcessInfo.processInfo.systemUptime + 15
+        repeat {
+            if let first = sample() {
+                // Sleeps only the test runner; the app, layout and system chrome
+                // keep running. This is a minimum separation between real samples,
+                // not extra time given to an unverified control.
+                guard ProcessInfo.processInfo.systemUptime + 0.35 <= deadline else { break }
+                Thread.sleep(forTimeInterval: 0.35)
+                guard ProcessInfo.processInfo.systemUptime <= deadline else { break }
+                if let second = sample(), second == first,
+                   ProcessInfo.processInfo.systemUptime <= deadline {
+                    return true
+                }
+            } else {
+                guard ProcessInfo.processInfo.systemUptime + 0.35 <= deadline else { break }
+                Thread.sleep(forTimeInterval: 0.35)
+            }
+        } while ProcessInfo.processInfo.systemUptime < deadline
+        XCTFail("Native chrome did not settle into a visible safe frame: \(observation)")
+        return false
     }
 
     private func attachChrome(_ name: String) {

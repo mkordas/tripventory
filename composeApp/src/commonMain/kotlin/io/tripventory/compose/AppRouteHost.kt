@@ -6,7 +6,6 @@ import io.tripventory.compose.flight.share.rememberInviteCount
 import io.tripventory.compose.records.MarginaliaShareDialog
 import io.tripventory.compose.records.rememberMarginaliaRouteShelf
 import io.tripventory.compose.records.marginaliaShelf
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.explore.lens.rememberTripSourcesValue
@@ -15,17 +14,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,11 +33,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material.icons.Icons
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -214,6 +208,14 @@ internal fun AppRouteHost(
         rememberLostToTimeShelf(activeAirportDirectoryApi, accountNamespace)
     } else null
     val selectedDestination = route.destination()
+    // One read: headline, sheet, All time.
+    val overviewLifetime = rememberOverviewLifetime(activeTravelDataApi, readCache, accountNamespace,
+        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
+        listOf(overviewRefreshKey, countryPrefsVersion, overviewVisitRevision))
+    val toggleOverviewSection: (OverviewSection) -> Unit = { section ->
+        overviewPrefs = overviewPrefs.toggled(section)
+        overviewPrefsStore.save(accountNamespace, overviewPrefs)
+    }
     val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
         selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
         googleAuthProvider, googleAccountState)
@@ -477,30 +479,25 @@ internal fun AppRouteHost(
                 onOpenEvidenceTarget = openEvidenceTarget,
                 refreshOfflineQueue = { controller.refreshPendingMutations() },
             )
-            val showFirstAtlasFirst = isOverviewPage &&
-                route != AppRoute.Trash && route !is AppRoute.TravelStory &&
+            val overviewVisible = isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory
+            val showFirstAtlasFirst = overviewVisible &&
                 io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
             val overviewAirportRankingVisible = !isFirstRunOverview && !showFirstAtlasFirst
-            val pendingFlightInviteCount = rememberInviteCount(flightShareApi, accountNamespace, isOverviewPage)
+            val inviteCount = rememberInviteCount(flightShareApi, accountNamespace, isOverviewPage)
             val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
                 (if (dashboardOverviewPanelVisible(dashboardState, disconnected)) 1 else 0) +
                 (if (!isFirstRunOverview) 1 else 0) +
-                (if (pendingFlightInviteCount > 0) 1 else 0) +
+                (if (inviteCount > 0) 1 else 0) +
                 (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0) +
                 (if (overviewAirportRankingVisible) 1 else 0)
-            val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+            val overviewLedgerDemanded = if (overviewVisible) {
                 rememberOverviewLedgerDemand(route, mainListState, accountNamespace)
             } else false
-            val overviewAnchorModifier = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+            val overviewAnchorModifier = if (overviewVisible) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             } else Modifier
-            // The browser accessibility scroller keeps its own native scroll offset and
-            // last-applied Compose position. Reusing its node for Overview and a detail
-            // route can reset only the native offset while leaving the restored canvas
-            // unchanged. Give the two surfaces independent composition identities, but
-            // keep their LazyListState and navigation gesture guards outside this boundary.
-            // Retain saveable disclosures and nested lazy-item state on both surfaces;
-            // the holder itself belongs exclusively to this account.
+            // Separate web scroll nodes prevent native and Compose offsets from diverging.
+            // Keep list state outside and save each surface's disclosures per account.
             androidx.compose.runtime.key(accountNamespace) {
             val scrollSurfaceState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             val scrollSurface = if (route == AppRoute.Overview || !platformNeedsOverviewSemanticsRebind()) "overview" else "other"
@@ -544,7 +541,10 @@ internal fun AppRouteHost(
                         }
           if (isOverviewPage && route !is AppRoute.TravelStory && !isFirstRunOverview) {
                             // The welcome hero already shows the tagline.
-                            if (!showFirstAtlasFirst) io.tripventory.compose.wrapped.OverviewTitle {
+                            if (!showFirstAtlasFirst) io.tripventory.compose.wrapped.OverviewTitle(
+                                headline = if (dashboardState.summary?.isGenuinelyEmpty == false) overviewHeadline(strings, overviewLifetime, compact = !expandedLayout).orEmpty() else null,
+                                edit = { OverviewSectionMenu(overviewPrefs, toggleOverviewSection) },
+                            ) {
                                 if (route != AppRoute.Trash) {
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
                                         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
@@ -586,7 +586,7 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-      if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+      if (overviewVisible) {
           val emitDashboardPanel: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
             if (dashboardOverviewPanelVisible(dashboardState, disconnected)) item {
               DashboardOverviewPanel(
@@ -638,16 +638,15 @@ internal fun AppRouteHost(
                   sectionPrefs = overviewPrefs,
                   onVisitsChanged = { overviewVisitRevision++ },
                   funnelTelemetry = funnelTelemetry,
-                  onToggleSection = { section ->
-                      overviewPrefs = overviewPrefs.toggled(section)
-                      overviewPrefsStore.save(accountNamespace, overviewPrefs)
-                  },
+                  onToggleSection = toggleOverviewSection,
                   placeCatalogue = placeCatalogue,
-                  onOpenMarginNoteRoute = { navigate(it) }
+                  onOpenMarginNoteRoute = { navigate(it) },
+                  lifetime = overviewLifetime,
+                  emptyAccount = dashboardState.summary?.isGenuinelyEmpty == true, onCapture = { showQuickCapture = true },
               )
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
-                    pendingInvitesItem(pendingFlightInviteCount, strings) { navigateTo(AppDestination.FLIGHTS) }
+                    pendingInvitesItem(inviteCount, strings) { navigateTo(AppDestination.FLIGHTS) }
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
                         item(OVERVIEW_RARITY_ITEM_KEY) {
                             OverviewRarestFindsBand(

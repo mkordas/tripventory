@@ -1064,7 +1064,10 @@ data class OverviewStatsDto(
     val monthOnlyFlights: Int = 0,
     val yearOnlyFlights: Int = 0,
     val possibleFlights: Int = 0,
-    val minutesCoverage: StatisticsCoverage = timeInAirCoverage
+    val minutesCoverage: StatisticsCoverage = timeInAirCoverage,
+    /** Month or custom range echo, so a client never shows another period's figures. */
+    val from: String? = null,
+    val to: String? = null,
 )
 
 /** Proposed correction held separately from the flight record until confirmed by the user (TV-040). */

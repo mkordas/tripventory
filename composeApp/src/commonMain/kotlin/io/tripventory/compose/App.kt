@@ -512,6 +512,9 @@ fun App(
     LaunchedEffect(readCache, offlineCopyStatus) {
         readCache.dateOnlyReceipt.collect(offlineCopyStatus::recordDateOnlyReceipt)
     }
+    LaunchedEffect(readCache, offlineCopyStatus) {
+        readCache.overviewUnconfirmed.collect { offlineCopyStatus.recordOverviewUnconfirmed(it.isNotEmpty()) }
+    }
     val activeTravelDataApi = remember(baseTravelDataApi, readCache) { baseTravelDataApi.invalidateRegionalAfterWrites(readCache) }
     val activeFlightApi = remember(baseFlightApi, readCache) { baseFlightApi.invalidateRegionalAfterWrites(readCache) }
     val activeRoadTripApi = remember(baseRoadTripApi, readCache) { baseRoadTripApi.invalidateRegionalAfterWrites(readCache) }
@@ -520,6 +523,7 @@ fun App(
     val storyScope = remember(tokenProvider, loginGeneration, accountNamespace) {
         (tokenProvider as? GoogleAuthProvider)?.let { io.tripventory.compose.story.StoryScope(it, loginGeneration, accountNamespace) }
     }
+    DisposableEffect(storyScope, readCache) { onDispose { readCache.retireOverviewReceipts() } }
     val activeStoryApi = remember(baseStoryApi, readCache, storyScope) {
         (storyScope?.let(baseStoryApi::forStoryScope) ?: baseStoryApi).invalidateRegionalAfterWrites(readCache)
     }
@@ -864,6 +868,7 @@ fun App(
     }
     CompositionLocalProvider(
         LocalAutoVisitEngine provides autoVisit,
+        LocalOverviewReceiptScope provides scope,
         LocalOffline provides (disconnected || unreachable),
         LocalDemoPrivateActionsBlocked provides demoRestricted,
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
