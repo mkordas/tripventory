@@ -31,7 +31,9 @@ class FlightRadarTest {
                 departureZone = "Europe/Rome", arrivalZone = "Europe/Warsaw", originIata = "MXP",
                 destinationIata = "KRK", scheduledDepartureInstant = Instant.fromEpochMilliseconds(out).toString(),
                 aircraftTypeCode = "A20N")
-            val session = FlightPulseSession(listOf(flight))
+            val past = flight.copy(id = "past", status = "COMPLETED", actualAircraftRegistration = "SYN-TH",
+                scheduledDepartureLocal = "2024-01-02T09:00", routeLabel = "KRK > MXP")
+            val session = FlightPulseSession(listOf(flight, past))
             val stand = out - (if (width == 320) 25 else 54) * 60000L
             val data = FlightDetailTimesDto(registration = "SYN-TH", aircraftModel = "A320neo",
                 receivedAtUtc = Instant.fromEpochMilliseconds(now).toString(),
@@ -79,11 +81,19 @@ class FlightRadarTest {
                 } == true })
                 click("pulse-rotation")
                 render("open")
+                click("radar-own")
+                render("selected")
+                assertTrue(nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-map-MXP-KRK" })
                 click("radar-leg-0")
+                render("inbound")
+                assertTrue(nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-map-BIO-MXP" })
                 click("pulse-rotation")
                 assertFalse(expanded)
+                session.record(flight, data.copy(registration = "SYN-B", assignmentChanged = true, radar = null,
+                    rotations = emptyList(), receivedAtUtc = Instant.fromEpochMilliseconds(now + 1).toString()))
+                render("swap")
                 session.record(flight, data.copy(registration = null, radar = null, rotations = emptyList(),
-                    receivedAtUtc = Instant.fromEpochMilliseconds(now + 1).toString()))
+                    receivedAtUtc = Instant.fromEpochMilliseconds(now + 2).toString()))
                 render("waiting")
                 session.record(flight, null)
                 render("offline")

@@ -101,7 +101,8 @@ internal fun PulseRotation(
             TextButton(onClick = { toggle(!expanded) }, enabled = data != null, shape = MaterialTheme.shapes.small,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("pulse-rotation")) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(strings.text(UiTextAviation.PULSE_ROTATION) + if (expanded) "  -" else if (data != null) "  +" else "")
+                    Text(strings.text(UiTextAviation.PULSE_ROTATION) + if (expanded) "  -" else if (data != null) "  +" else "",
+                        color = if (data != null) colors.primary else colors.onSurfaceVariant)
                     Text(headline, color = colors.onSurface, style = MaterialTheme.typography.titleLarge)
                     if (margin != null && stand != null) {
                         val value = when {
@@ -143,7 +144,7 @@ internal fun PulseRotation(
             }
             val timeline: @Composable () -> Unit = {
                 Column {
-                    TextButton({ selected = own }, Modifier.heightIn(min = 48.dp)) {
+                    TextButton({ selected = own }, Modifier.heightIn(min = 48.dp).testTag("radar-own"), shape = MaterialTheme.shapes.small) {
                         Text(label("own") + " · " + flight.flightNumber + " · " + own.first + "  >  " + own.second)
                     }
                     legs.take(if (more) 5 else 2).forEachIndexed { index, leg ->
@@ -174,7 +175,8 @@ internal fun PulseRotation(
                 }
             }
             val route: @Composable () -> Unit = {
-                if (map.routes.isNotEmpty()) FlightZoomedRouteMap(map, selected.first + "  >  " + selected.second, focus = selected)
+                if (map.routes.isNotEmpty()) FlightZoomedRouteMap(map, selected.first + "  >  " + selected.second,
+                    Modifier.testTag("radar-map-${selected.first}-${selected.second}"), focus = selected)
             }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 if (maxWidth >= 740.dp * LocalDensity.current.fontScale) Row {

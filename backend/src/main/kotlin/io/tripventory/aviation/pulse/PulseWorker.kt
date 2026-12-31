@@ -123,7 +123,7 @@ class PulseWorker(
             val oldKey = registrationKey(prior?.registration)
             val newKey = registrationKey(data.registration)
             val swapped = oldKey != null && newKey != null && oldKey != newKey
-            val accepted = data.copy(
+            val accepted = data.keepFeedHistory(prior, now, config.retentionHours).copy(
                 assignmentRevision = if (oldKey != newKey) revision else prior?.assignmentRevision ?: revision,
                 assignmentChanged = swapped,
                 assignedAt = data.assignedAt ?: received.toEpochMilli().takeIf { newKey != null },

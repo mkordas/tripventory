@@ -135,3 +135,20 @@ internal fun FlightDetailTimesDto.withRotation(
                 (start.toEpochMilli() - scheduled) / 60000 - cohort.typical)
         })
 }
+
+/** A failed/empty lookup must neither refresh nor delete separately observed feed history. */
+internal fun FlightDetailTimesDto.keepFeedHistory(
+    prior: FlightDetailTimesDto?, now: Instant, retentionHours: Int,
+): FlightDetailTimesDto {
+    val evidence = prior?.radar ?: return this
+    if (providerDepartureUtc == null || operationalStatus !in setOf(null, "SCHEDULED", "BOARDING") ||
+        runwayDeparture != null || forecast != null || rotations.isNotEmpty() || radar?.legs?.isNotEmpty() == true ||
+        evidence.source != "PULSE" || registrationKey(registration) == null ||
+        registrationKey(registration) != registrationKey(prior.registration) ||
+        now.toEpochMilli() - evidence.observed !in 0 until retentionHours * 3600000L) return this
+    val history = evidence.legs.ifEmpty {
+        prior.rotations.map { RadarLegDto(it.number, it.from, it.to, null, it.scheduledStand, it.expectedStand) }
+    }
+    if (history.isEmpty()) return this
+    return copy(radar = AircraftRadarDto("PULSE", evidence.observed, history, inbound = false, reason = "HISTORY"))
+}
