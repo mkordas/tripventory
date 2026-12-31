@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-703",
+  "placeSha256": "76a7d217be2e5eeac93f5e45795c81128bb95e08f7bead05a349c65b4872e3c3",
+  "briefSha256": "568500f9356a63d46a076638aaa18782e4152de2dc87405773d48c530ccd42cc",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Red_building_Putuo_Zongcheng_Temple.JPG",
+      "title": "Red building Putuo Zongcheng Temple.JPG",
+      "author": "Gisling",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Red building Putuo Zongcheng Temple.JPG — Gisling, CC BY-SA 4.0",
+      "features": [
+        "rectangular red facade above white terraces",
+        "two small roof silhouettes",
+        "central vertical decorative band"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Putuo_Zongcheng_Temple.jpg",
+      "title": "Putuo Zongcheng Temple.jpg",
+      "author": "Gisling",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Putuo Zongcheng Temple.jpg — Gisling, CC BY-SA 4.0",
+      "features": [
+        "rectangular red facade above white terraces",
+        "two small roof silhouettes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
