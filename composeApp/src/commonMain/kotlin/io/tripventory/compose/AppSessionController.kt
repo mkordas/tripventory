@@ -394,7 +394,9 @@ internal class AppSessionController(
                 val hasAuthorizedRows = _state.value.savedFlights.any { row ->
                     !readCache.privateReadDenied(if (row.dateOnly) OfflineReadCache.KEY_DATE_ONLY_FLIGHTS else OfflineReadCache.KEY_FLIGHTS)
                 }
-                _flightHistoryAvailability.value = if (hasAuthorizedRows)
+                val hasAuthorizedLane = (timedHistoryKnown && !readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHTS)) ||
+                    (dateOnlyHistoryKnown && !readCache.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS))
+                _flightHistoryAvailability.value = if (hasAuthorizedRows || hasAuthorizedLane)
                     FlightHistoryAvailability.PARTIAL else FlightHistoryAvailability.UNAVAILABLE
             }
         }

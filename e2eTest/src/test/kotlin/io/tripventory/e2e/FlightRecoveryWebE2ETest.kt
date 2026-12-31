@@ -53,14 +53,30 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             val response = route.fetch()
             assertEquals(200, response.status(), "The real airport fixture must load before testing its empty sets")
             val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
-            // Keep a real, nonpolar active airport, but without traffic, special-approach traits or vaulted status.
+            // The E2E backend intentionally serves a small airport fixture, not the
+            // worldwide catalogue. Keep KRK and model a *synthetic* complete edition
+            // locally so this scenario can verify the settled-empty state without
+            // confusing a partial catalogue with zero visits. No production rows change.
             val krakow = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
                 .single { it.get("iataCode").asString == "KRK" && it.get("lifecycleStatus").asString == "ACTIVE" }
             krakow.remove("annualPassengers")
             krakow.remove("passengersYear")
             krakow.add("aviationTraits", com.google.gson.JsonArray())
             krakow.addProperty("isVaulted", false)
-            snapshot.add("airports", com.google.gson.JsonArray().apply { add(krakow) })
+            val edition = setOf("BRR", "CVU", "DCY", "GIB", "HGL", "IXL", "LDH", "LUA", "LZY", "MAU", "SAB", "SBH", "SVJ", "TEX")
+            val verified = com.google.gson.JsonArray().apply { add(krakow) }
+            for (code in edition) {
+                val entry = com.google.gson.JsonObject().apply {
+                    addProperty("geoEntityId", java.util.UUID.nameUUIDFromBytes("EMPTY-CROWN-FIXTURE:$code".toByteArray()).toString())
+                    addProperty("iataCode", code)
+                    addProperty("name", "Synthetic Crown fixture $code")
+                    addProperty("lifecycleStatus", "ACTIVE")
+                    add("aviationTraits", com.google.gson.JsonArray())
+                }
+                verified.add(entry)
+            }
+            snapshot.add("airports", verified)
+            snapshot.addProperty("publishedScoresAvailable", false)
             snapshot.addProperty("version", "overview-no-sets")
             val headers = response.headers().filterKeys {
                 it.lowercase() !in setOf("etag", "content-length", "content-encoding")

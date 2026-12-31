@@ -545,6 +545,7 @@ object UiTextWorld {
     const val OVERVIEW_AIRPORT_EXTREME = "overview.airport_extreme"
     const val OVERVIEW_AIRPORT_POLAR = "overview.airport_polar"
     const val OVERVIEW_AIRPORT_HISTORIC = "overview.airport_historic"
+    const val OVERVIEW_AIRPORT_CROWN_JEWELS = "airport_sets.crown_jewels"
     const val OVERVIEW_AIRPORT_CATALOGUE_COUNT = "overview.airport_catalogue_count"
     const val OVERVIEW_AIRPORT_HISTORY_INCOMPLETE = "overview.airport_history_incomplete"
     const val OVERVIEW_AIRPORT_HUBS_DESCRIPTION = "overview.airport_hubs_description"
