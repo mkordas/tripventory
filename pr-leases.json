@@ -1,1 +1,4 @@
-{"schema":1,"leases":{"pr:1025":{"owner":"dot-b1426-map-resize","expectedHead":"6022dd10c3fcd5eec2d0a6d17443b9f5cb27c849","baseHead":"5fba5089b3d8ff6c5b9fed227b48a0b03ac8bbdd","leaseUntil":"2026-12-31T13:40:50.839Z"}}}
+{
+  "schema": 1,
+  "leases": {}
+}
