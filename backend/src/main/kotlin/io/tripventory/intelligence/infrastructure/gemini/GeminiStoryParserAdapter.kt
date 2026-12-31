@@ -10,6 +10,7 @@ import io.tripventory.intelligence.application.ExtractedSuppressed
 import io.tripventory.intelligence.application.ExtractedTimeCue
 import io.tripventory.intelligence.application.StoryExtractor
 import io.tripventory.intelligence.application.TravelTextExtractionException
+import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -23,8 +24,14 @@ import tools.jackson.databind.ObjectMapper
 class GeminiStoryParserConfiguration {
     @Bean
     @ConditionalOnExpression("\${tripventory.intelligence.gemini.enabled:false} and !'\${tripventory.intelligence.gemini.api-key:}'.isBlank() and !\${tripventory.local.story-fixture:false}")
-    fun geminiStoryExtractor(properties: GeminiTravelParserProperties, objectMapper: ObjectMapper): StoryExtractor =
-        GeminiStoryParserAdapter(GeminiJsonClient.buildRestClient(properties), properties.model, objectMapper)
+    fun geminiStoryExtractor(
+        properties: GeminiTravelParserProperties,
+        objectMapper: ObjectMapper,
+        catalogue: JdbcStagedProposalRepository
+    ): StoryExtractor =
+        GeminiStoryParserAdapter(GeminiJsonClient.buildRestClient(properties), properties.model, objectMapper) { place ->
+            catalogue.airportsForPlace(place).map { it.code }
+        }
 }
 
 /**
@@ -38,7 +45,8 @@ class GeminiStoryParserAdapter(
     client: RestClient,
     model: String,
     objectMapper: ObjectMapper,
-    retryDelayMs: Long = 800
+    retryDelayMs: Long = 800,
+    private val airportCodes: (String) -> List<String> = { emptyList() }
 ) : StoryExtractor {
     private val jsonClient = GeminiJsonClient(client, model, objectMapper, retryDelayMs, "The story parser is unavailable right now")
 
@@ -56,7 +64,7 @@ class GeminiStoryParserAdapter(
             journeys = parsed.journeys.map { j -> j.copy(flights = j.flights.map { it.copy(passengerNames = emptyList()) }) },
             standaloneFlights = parsed.standaloneFlights.map { it.copy(passengerNames = emptyList()) }
         )
-        return PolishFlightCommand.normalize(text, sanitized)
+        return PolishFlightCommand.normalize(text, sanitized, airportCodes)
     }
 
     companion object {
@@ -204,6 +212,7 @@ Keep age expressions ("when I was 18", "jak miałem 18 lat") as time.ageYears=18
 Keep narrative residence cues ("I lived in London in 2010–2014") in contextCues.
 For flight-only stories use standaloneFlights in travel order, one per nonstop segment, including connections and returns. Leave journeys and standaloneVisits empty. Never duplicate flights as legs or treat flight endpoints as visits without an explicit visit or stay.
 A flight cue carries through connected segments and the return ("lot", "wylot", "powrotny"). A trailing date for a direction applies to all its segments unless individually dated. Preserve explicit years exactly, even historical years. Use YYYY-MM-DD for complete dates.
+Include both place names on every segment even when IATA codes are present. If a segment cannot be extracted, list its endpoints as "A → B" in unresolvedMentions. Keep explicitly described visits or stays.
 Give nominative originPlace and destinationPlace and include IATA for stated airports or cities with one clear main airport (e.g. Krakowa -> Kraków, KRK). Do not guess between ambiguous airports.
 Omit flightNumber, times and dates the text does not state; never write placeholders such as "UNKNOWN".
 Reply with JSON only matching:
