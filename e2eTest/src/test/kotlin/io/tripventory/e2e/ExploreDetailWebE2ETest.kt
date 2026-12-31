@@ -616,6 +616,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-serial-components-wide-dark")
         val choosePoint = wideSerialPreview.locator("[id^='explore-preview-map-link-']")
         val routeBeforeChooser = page.url()
+        val wideParentId = checkNotNull(wideSerialPreview.getAttribute("id")).removePrefix("explore-marker-preview-")
         assertThat(choosePoint).containsText("Choose a point to navigate")
         // Scroll the actual compact preview, rather than a DOM-only offscreen click.
         val cardBox = checkNotNull(wideSerialPreview.boundingBox())
@@ -633,17 +634,29 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             button.y >= card.y && button.y + button.height <= card.y + card.height
         }
         choosePoint.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
-        assertThat(page.locator("#sight-map-viewer")).isVisible()
-        assertThat(page.locator("#sight-point-open")).hasCount(0)
-        page.locator("#sight-point-next").clickCompose(bottomInset = 0.0, requireWholeBounds = true)
-        assertThat(page.locator("#sight-point-open")).isVisible()
-        val firstChoice = page.locator("#sight-point-title").innerText()
-        page.locator("#sight-point-next").clickCompose(bottomInset = 0.0, requireWholeBounds = true)
-        assertTrue(firstChoice != page.locator("#sight-point-title").innerText(), "A second real component must be selectable")
-        page.locator("#sight-map-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true)
-        assertThat(page.locator("#sight-map-viewer")).hasCount(0)
+        val viewer = page.locator("#sight-map-viewer")
+        val title = viewer.locator("#sight-point-title")
+        val next = viewer.locator("#sight-point-next")
+        val openPoint = viewer.locator("#sight-point-open")
+        assertThat(viewer).isVisible()
+        assertThat(title).hasText("Tap a point on the map to navigate there")
+        assertThat(openPoint).hasCount(0)
+        next.clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(title).hasText("Point 1 of 7")
+        assertThat(openPoint).isVisible()
+        assertEquals(routeBeforeChooser, page.url())
+        // The second pointer can be delivered before the asynchronous semantic
+        // mirror publishes its new title. Observe the exact next ordinal, not
+        // the immediate value of an outgoing node, and never retry the click.
+        next.clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(title).hasText("Point 2 of 7")
+        assertThat(openPoint).isVisible()
+        assertEquals(routeBeforeChooser, page.url())
+        viewer.locator("#sight-map-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(viewer).hasCount(0)
         assertEquals(routeBeforeChooser, page.url())
         assertThat(wideSerialPreview).isVisible()
+        assertEquals("explore-marker-preview-$wideParentId", wideSerialPreview.getAttribute("id"))
 
         // Explore intentionally keeps its filters across navigation and viewport changes.
         // Leave the desktop UNESCO-only scope before searching for the Matterhorn on phone.
@@ -755,6 +768,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-serial-components-phone-dark")
 
         val parentId = checkNotNull(serialPreview.getAttribute("id")).removePrefix("explore-marker-preview-")
+        assertEquals(wideParentId, parentId, "Wide and phone selection must expose the same canonical serial parent")
         assertEquals("explore-preview-open-$parentId", openDetails.getAttribute("id"))
         // The text itself opens the card. Other flows exercise the dedicated arrow.
         components.tapCompose(bottomInset = 88.0)
