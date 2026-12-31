@@ -1,0 +1,36 @@
+{
+  "pr": 1260,
+  "head": "a0c0348714e8cfb1631a2dfd85b7bd96f2e4907b",
+  "revision": "a0c0348714e8cfb1631a2dfd85b7bd96f2e4907b",
+  "spec": "flight-best-window-night-wide, flight-best-window-night-phone, flight-best-window-mixed-wide, flight-best-window-mixed-phone, flight-best-window-noclock-wide, flight-best-window-noclock-phone",
+  "views": [
+    "flight-best-window-night-wide",
+    "flight-best-window-night-phone",
+    "flight-best-window-mixed-wide",
+    "flight-best-window-mixed-phone",
+    "flight-best-window-noclock-wide",
+    "flight-best-window-noclock-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-best-window-night-wide": "desktop",
+    "flight-best-window-night-phone": "mobile",
+    "flight-best-window-mixed-wide": "desktop",
+    "flight-best-window-mixed-phone": "mobile",
+    "flight-best-window-noclock-wide": "desktop",
+    "flight-best-window-noclock-phone": "mobile"
+  },
+  "key": "3c88907ea1725db3",
+  "merge": {
+    "revision": "64fb93975c102efe9a15647031e87a1273e84445",
+    "base": "76fbe67433df0fca0c05d8af0405531b1b9798e2",
+    "run": 52897823789,
+    "attempt": 1,
+    "job": 163767977897,
+    "artifacts": {
+      "web-e2e-revision": 18304306043,
+      "web-e2e-wasm-dist": 18304002358,
+      "web-e2e-backend-jar": 18303768332
+    }
+  }
+}
