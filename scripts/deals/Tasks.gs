@@ -54,6 +54,7 @@ function collectDeals_(send) {
             Math.min(ack.new,ack.repeated,ack.rejected) < 0 || ack.new + ack.repeated + ack.rejected !== batch.results.length) return "NO_ACK";
         if (ack.rejected) { malformed = true; continue; }
         latest = Math.max(latest,updated);
+        props.setProperty(checkpoint + "_last",new Date(latest).toISOString());
         done.push(marker);
         // The server deduplicates observations across retries. Evict old ACKs
         // rather than blocking new deliveries behind a malformed older task.
@@ -66,7 +67,6 @@ function collectDeals_(send) {
     } while (args.pageToken);
 
     if (send && !malformed) {
-      if (latest) props.setProperty(checkpoint + "_last",new Date(latest).toISOString());
       props.setProperty(checkpoint,start.toISOString());
     }
     if (!seen || (send && !added && !malformed && !denied)) {

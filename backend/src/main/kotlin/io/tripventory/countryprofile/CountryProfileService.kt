@@ -16,6 +16,7 @@ class CountryProfileService(
     private val countryCatalog: CountryCatalogService,
     private val jdbc: JdbcTemplate,
     private val objectMapper: ObjectMapper,
+    private val timelineLock: io.tripventory.common.UserTimelineLock,
 ) {
     @Transactional(readOnly = true)
     fun getProfile(userId: UUID, rawKey: String, acceptLanguage: String?): CountryProfileDto? {
@@ -113,7 +114,7 @@ class CountryProfileService(
 
     @Transactional
     fun updateTravellerSettings(userId: UUID, settings: TravellerSettingsDto): TravellerSettingsDto {
-        lockSettings(userId)
+        timelineLock.lock(userId)
         val current = getTravellerSettings(userId)
         val next = current.dealPreferences
         val changedBases = current.homeAirportIatas != settings.homeAirportIatas
@@ -132,14 +133,10 @@ class CountryProfileService(
         return saveSettings(userId, settings.copy(dealPreferences = merged))
     }
 
-    private fun lockSettings(userId: UUID) {
-        jdbc.queryForList("SELECT pg_advisory_xact_lock(1291, hashtext(?))", userId.toString())
-    }
-
     @Transactional
     fun updateDeals(userId: UUID, preferences: io.tripventory.shared.deals.DealPreferences): io.tripventory.shared.deals.DealPreferences {
         require(preferences.valid())
-        lockSettings(userId)
+        timelineLock.lock(userId)
         val current = getTravellerSettings(userId)
         if (current.dealPreferences.version != preferences.version) {
             throw org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT)

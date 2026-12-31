@@ -36,6 +36,7 @@ class AccountArchiveAndErasureIntegrationTest {
     @LocalServerPort private var port: Int = 0
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var archiveService: PersonalArchiveService
+    @Autowired private lateinit var profiles: io.tripventory.countryprofile.CountryProfileService
     private val http: HttpClient = HttpClient.newHttpClient()
 
     private val localUserId: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
@@ -260,6 +261,9 @@ class AccountArchiveAndErasureIntegrationTest {
         assertEquals(userId.toString(), response.erasedUserId)
         assertEquals(1, response.deletedCounts["app_user"])
         assertEquals(1, response.deletedCounts["user_traveller_settings"])
+        kotlin.test.assertFailsWith<io.tripventory.common.NotFoundException> {
+            profiles.updateDeals(userId, io.tripventory.shared.deals.DealPreferences())
+        }
         assertEquals(listOf(otherUserId), jdbc.queryForList(
             "SELECT user_id FROM user_traveller_settings WHERE user_id IN (?,?)", UUID::class.java, userId, otherUserId))
         assertEquals(1, response.deletedCounts["oidc_identity"])
