@@ -45,6 +45,7 @@ import io.tripventory.compose.FlightLocalTimePicker
 import io.tripventory.compose.LocalAirportPicker
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StepDateField
+import io.tripventory.compose.StepYearField
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiText
@@ -208,16 +209,16 @@ internal fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFligh
         StoryFlightAirport(strings.text(UiTextAviation.MF_DESTINATION), "$tag-destination", destination, flight.destinationOptions) { destination = it }
         var year by remember(flight.clientKey) { mutableStateOf("") }
         flight.knownMonthDay?.let { monthDay ->
-            OutlinedTextField(
+            StepYearField(
                 value = year,
-                onValueChange = { input ->
-                    year = input.filter(Char::isDigit).take(4)
-                    date = completeFlightDate(year, monthDay).orEmpty()
-                },
-                label = { Text(strings.text(UiText.YEAR) + " · " + strings.flightMonthDay(monthDay)) },
-                isError = year.length == 4 && date.isEmpty(), singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag("$tag-year")
+                onValueChange = { year = it; date = completeFlightDate(it, monthDay).orEmpty() },
+                label = strings.text(UiText.YEAR) + " · " + strings.flightMonthDay(monthDay),
+                tag = "$tag-year"
             )
+            if (year.isNotEmpty() && date.isEmpty()) {
+                Text(strings.text(UiTextAviation.MF_P_DATE_MISSING, strings.text(UiTextAviation.MF_DEPARTURE_DATE)),
+                    color = TripventorySemanticColors.warning)
+            }
         }
         StepDateField(
             value = date, onValueChange = { date = it; year = "" }, label = strings.text(UiTextAviation.MF_DEPARTURE_DATE),
@@ -260,7 +261,7 @@ internal fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFligh
                     )
                 },
                 enabled = numberValid && problem == null && origin.first != null && destination.first != null &&
-                    (date.isNotBlank() || (!flight.invalidFlightDate && (flight.originAirportId != null || flight.needsAirportChoice))),
+                    (date.isNotBlank() || (!flight.invalidFlightDate && (flight.timePrecision in setOf("YEAR", "MONTH") || flight.originAirportId != null || flight.needsAirportChoice))),
                 modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-apply")
             ) { Text(strings.text(UiText.COMMON_OK)) }
         }

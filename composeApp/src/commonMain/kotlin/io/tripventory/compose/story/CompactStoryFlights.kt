@@ -45,7 +45,7 @@ import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextAviation
-import io.tripventory.compose.explore.parseIsoDate
+import io.tripventory.compose.rememberToday
 import io.tripventory.shared.api.StoryFlightDraftDto
 import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.flight.needsTimes
@@ -118,10 +118,9 @@ private fun AddFlight(
     val id = missing?.let { "missing-${it.clientKey}" } ?: ADD_FLIGHT
     if (editor == id) {
         var proposed by remember(id) { mutableStateOf<StoryFlightDraftDto?>(null) }
-        val date = missing?.departureDate?.let { parseIsoDate(it)?.toString() }
+        val draft = repairDraft("manual-$index", missing?.departureDate, rememberToday().toString())
         StoryFlightEditor(
-            StoryFlightDraftDto("manual-$index", departureDate = date, dateUnknown = date == null, timePrecision = "DATE_ONLY",
-                knownMonthDay = missing?.departureDate?.takeIf { it.length == 5 && it[2] == '-' }),
+            draft,
             onApply = {
                 if (missing == null) {
                     onEditor(null)
@@ -131,14 +130,18 @@ private fun AddFlight(
             onCancel = { onEditor(null) })
         if (missing != null) proposed?.let { replacement ->
             val route = listOfNotNull(
-                "${missing.origin} – ${missing.destination}", date?.let(strings::date)
+                "${missing.origin} – ${missing.destination}", missing.departureDate?.let { if (it.length == 5) strings.flightMonthDay(it) else strings.date(it) }
             ).joinToString(" · ")
             AlertDialog(
                 onDismissRequest = { proposed = null },
                 title = { Text(strings.text(UiTextStory.FLIGHT_CONFIRM, route)) },
                 text = {
                     Text("${replacement.originIata} – ${replacement.destinationIata} · " +
-                        strings.date(requireNotNull(replacement.departureDate)))
+                        when (replacement.timePrecision) {
+                            "YEAR" -> replacement.knownYear.toString()
+                            "MONTH" -> requireNotNull(replacement.departureDate).take(7)
+                            else -> strings.date(requireNotNull(replacement.departureDate))
+                        })
                 },
                 confirmButton = {
                     TextButton(onClick = { onEditor(null); onAdd(replacement) }, enabled = enabled) {

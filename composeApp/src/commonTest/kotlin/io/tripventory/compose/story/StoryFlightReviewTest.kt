@@ -136,4 +136,16 @@ class StoryFlightReviewTest {
         assertFalse(story.hasMissingFlight())
         assertEquals(story, story.withAddedFlight(flights.first(), missing))
     }
+
+    @Test
+    fun missingHistoricalFlightKeepsItsPrecision() {
+        val year = repairDraft("a", "2006", "2024-01-01")
+        val month = repairDraft("b", "2006-02", "2024-01-01")
+        assertEquals("YEAR", year.timePrecision)
+        assertEquals(2006, year.knownYear)
+        assertEquals("MONTH", month.timePrecision)
+        assertTrue(month.dayUnknown)
+        assertFalse(year.invalidFlightDate || month.invalidFlightDate)
+        assertTrue(repairDraft("c", null, "2024-01-01").invalidFlightDate)
+    }
 }

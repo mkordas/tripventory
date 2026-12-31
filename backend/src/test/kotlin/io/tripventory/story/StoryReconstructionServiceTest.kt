@@ -240,4 +240,14 @@ class StoryReconstructionServiceTest {
         assertNull(draft.originAirportId)
         assertEquals("LHR", draft.originOptions.single().code)
     }
+
+    @Test
+    fun contradictoryExplicitCodeAndCityRequireReview() {
+        extracted = ExtractedStory(standaloneFlights = listOf(
+            flight.copy(originPlace = "London", originIata = "KRK", destinationIata = "LHR")
+        ))
+        val result = parse("London (KRK) to LHR in June.")
+        assertTrue(result.standaloneFlights.isEmpty())
+        assertEquals("London", result.missingFlights.single().origin)
+    }
 }

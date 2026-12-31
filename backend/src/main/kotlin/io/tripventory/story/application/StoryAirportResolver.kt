@@ -34,17 +34,17 @@ internal class StoryAirportResolver(
                     .containsMatchIn(source)
             else -> false
         })
-        val matches = if (name == null || explicit) emptyList() else
+        val matches = if (name == null || name.equals(identifier, true)) emptyList() else
             placeForms(name).firstNotNullOfOrNull { form ->
                 catalogue.airportsForPlace(form).takeIf { it.isNotEmpty() }
             }.orEmpty()
-        if (matches.size > 1) return StoryAirport(null, null, requireNotNull(name), matches.options())
+        if (matches.size > 1 && !explicit) return StoryAirport(null, null, requireNotNull(name), matches.options())
         val only = matches.singleOrNull()
         if (identifier != null) {
             if (!explicit && name != null && only == null) return null
             val resolved = runCatching { airports.resolve(identifier, date, "Airport") }.getOrNull() ?: return null
             val id = resolved.airport.geoEntityId
-            if (only != null && only.id != id) return null
+            if (matches.isNotEmpty() && matches.none { it.id == id }) return null
             val options = catalogue.airportOptionsOfSameCity(id).options()
             if (!explicit && only == null) {
                 // A code without endpoint evidence is a suggestion, never a preselected airport.

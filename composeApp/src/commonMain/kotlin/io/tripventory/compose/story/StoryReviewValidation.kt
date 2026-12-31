@@ -21,6 +21,28 @@ internal val StoryFlightDraftDto.invalidFlightDate: Boolean
 internal fun completeFlightDate(year: String, monthDay: String): String? =
     "$year-$monthDay".takeIf { year.length == 4 && year != "0000" && parseIsoDate(it) != null }
 
+// Match the backend's historical draft representation. Only the precision is committed.
+internal fun repairDraft(key: String, raw: String?, today: String): StoryFlightDraftDto {
+    val precision = when (raw?.length) {
+        4 -> "YEAR"
+        7 -> "MONTH"
+        else -> "DATE_ONLY"
+    }
+    val date = when (precision) {
+        "YEAR" -> "$raw-01-01"
+        "MONTH" -> "$raw-01"
+        else -> raw
+    }?.let { parseIsoDate(it)?.toString() }
+    val monthDay = raw?.takeIf { it.length == 5 && it[2] == '-' }
+    return StoryFlightDraftDto(
+        clientKey = key, departureDate = date, timePrecision = precision,
+        knownYear = raw?.toIntOrNull()?.takeIf { precision == "YEAR" },
+        knownMonthDay = monthDay, yearUnknown = monthDay != null, dayUnknown = precision == "MONTH",
+        dateUnknown = date == null && monthDay == null,
+        status = if (date != null && date > today) "PLANNED" else "COMPLETED"
+    )
+}
+
 internal fun StoryReconstructionDto.hasInvalidFlightDate(): Boolean {
     fun invalid(flight: StoryFlightDraftDto) = flight.included && flight.invalidFlightDate
     return standaloneFlights.any(::invalid) || journeys.any { it.included && it.flights.any(::invalid) }

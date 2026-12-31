@@ -136,6 +136,11 @@ internal fun StoryReviewScreen(
     val flightsOnly = reconstruction.journeys.isEmpty() && reconstruction.standaloneVisits.isEmpty() &&
         (reconstruction.standaloneFlights.isNotEmpty() || missing.isNotEmpty())
     var flightEditor by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(missing, flightEditor) {
+        if (flightEditor?.startsWith("missing-") == true && missing.none { "missing-${it.clientKey}" == flightEditor }) {
+            flightEditor = null
+        }
+    }
     val canSave = flightEditor == null && !reconstruction.hasMissingFlight() && !saving && !recomputing && recomputeError == null && totalToSave > 0 &&
         !hasUnresolvedSelected && !reconstruction.hasPendingAirportChoice() && !reconstruction.hasInvalidFlightDate() && !missingTimes &&
         (!needsPassenger || passengerNameMatches == true)

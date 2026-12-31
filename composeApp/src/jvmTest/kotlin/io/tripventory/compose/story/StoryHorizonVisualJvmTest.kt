@@ -390,9 +390,12 @@ class StoryHorizonVisualJvmTest {
             StoryFlightEditor(flight, onApply = { applied = it }, onCancel = {})
         }.use { ctx ->
             val tag = "story-flight-leap"
-            ctx.setText("$tag-year", "2023")
+            ctx.click("$tag-year")
+            assertNull(ctx.findByTag("$tag-year-step-end"))
+            ctx.click("$tag-year-year-2023")
             assertTrue(requireNotNull(ctx.findByTag("$tag-apply")).config.contains(SemanticsProperties.Disabled))
-            ctx.setText("$tag-year", "2024")
+            ctx.click("$tag-year")
+            ctx.click("$tag-year-year-2024")
             ctx.click("$tag-apply")
             assertEquals("2024-02-29", applied?.departureDate)
             assertNull(applied?.knownMonthDay)
@@ -404,13 +407,6 @@ class StoryHorizonVisualJvmTest {
         private val roots: List<SemanticsNode>
     ) : AutoCloseable {
         private var frame = 1_000_000_000L
-
-        fun setText(tag: String, text: String) {
-            val node = requireNotNull(findByTag(tag))
-            check(node.config[SemanticsActions.SetText].action!!.invoke(androidx.compose.ui.text.AnnotatedString(text)))
-            frame += 32_000_000L
-            scene.render(nanoTime = frame)
-        }
 
         fun click(tag: String) {
             val node = requireNotNull(findByTag(tag)) { "Missing control $tag" }
