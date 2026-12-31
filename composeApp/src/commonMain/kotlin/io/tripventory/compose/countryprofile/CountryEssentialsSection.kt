@@ -90,7 +90,7 @@ internal fun CountryEssentialsSection(
         CountryEssentialsEvaluators.evaluatePower(ess.power, travellerSettings.plugProfile)
     }
     val openSettings = io.tripventory.compose.explore.LocalOpenPersonalFitSettings.current
-    val directory = travellerDirectory()
+    val directory = travellerDirectory(mobile.cache)
     val home = directory.countries.find { it.key == travellerSettings.homeCountryKey }
     val differentVoltage = home?.low != null && home.high != null &&
         ((ess.power.voltageMax ?: Int.MAX_VALUE) < home.low || (ess.power.voltageMin ?: 0) > home.high)

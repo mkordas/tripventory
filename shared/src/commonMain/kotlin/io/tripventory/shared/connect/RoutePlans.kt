@@ -1,0 +1,110 @@
+package io.tripventory.shared.connect
+
+/** UTC hours, end exclusive. A stop represents one indivisible data requirement. */
+data class DataStop(
+    val key: String, val start: Long, val end: Long, val mb: Int,
+    val covered: Boolean = false, val cancelled: Boolean = false, val transitOnly: Boolean = false,
+) {
+    init { require(key.isNotBlank() && end > start && mb >= 0) }
+}
+
+/** Only verified first-use plans with a single shared pool and no unresolved limits. */
+data class Plan(
+    val sku: String, val verifiedKeys: Set<String>, val mb: Int, val hours: Int,
+    val minor: Long?, val currency: String, val priceUntil: Long, val coverageUntil: Long,
+    val linkUntil: Long, val availableUntil: Long, val hotspot: Boolean = false,
+    val approved: Boolean = false,
+) {
+    init {
+        require(sku.isNotBlank() && mb > 0 && hours > 0)
+        require(minor == null || minor in 0..1_000_000_000_000)
+        require(currency.matches(Regex("[A-Z]{3}")))
+    }
+
+    fun current(now: Long): Plan? = when {
+        !approved || now >= minOf(coverageUntil, linkUntil, availableUntil) -> null
+        now >= priceUntil -> copy(minor = null)
+        else -> this
+    }
+}
+
+data class Selection(
+    val stops: List<DataStop>, val assignments: List<String?>, val totalMinor: Long?,
+    val currency: String?, val approximate: Boolean,
+) {
+    val gaps get() = stops.filterIndexed { index, _ -> assignments[index] == null }
+    val installations get() = assignments.filterNotNull().distinct().size
+}
+
+/** One purchase per SKU. Limit search on large inputs and return the best complete assignment seen. */
+fun selectPlans(
+    route: List<DataStop>, catalogue: List<Plan>, now: Long, esim: Boolean,
+    requireHotspot: Boolean = false, preferInstallations: Boolean = false,
+): Selection {
+    val stops = route.filterNot { it.cancelled || it.transitOnly || it.covered || it.mb == 0 }
+        .sortedWith(compareBy(DataStop::start, DataStop::end, DataStop::key, DataStop::mb))
+    val needs = stops.groupBy { it.key }
+    val keys = needs.keys
+    val eligible = catalogue.asSequence().filter { esim && (!requireHotspot || it.hotspot) }
+        .mapNotNull { it.current(now) }.filter { plan ->
+            plan.verifiedKeys.any { key ->
+                needs[key].orEmpty().any { it.mb <= plan.mb && it.end - it.start in 1L..plan.hours.toLong() }
+            }
+        }
+        .distinct().groupBy { it.sku }.values.mapNotNull { it.singleOrNull() }.sortedBy { it.sku }
+    val currency = eligible.map { it.currency }.distinct().singleOrNull()
+    val comparable = currency != null && eligible.all { it.minor != null }
+    val byKey = eligible.flatMap { plan -> plan.verifiedKeys.filter(keys::contains).map { it to plan } }
+        .groupBy({ it.first }, { it.second })
+    data class Use(val start: Long, val remaining: Int)
+    val used = mutableMapOf<String, Use>()
+    val picks = mutableListOf<String?>()
+    var best = Selection(stops, List(stops.size) { null }, null, null, false)
+    var bestMissing = stops.size
+    var bestCount = 0
+    var bestCost = 0L
+    var budget = 100_000
+    fun search(i: Int, missing: Int, cost: Long) {
+        if (missing > bestMissing || --budget < 0) return
+        if (i == stops.size) {
+            val price = if (comparable) cost.compareTo(bestCost) else 0
+            val count = used.size.compareTo(bestCount)
+            val order = if (preferInstallations) count.takeIf { it != 0 } ?: price else price.takeIf { it != 0 } ?: count
+            if (missing < bestMissing || missing == bestMissing && order < 0) {
+                bestMissing = missing
+                bestCost = cost
+                bestCount = used.size
+                val priced = used.keys.mapNotNull { sku -> eligible.first { it.sku == sku } }
+                val unit = priced.map { it.currency }.distinct().singleOrNull()
+                best = Selection(stops, picks.toList(), cost.takeIf { unit != null && priced.all { it.minor != null } }, unit, false)
+            }
+            return
+        }
+        val stop = stops[i]
+        for (plan in byKey[stop.key].orEmpty()) {
+            if (budget <= 0) break
+            val old = used[plan.sku]
+            val pool = old ?: Use(stop.start, plan.mb)
+            if (stop.mb > pool.remaining || stop.end - pool.start !in 1L..plan.hours.toLong()) continue
+            used[plan.sku] = pool.copy(remaining = pool.remaining - stop.mb)
+            picks.add(plan.sku)
+            search(i + 1, missing, cost + if (old == null) plan.minor ?: 0L else 0L)
+            picks.removeAt(i)
+            if (old == null) used.remove(plan.sku) else used[plan.sku] = old
+        }
+        picks.add(null)
+        search(i + 1, missing + 1, cost)
+        picks.removeAt(i)
+    }
+    if (stops.size > 96) {
+        // Split deep routes without reusing a purchased pool across batches.
+        val taken = mutableSetOf<String>()
+        val batches = stops.chunked(96).map { chunk ->
+            selectPlans(chunk, eligible.filterNot { it.sku in taken }, now, esim, requireHotspot, preferInstallations)
+                .also { taken.addAll(it.assignments.filterNotNull()) }
+        }
+        return Selection(stops, batches.flatMap { it.assignments }, null, null, true)
+    }
+    search(0, 0, 0)
+    return best.copy(approximate = budget <= 0)
+}

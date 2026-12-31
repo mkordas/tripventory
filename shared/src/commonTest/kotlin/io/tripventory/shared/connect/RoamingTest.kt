@@ -33,6 +33,7 @@ class RoamingTest {
         val pack = Allowance("POL", setOf("CHE"), day, day, 600, day)
         assertEquals(Verdict.CHECK, advice(ch).verdict)
         assertEquals(Verdict.INCLUDED, advice(ch.copy(allowance = pack)).verdict)
+        assertEquals(Verdict.CHECK, advice(ch.copy(allowance = pack.copy(remainingMb = 0, measured = before))).verdict)
         assertTrue(advice(ch.copy(allowance = pack, plannedMb = 700)).shortage)
         assertEquals(Verdict.CHECK, advice(ch.copy(allowance = pack, day = LocalDate(2026, 1, 2))).verdict)
         assertEquals(Verdict.RISK, advice(ch.copy(destination = "SABA", allowance = pack)).verdict)

@@ -25,7 +25,9 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.builtins.serializer
 import kotlin.time.Clock
 
-internal class MobileState {
+internal class MobileState(val cache: OfflineReadCache?) {
+    var onboard by mutableStateOf(false)
+    var alternative by mutableStateOf(false)
     var line by mutableStateOf<String?>(null)
     var rules by mutableStateOf(RoamingRules.empty)
 }
@@ -66,10 +68,17 @@ internal fun MobileDataCard(
     val uri = LocalUriHandler.current
     var open by remember(state) { mutableStateOf(false) }
     val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-    val advice = state.rules.decide(Visit(profile.mapKey, today, state.line), today)
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val advice = state.rules.decide(Visit(
+        profile.mapKey, today, state.line,
+        network = if (state.onboard) Network.ONBOARD else Network.LAND,
+        alternativeTariff = state.alternative,
+        alreadyConnected = profile.checklist.any { it.key == "mobile-data" && it.completed },
+    ), today)
     val color = if (advice.verdict == Verdict.INCLUDED) MaterialTheme.colorScheme.primary
         else MaterialTheme.colorScheme.tertiary
     val verdict = strings.text(when {
+        advice.onboard -> "cp.net.ship"
         state.line == null -> "cp.net.ask"
         advice.stale -> "cp.net.stale"
         advice.verdict == Verdict.INCLUDED -> "cp.net.included"
@@ -101,7 +110,7 @@ internal fun MobileDataCard(
     }
     if (!open) return
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = { open = false }, sheetState = sheet) {
+    ModalBottomSheet(onDismissRequest = { focus.clearFocus(force = true); open = false }, sheetState = sheet) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp).testTag("cp-mobile-details"),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -112,25 +121,29 @@ internal fun MobileDataCard(
             if (advice.verdict != Verdict.INCLUDED) Text(warning)
             var query by remember { mutableStateOf("") }
             Row {
-                TextButton({ state.line = "POL"; query = "" }, Modifier.testTag("cp-mobile-pl")) {
+                TextButton({ focus.clearFocus(force = true); state.line = "POL"; query = "" }, Modifier.testTag("cp-mobile-pl")) {
                     Text(strings.text("cp.net.polish"))
                 }
-                TextButton({ state.line = null; query = "" }) { Text(strings.text("cp.net.reset")) }
+                TextButton({ focus.clearFocus(force = true); state.onboard = false; state.alternative = false; state.line = null; query = "" }) { Text(strings.text("cp.net.reset")) }
             }
             OutlinedTextField(query, { query = it }, label = { Text(strings.text("cp.net.line")) },
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             if (query.isNotBlank()) {
                 directory.countries.filter { it.name.contains(query.trim(), true) || it.iso.equals(query.trim(), true) }
                     .take(5).forEach { country ->
-                        TextButton({ state.line = country.key; query = "" }) { Text(country.name) }
+                        TextButton({ focus.clearFocus(force = true); state.line = country.key; query = "" }) { Text(country.name) }
                     }
             }
+            FilterChip(state.onboard, { state.onboard = !state.onboard },
+                label = { Text(strings.text("cp.net.onboard")) }, modifier = Modifier.testTag("cp-mobile-onboard"))
+            FilterChip(state.alternative, { state.alternative = !state.alternative },
+                label = { Text(strings.text("cp.net.alternative")) })
             profile.checklist.find { it.key == "mobile-data" }?.let { item ->
                 FilterChip(item.completed, { toggle(item.key, !item.completed) },
                     label = { Text(strings.text("cp.net.done")) }, modifier = Modifier.testTag("cp-mobile-done"))
             }
             Text(strings.text("cp.net.calls"))
-            Text(strings.text("cp.net.ship"))
+            if (!state.onboard) Text(strings.text("cp.net.ship"))
             if (profile.mapKey == "SABA") Text(strings.text("cp.net.saba"))
             if (state.line == "POL") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -145,7 +158,7 @@ internal fun MobileDataCard(
                 Text("European Commission · $CHECKED")
             }
             Text("Tripventory Connect", style = MaterialTheme.typography.labelSmall)
-            TextButton({ open = false }) { Text(strings.text("country.close")) }
+            TextButton({ focus.clearFocus(force = true); open = false }) { Text(strings.text("country.close")) }
         }
     }
 }

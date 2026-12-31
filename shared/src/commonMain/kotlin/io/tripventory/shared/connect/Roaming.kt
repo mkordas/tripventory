@@ -87,6 +87,7 @@ class RoamingRules private constructor(private val zones: Map<String, Zone>) {
             onboard -> Verdict.RISK
             network != Network.LAND || sim.isNullOrBlank() || destination.isBlank() -> Verdict.UNKNOWN
             shortage -> Verdict.RISK
+            active?.remainingMb != null && remaining == null -> Verdict.CHECK
             active != null -> Verdict.INCLUDED
             alternativeTariff -> Verdict.CHECK
             stale || day < LocalDate(2022, 7, 1) || origin != Zone.EU && !standard -> Verdict.UNKNOWN
