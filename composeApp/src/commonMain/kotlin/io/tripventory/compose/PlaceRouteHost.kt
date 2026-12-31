@@ -60,6 +60,7 @@ internal fun rememberPlaceContentRenderer(
     navigateTo: (AppDestination) -> Unit,
     navigateFeature: (AppRoute) -> Unit,
     evidenceReturnMemory: EvidenceReturnMemory,
+    overviewDisclosures: io.tripventory.compose.explore.OverviewDiscoveryDisclosures? = null,
     onOpenEvidenceTarget: (EvidenceTargetDto, EvidenceReturnContext) -> Unit,
     refreshOfflineQueue: suspend () -> Unit,
 ): @Composable (ExploreSection) -> Unit {
@@ -113,6 +114,7 @@ internal fun rememberPlaceContentRenderer(
                 onAlbumRouteChanged = { kind, code -> navigate(AppRoute.StampAlbum(kind, code)) },
                 onOpenPrivacySettings = { navigate(AppRoute.Settings("privacy")) },
                 evidenceReturnMemory = evidenceReturnMemory,
+                overviewDisclosures = overviewDisclosures,
                 onOpenEvidenceTarget = onOpenEvidenceTarget,
                 refreshOfflineQueue = refreshOfflineQueue,
             )

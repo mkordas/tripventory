@@ -23,6 +23,30 @@
     [
       "flight-best-window-depends-360",
       "mobile-compact"
+    ],
+    [
+      "flight-best-window-night-wide",
+      "desktop"
+    ],
+    [
+      "flight-best-window-night-phone",
+      "mobile"
+    ],
+    [
+      "flight-best-window-mixed-wide",
+      "desktop"
+    ],
+    [
+      "flight-best-window-mixed-phone",
+      "mobile"
+    ],
+    [
+      "flight-best-window-noclock-wide",
+      "desktop"
+    ],
+    [
+      "flight-best-window-noclock-phone",
+      "mobile"
     ]
   ],
   "paths": [],
