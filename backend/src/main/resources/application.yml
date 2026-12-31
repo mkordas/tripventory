@@ -156,6 +156,7 @@ tripventory:
     enabled: ${TRIPVENTORY_PUBLIC_WEB_ENABLED:true}
     base-url: ${TRIPVENTORY_PUBLIC_WEB_BASE_URL:https://tripventory.app}
     indexable: ${TRIPVENTORY_PUBLIC_WEB_INDEXABLE:false}
+    legal-contacts-verified: ${TRIPVENTORY_PUBLIC_WEB_LEGAL_CONTACTS_VERIFIED:false}
     index-now-enabled: ${TRIPVENTORY_PUBLIC_WEB_INDEXNOW_ENABLED:false}
     correction-channel-url: ${TRIPVENTORY_PUBLIC_WEB_CORRECTION_URL:}
     android-store-url: ${TRIPVENTORY_PUBLIC_WEB_ANDROID_STORE_URL:}
