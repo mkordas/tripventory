@@ -95,12 +95,12 @@ class FlightPulseIntegrationTest {
 
     @Test
     fun privateCutoffsUseTheirOwnAirportAndSurviveWithoutMonitoring() {
-        val id = createTimedFlight(destinationIata = "JFK", destinationZone = "America/New_York",
+        val id = createTimedFlight(destinationIata = "FMN", destinationZone = "America/Denver",
             departureInstant = Instant.parse("2028-05-01T08:00:00Z"),
-            arrivalInstant = Instant.parse("2028-05-01T17:00:00Z"), flightNumber = "ZZ124")
+            arrivalInstant = Instant.parse("2028-05-01T19:00:00Z"), flightNumber = "ZZ124")
         val version = store.detail(user, id, null).segmentVersion
         val gate = PulseDeadlineDto("GATE", "2028-05-01", "09:30", "Europe/Warsaw", 10, 20)
-        val car = PulseDeadlineDto("CAR", "2028-05-01", "13:25", "America/New_York", 20, 35)
+        val car = PulseDeadlineDto("CAR", "2028-05-01", "13:25", "America/Denver", 20, 35)
         fun save(vararg paths: PulseDeadlineDto) = store.save(user, id,
             PulseSaveDto(version, 0, PulsePreferencesDto(deadlines = paths.toList())))
         assertThrows(IllegalArgumentException::class.java) { save(gate.copy(zone = car.zone)) }
