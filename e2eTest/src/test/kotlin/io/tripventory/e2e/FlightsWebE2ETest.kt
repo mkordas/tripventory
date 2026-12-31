@@ -172,6 +172,47 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
     }
 
+    @Test
+    @Tag("smoke")
+    fun `pulse reads only on request and ignores a late gate revision`() = withFailureArtifact {
+        val flight = seedManualFlight("ZZ123", "KRK", "FRA", "2028-05-01T08:00", "2028-05-01T09:40", status = "PLANNED")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        val path = "/api/v1/flights/$id/detail-times"
+        val baseline = java.time.Instant.now().minusSeconds(40)
+        val replies = listOf(0L to "A08", 10L to "A24", 0L to "A08")
+        var requests = 0
+        page.route("**$path") { route ->
+            assertEquals("POST", route.request().method())
+            val (seconds, gate) = replies[requests++]
+            val stamp = baseline.plusSeconds(seconds)
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
+                """{"scheduledDeparture":"2028-05-01T08:00","scheduledArrival":"2028-05-01T09:40",
+                   "receivedAtUtc":"$stamp","departure":{"iata":"KRK","gate":"$gate"}}"""
+            ))
+        }
+        openSeededFlight("SCHEDULED", "ZZ123")
+        val refresh = page.locator("#pulse-refresh")
+        refresh.waitFor()
+        assertEquals(0, requests)
+        fun update() {
+            val response = page.waitForResponse({ it.url().endsWith(path) && it.request().method() == "POST" }) {
+                refresh.clickComposeInMainList()
+            }
+            assertEquals(200, response.status())
+        }
+        update()
+        assertThat(page.locator("#flight-provider-stations")).containsText("A08")
+        assertThat(page.locator("#pulse-gate")).hasCount(0)
+        update()
+        val alert = page.locator("#pulse-gate")
+        assertThat(alert).containsText("A08 → A24")
+        update()
+        assertThat(page.locator("#flight-provider-stations")).containsText("A24")
+        assertThat(alert).containsText("A08 → A24")
+        assertEquals(3, requests)
+        captureResponsiveEvidence("flight-pulse-gate-wide", "flight-pulse-gate-phone", alert, phoneBottomInset = 100.0)
+    }
+
     private fun mockProviderBriefing(id: String) {
         page.route("**/api/v1/flights/$id/detail-times") { route ->
             assertEquals("POST", route.request().method())

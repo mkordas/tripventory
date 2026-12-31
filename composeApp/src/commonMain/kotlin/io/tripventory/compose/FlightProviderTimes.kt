@@ -30,25 +30,29 @@ internal fun FlightProviderTimes(
 ) {
     if (flight.isCoarseHistorical || flight.flightNumber.isBlank() ||
         flight.status !in setOf("PLANNED", "COMPLETED")) return
-    androidx.compose.runtime.key(api, flight.id, flight.rowVersion) {
+    val session = LocalPulseSession.current
+    androidx.compose.runtime.key(api, flight.id, flight.rowVersion, session) {
         val scope = rememberCoroutineScope()
-        val session = LocalPulseSession.current
         var times by remember { mutableStateOf<FlightDetailTimesDto?>(null) }
         var loading by remember { mutableStateOf(false) }
         var unavailable by remember { mutableStateOf(false) }
-        var changes by remember { mutableStateOf(emptyList<String>()) }
-        val now = pulseClock()
+        val reading = session?.get(flight)
+        val changes = reading?.changes.orEmpty()
+        val now = maxOf(pulseClock(), kotlin.time.Clock.System.now().toEpochMilliseconds())
         val data = times
         val received = data?.receivedAtUtc?.let(::parseInstantMillis)
-        val age = received?.let { (now - it).coerceAtLeast(0) / 60_000 }
+        val age = received?.takeIf { it <= now }?.let { (now - it) / 60_000 }
+        val alert = reading?.alert(now)
         Column(Modifier.fillMaxWidth()) {
-            if (flight.status == "PLANNED" && changes.isNotEmpty() && !unavailable && age != null && age < 5) {
-                Text(strings.text(UiTextAviation.PULSE_GATE, changes.first().substringAfter(" · ")),
+            if (alert != null && !unavailable) {
+                Text(strings.text(UiTextAviation.PULSE_GATE, alert.description),
                     modifier = Modifier.testTag("pulse-gate"), style = MaterialTheme.typography.headlineSmall,
                     color = TripventorySemanticColors.warning)
             }
             val caption = when {
-                unavailable -> strings.text(UiTextAviation.PULSE_UNAVAILABLE)
+                unavailable || data != null && flight.status == "PLANNED" && age == null -> strings.text(UiTextAviation.PULSE_UNAVAILABLE)
+                reading != null && reading.fresh(now) && data == null ->
+                    strings.text(UiTextAviation.PULSE_AGE, (now - reading.received) / 60_000)
                 age != null -> strings.text(UiTextAviation.PULSE_AGE, age)
                 else -> strings.text(UiTextAviation.PULSE_MANUAL)
             }
@@ -60,18 +64,16 @@ internal fun FlightProviderTimes(
                     try {
                         val next = api.refreshDetailTimes(flight.id)?.takeIf { it.scheduledDeparture != null }
                         if (!canRead()) return@launch
-                        session?.record(flight, next)
-                        unavailable = next == null
                         val stamp = next?.receivedAtUtc?.let(::parseInstantMillis)
-                        if (next != null && (received == null || stamp != null && stamp > received)) {
-                            val before = data?.departure?.gate
-                            val after = next.departure?.gate
-                            if (before != null && after != null && before != after && stamp != null) {
-                                val local = next.receivedAtUtc.orEmpty().take(16).replace('T', ' ')
-                                changes = (listOf("$local UTC · $before → $after") + changes).take(12)
-                            } else if (after == null) changes = emptyList()
+                        val at = kotlin.time.Clock.System.now().toEpochMilliseconds()
+                        val latest = listOfNotNull(received, reading?.received).maxOrNull()
+                        if (stamp != null && latest != null && stamp < latest) return@launch
+                        unavailable = next == null || flight.status == "PLANNED" &&
+                            (stamp == null || stamp > at || at - stamp >= 300_000)
+                        if (!unavailable) {
+                            session?.record(flight, next)
                             times = next
-                        }
+                        } else session?.record(flight, null)
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
@@ -87,10 +89,10 @@ internal fun FlightProviderTimes(
                 TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("pulse-history")) {
                     Text(strings.text(UiTextAviation.PULSE_HISTORY))
                 }
-                if (expanded) changes.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                if (expanded) changes.forEach { Text("${it.utc} UTC · ${it.description} · AeroDataBox", style = MaterialTheme.typography.bodyMedium) }
             }
         }
-        if (data == null || unavailable || age != null && age >= 5) return@key
+        if (data == null || unavailable || flight.status == "PLANNED" && (age == null || age >= 5)) return@key
         FlightProviderTimePanel(data, strings) {
             if (!canRead()) null else api.flightMedians(flight.id)?.takeIf { canRead() && it.delaysAvailable }?.delays
         }

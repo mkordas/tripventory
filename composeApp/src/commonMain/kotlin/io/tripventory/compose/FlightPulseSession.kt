@@ -34,13 +34,30 @@ internal class FlightPulseSession {
         if (prior != null && received <= prior.received) return
         if (data.departure?.let { it.iata != flight.originIata } == true ||
             data.arrival?.let { it.iata != flight.destinationIata } == true) return
-        byFlight[flight.id] = PulseReading(flight.rowVersion, received, data.departure?.gate,
-            data.revisedArrivalUtc?.let(::parseInstantMillis))
+        val before = prior?.gate
+        val after = data.departure?.gate
+        val changes = prior?.changes.orEmpty()
+        val changed = before != null && after != null && before != after
+        val history = if (changed) {
+            val label = data.receivedAtUtc.orEmpty().take(16).replace('T', ' ')
+            (listOf(GateChange(received, label, "$before → $after")) + changes).take(12)
+        } else changes
+        byFlight[flight.id] = PulseReading(flight.rowVersion, received, after,
+            data.revisedArrivalUtc?.let(::parseInstantMillis), history,
+            if (changed) received else prior?.changedAt?.takeIf { after != null && before == after })
     }
 }
 
-internal data class PulseReading(val rowVersion: Long, val received: Long, val gate: String?, val revisedArrival: Long?) {
+internal data class GateChange(val at: Long, val utc: String, val description: String)
+
+internal data class PulseReading(
+    val rowVersion: Long, val received: Long, val gate: String?, val revisedArrival: Long?,
+    val changes: List<GateChange>, val changedAt: Long?,
+) {
     fun fresh(now: Long) = now - received in 0L until 300_000L
+    fun alert(now: Long) = changes.firstOrNull()?.takeIf {
+        it.at == changedAt && fresh(now) && now - it.at in 0L until 300_000L
+    }
 }
 
 internal val LocalPulseSession = compositionLocalOf<FlightPulseSession?> { null }

@@ -55,7 +55,7 @@ fun limitingMargin(atStand: PulseWindow?, paths: List<PulsePath>, previous: Puls
         val deadline = path.closes ?: return@mapNotNull null
         val effort = path.totalMinutes?.takeIf { !it.isEmpty() && it.first >= 0 } ?: return@mapNotNull null
         val low = (deadline.earliest - atStand.latest).floorDiv(MINUTE) - effort.last
-        val high = -(atStand.earliest - deadline.latest).floorDiv(MINUTE) - effort.first
+        val high = (deadline.latest - atStand.earliest).floorDiv(MINUTE) - effort.first
         val prior = previous?.takeIf { it.kind == path.kind }?.risk
         val risk = when {
             high < 0 || prior == PulseRisk.MISSED_LIKELY && high < 3 -> PulseRisk.MISSED_LIKELY

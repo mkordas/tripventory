@@ -32,6 +32,8 @@ class FlightPulseTest {
         assertEquals(PulseMargin(PulseDeadline.GATE, 2L..14L, PulseRisk.TIGHT), limitingMargin(stand, listOf(gate)))
         assertEquals(PulseMargin(PulseDeadline.CAR, -10L..5L, PulseRisk.HIGH), limitingMargin(stand, listOf(car, gate)))
         assertNull(limitingMargin(stand, listOf(car.copy(closes = null))))
+        val justLate = car.copy(totalMinutes = 25..25)
+        assertEquals(PulseRisk.MISSED_LIKELY, limitingMargin(PulseWindow.exact(at(22,35) + 1_000), listOf(justLate))?.risk)
         val bag = car.copy(kind = PulseDeadline.BAG_DROP, totalMinutes = 26..30)
         assertEquals(PulseRisk.MISSED_LIKELY, limitingMargin(stand, listOf(gate, bag))?.risk)
     }
