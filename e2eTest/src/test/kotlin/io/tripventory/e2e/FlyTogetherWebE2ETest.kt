@@ -98,6 +98,9 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
         val leaveBtn = page.locator("[data-testid='guest-leave-btn']")
         leaveBtn.waitFor()
         assertTrue(leaveBtn.isVisible, "Guest active banner with Leave button must persist across reload")
+        page.evaluate("() => window.dispatchEvent(new Event('online'))")
+        page.waitForFunction("() => document.querySelector('[data-testid=guest-flight-card]')?.dataset.refreshed === 'true'")
+        assertTrue(leaveBtn.isVisible)
         leaveBtn.click()
         page.waitForFunction("() => document.getElementById('guest-active-banner')?.classList?.contains('hidden') === true")
 

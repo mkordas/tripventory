@@ -369,6 +369,20 @@ class FlightShareUnitTest {
         assertEquals(165, delayedConn.connectionWaitMinutes) // 10:45 -> 13:30 = 165 min
         assertEquals("2027-08-01T16:30", delayedConn.connectionNextDepartureLocal)
 
+        assertEquals(120, delayedConn.connectionRemainingMinutes)
+        val airborne = t1Landed.copy(
+            phase = "AIRBORNE", operationalStatus = "IN_FLIGHT", runwayArrivalAt = null, revisedArrivalAt = null,
+            lastPolledAt = Instant.parse("2027-08-01T11:29:00Z"),
+        )
+        org.mockito.Mockito.`when`(liveTracks.findByKey(k1, false)).thenReturn(airborne)
+        val late = svcAt("2027-08-01T11:30:00Z").statusForLegs(legs, hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.IN_FLIGHT, late.kind)
+        assertEquals(f1.toString(), late.activeLegId)
+        val revised = airborne.copy(revisedArrivalAt = Instant.parse("2027-08-01T21:25:00Z"))
+        org.mockito.Mockito.`when`(liveTracks.findByKey(k1, false)).thenReturn(revised)
+        assertEquals("2027-08-02T00:25", svcAt("2027-08-01T11:30:00Z")
+            .statusForLegs(listOf(l1), hostId, "Marek").arrivalDisplayLocal)
+
         // 8. Final leg personal confirmation completes journey
         org.mockito.Mockito.`when`(sessions.findPersonalArrival(f3, hostId)).thenReturn(Instant.parse("2027-08-02T00:05:00Z"))
         val done = svcAt("2027-08-02T00:10:00Z").statusForLegs(legs, hostId, "Marek")

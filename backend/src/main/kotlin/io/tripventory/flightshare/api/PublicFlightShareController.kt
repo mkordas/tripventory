@@ -38,7 +38,13 @@ class PublicFlightShareController(
         @RequestHeader(name = HttpHeaders.ACCEPT_LANGUAGE, required = false) acceptLanguage: String?,
         request: HttpServletRequest,
     ): ResponseEntity<String> {
-        val share = service.getPublicShare(token)
+        val guest = request.getHeader("Tripventory-Guest-Token")
+        val current = service.getPublicShare(token, guest)
+        val share = when {
+            guest == null -> current
+            current.guestRole == null -> PublicFlightShareDto(false, "UNAVAILABLE")
+            else -> current.copy(legs = current.legs.filter { it.legId in current.acceptedLegIds })
+        }
         val status = if (share.available) HttpStatus.OK else HttpStatus.NOT_FOUND
         val base = webBaseUrl.ifBlank { "${request.scheme}://${request.serverName}${if (request.serverPort in setOf(80, 443)) "" else ":${request.serverPort}"}" }
         val html = htmlRenderer.render(token, share, acceptLanguage, base)

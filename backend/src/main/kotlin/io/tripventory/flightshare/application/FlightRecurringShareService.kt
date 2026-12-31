@@ -133,7 +133,9 @@ class FlightRecurringShareService(
         val now = clock.instant()
         val alreadyInvited = audience.alreadyInvitedOrJoinedPeerIdsForFlight(senderUserId, flightId)
         var delivered = 0
-        for (share in activeShares) {
+        for (candidate in activeShares.sortedBy { it.id }) {
+            val share = audience.lockRecurringShareForUpdate(candidate.id) ?: continue
+            if (share.status != "ACTIVE" || share.activatedAt != candidate.activatedAt) continue
             if (share.activatedAt == null) continue
             val recipientId = share.recipientUserId
             if (recipientId == senderUserId || recipientId in alreadyInvited) continue

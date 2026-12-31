@@ -53,6 +53,7 @@ class FlightShareStatusService(
                 kind = SharedFlightStatusKind.PERSONALLY_CONFIRMED,
                 evidenceSource = StatusEvidenceSource.USER_CONFIRMED,
                 primaryTimeLocal = last.scheduledArrLocal,
+                arrivalDisplayLocal = personalAt.atZone(finalDestZone).toLocalDateTime().toString().take(16),
                 destinationLocalTime = finalDestLocalTime,
                 personalConfirmedAtUtc = personalAt.toString(),
                 personalConfirmedByName = hostDisplayName,
@@ -82,7 +83,9 @@ class FlightShareStatusService(
             val providerLanded = track != null && (track.runwayArrivalAt != null || track.phase == "LANDED")
             val effectiveArr = track?.revisedArrivalAt ?: leg.scheduledArrAt
             val scheduledArrPassed = effectiveArr != null && !effectiveArr.isAfter(now)
-            val legFinished = providerLanded || scheduledArrPassed
+            val stillFlying = track != null && track.phase in setOf("AIRBORNE", "IN_FLIGHT") &&
+                Duration.between(track.lastPolledAt, now).toMinutes() <= STALE_MINUTES
+            val legFinished = providerLanded || (scheduledArrPassed && !stillFlying)
 
             if (!legFinished) {
                 activeIndex = i
@@ -98,7 +101,7 @@ class FlightShareStatusService(
                     next.flightStatus == "CANCELLED"
                 val nextDep = nextTrack?.revisedDepartureAt ?: next.scheduledDepAt
                 val nextDepartedByClock = nextDep != null && !nextDep.isAfter(now)
-                if (!nextActiveOrDone && !nextDepartedByClock) {
+                if (leg.destinationIata == next.originIata && !nextActiveOrDone && !nextDepartedByClock) {
                     activeIndex = i + 1
                     inProgressConnectionAfterIndex = i
                     break
@@ -138,6 +141,7 @@ class FlightShareStatusService(
                 connectionAirportIata = prev.destinationIata,
                 connectionNextDepartureLocal = nextDepLocal,
                 connectionWaitMinutes = wait,
+                connectionRemainingMinutes = nextDep?.let { Duration.between(now, it).toMinutes().coerceAtLeast(0).toInt() },
                 aircraftLandedAtUtc = (prevTrack?.runwayArrivalAt ?: prevTrack?.observedAt?.takeIf { prevTrack.phase == "LANDED" })?.toString(),
                 lastUpdatedAtUtc = freshnessTrack?.lastPolledAt?.toString(),
                 freshnessMinutes = freshness,
@@ -182,7 +186,8 @@ class FlightShareStatusService(
                         evidenceSource = StatusEvidenceSource.PROVIDER_CONFIRMED,
                         primaryTimeLocal = activeLeg.scheduledArrLocal,
                         destinationLocalTime = destLocalTime,
-                        aircraftLandedAtUtc = (activeTrack.runwayArrivalAt ?: activeTrack.observedAt)?.toString(),
+                        aircraftLandedAtUtc = activeTrack.runwayArrivalAt?.toString(),
+                        arrivalDisplayLocal = activeTrack.runwayArrivalAt?.atZone(activeDestZone)?.toLocalDateTime()?.toString()?.take(16),
                         lastUpdatedAtUtc = activeTrack.lastPolledAt.toString(),
                         freshnessMinutes = freshness,
                         activeLegId = legRef(activeLeg),
@@ -202,6 +207,7 @@ class FlightShareStatusService(
                     val remaining = eta?.let { Duration.between(now, it).toMinutes().coerceAtLeast(0).toInt() }
                     SharedFlightStatusSnapshotDto(
                         kind = SharedFlightStatusKind.IN_FLIGHT,
+                        arrivalDisplayLocal = activeTrack.revisedArrivalAt?.atZone(activeDestZone)?.toLocalDateTime()?.toString()?.take(16),
                         evidenceSource = StatusEvidenceSource.PROVIDER_CONFIRMED,
                         primaryTimeLocal = eta?.atZone(activeDestZone)?.toLocalDateTime()?.toString()?.take(16) ?: activeLeg.scheduledArrLocal,
                         destinationLocalTime = destLocalTime,
@@ -216,6 +222,7 @@ class FlightShareStatusService(
                     Duration.between(activeLeg.scheduledDepAt, activeTrack.revisedDepartureAt).toMinutes() >= 15L ->
                     SharedFlightStatusSnapshotDto(
                         kind = SharedFlightStatusKind.DELAYED,
+                        arrivalDisplayLocal = activeTrack.revisedArrivalAt?.atZone(activeDestZone)?.toLocalDateTime()?.toString()?.take(16),
                         evidenceSource = StatusEvidenceSource.ESTIMATED,
                         primaryTimeLocal = activeTrack.revisedDepartureAt.atZone(zoneOrUtc(activeLeg.departureZone)).toLocalDateTime().toString().take(16),
                         originalTimeLocal = activeLeg.scheduledDepLocal,

@@ -819,7 +819,8 @@ class FlightShareService(
                 peerInitials = FlightShareCodes.initialsOf(peerName),
                 direction = if (outgoing) "OUTGOING" else "INCOMING",
                 status = r.status,
-                excludedFlightIds = audience.listRecurringExclusions(r.id).map { it.toString() },
+                excludedFlightIds = if (outgoing) audience.listRecurringExclusions(r.id).map { it.toString() } else emptyList(),
+                canResume = r.status == "PAUSED" && r.pausedByUserId == userId,
                 createdAt = r.createdAt.toString(),
             )
         }

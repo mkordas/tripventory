@@ -304,7 +304,7 @@ internal fun FlightQrHostPanel(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = { bright = !bright }, modifier = Modifier.testTag("fly-qr-brightness")) {
+                if (io.tripventory.compose.platform.flightNearbySupported()) TextButton(onClick = { bright = !bright }, modifier = Modifier.testTag("fly-qr-brightness")) {
                     Text(strings.text(UiTextFlyTogether.QR_BRIGHTNESS))
                 }
                 if (onStartNearby != null && io.tripventory.compose.platform.flightNearbySupported()) {

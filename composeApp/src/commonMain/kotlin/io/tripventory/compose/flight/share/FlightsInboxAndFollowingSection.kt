@@ -75,6 +75,10 @@ internal fun FlightsInboxAndFollowingSection(
     var noticeIsError by remember { mutableStateOf(false) }
     val selectedLegsByInvite = remember { mutableStateMapOf<String, Set<String>>() }
     val fgSignal by FlightNearbyLifecycleBridge.foregroundSignal.collectAsState()
+    val bgSignal by FlightNearbyLifecycleBridge.backgroundSignal.collectAsState()
+    var inForeground by remember { mutableStateOf(true) }
+    var generation by remember { mutableStateOf(0L) }
+    val initialBg = remember { bgSignal }
     val initialFg = remember { fgSignal }
 
     fun setError(text: String) {
@@ -83,9 +87,12 @@ internal fun FlightsInboxAndFollowingSection(
     }
 
     suspend fun refresh(): Boolean {
+        generation += 1L
+        val revision = generation
         var ok = false
         runShareCall { api.inbox() }
             .onSuccess { loaded ->
+                if (revision != generation) return@onSuccess
                 inbox = loaded
                 ok = true
                 if (awaitingApproval && loaded.pendingInvitations.isNotEmpty()) {
@@ -101,7 +108,23 @@ internal fun FlightsInboxAndFollowingSection(
     LaunchedEffect(api) { refresh() }
 
     LaunchedEffect(fgSignal) {
-        if (fgSignal != initialFg) refresh()
+        if (fgSignal != initialFg) {
+            inForeground = true
+            refresh()
+        }
+    }
+
+    LaunchedEffect(bgSignal) {
+        if (bgSignal != initialBg) inForeground = false
+    }
+
+    LaunchedEffect(api, inForeground, awaitingApproval, inbox?.followingFlights?.any { !it.revoked }) {
+        if (!inForeground || awaitingApproval || inbox?.followingFlights?.none { !it.revoked } != false) return@LaunchedEffect
+        var retry = 60_000L
+        while (true) {
+            delay(retry)
+            retry = if (refresh()) 60_000L else (retry * 2).coerceAtMost(300_000L)
+        }
     }
 
     LaunchedEffect(awaitingApproval, showCodePanel) {
@@ -120,7 +143,7 @@ internal fun FlightsInboxAndFollowingSection(
     val hasItems = data != null && (
         data.pendingInvitations.isNotEmpty() ||
             data.followingFlights.isNotEmpty() ||
-            data.hostJoinRequests.isNotEmpty()
+            data.hostJoinRequests.isNotEmpty() || data.recurringShares.isNotEmpty()
         )
 
     Column(
@@ -169,6 +192,42 @@ internal fun FlightsInboxAndFollowingSection(
         }
 
         if (!hasItems) return@Column
+
+        data.recurringShares.forEach { share ->
+            val incoming = share.direction == "INCOMING"
+            fun change(target: String) {
+                if (busyId != null) return
+                busyId = share.shareId
+                scope.launch {
+                    runShareCall { api.updateRecurringStatus(share.shareId, target) }
+                        .onSuccess { refresh() }
+                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                    busyId = null
+                }
+            }
+            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Column(Modifier.fillMaxWidth().padding(16.dp).testTag("fly-recurring-${share.shareId}")) {
+                    Text(strings.text(UiTextFlyTogether.RECURRING_TITLE), style = MaterialTheme.typography.labelMedium)
+                    Text((if (incoming) "← " else "→ ") + share.peerDisplayName, style = MaterialTheme.typography.titleMedium)
+                    FlowRow {
+                        if (share.status == "PENDING" && incoming) {
+                            Button(onClick = { change("ACTIVE") }, enabled = busyId == null) {
+                                Text(strings.text(UiTextFlyTogether.INBOX_APPROVE))
+                            }
+                        }
+                        if (share.status == "ACTIVE") TextButton(onClick = { change("PAUSED") }, enabled = busyId == null) {
+                            Text(strings.text(UiTextFlyTogether.RECURRING_PAUSE))
+                        }
+                        if (share.canResume) TextButton(onClick = { change("ACTIVE") }, enabled = busyId == null) {
+                            Text(strings.text(UiTextFlyTogether.RECURRING_RESUME))
+                        }
+                        TextButton(onClick = { change("REVOKED") }, enabled = busyId == null) {
+                            Text(strings.text(if (share.status == "PENDING" && incoming) UiTextFlyTogether.INBOX_REJECT else UiTextFlyTogether.RECURRING_REVOKE))
+                        }
+                    }
+                }
+            }
+        }
 
         // Host join request approvals
         if (data.hostJoinRequests.isNotEmpty()) {

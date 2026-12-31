@@ -16,6 +16,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -42,6 +49,7 @@ internal fun FlightShareMyCodePanel(
     strings: UiStrings,
     scope: CoroutineScope,
     myCode: MyPairingCodeDto?,
+    enteringCode: Boolean,
     pairingInput: String,
     busy: Boolean,
     onMyCodeChanged: (MyPairingCodeDto?) -> Unit,
@@ -55,46 +63,50 @@ internal fun FlightShareMyCodePanel(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    OutlinedTextField(
-        value = pairingInput,
-        onValueChange = { raw ->
-            onPairingInputChanged(raw.trim().uppercase().filter { it.isLetterOrDigit() || it == '-' }.take(12))
-        },
-        label = { Text(strings.text(UiTextFlyTogether.RESOLVE_CODE_HINT)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth().testTag("fly-pairing-input"),
-    )
-    Button(
-        enabled = pairingInput.replace("-", "").length >= 6 && !busy,
-        onClick = {
-            onBusyChanged(true)
-            scope.launch {
-                runShareCall { api.resolvePairingCode(pairingInput.trim()) }
-                    .onSuccess { peer ->
-                        onPeerResolved(
-                            ShareRecipientOptionDto(
-                                userId = peer.userId,
-                                displayName = peer.displayName,
-                                initials = peer.initials,
-                                avatarColorKey = peer.avatarColorKey,
-                                reasonKind = "PAIRING_CODE",
-                            ),
-                        )
-                    }
-                    .onFailure { err ->
-                        val msg = err.message.orEmpty()
-                        val isNotFound = msg.contains("400") || msg.contains("404") || msg.contains("invalid", ignoreCase = true)
-                        onNotice(
-                            strings.text(if (isNotFound) UiTextFlyTogether.CODE_INVALID else UiTextFlyTogether.ACTION_FAILED),
-                            true,
-                        )
-                    }
-                onBusyChanged(false)
-            }
-        },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("fly-pairing-resolve-btn"),
-    ) { Text(strings.text(UiTextFlyTogether.RESOLVE_CODE_ACTION)) }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    if (enteringCode) {
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(focus) { focus.requestFocus() }
+        OutlinedTextField(
+            value = pairingInput,
+            onValueChange = { raw ->
+                onPairingInputChanged(raw.trim().uppercase().filter { it.isLetterOrDigit() || it == '-' }.take(12))
+            },
+            label = { Text(strings.text(UiTextFlyTogether.RESOLVE_CODE_HINT)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("fly-pairing-input"),
+        )
+        Button(
+            enabled = pairingInput.replace("-", "").length >= 6 && !busy,
+            onClick = {
+                onBusyChanged(true)
+                scope.launch {
+                    runShareCall { api.resolvePairingCode(pairingInput.trim()) }
+                        .onSuccess { peer ->
+                            onPeerResolved(
+                                ShareRecipientOptionDto(
+                                    userId = peer.userId,
+                                    displayName = peer.displayName,
+                                    initials = peer.initials,
+                                    avatarColorKey = peer.avatarColorKey,
+                                    reasonKind = "PAIRING_CODE",
+                                ),
+                            )
+                        }
+                        .onFailure { err ->
+                            val msg = err.message.orEmpty()
+                            val isNotFound = msg.contains("400") || msg.contains("404") || msg.contains("invalid", ignoreCase = true)
+                            onNotice(
+                                strings.text(if (isNotFound) UiTextFlyTogether.CODE_INVALID else UiTextFlyTogether.ACTION_FAILED),
+                                true,
+                            )
+                        }
+                    onBusyChanged(false)
+                }
+            },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("fly-pairing-resolve-btn"),
+        ) { Text(strings.text(UiTextFlyTogether.RESOLVE_CODE_ACTION)) }
+        return
+    }
     Text(
         strings.text(UiTextFlyTogether.MY_CODE_HINT),
         style = MaterialTheme.typography.bodyMedium,
@@ -161,6 +173,53 @@ internal fun FlightShareManagePanel(
     saveBinary: (String, String, ByteArray, Boolean) -> Boolean,
     onSessionRevoked: (String) -> Unit = {},
 ) {
+    var outgoing by remember(primaryLeg.flightId) {
+        mutableStateOf<List<io.tripventory.shared.api.RecurringFlightShareDto>?>(null)
+    }
+    suspend fun reloadRecurring() {
+        runShareCall { api.inbox() }
+            .onSuccess { data -> outgoing = data.recurringShares.filter { it.direction == "OUTGOING" } }
+            .onFailure { onNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
+    }
+    LaunchedEffect(api, primaryLeg.flightId) { reloadRecurring() }
+    outgoing?.let { shares ->
+        val peers = ctx?.recentPeople.orEmpty().filter { person -> shares.none { it.peerUserId == person.userId } }
+        if (shares.isNotEmpty() || peers.isNotEmpty()) {
+            var expanded by remember { mutableStateOf(false) }
+            TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("fly-manage-recurring")) {
+                Text(strings.text(UiTextFlyTogether.RECURRING_TITLE))
+            }
+            if (expanded) {
+                peers.forEach { person ->
+                    OutlinedButton(enabled = !busy, onClick = {
+                        onBusyChanged(true)
+                        scope.launch {
+                            runShareCall { api.createRecurring(person.userId) }
+                                .onSuccess { reloadRecurring() }
+                                .onFailure { onNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
+                            onBusyChanged(false)
+                        }
+                    }) { Text(strings.text(UiTextFlyTogether.RECURRING_REQUEST) + " · " + person.displayName) }
+                }
+                shares.forEach { share ->
+                    val id = primaryLeg.flightId
+                    val excluded = id in share.excludedFlightIds
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(share.peerDisplayName + " · " + primaryLeg.flightNumber, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.Switch(checked = !excluded, enabled = !busy, onCheckedChange = { enabled ->
+                            onBusyChanged(true)
+                            scope.launch {
+                                runShareCall { api.setRecurringExclusion(share.shareId, id, !enabled) }
+                                    .onSuccess { reloadRecurring(); onReload() }
+                                    .onFailure { onNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
+                                onBusyChanged(false)
+                            }
+                        })
+                    }
+                }
+            }
+        }
+    }
     ctx?.pendingJoinRequests?.forEach { req ->
         Surface(
             shape = RoundedCornerShape(14.dp),

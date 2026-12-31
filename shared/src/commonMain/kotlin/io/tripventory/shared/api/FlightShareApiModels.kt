@@ -317,6 +317,8 @@ data class SharedFlightStatusSnapshotDto(
     val terminal: String? = null,
     val activeLegId: String? = null,
     val connectionInProgress: Boolean = false,
+    val arrivalDisplayLocal: String? = null,
+    val connectionRemainingMinutes: Int? = null,
 )
 
 @Serializable
@@ -353,6 +355,7 @@ data class RecurringFlightShareDto(
     val direction: String, // OUTGOING, INCOMING
     val status: String, // PENDING, ACTIVE, PAUSED, REVOKED
     val excludedFlightIds: List<String> = emptyList(),
+    val canResume: Boolean = false,
     val createdAt: String,
 )
 

@@ -172,6 +172,7 @@ internal fun FlightShareSheetBody(
     var searchOpen by remember(flightId) { mutableStateOf(false) }
     var searchQuery by remember(flightId) { mutableStateOf("") }
     var pairingInput by remember(flightId) { mutableStateOf("") }
+    var enteringCode by remember(flightId) { mutableStateOf(false) }
     var myCode by remember(flightId) { mutableStateOf<MyPairingCodeDto?>(null) }
     var qrSession by remember(flightId) { mutableStateOf<FlightShareSessionDto?>(null) }
     var nearbyState by remember(flightId) { mutableStateOf<NearbySessionStateDto?>(null) }
@@ -301,8 +302,9 @@ internal fun FlightShareSheetBody(
                         lastBatchLegIds = if (failed.isNotEmpty()) legIds else emptyList(),
                         lastBatchRole = effectiveRole,
                     )
-                    if (failed.isEmpty()) setNotice(strings.text(UiTextFlyTogether.SEND_SUCCESS), false)
-                    else setNotice(strings.text(UiTextFlyTogether.SEND_PARTIAL, sent.size, failed.size), true)
+                    val skipped = res.outcomes.size - sent.size
+                    if (sent.isNotEmpty() && skipped == 0) setNotice(strings.text(UiTextFlyTogether.SEND_SUCCESS), false)
+                    else setNotice(strings.text(UiTextFlyTogether.SEND_PARTIAL, sent.size, skipped), true)
                     reloadContext()
                 }
                 .onFailure {
@@ -434,7 +436,7 @@ internal fun FlightShareSheetBody(
                     when (view) {
                         ShareSheetView.QR_HOST -> strings.text(UiTextFlyTogether.QR_TITLE)
                         ShareSheetView.MANAGE -> strings.text(UiTextFlyTogether.MANAGE)
-                        ShareSheetView.MY_CODE -> strings.text(UiTextFlyTogether.MY_CODE)
+                        ShareSheetView.MY_CODE -> strings.text(if (enteringCode) UiTextFlyTogether.INVITE_BY_CODE else UiTextFlyTogether.MY_CODE)
                         ShareSheetView.MAIN -> strings.text(UiTextFlyTogether.SHEET_TITLE)
                     },
                     style = MaterialTheme.typography.titleLarge,
@@ -558,6 +560,7 @@ internal fun FlightShareSheetBody(
                 strings = strings,
                 scope = scope,
                 myCode = myCode,
+                enteringCode = enteringCode,
                 pairingInput = pairingInput,
                 busy = busy,
                 onMyCodeChanged = { myCode = it },
@@ -655,20 +658,24 @@ internal fun FlightShareSheetBody(
                                         CompanionAvatarCircle(r.initials, r.avatarColorKey, size = 28.dp, borderColor = MaterialTheme.colorScheme.primaryContainer)
                                         if (i < 2) Spacer(Modifier.width(2.dp))
                                     }
+                                    if (repeat.recipients.size > 3) Text(
+                                        "+${repeat.recipients.size - 3}", modifier = Modifier.padding(4.dp),
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    )
                                 }
                             }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(
-                                    onClick = { selection = selection.copy(selectedUserIds = repeat.recipients.map { it.userId }.toSet()) },
+                                    onClick = { selection = selection.copy(role = ShareParticipantRole.CO_TRAVELLER, selectedUserIds = repeat.recipients.map { it.userId }.toSet()) },
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-repeat-edit"),
                                 ) { Text(strings.text(UiTextFlyTogether.REPEAT_EDIT), color = MaterialTheme.colorScheme.onPrimaryContainer) }
                                 Button(
                                     enabled = !busy,
                                     onClick = {
                                         if (repeat.ambiguous) {
-                                            selection = selection.copy(selectedUserIds = repeat.recipients.map { it.userId }.toSet())
+                                            selection = selection.copy(role = ShareParticipantRole.CO_TRAVELLER, selectedUserIds = repeat.recipients.map { it.userId }.toSet())
                                         } else {
-                                            sendBatch(repeat.recipients.map { it.userId })
+                                            sendBatch(repeat.recipients.map { it.userId }, retryRole = ShareParticipantRole.CO_TRAVELLER)
                                         }
                                     },
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-repeat-send"),
@@ -704,7 +711,12 @@ internal fun FlightShareSheetBody(
                         }
                     }
                 }
+                val enterCode: () -> Unit = {
+                    enteringCode = true
+                    view = ShareSheetView.MY_CODE
+                }
                 val openCodePanel: () -> Unit = {
+                    enteringCode = false
                     scope.launch {
                         runShareCall { api.myPairingCode() }
                             .onSuccess { myCode = it }
@@ -719,7 +731,7 @@ internal fun FlightShareSheetBody(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(
                                 enabled = !busy,
-                                onClick = openCodePanel,
+                                onClick = enterCode,
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-action-invite-by-code"),
                             ) {
                                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -757,6 +769,9 @@ internal fun FlightShareSheetBody(
                         }
                     }
                     if (searchOpen) {
+                        TextButton(onClick = enterCode, modifier = Modifier.testTag("fly-action-invite-by-code")) {
+                            Text(strings.text(UiTextFlyTogether.INVITE_BY_CODE))
+                        }
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
@@ -930,7 +945,7 @@ internal fun FlightShareSheetBody(
                     }
                 }
 
-                if (hasSharedContent) {
+                if (hasSharedContent || hasRecent) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     TextButton(
                         onClick = { view = ShareSheetView.MANAGE },

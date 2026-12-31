@@ -306,6 +306,14 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
         val newToken = shareService.renewSessionAdmissions(host, sessionId).shareUrl!!.substringAfter("/f/")
         assertFalse(guestService.getPublicShare(oldToken).available)
         fun checkScoped(token: String) {
+            val page = http.send(
+                HttpRequest.newBuilder(URI.create("http://localhost:$port/f/$token"))
+                    .header("Tripventory-Guest-Token", guest.guestToken).GET().build(), HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(200, page.statusCode())
+            assertTrue(page.body().contains("TK1272"))
+            assertFalse(page.body().contains("TK606"))
+            assertFalse(page.body().contains(guest.guestToken))
             val resumed = guestService.getPublicShare(token, guest.guestToken)
             assertTrue(resumed.available)
             assertEquals(listOf(allowed), resumed.legs.map { it.legId })
@@ -498,6 +506,8 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
         // Excluding the flight revokes observer access immediately.
         recurringService.setRecurringExclusion(host, shareId, newFlight, true)
         assertTrue(shareService.getInbox(parent).followingFlights.single().revoked)
+        assertTrue(shareService.getInbox(parent).recurringShares.single().excludedFlightIds.isEmpty())
+        assertEquals(listOf(newFlight.toString()), shareService.getInbox(host).recurringShares.single().excludedFlightIds)
 
         // REVOKED is terminal; re-creating requires fresh recipient consent in PENDING.
         recurringService.updateRecurringShareStatus(host, shareId, "REVOKED")

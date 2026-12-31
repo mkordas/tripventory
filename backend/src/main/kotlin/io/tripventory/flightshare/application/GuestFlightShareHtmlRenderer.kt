@@ -104,6 +104,7 @@ class GuestFlightShareHtmlRenderer {
   fetch('/api/v1/public/flights/' + encodeURIComponent(token), {
     headers: { 'Tripventory-Guest-Token': gt }, cache: 'no-store'
   }).then(async r => {
+    if (!r.ok && r.status !== 404 && r.status !== 410) throw Error();
     if (!r.ok) { try { window.localStorage.removeItem(key); } catch (_) {} return; }
     const d = await r.json();
     if (!d.available || !d.guestRole || !Array.isArray(d.legs) || !d.legs.length) {
@@ -142,6 +143,8 @@ class GuestFlightShareHtmlRenderer {
       '<a class="link-btn" href="/#/fly/' + encodeURIComponent(token) + '" data-testid="guest-open-app-link">' + esc(isPl ? 'Otwórz w aplikacji' : 'Open in Tripventory') + '</a>' +
       '</div></section>';
     root.classList.remove('hidden');
+    ${liveRefreshScript()}
+    watchCard(() => gt);
     const out = document.getElementById('r-result');
     document.getElementById('r-ics').addEventListener('click', () => downloadIcs(visibleLegs.map(l => l.legId)));
     document.getElementById('r-copy').addEventListener('click', async () => {
@@ -154,6 +157,9 @@ class GuestFlightShareHtmlRenderer {
       });
       if (r2.ok || r2.status === 204 || r2.status === 404) {
         try { window.localStorage.removeItem(key); } catch (_) {}
+        gt = null;
+        root.replaceChildren();
+        badge.classList.add('hidden');
         root.classList.add('hidden');
         document.getElementById('unavailable-card').classList.remove('hidden');
       }
@@ -187,9 +193,21 @@ class GuestFlightShareHtmlRenderer {
             else -> "neutral"
         }
         val depTime = leg.scheduledDepartureLocal?.substringAfter('T', "")?.take(5).orEmpty().ifEmpty { "—" }
-        val arrTime = last.scheduledArrivalLocal?.substringAfter('T', "")?.take(5).orEmpty().ifEmpty { "—" }
+        val kind = status?.kind
+        val disrupted = kind == SharedFlightStatusKind.CANCELLED || kind == SharedFlightStatusKind.DIVERTED
+        val liveArrival = status?.takeIf { it.activeLegId == last.legId }?.arrivalDisplayLocal
+        val destination = last.destinationCity ?: last.destinationIata
+        val arrivalLabel = when {
+            disrupted -> statusLabel
+            kind == SharedFlightStatusKind.PERSONALLY_CONFIRMED -> if (isPl) "Potwierdzenie podróżnego" else "Traveller confirmation"
+            kind == SharedFlightStatusKind.LANDED -> if (isPl) "Lądowanie · $destination" else "Landed · $destination"
+            liveArrival != null -> if (isPl) "Przewidywany przylot · $destination" else "Expected arrival · $destination"
+            else -> if (isPl) "Planowy przylot · $destination" else "Scheduled arrival · $destination"
+        }
+        val arrival = if (disrupted || kind == SharedFlightStatusKind.LANDED) liveArrival else liveArrival ?: last.scheduledArrivalLocal
+        val arrTime = arrival?.substringAfter('T', "")?.take(5).orEmpty().ifEmpty { "—" }
         val depDate = formatLocalizedDate(leg.scheduledDepartureLocal?.take(10), isPl)
-        val arrDate = formatLocalizedDate(last.scheduledArrivalLocal?.take(10), isPl)
+        val arrDate = formatLocalizedDate(arrival?.take(10), isPl)
         val dayOffset = computeDayOffset(leg.scheduledDepartureLocal, last.scheduledArrivalLocal)
         val arrDaySuffix = if (dayOffset > 0) " +${dayOffset}d" else if (dayOffset < 0) " ${dayOffset}d" else ""
         val routeSvg = buildInlineRouteSvg(leg.originLat, leg.originLon, last.destLat, last.destLon, leg.originIata, last.destinationIata)
@@ -219,9 +237,10 @@ class GuestFlightShareHtmlRenderer {
 
         val connectionHtml = if (status?.kind == SharedFlightStatusKind.CONNECTION && !status.connectionAirportIata.isNullOrBlank()) {
             val ap = escapeHtml(status.connectionAirportIata!!)
-            val wait = status.connectionWaitMinutes?.let { if (isPl) "$it min" else "${it}m" }.orEmpty()
+            val wait = status.connectionRemainingMinutes?.let { if (isPl) "do odlotu $it min" else "${it}m to departure" }
+                ?: status.connectionWaitMinutes?.let { if (isPl) "$it min" else "${it}m" }.orEmpty()
             val nextDep = status.connectionNextDepartureLocal?.substringAfter('T', "")?.take(5).orEmpty()
-            val prefix = if (status.connectionInProgress) {
+            val prefix = if (status.connectionInProgress && status.aircraftLandedAtUtc != null) {
                 if (isPl) "W trakcie przesiadki" else "In connection"
             } else {
                 if (isPl) "Planowana przesiadka" else "Planned connection"
@@ -303,8 +322,8 @@ class GuestFlightShareHtmlRenderer {
   <section class="card pass" data-testid="guest-flight-card">
     <p class="eyebrow">${escapeHtml(senderLine)}</p>
     <div class="arrival-hero" data-testid="guest-arrival-hero">
-      <span class="arrival-label">${if (isPl) "Przylot do: ${escapeHtml(last.destinationCity ?: last.destinationIata)}" else "Arrives in ${escapeHtml(last.destinationCity ?: last.destinationIata)}"}</span>
-      <span class="arrival-time tnum">${escapeHtml(arrTime)}${escapeHtml(arrDaySuffix)}</span>
+      <span class="arrival-label">${escapeHtml(arrivalLabel)}</span>
+      <span class="arrival-time tnum">${escapeHtml(if (disrupted) status?.actualDestinationIata ?: "—" else arrTime)}</span>
       <span class="arrival-date">${escapeHtml(arrDate)}</span>
     </div>
     <div class="route-row">
@@ -317,7 +336,7 @@ class GuestFlightShareHtmlRenderer {
       <div class="airport right">
         <span class="iata">${escapeHtml(last.destinationIata)}</span>
         <span class="city">${escapeHtml(last.destinationCity ?: last.destinationIata)}</span>
-        <span class="time tnum">${escapeHtml(arrTime)}${escapeHtml(arrDaySuffix)}</span>
+        <span class="time tnum">${escapeHtml(if (disrupted) "—" else (last.scheduledArrivalLocal?.substringAfter('T', "")?.take(5) ?: "—") + arrDaySuffix)}</span>
       </div>
     </div>
     <div class="meta-strip">
@@ -436,17 +455,21 @@ class GuestFlightShareHtmlRenderer {
 
   async function restoreState(){
     if (!currentGuestToken) return;
+    const startingToken = currentGuestToken;
     try {
       const res = await fetch('/api/v1/public/flights/' + encodeURIComponent(token), {
         headers: { 'Tripventory-Guest-Token': currentGuestToken },
         cache: 'no-store'
       });
+      if (currentGuestToken !== startingToken) return;
+      if (!res.ok && res.status !== 404 && res.status !== 410) throw Error();
       if (!res.ok) {
         clearActive();
         saved(isPl ? 'Poprzedni dostęp gościa nie jest już aktywny.' : 'Your previous guest access is no longer active.', true);
         return;
       }
       const data = await res.json();
+      if (currentGuestToken !== startingToken) return;
       if (data.guestRole) {
         showActive(data.guestRole, data.guestNickname || '', data.acceptedLegIds || []);
       } else {
@@ -488,6 +511,7 @@ class GuestFlightShareHtmlRenderer {
       currentGuestToken = data.guestToken;
       if (hasStorage) { try { window.localStorage.setItem(key, data.guestToken); } catch(_) {} }
       showActive(data.role || role, data.nickname || '', legIds);
+      updateCard();
       if (joinDrawer) joinDrawer.classList.add('hidden');
       saved(role === 'FOLLOWER'
         ? (isPl ? 'Obserwujesz ten lot. Konto nie jest wymagane.' : 'You are following this flight. No signup required.')
@@ -497,7 +521,16 @@ class GuestFlightShareHtmlRenderer {
     }
   }
 
+  function syncExport(){
+    const empty = document.querySelector('.leg-cb') && !selectedLegIds().length;
+    for (const id of ['btn-copy','btn-ics']) document.getElementById(id).disabled = !!empty;
+    return !empty;
+  }
+  document.querySelectorAll('.leg-cb').forEach(el => el.addEventListener('change', syncExport));
+  syncExport();
+
   async function downloadIcs(){
+    if (!syncExport()) return;
     const legIds = selectedLegIds();
     const q = legIds.length ? ('?legIds=' + encodeURIComponent(legIds.join(','))) : '';
     const headers = {};
@@ -534,6 +567,7 @@ class GuestFlightShareHtmlRenderer {
         return;
       }
       clearActive();
+      updateCard();
       saved(isPl ? 'Opuszczono ten lot.' : 'You left this flight.', false);
     } catch (_) {
       saved(isPl ? 'Brak połączenia.' : 'Offline — try again.', true);
@@ -551,16 +585,75 @@ class GuestFlightShareHtmlRenderer {
   if (leaveBtn) leaveBtn.addEventListener('click', leave);
   if (bics) bics.addEventListener('click', downloadIcs);
   if (bc) bc.addEventListener('click', async () => {
+    if (!syncExport()) return;
     const text = selectedCopyText();
     try { await navigator.clipboard.writeText(text); saved(isPl ? 'Skopiowano bezpieczne dane lotu.' : 'Copied safe flight details.', false); }
     catch (_) { saved(text, false); }
   });
+  ${liveRefreshScript()}
+  const updateCard = watchCard(() => currentGuestToken);
   restoreState();
 })();
 </script>
 </body>
 </html>"""
     }
+
+    // Fetch only from the same origin. Replace presentation nodes, never the active form or scripts.
+    private fun liveRefreshScript() = """
+  function watchCard(credential){
+    let timer, controller, stopped = false, retry = 30000;
+    async function refresh(){
+      clearTimeout(timer);
+      if (controller) controller.abort();
+      if (document.hidden || stopped) return;
+      const snapshot = credential();
+      const request = controller = new AbortController();
+      const changed = () => controller !== request || request.signal.aborted || snapshot !== credential();
+      try {
+        const response = await fetch('/f/' + encodeURIComponent(token), {
+          signal: request.signal, cache: 'no-store', redirect: 'error',
+          headers: snapshot ? {'Tripventory-Guest-Token': snapshot} : {}
+        });
+        if (changed()) return;
+        if (response.status === 404 || response.status === 410) {
+          stopped = true;
+          try { window.localStorage.removeItem(key); } catch (_) {}
+          document.querySelector('main').textContent = isPl ? 'Udostępnienie wygasło.' : 'Sharing has ended.';
+          return;
+        }
+        if (!response.ok) throw Error();
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (changed()) return;
+        for (const id of ['guest-flight-status','guest-flight-card']) {
+          const selector = '[data-testid="' + id + '"]';
+          const next = doc.querySelector(selector), prev = document.querySelector(selector);
+          if (!next || !prev) throw Error();
+          next.dataset.refreshed = "true";
+          if (prev.outerHTML !== next.outerHTML) prev.replaceWith(next);
+        }
+        document.getElementById('fly-stale')?.remove();
+        retry = doc.querySelector('.badge.ok') ? 120000 : 30000;
+      } catch (_) {
+        if (changed()) return;
+        retry = Math.min(300000, retry * 2);
+        if (!document.getElementById('fly-stale')) {
+          const note = document.createElement('p');
+          note.id = 'fly-stale';
+          note.textContent = isPl ? 'Dane mogą być nieaktualne.' : 'Updates unavailable. Times may be outdated.';
+          document.querySelector('main').prepend(note);
+        }
+      } finally {
+        if (!changed() && !stopped && !document.hidden) timer = setTimeout(refresh,retry);
+      }
+    }
+    document.addEventListener('visibilitychange',refresh);
+    window.addEventListener('online',refresh);
+    window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+    if (credential()) refresh(); else timer = setTimeout(refresh,retry);
+    return refresh;
+  }
+    """.trimIndent()
 
     private fun computeDayOffset(depLocal: String?, arrLocal: String?): Long {
         val depDate = depLocal?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return 0

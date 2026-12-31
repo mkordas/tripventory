@@ -286,8 +286,14 @@ internal fun FlightSharePreviewCard(
 ) {
     val effectiveKind = statusKind ?: statusSnapshot?.kind
     val scheduledDepTime = leg.scheduledDepartureLocal?.substringAfter('T', "")?.take(5)?.ifBlank { "—" } ?: "—"
-    val arrTime = leg.scheduledArrivalLocal?.substringAfter('T', "")?.take(5)?.ifBlank { "—" } ?: "—"
-    val dayOffset = computeDayOffsetLabel(leg.scheduledDepartureLocal, leg.scheduledArrivalLocal)
+    val disrupted = effectiveKind == SharedFlightStatusKind.CANCELLED || effectiveKind == SharedFlightStatusKind.DIVERTED
+    val arrival = when {
+        disrupted -> null
+        effectiveKind == SharedFlightStatusKind.LANDED -> statusSnapshot?.arrivalDisplayLocal
+        else -> statusSnapshot?.arrivalDisplayLocal ?: leg.scheduledArrivalLocal
+    }
+    val arrTime = arrival?.substringAfter('T', "")?.take(5)?.ifBlank { "—" } ?: "—"
+    val dayOffset = computeDayOffsetLabel(leg.scheduledDepartureLocal, arrival)
     val delayedRevised = if (statusSnapshot?.kind == SharedFlightStatusKind.DELAYED) {
         statusSnapshot.primaryTimeLocal?.substringAfter('T', "")?.take(5)?.takeIf { it.isNotBlank() }
     } else null
@@ -387,7 +393,7 @@ internal fun FlightSharePreviewCard(
                 )
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                     Text(
-                        leg.destinationIata,
+                        statusSnapshot?.actualDestinationIata ?: leg.destinationIata,
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -395,7 +401,7 @@ internal fun FlightSharePreviewCard(
                         textAlign = TextAlign.End,
                     )
                     Text(
-                        leg.destinationCity ?: leg.destinationIata,
+                        statusSnapshot?.actualDestinationIata ?: leg.destinationCity ?: leg.destinationIata,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
