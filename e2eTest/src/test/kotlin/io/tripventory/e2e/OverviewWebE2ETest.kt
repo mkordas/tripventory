@@ -1029,7 +1029,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#cp-back-button"))
             .hasText("Overview")
-        page.locator("#cp-back-button").clickCompose()
+        page.locator("#overview-band-rarity-vault").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        page.locator("#cp-back-button").clickCompose(minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         revealShelf(retained = true)

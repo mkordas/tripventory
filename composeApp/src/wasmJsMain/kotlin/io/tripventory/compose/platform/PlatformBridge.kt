@@ -135,25 +135,7 @@ actual fun platformRouteHash(): String = browserHash()
 
 internal actual fun platformNeedsOverviewSemanticsRebind(): Boolean = true
 
-@JsFun("""() => {
-    const app = document.getElementById('tripventory-app');
-    if (!app) return -1;
-    const roots = [...new Set([app, ...Array.from(app.querySelectorAll('compose-component')).map(h =>
-        h.shadowRoot ?? h.firstElementChild?.shadowRoot).filter(Boolean)])];
-    const lists = roots.flatMap(root => Array.from(root.querySelectorAll('#main-scroll-list')));
-    if (lists.length !== 1 || !lists[0].isConnected) return -1;
-    return getComputedStyle(lists[0]).overflowY === 'scroll' ? 1 : 0;
-}""")
-private external fun browserOverviewMirrorScrollActive(): Int
-
-internal actual fun platformOverviewMirrorScrollActive(): Boolean? =
-    when (browserOverviewMirrorScrollActive()) {
-        1 -> true
-        0 -> false
-        else -> null
-    }
-
-@JsFun("""(expectedTop, expectedHeight) => {
+@JsFun("""(expectedTop, expectedHeight, repair) => {
     const app = document.getElementById('tripventory-app');
     if (!app || !Number.isFinite(expectedTop) || !Number.isFinite(expectedHeight) || expectedHeight <= 0) return -1;
     const roots = [...new Set([app, ...Array.from(app.querySelectorAll('compose-component')).map(h =>
@@ -175,13 +157,35 @@ internal actual fun platformOverviewMirrorScrollActive(): Boolean? =
     if (l.width <= 0 || l.height <= 0 || Math.abs(s.height - expectedHeight) > 2 ||
         expectedTop < -2 || expectedTop + expectedHeight > l.height + 2) return -1;
     if (Math.abs(actualTop - expectedTop) <= 2) return 0;
-    return actualTop - expectedTop >= 16 && actualTop + expectedHeight > l.height &&
-        list.scrollHeight > list.clientHeight ? 1 : -1;
+    if (actualTop - expectedTop < 16 || actualTop + expectedHeight <= l.height ||
+        list.scrollHeight <= list.clientHeight) return -1;
+    if (!repair) return 1;
+    // The real Compose shelf is already framed. A reattached native scroller can
+    // retain origin zero even after framework scroll pulses. Match only its
+    // independently verified shelf offset, never focus or scroll the canvas.
+    const next = list.scrollTop + actualTop - expectedTop;
+    if (next < 0 || next > list.scrollHeight - list.clientHeight + 1) return -1;
+    // Do not feed this exact programmatic reconciliation back into Compose as
+    // an assistive-technology scroll gesture. Any different scroll remains live.
+    const suppress = event => {
+        if (event.target !== list) return;
+        cleanup();
+        if (list.isConnected && Math.abs(list.scrollTop - next) <= 1) {
+            event.stopImmediatePropagation();
+        }
+    };
+    // Native scroll does not cross a shadow boundary. Observe its own root.
+    const eventRoot = list.getRootNode();
+    const cleanup = () => eventRoot.removeEventListener('scroll', suppress, true);
+    eventRoot.addEventListener('scroll', suppress, true);
+    list.scrollTo({ top: next, behavior: 'instant' });
+    requestAnimationFrame(() => requestAnimationFrame(cleanup));
+    return Math.abs(shelf.getBoundingClientRect().top - l.top - expectedTop) <= 2 ? 0 : 1;
 }""")
-private external fun browserOverviewMirrorNeedsRefresh(expectedTop: Double, expectedHeight: Double): Int
+private external fun browserOverviewMirrorNeedsRefresh(expectedTop: Double, expectedHeight: Double, repair: Boolean): Int
 
-internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean? =
-    when (browserOverviewMirrorNeedsRefresh(expectedShelfTop, expectedShelfHeight)) {
+internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double, repair: Boolean): Boolean? =
+    when (browserOverviewMirrorNeedsRefresh(expectedShelfTop, expectedShelfHeight, repair)) {
         1 -> true
         0 -> false
         else -> null
