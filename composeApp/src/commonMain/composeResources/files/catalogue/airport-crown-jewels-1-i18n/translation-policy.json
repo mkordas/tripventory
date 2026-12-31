@@ -1,0 +1,16 @@
+{
+  "context": "airport-crown-jewels-reason",
+  "editorial": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "it",
+    "pl",
+    "pt"
+  ],
+  "public_prefixes": [
+    "airport_crown_jewels.1."
+  ],
+  "attribution_ready": false
+}

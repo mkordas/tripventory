@@ -1487,9 +1487,9 @@ abstract class WebE2ESupport {
      * identical painted target frames over at least 350 ms, and re-read the complete geometry
      * after each capture. This runs even when no screenshot publication was requested.
      */
-    protected fun Locator.clickPaintedControl(containerId: String) {
+    protected fun Locator.clickPaintedControl(containerId: String, reframeOnShift: Boolean = false) {
         check(isEnabled()) { "Compose target is disabled: $this" }
-        val box = requireStablePaintedBounds(verticalInset = 0.0, containerId = containerId)
+        val box = requireStablePaintedBounds(verticalInset = 0.0, containerId = containerId, reframeOnShift = reframeOnShift)
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
@@ -1511,6 +1511,7 @@ abstract class WebE2ESupport {
         minimumTargetHeight: Double = 0.0,
         minimumColors: Int = 8,
         containerId: String = "main-scroll-list",
+        reframeOnShift: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
@@ -1526,6 +1527,8 @@ abstract class WebE2ESupport {
         var result: PaintBounds? = null
         var equalFrames = 0
         var stableSince = 0L
+        var reframes = 0
+        var lastReframe = 0L
         fun same(a: PaintBounds?, b: PaintBounds) =
             a != null && kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
                 kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
@@ -1543,6 +1546,18 @@ abstract class WebE2ESupport {
                 target.y < maxOf(0.0, pane.y + verticalInset) ||
                 target.y + target.height > minOf(pane.y + pane.height - verticalInset, viewport.height - browserBottomInset)
             ) {
+                if (reframeOnShift && reframes < 4 && target.width > 0 && target.height > 0 &&
+                    System.nanoTime() - lastReframe >= 500_000_000L) {
+                    val top = maxOf(0.0, pane.y + verticalInset)
+                    val bottom = minOf(pane.y + pane.height - verticalInset, viewport.height - browserBottomInset)
+                    if (target.y < top || target.y + target.height > bottom) {
+                        val delta = (target.y + target.height / 2 - (top + bottom) / 2).coerceIn(-pane.height * 0.6, pane.height * 0.6)
+                        page().mouse().move(pane.x + 12.0, (top + bottom) / 2)
+                        page().mouse().wheel(0.0, delta)
+                        reframes++
+                        lastReframe = System.nanoTime()
+                    }
+                }
                 reset(); return@waitForCondition false
             }
             val frame = page().paintFrame(deadline, target)

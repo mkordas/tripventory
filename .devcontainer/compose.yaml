@@ -10,6 +10,9 @@ services:
         condition: service_healthy
     environment:
       GRADLE_USER_HOME: /home/dev/.gradle
+      # Production Wasm linking needs the same compiler heap as ordinary hosted CI.
+      # Apply this to the actual full development environment, not the Lite runtime.
+      GRADLE_OPTS: "-Dorg.gradle.project.kotlin.daemon.jvmargs=-Xmx4g"
     volumes:
       - gradle-cache:/home/dev/.gradle
 
