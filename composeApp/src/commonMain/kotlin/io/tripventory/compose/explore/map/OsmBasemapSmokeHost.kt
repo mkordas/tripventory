@@ -20,6 +20,8 @@ import io.tripventory.shared.explore.MapNode
 import kotlinx.coroutines.CompletableDeferred
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 
@@ -125,25 +127,9 @@ private fun inspectGrid(frame: PixelMap, density: Float, stage: Stage): String {
         (frame.width / 2f + (24 * scale + dx) * density).roundToInt(),
         (frame.height / 2f + (16 * scale + dy) * density).roundToInt(),
     ]
-    // Explore's redesigned neutral fallback dot is pale stone. Keep the
-    // expected pigment independent of the renderer's palette implementation.
-    val fill = Color(0xFFCED8DB)
-    fun isMarker(pixel: Color, tolerance: Float = .05f) = pixel.alpha > .95f &&
-        abs(pixel.red - fill.red) <= tolerance && abs(pixel.green - fill.green) <= tolerance &&
-        abs(pixel.blue - fill.blue) <= tolerance
-    // Verify a visible area rather than a single lucky pixel. The new core
-    // has a 2dp radius: the four 1dp samples are inside; the 3dp samples
-    // are outside the fill. At low density a physical pixel can partially
-    // intersect the dark casing, so permit bounded AA only on the neighbors.
-    val neighboringTolerance = if (density < 1.5f) .12f else .05f
-    if (!isMarker(sample(0, 0)) ||
-        !listOf(sample(-1, 0), sample(1, 0), sample(0, -1), sample(0, 1))
-            .all { isMarker(it, neighboringTolerance) }) {
-        return "marker missing"
-    }
-    if (listOf(sample(-3, 0), sample(3, 0), sample(0, -3), sample(0, 3)).any { isMarker(it) }) {
-        return "marker oversized"
-    }
+    val center = Offset(frame.width / 2f + 24 * scale * density,
+        frame.height / 2f + 16 * scale * density)
+    inspectSyntheticGridMarker(frame, center, density)?.let { return it }
     if (stage == Stage.Offline || stage == Stage.Denied) {
         // Gulf of Guinea, off the equator and prime meridian graticules.
         val sea = sample(-40, -40)
@@ -158,4 +144,77 @@ private fun inspectGrid(frame: PixelMap, density: Float, stage: Stage): String {
         if (interior.green < .8f || interior.red > .2f || interior.blue > .2f) return "tile missing"
     }
     return "OK"
+}
+
+/** Independently verify the 2dp core and 3.5dp dark casing using pixel-cell geometry.
+ * At DPR 1 the pixel at center+1 touches the circular boundary. Its measured
+ * color must be a predominantly pale-core/casing mixture, not pure fill. */
+internal fun inspectSyntheticGridMarker(frame: PixelMap, center: Offset, density: Float): String? {
+    val core = Color(0xFFCED8DB)
+    val casing = Color(0xFF061620)
+    val radius = 2f * density
+    val outer = 3.5f * density
+    fun squared(value: Float) = value * value
+    fun same(pixel: Color, expected: Color) = pixel.alpha > .95f &&
+        abs(pixel.red - expected.red) <= .05f && abs(pixel.green - expected.green) <= .05f &&
+        abs(pixel.blue - expected.blue) <= .05f
+    fun predominantlyCore(pixel: Color): Boolean {
+        if (pixel.alpha <= .95f) return false
+        val fractions = listOf(
+            (pixel.red - casing.red) / (core.red - casing.red),
+            (pixel.green - casing.green) / (core.green - casing.green),
+            (pixel.blue - casing.blue) / (core.blue - casing.blue),
+        )
+        // A physically mixed edge must be mostly core and all channels must
+        // agree about coverage rather than accepting an arbitrary nearby color.
+        return fractions.min() >= .5f && fractions.max() <= 1.05f &&
+            fractions.max() - fractions.min() <= .08f
+    }
+    val left = floor(center.x - outer).toInt()
+    val right = ceil(center.x + outer).toInt()
+    val top = floor(center.y - outer).toInt()
+    val bottom = ceil(center.y + outer).toInt()
+    if (left < 0 || top < 0 || right > frame.width || bottom > frame.height) return "marker outside frame"
+    fun hex(pixel: Color) = pixel.toArgb().toUInt().toString(16).padStart(8, '0')
+    fun failure(reason: String, x: Int, y: Int): String {
+        val crop = (top until bottom).joinToString("/") { row ->
+            (left until right).joinToString(",") { col -> hex(frame[col, row]) }
+        }
+        return "$reason DPR=$density center=$center pixel=($x,$y):${hex(frame[x, y])} crop=$crop"
+    }
+    var interiorWitnesses = 0
+    for (y in top until bottom) for (x in left until right) {
+        val nearestX = center.x.coerceIn(x.toFloat(), x + 1f) - center.x
+        val nearestY = center.y.coerceIn(y.toFloat(), y + 1f) - center.y
+        val nearest = squared(nearestX) + squared(nearestY)
+        val farthest = squared(maxOf(abs(x - center.x), abs(x + 1f - center.x))) +
+            squared(maxOf(abs(y - center.y), abs(y + 1f - center.y)))
+        val midpoint = squared(x + .5f - center.x) + squared(y + .5f - center.y)
+        val pixel = frame[x, y]
+        when {
+            farthest <= squared(radius) -> {
+                interiorWitnesses++
+                if (!same(pixel, core)) return failure("marker missing core", x, y)
+            }
+            // A quarter physical pixel inside the boundary is enough for the
+            // cell to have a majority-core witness, even with edge AA.
+            midpoint <= squared(radius - .25f) -> {
+                if (!predominantlyCore(pixel)) return failure("marker missing edge", x, y)
+            }
+            // Check the opaque casing well inside its outer rasterized edge.
+            nearest >= squared(radius) && farthest <= squared(outer - .25f) -> {
+                if (!same(pixel, casing)) return failure("marker casing missing or oversized core", x, y)
+            }
+            nearest >= squared(radius) && predominantlyCore(pixel) ->
+                return failure("marker oversized", x, y)
+        }
+    }
+    if (interiorWitnesses == 0) return "marker has no interior pixel witnesses DPR=$density center=$center"
+    // Preserve the original independent 3dp cardinal exclusion witness.
+    for ((dx, dy) in listOf(-3 to 0, 3 to 0, 0 to -3, 0 to 3)) {
+        val x = (center.x + dx * density).roundToInt()
+        val y = (center.y + dy * density).roundToInt()
+        if (same(frame[x, y], core)) return failure("marker oversized", x, y)
+    }
+    return null
 }
