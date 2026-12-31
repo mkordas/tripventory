@@ -23,7 +23,7 @@ From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each 
 | 11 | TV-847 | unesco-cultural/03 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-847.md) |
 | 12 | TV-848 | unesco-cultural/04 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-848.md) |
 | 13 | TV-849 | unesco-cultural/05 | 39 | 39 | 39 | 39 | 1 | [Awaiting owner review](../../implementation/status/TV-849.md) |
-| 14 | TV-850 | unesco-cultural/06 | 40 | 1 | 1 | 1 | 1 | Pending |
+| 14 | TV-850 | unesco-cultural/06 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-850.md) |
 | 15 | TV-851 | unesco-cultural/07 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 16 | TV-852 | unesco-cultural/08 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 17 | TV-853 | unesco-cultural/09 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -279,3 +279,7 @@ In the JVM captures the Bahla towers, Hegra façade, Bosra stage and blue door o
 Uluru keeps its golden artwork. The Jingdezhen bottle is a property-wide motif with a new underglaze pattern. Lushan went through two revisions after blind selections of Wuyi and Hongcun. The final reviewer recognized its forested cliff and cloud banks. All three attempts remain in the record.
 
 The JVM map and detail views show Shibam’s tower houses, the Jam minaret in its gorge, Bagerhat’s mosque and a Fujian tulou. All twelve earlier shards passed validation after the final redraw.
+
+## TV-850
+
+Preparing 39 new drawings.
