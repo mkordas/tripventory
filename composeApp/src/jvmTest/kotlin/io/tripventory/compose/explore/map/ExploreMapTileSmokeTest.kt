@@ -22,7 +22,16 @@ class ExploreMapTileSmokeTest {
 
     @Test
     fun syntheticGridTracksMarkerThenRevealsAtlas() {
-        val scene = ImageComposeScene(720, 1280, Density(2f)) { OsmBasemapSmokeHost() }
+        verifyGrid(width = 720, height = 1280, density = Density(2f))
+    }
+
+    @Test
+    fun syntheticGridTracksSmallMarkerAtOnePhysicalPixelPerDp() {
+        verifyGrid(width = 390, height = 844, density = Density(1f))
+    }
+
+    private fun verifyGrid(width: Int, height: Int, density: Density) {
+        val scene = ImageComposeScene(width, height, density) { OsmBasemapSmokeHost() }
         var time = 0L
         try {
             for (stage in listOf("Grid", "Pan", "Zoom", "Offline", "Denied")) {

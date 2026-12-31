@@ -125,10 +125,25 @@ private fun inspectGrid(frame: PixelMap, density: Float, stage: Stage): String {
         (frame.width / 2f + (24 * scale + dx) * density).roundToInt(),
         (frame.height / 2f + (16 * scale + dy) * density).roundToInt(),
     ]
-    val marker = sample(0, 0)
-    val fill = Color(0xFF94A3B8)
-    if (abs(marker.red - fill.red) > .05f || abs(marker.green - fill.green) > .05f ||
-        abs(marker.blue - fill.blue) > .05f) return "marker missing"
+    // Explore's redesigned neutral fallback dot is pale stone. Keep the
+    // expected pigment independent of the renderer's palette implementation.
+    val fill = Color(0xFFCED8DB)
+    fun isMarker(pixel: Color, tolerance: Float = .05f) = pixel.alpha > .95f &&
+        abs(pixel.red - fill.red) <= tolerance && abs(pixel.green - fill.green) <= tolerance &&
+        abs(pixel.blue - fill.blue) <= tolerance
+    // Verify a visible area rather than a single lucky pixel. The new core
+    // has a 2dp radius: the four 1dp samples are inside; the 3dp samples
+    // are outside the fill. At low density a physical pixel can partially
+    // intersect the dark casing, so permit bounded AA only on the neighbors.
+    val neighboringTolerance = if (density < 1.5f) .12f else .05f
+    if (!isMarker(sample(0, 0)) ||
+        !listOf(sample(-1, 0), sample(1, 0), sample(0, -1), sample(0, 1))
+            .all { isMarker(it, neighboringTolerance) }) {
+        return "marker missing"
+    }
+    if (listOf(sample(-3, 0), sample(3, 0), sample(0, -3), sample(0, 3)).any { isMarker(it) }) {
+        return "marker oversized"
+    }
     if (stage == Stage.Offline || stage == Stage.Denied) {
         // Gulf of Guinea, off the equator and prime meridian graticules.
         val sea = sample(-40, -40)
