@@ -11,28 +11,23 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s scripts/tests -p 'test_import_anac_airports.py'
+      - timeout-minutes: 5
+        run: python3 -m unittest discover -s scripts/tests -p 'test_import_anac_airports.py'
       - if: github.event_name == 'pull_request'
         run: echo 'Live ANAC source verification NOT RUN; previous download timed out. Use manual dispatch or verified local snapshot. Unit tests are not evidence of live data.' >> "$GITHUB_STEP_SUMMARY"
-  live-review:
-    if: github.event_name == 'workflow_dispatch'
-    needs: tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - run: |
+      - if: github.event_name == 'workflow_dispatch'
+        run: |
           source scripts/lib/ourairports-offline.sh
           ourairports_fetch "$RUNNER_TEMP/ourairports"
-      - run: python3 scripts/import-anac-airports.py --year 2025 --airports "$RUNNER_TEMP/ourairports/airports.csv" --out "$RUNNER_TEMP/anac-review"
-      - uses: actions/upload-artifact@v5
+      - if: github.event_name == 'workflow_dispatch'
+        run: python3 scripts/import-anac-airports.py --year 2025 --airports "$RUNNER_TEMP/ourairports/airports.csv" --out "$RUNNER_TEMP/anac-review"
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v5
         with:
           name: anac-airport-review
           path: ${{ runner.temp }}/anac-review/

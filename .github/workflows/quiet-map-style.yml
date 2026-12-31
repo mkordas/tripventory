@@ -13,7 +13,10 @@ permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    name: Five-city vector render evidence
+    # Keep the runner within the pinned Playwright version's supported distros.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,27 +26,16 @@ jobs:
         run: python3 scripts/validate-quiet-map-style.py
       - name: MapLibre style specification
         run: npx --yes --package=@maplibre/maplibre-gl-style-spec@23.3.0 gl-style-validate composeApp/src/commonMain/composeResources/files/map/tripventory-quiet-dark.style.json
-
-  render:
-    name: Five-city vector render evidence
-    needs: validate
-    # Keep the runner within the pinned Playwright version's supported distros.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
       - name: Install pinned render tools
         run: |
           tools="$RUNNER_TEMP/quiet-map-tools"
           npm install --prefix "$tools" --no-audit --no-fund --save-exact maplibre-gl@5.15.0 playwright@1.58.1
           "$tools/node_modules/.bin/playwright" install --with-deps chromium
       - name: Render exact style, real tiles and attribution
+        id: render
         run: node scripts/render-quiet-map.mjs "$RUNNER_TEMP/quiet-map-tools" "$RUNNER_TEMP/quiet-map-evidence"
       - uses: actions/upload-artifact@v5
-        if: always()
+        if: always() && steps.render.outcome != 'skipped' && steps.render.outcome != ''
         with:
           name: quiet-vector-map-evidence
           path: ${{ runner.temp }}/quiet-map-evidence/*.png
