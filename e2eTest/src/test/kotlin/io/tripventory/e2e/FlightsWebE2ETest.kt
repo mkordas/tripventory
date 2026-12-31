@@ -1705,6 +1705,24 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, reset.count(), "Automatic mode must not offer a reset")
     }
 
+    /** Open the exact seeded flight by one real pointer event after history geometry settles. */
+    private fun openFlight(number: String, id: String, expectedCount: Int) {
+        val back = page.locator("#flight-detail-back")
+        if (back.count() > 0) back.clickCompose(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/flights") }
+        page.locator("#tripventory-startup").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        page.locator("#flight-history-header").waitFor()
+        page.locator("#flight-history-availability").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertThat(page.locator("#flight-history-total"))
+            .hasText(Pattern.compile("^$expectedCount (?:flights?|lot(?:y|ów)?)$"))
+        val card = page.locator("#flight-item-$id")
+        assertThat(card).containsText(number)
+        card.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$id") }
+        page.locator("#flight-detail-number").waitFor()
+        page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
+    }
+
     /** Opens a flight from the list, going back to the list first when a flight page is open. */
     private fun openFlight(number: String, polish: Boolean = false) {
         if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickCompose()
