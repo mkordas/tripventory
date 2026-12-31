@@ -4,16 +4,18 @@ The registry and briefs define the active edition. The older 1,480 assignments i
 
 The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Validated and reviewed counts below reflect existing evidence in the registry, including [TV-890](../../implementation/status/TV-890.md). Approval counts include the accepted golden set and signed-off batches. Campaign review is separate from historical ticket status. See [resume state](state.json).
 
+From TV-842 onward the owner wants specific places only. Exclude whole countries and territories from future drawings. The six exclusions listed in [state](state.json) remain in the canonical registry without new artwork. The production queue covers 1,468 subjects. Keep prior decisions including Greenland. Individual islands and UNESCO properties remain eligible when the subject is a distinct place.
+
 | Order | Ticket | Shard | Total | Drawn | Validated | Reviewed | Owner approval | Status |
 |---:|---|---|---:|---:|---:|---:|---:|---|
 | 01 | TV-837 | non-unesco/01 | 26 | 26 | 26 | 26 | 26 | [Approved](01/approval.json) · [Ticket](../../implementation/status/TV-837.md) |
 | 02 | TV-838 | non-unesco/02 | 26 | 26 | 26 | 26 | 26 | [Approved](02/approval.json) · [Ticket](../../implementation/status/TV-838.md) |
 | 03 | TV-839 | non-unesco/03 | 26 | 26 | 26 | 26 | 26 | [Approved](03/approval.json) · [Ticket](../../implementation/status/TV-839.md) |
 | 04 | TV-840 | non-unesco/04 | 26 | 26 | 26 | 26 | 26 | [Approved](04/approval.json) · [Ticket](../../implementation/status/TV-840.md) |
-| 05 | TV-841 | non-unesco/05 | 26 | 26 | 26 | 26 | 4 | [Awaiting owner review](../../implementation/status/TV-841.md) |
-| 06 | TV-842 | non-unesco/06 | 26 | 0 | 0 | 0 | 0 | Pending |
+| 05 | TV-841 | non-unesco/05 | 26 | 26 | 26 | 26 | 26 | [Approved](05/approval.json) · [Ticket](../../implementation/status/TV-841.md) |
+| 06 | TV-842 | non-unesco/06 | 23 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-842.md) |
 | 07 | TV-843 | non-unesco/07 | 26 | 0 | 0 | 0 | 0 | Pending |
-| 08 | TV-844 | non-unesco/08 | 25 | 1 | 1 | 1 | 1 | Pending |
+| 08 | TV-844 | non-unesco/08 | 22 | 1 | 1 | 1 | 1 | Pending |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -150,4 +152,8 @@ The owner approved all 26 drawings in revision 2. [G5 evidence](04/approval.json
 - The [technical sheet](../../../catalogue-art/reviews/non-unesco/05/contact-sheet.png) has SHA-256 `296f063be9da22aa7f07ec5e1ab427b7a13b70c142d9d359a095d733157a7254`. All five shards validate. The preview pack uses 32,463 bytes plus a 737-byte index. The protected release pack is unchanged.
 - 71 JVM tests passed. The preview resolves 130 keys and opens 31 places from the map with fixture data. The [screenshots](05/app.png) show the Louvre courtyard, Mont Blanc glacier, Fingal’s Cave entrance and Oia domes on the map and in detail. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv841-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
-Wait for owner review before TV-842.
+The owner approved all 26 drawings in revision 1. [G5 evidence](05/approval.json) records the reviewed hashes. Platform checks and publication are separate.
+
+## TV-842
+
+Preparing 23 place drawings. Iceland, Malta and Svalbard are excluded by owner direction.
