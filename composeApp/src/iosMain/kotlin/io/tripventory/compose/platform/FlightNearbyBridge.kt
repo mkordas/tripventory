@@ -2,6 +2,7 @@ package io.tripventory.compose.platform
 
 import io.tripventory.shared.flight.share.FlightNearbyWireCodec
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.CoreBluetooth.CBAdvertisementDataServiceUUIDsKey
@@ -288,6 +289,7 @@ actual fun startFlightNearbyScanning(
             didConnectPeripheral.discoverServices(listOf(serviceUuid))
         }
 
+        @ObjCSignatureOverride
         override fun centralManager(
             central: CBCentralManager,
             didFailToConnectPeripheral: CBPeripheral,
@@ -296,6 +298,7 @@ actual fun startFlightNearbyScanning(
             releasePeripheral(didFailToConnectPeripheral.identifier.UUIDString, central)
         }
 
+        @ObjCSignatureOverride
         override fun centralManager(
             central: CBCentralManager,
             didDisconnectPeripheral: CBPeripheral,
