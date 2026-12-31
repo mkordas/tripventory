@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1541",
+  "placeSha256": "3758df6697b4af96d000c584c9b281b0a856bb71053f58277b8d07d5f6218216",
+  "briefSha256": "af70bd51f6d51399e35d2461bc9e13c89522db697aa472da55ca2297f3ea5d48",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bagua_Mansion%2C_Kulangsu%2C_2019-09-26_19.jpg",
+      "title": "Bagua Mansion, Kulangsu, 2019-09-26 19.jpg",
+      "author": "Siyuwj",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bagua Mansion, Kulangsu, 2019-09-26 19.jpg — Siyuwj, CC BY-SA 4.0",
+      "features": [
+        "domed mansion on a windowed polygonal drum",
+        "low hipped roofs over open colonnades",
+        "trees across the lower facade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bagua_Mansion%2C_Kulangsu%2C_2019-09-26_02.jpg",
+      "title": "Bagua Mansion, Kulangsu, 2019-09-26 02.jpg",
+      "author": "Siyuwj",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bagua Mansion, Kulangsu, 2019-09-26 02.jpg — Siyuwj, CC BY-SA 4.0",
+      "features": [
+        "low hipped roofs over open colonnades",
+        "trees across the lower facade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
