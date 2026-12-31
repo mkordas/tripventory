@@ -58,7 +58,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.PlaceDto
-import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportCounters
@@ -1008,47 +1007,11 @@ internal fun AppRouteHost(
                 }
             }
             }  // closes the SelectionContainer around the app content
-            if (showConflictDrawer) {
-                io.tripventory.compose.offline.SyncConflictDrawer(
-                    queue = pendingMutations,
-                    onDismiss = { showConflictDrawer = false },
-                    onSaveTimes = { mutation, payload ->
-                        scope.launch {
-                            bestEffort { offlineOutbox.resolveConflict(mutation.clientMutationId, payload, mutation.baseVersion) }
-                            controller.refreshPendingMutations()
-                            controller.performOfflineSync()
-                        }
-                    },
-                    onChoice = { mutation, choice ->
-                        scope.launch {
-                            bestEffort {
-                                // Time edits stay in drawer.
-                                if (choice != io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
-                            }
-                            controller.refreshPendingMutations()
-                            controller.performOfflineSync()
-                        }
-                    }
-                )
-            }
-            if (showQuickCapture) {
-                QuickCaptureSheet(
-                    onDismiss = { showQuickCapture = false },
-                    onAddFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
-                    onAddTrip = { openCapture(QuickCaptureTarget.TRIP) },
-                    onCheckIn = { openCapture(QuickCaptureTarget.CHECK_IN) },
-                    onImport = { openCapture(QuickCaptureTarget.IMPORT) },
-                    api = activeFlightApi,
-                    onPasted = { controller.launchLoads(reloadsAfterFlightChange()) },
-                    onOpenTravelStory = { draftId ->
-                        if (storyScope?.current() != false) {
-                            showQuickCapture = false
-                            navigate(AppRoute.TravelStory(draftId = draftId))
-                        }
-                    },
-                    activeDraftId = activeStoryDraftId
-                )
-            }
+            RouteCaptureOverlays(
+                showConflictDrawerState, showQuickCaptureState, pendingMutations,
+                offlineOutbox, scope, controller, openCapture, activeFlightApi,
+                reloadsAfterFlightChange, storyScope, activeStoryDraftId, navigate,
+            )
         }
     }
     }
