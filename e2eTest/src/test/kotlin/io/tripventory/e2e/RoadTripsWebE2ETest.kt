@@ -794,12 +794,22 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         val close = sheet.locator("#quick-capture-close")
         val importAction = sheet.locator("#quick-capture-import")
         // Observe actual separate controls, not merely a visible dialog node.
-        page.waitForCondition {
-            val c = close.boundingBox() ?: return@waitForCondition false
-            val i = importAction.boundingBox() ?: return@waitForCondition false
-            val viewport = requireNotNull(page.viewportSize())
-            c.width > 0 && c.height >= 44 && c.y >= 0 && c.y + c.height < i.y &&
-                c.y + c.height <= viewport.height && i.y < viewport.height
+        var lastControlGeometry = "not yet measured"
+        try {
+            page.waitForCondition {
+                val c = close.boundingBox()
+                val i = importAction.boundingBox()
+                val viewport = requireNotNull(page.viewportSize())
+                lastControlGeometry = "close=${c?.let { "${it.x},${it.y},${it.width},${it.height}" }} " +
+                    "import=${i?.let { "${it.x},${it.y},${it.width},${it.height}" }} " +
+                    "viewport=${viewport.width}×${viewport.height}"
+                c != null && i != null && c.width >= 44 && c.height >= 44 &&
+                    c.x >= 0 && c.x + c.width <= viewport.width &&
+                    c.y >= 0 && c.y + c.height < i.y && c.y + c.height <= viewport.height && i.y < viewport.height
+            }
+        } catch (timeout: com.microsoft.playwright.TimeoutError) {
+            println("Quick Capture Close/Import geometry: $lastControlGeometry")
+            throw timeout
         }
         close.clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(sheet).isHidden()
