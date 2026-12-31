@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1195": {
+      "owner": "dot-b1608-ios-ime",
+      "expectedHead": "881fd9165e2879107e93a211236370ea0d0739a2",
+      "baseHead": "f938bd10de8fdce11ec930a03edd856c5fd6a75d",
+      "leaseUntil": "2026-12-31T15:15:42.310Z"
+    }
+  }
 }
