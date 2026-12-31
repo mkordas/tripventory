@@ -43,6 +43,7 @@ class PulseConfig {
     var background = 0
     var feedKey = ""
     val storageAllowed get() = sharedUseApproved && retentionHours in 1..167
+    val feedAvailable get() = storageAllowed && feedKey.length >= 32
     val enabled get() = storageAllowed && monitoring && entitlement &&
         scope.matches(Regex("[a-z][a-z0-9-]{0,31}")) && daily in 1..billing && billing <= 1_000_000 &&
         perFlight in 1 until daily && perEndpoint in 1..billing && manual in 1..billing && background in 1 until billing
@@ -133,7 +134,7 @@ class FlightPulseStore(
     }
 
     private fun rows(user: UUID, id: UUID?): List<PulseStateDto> {
-        val filter = if (id == null) " AND w.segment_version=a.row_version AND (w.enabled OR w.preferences->>'onwardId' IS NOT NULL OR jsonb_array_length(w.preferences->'deadlines')>0)" else " AND a.id=?"
+        val filter = if (id == null) " AND w.segment_version=a.row_version AND (w.enabled OR w.preferences->>'onwardId' IS NOT NULL OR jsonb_array_length(w.preferences->'reminderHours')>0 OR jsonb_array_length(w.preferences->'deadlines')>0)" else " AND a.id=?"
         val args = if (id == null) arrayOf(user) else arrayOf(user, id)
         return jdbc.query(
             """SELECT a.id, a.row_version, w.revision, w.preferences, w.segment_version,
@@ -149,7 +150,7 @@ class FlightPulseStore(
                 val reading = rs.getString("reading")?.takeIf { valid && config.storageAllowed && p.enabled }
                     ?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it).copy(segmentVersion = version) }
                 PulseStateDto(rs.getString("id"), version, rs.getLong("revision"), p,
-                    budget.available && (!p.enabled || rs.getObject("occurrence_id") != null), config.sends, reading)
+                    (budget.available || config.feedAvailable) && (!p.enabled || rs.getObject("occurrence_id") != null), config.sends, reading)
             }, *args)
     }
 
@@ -159,7 +160,7 @@ class FlightPulseStore(
     fun detail(user: UUID, id: UUID, before: Long?): PulseStateDto {
         val flight = owned(user, id)
         val state = rows(user, id).singleOrNull() ?: return PulseStateDto(id.toString(), flight.rowVersion,
-            monitoringAvailable = budget.available, deliveryAvailable = config.sends)
+            monitoringAvailable = budget.available || config.feedAvailable, deliveryAvailable = config.sends)
         if (!config.storageAllowed || !state.preferences.enabled) return state
         val changes = jdbc.query("""SELECT c.* FROM pulse_change c JOIN pulse_watch w USING(occurrence_id)
             JOIN activity a ON a.id=w.flight_id AND a.user_id=w.user_id

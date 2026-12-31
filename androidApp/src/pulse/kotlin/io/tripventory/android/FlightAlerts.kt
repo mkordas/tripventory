@@ -16,12 +16,6 @@ import io.tripventory.compose.FlightPulseDevice
 import java.util.UUID
 
 internal fun installFlightAlerts(activity: MainActivity) {
-    fun open(intent: Intent) {
-        intent.getStringExtra("pulse")?.let(FlightPulseDevice::open)
-        intent.removeExtra("pulse")
-    }
-    open(activity.intent)
-    activity.addOnNewIntentListener { open(it) }
     fun register(granted: Boolean) {
         if (!granted) return FlightPulseDevice.complete("", "ANDROID", "")
         val prefs = activity.getSharedPreferences("pulse", Context.MODE_PRIVATE)

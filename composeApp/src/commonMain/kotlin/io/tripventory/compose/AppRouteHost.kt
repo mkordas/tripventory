@@ -257,6 +257,7 @@ internal fun AppRouteHost(
             navigate(AppRoute.WrappedStory(launch.copy(origin = launch.origin ?: AppRoutes.toHash(route))))
         },
     ) {
+    NativePlanEffect(accountNamespace, LocalPulseSession.current)
     TripventoryTheme {
         MarginaliaShareDialog(marginalia, strings)
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

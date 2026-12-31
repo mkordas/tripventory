@@ -40,7 +40,8 @@ internal fun FlightProviderTimes(
         val reading = session?.get(flight)
         val changes = reading?.changes.orEmpty()
         val now = pulseClock()
-        val data = times ?: session?.states?.get(flight.id)?.reading?.takeIf {
+        val watched = session?.states?.get(flight.id)
+        val data = times?.takeIf { reading == null || reading.accepts(it) } ?: watched?.reading?.takeIf {
             !unavailable && reading?.fresh(now) == true && reading.accepts(it)
         }
         val received = (data?.observedAtUtc ?: data?.receivedAtUtc)?.let(::parseInstantMillis)
@@ -64,6 +65,7 @@ internal fun FlightProviderTimes(
                 reading != null && reading.fresh(now) && data == null ->
                     strings.text(UiTextAviation.PULSE_AGE, (now - reading.received) / 60_000)
                 age != null -> strings.text(UiTextAviation.PULSE_AGE, age)
+                watched?.preferences?.enabled == true && watched.monitoringAvailable -> strings.text(UiTextAviation.PULSE_ALERTS)
                 else -> strings.text(UiTextAviation.PULSE_MANUAL)
             }
             Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

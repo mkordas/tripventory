@@ -1,6 +1,9 @@
 package io.tripventory.compose
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import io.tripventory.shared.api.PulseStateDto
 import kotlinx.coroutines.CancellationException
@@ -13,6 +16,8 @@ import io.tripventory.shared.domain.parseInstantMillis
 
 /** Private, memory-only projection. Drop the whole projection when the account or saved history changes. */
 internal class FlightPulseSession(val history: List<SavedFlightOption>, val api: FlightApi? = null) {
+    var saved by mutableStateOf(0)
+    var hydrated by mutableStateOf(false)
     val states = mutableStateMapOf<String, PulseStateDto>()
 
     fun applyState(flight: SavedFlightOption, state: PulseStateDto) {
@@ -96,14 +101,30 @@ internal fun rememberPulseSession(account: String, allowed: Boolean, history: Li
     val session = remember(account, allowed, history, pending, api) {
         if (allowed && !pending) FlightPulseSession(history, api) else null
     }
-    LaunchedEffect(session) {
+    LaunchedEffect(session, session?.saved) {
+        if (session != null && history.none { it.status == "PLANNED" }) session.hydrated = true
         if (session != null && history.any { it.status == "PLANNED" }) {
             val flights = history.associateBy { it.id }
-            try {
-                api?.pulseBatch()?.flights?.forEach { state ->
+            while (true) {
+                val revisions = session.states.mapValues { it.value.revision }
+                val batch = try {
+                    api?.pulseBatch() ?: return@LaunchedEffect
+                } catch (e: CancellationException) { throw e } catch (_: Exception) { break }
+                val rows = batch.flights.associateBy { it.flightId }
+                for ((id,revision) in revisions) {
+                    if (rows[id] == null && session.states[id]?.revision == revision &&
+                        session.states[id]?.preferences?.enabled == true) {
+                        session.states.remove(id)
+                        flights[id]?.let { session.record(it, null) }
+                    }
+                }
+                batch.flights.forEach { state ->
                     flights[state.flightId]?.let { session.applyState(it, state) }
                 }
-            } catch (e: CancellationException) { throw e } catch (_: Exception) { /* Schedule remains available offline. */ }
+                session.hydrated = true
+                if (rows.values.none { it.preferences.enabled && it.monitoringAvailable }) break
+                kotlinx.coroutines.delay(60_000L)
+            }
         }
     }
     return session

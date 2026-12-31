@@ -39,10 +39,10 @@ class PulseWorker(
     private val jdbc: JdbcTemplate, private val tx: TransactionTemplate, private val config: PulseConfig,
     private val budget: PulseQuota, private val times: FlightDetailTimes,
 ) {
-    internal fun claim(): PulseLease? = jdbc.query(
+    internal fun claim(owner: UUID? = null, flight: UUID? = null): PulseLease? = jdbc.query(
         """WITH job AS (SELECT o.occurrence_id, pick.* FROM pulse_occurrence o CROSS JOIN LATERAL
-           (SELECT w.user_id,w.flight_id,w.segment_version,w.revision AS watch $ACTIVE LIMIT 1) pick
-           WHERE o.due_at<=now() AND (o.leased_until IS NULL OR o.leased_until<=now())
+           (SELECT w.user_id,w.flight_id,w.segment_version,w.revision AS watch $ACTIVE AND (?::uuid IS NULL OR (w.user_id=? AND w.flight_id=?)) LIMIT 1) pick
+           WHERE (?::uuid IS NOT NULL OR o.due_at<=now()) AND (o.leased_until IS NULL OR o.leased_until<=now())
            AND o.departure_at<=now()+interval '24 hours' AND o.arrival_at>now()-interval '30 minutes'
            AND (o.valid_until IS NULL OR o.valid_until<=now())
            ORDER BY o.due_at LIMIT 1 FOR UPDATE OF o SKIP LOCKED)
@@ -51,7 +51,26 @@ class PulseWorker(
         { rs, _ -> PulseLease(rs.getObject("occurrence_id", UUID::class.java), rs.getObject("lease_id", UUID::class.java),
             rs.getObject("user_id", UUID::class.java), rs.getObject("flight_id", UUID::class.java),
             rs.getLong("segment_version"), rs.getLong("watch"), rs.getTimestamp("departure_at").toInstant(),
-            rs.getTimestamp("arrival_at").toInstant(), rs.getInt("failures")) }, UUID.randomUUID()).singleOrNull()
+            rs.getTimestamp("arrival_at").toInstant(), rs.getInt("failures")) }, owner, owner, flight, owner, UUID.randomUUID()).singleOrNull()
+
+    fun manual(owner: UUID, flight: UUID): FlightDetailTimesDto {
+        if (!config.storageAllowed) return times.refresh(owner, flight)
+        val state = jdbc.query("""SELECT o.reading::text, w.segment_version, o.valid_until>now() AS valid
+            FROM pulse_occurrence o JOIN pulse_watch w USING(occurrence_id)
+            JOIN activity a ON a.id=w.flight_id AND a.user_id=w.user_id
+            JOIN flight_activity f ON f.activity_id=a.id
+            WHERE w.enabled AND w.user_id=? AND w.flight_id=? AND w.segment_version=a.row_version
+            AND a.deleted_at IS NULL AND f.flight_status='PLANNED' AND o.departure_at<=now()+interval '24 hours'
+            AND o.arrival_at>now()-interval '30 minutes'""", { rs, _ ->
+            if (rs.getBoolean("valid")) pulseJson.decodeFromString<FlightDetailTimesDto>(rs.getString(1))
+                .copy(segmentVersion = rs.getLong(2)) else FlightDetailTimesDto()
+        }, owner, flight).singleOrNull() ?: return times.refresh(owner, flight)
+        if (state.segmentVersion != null) return state
+        val job = claim(owner, flight) ?: return FlightDetailTimesDto()
+        val data = times.refresh(owner, flight)
+        finish(job, data)
+        return data
+    }
 
     internal fun current(job: PulseLease) = jdbc.queryForObject(
         """SELECT EXISTS(SELECT 1 FROM pulse_occurrence o WHERE o.occurrence_id=? AND o.lease_id=?

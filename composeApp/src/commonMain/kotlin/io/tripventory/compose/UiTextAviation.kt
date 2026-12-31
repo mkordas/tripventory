@@ -66,6 +66,8 @@ object UiTextAviation {
     const val PULSE_JUBILEE = "flight.pulse_jubilee"
     const val PULSE_RETURN = "flight.pulse_return"
     const val PULSE_STATUS = "flight.pulse_status"
+    const val PULSE_REMIND = "flight.pulse_remind"
+    const val PULSE_DISCLOSE = "flight.pulse_disclose"
     const val FLIGHT_PROVIDER_LOCAL = "flight.provider_local"
     const val FLIGHT_PROVIDER_RUNWAY = "flight.provider_runway"
     const val FLIGHT_DETAIL_ACTUAL = "flight.detail_actual"

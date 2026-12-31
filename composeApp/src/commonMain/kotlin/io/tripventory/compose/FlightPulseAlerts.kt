@@ -33,12 +33,17 @@ internal fun PulseSettings(
         busy = true
         failed = false
         try {
+            if (request != null && request.preferences.reminderHours.isNotEmpty() &&
+                request.preferences.reminderHours != state?.preferences?.reminderHours) {
+                check(NativePulsePlans.requestPermission())
+            }
             if (request?.preferences?.alerts == true && state?.preferences?.alerts != true) {
                 check(FlightPulseDevice.subscribe(api, strings.language.code))
             }
             val result = checkNotNull(if (request == null) api.pulseDetail(flight.id, before) else api.savePulse(flight.id, request))
             check(result.segmentVersion == flight.rowVersion && result.flightId == flight.id)
             session.applyState(flight, result)
+            if (request != null) session.saved++
             pages = if (before == null) result.history else (pages + result.history).distinctBy { it.id }
             more = result.more
         } catch (e: CancellationException) {
@@ -69,6 +74,20 @@ internal fun PulseSettings(
                     p = if (p.quietStart == null) p.copy(quietStart = 22, quietEnd = 7) else p.copy(quietStart = null, quietEnd = null)
                 }, { Text(strings.text(UiTextAviation.PULSE_QUIET) + " 22–07 · " + flight.departureZone) })
             }
+        }
+        if (NativePulsePlans.supported) {
+            Text(strings.text(UiTextAviation.PULSE_REMIND), style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(24,12,1).forEach { hours ->
+                    val on = hours in p.reminderHours
+                    FilterChip(on, {
+                        p = p.copy(reminderHours = if (on) p.reminderHours - hours else p.reminderHours + hours)
+                    }, { Text("T−$hours h") }, modifier = Modifier.testTag("pulse-remind-$hours"))
+                }
+            }
+        }
+        if (p.alerts || p.reminderHours.isNotEmpty()) {
+            FilterChip(p.disclose, { p = p.copy(disclose = !p.disclose) }, { Text(strings.text(UiTextAviation.PULSE_DISCLOSE)) })
         }
         Text(strings.text(UiTextAviation.PULSE_ONWARD), style = MaterialTheme.typography.titleSmall)
         val start = flight.scheduledDepartureInstant?.let(::parseInstantMillis)
