@@ -1,4 +1,1 @@
-{
-  "schema": 1,
-  "leases": {}
-}
+{"schema":1,"leases":{"pr:1239":{"owner":"dot-b1435-gps-ios-retry","expectedHead":"43da11d9cc5fa87c4bbc7045c8feff319048edf9","baseHead":"f938bd10de8fdce11ec930a03edd856c5fd6a75d","leaseUntil":"2026-12-31T13:42:48.696Z"}}}
