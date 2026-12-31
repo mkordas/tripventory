@@ -7,6 +7,9 @@
   "lastApprovedBatch": null,
   "nextPending": "TV-838",
   "finalAudit": "TV-901",
-  "artworkCommit": "f4b26d7adccce7106e752e332191d7eb32294e6d",
-  "sourcePR": 1262
+  "artworkCommit": "a9ac9c2eae2be4d3f6ad8d5885824b9af17bf5d5",
+  "sourcePR": 1262,
+  "campaignPR": 1269,
+  "previousReview": "62fa6d2f03a4ae52603facca1888d5b084ee90a4",
+  "revision": 2
 }
