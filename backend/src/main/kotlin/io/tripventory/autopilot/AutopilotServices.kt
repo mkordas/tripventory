@@ -304,7 +304,19 @@ class RoadTripSegmentService(
         val flightId = parseUuidOwnedFlight(userId, request.flightSegmentId)
         ensureTripOwned(userId, tripId)
         existingEditOpId(userId, mutationId)?.let {
-            return FlightSplitResponseDto(tripId.toString(), flightId.toString(), null, null, mutationId.toString())
+            val previous = jdbc.query(
+                """SELECT snapshot_json->>'flightId', snapshot_json->>'nextTripId',
+                          snapshot_json->>'finishMs', snapshot_json->>'startMs'
+                     FROM road_trip_edit_op
+                    WHERE id = ? AND user_id = ? AND trip_id = ? AND op_kind = 'FLIGHT_SPLIT'""",
+                { rs, _ -> List(4) { index -> rs.getString(index + 1) } }, it, userId, tripId
+            ).singleOrNull()
+            require(previous != null && previous[0] == flightId.toString()) { "Conflicting flight mutation" }
+            val nextId = previous[1]?.takeIf { id -> id.isNotBlank() }
+            require((nextId != null) == request.startNextTrip &&
+                (previous[2] == null || (previous[2] == request.finishAtEpochMillis.toString() &&
+                    previous[3] == request.nextTripStartEpochMillis?.toString()))) { "Flight mutation changed" }
+            return FlightSplitResponseDto(tripId.toString(), flightId.toString(), nextId, null, mutationId.toString())
         }
 
         val startedAt = jdbc.queryForObject(
@@ -312,7 +324,11 @@ class RoadTripSegmentService(
             Timestamp::class.java, tripId, userId
         )?.toInstant()
         val rawFinish = Instant.ofEpochMilli(request.finishAtEpochMillis)
-        val finishInstant = if (startedAt != null && rawFinish.isBefore(startedAt)) startedAt else rawFinish
+        require(startedAt == null || !rawFinish.isBefore(startedAt)) { "Flight precedes recording" }
+        require(request.startNextTrip == (request.nextTripStartEpochMillis != null))
+        val endMs = request.nextTripStartEpochMillis ?: request.finishAtEpochMillis
+        require(endMs >= request.finishAtEpochMillis)
+        val finishInstant = rawFinish
         jdbc.update(
             "UPDATE road_trip_entry SET status = 'COMPLETED', ended_at = ?, row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?",
             Timestamp.from(finishInstant), tripId, userId
@@ -328,9 +344,9 @@ class RoadTripSegmentService(
                          ?, ?, 'UTC', 'UTC', ?, ?, 0, 0, 0.0, ?, 1)
                ON CONFLICT (id) DO NOTHING""".trimIndent(),
             linkSegId, userId, tripId,
-            request.finishAtEpochMillis, maxOf(request.finishAtEpochMillis, request.nextTripStartEpochMillis ?: request.finishAtEpochMillis),
+            request.finishAtEpochMillis, endMs,
             LocalDate.ofInstant(finishInstant, java.time.ZoneOffset.UTC).toString(),
-            LocalDate.ofInstant(finishInstant, java.time.ZoneOffset.UTC).toString(),
+            LocalDate.ofInstant(Instant.ofEpochMilli(endMs), java.time.ZoneOffset.UTC).toString(),
             flightId
         )
 
@@ -351,7 +367,8 @@ class RoadTripSegmentService(
                 Timestamp.from(nextStart)
             )
         }
-        recordEditOp(userId, tripId, mutationId, "FLIGHT_SPLIT", mapOf("flightId" to flightId.toString(), "nextTripId" to (nextTripId?.toString() ?: "")))
+        recordEditOp(userId, tripId, mutationId, "FLIGHT_SPLIT", mapOf("flightId" to flightId.toString(), "nextTripId" to (nextTripId?.toString() ?: ""),
+            "finishMs" to request.finishAtEpochMillis, "startMs" to request.nextTripStartEpochMillis))
         return FlightSplitResponseDto(tripId.toString(), flightId.toString(), nextTripId?.toString(), null, mutationId.toString())
     }
 

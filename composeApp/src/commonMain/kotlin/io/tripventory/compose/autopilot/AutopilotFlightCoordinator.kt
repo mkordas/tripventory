@@ -33,6 +33,7 @@ class AutopilotFlightCoordinator(
     private val departureFenceHitByFlight = mutableMapOf<String, Long>()
     private val arrivalEarlyHitByFlight = mutableMapOf<String, Long>()
     private val lastFixInTerminalByFlight = mutableMapOf<String, Long>()
+    private var evidenceTripId: String? = null
     private val executedKeys = mutableSetOf<String>()
 
     fun reset() {
@@ -71,6 +72,12 @@ class AutopilotFlightCoordinator(
         explicitDepartureEvidenceMs: Long? = null,
         explicitLandingFixMs: Long? = null
     ): FlightEvaluationResult {
+        if (evidenceTripId != activeTripId) {
+            departureFenceHitByFlight.clear()
+            arrivalEarlyHitByFlight.clear()
+            lastFixInTerminalByFlight.clear()
+            evidenceTripId = activeTripId
+        }
         val sampleMs = explicitLandingFixMs ?: latestSample?.epochMillis ?: nowMs
         // Track real departure-airport fence hits from live GPS samples.
         for (flight in plannedFlights) {
@@ -85,7 +92,8 @@ class AutopilotFlightCoordinator(
                 if (depDist <= LandingDetector.FENCE_RADIUS_M) {
                     lastFixInTerminalByFlight[flight.segmentId] = latestSample.epochMillis
                     val depWindow = (flight.scheduledDepartureMs - 4 * HOUR_MS)..(flight.scheduledDepartureMs + HOUR_MS)
-                    if (latestSample.epochMillis in depWindow && flight.segmentId !in departureFenceHitByFlight) {
+                    if (latestSample.epochMillis in depWindow &&
+                        latestSample.epochMillis > (departureFenceHitByFlight[flight.segmentId] ?: Long.MIN_VALUE)) {
                         departureFenceHitByFlight[flight.segmentId] = latestSample.epochMillis
                     }
                 }
@@ -220,6 +228,7 @@ class AutopilotFlightCoordinator(
                     arrivalIata = flight.arrivalIata,
                     uncertaintyStartMs = depEvidenceMs ?: flight.scheduledDepartureMs,
                     uncertaintyEndMs = landingFixMs ?: flight.scheduledArrivalMs,
+                    departureEvidenceMs = depEvidenceMs,
                     reason = reason
                 )
             )

@@ -417,14 +417,15 @@ class AutopilotCaptureSession(
 
         val acceptedEpoch = discontinuityEpoch
         val sampleEpochMs = parseSampleEpochMillis(sample.recordedAt)
+        val localTime = io.tripventory.shared.autopilot.captureLocalTime(sampleEpochMs)
         var apSample = AutopilotSample(
             sampleId = sample.clientSampleId,
             sessionId = tripId,
             accountId = accountId,
             sequenceNo = nextSequence, // definitive durable sequence is allocated under the write lock
             epochMillis = sampleEpochMs,
-            zoneId = "UTC",
-            localDate = sample.recordedAt.take(10),
+            zoneId = localTime.first,
+            localDate = localTime.second,
             latitude = sample.latitude,
             longitude = sample.longitude,
             accuracyMeters = sample.accuracyMeters,
@@ -599,9 +600,17 @@ class AutopilotCaptureSession(
      * 3. For cloud-synced trips, flush outbox and call `api.stopRecording`.
      * 4. For local-only trips, complete strictly on device without network upload.
      */
-    suspend fun finish(api: RoadTripApi, reason: FinishReason = FinishReason.USER_FINISH) {
+    suspend fun finish(
+        api: RoadTripApi,
+        reason: FinishReason = FinishReason.USER_FINISH,
+        splitAtMs: Long? = null,
+        expectedTripId: String? = null,
+        commitSplit: (suspend (Boolean) -> Unit)? = null
+    ) {
         finishMutex.withLock {
             val active = trip ?: return
+            if (commitSplit != null) check(active.id == expectedTripId && splitAtMs != null)
+            val originalGeneration = generation
             acceptingSamples = false
             running = false
             waitingForFix = false
@@ -614,20 +623,25 @@ class AutopilotCaptureSession(
             if (lastFinishReason == FinishReason.STORAGE_FAILURE) {
                 error("Recording stopped due to local storage failure before finish completed")
             }
+            check(generation == originalGeneration && trip?.id == active.id)
             val finishToken = ++generation
 
-            val localOnly = active.id in localOnlyTripIds || onDeviceOnlyProvider() || !cloudTrackSyncProvider()
+            val localOnly = isTripLocalOnly(active.id) || onDeviceOnlyProvider() || !cloudTrackSyncProvider()
             try {
                 if (!localOnly) {
                     flushQueue()
                     if (hasQueuedPointsFor(active.id)) {
                         error("Accepted points are still waiting in the offline queue")
                     }
-                    api.stopRecording(active.id)
+                    check(finishToken == generation && trip?.id == active.id)
+                    check(cloudTrackSyncProvider() && !onDeviceOnlyProvider() && !isTripLocalOnly(active.id))
+                    if (commitSplit == null) api.stopRecording(active.id)
                 } else {
                     persistLocalTrack(active.id, localOnly = true)
                 }
-                localTrackStore.markFinished(active.id, Instant.fromEpochMilliseconds(nowMs()).toString(), nowMs())
+                commitSplit?.invoke(localOnly)
+                check(finishToken == generation && trip?.id == active.id)
+                localTrackStore.markFinished(active.id, Instant.fromEpochMilliseconds(splitAtMs ?: nowMs()).toString(), nowMs())
                 withContext(NonCancellable) {
                     if (finishToken == generation) {
                         lastFinishReason = reason

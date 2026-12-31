@@ -179,7 +179,9 @@ sealed interface FlightSplitOutcome {
         val arrivalIata: String?,
         val uncertaintyStartMs: Long,
         val uncertaintyEndMs: Long,
-        val reason: String
+        val reason: String,
+        val departureEvidenceMs: Long? = null,
+        val landingEvidenceMs: Long? = null
     ) : FlightSplitOutcome
 
     data class SplitExecuted(
@@ -269,6 +271,8 @@ class SmartFlightSplitEngine(
                 arrivalIata = flight.arrivalIata,
                 uncertaintyStartMs = minOf(departureEvidenceAtMs, flight.scheduledDepartureMs),
                 uncertaintyEndMs = maxOf(landingFixAtMs, flight.scheduledArrivalMs),
+                departureEvidenceMs = departureEvidenceAtMs,
+                landingEvidenceMs = landingFixAtMs.takeUnless { isTransfer },
                 reason = if (!autoFinishEnabled) "AUTO_FINISH_DISABLED" else "POLICY_ASK_WHEN_AMBIGUOUS"
             )
         }

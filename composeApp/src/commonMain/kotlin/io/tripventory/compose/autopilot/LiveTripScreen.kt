@@ -150,24 +150,18 @@ fun LiveTripScreen(
                                 style = MaterialTheme.typography.titleSmall
                             )
                             val flightId = split.candidateFlightId
-                            if (flightId != null) {
+                            val departure = split.departureEvidenceMs
+                            val landing = split.landingEvidenceMs
+                            if (flightId != null && departure != null) {
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Button(onClick = {
-                                        controller.executeFlightSplit(
-                                            flightSegmentId = flightId,
-                                            finishAtMs = split.uncertaintyStartMs,
-                                            startNext = controller.prefs.autoStartAfterFlight,
-                                            nextTripStartAtMs = if (controller.prefs.autoStartAfterFlight) split.uncertaintyEndMs else null
-                                        )
+                                        controller.executeFlightSplit(flightId, departure, startNext = false)
                                     }) { Text(strings.text(UiTextAutopilot.FINISH)) }
-                                    OutlinedButton(onClick = {
-                                        controller.executeFlightSplit(
-                                            flightSegmentId = flightId,
-                                            finishAtMs = split.uncertaintyStartMs,
-                                            startNext = false,
-                                            nextTripStartAtMs = null
-                                        )
-                                    }) { Text(strings.text(UiTextAutopilot.EDITOR_SPLIT)) }
+                                    if (controller.prefs.autoStartAfterFlight && landing != null && landing >= departure) {
+                                        OutlinedButton(onClick = {
+                                            controller.executeFlightSplit(flightId, departure, startNext = true, nextTripStartAtMs = landing)
+                                        }) { Text(strings.text(UiTextAutopilot.EDITOR_SPLIT)) }
+                                    }
                                 }
                             }
                         }

@@ -496,14 +496,27 @@ class AutopilotAccountController(
                     session.enforceOnDeviceOnlyPurge()
                 }
                 if (matrix.exactTrackRecording) {
+                    if (splitPending) return@launch
+                    val pending = session.trip ?: session.listLocalTrips().firstOrNull {
+                        localStorage.getStringOrNull(splitKey(it.id)) != null
+                    }
+                    if (pending != null && localStorage.getStringOrNull(splitKey(pending.id)) != null) {
+                        session.restore(pending)
+                        if (retrySplit(pending.id)) return@launch
+                    }
+                    var localOnly = targetPrefs.onDeviceOnly || !targetPrefs.cloudTrackSync
                     val created = session.trip ?: if (!targetPrefs.onDeviceOnly && targetPrefs.cloudTrackSync) {
                         runCatching { roadTripApi.startRecording(StartRoadTripRecordingRequestDto(travelMode = "CAR")) }
-                            .getOrElse { localOnlyTripDto(clockMs()) }
+                            .getOrElse {
+                                if (it is CancellationException) throw it
+                                localOnly = true
+                                localOnlyTripDto(clockMs())
+                            }
                     } else {
                         localOnlyTripDto(clockMs())
                     }
                     selectedTrip = created
-                    session.localTrackStore.ensureTripRegistered(created, targetPrefs.onDeviceOnly || !targetPrefs.cloudTrackSync, clockMs())
+                    session.localTrackStore.ensureTripRegistered(created, localOnly, clockMs())
                     trips = mergeLocalAndRemoteTrips(trips.filterNot { it.id == created.id })
                     session.restore(created)
                     session.begin(languageTagProvider(), stringsProvider())
@@ -567,6 +580,7 @@ class AutopilotAccountController(
 
     fun finishTrip() {
         val session = captureSession ?: return
+        if (splitPending || session.trip?.id?.let { retrySplit(it) } == true) return
         scope.launch {
             busy = true; lastError = null
             try {
@@ -701,7 +715,9 @@ class AutopilotAccountController(
     }
 
     internal fun onLiveSample(sample: AutopilotSample) {
-        val tripId = selectedTrip?.id ?: captureSession?.trip?.id ?: return
+        val session = captureSession ?: return
+        val tripId = session.trip?.id ?: return
+        if (!session.running || sample.sessionId != tripId || splitPending) return
         val result = flightCoordinator.evaluate(
             activeTripId = tripId,
             plannedFlights = cachedPlannedFlights,
@@ -709,7 +725,7 @@ class AutopilotAccountController(
             autoFinishEnabled = prefs.autoFinishOnFlight,
             autoStartNextTripEnabled = prefs.autoStartAfterFlight,
             latestSample = sample,
-            recentSamples = effectiveSamples(),
+            recentSamples = session.currentSamples,
             nowMs = sample.epochMillis
         )
         handleFlightEvaluationResult(result)
@@ -722,9 +738,11 @@ class AutopilotAccountController(
         latestSample: AutopilotSample? = null,
         airplaneModeActive: Boolean = false
     ) {
-        val tripId = selectedTrip?.id ?: captureSession?.trip?.id ?: return
+        val session = captureSession ?: return
+        val tripId = session.trip?.id ?: return
         val policy = runCatching { FlightSplitPolicy.valueOf(prefs.flightSplitPolicy) }.getOrDefault(FlightSplitPolicy.ASK_WHEN_AMBIGUOUS)
-        val curSamples = effectiveSamples()
+        if (!session.running || splitPending || (latestSample != null && latestSample.sessionId != tripId)) return
+        val curSamples = session.currentSamples
         val result = flightCoordinator.evaluate(
             activeTripId = tripId,
             plannedFlights = cachedPlannedFlights,
@@ -742,12 +760,12 @@ class AutopilotAccountController(
     }
 
     private fun handleFlightEvaluationResult(result: FlightEvaluationResult) {
+        promptTripId = captureSession?.trip?.id
         when (val outcome = result.outcome) {
             is FlightSplitOutcome.NoSplit -> flightSplitPrompt = null
             is FlightSplitOutcome.CandidatePrompt -> flightSplitPrompt = outcome
             is FlightSplitOutcome.SplitExecuted -> {
                 if (result.shouldAutoExecute && result.idempotencyKey != null) {
-                    flightCoordinator.markExecuted(result.idempotencyKey)
                     executeFlightSplit(
                         flightSegmentId = outcome.linkedFlightSegmentId,
                         finishAtMs = outcome.finishedAtMs,
@@ -761,53 +779,93 @@ class AutopilotAccountController(
         }
     }
 
+    private var splitPending = false
+    private var promptTripId: String? = null
+    private val splitJson = kotlinx.serialization.json.Json
+    private fun splitKey(id: String) = "autopilot.flightSplit.$accountNamespace.$id"
+
+    private fun retrySplit(tripId: String): Boolean {
+        val raw = localStorage.getStringOrNull(splitKey(tripId)) ?: return false
+        val request = runCatching { splitJson.decodeFromString(FlightSplitRequestDto.serializer(), raw) }
+            .getOrElse { lastError = it.message; return true }
+        runSplit(tripId, request)
+        return true
+    }
+
     fun executeFlightSplit(
         flightSegmentId: String,
         finishAtMs: Long,
         startNext: Boolean,
         nextTripStartAtMs: Long? = null
     ) {
-        val tripId = selectedTrip?.id ?: captureSession?.trip?.id ?: return
-        val deterministicMutationId = flightCoordinator.deterministicKey(tripId, flightSegmentId, finishAtMs)
+        val tripId = captureSession?.trip?.id ?: return
+        if (promptTripId != null && promptTripId != tripId) return
+        if (splitPending || retrySplit(tripId)) return
+        val landing = nextTripStartAtMs?.takeIf { startNext && it >= finishAtMs && it <= clockMs() }
+        if (finishAtMs > clockMs() || (startNext && landing == null)) return
+        runSplit(tripId, FlightSplitRequestDto(
+            flightSegmentId = flightSegmentId,
+            finishAtEpochMillis = finishAtMs,
+            startNextTrip = landing != null,
+            nextTripStartEpochMillis = landing,
+            clientMutationId = flightCoordinator.deterministicKey(tripId, flightSegmentId, finishAtMs)
+        ))
+    }
+
+    private fun runSplit(tripId: String, request: FlightSplitRequestDto) {
+        val session = captureSession ?: return
+        if (splitPending || session.trip?.id != tripId || !consents.exactTrackRecording || incognitoPreset != null) return
+        splitPending = true
         scope.launch {
             busy = true
             try {
-                val res = runCatching {
-                    autopilotApi.flightSplit(
-                        tripId,
-                        FlightSplitRequestDto(
-                            flightSegmentId = flightSegmentId,
-                            finishAtEpochMillis = finishAtMs,
-                            startNextTrip = startNext && nextTripStartAtMs != null,
-                            nextTripStartEpochMillis = if (startNext) nextTripStartAtMs else null,
-                            clientMutationId = deterministicMutationId
-                        )
-                    )
-                }.getOrNull()
-                if (res != null) {
-                    flightCoordinator.markExecuted(deterministicMutationId)
-                    flightSplitPrompt = null
-                    val remote = runCatching { roadTripApi.list() }.getOrDefault(emptyList())
-                    trips = mergeLocalAndRemoteTrips(remote)
-                } else {
-                    // Offline or failed server split: record locally without losing next-trip state or fabricating timestamps.
-                    captureSession?.localTrackStore?.markFinished(
-                        tripId = tripId,
-                        endedAtIso = Instant.fromEpochMilliseconds(finishAtMs).toString(),
-                        nowMs = finishAtMs
-                    )
-                    if (startNext && nextTripStartAtMs != null) {
-                        val nextTrip = localOnlyTripDto(nextTripStartAtMs).copy(
-                            id = "$tripId:after:$flightSegmentId",
-                            title = "Post-flight stage"
-                        )
-                        captureSession?.localTrackStore?.ensureTripRegistered(nextTrip, localOnly = prefs.onDeviceOnly || !prefs.cloudTrackSync, nowMs = nextTripStartAtMs)
-                        selectedTrip = nextTrip
-                        trips = mergeLocalAndRemoteTrips(trips)
-                    }
-                    flightSplitPrompt = null
-                    statusNotice = "Flight split queued locally"
+                kotlinx.coroutines.yield()
+                check(session.trip?.id == tripId && consents.exactTrackRecording && incognitoPreset == null)
+                val key = splitKey(tripId)
+                val encoded = splitJson.encodeToString(FlightSplitRequestDto.serializer(), request)
+                localStorage.putString(key, encoded)
+                when (localStorage.awaitPersistenceFor(setOf(key))) {
+                    false -> error("Flight split persistence failed")
+                    null -> localStorage.awaitPersistence()
+                    true -> Unit
                 }
+                check(localStorage.getPrimaryStringOrNull(key) == encoded)
+                check(consents.exactTrackRecording && incognitoPreset == null && session.trip?.id == tripId)
+                var next: RoadTripDto? = null
+                var applied = false
+                session.finish(roadTripApi, FinishReason.FLIGHT_SPLIT, request.finishAtEpochMillis, tripId) { local ->
+                    check(consents.exactTrackRecording && incognitoPreset == null)
+                    val nextId = if (local) {
+                        if (request.startNextTrip) "$tripId:after:${request.flightSegmentId}" else null
+                    } else {
+                        check(consents.cloudTrackSync && prefs.cloudTrackSync && !prefs.onDeviceOnly)
+                        val response = autopilotApi.flightSplit(tripId, request)
+                        check(response.finishedTripId == tripId && response.linkedFlightSegmentId == request.flightSegmentId &&
+                            response.operationId == request.clientMutationId)
+                        response.nextTripId
+                    }
+                    check(request.startNextTrip == (nextId != null))
+                    if (nextId != null) {
+                        val start = checkNotNull(request.nextTripStartEpochMillis)
+                        val created = localOnlyTripDto(start).copy(id = nextId, title = request.nextTripTitle ?: "Next leg")
+                        session.localTrackStore.ensureTripRegistered(created, localOnly = local, nowMs = clockMs())
+                        next = created
+                    }
+                    applied = true
+                }
+                check(applied && session.trip == null)
+                flightCoordinator.markExecuted(request.clientMutationId)
+                flightSplitPrompt = null
+                localStorage.remove(key)
+                val created = next
+                if (created != null && consents.exactTrackRecording && incognitoPreset == null) {
+                    selectedTrip = created
+                    session.restore(created)
+                    session.begin(languageTagProvider(), stringsProvider())
+                    if (!session.running) lastError = session.message
+                }
+                trips = mergeLocalAndRemoteTrips(trips.filterNot { it.id == tripId || it.id == created?.id })
+                if (created == null) selectedTrip = trips.firstOrNull { it.id == tripId }
                 recomputeDerivedPanels()
             } catch (e: CancellationException) {
                 throw e
@@ -815,6 +873,7 @@ class AutopilotAccountController(
                 lastError = e.message ?: e::class.simpleName
             } finally {
                 busy = false
+                splitPending = false
             }
         }
     }
@@ -872,9 +931,10 @@ class AutopilotAccountController(
         scope.launch {
             // Always revoke locally FIRST so offline/500 backend errors can never keep local capture active.
             captureSession?.pause()
+            consents = AutopilotConsentMatrix(revokedAtMs = clockMs())
+            captureSession?.listLocalTrips()?.forEach { localStorage.remove(splitKey(it.id)) }
             captureSession?.enforceOnDeviceOnlyPurge()
             runCatching { autoVisitEngine?.revoke() }
-            consents = AutopilotConsentMatrix(revokedAtMs = clockMs())
             prefs = prefs.copy(enabled = false, cloudTrackSync = false, onDeviceOnly = true, smartAlerts = false)
             incognitoPreset = null
             cockpitOpen = false

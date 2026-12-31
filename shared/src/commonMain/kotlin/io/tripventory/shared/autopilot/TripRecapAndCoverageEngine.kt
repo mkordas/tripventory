@@ -190,3 +190,8 @@ class TripRecapAndCoverageEngine(
         )
     }
 }
+
+fun captureLocalTime(epochMs: Long): Pair<String, String> {
+    val zone = TimeZone.currentSystemDefault()
+    return zone.id to Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(zone).date.toString()
+}

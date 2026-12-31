@@ -58,6 +58,11 @@ class AutopilotR06BackgroundFlightSplitTest {
         assertFalse(r1Replay.shouldAutoExecute)
         assertEquals(r1.idempotencyKey, c1.deterministicKey("t1", bgyAlc.segmentId, depFix.epochMillis))
 
+        val afterLanding = arrFix.copy(sessionId = "t2")
+        val unrelated = c1.evaluate("t2", listOf(bgyAlc), FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT,
+            true, true, afterLanding, listOf(afterLanding), afterLanding.epochMillis)
+        assertFalse(unrelated.shouldAutoExecute, "Departure evidence cannot cross into a new trip")
+
         // 2. (true, false) -> splits & finishes old trip, does NOT start next trip!
         val c2 = AutopilotFlightCoordinator()
         c2.evaluate("t1", listOf(bgyAlc), FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, true, false, depFix, listOf(depFix), depFix.epochMillis)
@@ -71,7 +76,9 @@ class AutopilotR06BackgroundFlightSplitTest {
         c3.evaluate("t1", listOf(bgyAlc), FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, false, true, depFix, listOf(depFix), depFix.epochMillis)
         val r3 = c3.evaluate("t1", listOf(bgyAlc), FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, false, true, arrFix, listOf(depFix, arrFix), arrFix.epochMillis)
         assertFalse(r3.shouldAutoExecute)
-        assertTrue(r3.outcome is FlightSplitOutcome.CandidatePrompt)
+        val prompt = r3.outcome as FlightSplitOutcome.CandidatePrompt
+        assertEquals(depFix.epochMillis, prompt.departureEvidenceMs)
+        assertEquals(arrFix.epochMillis, prompt.landingEvidenceMs)
 
         // 4. (false, false) -> prompts user instead of auto-finishing.
         val c4 = AutopilotFlightCoordinator()
