@@ -21,14 +21,19 @@ internal object FlightSegmentReconstructor {
             .map { ExtractedFlight(originPlace = it.originPlace, destinationPlace = it.destinationPlace) }
         val remaining = candidates.toMutableList()
         val remainingLegs = fallback.toMutableList()
-        val flights = command.map { segment ->
-            val from = endpoints.lookup(segment.from)
-            val to = endpoints.lookup(segment.to)
+        val routes = command.map { endpoints.lookup(it.from) to endpoints.lookup(it.to) }
+        val spokenCodes = routes.flatMap { (from, to) -> listOfNotNull(from.explicit, to.explicit) }.toSet()
+        // Reserve exact dates before consuming undated or incorrectly dated responses.
+        // Otherwise an earlier missing flight can steal the later flight's number.
+        val dated = routes.mapIndexed { i, (from, to) ->
+            remaining.firstOrNull { it.departureDate == command[i].date && endpoints.matches(from, to, it) }
+                ?.also { remaining.remove(it) }
+        }
+        val flights = command.mapIndexed { i, segment ->
+            val (from, to) = routes[i]
             fun matches(f: ExtractedFlight) = endpoints.matches(from, to, f)
-
-            // Consume each occurrence once, including a parallel transport leg for the same flight.
             val leg = remainingLegs.firstOrNull(::matches)?.also { remainingLegs.remove(it) }
-            val flight = remaining.firstOrNull(::matches)?.also { remaining.remove(it) } ?: leg
+            val flight = dated[i] ?: remaining.firstOrNull(::matches)?.also { remaining.remove(it) } ?: leg
             val conflict = flight != null && (
                 from.conflicts(flight.originPlace, flight.originIata, endpoints) ||
                     to.conflicts(flight.destinationPlace, flight.destinationIata, endpoints)
@@ -49,8 +54,8 @@ internal object FlightSegmentReconstructor {
                     destinationMention = segment.to.takeIf { flight.destinationPlace == null } ?: flight.destinationMention,
                     originPlace = from.nominative(flight.originPlace),
                     destinationPlace = to.nominative(flight.destinationPlace),
-                    originIata = from.explicit ?: flight.originIata,
-                    destinationIata = to.explicit ?: flight.destinationIata,
+                    originIata = from.segmentCode(flight.originIata, spokenCodes),
+                    destinationIata = to.segmentCode(flight.destinationIata, spokenCodes),
                     departureDate = segment.date, arrivalDate = null, departureTime = null, arrivalTime = null
                 )
             }
@@ -108,6 +113,10 @@ private class EndpointIndex(private val airportCodes: (String) -> List<String>) 
 
 private data class Endpoint(val word: String, val forms: List<String>, val codes: Set<String>) {
     val explicit = word.takeIf { it.matches(Regex("[A-Z]{3}")) }
+    // A code spoken for another leg does not disambiguate this city.
+    fun segmentCode(suggested: String?, spokenCodes: Set<String>): String? =
+        explicit ?: suggested?.takeUnless { codes.size > 1 && it.uppercase() in spokenCodes }
+
     fun uniqueCode() = explicit ?: codes.singleOrNull()
 
     fun matches(place: String?, mention: String?, code: String?, index: EndpointIndex): Boolean {

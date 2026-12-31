@@ -18,9 +18,10 @@ internal data class SpokenSegment(
 
 /** Recognize only entire, explicitly dated flight commands. Resolution belongs to the caller. */
 internal object FlightCommandReader {
-    private val token = Regex("""[^\s,.;:!?]+""")
+    private val token = Regex("""\b\d{1,2}\.\d{1,2}\.\d{4}\b|[^\s,.;:!?]+""")
     private val nameWord = Regex("""\p{L}[\p{L}\p{M}]*(?:[-'’][\p{L}\p{M}]+)*""")
     private val iso = Regex("""\d{4}-\d{2}-\d{2}""")
+    private val numericDate = Regex("""(\d{1,2})\.(\d{1,2})\.(\d{4})""")
     private val year = Regex("""\d{4}""")
     private val day = Regex("""(\d{1,2})(st|nd|rd|th)?""")
 
@@ -39,31 +40,40 @@ internal object FlightCommandReader {
         val flight: Set<String>,
         val from: Set<String>,
         val to: String,
+        val transfers: List<List<String>>,
+        val reversePhrases: Set<String>,
         excluded: Set<String>
     ) {
-        val boundaries = excluded + conjunction + transition + flight + from + to
+        val boundaries = excluded + transfers.map { it.first() } + conjunction + transition + flight + from + to
     }
 
     private val polish = Grammar(
-        Regex("""^(?:(?:dodaj|no[- ]daj|zapisz) )?(?:moj |moje )?loty? """),
-        Regex(""" (?:oraz |i )?(?:lot )?(?:powrotny|powrot) """),
-        setOf("i", "oraz"),
-        setOf("ktory", "kolejny", "dalej", "potem", "nastepnie"),
+        Regex("""^(?:(?:(?:dodaj|no[- ]daj|zapisz) (?:mi |prosze )?)?(?:moj |moje )?loty?|lecial[ae]m|polecial[ae]m) """),
+        Regex(""" (?:oraz |i |a )?(?:lot )?(?:powrotny|powrot|z powrotem|w drodze powrotnej|wrocilem|wrocilam|wracalem|wracalam) """),
+        setOf("i", "oraz", "a"),
+        setOf("ktory", "kolejny", "dalej", "stamtad", "potem", "nastepnie"),
         setOf("wylot", "lot"),
         setOf("z", "ze"),
         "do",
-        setOf("powrot", "powrotny", "w", "we", "na", "ale", "tez", "przez", "po", "tam",
-            "zwiedzilem", "zwiedzilam", "odwiedzilem", "odwiedzilam", "bylem", "bylam", "nocleg", "pobyt")
+        listOf(listOf("przez"), listOf("via"), listOf("z", "przesiadka", "w"),
+            listOf("z", "przesiadka", "we"), listOf("z", "przesiadkami", "w"), listOf("z", "przesiadkami", "we")),
+        setOf("ta sama trasa", "tak samo"),
+        setOf("bez", "odwolany", "odwolano", "nie", "albo", "lub", "mial", "od", "przesiadka", "przesiadkami",
+            "powrot", "powrotny", "w", "we", "na", "ale", "tez", "przez", "po", "tam",
+            "zwiedzilem", "zwiedzilam", "odwiedzilem", "odwiedzilam", "bylem", "bylam", "nocleg", "noclegiem", "pobyt",
+            "pobytem", "zwiedzanie", "zwiedzaniem", "pociagiem", "autobusem", "samochodem", "gdzie")
     )
     private val english = Grammar(
-        Regex("""^(?:(?:add|log|record|save) )?(?:(?:my|a|the) )?flights? """),
+        Regex("""^(?:(?:(?:add|log|record|save) )?(?:(?:my|a|the) )?flights?|i flew|we flew) """),
         Regex(""" (?:and )?(?:then )?(?:the |a )?(?:return(?:ing)?(?: flight)?|flight back|back) """),
         setOf("and"),
         setOf("then", "next", "onward", "connecting"),
         setOf("flight"),
         setOf("from"),
         "to",
-        setOf("return", "returning", "back", "i", "we", "also", "but", "in", "on", "at", "for", "with", "via",
+        listOf(listOf("via"), listOf("with", "a", "layover", "in"), listOf("with", "a", "connection", "in")),
+        setOf("the same way", "by the same route", "via the same route"),
+        setOf("train", "bus", "car", "hotel", "overnight", "sightseeing", "was", "or", "not", "never", "return", "returning", "back", "i", "we", "also", "but", "in", "on", "at", "for", "with", "via",
             "before", "after", "where", "visited", "stayed", "visit", "stay", "cancelled", "canceled")
     )
 
@@ -80,47 +90,41 @@ internal object FlightCommandReader {
         val split = turn?.let { command.take(it.range.first).count { c -> c == ' ' } + 1 } ?: words.size
         val segments = mutableListOf<SpokenSegment>()
 
+        // A date closes the preceding group of legs. A single leading date
+        // covers the direction instead. Keep a separate source span for each group.
         fun direction(start: Int, end: Int, returning: Boolean): Boolean {
             if (start >= end) return false
-            val (date, dateSize) = date(keys.subList(start, end), grammar) ?: return false
-            val routeEnd = end - dateSize
-            val evidence = text.substring(words[if (returning) split else 0].range.first, words[end - 1].range.last + 1)
-            var cursor = start
-            var previous: String? = null
-
-            fun endpoint(): String? {
-                val first = cursor
-                while (cursor < routeEnd && keys[cursor] !in grammar.boundaries) {
-                    if (!nameWord.matches(words[cursor].value) || cursor - first >= 5) return null
-                    if (cursor > first) {
-                        val preceding = words[cursor - 1]
-                        val gap = text.substring(preceding.range.last + 1, words[cursor].range.first)
-                        if (gap.isNotBlank() && !(preceding.value.length <= 3 && gap.trim() == ".")) return null
-                    }
-                    cursor++
+            var groupStart = start
+            var evidenceStart = if (returning) split else 0
+            var previous = segments.lastOrNull()?.to
+            var parsed = false
+            for (limit in start + 1..end) {
+                if (limit < end && grammar === polish && keys[limit] in setOf("roku", "r")) continue
+                val (day, length) = date(keys.subList(groupStart, limit), grammar) ?: continue
+                val dateStart = limit - length
+                val leading = dateStart == start
+                if (dateStart == groupStart && !leading) return false
+                val routeStart = if (leading) limit else groupStart
+                val routeEnd = if (leading) end else dateStart
+                val evidenceEnd = if (leading) end else limit
+                val evidence = text.substring(words[evidenceStart].range.first, words[evidenceEnd - 1].range.last + 1)
+                // Reverse only explicitly repeated itineraries, never infer a transfer between airports.
+                if (returning && !parsed && evidenceEnd == end &&
+                    keys.subList(routeStart, routeEnd).joinToString(" ") in grammar.reversePhrases
+                ) {
+                    segments += segments.asReversed().map { SpokenSegment(it.to, it.from, day, evidence, true) }
+                    return true
                 }
-                if (cursor == first) return null
-                return text.substring(words[first].range.first, words[cursor - 1].range.last + 1)
+                val route = RouteReader(text, words, keys, grammar, routeStart, routeEnd)
+                val legs = route.read(previous) ?: return false
+                for ((from, to) in legs) segments += SpokenSegment(from, to, day, evidence, returning)
+                previous = legs.last().second
+                parsed = true
+                if (leading) return true
+                groupStart = limit
+                evidenceStart = limit
             }
-
-            fun consume(options: Set<String>): Boolean {
-                if (cursor >= routeEnd || keys[cursor] !in options) return false
-                cursor++
-                return true
-            }
-
-            while (cursor < routeEnd) {
-                consume(grammar.conjunction)
-                consume(grammar.transition)
-                consume(grammar.flight)
-                val from = if (consume(grammar.from)) endpoint() ?: return false else previous ?: return false
-                if (cursor >= routeEnd || keys[cursor] != grammar.to) return false
-                cursor++
-                val to = endpoint() ?: return false
-                segments += SpokenSegment(from, to, date, evidence, returning)
-                previous = to
-            }
-            return previous != null
+            return parsed && groupStart == end
         }
 
         if (!direction(prefixSize, split, false)) return null
@@ -131,6 +135,82 @@ internal object FlightCommandReader {
         return segments
     }
 
+    private class RouteReader(
+        val text: String,
+        val words: List<MatchResult>,
+        val keys: List<String>,
+        val grammar: Grammar,
+        var cursor: Int,
+        val end: Int
+    ) {
+        private fun consume(options: Set<String>): Boolean {
+            if (cursor >= end || keys[cursor] !in options) return false
+            cursor++
+            return true
+        }
+
+        private fun endpoint(): String? {
+            val first = cursor
+            while (cursor < end && keys[cursor] !in grammar.boundaries) {
+                if (!nameWord.matches(words[cursor].value) || cursor - first >= 5) return null
+                if (cursor > first) {
+                    val preceding = words[cursor - 1]
+                    val gap = text.substring(preceding.range.last + 1, words[cursor].range.first)
+                    if (gap.isNotBlank() && !(preceding.value.length <= 3 && gap.trim() == ".")) return null
+                }
+                cursor++
+            }
+            if (cursor == first) return null
+            return text.substring(words[first].range.first, words[cursor - 1].range.last + 1)
+        }
+
+        private fun transferPhrase() = grammar.transfers.firstOrNull {
+            cursor + it.size <= end && keys.subList(cursor, cursor + it.size) == it
+        }
+
+        // Both "from A via B to C" and "from A to C via B" mean A-B, B-C.
+        private fun hubs(): List<String>? {
+            val stops = mutableListOf<String>()
+            while (cursor < end) {
+                val phrase = transferPhrase() ?: break
+                cursor += phrase.size
+                stops += endpoint() ?: return null
+                while (cursor + 1 < end && keys[cursor] in grammar.conjunction &&
+                    keys[cursor + 1] !in grammar.boundaries) {
+                    cursor++
+                    stops += endpoint() ?: return null
+                }
+            }
+            return stops
+        }
+
+        fun read(initial: String?): List<Pair<String, String>>? {
+            val legs = mutableListOf<Pair<String, String>>()
+            var previous = initial
+            while (cursor < end) {
+                consume(grammar.conjunction)
+                consume(grammar.transition)
+                consume(grammar.flight)
+                val from = if (transferPhrase() == null && consume(grammar.from)) {
+                    endpoint() ?: return null
+                } else previous ?: return null
+                val before = hubs() ?: return null
+                if (cursor >= end || keys[cursor] != grammar.to) return null
+                cursor++
+                val to = endpoint() ?: return null
+                val after = hubs() ?: return null
+                if (before.isNotEmpty() && after.isNotEmpty()) return null
+                val path = listOf(from) + before + after + to
+                for ((a, b) in path.zipWithNext()) {
+                    if (PlaceSearchIndex.fold(a) == PlaceSearchIndex.fold(b)) return null
+                    legs += a to b
+                }
+                previous = to
+            }
+            return legs.takeIf { it.isNotEmpty() }
+        }
+    }
+
     private fun date(words: List<String>, grammar: Grammar): Pair<String, Int>? {
         val englishDate = grammar === english
         var end = words.size
@@ -138,7 +218,12 @@ internal object FlightCommandReader {
         if (end < 1) return null
         val last = words[end - 1]
         val parsed = try {
-            if (iso.matches(last)) {
+            val numeric = if (englishDate) null else numericDate.matchEntire(last)
+            if (numeric != null) {
+                val (d, m, y) = numeric.destructured
+                end--
+                LocalDate.of(y.toInt(), m.toInt(), d.toInt())
+            } else if (iso.matches(last)) {
                 end--
                 LocalDate.parse(last)
             } else {

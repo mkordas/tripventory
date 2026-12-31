@@ -162,4 +162,17 @@ class StoryReconstructionServiceTest {
         assertEquals(3, result.standaloneFlights.size)
         assertTrue(result.standaloneFlights.all { it.dateUnknown && it.departureDate == null && it.arrivalDate == null })
     }
+
+    @Test
+    fun anExplicitCodeDoesNotSelectAnAirportOnAnotherSegment() {
+        extracted = ExtractedStory(standaloneFlights = listOf(
+            flight.copy(originIata = "KRK", destinationIata = "LHR", destinationPlace = "London"),
+            flight.copy(originPlace = "London")
+        ))
+        val result = parse("Flight from KRK to LHR then from London to KRK on $date")
+        assertEquals("LHR", result.standaloneFlights.first().destinationIata)
+        val onward = result.standaloneFlights.last()
+        assertNull(onward.originAirportId)
+        assertEquals(listOf("LHR", "LGW"), onward.originOptions.map { it.code })
+    }
 }
