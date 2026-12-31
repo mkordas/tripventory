@@ -95,6 +95,9 @@ class PlaceArtShardPreviewTest {
         checkPlace("masai-mara", "Masai Mara", "PARK", GeoPoint(-1.4061, 35.0))
         checkPlace("lalibela", "Kościoły Lalibeli", "LANDMARK", GeoPoint(12.0319, 39.0472))
         checkPlace("burj-khalifa", "Burdż Chalifa", "LANDMARK", GeoPoint(25.1972, 55.2744))
+        checkPlace("etosha", "Park Narodowy Etosha", "PARK", GeoPoint(-18.8556, 16.3294))
+        checkPlace("seychelles-la-digue", "La Digue, Seszele", "ISLAND", GeoPoint(-4.3639, 55.8394))
+        checkPlace("valley-of-the-kings", "Dolina Królów", "LANDMARK", GeoPoint(25.7402, 32.6014))
     }
 
     private fun openFromMap(
