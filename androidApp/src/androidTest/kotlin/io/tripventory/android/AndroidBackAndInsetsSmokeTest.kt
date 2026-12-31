@@ -67,12 +67,13 @@ class AndroidBackAndInsetsSmokeTest {
         rule.onNodeWithTag("navigation-flights").assertIsSelected()
         rule.onNodeWithTag("flight-history-header").assertIsDisplayed()
 
-        val tools = rule.onNode(hasTestTag("flight-airport-tools-action") or hasTestTag("flight-airport-tools-focused"))
-        tools.assertIsDisplayed().assertTextEquals("Airport tools").performClick()
-        tools.assertTextEquals("Close")
+        // The redesigned history header owns one stable, visible disclosure.
+        val tools = rule.onNodeWithTag("flight-airport-tools")
+        tools.assertIsDisplayed().assertTextEquals("Search airports").performClick()
+        tools.assertIsDisplayed().assertTextEquals("Close")
         pressSystemBack()
         rule.onNodeWithTag("navigation-flights").assertIsSelected()
-        tools.assertIsDisplayed().assertTextEquals("Airport tools")
+        tools.assertIsDisplayed().assertTextEquals("Search airports")
 
         // Open the real add-flight editor. If Android has opened its keyboard,
         // Back first belongs to the IME; the next Back must close the editor,

@@ -198,8 +198,12 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         // into the canvas viewport; stopping at DOM visibility can leave the manual form in view.
         repeat(24) {
             if (search.count() > 0) {
-                search.scrollComposeInMainList()
-                return
+                try {
+                    search.scrollComposeInMainList()
+                    return
+                } catch (_: TimeoutError) {
+                    // A mirrored Compose node can detach between count() and boundingBox(); keep scrolling.
+                }
             }
             val frame = requireNotNull(list.boundingBox())
             page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
