@@ -85,12 +85,23 @@ The owner approved all 26 drawings in [revision 5](https://github.com/mkordas/tr
 
 ## TV-838
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/4f0e35c8a3bb4d3310d9a9b4439f978565fdc621) covers 26 drawings, 61 source entries and independent G3 checks. The final 48 dp blind choices matched all 19 names and seven motifs. Reviewers got 22 right on the first attempt. The [records](../../../catalogue-art/artwork-reviews/non-unesco/02) preserve all 47 choices. The lead artist revised the initial Shishapangma and Puncak Jaya studies.
+### Revision 1
 
-- [Dark sheet 1](02/dark-1.png) · [Dark sheet 2](02/dark-2.png) · [Small sizes](02/map.png) · [Details](02/detail.png) · [Revisions](02/comparison.png)
+[Revision 1](https://github.com/mkordas/tripventory/commit/4f0e35c8a3bb4d3310d9a9b4439f978565fdc621) covers 26 drawings, 61 source entries and independent G3 checks. The final 48 dp blind choices matched all 19 names and seven motifs. Reviewers got 22 right on the first attempt. The [records](https://github.com/mkordas/tripventory/tree/21210c28f3550877bddb14295b2d25686147c4c3/catalogue-art/artwork-reviews/non-unesco/02) preserve all 47 choices. The lead artist revised the initial Shishapangma and Puncak Jaya studies.
+
+- [Dark sheet 1](https://github.com/mkordas/tripventory/blob/21210c28f3550877bddb14295b2d25686147c4c3/docs/explore-art/campaign/02/dark-1.png) · [Dark sheet 2](https://github.com/mkordas/tripventory/blob/21210c28f3550877bddb14295b2d25686147c4c3/docs/explore-art/campaign/02/dark-2.png) · [Small sizes](https://github.com/mkordas/tripventory/blob/21210c28f3550877bddb14295b2d25686147c4c3/docs/explore-art/campaign/02/map.png) · [Details](https://github.com/mkordas/tripventory/blob/21210c28f3550877bddb14295b2d25686147c4c3/docs/explore-art/campaign/02/detail.png) · [Revisions](https://github.com/mkordas/tripventory/blob/21210c28f3550877bddb14295b2d25686147c4c3/docs/explore-art/campaign/02/comparison.png)
 - Wahiba Sands took two attempts, Puncak Jaya three and Rub' al Khali nine. The last desert view changes from parallel ridges to distinct star dunes. Confusion with Wahiba remains possible.
 - Shishapangma took eleven attempts. G3 rejected the narrow spikes in attempt nine. The distant plateau view was mistaken for Cho Oyu. The final close-up shows two low rises and a shallow saddle. The blind reviewer reported moderate confidence.
-- The [technical sheet](../../../catalogue-art/reviews/non-unesco/02/contact-sheet.png) has SHA-256 `fce24a9af843474b7f6e04c6e606fb61b5805fad2d1d4e512070ce6e9b95545e`. Both shards validate. The standalone preview chunk uses 38,744 bytes plus an 801-byte index. The protected release pack is unchanged.
-- 52 JVM tests and 34 Python tests passed. The JVM preview test resolves 52 keys and opens 12 places from the map, including [four new examples](02/app.png) with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv838-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Android, iOS and Web device checks and publication are pending.
+- The [technical sheet](https://github.com/mkordas/tripventory/blob/21210c28f3550877bddb14295b2d25686147c4c3/catalogue-art/reviews/non-unesco/02/contact-sheet.png) has SHA-256 `fce24a9af843474b7f6e04c6e606fb61b5805fad2d1d4e512070ce6e9b95545e`. Both shards validate. The standalone preview chunk uses 38,744 bytes plus an 801-byte index. The protected release pack is unchanged.
+- 52 JVM tests and 34 Python tests passed. The JVM preview test resolves 52 keys and opens 12 places from the map, including [four new examples](https://github.com/mkordas/tripventory/blob/21210c28f3550877bddb14295b2d25686147c4c3/docs/explore-art/campaign/02/app.png) with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv838-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Android, iOS and Web device checks and publication are pending.
+
+### Revision 2
+
+The owner requested changes to 02, 12 and 24. [Three revised SVGs](https://github.com/mkordas/tripventory/commit/bc95ce1a1629dcccfbfb8cad6c7980491bc9088c) passed G1–G4. The other 23 hashes are unchanged. The [comparison](02/comparison.png) shows the previous review above the new artwork.
+
+- Rub' al Khali shows hooked chains separated from star dunes by pale sand flats. G3 rejected an intermediate sunset view. Shishapangma has two low rises, a shallow saddle and more distinct ice fields. The lead artist revised the mountain after a study by Codex /root/mountain2. Codex /root/tiger2 redrew the resting tiger with raised ears and extended forelegs below the fort.
+- [All 56 responses](../../../catalogue-art/artwork-reviews/non-unesco/02) include nine new choices. All three final names matched. The mountain and desert were tentative after three misses each in this revision.
+- [Dark sheet 1](02/dark-1.png) · [Dark sheet 2](02/dark-2.png) · [Map sizes](02/map.png) · [Details](02/detail.png) · [Three new Compose interactions](02/app-r2.png). All 52 JVM tests passed including 15 map-to-detail examples with fixture data.
+- [Technical sheet](../../../catalogue-art/reviews/non-unesco/02/contact-sheet.png) SHA-256 `19542f54c62c3c3002550189ef6e7ad0b2a72f6593a96f47d1c78d1cf100216a`. The preview pack uses 39,571 bytes and an 801-byte index. The protected release pack is unchanged.
 
 Wait for owner review before TV-839.

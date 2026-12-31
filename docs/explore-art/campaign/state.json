@@ -7,11 +7,11 @@
   "lastApprovedBatch": "TV-837",
   "nextPending": "TV-839",
   "finalAudit": "TV-901",
-  "artworkCommit": "4f0e35c8a3bb4d3310d9a9b4439f978565fdc621",
+  "artworkCommit": "bc95ce1a1629dcccfbfb8cad6c7980491bc9088c",
   "sourcePR": null,
   "campaignPR": 1269,
-  "previousReview": "d2e0750ea1bc6024873bf3d3587277e1382cf00f",
-  "revision": 1,
+  "previousReview": "21210c28f3550877bddb14295b2d25686147c4c3",
+  "revision": 2,
   "ownerPreviewTheme": "dark",
   "lastApproval": "01/approval.json"
 }

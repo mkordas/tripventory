@@ -104,6 +104,9 @@ class PlaceArtShardPreviewTest {
         checkPlace("tiger-nest-monastery", "Klasztor Tygrysie Gniazdo", "LANDMARK", GeoPoint(27.4917, 89.3636))
         checkPlace("borneo", "Borneo", "ISLAND", GeoPoint(0.9619, 114.5548))
         checkPlace("golden-temple-amritsar", "Złota Świątynia w Amritsarze", "LANDMARK", GeoPoint(31.62, 74.8765))
+        checkPlace("arabian-rub-al-khali", "Pustynia Rub al-Chali", "DESERT", GeoPoint(20.0, 51.0))
+        checkPlace("shishapangma", "Sziszapangma", "PEAK", GeoPoint(28.3525, 85.7792))
+        checkPlace("ranthambore", "Park Narodowy Ranthambore", "PARK", GeoPoint(26.0173, 76.5026))
     }
 
     private fun openFromMap(
