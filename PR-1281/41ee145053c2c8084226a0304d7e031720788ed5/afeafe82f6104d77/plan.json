@@ -1,0 +1,28 @@
+{
+  "pr": 1281,
+  "head": "41ee145053c2c8084226a0304d7e031720788ed5",
+  "revision": "41ee145053c2c8084226a0304d7e031720788ed5",
+  "spec": "wrapped-studio-cards-phone, wrapped-studio-cards-wide",
+  "views": [
+    "wrapped-studio-cards-phone",
+    "wrapped-studio-cards-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "wrapped-studio-cards-wide": "desktop",
+    "wrapped-studio-cards-phone": "mobile"
+  },
+  "merge": {
+    "revision": "9e3d29ff095ce8c26401c888a59ea927ca595d75",
+    "base": "93e3796bdb3e1953b00c8bc276de4597b39ab241",
+    "run": 52994551547,
+    "attempt": 1,
+    "job": 164086977767,
+    "artifacts": {
+      "web-e2e-backend-jar": 18342766463,
+      "web-e2e-wasm-dist": 18341613875,
+      "web-e2e-revision": 18341009877
+    }
+  },
+  "key": "afeafe82f6104d77"
+}
