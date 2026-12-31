@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "artKey": "sight-grand-palace-bangkok",
   "placeSha256": "b9e7ed3cf17e29037048d8fbd549f281da81fb5b7ede71df05daa9473b428d1a",
-  "briefSha256": "b21afbb169ca20dfa54d0cffc554f20e4ad141b6e201ff8dac8a4e3d4eae567e",
+  "briefSha256": "bbc5b87fa47030f6dc950cde78d35b8c067e9d3e3c010087edec97871d0accfb",
   "author": "Codex /root/isles4",
-  "reviewer": "Codex /root",
+  "reviewer": "Codex /root/g3revision04",
   "reviewedOn": "2026-12-31",
   "sources": [
     {
