@@ -17,6 +17,7 @@ import io.tripventory.publicweb.seo.SitemapController
 import io.tripventory.publicweb.web.PublicAviationController
 import io.tripventory.publicweb.web.PublicGeoController
 import io.tripventory.publicweb.web.PublicHomeController
+import io.tripventory.publicweb.web.PublicRootController
 import io.tripventory.publicweb.web.PublicHtmlLayout
 import io.tripventory.publicweb.web.PublicProductController
 import io.tripventory.publicweb.web.PublicSharePageController
@@ -28,6 +29,7 @@ import io.tripventory.shared.api.PublicRedactedSnapshotDto
 import io.tripventory.shared.api.WrappedSnapshotSummaryDto
 import org.mockito.Mockito
 import org.springframework.beans.factory.ObjectProvider
+import org.springframework.boot.test.context.runner.ApplicationContextRunner
 import org.springframework.http.HttpStatus
 import org.springframework.mock.web.MockFilterChain
 import org.springframework.mock.web.MockHttpServletRequest
@@ -63,6 +65,30 @@ class PublicWebPlatformTest {
         org.springframework.beans.factory.support.DefaultListableBeanFactory().apply {
             registerSingleton("privacyService", service)
         }.getBeanProvider(PrivacyService::class.java)
+
+    @Test
+    fun `private app preview reserves only the root from public SSR`() {
+        val runner = ApplicationContextRunner()
+            .withUserConfiguration(PublicHomeController::class.java, PublicRootController::class.java)
+            .withBean(PublicCatalogueFacade::class.java, { catalogue })
+            .withBean(PublicHtmlLayout::class.java, { layout })
+            .withBean(PublicWebI18n::class.java, { i18n })
+            .withBean(PublicWebProperties::class.java, { prodProps })
+        runner.run { context ->
+            assertNull(context.startupFailure)
+            assertEquals(HttpStatus.OK, context.getBean(PublicRootController::class.java).homeEn().statusCode)
+            assertEquals(HttpStatus.OK, context.getBean(PublicHomeController::class.java).homePl().statusCode)
+        }
+        runner.withPropertyValues("tripventory.local.preview-app-root=true").run { context ->
+            assertNull(context.startupFailure)
+            assertTrue(context.getBeansOfType(PublicRootController::class.java).isEmpty())
+            assertEquals(HttpStatus.OK, context.getBean(PublicHomeController::class.java).homePl().statusCode)
+        }
+        runner.withPropertyValues("tripventory.local.preview-app-root=false").run { context ->
+            assertNull(context.startupFailure)
+            assertEquals(HttpStatus.OK, context.getBean(PublicRootController::class.java).homeEn().statusCode)
+        }
+    }
 
     @Test
     fun `canonical catalogue loads 270 territories and exact country definitions`() {
