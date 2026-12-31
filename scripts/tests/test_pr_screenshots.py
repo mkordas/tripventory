@@ -79,6 +79,19 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(len(selected), 11)
         self.assertFalse(unknown)
 
+    def test_fingerprint_entry_copy_icons_and_api_have_actual_feature_evidence(self):
+        names = {name for name, _ in screens.VIEWS["travel-fingerprint"]}
+        self.assertEqual(len(names), 14)
+        for file in ("TravelFingerprintEntry.kt", "UiTextFingerprint.kt", "TravelDataApi.kt", "TripventoryIcons.kt"):
+            selected, unknown = screens.select("auto", [f"composeApp/src/commonMain/kotlin/io/tripventory/compose/{file}"])
+            self.assertFalse(unknown)
+            self.assertTrue(names.issubset(selected))
+        selected, unknown = screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/CountriesWebE2ETest.kt"])
+        self.assertFalse(unknown)
+        self.assertIn("airport-contacts-wide-dark", selected)
+        owners = screens.scenario_owners(path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e")
+        self.assertEqual(4, len({owners[name] for name in names}))
+
     def test_auto_flight_route_map_keeps_flight_detail_evidence(self):
         path = "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightZoomedRouteMap.kt"
         names, unknown = screens.select("auto", [path])
