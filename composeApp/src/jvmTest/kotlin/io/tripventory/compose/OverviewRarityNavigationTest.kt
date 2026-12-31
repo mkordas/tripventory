@@ -137,6 +137,37 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
+    fun `confirmed stale native origin is reconciled without moving the real list`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var stale = true
+        var repairs = 0
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { stale }, pulsePx = 2f,
+            move = { error("Correct canvas placement must not move") }, nextFrame = {},
+            repairMirror = {
+                assertEquals(shelf, it)
+                repairs++
+                stale = false
+                true
+            },
+        ))
+        assertEquals(1, repairs)
+    }
+
+    @Test
+    fun `native mirror repair is never authorized after the route or gesture changes`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var live = true
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { live }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { live = false; true }, pulsePx = 2f,
+            move = { error("Retired restoration must not move") }, nextFrame = {},
+            repairMirror = { error("Retired restoration must not repair") },
+        ))
+    }
+
+    @Test
     fun `unmounted mirror never moves after owner or gesture changes`() = runTest {
         val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
         var frames = 0
