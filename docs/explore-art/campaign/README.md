@@ -22,7 +22,7 @@ From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each 
 | 10 | TV-846 | unesco-cultural/02 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-846.md) |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-847.md) |
 | 12 | TV-848 | unesco-cultural/04 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-848.md) |
-| 13 | TV-849 | unesco-cultural/05 | 39 | 1 | 1 | 1 | 1 | Pending |
+| 13 | TV-849 | unesco-cultural/05 | 39 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-849.md) |
 | 14 | TV-850 | unesco-cultural/06 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 15 | TV-851 | unesco-cultural/07 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 16 | TV-852 | unesco-cultural/08 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -266,3 +266,7 @@ The JVM map and detail screenshots show the arches at Timgad, the spiral at Sama
 The Battir houses now remain visible above the terraces at 48 dp. The breach and tiers in the amphitheatre at El Jem distinguish its silhouette. The blind reviewer found the Tétouan passage and Mazagan bastion the least distinctive.
 
 In the JVM captures the Bahla towers, Hegra façade, Bosra stage and blue door of Sidi Bou Saïd match their markers and open with the correct labels. All eleven earlier shards passed validation.
+
+## TV-849
+
+Preparing 38 new drawings.
