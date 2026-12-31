@@ -155,7 +155,11 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: bash scripts/ci-catalogue-checks.sh "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+        run: |
+          # Privacy verification above is the last authenticated fetch. The offline
+          # importer tests must not inherit actions/checkout@v4's local HTTP header.
+          git config --local --unset-all "http.${GITHUB_SERVER_URL}/.extraheader" || test "$?" -eq 5
+          bash scripts/ci-catalogue-checks.sh "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
       - name: Test ANAC airport importer offline
         if: ${{ !cancelled() && steps.catalogue.outputs.anac == 'true' }}
         timeout-minutes: 5
