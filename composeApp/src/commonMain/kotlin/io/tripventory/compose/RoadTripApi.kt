@@ -114,7 +114,10 @@ class KtorRoadTripApi(
     }
 
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
-        withAccessTokenRetry(accessTokens, block)
+        withAccessTokenRetry(accessTokens) { token ->
+            requireOnlineAfterToken()
+            block(token)
+        }
     } catch (error: ClientRequestException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {

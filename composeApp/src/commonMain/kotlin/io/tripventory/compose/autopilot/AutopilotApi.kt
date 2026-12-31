@@ -162,14 +162,19 @@ class KtorAutopilotApi(
         call { t -> http.delete("$baseUrl/api/v1/travel-together/shares/$shareId") { auth(t) } }
     }
 
-    override suspend fun readPublicShare(token: String): PublicTravelTogetherViewDto =
-        http.get("$baseUrl/api/v1/public/travel-together") {
+    override suspend fun readPublicShare(token: String): PublicTravelTogetherViewDto {
+        io.tripventory.compose.requireOnlineAfterToken()
+        return http.get("$baseUrl/api/v1/public/travel-together") {
             header("Tripventory-Together-Token", token)
             header(HttpHeaders.AcceptLanguage, languageTag)
         }.body()
+    }
 
     private suspend fun <T> call(block: suspend (String?) -> T): T =
-        io.tripventory.compose.withAccessTokenRetry(accessTokens) { token -> block(token) }
+        io.tripventory.compose.withAccessTokenRetry(accessTokens) { token ->
+            io.tripventory.compose.requireOnlineAfterToken()
+            block(token)
+        }
 
     private fun HttpRequestBuilder.auth(token: String?) {
         header(HttpHeaders.AcceptLanguage, languageTag)

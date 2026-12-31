@@ -52,14 +52,8 @@ object AutopilotFrameRenderer {
         return renderProjection(width, height, progress, projection, style)
     }
 
-    fun renderProjection(
-        width: Int,
-        height: Int,
-        progress: Float,
-        projection: io.tripventory.shared.autopilot.AutopilotPublicProjectionResult,
-        style: String = "3D"
-    ): IntArray {
-        val clampedProgress = progress.coerceIn(0f, 1f)
+    /** Precomputes the static obsidian gradient, optional 3D contour relief, and graticule grid once per export. */
+    fun prepareBackground(width: Int, height: Int, style: String = "3D"): IntArray {
         val pixels = IntArray(width * height)
         val is3D = style.contains("3D", ignoreCase = true) || style.contains("TERRAIN", ignoreCase = true)
 
@@ -95,6 +89,24 @@ object AutopilotFrameRenderer {
         }
         for (y in step until height step step) {
             for (x in 0 until width) pixels[y * width + x] = gridColor
+        }
+        return pixels
+    }
+
+    fun renderProjection(
+        width: Int,
+        height: Int,
+        progress: Float,
+        projection: io.tripventory.shared.autopilot.AutopilotPublicProjectionResult,
+        style: String = "3D",
+        background: IntArray? = null
+    ): IntArray {
+        val clampedProgress = progress.coerceIn(0f, 1f)
+        val is3D = style.contains("3D", ignoreCase = true) || style.contains("TERRAIN", ignoreCase = true)
+        val pixels = if (background != null && background.size == width * height) {
+            background.copyInto(IntArray(width * height))
+        } else {
+            prepareBackground(width, height, style)
         }
 
         // 3. Project ONLY safe public samples and discoveries from AutopilotPublicProjection.

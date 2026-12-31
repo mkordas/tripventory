@@ -23,8 +23,9 @@ fun AutopilotTripsEntry(
     modifier: Modifier = Modifier
 ) {
     val controller = LocalAutopilotController.current ?: return
-    LaunchedEffect(controller) {
-        controller.ensureLoaded()
+    val offline = io.tripventory.compose.LocalOffline.current
+    LaunchedEffect(controller, offline) {
+        if (!offline) controller.ensureLoaded()
     }
     val selectedProfile = runCatching { AutopilotProfile.valueOf(controller.prefs.profile) }
         .getOrDefault(AutopilotProfile.SMART)

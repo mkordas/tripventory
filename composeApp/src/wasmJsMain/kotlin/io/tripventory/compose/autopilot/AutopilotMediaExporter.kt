@@ -43,10 +43,13 @@ private external fun supportsWebmRecorder(): Boolean
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return -1;
+    const imgData = ctx.createImageData(w, h);
     const stream = canvas.captureStream(24);
+    const track = stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
     try {
       const recorder = new MediaRecorder(stream, {mimeType:'video/webm'});
-      job = {ctx, stream, recorder, state:0, parts:[]};
+      job = {ctx, imgData, stream, track, recorder, state:0, parts:[]};
       globalThis[key] = job;
       recorder.ondataavailable = e => { if (e.data.size) job.parts.push(e.data); };
       recorder.onerror = () => { job.state = -1; };
@@ -77,18 +80,17 @@ private external fun supportsWebmRecorder(): Boolean
   }
   if (job.state < 0 || document.hidden) return -1;
   if (op === 'frame') {
-    job.state = 1;
-    const img = new Image();
-    img.onload = () => {
-      if (globalThis[key] !== job || job.state !== 1) return;
-      try {
-        job.ctx.drawImage(img,0,0,w,h);
-        if (job.recorder.state === 'inactive') job.recorder.start();
-        job.state = 0;
-      } catch (_) { job.state = -1; }
-    };
-    img.onerror = () => { job.state = -1; };
-    img.src = 'data:image/png;base64,' + frame;
+    try {
+      const bin = atob(frame);
+      const data = job.imgData.data;
+      const len = data.length;
+      if (bin.length !== len) { job.state = -1; return -1; }
+      for (let i = 0; i < len; i++) data[i] = bin.charCodeAt(i);
+      job.ctx.putImageData(job.imgData, 0, 0);
+      if (job.recorder.state === 'inactive') job.recorder.start(250);
+      if (job.track && typeof job.track.requestFrame === 'function') job.track.requestFrame();
+      job.state = 0;
+    } catch (_) { job.state = -1; return -1; }
   }
   if (op === 'finish') {
     job.state = 2;
@@ -123,6 +125,15 @@ actual object AutopilotMediaExporter {
             val filename = "$safeName-$ratioSlug-${durationSeconds}s.webm"
             val durationMs = durationSeconds * 1000L
             val clock = kotlin.time.TimeSource.Monotonic
+            val projection = io.tripventory.shared.autopilot.AutopilotPublicProjection.build(
+                title = title,
+                segments = segments,
+                samples = samples,
+                discoveries = discoveries,
+                privacyZones = privacyZones
+            )
+            val background = AutopilotFrameRenderer.prepareBackground(w, h, style)
+            val rgba = ByteArray(w * h * 4)
             fun command(op: String, frame: String = "") = webVideo(op, filename, w, h, frame)
             suspend fun awaitState(expected: Int) {
                 val waiting = clock.markNow()
@@ -131,16 +142,23 @@ actual object AutopilotMediaExporter {
                     val state = command("status")
                     check(state >= 0 && waiting.elapsedNow().inWholeSeconds < 15) { "WebM recording interrupted" }
                     if (state == expected) return
-                    kotlinx.coroutines.delay(8)
+                    kotlinx.coroutines.delay(16)
                 }
             }
             check(command("open") == 0) { "Cannot initialize WebM" }
             try {
-                suspend fun draw(progress: Float) {
+                fun draw(progress: Float) {
                     if (cancelled) throw CancellationException("Export cancelled")
-                    val pixels = AutopilotFrameRenderer.renderFrame(w, h, progress, title, segments, samples, discoveries, style, privacyZones)
-                    check(command("frame", Base64.encode(AutopilotPngEncoder.encodeArgb(w, h, pixels))) >= 0)
-                    awaitState(0)
+                    val pixels = AutopilotFrameRenderer.renderProjection(w, h, progress, projection, style, background)
+                    var dst = 0
+                    for (i in pixels.indices) {
+                        val px = pixels[i]
+                        rgba[dst++] = ((px ushr 16) and 0xFF).toByte()
+                        rgba[dst++] = ((px ushr 8) and 0xFF).toByte()
+                        rgba[dst++] = (px and 0xFF).toByte()
+                        rgba[dst++] = ((px ushr 24) and 0xFF).toByte()
+                    }
+                    check(command("frame", Base64.encode(rgba)) >= 0) { "WebM frame submission failed" }
                 }
                 draw(0f)
                 val start = clock.markNow()
@@ -149,7 +167,8 @@ actual object AutopilotMediaExporter {
                     val elapsed = start.elapsedNow().inWholeMilliseconds
                     if (elapsed >= animationMs) break
                     draw(elapsed.toFloat() / animationMs)
-                    kotlinx.coroutines.delay((elapsed + 42L - start.elapsedNow().inWholeMilliseconds).coerceAtLeast(1L))
+                    val remaining = elapsed + 50L - start.elapsedNow().inWholeMilliseconds
+                    kotlinx.coroutines.delay(remaining.coerceAtLeast(16L))
                 }
                 draw(1f)
                 kotlinx.coroutines.delay((durationMs - start.elapsedNow().inWholeMilliseconds).coerceAtLeast(45L))
