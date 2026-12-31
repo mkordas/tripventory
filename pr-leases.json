@@ -1,1 +1,4 @@
-{"schema":1,"leases":{"pr:1237":{"owner":"dot-b1409-dev-heap","expectedHead":"13097b52713299ad5c1f1d2174b8b434d44ec996","baseHead":"5fba5089b3d8ff6c5b9fed227b48a0b03ac8bbdd","leaseUntil":"2026-12-31T13:24:46.005Z"}}}
+{
+  "schema": 1,
+  "leases": {}
+}
