@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-chobe",
+  "placeSha256": "8405d42fbdd2f6295aab7055fdbcd6aa25e5bf7728061e7a9350e67cae98de4e",
+  "briefSha256": "e42e03d89ac934eef7fd648b00c927656ff25389c889bd26aef5f499a19b6b0c",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gnus_zebras_chobe_national_park.jpg",
+      "title": "Gnus zebras chobe national park.jpg",
+      "author": "Gorgo",
+      "licence": "Public Domain",
+      "attribution": "Gnus zebras chobe national park.jpg — Gorgo, Public Domain",
+      "features": [
+        "spreading tree on the bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tragelaphus_strepsiceros_-Chobe_River_front,_Botswana_-three_drinking-8.jpg",
+      "title": "Tragelaphus strepsiceros -Chobe River front, Botswana -three drinking-8.jpg",
+      "author": "Joachim Huber",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Tragelaphus strepsiceros -Chobe River front, Botswana -three drinking-8.jpg — Joachim Huber, CC BY-SA 2.0",
+      "features": [
+        "kudu bending to drink",
+        "water reflecting the animals"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

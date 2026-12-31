@@ -471,6 +471,10 @@ private fun CountrySealTile(
                 val largeText = LocalDensity.current.fontScale >= 1.5f
                 Text(
                     text = item.title,
+                    // Use the entire admitted column for centered large text, rather
+                    // than a narrower intrinsic paragraph. This also keeps semantics'
+                    // reconstructed layout and the actual measured width consistent.
+                    modifier = if (largeText) Modifier.fillMaxWidth() else Modifier,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -486,6 +490,7 @@ private fun CountrySealTile(
                     } else {
                         "${item.collected}/${item.total}"
                     },
+                    modifier = if (largeText) Modifier.fillMaxWidth() else Modifier,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = countColor,

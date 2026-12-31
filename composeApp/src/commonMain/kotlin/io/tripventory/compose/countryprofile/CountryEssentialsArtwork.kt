@@ -113,6 +113,26 @@ internal fun TapWaterGraphic(
                 drawPath(bottle, accent, style = stroke)
                 drawRect(accent.copy(alpha = 0.55f), Offset(w * 0.32f, h * 0.54f), Size(w * 0.36f, h * 0.16f))
             }
+            TapWaterVerdict.UNKNOWN -> {
+                // Water drop holding a question mark: we could not verify it either way.
+                val drop = Path().apply {
+                    moveTo(w * 0.50f, h * 0.06f)
+                    cubicTo(w * 0.60f, h * 0.26f, w * 0.84f, h * 0.40f, w * 0.84f, h * 0.62f)
+                    cubicTo(w * 0.84f, h * 0.81f, w * 0.69f, h * 0.94f, w * 0.50f, h * 0.94f)
+                    cubicTo(w * 0.31f, h * 0.94f, w * 0.16f, h * 0.81f, w * 0.16f, h * 0.62f)
+                    cubicTo(w * 0.16f, h * 0.40f, w * 0.40f, h * 0.26f, w * 0.50f, h * 0.06f)
+                    close()
+                }
+                drawPath(drop, accent.copy(alpha = 0.20f))
+                drawPath(drop, accent, style = stroke)
+                val mark = Path().apply {
+                    moveTo(w * 0.39f, h * 0.51f)
+                    cubicTo(w * 0.39f, h * 0.36f, w * 0.63f, h * 0.36f, w * 0.63f, h * 0.51f)
+                    cubicTo(w * 0.63f, h * 0.60f, w * 0.50f, h * 0.61f, w * 0.50f, h * 0.70f)
+                }
+                drawPath(mark, Color(0xFFDCE4FF), style = Stroke(width = w * 0.075f, cap = StrokeCap.Round))
+                drawCircle(Color(0xFFDCE4FF), radius = w * 0.045f, center = Offset(w * 0.50f, h * 0.82f))
+            }
             else -> {
                 drawCircle(accent, radius = w * 0.34f, style = stroke)
                 drawLine(accent, Offset(w * 0.50f, h * 0.32f), Offset(w * 0.50f, h * 0.56f), strokeWidth = w * 0.06f, cap = StrokeCap.Round)
