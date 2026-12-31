@@ -13,18 +13,27 @@ internal object FlightSegmentReconstructor {
         text: String,
         story: ExtractedStory,
         airportCodes: (String) -> List<String> = { emptyList() }
+    ): ExtractedStory = normalize(text, story, airportCodes) { false }
+
+    fun normalize(
+        text: String,
+        story: ExtractedStory,
+        airportCodes: (String) -> List<String>,
+        hasAirportCode: (String) -> Boolean
     ): ExtractedStory {
         if (story.truncated || story.suppressed.any { it.reason != "TRANSIT_ONLY" }) return story
         val legs = story.journeys.flatMap { it.legs }
         val candidates = story.journeys.flatMap { it.flights } + story.standaloneFlights
-        val endpoints = EndpointIndex(airportCodes)
+        val providerCodes = candidates.flatMap { listOfNotNull(it.originIata, it.destinationIata) }
+            .mapTo(mutableSetOf()) { it.uppercase() }
+        val endpoints = EndpointIndex(airportCodes, providerCodes, hasAirportCode)
         val command = FlightCommandReader.parse(text) ?: return semanticFlights(text, story, candidates, endpoints)
         if (legs.any { it.travelMode != "FLIGHT" && it.travelMode != "UNKNOWN" }) return story
         val routes = command.map { endpoints.lookup(it.from) to endpoints.lookup(it.to) }
         val visits = story.standaloneVisits + story.journeys.flatMap { it.visits }
         if (!endpoints.canReplaceVisits(visits, routes)) return story
-        // A syntactic via-phrase alone cannot establish that the object is an airport.
-        if (command.indices.any { command[it].transferDestination && !routes[it].second.known }) return story
+        // Require independent evidence for a transfer or an ambiguous "to ..." clause.
+        if (command.indices.any { command[it].requiresKnownDestination && !routes[it].second.known }) return story
         val fallback = legs
             .map { ExtractedFlight(originPlace = it.originPlace, destinationPlace = it.destinationPlace) }
         val remaining = candidates.toMutableList()
@@ -36,11 +45,14 @@ internal object FlightSegmentReconstructor {
             remaining.firstOrNull { it.departureDate == command[i].date && endpoints.matches(from, to, it) }
                 ?.also { remaining.remove(it) }
         }
+        val hasConfirmedRoute = candidates.any { it.originIata != null && it.destinationIata != null && !it.requiresConfirmation }
         val flights = command.mapIndexed { i, segment ->
             val (from, to) = routes[i]
             fun matches(f: ExtractedFlight) = endpoints.matches(from, to, f)
             val leg = remainingLegs.firstOrNull(::matches)?.also { remainingLegs.remove(it) }
             val flight = dated[i] ?: remaining.firstOrNull(::matches)?.also { remaining.remove(it) } ?: leg
+            // Do not discard an extracted route for an unverified phrase such as "LHR economy class".
+            if (flight == null && hasConfirmedRoute && (!from.known || !to.known)) return story
             val conflict = flight != null && (
                 from.conflicts(flight.originPlace, flight.originIata, endpoints) ||
                     to.conflicts(flight.destinationPlace, flight.destinationIata, endpoints)
@@ -107,7 +119,11 @@ internal object FlightSegmentReconstructor {
 }
 
 /** Cache catalogue aliases per extraction. A spelling variant alone never selects an airport. */
-private class EndpointIndex(private val airportCodes: (String) -> List<String>) {
+private class EndpointIndex(
+    private val airportCodes: (String) -> List<String>,
+    private val providerCodes: Set<String>,
+    private val hasAirportCode: (String) -> Boolean
+) {
     private val cache = mutableMapOf<String, Endpoint>()
     private val catalogue = mutableMapOf<String, Set<String>>()
 
@@ -135,12 +151,15 @@ private class EndpointIndex(private val airportCodes: (String) -> List<String>) 
             catalogue.getOrPut(form) { airportCodes(form).mapTo(mutableSetOf()) { it.uppercase() } }
                 .takeIf { it.isNotEmpty() }
         }.orEmpty()
-        Endpoint(word, forms.map(PlaceSearchIndex::fold), codes)
+        val code = word.uppercase()
+        val explicit = code.takeIf {
+            it.matches(Regex("[A-Z]{3}")) && (word == it || it in codes || (codes.isEmpty() && (it in providerCodes || hasAirportCode(it))))
+        }
+        Endpoint(word, forms.map(PlaceSearchIndex::fold), codes, explicit)
     }
 }
 
-private data class Endpoint(val word: String, val forms: List<String>, val codes: Set<String>) {
-    val explicit = word.takeIf { it.matches(Regex("[A-Z]{3}")) }
+private data class Endpoint(val word: String, val forms: List<String>, val codes: Set<String>, val explicit: String?) {
     val known get() = explicit != null || codes.isNotEmpty()
 
     // A code spoken for another leg does not disambiguate this city.

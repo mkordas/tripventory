@@ -197,4 +197,13 @@ class StoryReconstructionServiceTest {
         assertNull(home.originAirportId)
         assertEquals(listOf("LHR", "LGW"), home.originOptions.map { it.code })
     }
+
+    @Test
+    fun lowerCaseCodesCanBeResolvedWithoutProviderFlights() {
+        for (code in listOf("LHR", "KRK")) `when`(catalogue.hasAirportCode(code)).thenReturn(true)
+        val result = parse("On $date I flew from lhr to krk.")
+        assertEquals("LHR", result.standaloneFlights.single().originIata)
+        assertEquals("KRK", result.standaloneFlights.single().destinationIata)
+        assertTrue(result.missingFlights.isEmpty())
+    }
 }

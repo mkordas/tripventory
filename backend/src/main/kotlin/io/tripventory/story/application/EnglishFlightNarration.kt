@@ -16,8 +16,16 @@ internal object EnglishFlightNarration {
 
     fun continuationSize(keys: List<String>, start: Int, end: Int): Int {
         val window = keys.subList(start, minOf(end, start + 8)).joinToString(" ")
-        return continuation.find(window)?.value?.count { it == ' ' } ?: 0
+        return continuation.find(window)?.value?.count { it == ' ' }
+            ?: if (window.startsWith("from there to ")) 2 else 0
     }
+
+    val modifiers = setOf("nonstop", "non-stop", "direct", "directly")
+    private val purpose = Regex("""to (?:work|see (?:my|our) (?:family|parents|friends)|attend a (?:meeting|conference))""")
+
+    // Only consume a complete purpose at the end of the route, never an intervening clause.
+    fun endsWithPurpose(keys: List<String>, start: Int, end: Int) =
+        end - start in 2..4 && purpose.matches(keys.subList(start, end).joinToString(" "))
 
     private val ordinals = listOf(
         "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",

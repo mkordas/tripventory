@@ -848,9 +848,11 @@ class StoryReconstructionService(
             aiParseQuota.reserve(userId)
         }
         val extracted = parser.extractStory(text, booking, todayIso)
-        val result = if (booking) extracted else FlightSegmentReconstructor.normalize(text, extracted) { place ->
-            proposalCatalogue.airportsForPlace(place).map { it.code }
-        }
+        val result = if (booking) extracted else FlightSegmentReconstructor.normalize(
+            text, extracted,
+            airportCodes = { place -> proposalCatalogue.airportsForPlace(place).map { it.code } },
+            hasAirportCode = proposalCatalogue::hasAirportCode
+        )
         if (!result.truncated || depth >= 2 || text.length < 1_000 || callCount.get() >= MAX_PROVIDER_CALLS_PER_PARSE) return result
         val halfLimit = (text.length / 2).coerceAtLeast(500)
         val halves = StoryTextSegmenter.segment(text, maxChars = halfLimit, overlapChars = 250)

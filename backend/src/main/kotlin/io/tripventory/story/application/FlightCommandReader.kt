@@ -14,7 +14,7 @@ internal data class SpokenSegment(
     /** Original text of the direction, including the shared date. */
     val evidence: String,
     val returning: Boolean,
-    val transferDestination: Boolean = false
+    val requiresKnownDestination: Boolean = false
 )
 
 /** Recognize only entire, explicitly dated flight commands. Resolution belongs to the caller. */
@@ -80,7 +80,7 @@ internal object FlightCommandReader {
         "to",
         listOf(listOf("via"), listOf("had", "a", "layover", "in"), listOf("with", "a", "layover", "in"), listOf("with", "a", "connection", "in")),
         setOf("the same way", "by the same route", "via the same route"),
-        setOf("by", "flew", "caught", "connected", "probably", "maybe", "around", "roughly", "actually", "train", "bus", "car", "hotel", "overnight", "sightseeing", "was", "or", "not", "never", "return", "returning", "back", "i", "we", "also", "but", "in", "on", "at", "for", "with", "via",
+        EnglishFlightNarration.modifiers + setOf("by", "flew", "caught", "connected", "probably", "maybe", "around", "roughly", "actually", "train", "bus", "car", "hotel", "overnight", "sightseeing", "was", "or", "not", "never", "return", "returning", "back", "i", "we", "also", "but", "in", "on", "at", "for", "with", "via",
             "before", "after", "where", "visited", "stayed", "visit", "stay", "cancelled", "canceled")
     )
 
@@ -89,10 +89,12 @@ internal object FlightCommandReader {
         val keys = words.map { PlaceSearchIndex.fold(it.value) }
         val command = keys.joinToString(" ")
         // With a leading date require an explicit flight verb immediately afterwards.
-        val leadingEnglish = keys.firstOrNull() == "on" && (4..minOf(keys.size - 2, 8)).any { limit ->
-            keys[limit] in setOf("i", "we") && keys[limit + 1] == "flew" &&
-                date(keys.take(limit), english)?.second == limit
-        }
+        fun startsDatedFlight(start: Int, end: Int): Boolean = keys.getOrNull(start) == "on" &&
+            (start + 2..minOf(end - 2, start + 8)).any { limit ->
+                keys[limit] in setOf("i", "we") && keys[limit + 1] == "flew" &&
+                    date(keys.subList(start, limit), english)?.second == limit - start
+            }
+        val leadingEnglish = startsDatedFlight(0, keys.size)
         val grammar = if (leadingEnglish || english.prefix.containsMatchIn(command)) english else polish
         val intro = if (grammar === polish) PolishFlightNarration.introductionSize(command) else 0
         val prefix = grammar.prefix.find(keys.drop(intro).joinToString(" "))
@@ -110,15 +112,18 @@ internal object FlightCommandReader {
 
         // A date closes the preceding group of legs. A single leading date
         // covers the direction instead. Keep a separate source span for each group.
-        fun direction(start: Int, end: Int, returning: Boolean): Boolean {
+        fun group(start: Int, end: Int, returning: Boolean, evidenceFrom: Int): Boolean {
             if (start >= end) return false
             var groupStart = start
-            var evidenceStart = if (returning) split else 0
+            var evidenceStart = evidenceFrom
             var previous = segments.lastOrNull()?.to
             var parsed = false
             for (limit in start + 1..end) {
                 if (limit < end && grammar === polish && keys[limit] in setOf("roku", "r")) continue
-                val (day, length) = date(keys.subList(groupStart, limit), grammar) ?: continue
+                val span = keys.subList(groupStart, limit)
+                val (day, length) = date(span, grammar)
+                    ?: (if (grammar === english && limit == end) monthDay(span) else null)
+                    ?: continue
                 val dateStart = limit - length
                 val leading = dateStart == start
                 if (dateStart == groupStart && !leading) return false
@@ -131,6 +136,15 @@ internal object FlightCommandReader {
                 }
                 val evidenceEnd = if (leading) end else limit
                 val evidence = text.substring(words[evidenceStart].range.first, words[evidenceEnd - 1].range.last + 1)
+                // "Flew back" only identifies a route when the outbound was a single flight.
+                if (grammar === english && returning && segments.size == 1 && evidenceEnd == end &&
+                    keys.subList(routeStart, routeEnd).joinToString(" ") in setOf("", "home") &&
+                    turn?.value?.trim()?.endsWith("back") == true
+                ) {
+                    val outbound = segments.single()
+                    segments += SpokenSegment(outbound.to, outbound.from, day, evidence, true)
+                    return true
+                }
                 // Reverse only explicitly repeated itineraries, never infer a transfer between airports.
                 if (returning && !parsed && evidenceEnd == end &&
                     keys.subList(routeStart, routeEnd).joinToString(" ") in grammar.reversePhrases
@@ -140,7 +154,7 @@ internal object FlightCommandReader {
                 }
                 val route = RouteReader(text, words, keys, grammar, routeStart, routeEnd)
                 val legs = route.read(previous) ?: return false
-                for ((from, to) in legs) segments += SpokenSegment(from, to, day, evidence, returning, to in route.transfers)
+                for ((from, to) in legs) segments += SpokenSegment(from, to, day, evidence, returning, to in route.destinationsToVerify)
                 previous = legs.last().second
                 parsed = true
                 if (leading) return true
@@ -148,6 +162,20 @@ internal object FlightCommandReader {
                 evidenceStart = limit
             }
             return parsed && groupStart == end
+        }
+
+        fun direction(start: Int, end: Int, returning: Boolean): Boolean {
+            var first = start
+            var evidenceFrom = if (returning) split else 0
+            if (grammar === english && startsDatedFlight(start, end)) {
+                for (i in start + 1 until end) {
+                    if (!startsDatedFlight(i, end)) continue
+                    if (!group(first, i, returning, evidenceFrom)) return false
+                    first = i
+                    evidenceFrom = i
+                }
+            }
+            return group(first, end, returning, evidenceFrom)
         }
 
         if (!direction(prefixSize, split, false)) return null
@@ -201,7 +229,7 @@ internal object FlightCommandReader {
             return text.substring(words[first].range.first, words[cursor - 1].range.last + 1)
         }
 
-        val transfers = mutableSetOf<String>()
+        val destinationsToVerify = mutableSetOf<String>()
 
         // A trailing "przez godzinę" describes elapsed time, not a stop.
         private fun consumeDuration(): Boolean {
@@ -241,6 +269,7 @@ internal object FlightCommandReader {
                 if (previous != null && grammar === polish) {
                     cursor += PolishFlightNarration.transferSize(keys, cursor, end)
                 }
+                val bareContinuation = grammar === english && previous != null && keys[cursor] == "to"
                 consume(grammar.conjunction)
                 consume(grammar.transition)
                 if (grammar === english && (previous != null || leadingSubject())) {
@@ -256,13 +285,20 @@ internal object FlightCommandReader {
                     if (cursor < end && keys[cursor] == "juz") cursor++
                     if (cursor < end && keys[cursor] == "bezposrednio") cursor++
                 }
+                if (grammar === english) consume(EnglishFlightNarration.modifiers)
                 val before = hubs() ?: return null
                 if (cursor >= end || keys[cursor] != grammar.to) return null
                 cursor++
                 val to = endpoint() ?: return null
+                if (grammar === english) {
+                    consume(EnglishFlightNarration.modifiers)
+                    if (EnglishFlightNarration.endsWithPurpose(keys, cursor, end)) cursor = end
+                }
                 val after = if (consumeDuration()) emptyList() else hubs() ?: return null
-                transfers += before
-                transfers += after
+                destinationsToVerify += before
+                destinationsToVerify += after
+                // An unqualified second "to" may introduce the purpose rather than another airport.
+                if (bareContinuation) destinationsToVerify += to
                 if (before.isNotEmpty() && after.isNotEmpty()) return null
                 val path = listOf(from) + before + after + to
                 for ((a, b) in path.zipWithNext()) {
@@ -273,6 +309,16 @@ internal object FlightCommandReader {
             }
             return legs.takeIf { it.isNotEmpty() }
         }
+    }
+
+    // A leap year validates Feb 29 without assigning a year to an undated memory.
+    private fun monthDay(words: List<String>): Pair<String, Int>? {
+        val start = words.lastIndexOf("on")
+        if (start < 0 || words.size - start !in 3..7) return null
+        val suffix = words.drop(start)
+        val (validated, length) = date(suffix + "2000", english) ?: return null
+        if (length != suffix.size + 1) return null
+        return validated.takeLast(5) to suffix.size
     }
 
     private fun date(words: List<String>, grammar: Grammar): Pair<String, Int>? {

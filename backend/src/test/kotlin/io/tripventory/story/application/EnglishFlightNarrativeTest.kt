@@ -141,4 +141,79 @@ class EnglishFlightNarrativeTest {
             checkRoute(text, listOf("JFK-SEA 2023-12-31", "SEA-NRT 2023-12-31", "NRT-YVR 2024-01-08", "YVR-JFK 2024-01-08"))
         }
     }
+
+    private val first = ExtractedFlight(originIata = "JFK", destinationIata = "LHR", flightNumber = "BA178")
+    private val second = ExtractedFlight(originIata = "LHR", destinationIata = "CDG", flightNumber = "BA304")
+
+    @TestFactory
+    fun retainFlightNumbersWhenResolvingReferences() = listOf(
+        "I flew from JFK to LHR and from there to CDG on May 1, 2020.",
+        "I flew from JFK to LHR. From there on to CDG on May 1, 2020.",
+        "I flew from jfk to lhr and on to cdg on May 1, 2020.",
+        "I flew from Jfk via lhr to Cdg on May 1, 2020.",
+        "On 2020-05-01 I flew from JFK to LHR and from there to CDG."
+    ).map { text ->
+        dynamicTest(text) {
+            val story = ExtractedStory(standaloneFlights = listOf(second, first))
+            val result = FlightSegmentReconstructor.normalize(text, story)
+            assertEquals(listOf("BA178", "BA304"), result.standaloneFlights.map { it.flightNumber })
+            checkRoute(text, listOf("JFK-LHR 2020-05-01", "LHR-CDG 2020-05-01"), story)
+        }
+    }
+
+    @TestFactory
+    fun purposeAndModifiersDoNotCreateFlights() = listOf(
+        "to LHR nonstop", "to LHR non-stop", "directly to LHR", "to LHR direct",
+        "to LHR to see my family", "to LHR to work", "to LHR to attend a conference"
+    ).map { tail ->
+        val text = "I flew from JFK $tail on May 1, 2020."
+        dynamicTest(text) {
+            checkRoute(text, listOf("JFK-LHR 2020-05-01"))
+            val story = ExtractedStory(standaloneFlights = listOf(first))
+            assertEquals("BA178", FlightSegmentReconstructor.normalize(text, story).standaloneFlights.single().flightNumber)
+        }
+    }
+
+    @TestFactory
+    fun uncertainInterpretationKeepsTheOriginalFlight() = listOf(
+        "I flew from JFK to LHR to negotiate a contract on May 1, 2020.",
+        "I flew from JFK to LHR economy class on May 1, 2020.",
+        "I flew from JFK to LHR via AMS on May 1, 2020 and flew back on May 3, 2020.",
+        "I flew from JFK to LHR on May 1 and flew back on February 30."
+    ).map { text ->
+        dynamicTest(text) {
+            val story = ExtractedStory(standaloneFlights = listOf(first))
+            assertEquals(story, FlightSegmentReconstructor.normalize(text, story))
+        }
+    }
+
+    @TestFactory
+    fun implicitReturn() = listOf("flew back", "came back home", "flew back home", "back home").map { back ->
+        val text = "I flew from JFK to LHR on May 1 and $back on May 3."
+        dynamicTest(text) {
+            checkRoute(text, listOf("JFK-LHR 05-01", "LHR-JFK 05-03"))
+            checkRoute(text.replace("May 1", "May 1 2020").replace("May 3", "May 3 2020"),
+                listOf("JFK-LHR 2020-05-01", "LHR-JFK 2020-05-03"))
+        }
+    }
+
+    @Test
+    fun repeatedLeadingDatesKeepTheirOwnEvidence() {
+        val text = "On May 1 2020 I flew from JFK to LHR. On May 2 2020 I flew from LHR to CDG."
+        checkRoute(text, listOf("JFK-LHR 2020-05-01", "LHR-CDG 2020-05-02"))
+        assertEquals(text.dropLast(1).split(". "), requireNotNull(FlightCommandReader.parse(text)).map { it.evidence })
+    }
+
+    @Test
+    fun twoTrailingDatesDoNotBecomeLeadingDates() {
+        checkRoute("I flew from JFK to LHR on May 1 2020. I flew from LHR to CDG on May 2 2020.",
+            listOf("JFK-LHR 2020-05-01", "LHR-CDG 2020-05-02"))
+    }
+
+    @Test
+    fun unverifiedPurposeDoesNotCreateAnAirportWithNoProvider() {
+        val text = "I flew from JFK to LHR to negotiate a contract on May 1 2020."
+        assertTrue(FlightSegmentReconstructor.normalize(text, ExtractedStory()).standaloneFlights.isEmpty())
+        checkRoute("I flew from JFK to LHR to CDG on May 1 2020.", listOf("JFK-LHR 2020-05-01", "LHR-CDG 2020-05-01"))
+    }
 }
