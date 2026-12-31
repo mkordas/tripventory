@@ -119,11 +119,11 @@ internal fun CountryProfileScreen(
     val savePassport: suspend (String) -> Unit = { iso ->
         // Read before writing so a failed initial load cannot reset unrelated preferences.
         val current = api.getTravellerSettings() ?: TravellerSettingsDto()
-        val passports = current.passportNationalities
-        val others = if (iso in passports) passports else passports.drop(1)
+        val next = (listOf(iso) + current.passportNationalities).distinct()
+        // The server truncates to five. Never silently evict a saved passport.
+        check(next.size <= 5)
         val saved = api.updateTravellerSettings(current.copy(
-            passportNationalities = listOf(iso) + (others - iso),
-            passportDeclined = false,
+            passportNationalities = next, passportDeclined = false,
         ))
         traveller = saved.migrateLegacyCurrency(legacyCurrency)
     }

@@ -193,6 +193,7 @@ internal fun CountryEssentialsSection(
         }
         if (detail == "passport") PassportPicker(
             directory = directory,
+            passports = travellerSettings.passportNationalities,
             onSave = savePassport,
             onClose = { detail = "entry" },
         )

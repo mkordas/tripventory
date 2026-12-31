@@ -305,6 +305,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
             page.locator("#cp-passport-save").clickCompose(requireWholeBounds = true)
         }
         check(response.status() == 200)
+        val saved = JsonParser.parseString(response.text()).asJsonObject.getAsJsonArray("passportNationalities")
+        check(saved.map { it.asString } == listOf("DE", "PL"))
         assertThat(page.locator("#cp-entry-passport")).containsText("Germany")
         assertThat(page.locator("#country-entry-caveat")).hasCount(0)
         page.reload()

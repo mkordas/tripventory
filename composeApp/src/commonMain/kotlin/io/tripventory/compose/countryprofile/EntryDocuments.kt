@@ -1,6 +1,9 @@
 package io.tripventory.compose.countryprofile
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,6 +13,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -26,10 +30,18 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun EntryDocuments(outcome: EntryOutcome) {
-    val colors = MaterialTheme.colorScheme
     val unknown = outcome == EntryOutcome.UNKNOWN || outcome == EntryOutcome.UNSUPPORTED_CITIZENSHIP
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        DocumentRow(outcome, unknown)
+        if (unknown) Text("?", style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+@Composable
+private fun DocumentRow(outcome: EntryOutcome, unknown: Boolean) {
+    val colors = MaterialTheme.colorScheme
     val id = outcome == EntryOutcome.ID_ONLY_OR_PASSPORT
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    Row(Modifier.alpha(if (unknown) .55f else 1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         if (id || unknown) {
             Canvas(Modifier.size(32.dp, 23.dp)) {
                 val ink = colors.surfaceContainer
@@ -55,13 +67,13 @@ internal fun EntryDocuments(outcome: EntryOutcome) {
             EntryOutcome.ID_ONLY_OR_PASSPORT, EntryOutcome.PASSPORT_VISA_FREE -> Unit
             EntryOutcome.PASSPORT_ETA -> Text("+ eTA", style = MaterialTheme.typography.labelMedium)
             EntryOutcome.RESTRICTED_OR_SPECIAL_PERMIT -> Text("!", style = MaterialTheme.typography.headlineSmall)
-            else -> Box(contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(32.dp)) {
-                    drawCircle(colors.tertiary, 15.dp.toPx(), style = Stroke(1.6.dp.toPx()))
-                    drawCircle(colors.tertiary, 12.dp.toPx(), style = Stroke(1.dp.toPx()))
-                }
-                Text(if (unknown) "?" else "V", color = colors.tertiary, style = MaterialTheme.typography.titleSmall)
-            }
+            EntryOutcome.VISA_ON_ARRIVAL, EntryOutcome.EMBASSY_VISA_REQUIRED, EntryOutcome.PASSPORT_E_VISA,
+            EntryOutcome.UNKNOWN, EntryOutcome.UNSUPPORTED_CITIZENSHIP -> Text(
+                "VISA",
+                modifier = Modifier.rotate(-10f).border(1.5.dp, colors.tertiary, RoundedCornerShape(4.dp))
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                color = colors.tertiary, style = MaterialTheme.typography.labelSmall,
+            )
         }
     }
 }
@@ -69,6 +81,7 @@ internal fun EntryDocuments(outcome: EntryOutcome) {
 @Composable
 internal fun PassportPicker(
     directory: TravellerDirectory,
+    passports: List<String>,
     onSave: suspend (String) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -86,8 +99,10 @@ internal fun PassportPicker(
         OutlinedTextField(query, { query = it; selected = null; failed = false }, singleLine = true, enabled = !saving,
             label = { Text(strings.text("cp.guide.search")) },
             modifier = Modifier.fillMaxWidth().testTag("cp-passport-search"))
+        val full = passports.size >= 5
+        if (full) Text(strings.text("cp.entry.limit"), style = MaterialTheme.typography.bodySmall)
         val options = directory.countries.filter {
-            it.iso.length == 2 && (it.iso.contains(query.trim(), true) || it.countryNames.any { name -> name.contains(query.trim(), true) })
+            (!full || it.iso in passports) && it.iso.length == 2 && (it.iso.contains(query.trim(), true) || it.countryNames.any { name -> name.contains(query.trim(), true) })
         }.distinctBy { it.iso }
         val choice = selected
         if (choice == null) {
