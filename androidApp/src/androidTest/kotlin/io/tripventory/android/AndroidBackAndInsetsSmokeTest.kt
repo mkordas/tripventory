@@ -1,5 +1,6 @@
 package io.tripventory.android
 
+import android.graphics.Bitmap
 import android.view.KeyEvent
 import android.view.WindowInsets
 import androidx.compose.ui.geometry.Rect
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.platform.io.PlatformTestStorageRegistry
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,6 +36,19 @@ class AndroidBackAndInsetsSmokeTest {
         rule.onNodeWithTag("navigation-explore").assertIsSelected()
         assertTopSafeArea("explore-phone-header")
         rule.onNodeWithTag("explore-sight-map").assertIsDisplayed()
+        captureNativeEvidence("explore-status-bar")
+
+        // Open the actual settings gear and return through Android's Back;
+        // repeat using the in-app button to ensure it is not added back to history.
+        repeat(2) { attempt ->
+            rule.onNodeWithTag("navigation-options").assertIsDisplayed().performClick()
+            rule.onNodeWithTag("settings-screen").assertIsDisplayed()
+            if (attempt == 0) pressSystemBack()
+            else rule.onNodeWithTag("settings-back").assertIsDisplayed().performClick()
+            rule.onNodeWithTag("settings-screen").assertDoesNotExist()
+            rule.onNodeWithTag("navigation-explore").assertIsSelected()
+            assertTopSafeArea("explore-phone-header")
+        }
 
         rule.onNodeWithTag("navigation-flights").performClick()
         rule.onNodeWithTag("navigation-flights").assertIsSelected()
@@ -43,8 +58,10 @@ class AndroidBackAndInsetsSmokeTest {
         // not just its first child's padding, must clear the actual status bar.
         rule.onNodeWithTag("navigation-flights").assertDoesNotExist()
         assertTopSafeArea("flight-import-back")
+        captureNativeEvidence("focused-import-status-bar")
         rule.onNodeWithTag("main-scroll-list").performTouchInput { swipeUp() }
         assertSafeViewport()
+        captureNativeEvidence("focused-import-scrolled")
         pressSystemBack()
         rule.onNodeWithTag("flight-import-back").assertDoesNotExist()
         rule.onNodeWithTag("navigation-flights").assertIsSelected()
@@ -57,7 +74,24 @@ class AndroidBackAndInsetsSmokeTest {
         rule.onNodeWithTag("navigation-flights").assertIsSelected()
         tools.assertIsDisplayed().assertTextEquals("Airport tools")
 
-        // A second Back returns to the previous tab, rather than looping into
+        // Open the real add-flight editor. If Android has opened its keyboard,
+        // Back first belongs to the IME; the next Back must close the editor,
+        // never navigate away from Flights.
+        rule.onNodeWithTag("open-flight-editor").assertIsDisplayed().performClick()
+        rule.onNodeWithTag("origin-airport-field").assertIsDisplayed()
+        val keyboardWasVisible = rule.runOnIdle {
+            rule.activity.window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
+        }
+        pressSystemBack()
+        rule.onNodeWithTag("navigation-flights").assertIsSelected()
+        if (keyboardWasVisible && rule.onAllNodes(hasTestTag("origin-airport-field")).fetchSemanticsNodes().isNotEmpty()) {
+            pressSystemBack()
+            rule.onNodeWithTag("navigation-flights").assertIsSelected()
+        }
+        rule.onNodeWithTag("origin-airport-field").assertDoesNotExist()
+        rule.onNodeWithTag("open-flight-editor").assertIsDisplayed()
+
+        // Back now returns to the previous tab, rather than looping into
         // the import or closing the activity while there is still route history.
         pressSystemBack()
         rule.onNodeWithTag("navigation-explore").assertIsSelected()
@@ -71,6 +105,23 @@ class AndroidBackAndInsetsSmokeTest {
         // the instrumentation runner: verify that no application callback captures it.
         val activity = rule.activity
         rule.runOnIdle { assertFalse(activity.onBackPressedDispatcher.hasEnabledCallbacks()) }
+    }
+
+    /** Full emulator frame, including the OS status bar, after real geometry assertions.
+     * Capture is explicit CI-only opt-in: never capture a developer's personal device by default.
+     * AndroidX TestStorage lets AGP collect the PNGs before uninstalling the test app.
+     */
+    private fun captureNativeEvidence(view: String) {
+        if (InstrumentationRegistry.getArguments().getString("tripventoryNativeChromeEvidence") != "true") return
+        rule.waitForIdle()
+        val bitmap = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        try {
+            PlatformTestStorageRegistry.getInstance().openOutputFile("tripventory-native-chrome-$view.png").use {
+                assertTrue("Native full-screen PNG must be written", bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     private fun pressSystemBack() {

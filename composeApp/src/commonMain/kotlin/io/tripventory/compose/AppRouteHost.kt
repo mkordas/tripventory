@@ -425,7 +425,11 @@ internal fun AppRouteHost(
             } else null
             val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
                 rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
-            PlatformBackHandler(enabled = preview?.open == true) { preview?.open = false }
+            val previewFocus = androidx.compose.ui.platform.LocalFocusManager.current
+            PlatformBackHandler(enabled = preview?.open == true) {
+                previewFocus.clearFocus(force = true)
+                preview?.close()
+            }
             val listLayout = resolveAppListLayout(route, expandedLayout, chrome, isFirstRunOverview, isExploreMapPhone, safeInsets)
             val compactTrips = listLayout.compactTrips
             val placeContent = rememberPlaceContentRenderer(
