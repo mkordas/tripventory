@@ -137,6 +137,37 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
+    fun `confirmed stale native origin is reconciled without moving the real list`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var stale = true
+        var repairs = 0
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { stale }, pulsePx = 2f,
+            move = { error("Correct canvas placement must not move") }, nextFrame = {},
+            repairMirror = {
+                assertEquals(shelf, it)
+                repairs++
+                stale = false
+                true
+            },
+        ))
+        assertEquals(1, repairs)
+    }
+
+    @Test
+    fun `native mirror repair is never authorized after the route or gesture changes`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var live = true
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { live }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { live = false; true }, pulsePx = 2f,
+            move = { error("Retired restoration must not move") }, nextFrame = {},
+            repairMirror = { error("Retired restoration must not repair") },
+        ))
+    }
+
+    @Test
     fun `unmounted mirror never moves after owner or gesture changes`() = runTest {
         val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
         var frames = 0
@@ -229,49 +260,52 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
-    fun `confirmed native range reset does not move the retained viewport`() = runTest {
+    fun `unrepaired native origin tries one canonical repair and at most two bounded pulses`() = runTest {
         val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
-        var stale = true
-        var resets = 0
+        var repairs = 0
+        var pulses = 0
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { true }, pulsePx = 2f,
+            move = { pulses++; assertEquals(2f, kotlin.math.abs(it)); 0f }, nextFrame = {},
+            repairMirror = { assertEquals(shelf, it); repairs++; false },
+        ))
+        assertEquals(1, repairs)
+        assertEquals(2, pulses)
+    }
+
+    @Test
+    fun `reflow after native mismatch observation never repairs the stale frame`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var actual = shelf
+        var first = true
         assertTrue(settleOverviewRarityScrollMirror(
-            current = { true }, frame = { shelf },
-            position = { OverviewRarityScrollPosition(5, 120) },
-            mirrorNeedsRefresh = { stale }, pulsePx = 2f,
-            move = { error("Range reset should leave the canvas still") },
-            nextFrame = {},
-            resetRange = { resets++; stale = false; true },
+            current = { true }, frame = { actual }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = {
+                if (first) {
+                    first = false
+                    actual = shelf.copy(offset = 600)
+                    true
+                } else false
+            }, pulsePx = 2f,
+            move = { error("Already aligned new frame must not move") }, nextFrame = {},
+            repairMirror = { error("Obsolete frame must not authorize native repair") },
         ))
-        assertEquals(1, resets)
+        assertEquals(600, actual.offset)
     }
 
     @Test
-    fun `native scroll range is removed for at most three frames and always restored`() = runTest {
-        val changes = mutableListOf<Boolean>()
-        var frame = 0
-        assertTrue(resetOverviewMirrorScrollRange(
-            current = { true },
-            scrollActive = { if (frame == 0) true else if (frame == 1) null else false },
-            setEnabled = { changes += it },
-            nextFrame = { frame++ },
-        ))
-        assertEquals(2, frame)
-        assertEquals(listOf(false, true), changes)
-        changes.clear()
-        frame = 0
-        assertFalse(resetOverviewMirrorScrollRange({ true }, { true }, { changes += it }) { frame++ })
-        assertEquals(3, frame)
-        assertEquals(listOf(false, true), changes)
-    }
-
-    @Test
-    fun `scroll range restores immediately when user intent retires round trip`() = runTest {
-        val changes = mutableListOf<Boolean>()
+    fun `a gesture after canonical native repair retires the round trip before any canvas pulse`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
         var current = true
-        assertFalse(resetOverviewMirrorScrollRange({ current }, { true }, { changes += it }) { current = false })
-        assertEquals(listOf(false, true), changes)
-        changes.clear()
-        assertFalse(resetOverviewMirrorScrollRange({ true }, { null }, { changes += it }) { error("must not wait") })
-        assertTrue(changes.isEmpty())
+        var repairs = 0
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { current }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { true }, pulsePx = 2f,
+            move = { error("Retired return must leave the canvas still") }, nextFrame = {},
+            repairMirror = { repairs++; current = false; true },
+        ))
+        assertEquals(1, repairs)
     }
 
     @Test
