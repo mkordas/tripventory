@@ -96,6 +96,7 @@ class AppSessionControllerTest {
         var dashboardResponse: (suspend (Int?) -> DashboardSummaryDto)? = null
         var flightsGate: CompletableDeferred<Unit>? = null
         var dateOnlyGate: CompletableDeferred<Unit>? = null
+        var dateOnlyCalls = 0
         val airportGates = mutableMapOf<String, CompletableDeferred<List<AirportDto>>>()
 
         fun airportGate(query: String) = airportGates.getOrPut(query) { CompletableDeferred() }
@@ -115,6 +116,7 @@ class AppSessionControllerTest {
             return flights
         }
         override suspend fun myDateOnlyFlights(): List<DateOnlyFlightDto> {
+            dateOnlyCalls++
             dateOnlyGate?.await()
             dateOnlyError?.let { throw it }
             if (dateOnlyFailure) throw kotlinx.io.IOException("offline")
@@ -443,6 +445,72 @@ class AppSessionControllerTest {
         assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
         assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), events)
         assertEquals(DateOnlyReceiptStatus.None, s.cache.dateOnlyReceipt.value.status)
+        s.controller.close()
+    }
+
+    @Test
+    fun `a stalled historical GET settles to partial without fabricating a total or retrying`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyGate = CompletableDeferred()
+        val load = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        advanceTimeBy(FLIGHT_HISTORY_SOURCE_TIMEOUT_MS - 1); runCurrent()
+        assertFalse(load.isCompleted)
+        advanceTimeBy(1); runCurrent()
+        assertTrue(load.isCompleted)
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertFalse(s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)())
+        assertEquals(listOf("myFlights"), s.api.calls)
+        assertEquals(1, s.api.dateOnlyCalls)
+        // Explicit retry reads both sources, including the genuinely empty date lane.
+        s.api.dateOnlyGate!!.complete(Unit)
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(listOf("myFlights", "myFlights"), s.api.calls)
+        assertEquals(2, s.api.dateOnlyCalls)
+        s.controller.close()
+    }
+
+    @Test
+    fun `cancelled current history read releases loading without authorizing dated rows or total`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
+        s.api.dateOnlyGate = CompletableDeferred()
+        val load = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        load.cancel(); runCurrent()
+        assertTrue(load.isCancelled)
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertFalse(s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)())
+        s.api.dateOnlyGate!!.complete(Unit)
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        s.controller.close()
+    }
+
+    @Test
+    fun `stalled timed GET does not block the independent dated GET or invent an empty history`() = runTest {
+        val s = setup()
+        s.api.flightsGate = CompletableDeferred()
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
+        val load = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        advanceTimeBy(FLIGHT_HISTORY_SOURCE_TIMEOUT_MS); runCurrent()
+        assertTrue(load.isCompleted)
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("date"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
         s.controller.close()
     }
 

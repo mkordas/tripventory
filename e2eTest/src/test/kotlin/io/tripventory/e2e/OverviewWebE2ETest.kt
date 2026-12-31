@@ -1286,11 +1286,32 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val flights = page.locator("#overview-stats-flights")
         assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
 
+        fun openPeriodSheet(chipLabel: String, tileDescription: String, clearVisible: Boolean) {
+            // Period selection changes both the card height and the chip layout. The
+            // semantic More rectangle can still belong to the previous canvas frame.
+            // Verify the exact selected period, then settle the real painted control
+            // including any non-overlapping offline-copy banner. Never retry a toggle.
+            assertThat(flights).hasAttribute("aria-label", tileDescription)
+            val clear = page.locator("#overview-period-clear")
+            if (clearVisible) clear.waitFor()
+            else clear.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            val more = page.locator("#overview-period-more")
+            more.scrollComposeInMainList(minimumStableMillis = 350L)
+            assertThat(more).containsText(chipLabel)
+            check(more.isEnabled()) { "Overview period chip is disabled" }
+            val navTop = checkNotNull(page.locator("#main-bottom-navigation").boundingBox()).y
+            val box = more.requireStablePaintedBounds(
+                browserBottomInset = checkNotNull(page.viewportSize()).height.toDouble() - navTop,
+                verticalInset = 0.0, minimumTargetHeight = 47.5, allowStableNotice = true,
+            )
+            page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+            page.locator("#overview-period-sheet").waitFor()
+        }
+
         val headline = page.locator("#overview-headline")
         assertThat(headline).containsText("Countries: 2")
         assertThat(headline).not().containsText("·")
-        page.locator("#overview-period-more").clickComposeInMainList()
-        page.locator("#overview-period-sheet").waitFor()
+        openPeriodSheet("More", "Flights flown, All time: 2", clearVisible = false)
         page.locator("#overview-stats-year-2024").waitFor()
         captureEvidence("overview-period-sheet-phone")
         page.locator("#overview-stats-year-2024").clickCompose()
@@ -1311,15 +1332,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         captureEvidence("overview-year-phone", stable = true)
 
         // A month takes the place of More, names itself on every tile and can be cleared.
-        page.locator("#overview-period-clear").clickComposeInMainList()
-        page.locator("#overview-period-more").clickComposeInMainList()
+        page.locator("#overview-period-clear").clickComposeInMainList(minimumStableMillis = 350L)
+        openPeriodSheet("More", "Flights flown, All time: 2", clearVisible = false)
         page.locator("#overview-period-month").clickCompose()
         page.locator("#overview-period-month-year-2024").clickCompose()
         page.locator("#overview-period-month-month-7").clickCompose()
         page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertThat(flights).hasAttribute("aria-label", "Flights flown, July 2024: 1")
 
-        page.locator("#overview-period-more").clickComposeInMainList()
+        openPeriodSheet("July 2024", "Flights flown, July 2024: 1", clearVisible = true)
         page.locator("#overview-period-range").clickCompose()
         page.locator("#overview-period-range-year-2024").clickCompose()
         page.locator("#overview-period-range-month-7").clickCompose()
@@ -1332,7 +1353,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertThat(flights).hasAttribute("aria-label", "Flights flown, July 1, 2024: 1")
         flights.scrollComposeInMainList(verticalInset = 24.0)
-        page.locator("#overview-period-more").clickComposeInMainList()
+        openPeriodSheet("July 1, 2024", "Flights flown, July 1, 2024: 1", clearVisible = true)
         page.locator("#overview-period-range").clickCompose()
         page.locator("#overview-period-range-step-end").clickCompose()
         page.locator("#overview-period-range-end-2024-07-07").clickCompose()

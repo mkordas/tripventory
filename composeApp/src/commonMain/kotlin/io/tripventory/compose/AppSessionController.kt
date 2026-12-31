@@ -34,7 +34,6 @@ import io.tripventory.shared.offline.SyncSummary
 import io.tripventory.shared.offline.PendingMutation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -47,10 +46,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
+
+/** Each independent authenticated read has a foreground bound, never a synthetic empty result. */
+internal const val FLIGHT_HISTORY_SOURCE_TIMEOUT_MS = 15_000L
 
 /** Availability of both saved-flight sources; an empty list is not proof of an empty history. */
 internal enum class FlightHistoryAvailability {
@@ -383,15 +386,26 @@ internal class AppSessionController(
         try {
             loadMyFlightsForSessionLocked(session)
         } finally {
-            // A refused durable grant or superseded read can return before the final
-            // availability transition. Never acknowledge denied data or an obsolete session.
-            if (kotlinx.coroutines.currentCoroutineContext().isActive && sessionActive(session) &&
-                _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING) {
-                _flightHistoryAvailability.value = if (_state.value.savedFlights.isEmpty())
-                    FlightHistoryAvailability.UNAVAILABLE else FlightHistoryAvailability.PARTIAL
+            // A current-session cancellation, refused durable grant or superseded read
+            // can return before the final availability transition. This synchronous,
+            // non-suspending settlement owns the history mutex; it cannot grant a total
+            // or change another account's state. Already authorized timed rows remain usable.
+            if (sessionActive(session) && _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING) {
+                val hasAuthorizedRows = _state.value.savedFlights.any { row ->
+                    !readCache.privateReadDenied(if (row.dateOnly) OfflineReadCache.KEY_DATE_ONLY_FLIGHTS else OfflineReadCache.KEY_FLIGHTS)
+                }
+                _flightHistoryAvailability.value = if (hasAuthorizedRows)
+                    FlightHistoryAvailability.PARTIAL else FlightHistoryAvailability.UNAVAILABLE
             }
         }
     }
+    // Bound a single idempotent GET, not the durable privacy recovery transaction.
+    // Parent cancellation still propagates; a 401/403 is never retried or converted
+    // to timeout, and the existing per-source attempt/session checks remain authoritative.
+    private suspend fun <T> readHistorySource(read: suspend () -> T): Result<T> =
+        withTimeoutOrNull(FLIGHT_HISTORY_SOURCE_TIMEOUT_MS) { cancellableRunCatching { read() } }
+            ?: Result.failure(IllegalStateException("Flight history source timed out"))
+
     private suspend fun loadMyFlightsForSessionLocked(session: Long) {
         // Each source is independent; a failed refresh must not erase the other source or its cached rows.
         val timedKey = OfflineReadCache.KEY_FLIGHTS
@@ -412,7 +426,7 @@ internal class AppSessionController(
             if (!sessionActive(session)) return
         }
         val timedAttempt = readCache.beginPrivateRead(timedKey)
-        val timed = cancellableRunCatching { flightApi.myFlights() }
+        val timed = readHistorySource { flightApi.myFlights() }
         val timedRecovery = readCache.privateReadDenied(timedKey) || readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE)
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (!sessionActive(session)) return
@@ -449,7 +463,7 @@ internal class AppSessionController(
         lateDateReceipt?.cancel()
         lateDateReceipt = null
         val dateAttempt = readCache.beginPrivateRead(dateKey)
-        val dates = cancellableRunCatching { flightApi.myDateOnlyFlights() }
+        val dates = readHistorySource { flightApi.myDateOnlyFlights() }
         val dateRecovery = readCache.privateReadDenied(dateKey) || readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE)
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (!sessionActive(session)) return

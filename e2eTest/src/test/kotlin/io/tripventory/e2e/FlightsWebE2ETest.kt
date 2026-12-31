@@ -1562,14 +1562,52 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
         }
-        seedManualFlight("LO501", "KRK", "CDG", "2020-05-01T08:00", "2020-05-01T10:10")
-        seedManualFlight("LO502", "FRA", "KRK", "2020-05-03T10:00", "2020-05-03T11:40")
+        val firstId = JsonParser.parseString(seedManualFlight(
+            "LO501", "KRK", "CDG", "2020-05-01T08:00", "2020-05-01T10:10",
+        )).asJsonObject.get("id").asString
+        val secondId = JsonParser.parseString(seedManualFlight(
+            "LO502", "FRA", "KRK", "2020-05-03T10:00", "2020-05-03T11:40",
+        )).asJsonObject.get("id").asString
+        // A separate historic record proves that the independent date lane is really
+        // returned by the browser's authenticated API, not treated as an empty result.
+        val datedId = JsonParser.parseString(seedManualFlight(
+            "LO700", "KRK", "FRA", "2010-01-02", "2010-01-02", timePrecision = "DATE_ONLY",
+        )).asJsonObject.get("id").asString
+        val timedPath = "/api/v1/flights"
+        val datedPath = "/api/v1/flights/date-only"
+        val historyResponses = mutableMapOf<String, Int>()
+        val historyRows = mutableMapOf<String, Set<String>>()
+        val historyFailures = mutableListOf<String>()
+        val historyPaths = setOf(timedPath, datedPath)
+        // Observe the actual response-completed event, not only headers; no request
+        // interception, replacement response, second HTTP request or blanket retry.
+        page.onRequestFinished { request ->
+            val path = java.net.URI(request.url()).path
+            if (request.method() == "GET" && path in historyPaths) {
+                val response = checkNotNull(request.response())
+                historyResponses[path] = response.status()
+                if (response.ok()) historyRows[path] = JsonParser.parseString(response.text()).asJsonArray
+                    .map { it.asJsonObject.get("id").asString }.toSet()
+            }
+        }
+        page.onRequestFailed { request ->
+            val path = java.net.URI(request.url()).path
+            if (request.method() == "GET" && path in historyPaths) historyFailures += "$path: ${request.failure()}"
+        }
         val tripPosts = mutableListOf<String>()
         page.onRequest { request ->
             if (request.method() == "POST" && request.url().endsWith("/api/v1/road-trips/historical")) tripPosts += request.url()
         }
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
+        page.waitForCondition { historyResponses.keys.containsAll(historyPaths) || historyFailures.isNotEmpty() }
+        assertTrue(historyFailures.isEmpty(), "Real browser history transport failed: $historyFailures")
+        assertEquals(200, historyResponses[timedPath], "Timed history GET must succeed")
+        assertEquals(200, historyResponses[datedPath], "Date-only history GET must succeed")
+        assertEquals(historyPaths, historyRows.keys, "Both real response bodies must complete")
+        assertEquals(setOf(firstId, secondId), historyRows[timedPath])
+        assertEquals(setOf(datedId), historyRows[datedPath])
+        page.waitForReadyFlightHistory(java.util.regex.Pattern.compile("3 flights"))
         openFlight("LO501")
         val question = page.locator("#flight-discovery-open_jaw_gap")
         val addTrip = question.locator("#flight-discovery-add-airport-trip")
