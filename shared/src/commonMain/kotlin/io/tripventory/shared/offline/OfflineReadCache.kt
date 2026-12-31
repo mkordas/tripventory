@@ -21,6 +21,7 @@ import io.tripventory.shared.offline.store.MigratingStorage
 import io.tripventory.shared.offline.store.PlatformUnavailableStorage
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -149,6 +150,10 @@ class OfflineReadCache(
     private var readSequence = 0L
     private var cacheEpoch = 0L
     private var dateOnlyWriteRevision = 0L
+    // A platform receipt may take time to unwind after cancellation. Admit only
+    // one physical ordinary observation per cache; a superseded waiting job is
+    // cancellable and the newest generation can wait without holding history UI.
+    private val ordinaryDateOnlyReceiptFence = Mutex()
     private var dateOnlyReceiptSequence = 0L
     private val _dateOnlyReceipt = MutableStateFlow(DateOnlyReceiptState())
     val dateOnlyReceipt = _dateOnlyReceipt.asStateFlow()
@@ -828,7 +833,9 @@ class OfflineReadCache(
         val key = KEY_DATE_ONLY_FLIGHTS
         val stored = saveChecked(key, ListSerializer(DateOnlyFlightDto.serializer()), flights, reportStored = false)
         if (stored == LocalWriteResult.Stored) {
-            confirmHistory(flights, ownerCurrent, launchLateReceipt) { onSave?.invoke(key, LocalWriteResult.Stored) }
+            confirmHistory(flights, ownerCurrent, launchLateReceipt, ordinaryDateOnlyReceiptFence) {
+                onSave?.invoke(key, LocalWriteResult.Stored)
+            }
         }
     }
 
@@ -910,6 +917,7 @@ class OfflineReadCache(
         value: List<DateOnlyFlightDto>,
         ownerCurrent: () -> Boolean,
         launchLateReceipt: ((suspend () -> Unit) -> Job)?,
+        receiptFence: Mutex? = null,
         onConfirmed: () -> Unit,
     ): Boolean {
         val key = KEY_DATE_ONLY_FLIGHTS
@@ -954,22 +962,62 @@ class OfflineReadCache(
             return outcome == GenerationReceiptOutcome.Confirmed
         }
         if (receipt == null) return finish(GenerationReceiptOutcome.Failed)
-        // The foreground bound is still exactly two seconds. A timeout is not a failed transaction.
-        val immediate = withTimeoutOrNull(2_000L) { receipt() }
-        currentCoroutineContext().ensureActive()
-        if (!current()) return false
-        if (immediate != null) return finish(immediate)
-        if (launchLateReceipt == null) return finish(null)
-        publish(DateOnlyReceiptStatus.Pending)
-        // Bound the spinner, not the lifetime of the exact session-owned receipt.
+        // Direct callers without a session-owned observer retain the existing
+        // foreground-only contract. The ordinary controller always supplies one.
+        if (launchLateReceipt == null) {
+            val immediate = withTimeoutOrNull(2_000L) { receipt() }
+            currentCoroutineContext().ensureActive()
+            return finish(immediate)
+        }
+        // Keep the exact primary observation outside the foreground coroutine.
+        // withTimeout around a platform await still joins cancellation of that
+        // await; a noncooperative callback can therefore hold the history mutex.
+        // Waiting on an independent Deferred releases the foreground at the
+        // existing two-second budget without granting an offline receipt.
+        val result = CompletableDeferred<Boolean>()
         val observer = launchLateReceipt {
             if (current()) kotlinx.coroutines.coroutineScope {
-                val timer = launch { kotlinx.coroutines.delay(2_000L); retirePending() }
-                try { finish(receipt()) } finally { timer.cancel() }
+                // Pending is published after two seconds in the foreground;
+                // another two seconds retire its spinner, not the exact receipt.
+                val timer = launch { kotlinx.coroutines.delay(4_000L); retirePending() }
+                try {
+                    val outcome = try {
+                        if (receiptFence == null) receipt()
+                        else receiptFence.withLock { if (current()) receipt() else null }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Throwable) {
+                        // A platform observation failure is not an authoritative
+                        // storage acknowledgement and must not escape this session job.
+                        GenerationReceiptOutcome.Failed
+                    }
+                    result.complete(finish(outcome))
+                } finally {
+                    timer.cancel()
+                }
             }
         }
         // Also runs when the owner cancels before the coroutine body ever starts.
-        observer.invokeOnCompletion { retirePending() }
+        observer.invokeOnCompletion {
+            result.complete(false)
+            retirePending()
+        }
+        val immediate = try {
+            val settled = withTimeoutOrNull(2_000L) { result.await() }
+            currentCoroutineContext().ensureActive()
+            settled
+        } catch (cancelled: CancellationException) {
+            observer.cancel()
+            throw cancelled
+        }
+        if (!current()) {
+            observer.cancel()
+            return false
+        }
+        if (immediate != null) return immediate
+        // The observer can finish just as the foreground timeout is delivered.
+        // Never overwrite an already published result with a late Pending.
+        if (!result.isCompleted) publish(DateOnlyReceiptStatus.Pending)
         return false
     }
 
