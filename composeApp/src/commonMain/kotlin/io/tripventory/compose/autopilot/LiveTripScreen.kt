@@ -77,6 +77,16 @@ fun LiveTripScreen(
     val discoveries = controller.discoveries
     val nearby = controller.nearbyCandidates
 
+    val flightTracks = remember(samples, segments, controller.privacyZones) {
+        if (segments.none { it.mode == io.tripventory.shared.autopilot.AutopilotMode.PLANE && !it.isPrivate }) emptyList()
+        else io.tripventory.shared.autopilot.recordedFlightTracks(
+            segments, io.tripventory.shared.autopilot.AutopilotPublicProjection.build(
+                "", segments, samples, emptyList(), controller.privacyZones
+            )
+        )
+    }
+    var flightKey by remember(controller.selectedTrip?.id) { mutableStateOf<String?>(null) }
+    val focusedFlight = flightTracks.firstOrNull { it.key == flightKey }
     var selectedTab by remember { mutableIntStateOf(0) }
     var is3D by remember { mutableStateOf(true) }
     var zoomMultiplier by remember { mutableFloatStateOf(1f) }
@@ -208,6 +218,37 @@ fun LiveTripScreen(
                     value = score?.descriptiveScore?.let { "${round(it * 10) / 10.0}/10" } ?: "—",
                     modifier = Modifier.weight(1f)
                 )
+            }
+
+            if (flightTracks.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    flightTracks.forEachIndexed { index, track ->
+                        val route = controller.recordedFlightLabel(track.flightId) ?: "#${index + 1}"
+                        FilterChip(
+                            selected = focusedFlight == track,
+                            onClick = {
+                                flightKey = if (flightKey == track.key) null else track.key
+                                zoomMultiplier = 1f
+                                panOffset = Offset.Zero
+                                replayFraction = 1f
+                                replayActive = false
+                            },
+                            label = {
+                                Text("✈  ${strings.text(UiTextAutopilot.FLIGHT_TRACK)} · $route · ${round(track.distanceMeters / 100.0) / 10.0} km")
+                            },
+                            modifier = Modifier.testTag("autopilot-flight-track-$index")
+                        )
+                    }
+                }
+                focusedFlight?.let { track ->
+                    val metrics = listOfNotNull(
+                        track.peakAltitudeMeters?.let { "${strings.text(UiTextAutopilot.FLIGHT_MAX)} ${round(it).toInt()} m" },
+                        track.peakSpeedKmh?.let { "${strings.text(UiTextAutopilot.FLIGHT_MAX)} ${round(it).toInt()} km/h" },
+                        "${strings.text(UiTextAutopilot.FLIGHT_PARTS)} · ${track.runs.size}"
+                    )
+                    Text(metrics.joinToString("   ·   "), style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFFD8B4FE), modifier = Modifier.testTag("autopilot-flight-metrics"))
+                }
             }
 
             // Primary Tabs (Discoveries, Radar, Segments, Replay/Export, Recap, Together)
@@ -548,7 +589,8 @@ fun LiveTripScreen(
                     panOffset += pan
                 },
                 replayFraction = if (replayActive) replayFraction else null,
-                privacyZones = controller.privacyZones
+                privacyZones = controller.privacyZones,
+                flightKey = focusedFlight?.key
             )
 
             // Floating map controls (2D/3D, Zoom +/-, Recenter)

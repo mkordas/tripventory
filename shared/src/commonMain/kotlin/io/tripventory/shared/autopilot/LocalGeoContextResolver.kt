@@ -185,7 +185,7 @@ class LocalGeoContextResolver(
         val pairedDest = inferredPairedPort ?: matchingWater?.endPortId
 
         // Tracked flight window overlap
-        val flightMatch = activeFlights.firstOrNull { win ->
+        val flightMatch = activeFlights.singleOrNull { win ->
             sample.epochMillis in (win.departureEpochMillis - FLIGHT_BUFFER_MS)..(win.arrivalEpochMillis + FLIGHT_BUFFER_MS)
         }
 

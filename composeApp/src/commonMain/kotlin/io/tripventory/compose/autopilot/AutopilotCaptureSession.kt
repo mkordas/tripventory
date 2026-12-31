@@ -189,11 +189,21 @@ class AutopilotCaptureSession(
         val manifest = localTrackStore.getManifest(incoming.id)
         if (manifest != null) {
             if (manifest.localOnly) markTripLocalOnly(incoming.id)
-            val tail = localTrackStore.loadTailSamples(incoming.id, MAX_IN_MEMORY_SAMPLES)
+            val persistedTail = localTrackStore.loadTailSamples(incoming.id, MAX_IN_MEMORY_SAMPLES)
             val storedSegs = localTrackStore.loadSegments(incoming.id)
+            // Keep a segment straddling the rolling limit intact in the archive.
+            val boundary = persistedTail.firstOrNull()?.sequenceNo
+            val crossing = storedSegs.firstOrNull {
+                boundary != null && !it.isPrivate && !it.manualOverride &&
+                    it.startSequenceNo < boundary && it.endSequenceNo >= boundary
+            }
+            val tail = if (crossing == null) persistedTail else persistedTail.dropWhile { it.sequenceNo <= crossing.endSequenceNo }
             rollingSamples.clear()
             rollingSamples.addAll(tail)
-            archivedSegments = storedSegs
+            val tailStart = tail.firstOrNull()?.sequenceNo
+            archivedSegments = storedSegs.filter {
+                it.isPrivate || it.manualOverride || tailStart == null || it.endSequenceNo < tailStart
+            }
             archivedSampleCount = (manifest.sampleCount - tail.size).coerceAtLeast(0L)
             currentSamples = rollingSamples.toList()
             if (storedSegs.isNotEmpty()) {
@@ -730,7 +740,8 @@ class AutopilotCaptureSession(
         val resolver = contextResolverProvider()
         val hints = rollingSamples.associate { s -> s.sampleId to resolver.resolve(s, rollingSamples) }
         val tailSegments = classifier.segment(tripId, rollingSamples, hints)
-        liveSegments = mergeSegmentLists(archivedSegments, tailSegments)
+        val protectedSegments = liveSegments.filter { it.isPrivate || it.manualOverride }
+        liveSegments = mergeSegmentLists(protectedSegments, mergeSegmentLists(archivedSegments, tailSegments))
         if (localStorage != null) {
             localTrackStore.saveSegments(tripId, liveSegments)
         }

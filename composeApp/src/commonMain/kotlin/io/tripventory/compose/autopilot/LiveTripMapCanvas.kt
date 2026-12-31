@@ -61,7 +61,8 @@ fun LiveTripMapCanvas(
     onTransformGesture: (panDelta: Offset, zoomFactor: Float) -> Unit,
     replayFraction: Float? = null,
     privacyZones: List<io.tripventory.shared.autopilot.LocalPrivacyZone> = emptyList(),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    flightKey: String? = null
 ) {
     var ringsLoaded by remember { mutableStateOf(WorldMapData.isLoaded) }
     LaunchedEffect(Unit) {
@@ -71,14 +72,20 @@ fun LiveTripMapCanvas(
         }
     }
 
-    val projection = remember(segments, samples, discoveries, privacyZones) {
-        io.tripventory.shared.autopilot.AutopilotPublicProjection.build(
+    val projection = remember(segments, samples, discoveries, privacyZones, flightKey) {
+        val full = io.tripventory.shared.autopilot.AutopilotPublicProjection.build(
             title = "",
             segments = segments,
             samples = samples,
             discoveries = discoveries,
             privacyZones = privacyZones
         )
+        if (flightKey == null) full else {
+            val track = io.tripventory.shared.autopilot.recordedFlightTracks(segments, full)
+                .firstOrNull { it.key == flightKey }
+            full.copy(runs = track?.runs.orEmpty(), publicDiscoveries = emptyList(),
+                publicDistanceMeters = track?.distanceMeters ?: 0.0)
+        }
     }
     val visibleRuns = remember(projection, replayFraction) {
         if (replayFraction == null) {
@@ -135,6 +142,12 @@ fun LiveTripMapCanvas(
                 publicDiscoveries.forEach { add(it.longitude) }
             }
 
+            val acrossDateLine = allLons.isNotEmpty() && allLons.max() - allLons.min() > 180.0 &&
+                allLons.all { abs(it) > 90.0 }
+            fun worldX(lon: Double): Float {
+                val x = WorldMapProjection.project(lon, 0.0).first
+                return if (acrossDateLine && lon < 0.0) x + 1f else x
+            }
             val baseScale: Float
             val centerNormX: Float
             val centerNormY: Float
@@ -142,10 +155,12 @@ fun LiveTripMapCanvas(
             if (allLats.isNotEmpty() && allLons.isNotEmpty()) {
                 val pMin = WorldMapProjection.project(allLons.min(), allLats.max())
                 val pMax = WorldMapProjection.project(allLons.max(), allLats.min())
-                val spanX = (pMax.first - pMin.first).coerceAtLeast(0.008f)
+                val left = if (acrossDateLine) allLons.minOf { worldX(it) } else pMin.first
+                val right = if (acrossDateLine) allLons.maxOf { worldX(it) } else pMax.first
+                val spanX = (right - left).coerceAtLeast(0.008f)
                 val spanY = (pMax.second - pMin.second).coerceAtLeast(0.008f)
                 baseScale = minOf(0.72f / spanX, 0.72f / spanY).coerceIn(1f, 36f)
-                centerNormX = (pMin.first + pMax.first) * 0.5f
+                centerNormX = (left + right) * 0.5f
                 centerNormY = (pMin.second + pMax.second) * 0.5f
             } else {
                 // Balanced global atlas framing when user has no recorded track yet.
@@ -159,7 +174,8 @@ fun LiveTripMapCanvas(
 
             fun toScreen(lon: Double, lat: Double, altitudeMeters: Double? = null): Offset {
                 val (nx, ny) = WorldMapProjection.project(lon, lat)
-                val dx = (nx - centerNormX) * effScale * w
+                val wrapped = if (acrossDateLine && lon < 0.0) nx + 1f else nx
+                val dx = (wrapped - centerNormX) * effScale * w
                 val dyRaw = (ny - centerNormY) * effScale * h
                 val projected = AutopilotMapElevationProjection.projectPoint(
                     dx = dx,
@@ -179,6 +195,7 @@ fun LiveTripMapCanvas(
             for (ring in rings) {
                 val coords = ring.coordinates
                 if (coords.size < 6) continue
+                if (acrossDateLine && abs(coords[0].toDouble()) < 50.0) continue
                 val first = toScreen(coords[0].toDouble(), coords[1].toDouble())
                 val path = Path()
                 path.moveTo(first.x, first.y)
@@ -204,6 +221,7 @@ fun LiveTripMapCanvas(
                 for (i in 1 until run.samples.size) {
                     val prev = run.samples[i - 1]
                     val curr = run.samples[i]
+                    if (!acrossDateLine && abs(curr.longitude - prev.longitude) > 180.0) continue
                     val a = toScreen(prev.longitude, prev.latitude, prev.altitudeMeters)
                     val b = toScreen(curr.longitude, curr.latitude, curr.altitudeMeters)
                     if (elevationState.effective3D) {
@@ -245,9 +263,28 @@ fun LiveTripMapCanvas(
             // 4. Current/active marker halo
             visibleSamples.lastOrNull()?.let { head ->
                 val p = toScreen(head.longitude, head.latitude, head.altitudeMeters)
-                drawCircle(Color(0x442DD4BF), radius = 18f, center = p)
-                drawCircle(Color(0xFF2DD4BF), radius = 7f, center = p)
-                drawCircle(Color.White, radius = 3f, center = p)
+                val lastRun = visibleRuns.lastOrNull()
+                if (lastRun?.mode == AutopilotMode.PLANE) {
+                    val previous = lastRun.samples.getOrNull(lastRun.samples.lastIndex - 1)
+                    val prior = previous?.let { toScreen(it.longitude, it.latitude, it.altitudeMeters) }
+                    val angle = if (prior != null) kotlin.math.atan2(p.y - prior.y, p.x - prior.x) else -1.5707964f
+                    val unit = 1.dp.toPx()
+                    fun point(x: Float, y: Float) = Offset(
+                        p.x + unit * (x * cos(angle) - y * sin(angle)),
+                        p.y + unit * (x * sin(angle) + y * cos(angle))
+                    )
+                    drawCircle(Color(0x554C1D95), radius = 18f * unit, center = p)
+                    fun line(x: Float, y: Float, width: Float) {
+                        drawLine(Color.White, point(x, -y), point(x, y), strokeWidth = unit * width, cap = StrokeCap.Round)
+                    }
+                    drawLine(Color.White, point(-9f, 0f), point(10f, 0f), strokeWidth = 3f * unit, cap = StrokeCap.Round)
+                    line(1f, 9f, 2.6f)
+                    line(-8f, 3f, 2f)
+                } else {
+                    drawCircle(Color(0x442DD4BF), radius = 18f, center = p)
+                    drawCircle(Color(0xFF2DD4BF), radius = 7f, center = p)
+                    drawCircle(Color.White, radius = 3f, center = p)
+                }
             }
         }
 

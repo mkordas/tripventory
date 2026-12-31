@@ -136,6 +136,74 @@ class AutopilotR03OfflineStartAndPrivacyZonesTest {
     } as T
 
     @Test
+    fun offlineFlightTraceSurvivesSplitAndRestartWithoutUploading() = runTest {
+        val storage = SessionCacheStorage()
+        val outbox = OfflineOutbox(storage, "acct-r03")
+        val readCache = OfflineReadCache(storage, "acct-r03")
+        val recorder = LiveFakeRecorder()
+        val api = OfflineFailingAutopilotApi()
+        val roadApi = OfflineRoadTripApi()
+
+        val placeStore = PlaceLocalStore(storage)
+        val placeCat = PlaceOfflineCatalogue(placeStore, PlaceCatalogSync({ error("offline") }, placeStore))
+        val airportStore = AirportLocalStore(storage)
+        val airportCat = AirportOfflineCatalogue(airportStore, AirportCatalogSync({ error("offline") }, airportStore))
+        val travelApi = stubApi<TravelDataApi>()
+        val flightApi = stubApi<FlightApi>()
+        val explore = ExploreStateStore("acct-r03", travelApi, readCache, outbox)
+
+        fun controller() = AutopilotAccountController(
+            accountNamespace = "acct-r03",
+            scope = backgroundScope,
+            autopilotApi = api,
+            roadTripApi = roadApi,
+            flightApi = flightApi,
+            travelDataApi = travelApi,
+            exploreStore = explore,
+            placeCatalogue = placeCat,
+            airportCatalogue = airportCat,
+            outbox = outbox,
+            localStorage = storage,
+            autoVisitEngine = null,
+            rawLocationRecorder = recorder,
+            isWebPlatform = false,
+            languageTagProvider = { "en" },
+            stringsProvider = { strings },
+            flushQueue = {},
+            clockMs = { 1_783_670_400_000L }
+        )
+
+        val first = controller()
+        first.saveConsentsAndStart(AutopilotConsentMatrix(exactTrackRecording = true, landingDetection = true))
+        testScheduler.runCurrent()
+        val trip = checkNotNull(first.captureSession?.trip)
+        val start = 1_783_670_400_000L
+        first.seedPlannedFlightsForSession(listOf(io.tripventory.shared.autopilot.PlannedFlightWindow(
+            "flight-1", "BGY", 45.67, 9.70, "ALC", 38.28, -0.56, start - 60_000L, start + 7_200_000L
+        )))
+        repeat(5) { index ->
+            recorder.emit(DeviceLocationSample("00000000-0000-4000-8000-00000000004$index",
+                "2026-07-10T08:00:0${index}Z", 44.0, 9.0 + index * 0.003, 5.0))
+            testScheduler.runCurrent()
+        }
+        first.executeFlightSplit("flight-1", start, false)
+        testScheduler.runCurrent()
+        assertFalse(recorder.active)
+        assertTrue(api.attempts.isEmpty())
+        assertTrue(outbox.pending().isEmpty())
+        val restored = controller()
+        restored.loadTripDetails(restored.trips.single { it.id == trip.id })
+        val segments = restored.effectiveSegments()
+        val projection = io.tripventory.shared.autopilot.AutopilotPublicProjection.build(
+            "", segments, restored.effectiveSamples(), emptyList()
+        )
+        val trace = io.tripventory.shared.autopilot.recordedFlightTracks(segments, projection).single()
+        assertEquals("flight-1", trace.flightId)
+        assertTrue(trace.fixes.size >= 3)
+        assertTrue(trace.distanceMeters in 450.0..1100.0)
+    }
+
+    @Test
     fun splitFromHistoryRetriesLostResponseOnRestartAndRebindsRecorder() = runTest {
         val storage = SessionCacheStorage()
         val outbox = OfflineOutbox(storage, "acct-r03")

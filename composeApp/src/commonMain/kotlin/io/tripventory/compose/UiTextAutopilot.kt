@@ -2,6 +2,9 @@ package io.tripventory.compose
 
 /** Localization keys for Tripventory Autopilot, Live Trip, Discoveries, Radar, Recap, Time Machine, and Travel Together. */
 object UiTextAutopilot {
+    const val FLIGHT_TRACK = "autopilot.flight.track"
+    const val FLIGHT_MAX = "autopilot.flight.max"
+    const val FLIGHT_PARTS = "autopilot.flight.parts"
     const val FLIGHT_DETECT = "autopilot.flight.detect"
     const val FLIGHT_FINISH = "autopilot.flight.finish"
     const val FLIGHT_RESTART = "autopilot.flight.restart"

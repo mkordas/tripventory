@@ -238,7 +238,13 @@ class TransportClassifier(
         for (i in 1..ordered.lastIndex) {
             val prevMode = rawClasses[i - 1].mode
             val curMode = rawClasses[i].mode
-            if (curMode != prevMode || ordered[i].discontinuityBefore) {
+            val a = ordered[i - 1]
+            val b = ordered[i]
+            val flightBreak = curMode == AutopilotMode.PLANE && prevMode == curMode && (
+                hintsBySampleId[a.sampleId]?.activeFlightMatchId != hintsBySampleId[b.sampleId]?.activeFlightMatchId ||
+                    !isRecordedFlightEdge(a, b)
+                )
+            if (curMode != prevMode || ordered[i].discontinuityBefore || flightBreak) {
                 runs += start until i
                 start = i
             }
@@ -263,7 +269,8 @@ class TransportClassifier(
             // assign the bridging edge only if neither side is IDLE/TRANSFER and accuracy is acceptable.
             var distM = 0.0
             var elevGainM = 0.0
-            val edgeStart = if (idx > 0 && rawClasses[runs[idx - 1].last].mode != AutopilotMode.IDLE &&
+            val edgeStart = if (idx > 0 && dominantMode != AutopilotMode.PLANE &&
+                rawClasses[runs[idx - 1].last].mode != AutopilotMode.PLANE && rawClasses[runs[idx - 1].last].mode != AutopilotMode.IDLE &&
                 dominantMode != AutopilotMode.IDLE && dominantMode != AutopilotMode.TRANSFER &&
                 !isBridgeDoubleCount(rawClasses[runs[idx - 1].last].mode, dominantMode)
             ) range.first - 1 else range.first
@@ -291,7 +298,9 @@ class TransportClassifier(
             } else {
                 dominantMode
             }
-            val flightId = slice.firstNotNullOfOrNull { hintsBySampleId[it.sampleId]?.activeFlightMatchId }
+            val flightId = if (finalMode == AutopilotMode.PLANE) {
+                slice.mapNotNull { hintsBySampleId[it.sampleId]?.activeFlightMatchId }.distinct().singleOrNull()
+            } else null
 
             segments += AutopilotSegment(
                 id = "$tripId:seg:${first.sequenceNo}-${last.sequenceNo}",

@@ -131,7 +131,12 @@ class AutopilotAccountController(
     private var cachedAllPlaces: List<io.tripventory.shared.api.PlaceSnapshotEntryDto> = emptyList()
     private var cachedPlacesById: Map<String, io.tripventory.shared.api.PlaceSnapshotEntryDto> = emptyMap()
     private var cachedFlightWindows: List<ActiveFlightGeoWindow> = emptyList()
-    private var cachedPlannedFlights: List<PlannedFlightWindow> = emptyList()
+    private var cachedPlannedFlights by mutableStateOf<List<PlannedFlightWindow>>(emptyList())
+
+    fun recordedFlightLabel(id: String?): String? {
+        val flight = cachedPlannedFlights.singleOrNull { it.segmentId == id } ?: return null
+        return "${flight.departureIata} → ${flight.arrivalIata}"
+    }
     private var resolver: LocalGeoContextResolver = packManager.mergeIntoResolver(emptyList(), emptyList(), emptyList())
 
     val captureSession: AutopilotCaptureSession? = rawLocationRecorder?.let { recorder ->
@@ -276,12 +281,17 @@ class AutopilotAccountController(
         }
     }
 
+    private fun refreshRecordingResolver() {
+        val windows = if (consents.landingDetection && consents.exactTrackRecording) cachedFlightWindows else emptyList()
+        resolver = packManager.mergeIntoResolver(cachedAirportRefs, cachedPlaceRefs, windows)
+    }
+
     internal fun seedPlannedFlightsForSession(flights: List<PlannedFlightWindow>) {
         cachedPlannedFlights = flights
         cachedFlightWindows = flights.map {
             ActiveFlightGeoWindow(it.segmentId, it.scheduledDepartureMs, it.scheduledArrivalMs, it.departureIata, it.arrivalIata)
         }
-        resolver = packManager.mergeIntoResolver(cachedAirportRefs, cachedPlaceRefs, cachedFlightWindows)
+        refreshRecordingResolver()
     }
 
     private fun mergeLocalAndRemoteTrips(remoteTrips: List<RoadTripDto>): List<RoadTripDto> {
@@ -380,11 +390,13 @@ class AutopilotAccountController(
                     status = f.status
                 )
             }
-            cachedFlightWindows = cachedPlannedFlights.map {
+            cachedFlightWindows = cachedPlannedFlights.filterNot {
+                it.status in setOf("CANCELLED", "DIVERTED", "UNCONFIRMED")
+            }.map {
                 ActiveFlightGeoWindow(it.segmentId, it.scheduledDepartureMs, it.scheduledArrivalMs, it.departureIata, it.arrivalIata)
             }
         }
-        resolver = packManager.mergeIntoResolver(cachedAirportRefs, cachedPlaceRefs, cachedFlightWindows)
+        refreshRecordingResolver()
     }
 
     suspend fun loadTripDetails(trip: RoadTripDto) {
@@ -431,9 +443,27 @@ class AutopilotAccountController(
             val remoteSegs = autopilotApi.listSegments(trip.id)
             if (revision != detailRevision || selectedTrip?.id != trip.id) return
             if (remoteSegs.isNotEmpty()) {
-                segments = remoteSegs.map { it.toDomainSegment() }
+                val remote = remoteSegs.map { it.toDomainSegment() }
+                // A server split marker (sequence 0..0) is not recorded flight geometry.
+                // Keep all privacy masks, even when the remote response only contains a marker.
+                val recorded = remote.filterNot {
+                    !it.isPrivate && it.mode == AutopilotMode.PLANE && it.reason == "SMART_FLIGHT_SPLIT" &&
+                        it.startSequenceNo == 0L && it.endSequenceNo == 0L
+                }
+                val masks = (segments + recorded).filter { it.isPrivate }.distinct()
+                val authoritative = recorded.filterNot { it.isPrivate }
+                val localAir = segments.filter { it.mode == AutopilotMode.PLANE && !it.isPrivate }
+                segments = if (authoritative.isEmpty()) segments.filterNot { it.isPrivate } + masks
+                else authoritative + localAir.filter { leg ->
+                    authoritative.none { it.startSequenceNo <= leg.endSequenceNo && it.endSequenceNo >= leg.startSequenceNo }
+                } + masks
+            }
+            if (segments.isEmpty() && samples.isNotEmpty()) {
+                val hints = samples.associate { it.sampleId to resolver.resolve(it) }
+                segments = io.tripventory.shared.autopilot.TransportClassifier().segment(trip.id, samples, hints)
             }
         }.onFailure { if (it is CancellationException) throw it }
+        if (revision != detailRevision || selectedTrip?.id != trip.id) return
         recomputeDerivedPanels()
     }
 
@@ -464,6 +494,7 @@ class AutopilotAccountController(
         // Always update & persist local state FIRST so offline cold-start never blocks on the network.
         prefs = targetPrefs
         consents = matrix.copy(consentedAtMs = clockMs(), revokedAtMs = null)
+        refreshRecordingResolver()
         localPrefsStore.savePrefs(targetPrefs, pendingRemoteSync = true)
         pendingPrefsSync = true
 
@@ -895,7 +926,15 @@ class AutopilotAccountController(
                     if (!session.running) lastError = session.message
                 }
                 trips = mergeLocalAndRemoteTrips(trips.filterNot { it.id == tripId || it.id == created?.id })
-                if (created == null && selectedTrip?.id == tripId) selectTripForDisplay(trips.firstOrNull { it.id == tripId })
+                if (created == null && selectedTrip?.id == tripId) {
+                    val finished = trips.firstOrNull { it.id == tripId }
+                    selectTripForDisplay(finished)
+                    if (finished != null) {
+                        val track = session.loadLocalTrack(tripId)
+                        samples = track.first
+                        segments = track.second
+                    }
+                }
                 recomputeDerivedPanels()
             } catch (e: CancellationException) {
                 throw e
@@ -976,6 +1015,7 @@ class AutopilotAccountController(
             // Always revoke locally FIRST so offline/500 backend errors can never keep local capture active.
             captureSession?.pause()
             consents = AutopilotConsentMatrix(revokedAtMs = clockMs())
+            refreshRecordingResolver()
             captureSession?.listLocalTrips()?.forEach { localStorage.remove(splitKey(it.id)) }
             captureSession?.enforceOnDeviceOnlyPurge()
             runCatching { autoVisitEngine?.revoke() }
@@ -1047,7 +1087,7 @@ class AutopilotAccountController(
         }.getOrElse { lastError = it.message ?: "Offline pack storage write failed"; return }
         installedPacks = packManager.installedPacks()
         availablePacks = packManager.availablePacks()
-        resolver = packManager.mergeIntoResolver(cachedAirportRefs, cachedPlaceRefs, cachedFlightWindows)
+        refreshRecordingResolver()
         if (result.state != io.tripventory.shared.autopilot.PackInstallState.INSTALLED) {
             lastError = "Offline pack install status: ${result.state.name}"
         }
@@ -1055,12 +1095,12 @@ class AutopilotAccountController(
 
     fun rollbackOfflinePack(packId: String) {
         packManager.rollback(packId); installedPacks = packManager.installedPacks()
-        resolver = packManager.mergeIntoResolver(cachedAirportRefs, cachedPlaceRefs, cachedFlightWindows)
+        refreshRecordingResolver()
     }
 
     fun removeOfflinePack(packId: String) {
         packManager.remove(packId); installedPacks = packManager.installedPacks()
-        resolver = packManager.mergeIntoResolver(cachedAirportRefs, cachedPlaceRefs, cachedFlightWindows)
+        refreshRecordingResolver()
     }
 
     fun exportMedia(aspectRatio: String, durationSeconds: Int, style: String, onDone: (Result<String>) -> Unit = {}) {
