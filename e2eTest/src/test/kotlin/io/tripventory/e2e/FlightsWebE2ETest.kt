@@ -2914,9 +2914,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LO3003", "KRK", "FRA", "2025-03-09T08:00", "2025-03-09T09:45")
         seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-history-header").waitFor()
-        // The loaded history moves Airport tools above the flight search. Wait for
-        // the actual saved flight count and a row before clicking, not just for the shell.
+        // The history list can already contain seeded rows while its authoritative
+        // availability is still LOADING. The header deliberately displays a dash
+        // until the complete-history receipt arrives. Wait for the same readiness
+        // contract as the other header interactions, then assert the exact total.
+        page.waitForReadyFlightHistory(java.util.regex.Pattern.compile("^4 flights$"))
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
             page.locator("#flight-history-total")
         ).hasText("4 flights")
