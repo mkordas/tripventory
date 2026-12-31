@@ -352,6 +352,8 @@ class BestWindowWebE2ETest : WebE2ESupport() {
     }
 
     private fun openRealCityFromNightCard() {
+        var airportSnapshotReady = false
+        var placeSnapshotReady = false
         val cityId = "20000000-0000-4000-8000-000000000003" // Real local reference Paris.
         page.addInitScript("""localStorage.setItem("tripventory.ui.language", "en");""")
         // Test a deterministic night encounter around the real city. Only the
@@ -374,6 +376,7 @@ class BestWindowWebE2ETest : WebE2ESupport() {
             route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(response.headers().filterKeys {
                 it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
             }).setBody(snapshot.toString()))
+            airportSnapshotReady = true
         }
         context.route("**/api/v1/places/snapshot*") { route ->
             if (route.request().method() != "GET") { route.resume(); return@route }
@@ -393,11 +396,18 @@ class BestWindowWebE2ETest : WebE2ESupport() {
             route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(response.headers().filterKeys {
                 it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
             }).setBody(snapshot.toString()))
+            placeSnapshotReady = true
         }
         val body = seedManualFlight("LO3004", "KRK", "CDG", "2032-12-21T23:30", "2032-12-22T01:30", status = "PLANNED")
         val id = JsonParser.parseString(body).asJsonObject.get("id").asString
         page.navigate("$webBaseUrl/#/flights/$id")
+        // The real snapshot refresh is asynchronous on a cold browser. Match the
+        // established night-card readiness gate, then keep the exact city assertion.
+        page.waitForCondition { airportSnapshotReady && placeSnapshotReady }
+        page.locator("#flight-best-window-verdict").waitFor()
+        page.locator("#flight-best-window-city-lights").waitFor()
         val city = page.locator("#flight-best-window-city-$cityId")
+        city.waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(city).containsText("Paris")
         val detail = page.waitForResponse({
             it.request().method() == "GET" && it.url().endsWith("/api/v1/entities/$cityId")
