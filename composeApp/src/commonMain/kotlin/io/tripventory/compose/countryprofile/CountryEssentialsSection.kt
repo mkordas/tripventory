@@ -422,7 +422,7 @@ internal fun CountryEssentialsSection(
 
         MobileDataCard(
             profile.mapKey, profile.name, mobile, directory,
-            profile.checklist.find { it.key == "mobile-data" }, onToggleChecklist,
+            profile.checklist.find { it.key == "mobile-data" }, toggle = onToggleChecklist,
         )
 
         // Pocket-reference FX card

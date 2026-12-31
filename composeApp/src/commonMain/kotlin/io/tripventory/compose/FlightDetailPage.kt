@@ -880,7 +880,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
         ) {
             val mobile = remember(api, cache, flight.id, key) { MobileState(cache) }
             LoadRoamingRules(mobile, cache)
-            MobileDataCard(key, country, mobile, travellerDirectory(cache))
+            MobileDataCard(key, country, mobile, travellerDirectory(cache), zone = arrivalZone)
         }
     }
 }

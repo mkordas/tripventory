@@ -13,6 +13,9 @@ class RoutePlansTest {
         val baseline = selectPlans(stops, local, 0, true)
         val tiny = regional.copy(sku = "tiny", mb = 1, currency = "USD")
         assertEquals(best, selectPlans(stops, local + regional + tiny, 0, true))
+        val mixed = listOf(regional.copy(sku = "a", minor = 100), regional.copy(sku = "b", minor = 50),
+            regional.copy(sku = "c", currency = "USD", minor = 1))
+        assertEquals(50L, selectPlans(stops, mixed, 0, true).totalMinor)
         assertEquals(5900L, best.totalMinor)
         assertEquals(2900L, baseline.totalMinor!! - best.totalMinor!!)
         assertEquals(1, best.installations)

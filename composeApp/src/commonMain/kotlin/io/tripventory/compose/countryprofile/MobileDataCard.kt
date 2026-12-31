@@ -64,12 +64,13 @@ internal fun MobileDataCard(
     state: MobileState,
     directory: TravellerDirectory,
     item: ChecklistItemDto? = null,
+    zone: TimeZone = TimeZone.currentSystemDefault(),
     toggle: ((String, Boolean) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val uri = LocalUriHandler.current
     var open by remember(state) { mutableStateOf(false) }
-    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val today = Clock.System.now().toLocalDateTime(zone).date
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val advice = state.rules.decide(Visit(
         mapKey, today, state.line,

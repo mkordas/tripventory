@@ -52,8 +52,7 @@ fun selectPlans(
             }
         }
         .distinct().groupBy { it.sku }.values.mapNotNull { it.singleOrNull() }.sortedBy { it.sku }
-    val currency = eligible.map { it.currency }.distinct().singleOrNull()
-    val comparable = currency != null && eligible.all { it.minor != null }
+    val bySku = eligible.associateBy { it.sku }
     val byKey = eligible.flatMap { plan -> plan.verifiedKeys.filter(keys::contains).map { it to plan } }
         .groupBy({ it.first }, { it.second })
     data class Use(val start: Long, val remaining: Int)
@@ -67,16 +66,25 @@ fun selectPlans(
     fun search(i: Int, missing: Int, cost: Long) {
         if (missing > bestMissing || --budget < 0) return
         if (i == stops.size) {
-            val price = if (comparable) cost.compareTo(bestCost) else 0
+            val selected = used.keys.map { bySku.getValue(it) }
+            val unit = selected.map { it.currency }.distinct().singleOrNull()
+            val total = cost.takeIf { unit != null && selected.all { it.minor != null } }
+            // Never compare amounts across currencies. Keep a deterministic currency group
+            // when FX is absent and prefer a quote to a missing price within that group.
+            val price = when {
+                total == null && best.totalMinor != null -> 1
+                total != null && best.totalMinor == null -> -1
+                unit != best.currency -> 0
+                total != null -> cost.compareTo(bestCost)
+                else -> 0
+            }
             val count = used.size.compareTo(bestCount)
             val order = if (preferInstallations) count.takeIf { it != 0 } ?: price else price.takeIf { it != 0 } ?: count
             if (missing < bestMissing || missing == bestMissing && order < 0) {
                 bestMissing = missing
                 bestCost = cost
                 bestCount = used.size
-                val priced = used.keys.mapNotNull { sku -> eligible.first { it.sku == sku } }
-                val unit = priced.map { it.currency }.distinct().singleOrNull()
-                best = Selection(stops, picks.toList(), cost.takeIf { unit != null && priced.all { it.minor != null } }, unit, false)
+                best = Selection(stops, picks.toList(), total, unit, false)
             }
             return
         }
