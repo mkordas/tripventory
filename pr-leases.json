@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1283": {
+      "owner": "dot-p0-verified-paint-gates",
+      "expectedHead": "c5077f800229552e8b0a45e4fe9f86331e3244b0",
+      "baseHead": "f27ce221af43cfb3d42be1c1a6b230c1126004c0",
+      "leaseUntil": "2026-12-31T18:40:11.215Z"
+    }
+  }
 }
