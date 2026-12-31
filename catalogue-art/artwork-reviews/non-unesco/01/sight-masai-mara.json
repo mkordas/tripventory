@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-masai-mara",
-    "svgSha256": "b663b3c899c09e56e2e33facef063be9e32ec1a54d4babdcc76be3476d85e74f",
+    "svgSha256": "990fa465cdf27f802ae7329e29091cd390d456aba3744a8672c5c09340db2003",
     "placeSha256": "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
     "briefSha256": "bb635db9e9e7d1a62523424400cba34042dccff3b35fb7d44d7fcd6aedfe2ba0",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -10,28 +10,28 @@
     "author": "Codex TV-837",
     "g1": {
         "passed": true,
-        "occupancyRatio": 0.8718297101449275,
+        "occupancyRatio": 0.8605072463768115,
         "legibleAt24dp": true,
         "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.7058823529411765,
-        "nearestArtKey": "sight-sahara",
+        "maxIoU": 0.5546666666666666,
+        "nearestArtKey": "sight-lalibela",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
-        "reviewer": "Codex factual_review",
+        "reviewer": "Codex /root/review TV-837-r2",
         "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "wildebeest gathered into a winding herd",
             "zebra among the grazers",
             "open grassland"
         ],
-        "notes": "A horned herd curves behind the striped zebra.",
+        "notes": "The zebra stripes and lowered horns remain separate at ICON. Smaller animals turn across open grass behind this pair, echoing the winding herd in the aerial view.",
         "inputBinding": [
-            "b663b3c899c09e56e2e33facef063be9e32ec1a54d4babdcc76be3476d85e74f",
+            "990fa465cdf27f802ae7329e29091cd390d456aba3744a8672c5c09340db2003",
             "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
             "bb635db9e9e7d1a62523424400cba34042dccff3b35fb7d44d7fcd6aedfe2ba0",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-refresh-blind-837",
+        "reviewer": "Codex /root/blind_r2",
         "reviewedOn": "2026-12-31",
-        "testId": "g4-68180ed8a978",
+        "testId": "g4-d0b0603b57d7",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -96,6 +96,32 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "ac56f95f2ca7ef419d0b99fc3ae43554e52086ef1bbfd1ba3dbb886cdb8d1ad0"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Serengeti National Park",
+                    "Maasai Mara National Reserve",
+                    "Amboseli National Park",
+                    "Lake Turkana National Parks",
+                    "Kenya Lake System in the Great Rift Valley"
+                ],
+                "selectedCandidate": "Maasai Mara National Reserve",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind_r2",
+                "testId": "g4-d0b0603b57d7",
+                "expectedAnswer": "Maasai Mara National Reserve",
+                "inputBinding": [
+                    "990fa465cdf27f802ae7329e29091cd390d456aba3744a8672c5c09340db2003",
+                    "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
+                    "bb635db9e9e7d1a62523424400cba34042dccff3b35fb7d44d7fcd6aedfe2ba0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6eafa36eb8c3f418c9caa210014ddfd04cc3a39afdd0550b96ab6a976a0e946f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2622781d84edc6c8aa55245ebdf9d73e1a12700e34bfe1d47a51ea2be9789607"
             }
         ]
     }
