@@ -1,17 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1260": {
-      "owner": "dot-a1001-city-lights-merge",
-      "expectedHead": "54b03216f5e9092edaba74df2580869cea6ed93b",
-      "baseHead": "e42c5c49f88c9458b7a7fd1288f87050956548e6",
-      "leaseUntil": "2026-12-31T09:09:17.471Z"
-    },
-    "merge:main": {
-      "owner": "dot-a1001-city-lights-merge",
-      "expectedHead": "54b03216f5e9092edaba74df2580869cea6ed93b",
-      "baseHead": "e42c5c49f88c9458b7a7fd1288f87050956548e6",
-      "leaseUntil": "2026-12-31T09:09:17.471Z"
-    }
-  }
+  "leases": {}
 }
