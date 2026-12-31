@@ -92,6 +92,9 @@ class PlaceArtShardPreviewTest {
         }
         checkPlace("table-mountain", "Table Mountain", "PEAK", GeoPoint(-33.9628, 18.4098))
         checkPlace("madagascar", "Madagaskar", "ISLAND", GeoPoint(-18.7669, 46.8691))
+        checkPlace("masai-mara", "Masai Mara", "PARK", GeoPoint(-1.4061, 35.0))
+        checkPlace("lalibela", "Kościoły Lalibeli", "LANDMARK", GeoPoint(12.0319, 39.0472))
+        checkPlace("burj-khalifa", "Burdż Chalifa", "LANDMARK", GeoPoint(25.1972, 55.2744))
     }
 
     private fun openFromMap(
