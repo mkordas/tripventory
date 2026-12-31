@@ -10,7 +10,7 @@ The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Vali
 | 02 | TV-838 | non-unesco/02 | 26 | 26 | 26 | 26 | 26 | [Approved](02/approval.json) · [Ticket](../../implementation/status/TV-838.md) |
 | 03 | TV-839 | non-unesco/03 | 26 | 26 | 26 | 26 | 26 | [Approved](03/approval.json) · [Ticket](../../implementation/status/TV-839.md) |
 | 04 | TV-840 | non-unesco/04 | 26 | 26 | 26 | 26 | 26 | [Approved](04/approval.json) · [Ticket](../../implementation/status/TV-840.md) |
-| 05 | TV-841 | non-unesco/05 | 26 | 4 | 4 | 4 | 4 | [In progress](../../implementation/status/TV-841.md) |
+| 05 | TV-841 | non-unesco/05 | 26 | 26 | 26 | 26 | 4 | [Awaiting owner review](../../implementation/status/TV-841.md) |
 | 06 | TV-842 | non-unesco/06 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 07 | TV-843 | non-unesco/07 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 08 | TV-844 | non-unesco/08 | 25 | 1 | 1 | 1 | 1 | Pending |
@@ -143,4 +143,11 @@ The owner approved all 26 drawings in revision 2. [G5 evidence](04/approval.json
 
 ## TV-841
 
-Preparing 22 new drawings alongside the four approved golden drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/f71199b5347cc30872e927232362af764358156f) adds 22 drawings based on 53 visual references. Matterhorn, Eiffel Tower, Notre-Dame and Santorini retain their approved bytes.
+
+- [Dark sheet 1](05/dark-1.png) · [Dark sheet 2](05/dark-2.png) · [Map sizes](05/map.png) · [Details](05/detail.png) · [Revisions](05/comparison.png)
+- All 22 passed G1–G4. The [review records](../../../catalogue-art/artwork-reviews/non-unesco/05) retain 25 blind answers. The first reviewer recognized 21 of 22 and picked Grossglockner for Olympus. The revised Olympus shows dry limestone and a broader ridge. Mont Blanc gained shadow planes at the glacier foot and the cross on the central dome in Oia now meets the roof. All three passed fresh factual and blind reviews.
+- The [technical sheet](../../../catalogue-art/reviews/non-unesco/05/contact-sheet.png) has SHA-256 `296f063be9da22aa7f07ec5e1ab427b7a13b70c142d9d359a095d733157a7254`. All five shards validate. The preview pack uses 32,463 bytes plus a 737-byte index. The protected release pack is unchanged.
+- 71 JVM tests passed. The preview resolves 130 keys and opens 31 places from the map with fixture data. The [screenshots](05/app.png) show the Louvre courtyard, Mont Blanc glacier, Fingal’s Cave entrance and Oia domes on the map and in detail. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv841-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Wait for owner review before TV-842.

@@ -64,14 +64,18 @@ class PlaceArtShardPreviewTest {
     @Test
     fun reviewedShardResolvesOnMapAndOpensPlaceDetail() {
         val root = listOf(File("."), File("..")).first { File(it, "catalogue-art").isDirectory }
-        val registry = listOf("01", "02", "03", "04").flatMap { shard ->
+        val registry = listOf("01", "02", "03", "04", "05").flatMap { shard ->
             File(root, "catalogue-art/registry/non-unesco-$shard.tsv").readLines()
                 .filter { it.startsWith("sight-") }.map { it.split('\t') }
                 .also { assertEquals(26, it.size, "non-unesco/$shard") }
         }
         val pack = PlaceArtPack.write(registry.map { row ->
             val key = row.first()
-            PlaceArtAuthoring.parse(key, File(root, "catalogue-art/places/${row[2]}/$key.svg").readText())
+            val directory = when (key) {
+                "sight-matterhorn", "sight-eiffel-tower" -> "production"
+                else -> row[2]
+            }
+            PlaceArtAuthoring.parse(key, File(root, "catalogue-art/places/$directory/$key.svg").readText())
         })
         assertEquals(registry.map { it.first() }.sorted(), PlaceArtPackIndex.decode(pack.indexBytes).artKeys())
         val store = PlaceArtStore(InMemoryPlaceArtByteSource(pack))
@@ -116,6 +120,10 @@ class PlaceArtShardPreviewTest {
         checkPlace("broad-peak", "Broad Peak", "PEAK", GeoPoint(35.8108, 76.5683))
         checkPlace("dachstein-ice-cave", "Jaskinia lodowa Dachstein", "CAVE", GeoPoint(47.5333, 13.6167))
         checkPlace("banff", "Park Narodowy Banff", "PARK", GeoPoint(51.4968, -115.9281))
+        checkPlace("louvre", "Luwr", "LANDMARK", GeoPoint(48.8606, 2.3376))
+        checkPlace("mont-blanc", "Mont Blanc", "PEAK", GeoPoint(45.8326, 6.8652))
+        checkPlace("fingal-cave", "Jaskinia Fingala", "CAVE", GeoPoint(56.4328, -6.3394))
+        checkPlace("santorini-oia", "Oia", "LANDMARK", GeoPoint(36.4618, 25.3753))
     }
 
     private fun openFromMap(
