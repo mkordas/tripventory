@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1272": {
+      "owner": "dot-b1204-handoff",
+      "expectedHead": "fa2eb895813885663b7940afdb4daa5b72f984c9",
+      "baseHead": "c086f40fc64278b907eda8c915c2093753308261",
+      "leaseUntil": "2026-12-31T11:15:21.684Z"
+    }
+  }
 }
