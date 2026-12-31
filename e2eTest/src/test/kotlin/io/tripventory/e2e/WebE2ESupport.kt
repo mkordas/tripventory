@@ -1771,6 +1771,7 @@ abstract class WebE2ESupport {
         outlined: Boolean = false,
         browserBottomInset: Double = 0.0,
         scrollTowardShelf: Double,
+        fillColor: Int? = null,
     ): PaintBounds {
         require(scrollTowardShelf == 1.0 || scrollTowardShelf == -1.0)
         fun matches(image: java.awt.image.BufferedImage): Boolean {
@@ -1787,6 +1788,16 @@ abstract class WebE2ESupport {
             // single icon cannot satisfy the centered label witness.
             if (rows.count { it >= 2 } < 7 || rows.sum() < maxOf(24, w * h / 125)) return false
             if (rows.any { it > w / 2 }) return false
+            if (fillColor != null) {
+                // The colored member pill is not interchangeable with a nearby
+                // transparent share action bearing the same primary label tint.
+                val xs = w / 10 until w * 9 / 10
+                val ys = h / 4 until h * 3 / 4
+                val area = xs.count() * ys.count()
+                if (area == 0 || ys.sumOf { y -> xs.count { x ->
+                        near(image.getRGB(x, y), fillColor)
+                    } } * 100 < area * 65) return false
+            }
             if (!outlined) return true
             fun edge(y: Int) = (0 until w).count { x -> near(image.getRGB(x, y), 0x343D52) }
             return (0 until h / 3).any { edge(it) >= w / 3 } &&
