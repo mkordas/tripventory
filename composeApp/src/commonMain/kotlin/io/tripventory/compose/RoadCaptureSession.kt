@@ -24,6 +24,7 @@ internal class RoadCaptureSession(
     private val source: DeviceLocationRecorder,
     private val scope: CoroutineScope,
     private val offlineOutbox: OfflineOutbox,
+    private val accountStillCurrent: () -> Boolean = { true },
     private val sync: suspend () -> Unit,
 ) : DeviceLocationRecorder by source {
     private val writes = Mutex()
@@ -34,6 +35,10 @@ internal class RoadCaptureSession(
     private var uploadGeneration: Long? = null
     private val observedSampleIds = mutableSetOf<String>()
     private var next = 0L
+    private var routeIncarnation = 0L
+    private var disposed = false
+
+    private fun accountCurrent() = !disposed && accountStillCurrent()
     var trip by mutableStateOf<RoadTripDto?>(null)
         private set
     var running by mutableStateOf(false)
@@ -52,6 +57,7 @@ internal class RoadCaptureSession(
     }
 
     fun clear() {
+        routeIncarnation++
         stop()
         trip = null
         message = null
@@ -60,16 +66,21 @@ internal class RoadCaptureSession(
         observedSampleIds.clear()
     }
 
+    fun dispose() {
+        disposed = true
+        clear()
+    }
+
     suspend fun restore(active: RoadTripDto?) {
         val version = generation
         writes.withLock {
-            if (version != generation || finishing) return
+            if (!accountCurrent() || version != generation || finishing) return
             if (active?.id != trip?.id) clear()
             if (active == null) return
             val restoringGeneration = generation
             val last = active.lastSequenceNo ?: -1L
             val pending = queuedTrackPoints(active.id)
-            if (restoringGeneration != generation || finishing) return
+            if (!accountCurrent() || restoringGeneration != generation || finishing) return
             observedSampleIds.addAll(pending.map { it.clientSampleId })
             val queued = pending.filter { it.sequenceNo > last }
             next = maxOf(next, (queued.maxOfOrNull { it.sequenceNo } ?: last) + 1)
@@ -80,15 +91,19 @@ internal class RoadCaptureSession(
     suspend fun finish(api: RoadTripApi) = finish { id -> api.stopRecording(id) }
 
     internal suspend fun finish(stopRecording: suspend (String) -> Unit) {
+        check(accountCurrent()) { "GPS account changed" }
         val id = checkNotNull(trip).id
         check(!finishing) { "GPS stop already in progress" }
         finishing = true
         stop()
         val version = generation
-        fun current() = generation == version && trip?.id == id && !running && finishing
+        fun current() = accountCurrent() && generation == version && trip?.id == id && !running && finishing
         try {
             writes.withLock { /* Drain callbacks accepted before stop. */ }
             upload?.join()
+            check(current())
+            // Validate queued payloads before transport could discard malformed commands.
+            queuedTrackPoints(id)
             check(current())
             sync()
             check(current())
@@ -103,37 +118,41 @@ internal class RoadCaptureSession(
 
     fun begin(languageTag: String, strings: UiStrings, onPermissionFailure: () -> Unit = {}) {
         val id = trip?.id ?: return
-        if (running || finishing) return
+        if (!accountCurrent() || running || finishing) return
         val version = ++generation
+        val incarnation = routeIncarnation
+        // Stop/finish drains fixes accepted before stop; clear/disposal/account change never does.
+        fun routeCurrent() = accountCurrent() && routeIncarnation == incarnation && trip?.id == id
         running = true
         message = null
         source.start(languageTag, { sample ->
-            if (version == generation) scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            if (routeCurrent() && version == generation) scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 writes.withLock {
-                    if (trip?.id != id || sample.clientSampleId in observedSampleIds) return@withLock
+                    if (!routeCurrent() || sample.clientSampleId in observedSampleIds) return@withLock
                     val point = RoadTripTrackPointRequestDto(
                         sample.clientSampleId, next, sample.recordedAt, sample.latitude, sample.longitude,
                         sample.accuracyMeters, sample.altitudeMeters, sample.speedMetersPerSecond, sample.headingDegrees
                     )
-                    cancellableRunCatching { queuePoint(id, point) }.onFailure {
-                        if (version == generation) {
+                    val written = cancellableRunCatching { queuePoint(id, point, ::routeCurrent) }.getOrElse {
+                        if (routeCurrent() && version == generation) {
                             stop()
                             message = strings.text(UiTextWorld.GPS_STORE_FAILED, strings.text(UiText.GENERIC_ERROR))
                         }
                         return@withLock
                     }
+                    if (!written || !routeCurrent()) return@withLock
                     val current = trip?.takeIf { it.id == id } ?: return@withLock
                     observedSampleIds.add(point.clientSampleId)
                     next++
                     trip = current.copy(trackPointCount = current.trackPointCount + 1)
-                    if (version == generation) {
+                    if (routeCurrent() && version == generation) {
                         message = strings.text(UiTextWorld.GPS_SAMPLE_QUEUED)
                         requestSync(id, version, strings)
                     }
                 }
             }
         }, { error ->
-            if (version == generation) {
+            if (routeCurrent() && version == generation) {
                 stop()
                 message = localizedLocationError(strings, error)
                 if (trip?.trackPointCount == 0L && error in setOf(
@@ -153,14 +172,14 @@ internal class RoadCaptureSession(
         uploadGeneration = version
         upload = scope.launch {
             previous?.join()
-            if (generation != version || trip?.id != id) return@launch
+            if (!accountCurrent() || generation != version || trip?.id != id) return@launch
             do {
                 val before = next
                 val result = cancellableRunCatching {
                     sync()
                     offlineOutbox.pending().filter { streamOf(it) == MutationStream.tripTrack(id) }
                 }
-                if (generation != version) return@launch
+                if (!accountCurrent() || generation != version) return@launch
                 val pending = result.getOrNull()
                 message = when {
                     pending == null -> strings.text(UiTextWorld.GPS_SYNC_FAILED, strings.text(UiText.GENERIC_ERROR))
@@ -171,32 +190,34 @@ internal class RoadCaptureSession(
                     pending.isEmpty() -> strings.text(UiTextWorld.GPS_TRACK_SAVED)
                     else -> strings.text(UiTextWorld.GPS_QUEUE_WAITING)
                 }
-            } while (generation == version && before != next)
+            } while (accountCurrent() && generation == version && before != next)
         }
     }
 
     private suspend fun queuedTrackPoints(tripId: String): List<RoadTripTrackPointRequestDto> = offlineOutbox.pending()
         .asSequence()
         .filter { it.mutationType == "ROAD_TRIP_TRACK_APPEND" }
-        .mapNotNull { mutation -> runCatching {
+        .map { mutation ->
+            // An unreadable track mutation might belong to this trip. Never finish or rewind through it.
             offlineJson.decodeFromString<RoadTripTrackAppendOfflinePayload>(mutation.payloadJson).roadTripTrackAppend
-        }.getOrNull() }
+        }
         .filter { it.tripId == tripId }
         .flatMap { it.points.asSequence() }
         .sortedBy { it.sequenceNo }
         .toList()
 
-    private suspend fun queuePoint(tripId: String, point: RoadTripTrackPointRequestDto) {
+    private suspend fun queuePoint(tripId: String, point: RoadTripTrackPointRequestDto, stillAllowed: () -> Boolean): Boolean {
         val payload = offlineJson.encodeToString(RoadTripTrackAppendOfflinePayload(RoadTripTrackAppendPayload(tripId, listOf(point))))
-        val stored = offlineOutbox.enqueue(
-            mutationType = "ROAD_TRIP_TRACK_APPEND",
+        val stored = offlineOutbox.enqueueRoadTrackPointIfAllowed(
             payloadJson = payload,
             createdAtEpochMillis = Clock.System.now().toEpochMilliseconds(),
             // Replaying the same device sample reuses its mutation ID, not a second command.
-            clientMutationId = point.clientSampleId
-        )
+            clientMutationId = point.clientSampleId,
+            stillAllowed = stillAllowed
+        ) ?: return false
         check(stored.mutationType == "ROAD_TRIP_TRACK_APPEND" && stored.payloadJson == payload) {
             "GPS sample ID already belongs to a different durable command"
         }
+        return true
     }
 }

@@ -234,11 +234,11 @@ fun RoadTripPanel(
     }
     val capture = remember(locationRecorder, offlineOutbox) {
         locationRecorder as? RoadCaptureSession ?: locationRecorder?.let {
-            RoadCaptureSession(it, scope, offlineOutbox, flushOfflineQueue)
+            RoadCaptureSession(it, scope, offlineOutbox, sync = flushOfflineQueue)
         }
     }
     DisposableEffect(capture) {
-        onDispose { if (capture !== locationRecorder) capture?.clear() }
+        onDispose { if (capture !== locationRecorder) capture?.dispose() }
     }
     val activeRecordingId = capture?.trip?.id
     var citySearchJob by remember { mutableStateOf<Job?>(null) }
@@ -285,7 +285,12 @@ fun RoadTripPanel(
                 if (!current() || !readCache.grantRoadTrips(generation, loaded) || !current()) return@onSuccess
                 trips = loaded; tripsLoaded = true; tripsLoadError = null
                 val active = loaded.firstOrNull { it.captureMode == "GPS_RECORDING" && it.status == "RECORDING" }
-                if (capture?.generation == captureVersion) capture?.restore(active)
+                if (capture?.generation == captureVersion) {
+                    cancellableRunCatching { capture?.restore(active) }.onFailure {
+                        capture?.clear()
+                        errorMessage = strings.text(UiTextWorld.GPS_STORE_FAILED, strings.text(UiText.GENERIC_ERROR))
+                    }
+                }
             }
             .onFailure {
                 if (!current()) return@onFailure
@@ -685,7 +690,11 @@ fun RoadTripPanel(
                             scope.launch {
                                 runCatching { api.startRecording(StartRoadTripRecordingRequestDto(travelMode = recordMode.name)) }
                                     .onSuccess { trip ->
-                                        capture.restore(trip)
+                                        if (cancellableRunCatching { capture.restore(trip) }.isFailure) {
+                                            capture.clear()
+                                            errorMessage = strings.text(UiTextWorld.GPS_STORE_FAILED, strings.text(UiText.GENERIC_ERROR))
+                                            return@onSuccess
+                                        }
                                         errorMessage = null
                                         statusMessage = null
                                         capture.begin(languageTag, strings) {

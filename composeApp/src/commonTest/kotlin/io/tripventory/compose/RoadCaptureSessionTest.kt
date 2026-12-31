@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import com.russhwolf.settings.Settings
 import io.tripventory.compose.autovisit.MapSettings
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.offline.OfflineOutbox
@@ -11,6 +12,8 @@ import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RoadCaptureSessionTest {
@@ -31,6 +34,15 @@ class RoadCaptureSessionTest {
             fail = onError
         }
         override fun stop() = Unit
+    }
+
+    /** Inject invalidation at the queue's storage read, after callback admission but before its locked write. */
+    private class HookSettings(private val backing: MapSettings = MapSettings()) : Settings by backing {
+        var beforeRead: (() -> Unit)? = null
+        override fun getStringOrNull(key: String): String? {
+            beforeRead?.let { hook -> beforeRead = null; hook() }
+            return backing.getStringOrNull(key)
+        }
     }
 
     private fun sample(id: Int) = DeviceLocationSample("00000000-0000-4000-8000-00000000000$id", "2026-01-01T00:00:0${id}Z", 1.0, 2.0, 3.0)
@@ -172,4 +184,92 @@ class RoadCaptureSessionTest {
         assertEquals(4L, capture.trip?.trackPointCount)
         assertEquals(sample(2).clientSampleId, outbox.pending().single().clientMutationId)
     }
+    @Test
+    fun clearingAtLockedQueueReadCannotEnqueueOrRewindSameTripReopen() = runTest {
+        val recorder = Recorder()
+        val settings = HookSettings()
+        val outbox = OfflineOutbox(settings, "synthetic")
+        val capture = RoadCaptureSession(recorder, this, outbox) {}
+        capture.restore(trip)
+        capture.begin("pl", strings)
+        recorder.emit(sample(1))
+        val oldCallback = recorder.emit
+        settings.beforeRead = { capture.clear() }
+        oldCallback(sample(2))
+        assertNull(capture.trip)
+        assertEquals(listOf(sample(1).clientSampleId), outbox.pending().map { it.clientMutationId })
+        capture.restore(trip)
+        capture.begin("pl", strings)
+        oldCallback(sample(3))
+        recorder.emit(sample(4))
+        assertEquals(listOf(3L, 4L), outbox.pending().map {
+            Json.decodeFromString<RoadTripTrackAppendOfflinePayload>(it.payloadJson).roadTripTrackAppend.points.single().sequenceNo
+        })
+        capture.dispose()
+    }
+
+    @Test
+    fun accountChangeAtLockedQueueReadAndDisposalKeepOnlyPriorAcceptedPoints() = runTest {
+        val recorder = Recorder()
+        val settings = HookSettings()
+        val outbox = OfflineOutbox(settings, "synthetic")
+        var current = true
+        val capture = RoadCaptureSession(recorder, this, outbox, accountStillCurrent = { current }) {}
+        capture.restore(trip)
+        capture.begin("pl", strings)
+        recorder.emit(sample(1))
+        settings.beforeRead = { current = false }
+        recorder.emit(sample(2))
+        recorder.emit(sample(3))
+        capture.dispose()
+        current = true // same subject's new login cannot revive a disposed composition
+        capture.restore(trip)
+        capture.begin("pl", strings)
+        assertNull(capture.trip)
+        assertFalse(capture.running)
+        assertEquals(1, recorder.starts)
+        assertEquals(listOf(sample(1).clientSampleId), outbox.pending().map { it.clientMutationId })
+    }
+
+    @Test
+    fun stopStillDrainsAnAcceptedFixBeforeFinalSync() = runTest {
+        val recorder = Recorder()
+        val settings = HookSettings()
+        val outbox = OfflineOutbox(settings, "synthetic")
+        val capture = RoadCaptureSession(recorder, this, outbox) {}
+        capture.restore(trip)
+        capture.begin("pl", strings)
+        settings.beforeRead = { capture.stop() }
+        recorder.emit(sample(1))
+        assertFalse(capture.running)
+        assertEquals(4L, capture.trip?.trackPointCount)
+        assertEquals(sample(1).clientSampleId, outbox.pending().single().clientMutationId)
+        capture.begin("pl", strings)
+        recorder.emit(sample(2))
+        assertEquals(listOf(3L, 4L), outbox.pending().map {
+            Json.decodeFromString<RoadTripTrackAppendOfflinePayload>(it.payloadJson).roadTripTrackAppend.points.single().sequenceNo
+        })
+        capture.dispose()
+    }
+
+    @Test
+    fun unreadableGpsPayloadBlocksRestoreAndFinishWithoutDiscardOrSync() = runTest {
+        val recorder = Recorder()
+        val outbox = OfflineOutbox(MapSettings(), "synthetic")
+        var synced = false
+        var finished = false
+        val capture = RoadCaptureSession(recorder, this, outbox) { synced = true }
+        capture.restore(trip)
+        val malformed = outbox.enqueue("ROAD_TRIP_TRACK_APPEND", "{broken", 1L)
+        assertFailsWith<Exception> { capture.finish { finished = true } }
+        assertFalse(synced)
+        assertFalse(finished)
+        assertEquals(malformed, outbox.pending().single())
+        capture.dispose()
+        val reopened = RoadCaptureSession(recorder, this, outbox) {}
+        assertFailsWith<Exception> { reopened.restore(trip) }
+        assertNull(reopened.trip)
+        assertEquals(malformed, outbox.pending().single())
+    }
+
 }
