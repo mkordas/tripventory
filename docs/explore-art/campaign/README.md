@@ -6,6 +6,8 @@ The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Vali
 
 From TV-842 onward the owner wants specific places only. Exclude whole countries and territories from future drawings. The six exclusions listed in [state](state.json) remain in the canonical registry without new artwork. The production queue covers 1,468 subjects. Keep prior decisions including Greenland. Individual islands and UNESCO properties remain eligible when the subject is a distinct place.
 
+From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each shard and record G1–G4 separately. Existing approvals do not count towards the interval. Use the ordered [review queue](state.json) and its evidence commits to identify the exact pending versions. A change of review cadence is not approval.
+
 | Order | Ticket | Shard | Total | Drawn | Validated | Reviewed | Owner approval | Status |
 |---:|---|---|---:|---:|---:|---:|---:|---|
 | 01 | TV-837 | non-unesco/01 | 26 | 26 | 26 | 26 | 26 | [Approved](01/approval.json) · [Ticket](../../implementation/status/TV-837.md) |
@@ -18,7 +20,7 @@ From TV-842 onward the owner wants specific places only. Exclude whole countries
 | 08 | TV-844 | non-unesco/08 | 22 | 22 | 22 | 22 | 22 | [Approved](08/approval.json) · [Ticket](../../implementation/status/TV-844.md) |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 39 | 39 | 39 | 39 | [Approved](09/approval.json) · [Ticket](../../implementation/status/TV-845.md) |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-846.md) |
-| 11 | TV-847 | unesco-cultural/03 | 40 | 1 | 1 | 1 | 1 | Pending |
+| 11 | TV-847 | unesco-cultural/03 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-847.md) |
 | 12 | TV-848 | unesco-cultural/04 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 13 | TV-849 | unesco-cultural/05 | 39 | 1 | 1 | 1 | 1 | Pending |
 | 14 | TV-850 | unesco-cultural/06 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -237,4 +239,8 @@ JVM Compose preview review, fixture data and in-memory pack.
 | Mapungubwe | Pass, gold rhino stands out | Pass, horn and tail visible against dark background |
 | Djémila | Pass, single arch remains legible | Pass, hillside shows through the opening |
 
-Wait for owner review before TV-847.
+Queued for the next combined G5 review. No owner decision recorded.
+
+## TV-847
+
+Preparing 39 new drawings.
