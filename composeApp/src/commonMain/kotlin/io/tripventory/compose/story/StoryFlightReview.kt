@@ -172,7 +172,7 @@ internal fun StoryFlightCard(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFlightDraftDto) -> Unit, onCancel: () -> Unit) {
+internal fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFlightDraftDto) -> Unit, onCancel: () -> Unit) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val today = rememberToday()
@@ -232,7 +232,8 @@ private fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFlight
                         )
                     )
                 },
-                enabled = numberValid && problem == null,
+                enabled = numberValid && problem == null && origin.first != null && destination.first != null &&
+                    (date.isNotBlank() || flight.originAirportId != null),
                 modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-apply")
             ) { Text(strings.text(UiText.COMMON_OK)) }
         }
@@ -261,8 +262,8 @@ private fun StoryFlightAirport(
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val choices: List<Pair<String?, String?>> =
-                options.map { Pair<String?, String?>(it.id, it.code) }.ifEmpty { listOf(selected) }
-            (if (choices.any { it.first == selected.first }) choices else listOf(selected) + choices).forEach { choice ->
+                options.map { Pair<String?, String?>(it.id, it.code) }
+            (if (selected.first == null || choices.any { it.first == selected.first }) choices else listOf(selected) + choices).forEach { choice ->
                 FilterChip(
                     selected = choice.first == selected.first,
                     onClick = { focus.clearFocus(force = true); searching = false; onSelect(choice.first to choice.second) },
@@ -271,7 +272,7 @@ private fun StoryFlightAirport(
             }
             if (catalogue != null) {
                 TextButton(onClick = { focus.clearFocus(force = true); searching = !searching }, modifier = Modifier.testTag("$tag-change")) {
-                    Text(strings.text(UiTextStory.FLIGHT_OTHER_AIRPORT))
+                    Text(strings.text(if (selected.first == null) UiTextStory.FLIGHT_PICK else UiTextStory.FLIGHT_OTHER_AIRPORT))
                 }
             }
         }

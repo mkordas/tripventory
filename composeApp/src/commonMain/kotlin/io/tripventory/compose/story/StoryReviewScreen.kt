@@ -31,7 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,9 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -98,6 +95,7 @@ internal fun StoryReviewScreen(
     onUpdateVisit: (journeyKey: String?, updated: StoryVisitDraftDto) -> Unit,
     onToggleFlightIncluded: (journeyKey: String?, flightKey: String) -> Unit,
     onUpdateFlight: (journeyKey: String?, updated: StoryFlightDraftDto) -> Unit,
+    onAddFlight: (StoryFlightDraftDto, String?) -> Unit,
     onRemoveAssumption: (assumptionKey: String) -> Unit,
     onAcceptBirthYear: (Int) -> Unit,
     travelDataApi: TravelDataApi,
@@ -132,13 +130,19 @@ internal fun StoryReviewScreen(
     val hasUnresolvedSelected = reconstruction.hasUnresolvedSelectedVisit()
     val includedFlights = includedJourneys.flatMap { it.flights } + reconstruction.standaloneFlights
     val missingTimes = includedFlights.any { it.included && it.needsTimes }
-    val canSave = !saving && !recomputing && recomputeError == null && totalToSave > 0 &&
+    val missing = reconstruction.unresolvedMentions.filter { it.isMissingFlight() }
+    val flightsOnly = reconstruction.journeys.isEmpty() && reconstruction.standaloneVisits.isEmpty() &&
+        (reconstruction.standaloneFlights.isNotEmpty() || missing.isNotEmpty())
+    var flightEditor by remember { mutableStateOf<String?>(null) }
+    val canSave = flightEditor == null && missing.isEmpty() && !saving && !recomputing && recomputeError == null && totalToSave > 0 &&
         !hasUnresolvedSelected && !missingTimes && (!needsPassenger || passengerNameMatches == true)
 
     Column(modifier = modifier.fillMaxSize().testTag("story-review-screen")) {
         Column(
             modifier = Modifier
                 .weight(1f)
+                .align(Alignment.CenterHorizontally)
+                .then(if (flightsOnly) Modifier.widthIn(max = 620.dp) else Modifier)
                 .verticalScroll(rememberScrollState())
                 .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -161,7 +165,7 @@ internal fun StoryReviewScreen(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = strings.text(UiTextStory.REVIEW_TITLE),
+                        text = strings.text(if (flightsOnly) UiTextStory.FLIGHT_REVIEW else UiTextStory.REVIEW_TITLE),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = scheme.onBackground,
@@ -191,6 +195,10 @@ internal fun StoryReviewScreen(
                     modifier = Modifier.padding(14.dp)
                 )
             }
+        }
+
+        if (missing.isNotEmpty()) {
+            MissingFlightPanel(missing, flightEditor, !saving && !recomputing, { flightEditor = it }, onAddFlight, onEditTranscript)
         }
 
         // Listen first, ask later — slim collapsible banner for birth year, standard card for travel base.
@@ -362,7 +370,7 @@ internal fun StoryReviewScreen(
         }
 
         // Responsive editorial journey showcase
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        if (reconstruction.journeys.isNotEmpty()) BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
             val wide = effectiveWidth >= 840f
             if (wide && reconstruction.journeys.size > 1) {
@@ -442,7 +450,14 @@ internal fun StoryReviewScreen(
 
         // A standalone mention is a real record, not a synthetic journey. It must
         // be visible and editable before the user gives consent to save it.
-        if (reconstruction.standaloneVisits.isNotEmpty() || reconstruction.standaloneFlights.isNotEmpty()) {
+        if (flightsOnly) {
+            CompactStoryFlights(
+                reconstruction.standaloneFlights, flightEditor, !saving && !recomputing,
+                allowAdd = missing.isEmpty(), onEditor = { flightEditor = it },
+                onToggle = { onToggleFlightIncluded(null, it) }, onUpdate = { onUpdateFlight(null, it) },
+                onAdd = { onAddFlight(it, null) }
+            )
+        } else if (reconstruction.standaloneVisits.isNotEmpty() || reconstruction.standaloneFlights.isNotEmpty()) {
             Column(
                 modifier = Modifier.fillMaxWidth().testTag("story-standalone-records"),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -489,114 +504,19 @@ internal fun StoryReviewScreen(
             }
         }
 
-        // Unresolved mentions (honestly surfaced, never dropped)
-        if (reconstruction.unresolvedMentions.isNotEmpty()) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = scheme.surface,
-                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
-                modifier = Modifier.fillMaxWidth().testTag("story-unresolved-card")
-            ) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        strings.text(UiTextStory.REVIEW_UNRESOLVED),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = TripventorySemanticColors.warning
-                    )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        reconstruction.unresolvedMentions.forEach { mention ->
-                            Surface(shape = RoundedCornerShape(8.dp), color = scheme.surfaceContainerHigh) {
-                                Text(
-                                    mention,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = scheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        StoryReviewNotices(
+            otherMentions = reconstruction.unresolvedMentions - missing.toSet(),
+            needsPassenger = needsPassenger,
+            passengerNameMatches = passengerNameMatches,
+            onPassengerConfirmedChanged = onPassengerConfirmedChanged,
+            recomputeError = recomputeError,
+            onRetryRecompute = onRetryRecompute,
+            hasUnresolvedSelected = hasUnresolvedSelected,
+            saveError = saveError,
+            missingTimes = missingTimes
+        )
 
-        if (needsPassenger) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = scheme.surface,
-                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(strings.text(UiTextStory.REVIEW_PASSENGER_CONFIRM), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                    Switch(
-                        checked = passengerNameMatches == true,
-                        onCheckedChange = onPassengerConfirmedChanged,
-                        modifier = Modifier.testTag("story-passenger-confirm-switch")
-                    )
-                }
-            }
-        }
-
-        if (recomputeError != null) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = TripventorySemanticColors.warningContainer,
-                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-recompute-error")
-            ) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = recomputeError.ifBlank { strings.text(UiTextStory.REVIEW_SAVE_ERROR) },
-                        modifier = Modifier.weight(1f),
-                        color = TripventorySemanticColors.onWarningContainer,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    TextButton(onClick = onRetryRecompute, modifier = Modifier.heightIn(min = 48.dp).testTag("story-recompute-retry")) {
-                        Text(strings.text(UiTextStory.INPUT_RETRY))
-                    }
-                }
-            }
-        }
-
-        if (hasUnresolvedSelected) {
-            Text(
-                text = strings.text(UiTextStory.REVIEW_RESOLVE_BEFORE_SAVE),
-                style = MaterialTheme.typography.bodySmall,
-                color = TripventorySemanticColors.warning,
-                modifier = Modifier.fillMaxWidth().testTag("story-resolve-before-save")
-            )
-        }
-
-        if (saveError != null) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = TripventorySemanticColors.warningContainer,
-                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-save-error")
-            ) {
-                Text(
-                    text = strings.text(saveError.ifBlank { UiTextStory.REVIEW_SAVE_ERROR }),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TripventorySemanticColors.onWarningContainer,
-                    modifier = Modifier.padding(14.dp)
-                )
-            }
-        }
-
-        if (missingTimes) {
-            Text(
-                text = strings.text(UiTextStory.FLIGHT_TIMES_BEFORE_SAVE),
-                style = MaterialTheme.typography.bodySmall,
-                color = TripventorySemanticColors.warning,
-                modifier = Modifier.fillMaxWidth().testTag("story-flight-times-before-save")
-            )
-        }
-
-        TextButton(
+        if (missing.isEmpty()) TextButton(
             onClick = { focus.clearFocus(force = true); onEditTranscript() },
             modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp).testTag("story-review-edit-text")
         ) {
@@ -633,6 +553,7 @@ internal fun StoryReviewScreen(
                         text = when {
                             saving -> strings.text(UiTextStory.REVIEW_SAVING)
                             recomputing -> strings.text(UiTextStory.REVIEW_RECOMPUTING)
+                            flightsOnly && selectedSuggestionsCount == 0 -> strings.flightSaveLabel(includedFlightsCount)
                             else -> strings.text(UiTextStory.REVIEW_SAVE, totalToSave)
                         },
                         style = MaterialTheme.typography.titleMedium,
@@ -820,7 +741,7 @@ private fun JourneyOverviewTile(
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    journey.title,
+                    journey.title.takeUnless { it.equals("Journey", true) } ?: strings.text(UiTextStory.JOURNEY_TITLE),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = scheme.onSurface,
@@ -890,7 +811,7 @@ private fun StoryJourneyShowcase(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         StoryDestinationHero(
-            title = journey.title,
+            title = journey.title.takeUnless { it.equals("Journey", true) } ?: strings.text(UiTextStory.JOURNEY_TITLE),
             time = journey.time,
             orderMode = journey.orderMode,
             flags = flags,
@@ -930,7 +851,7 @@ private fun StoryJourneyShowcase(
 
         if (isEditing) {
             InlineJourneyEditor(
-                initialTitle = journey.title,
+                initialTitle = journey.title.takeUnless { it.equals("Journey", true) } ?: strings.text(UiTextStory.JOURNEY_TITLE),
                 initialOrderMode = journey.orderMode,
                 initialTime = journey.time,
                 initialOriginLabel = journey.originLabel,

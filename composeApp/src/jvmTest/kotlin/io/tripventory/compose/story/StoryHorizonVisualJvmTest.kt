@@ -8,6 +8,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.shared.api.StoryFlightDraftDto
+import io.tripventory.shared.api.StoryReconstructionDto
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -150,32 +154,40 @@ class StoryHorizonVisualJvmTest {
     }
 
     @Test
-    fun `recording controls stay reachable above a long transcript at double font size`() {
+    fun `recording controls show recognition and stay reachable above a long transcript`() {
         runBlocking { WorldMapData.ensureLoaded() }
-        for (state in listOf(StoryRecordingState.RECORDING, StoryRecordingState.PAUSED, StoryRecordingState.STOPPED)) {
-            renderAndVerify("recording-$state-pl-large", 320, 640, fontScale = 2f, strings = plStrings) {
-                StoryRecordingScreen(
-                    recordingState = state,
-                    elapsedSeconds = 83,
-                    amplitude = 0f,
-                    transcriptPreview = "Pamiętam podróż do Sieny. ".repeat(80),
-                    recorderError = null,
-                    backgroundNotice = null,
-                    completedChunksCount = 2,
-                    onPause = {}, onResume = {}, onStop = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
-                )
-            }.use { ctx ->
-                assertEquals(0, ctx.countByTag("story-record-sync-status"))
-                val actions = mutableListOf("discard", "finish", "paste-instead")
-                if (state != StoryRecordingState.STOPPED) {
-                    actions += "stop"
-                    actions += if (state == StoryRecordingState.PAUSED) "resume" else "pause"
-                }
-                for (action in actions) {
-                    val bounds = checkNotNull(ctx.findByTag("story-record-$action")).boundsInRoot
-                    assertTrue(bounds.width >= 48f && bounds.height >= 48f, "$state $action too small $bounds")
-                    assertTrue(bounds.left >= 0 && bounds.right <= 320 && bounds.top >= 0 && bounds.bottom <= 640,
-                        "$state $action clipped $bounds")
+        val viewports = listOf(Triple(320, 640, 2f), Triple(360, 740, 1f), Triple(1440, 900, 1f))
+        for ((width, height, scale) in viewports) {
+            for (state in listOf(StoryRecordingState.RECORDING, StoryRecordingState.PAUSED, StoryRecordingState.STOPPED)) {
+                renderAndVerify("recording-$state-pl-$width", width, height, fontScale = scale, strings = plStrings) {
+                    StoryRecordingScreen(
+                        recordingState = state,
+                        elapsedSeconds = 83,
+                        amplitude = 0f,
+                        transcriptPreview = "Pamiętam podróż do Sieny. ".repeat(80),
+                        recorderError = null,
+                        backgroundNotice = null,
+                        completedChunksCount = 2,
+                        onPause = {}, onResume = {}, onStop = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
+                    )
+                }.use { ctx ->
+                    assertEquals(0, ctx.countByTag("story-record-sync-status"))
+                    val finish = checkNotNull(ctx.findByTag("story-record-finish"))
+                    val label = finish.children.single {
+                        it.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text == "Rozpoznaj"
+                    }
+                    assertTrue(label.boundsInRoot.width > 0 && label.boundsInRoot.height > 0, "Hidden label at $width")
+                    val actions = mutableListOf("discard", "finish", "paste-instead")
+                    if (state != StoryRecordingState.STOPPED) {
+                        actions += "stop"
+                        actions += if (state == StoryRecordingState.PAUSED) "resume" else "pause"
+                    }
+                    for (action in actions) {
+                        val bounds = checkNotNull(ctx.findByTag("story-record-$action")).boundsInRoot
+                        assertTrue(bounds.width >= 48f && bounds.height >= 48f, "$state $action too small $bounds")
+                        assertTrue(bounds.left >= 0 && bounds.right <= width && bounds.top >= 0 && bounds.bottom <= height,
+                            "$state $action clipped $bounds")
+                    }
                 }
             }
         }
@@ -285,6 +297,59 @@ class StoryHorizonVisualJvmTest {
                 onReconstruct = {}, onCancelProcessing = {}, onResumeDraft = {}, onDiscardDraft = {}, onBack = {}
             )
         }.close()
+    }
+
+    @Test
+    fun `four flights remain editable and missing routes prevent saving`() {
+        val noNetwork = java.lang.reflect.Proxy.newProxyInstance(
+            TravelDataApi::class.java.classLoader, arrayOf(TravelDataApi::class.java)
+        ) { _, method, _ -> error("Unexpected API call ${method.name}") } as TravelDataApi
+        val flights = listOf("KRK", "BER", "OSL", "BER", "KRK").zipWithNext().mapIndexed { i, (from, to) ->
+            StoryFlightDraftDto(
+                clientKey = "sf-$i", originAirportId = from, destinationAirportId = to,
+                originIata = from, destinationIata = to, timePrecision = "DATE_ONLY",
+                originLabel = if (from == "KRK") "Kraków" else if (from == "BER") "Berlin" else "Oslo",
+                destinationLabel = if (to == "KRK") "Kraków" else if (to == "BER") "Berlin" else "Oslo",
+                departureDate = if (i < 2) "2018-01-12" else "2018-02-06"
+            )
+        }
+        assertEquals("Zapisz 1 lot", plStrings.flightSaveLabel(1))
+        assertEquals("Zapisz 4 loty", plStrings.flightSaveLabel(4))
+        assertEquals("Zapisz 14 lotów", plStrings.flightSaveLabel(14))
+        assertEquals("Zapisz 22 loty", plStrings.flightSaveLabel(22))
+        for ((width, height, scale) in listOf(Triple(390, 844, 1f), Triple(320, 640, 2f), Triple(1280, 800, 1f))) {
+            for (missing in listOf(false, true)) {
+                val draft = StoryReconstructionDto(
+                    standaloneFlights = if (missing) flights.dropLast(1) else flights,
+                    unresolvedMentions = if (missing) listOf("Berlin → Kraków") else emptyList()
+                )
+                var toggled: String? = null
+                renderAndVerify("review-$width-missing-$missing", width, height, scale, plStrings) {
+                    StoryReviewScreen(
+                        reconstruction = draft, saving = false, saveError = null, passengerNameMatches = null,
+                        onToggleJourneyIncluded = {}, onToggleVisitIncluded = { _, _ -> },
+                        onToggleJustTheTown = { _, _ -> }, onPickCandidate = { _, _, _ -> },
+                        onUpdateJourney = { _, _ -> }, onUpdateVisit = { _, _ -> },
+                        onToggleFlightIncluded = { _, key -> toggled = key }, onUpdateFlight = { _, _ -> },
+                        onAddFlight = { _, _ -> }, onRemoveAssumption = {}, onAcceptBirthYear = {},
+                        travelDataApi = noNetwork, onAcceptTravelBase = {}, reviewBaseId = null, onSkipQuestion = {},
+                        onOpenSuggestions = {}, onPassengerConfirmedChanged = {}, onEditTranscript = {}, onSave = {}
+                    )
+                }.use { ctx ->
+                    val save = checkNotNull(ctx.findByTag("story-save-btn"))
+                    assertEquals(missing, save.config.contains(SemanticsProperties.Disabled))
+                    assertTrue(save.boundsInRoot.bottom <= height && save.boundsInRoot.height >= 48)
+                    if (missing) assertNotNull(ctx.findByTag("story-missing-flights"))
+                    if (!missing && scale == 1f) {
+                        val last = checkNotNull(ctx.findByTag("story-edit-flight-sf-3"))
+                        assertTrue(last.boundsInRoot.height >= 48 && last.boundsInRoot.bottom < save.boundsInRoot.top)
+                        val toggle = checkNotNull(ctx.findByTag("story-toggle-flight-sf-0"))
+                        assertTrue(toggle.config[SemanticsActions.OnClick].action!!.invoke())
+                        assertEquals("sf-0", toggled)
+                    }
+                }
+            }
+        }
     }
 
     private class RenderContext(

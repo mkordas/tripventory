@@ -71,6 +71,7 @@ internal data class StorySessionUiState(
     val rejectedSuggestions: Set<String> = emptySet(),
     val justTheTownKeys: Set<String> = emptySet(),
     val clearedOriginKeys: Set<String> = emptySet(),
+    val resolvedFlightRoutes: Map<String, String> = emptyMap(),
     val answeredBirthYear: Int? = null,
     val answeredBase: PlaceDto? = null
 )
@@ -520,6 +521,7 @@ internal class StorySessionController(
                     _state.update {
                         it.copy(
                             reconstruction = res,
+                            resolvedFlightRoutes = emptyMap(),
                             commitOpId = Uuid.random().toString(),
                             skippedQuestions = emptySet(),
                             rejectedSuggestions = emptySet(),
@@ -716,12 +718,44 @@ internal class StorySessionController(
         val current = _state.value.reconstruction ?: return
         val flights = if (jKey == null) current.standaloneFlights else current.journeys.firstOrNull { it.clientKey == jKey }?.flights.orEmpty()
         if (flights.none { it.clientKey == fKey }) return
+        val resolved = _state.value.resolvedFlightRoutes
+        val route = resolved[fKey]
+        if (jKey == null && route != null) {
+            // Removing a manual replacement reopens the specific missing segment.
+            val next = current.copy(
+                standaloneFlights = flights.filterNot { it.clientKey == fKey },
+                unresolvedMentions = current.unresolvedMentions + route
+            )
+            _state.update { it.copy(reconstruction = next, resolvedFlightRoutes = resolved - fKey) }
+            recompute(next)
+            return
+        }
         val updatedFlights = flights.map { if (it.clientKey == fKey) it.copy(included = !it.included) else it }
         val updated = if (jKey == null) current.copy(standaloneFlights = updatedFlights) else current.copy(
             journeys = current.journeys.map { if (it.clientKey == jKey) it.copy(flights = updatedFlights) else it }
         )
         _state.update { it.copy(reconstruction = updated) }
         recompute(updated)
+    }
+
+    fun addFlight(flight: StoryFlightDraftDto, missing: String?) {
+        val snapshot = _state.value
+        val current = snapshot.reconstruction ?: return
+        if (!loginCurrent() || snapshot.saving || snapshot.recomputing) return
+        if (missing != null && (!missing.isMissingFlight() || missing !in current.unresolvedMentions)) return
+        if (flight.originAirportId == null || flight.destinationAirportId == null ||
+            flight.originAirportId == flight.destinationAirportId || flight.departureDate == null) return
+        val key = "sf-${Uuid.random()}"
+        val next = current.withAddedFlight(
+            flight.copy(clientKey = key, needsPassengerConfirmation = snapshot.booking, included = true), missing
+        )
+        _state.update {
+            it.copy(
+                reconstruction = next, saveError = null,
+                resolvedFlightRoutes = if (missing == null) it.resolvedFlightRoutes else it.resolvedFlightRoutes + (key to missing)
+            )
+        }
+        recompute(next)
     }
 
     fun updateFlight(jKey: String?, updated: StoryFlightDraftDto) {
@@ -848,7 +882,7 @@ internal class StorySessionController(
         if (!loginCurrent()) return
         val snapshot = _state.value
         val current = snapshot.reconstruction ?: return
-        if (snapshot.saving || !reviewRevision.canSave || current.hasUnresolvedSelectedVisit()) return
+        if (snapshot.saving || !reviewRevision.canSave || current.hasUnresolvedSelectedVisit() || current.hasMissingFlight()) return
         _state.update { it.copy(saving = true, saveError = null) }
         val gen = draftGeneration
         scope.launch {

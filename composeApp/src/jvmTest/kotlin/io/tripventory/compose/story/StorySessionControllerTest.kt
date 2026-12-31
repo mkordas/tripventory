@@ -620,6 +620,47 @@ class StorySessionControllerTest {
     }
 
     @Test
+    fun `unresolved connections block commit until a complete manual segment is recomputed`() = runTest {
+        val api = FakeStoryApi()
+        val route = "Berlin → Oslo"
+        val first = StoryFlightDraftDto("sf-1", "KRK", "BER", departureDate = "2018-01-12", timePrecision = "DATE_ONLY")
+        api.parseHandler = { StoryReconstructionDto(standaloneFlights = listOf(first), unresolvedMentions = listOf(route)) }
+        api.recomputeHandler = { req ->
+            StoryReconstructionDto(standaloneFlights = req.standaloneFlights, unresolvedMentions = req.unresolvedMentions)
+        }
+        val controller = StorySessionController(this, api, FakeAudioSession(), audioSupported = false, debounceMs = 10L)
+        controller.initialize(startVoice = false)
+        advanceUntilIdle()
+        controller.onTranscriptChanged("Flights via Berlin")
+        controller.reconstruct()
+        advanceUntilIdle()
+        controller.addFlight(StoryFlightDraftDto("incomplete"), route)
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(0, api.commitCount)
+        val onward = first.copy(originAirportId = "BER", destinationAirportId = "OSL")
+        controller.addFlight(onward, route)
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(0, api.commitCount)
+        val reviewed = requireNotNull(controller.state.value.reconstruction)
+        assertTrue(reviewed.unresolvedMentions.isEmpty())
+        assertEquals(listOf("BER", "OSL"), reviewed.standaloneFlights.map { it.destinationAirportId })
+        controller.toggleFlightIncluded(null, reviewed.standaloneFlights.last().clientKey)
+        advanceUntilIdle()
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(0, api.commitCount)
+        assertEquals(listOf(route), controller.state.value.reconstruction?.unresolvedMentions)
+        controller.addFlight(onward, route)
+        advanceUntilIdle()
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(1, api.commitCount)
+        controller.dispose()
+    }
+
+    @Test
     fun `review-only canonical base survives subsequent edits and blocks stale save`() = runTest {
         val api = FakeStoryApi()
         val controller = StorySessionController(this, api, FakeAudioSession(), audioSupported = false, debounceMs = 10L)
