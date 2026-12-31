@@ -1,12 +1,23 @@
 {
   "pr": 1237,
-  "head": "601d390b97162b57a1cf25d42ffb947071d34a15",
-  "revision": "601d390b97162b57a1cf25d42ffb947071d34a15",
+  "head": "5fd6b658c6d6619ec5e8dccf0e3eb3b718175c7f",
+  "revision": "5fd6b658c6d6619ec5e8dccf0e3eb3b718175c7f",
   "spec": "aircraft, flight-journey, travel-film",
   "views": [
     "aircraft-flight-wide",
     "aircraft-flight-phone",
     "aircraft-airlines-phone",
+    "aircraft-flight-turned-phone",
+    "aircraft-flight-reset-phone",
+    "aircraft-airlines-wide",
+    "aircraft-airline-second-phone",
+    "aircraft-airline-second-wide",
+    "aircraft-fleet-phone",
+    "aircraft-fleet-wide",
+    "aircraft-fleet-second-phone",
+    "aircraft-fleet-second-wide",
+    "aircraft-registration-wide",
+    "aircraft-film-in-flight-wide",
     "flight-journey-wide-dark",
     "flight-journey-replay-wide-dark",
     "flight-journey-phone-dark",
@@ -32,6 +43,17 @@
     "aircraft-flight-wide": "desktop",
     "aircraft-flight-phone": "mobile",
     "aircraft-airlines-phone": "mobile",
+    "aircraft-flight-turned-phone": "mobile",
+    "aircraft-flight-reset-phone": "mobile",
+    "aircraft-airlines-wide": "desktop",
+    "aircraft-airline-second-phone": "mobile",
+    "aircraft-airline-second-wide": "desktop",
+    "aircraft-fleet-phone": "mobile",
+    "aircraft-fleet-wide": "desktop",
+    "aircraft-fleet-second-phone": "mobile",
+    "aircraft-fleet-second-wide": "desktop",
+    "aircraft-registration-wide": "desktop",
+    "aircraft-film-in-flight-wide": "desktop",
     "flight-journey-wide-dark": "desktop",
     "flight-journey-replay-wide-dark": "desktop",
     "flight-journey-phone-dark": "mobile",
@@ -52,5 +74,17 @@
     "travel-film-day-wide": "desktop",
     "flight-film-phone": "mobile"
   },
-  "key": "0327f253ed7196c9"
+  "merge": {
+    "revision": "508af8d3b102b460b131224bd9b12e2b175a193b",
+    "base": "f938bd10de8fdce11ec930a03edd856c5fd6a75d",
+    "run": 52974567051,
+    "attempt": 1,
+    "job": 164028751956,
+    "artifacts": {
+      "web-e2e-wasm-dist": 18337935935,
+      "web-e2e-backend-jar": 18337611036,
+      "web-e2e-revision": 18337281972
+    }
+  },
+  "key": "77cf88fac4fb08da"
 }
