@@ -8,7 +8,7 @@
 - [ ] Configure TRIPVENTORY_CONNECT_ENABLED=true, TRIPVENTORY_CONNECT_DCR_ENABLED=true and TRIPVENTORY_CONNECT_CHATGPT_REDIRECT_URI with the exact callback shown by ChatGPT. For RFC 9207 this is normally https://chatgpt.com/connector_platform_oauth_redirect. An empty callback disables browser linking. Do not enable remote CIMD.
 - [ ] Request discovery:read travel:read for planning. Add visits:request explicitly for visit proposals. No grant permits direct MCP writes. Verify claim, deny, state and issuer return, PKCE exchange, replay, expiry, account isolation, revocation and deletion with a disposable account.
 - [ ] Validate ChatGPT search_places using a linked city and attraction. Check missing permissions, both filters, pagination and missing city links. A missing result conveys no visit status.
-- [ ] Ask for a visit, follow the returned /#connect= link in the signed-in Web app and verify place, date and account. Approval writes once, denial writes nothing. Re-query history. A proposal expires after ten minutes. Unused rows are purged during subsequent request creation.
+- [ ] Ask for a visit, follow the returned /app/#connect= link in the signed-in Web app and verify place, date and account. Approval writes once, denial writes nothing. Re-query history. A proposal expires after ten minutes. Unused rows are purged during subsequent request creation.
 - [ ] Verify desktop and phone sign-in, explicit approval, denial and cancellation. Check that logs, browser storage and history contain no session or consent secrets. Publish only after live verification. Roll back by disabling Connect.
 
 ## 1. Infrastructure & Environment Variables

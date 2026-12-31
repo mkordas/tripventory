@@ -58,7 +58,7 @@ class ConnectBrowserIntegrationTest {
         fun begin() = consent.start(
             client.clientId, callback, "code", scopes, "state&demo", ConnectTokenCrypto.pkceS256Challenge(verifier),
             "S256", resource, null
-        ).substringAfter("#connect=")
+        ).also { assertTrue(it.startsWith("https://tripventory.app/app/#connect=")) }.substringAfter("#connect=")
         assertThrows<ConnectOAuthException> { consent.checkRegistration(listOf(callback + "/extra")) }
         assertThrows<ConnectOAuthException> { ConnectScope.parseBrowserRequest("travel:read trips:write") }
         val denied = begin()
@@ -87,7 +87,7 @@ class ConnectBrowserIntegrationTest {
         )
         val principal = checkNotNull(oauth.authenticateAccessToken(tokens.accessToken))
         val id = places.snapshot().places.first { it.entityType == "ATTRACTION" && it.parentCountryIds.size == 1 }.geoEntityId
-        fun proposal() = consent.propose(principal, id, LocalDate.of(2025, 2, 1)).substringAfter("#connect=")
+        fun proposal() = consent.propose(principal, id, LocalDate.of(2025, 2, 1)).also { assertTrue(it.startsWith("https://tripventory.app/app/#connect=")) }.substringAfter("#connect=")
         val visit = proposal()
         assertThrows<ConnectOAuthException> { consent.review(actor.copy(userId = UUID.randomUUID()), visit, "claim") }
         assertTrue("2025-02-01" in consent.review(actor, visit, "claim").getValue("detail"))

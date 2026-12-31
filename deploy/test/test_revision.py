@@ -119,12 +119,12 @@ class PackageTest(unittest.TestCase):
         nginx = Path(__file__).with_name("nginx.conf").read_text()
         routes = re.findall(r"location ~ (\S+) \{([^{}]+)\}", nginx)
         proxy = [re.compile(pattern) for pattern, body in routes if "proxy_pass http://127.0.0.1:8081;" in body]
-        for path in ["/api/v1/connect/consent", "/actuator/health", "/mcp", "/oauth2/register",
+        for path in ["/explore", "/api/v1/connect/consent", "/actuator/health", "/mcp", "/oauth2/register",
                      "/oauth2/authorize", "/oauth2/token", "/oauth2/revoke", "/oauth2/userinfo",
                      "/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource",
                      "/.well-known/oauth-protected-resource/mcp"]:
             self.assertTrue(any(rule.match(path) for rule in proxy), path)
-        for path in ["/", "/mcp-other", "/actuator/env", "/oauth2/other", "/explore"]:
+        for path in ["/", "/mcp-other", "/actuator/env", "/app/", "/app/index.html"]:
             self.assertFalse(any(rule.match(path) for rule in proxy), path)
 
     def test_selected_revision_is_used_and_mixed_artifacts_rejected(self):

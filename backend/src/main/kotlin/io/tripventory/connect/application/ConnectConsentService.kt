@@ -79,7 +79,7 @@ class ConnectConsentService(
                VALUES (?, ?, ?, ?, now() + interval '10 minutes')""",
             ConnectTokenCrypto.sha256Hex(handle), mapper.writeValueAsString(data), principal?.userId, principal?.connectionId
         )
-        return config.normalizedWebBase() + "/#connect=" + handle
+        return config.normalizedWebBase() + "/app/#connect=" + handle
     }
 
     @Transactional

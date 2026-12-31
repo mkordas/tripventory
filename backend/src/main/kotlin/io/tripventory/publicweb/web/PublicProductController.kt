@@ -1,0 +1,221 @@
+package io.tripventory.publicweb.web
+
+import io.tripventory.publicweb.catalogue.PublicCatalogueFacade
+import io.tripventory.publicweb.catalogue.PublicLocale
+import io.tripventory.publicweb.catalogue.PublicWebI18n
+import io.tripventory.publicweb.config.PublicWebProperties
+import org.springframework.http.CacheControl
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import java.util.concurrent.TimeUnit
+
+@RestController
+class PublicProductController(
+    private val catalogue: PublicCatalogueFacade,
+    private val layout: PublicHtmlLayout,
+    private val i18n: PublicWebI18n,
+    private val properties: PublicWebProperties,
+) {
+    private val featurePages = mapOf(
+        "atlas" to ("Interactive World Atlas" to "Track countries, capitals, Top Cities 250 and territory definitions with honest disputed-entity handling."),
+        "flights" to ("Flight Log & Aviation Cards" to "One flight = one segment. Great-circle distance, approach context, airlines, aircraft and transit vs qualifying stays."),
+        "collections" to ("Canonical Collections" to "Track World Icons, Islands, National Parks, Peaks, Waterfalls and World Capitals without duplicate credits."),
+        "sharing" to ("Privacy-First Sharing" to "ONLY_ME by default. Revocable redacted snapshots with no-store headers and zero leaked personal records."),
+        "wrapped" to ("Wrapped & Travel Fingerprint" to "Compose Champagne Gold visuals and shareable summary decks straight from your verified travel history."),
+    )
+
+    @GetMapping("/features", produces = [MediaType.TEXT_HTML_VALUE])
+    fun featuresEn(): ResponseEntity<String> = renderFeatures(PublicLocale.EN)
+
+    @GetMapping("/pl/features", produces = [MediaType.TEXT_HTML_VALUE])
+    fun featuresPl(): ResponseEntity<String> = renderFeatures(PublicLocale.PL)
+
+    private fun renderFeatures(loc: PublicLocale): ResponseEntity<String> {
+        val pfx = loc.pathPrefix
+        val cards = featurePages.entries.joinToString("") { (slug, pair) ->
+            """<a class="atlas-card" href="$pfx/features/$slug"><h3>${layout.escapeHtml(pair.first)}</h3><p class="small muted">${layout.escapeHtml(pair.second)}</p></a>"""
+        }
+        val body = """<section class="page-head"><h1>Tripventory features</h1><p class="muted">Real capabilities built on Tripventory's Kotlin Multiplatform domain engine.</p></section><section class="story-section"><div class="card-grid">$cards</div></section>"""
+        return okHtml(layout.render(PublicPageMeta(loc, "/features", "Features | Tripventory", "Explore Tripventory's atlas, flights, collections, sharing and Wrapped capabilities."), body))
+    }
+
+    @GetMapping("/features/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun featureEn(@PathVariable slug: String): ResponseEntity<String> = renderFeatureDetail(PublicLocale.EN, slug)
+
+    @GetMapping("/pl/features/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun featurePl(@PathVariable slug: String): ResponseEntity<String> = renderFeatureDetail(PublicLocale.PL, slug)
+
+    private fun renderFeatureDetail(loc: PublicLocale, slug: String): ResponseEntity<String> {
+        val pair = featurePages[slug] ?: return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found")
+        val pfx = loc.pathPrefix
+        val body = """
+        <section class="page-head">
+          ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), "Features" to "$pfx/features", pair.first to null))}
+          <h1>${layout.escapeHtml(pair.first)}</h1>
+          <p class="lead">${layout.escapeHtml(pair.second)}</p>
+          <div class="cta-row"><a class="btn-primary" href="$pfx/visited-countries">${layout.escapeHtml(i18n.get(loc, "home.hero.cta_primary"))}</a><a class="btn-secondary" href="/app/">${layout.escapeHtml(i18n.get(loc, "nav.open_app"))}</a></div>
+        </section>
+        """.trimIndent()
+        return okHtml(layout.render(PublicPageMeta(loc, "/features/$slug", "${pair.first} | Tripventory", pair.second), body))
+    }
+
+    @GetMapping("/methodology", produces = [MediaType.TEXT_HTML_VALUE])
+    fun methodologyEn(): ResponseEntity<String> = renderMethodology(PublicLocale.EN)
+
+    @GetMapping("/pl/methodology", produces = [MediaType.TEXT_HTML_VALUE])
+    fun methodologyPl(): ResponseEntity<String> = renderMethodology(PublicLocale.PL)
+
+    private fun renderMethodology(loc: PublicLocale): ResponseEntity<String> {
+        val correction = properties.correctionChannelUrl.takeIf { it.isNotBlank() }?.let {
+            """<p class="small">Spot a factual error? <a href="${layout.escapeHtml(it)}">Submit a correction</a>.</p>"""
+        } ?: """<p class="small muted">Correction channel not configured in this environment.</p>"""
+        val body = """
+        <section class="page-head"><h1>Methodology &amp; scoring rules</h1><p class="lead">Plain-language rules behind Tripventory ratings, country counts and distances.</p></section>
+        <section class="prose card-surface">
+          <h2>Place &amp; airport editorial scores</h2>
+          <p>Tripventory scores combine five weighted dimensions on a 0–100 scale: <strong>Wow (30%)</strong>, <strong>Uniqueness (25%)</strong>, <strong>Significance (20%)</strong>, <strong>Atmosphere (15%)</strong>, and <strong>Experience (10%)</strong>. Coverage is incomplete and growing; rankings always state they cover only reviewed entries published in Tripventory's catalogue.</p>
+          <h2>Country counting definitions</h2>
+          <p>Tripventory never hardcodes a single global denominator. Choose UN Member States (193), UN Members + Observers (195), ISO 3166-1 Territories (249), or Extended Atlas (270). Transboundary sights use explicit country-side selection.</p>
+          <h2>Flight &amp; distance calculations</h2>
+          <p>All public distances use WGS-84 great-circle straight-line geometry — never driving time. Airport arrivals never credit cities, and only qualifying stays credit countries.</p>
+          <h2>Sources &amp; corrections</h2>
+          <p>Natural Earth (public domain), GeoNames (CC BY 4.0), OurAirports (public domain), Wikidata (CC0). UNESCO World Heritage redistribution remains subject to owner CC BY-SA 4.0 review.</p>
+          $correction
+        </section>
+        """.trimIndent()
+        return okHtml(layout.render(PublicPageMeta(loc, "/methodology", "Methodology | Tripventory", "How Tripventory calculates ratings, country definitions and great-circle distances."), body))
+    }
+
+    @GetMapping("/about", produces = [MediaType.TEXT_HTML_VALUE])
+    fun aboutEn(): ResponseEntity<String> = renderInfoPage(PublicLocale.EN, "/about", "About Tripventory", "Tripventory is a personal travel atlas built with Kotlin Multiplatform. Geographic data credits: Natural Earth (public domain), GeoNames (CC BY 4.0), OurAirports (public domain), Wikidata (CC0).")
+
+    @GetMapping("/pl/about", produces = [MediaType.TEXT_HTML_VALUE])
+    fun aboutPl(): ResponseEntity<String> = renderInfoPage(PublicLocale.PL, "/about", "O Tripventory", "Tripventory to osobisty atlas podróży zbudowany w Kotlin Multiplatform. Źródła danych: Natural Earth (domena publiczna), GeoNames (CC BY 4.0), OurAirports (domena publiczna), Wikidata (CC0).")
+
+    @GetMapping("/help", produces = [MediaType.TEXT_HTML_VALUE])
+    fun helpEn(): ResponseEntity<String> = renderInfoPage(PublicLocale.EN, "/help", "Help & FAQ", "You can browse, count visited countries, compare lists and export PNG/SVG cards anonymously without creating an account. Selections stay in your browser until you explicitly sign in and merge.")
+
+    @GetMapping("/pl/help", produces = [MediaType.TEXT_HTML_VALUE])
+    fun helpPl(): ResponseEntity<String> = renderInfoPage(PublicLocale.PL, "/help", "Pomoc", "Możesz przeglądać katalog, zaznaczać kraje, porównywać listy i eksportować karty PNG/SVG bez zakładania konta. Dane zostają lokalnie w przeglądarce.")
+
+    @GetMapping("/download", produces = [MediaType.TEXT_HTML_VALUE])
+    fun downloadEn(): ResponseEntity<String> = renderDownload(PublicLocale.EN)
+
+    @GetMapping("/pl/download", produces = [MediaType.TEXT_HTML_VALUE])
+    fun downloadPl(): ResponseEntity<String> = renderDownload(PublicLocale.PL)
+
+    private fun renderDownload(loc: PublicLocale): ResponseEntity<String> {
+        val android = properties.androidStoreUrl.takeIf { it.isNotBlank() }?.let { """<a class="btn-primary" href="${layout.escapeHtml(it)}">Google Play</a>""" }
+            ?: """<span class="badge-preview">Android store release pending</span>"""
+        val ios = properties.iosStoreUrl.takeIf { it.isNotBlank() }?.let { """<a class="btn-primary" href="${layout.escapeHtml(it)}">App Store</a>""" }
+            ?: """<span class="badge-preview">iOS store release pending</span>"""
+        val body = """<section class="page-head"><h1>Download Tripventory</h1><p class="muted">Web app available now at /app/ — native store listings appear only when verified and published.</p><div class="cta-row"><a class="btn-primary" href="/app/">Open web app</a>$android$ios</div></section>"""
+        return okHtml(layout.render(PublicPageMeta(loc, "/download", "Download | Tripventory", "Tripventory platform availability."), body))
+    }
+
+    @GetMapping("/changelog", produces = [MediaType.TEXT_HTML_VALUE])
+    fun changelogEn(): ResponseEntity<String> = renderInfoPage(PublicLocale.EN, "/changelog", "Changelog", "Latest release highlights: Public server-rendered atlas in EN & PL, zero-WebGL SVG visited-countries map, Travel Fingerprint SVG studio, anonymous Compare, and privacy-safe OG previews.")
+
+    @GetMapping("/pl/changelog", produces = [MediaType.TEXT_HTML_VALUE])
+    fun changelogPl(): ResponseEntity<String> = renderInfoPage(PublicLocale.PL, "/changelog", "Zmiany", "Najnowsze zmiany: publiczny atlas EN/PL renderowany po stronie serwera, mapa SVG bez WebGL, Ślad Podróży i anonimowe porównanie.")
+
+    // --- Legal drafts (TV-1009: strictly noindex until owner/legal approval) ---
+    @GetMapping("/privacy", produces = [MediaType.TEXT_HTML_VALUE])
+    fun privacyEn(): ResponseEntity<String> = renderLegalDraft(PublicLocale.EN, "/privacy", "Privacy Policy (Draft)")
+
+    @GetMapping("/pl/privacy", produces = [MediaType.TEXT_HTML_VALUE])
+    fun privacyPl(): ResponseEntity<String> = renderLegalDraft(PublicLocale.PL, "/privacy", "Polityka prywatności (wersja robocza)")
+
+    @GetMapping("/terms", produces = [MediaType.TEXT_HTML_VALUE])
+    fun termsEn(): ResponseEntity<String> = renderLegalDraft(PublicLocale.EN, "/terms", "Terms of Service (Draft)")
+
+    @GetMapping("/pl/terms", produces = [MediaType.TEXT_HTML_VALUE])
+    fun termsPl(): ResponseEntity<String> = renderLegalDraft(PublicLocale.PL, "/terms", "Regulamin (wersja robocza)")
+
+    private fun renderLegalDraft(loc: PublicLocale, path: String, title: String): ResponseEntity<String> {
+        val body = """
+        <section class="page-head">
+          <div class="draft-banner" role="note">${layout.escapeHtml(i18n.get(loc, "common.draft_notice"))}</div>
+          <h1>${layout.escapeHtml(title)}</h1>
+          <p class="muted">Full engineering-sourced draft resides in <code>docs/legal/</code> under TV-1009 awaiting legal entity identity and owner approval prior to public indexing.</p>
+        </section>
+        """.trimIndent()
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore().cachePrivate())
+            .body(layout.render(PublicPageMeta(loc, path, "$title | Tripventory", title, robots = "noindex, nofollow", hasAlternateLocale = false), body))
+    }
+
+    // --- Synthetic isolated Demo (noindex) ---
+    @GetMapping("/demo", produces = [MediaType.TEXT_HTML_VALUE])
+    fun demoEn(): ResponseEntity<String> = renderDemo(PublicLocale.EN)
+
+    @GetMapping("/pl/demo", produces = [MediaType.TEXT_HTML_VALUE])
+    fun demoPl(): ResponseEntity<String> = renderDemo(PublicLocale.PL)
+
+    private fun renderDemo(loc: PublicLocale): ResponseEntity<String> {
+        val pfx = loc.pathPrefix
+        val sampleKeys = listOf("POL", "DEU", "FRA", "ITA", "ESP", "GBR", "NOR", "ISL", "GRC", "JPN", "THA", "USA", "CAN", "BRA", "MAR", "EGY", "AUS", "PER", "NZL", "PRT", "AUT", "CHE", "NLD", "SWE")
+        val fpSvg = catalogue.mapGeometry.fingerprintPreviewSvg(sampleKeys, "Synthetic Demo Atlas")
+        val body = """
+        <section class="page-head">
+          <span class="badge-preview">Synthetic Demo · Isolated from your device &amp; account</span>
+          <h1>Interactive demo traveller</h1>
+          <p class="muted">24 sample territories across 5 continents. Demo records are never imported into your guest map or real account.</p>
+          <div class="cta-row"><a class="btn-primary" href="$pfx/visited-countries">Start my own map</a><a class="btn-secondary" href="$pfx/compare">Compare example</a></div>
+        </section>
+        <section class="story-section fp-frame card-surface">$fpSvg</section>
+        """.trimIndent()
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore().cachePrivate())
+            .body(layout.render(PublicPageMeta(loc, "/demo", "Live Demo | Tripventory", "Explore a synthetic Tripventory demo atlas.", robots = "noindex, nofollow"), body))
+    }
+
+    // --- Search (noindex, usable with JS disabled) ---
+    @GetMapping("/search", produces = [MediaType.TEXT_HTML_VALUE])
+    fun searchEn(@RequestParam(required = false, defaultValue = "") q: String): ResponseEntity<String> = renderSearch(PublicLocale.EN, q)
+
+    @GetMapping("/pl/search", produces = [MediaType.TEXT_HTML_VALUE])
+    fun searchPl(@RequestParam(required = false, defaultValue = "") q: String): ResponseEntity<String> = renderSearch(PublicLocale.PL, q)
+
+    private fun renderSearch(loc: PublicLocale, rawQ: String): ResponseEntity<String> {
+        val q = rawQ.trim().take(100)
+        val results = if (q.isEmpty()) emptyList() else catalogue.search(q, loc, limitPerGroup = 10)
+        val grouped = results.groupBy { it.group }
+        val resultsHtml = when {
+            q.isEmpty() -> """<p class="muted">Enter a country, city, landmark, collection, airport code, airline or aircraft model.</p>"""
+            results.isEmpty() -> """<p class="muted">No catalogue matches for <strong>${layout.escapeHtml(q)}</strong>. Try a shorter query or an ISO/IATA code.</p>"""
+            else -> grouped.entries.joinToString("") { (group, items) ->
+                val rows = items.joinToString("") { r ->
+                    """<a class="list-row" href="${r.href}"><strong>${layout.escapeHtml(r.title)}</strong><span class="small muted">${layout.escapeHtml(r.subtitle)}</span></a>"""
+                }
+                """<section class="story-section"><h2>${layout.escapeHtml(group)} <span class="muted tnum">(${items.size})</span></h2><div class="list-rows">$rows</div></section>"""
+            }
+        }
+        val body = """
+        <section class="page-head">
+          <h1>${layout.escapeHtml(i18n.get(loc, "nav.search.label"))}</h1>
+          <form action="${loc.pathPrefix}/search" method="get" class="search-form-inline" role="search">
+            <input name="q" type="search" value="${layout.escapeHtml(q)}" placeholder="${layout.escapeHtml(i18n.get(loc, "nav.search.placeholder"))}" aria-label="${layout.escapeHtml(i18n.get(loc, "nav.search.label"))}">
+            <button type="submit" class="btn-primary">${layout.escapeHtml(i18n.get(loc, "nav.search.submit"))}</button>
+          </form>
+        </section>
+        $resultsHtml
+        """.trimIndent()
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore().cachePrivate())
+            .body(layout.render(PublicPageMeta(loc, "/search", "Search | Tripventory", "Search Tripventory's public catalogue.", robots = "noindex, follow", hasAlternateLocale = false), body))
+    }
+
+    private fun renderInfoPage(loc: PublicLocale, path: String, h1: String, text: String): ResponseEntity<String> {
+        val body = """<section class="page-head"><h1>${layout.escapeHtml(h1)}</h1><p class="lead">${layout.escapeHtml(text)}</p></section>"""
+        return okHtml(layout.render(PublicPageMeta(loc, path, "$h1 | Tripventory", text.take(155)), body))
+    }
+
+    private fun okHtml(html: String): ResponseEntity<String> =
+        ResponseEntity.ok().cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePublic()).body(html)
+}
