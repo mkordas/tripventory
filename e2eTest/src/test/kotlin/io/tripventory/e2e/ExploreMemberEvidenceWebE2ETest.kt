@@ -165,10 +165,13 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
 
             // Open the completed personal collection's paged receipt grouped by shared source.
             val receiptTrigger = page.locator("#collection-receipt-$collectionId")
+            val receiptAction = receiptTrigger.requirePaintedShelfAction(
+                labelColor = 0x879CF3, scrollTowardShelf = -1.0,
+            )
             val receiptResponse = page.waitForResponse({ res ->
                 res.request().method() == "GET" && res.url().contains("/api/v1/collections/$collectionId/receipt")
             }) {
-                receiptTrigger.clickComposeInMainList()
+                page.mouse().click(receiptAction.x + receiptAction.width / 2.0, receiptAction.y + receiptAction.height / 2.0)
             }
             assertEquals(200, receiptResponse.status())
             val receiptSheet = page.locator("#receipt-sheet")

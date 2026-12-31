@@ -1760,6 +1760,62 @@ abstract class WebE2ESupport {
         return checkNotNull(result)
     }
 
+    /**
+     * Text/outlined actions on these lazy shelves can have stale semantic
+     * rectangles over entirely different painted cards. Require centered label
+     * ink, and for outlined actions both actual horizontal border edges.
+     * The dark theme colors are intentional test witnesses, not coordinates.
+     */
+    protected fun Locator.requirePaintedShelfAction(
+        labelColor: Int,
+        outlined: Boolean = false,
+        browserBottomInset: Double = 0.0,
+        scrollTowardShelf: Double,
+    ): PaintBounds {
+        require(scrollTowardShelf == 1.0 || scrollTowardShelf == -1.0)
+        fun matches(image: java.awt.image.BufferedImage): Boolean {
+            fun near(rgb: Int, expected: Int): Boolean =
+                listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 8
+                }
+            val w = image.width
+            val h = image.height
+            val rows = (h / 4 until h * 3 / 4).map { y ->
+                (w / 10 until w * 9 / 10).count { x -> near(image.getRGB(x, y), labelColor) }
+            }
+            // Real text spans multiple rows; a progress bar or incidental
+            // single icon cannot satisfy the centered label witness.
+            if (rows.count { it >= 2 } < 7 || rows.sum() < maxOf(24, w * h / 125)) return false
+            if (rows.any { it > w / 2 }) return false
+            if (!outlined) return true
+            fun edge(y: Int) = (0 until w).count { x -> near(image.getRGB(x, y), 0x343D52) }
+            return (0 until h / 3).any { edge(it) >= w / 3 } &&
+                (h * 2 / 3 until h).any { edge(it) >= w / 3 }
+        }
+        fun settle() = scrollComposeInMainList(browserBottomInset = browserBottomInset,
+            minimumStableMillis = 350L)
+        settle()
+        // Repair the stale mirror using real physical wheel input, not a
+        // speculative click. The test-specific direction follows the actual
+        // shelf's order; successful matching controls never scroll again.
+        for (attempt in 0 until 12) {
+            val rect = requireNotNull(boundingBox())
+            val image = javax.imageio.ImageIO.read(page().screenshot(Page.ScreenshotOptions()
+                .setClip(rect.x, rect.y, rect.width, rect.height)).inputStream())
+            if (matches(image)) break
+            val pane = requireNotNull(page().locator("#main-scroll-list").boundingBox())
+            val before = page().screenshot()
+            page().mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+            page().mouse().wheel(0.0, scrollTowardShelf * pane.height * 0.4)
+            page().waitForCondition { !page().screenshot().contentEquals(before) }
+            settle()
+        }
+        val box = requireStablePaintedBounds(browserBottomInset = browserBottomInset,
+            verticalInset = 0.0, reframeOnShift = true, paintReady = ::matches)
+        check(isEnabled()) { "Shelf action must be enabled before the real click" }
+        return box
+    }
+
     /** One physical gutter scroll must change both painted pixels and this target's position. */
     protected fun Locator.advancePaintedList(delta: Double) {
         val list = page().locator("#main-scroll-list")

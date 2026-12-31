@@ -134,6 +134,10 @@ private external fun failStartup()
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     markStartup("tv:wasm-main")
+    if (startConnectConsent()) {
+        finishStartup()
+        return
+    }
     OfflineMode.browserOnline(window.navigator.onLine)
     window.addEventListener("offline", { OfflineMode.browserOnline(false) })
     window.addEventListener("online", { OfflineMode.browserOnline(true) })
