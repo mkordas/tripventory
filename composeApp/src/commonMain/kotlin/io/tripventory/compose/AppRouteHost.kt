@@ -771,7 +771,9 @@ internal fun AppRouteHost(
                             toolsFocusRequester = flightToolsFocus, firstRecordFocusRequester = firstRecordFocus,
                             onToolsFocusAttached = { toolsFocusAttached = it }, onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } })
                     }
-                    flightSharingItem(flightShareApi, strings) { controller.launchLoads(reloadsAfterFlightChange()) }
+                    if (!showFlightTools && !showFlightEditor) {
+                        flightSharingItem(flightShareApi, strings) { controller.launchLoads(reloadsAfterFlightChange()) }
+                    }
                     if (showFlightEditor) {
                         item("flight-capture-form") {
                             FlightCaptureForm(state, controller, expandedLayout, strings,
