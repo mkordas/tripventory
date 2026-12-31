@@ -1,0 +1,65 @@
+package io.tripventory.roaming
+
+import io.tripventory.imports.domain.Rfc4180Parser
+import java.util.Currency
+
+enum class Stage { PENDING, APPROVED, REJECTED, REVERSED, PAID }
+data class RevenuePreview(
+    val partner: Partner, val currency: String, val approvedMinor: Long,
+    val reversedMinor: Long, val paidMinor: Long, val pendingMinor: Long,
+) {
+    val netMinor get() = approvedMinor - reversedMinor
+    val outstandingMinor get() = netMinor - paidMinor
+}
+
+/** Normalized v1 events. Approval replaces the gross amount, payments and reversals are deltas. */
+object Revenue {
+    private data class Line(val partner: Partner, val transaction: String, val item: String)
+    private data class Event(val line: Line, val revision: Long, val stage: Stage, val amount: Long, val currency: String)
+    private val id = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+
+    fun preview(csv: String, columns: Map<String, String> = emptyMap()): List<RevenuePreview> {
+        require(csv.length in 1..2_000_000)
+        val rows = Rfc4180Parser.parse(csv.removePrefix("\uFEFF"))
+        require(rows.size in 2..20001)
+        val header = rows.first().values
+        require(header.size == header.distinct().size)
+        val keys = listOf("partner", "transaction", "item", "revision", "stage", "minor", "currency")
+        val mapped = keys.map { columns[it] ?: it }
+        require(mapped.distinct().size == keys.size && mapped.toSet() == header.toSet())
+        val events = rows.drop(1).map { row ->
+            require(row.values.size == header.size)
+            val fields = header.zip(row.values).toMap()
+            fun field(key: String) = fields.getValue(columns[key] ?: key)
+            val line = Line(Partner.valueOf(field("partner")), field("transaction"), field("item"))
+            require(id.matches(line.transaction) && id.matches(line.item))
+            val currency = Currency.getInstance(field("currency"))
+            require(currency.defaultFractionDigits >= 0)
+            Event(line, field("revision").toLong().also { require(it >= 0) }, Stage.valueOf(field("stage")),
+                field("minor").toLong().also { require(it in 0..1_000_000_000_000) }, currency.currencyCode)
+        }.distinct()
+        val totals = events.groupBy { it.line }.map { (line, history) ->
+            val unit = history.map { it.currency }.distinct().single()
+            require(history.distinctBy { it.revision }.size == history.size)
+            var gross = 0L
+            var reversed = 0L
+            var paid = 0L
+            var pending = 0L
+            for (event in history.sortedBy { it.revision }) {
+                when (event.stage) {
+                    Stage.APPROVED -> { gross = event.amount; pending = 0 }
+                    Stage.PENDING -> { require(gross == 0L); pending = event.amount }
+                    Stage.REJECTED -> { require(gross == 0L); pending = 0 }
+                    Stage.PAID -> paid += event.amount
+                    Stage.REVERSED -> reversed += event.amount
+                }
+                require(reversed <= gross && paid <= gross)
+            }
+            RevenuePreview(line.partner, unit, gross, reversed, paid, pending)
+        }
+        return totals.groupBy { it.partner to it.currency }.map { (key, values) ->
+            RevenuePreview(key.first, key.second, values.sumOf { it.approvedMinor }, values.sumOf { it.reversedMinor },
+                values.sumOf { it.paidMinor }, values.sumOf { it.pendingMinor })
+        }
+    }
+}

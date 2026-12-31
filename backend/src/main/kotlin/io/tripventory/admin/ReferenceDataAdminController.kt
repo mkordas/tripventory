@@ -1,6 +1,7 @@
 package io.tripventory.admin
 
 import io.tripventory.geography.imports.OurAirportsImportService
+import io.tripventory.roaming.Revenue
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
@@ -24,6 +25,17 @@ class ReferenceDataAdminController(
     private val airports: OurAirportsImportService,
     private val jdbc: JdbcTemplate
 ) {
+    /** Caller-supplied records only. Never fetch or persist partner transactions here. */
+    @PostMapping("/affiliate-revenue/preview")
+    fun previewAffiliateRevenue(@Valid @RequestBody request: AffiliatePreviewRequest) =
+        try {
+            Revenue.preview(request.csvText, request.columns)
+        } catch (_: RuntimeException) {
+            throw org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid settlement data",
+            )
+        }
+
     @PostMapping("/airports/ourairports")
     fun importAirports(@Valid @RequestBody request: AirportReferenceImportRequest) = airports.import(request.csvText)
 
@@ -77,4 +89,9 @@ data class VisitPropagationRuleRequest(
     val targetEntityType: String,
     val relationshipType: String,
     val enabled: Boolean
+)
+
+data class AffiliatePreviewRequest(
+    @field:NotBlank @field:Size(max = 2_000_000) val csvText: String,
+    @field:Size(max = 7) val columns: Map<String, String> = emptyMap(),
 )
