@@ -54,6 +54,7 @@ launch_arguments() (
   PREVIEW="$1" PREVIEW_LITE="$2"
   BACKEND_PORT=8081
   BACKEND_CLASSPATH_ARGFILE="$tmp/classpath with space.args"
+  ROOT_DIR="$tmp/repo checkout"
   WEB_DIST_DIR="$tmp/web assets"
   LAST_GIT_ID=$'main\t123456\tfalse'
   WATCH=false
@@ -66,6 +67,7 @@ launch_arguments() (
 printf '%s\n' \
   '-XX:TieredStopAtLevel=1' "@$tmp/classpath with space.args" \
   'io.tripventory.backend.TripventoryApplicationKt' '--spring.profiles.active=local' \
+  "--tripventory.local.craft-root=$tmp/repo checkout/server-assets/craft" \
   '--tripventory.local.demo-data.enabled=true' '--tripventory.local.dev.branch=main' \
   '--tripventory.local.dev.revision=123456' '--tripventory.local.dev.dirty=false' \
   '--tripventory.local.dev.build-id=test-build' '--tripventory.local.dev.live-reload-enabled=false' \

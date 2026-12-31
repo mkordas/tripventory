@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Response
 import com.microsoft.playwright.options.BoundingBox
 import com.microsoft.playwright.options.ReducedMotion
 import com.microsoft.playwright.Route
@@ -15,6 +16,8 @@ import org.junit.jupiter.api.Test
 import java.awt.image.BufferedImage
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.security.MessageDigest
+import java.util.HexFormat
 import javax.imageio.ImageIO
 import java.util.regex.Pattern
 
@@ -198,7 +201,37 @@ class AircraftWebE2ETest : WebE2ESupport() {
         captureEvidence("aircraft-registration-wide", stable = true)
         val filmWrites = mutableListOf<String>()
         page.onRequest { if (it.method() != "GET" && it.url().startsWith(backendBaseUrl)) filmWrites += it.url() }
-        page.locator("#flight-detail-open-film").clickComposeInMainList(minimumStableMillis = 350L)
+        // Register before the real film click: a fast sprite response can arrive before
+        // the manifest's body is read by this test. Never issue an independent asset GET.
+        val spriteResponses = mutableListOf<Response>()
+        val spriteUrlPattern = Regex(Regex.escape("$backendBaseUrl/craft/") + "b747-[a-f0-9]{12}\\.webp")
+        page.onResponse { response ->
+            if (response.request().method() == "GET" && spriteUrlPattern.matches(response.url())) spriteResponses += response
+        }
+        val manifest = page.waitForResponse({
+            it.request().method() == "GET" && it.url() == "$backendBaseUrl/craft/manifest.json"
+        }) { page.locator("#flight-detail-open-film").clickComposeInMainList(minimumStableMillis = 350L) }
+        assertTrue(manifest.ok(), "The real film must load the static craft manifest")
+        assertEquals(webBaseUrl, manifest.headers()["access-control-allow-origin"], "Exact local browser CORS origin")
+        val spriteName = JsonParser.parseString(manifest.text()).asJsonObject
+            .getAsJsonObject("sprites").getAsJsonObject("b747")["file"].asString
+        assertTrue(spriteName.matches(Regex("b747-[a-f0-9]{12}\\.webp")))
+        page.waitForCondition { spriteResponses.isNotEmpty() }
+        val sprite = spriteResponses.single()
+        assertEquals("$backendBaseUrl/craft/$spriteName", sprite.url(), "The real film requested its manifest's B747")
+        assertEquals(200, sprite.status(), "Real browser artwork must be served, not app HTML")
+        assertEquals(webBaseUrl, sprite.headers()["access-control-allow-origin"])
+        assertTrue(sprite.headers()["content-type"].orEmpty().startsWith("image/webp"))
+        val spriteBytes = sprite.body()
+        val hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(spriteBytes))
+        assertEquals(spriteName.substringAfter('-').substringBefore('.'), hash.take(12))
+        // The committed transparent sprites use WebP's extended canvas header.
+        // Verify dimensions from the actual browser response, not a local fixture.
+        assertTrue(spriteBytes.size >= 30 && spriteBytes.decodeToString(0, 4) == "RIFF" &&
+            spriteBytes.decodeToString(8, 16) == "WEBPVP8X")
+        fun dimension(offset: Int) = 1 + (0..2).sumOf { i -> (spriteBytes[offset + i].toInt() and 255) shl (8 * i) }
+        assertEquals(384, dimension(24))
+        assertEquals(384, dimension(27))
         val preview = page.locator("#travel-film-preview")
         preview.waitFor()
         assertThat(page.locator("#travel-film-summary")).containsText("Flights: 1 · Length: 0:")
