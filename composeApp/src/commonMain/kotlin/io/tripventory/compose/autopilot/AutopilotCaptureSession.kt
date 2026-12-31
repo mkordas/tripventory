@@ -106,6 +106,7 @@ class AutopilotCaptureSession(
 
     @kotlin.concurrent.Volatile private var generation = 0L
     @kotlin.concurrent.Volatile private var acceptingSamples = false
+    private var handoffSink: ((DeviceLocationSample?) -> Unit)? = null
     @kotlin.concurrent.Volatile private var nextSequence = 0L
     private var sessionStartedMs = 0L
     // In-memory ordering only: never persist an interruption counter or timestamp.
@@ -367,11 +368,21 @@ class AutopilotCaptureSession(
             recorder.start(
                 languageTag = languageTag,
                 onSample = { sample ->
-                    if (!acceptingSamples || token != generation || trip?.id != active.id) return@start
+                    if (token != generation || trip?.id != active.id) return@start
+                    val sink = handoffSink
+                    if (sink != null) {
+                        sink(sample.takeUnless { privacyZones.any { z -> z.contains(it.latitude, it.longitude) } })
+                        return@start
+                    }
+                    if (!acceptingSamples) return@start
                     handleSample(active.id, token, sample, strings)
                 },
                 onError = { error ->
                     if (token != generation) return@start
+                    if (handoffSink != null) {
+                        handoffSink = null
+                        generation++
+                    }
                     markDiscontinuity(active.id)
                     acceptingSamples = false
                     running = false
@@ -615,6 +626,7 @@ class AutopilotCaptureSession(
         reason: FinishReason = FinishReason.USER_FINISH,
         splitAtMs: Long? = null,
         expectedTripId: String? = null,
+        onLandingSample: ((DeviceLocationSample?) -> Unit)? = null,
         commitSplit: (suspend (Boolean) -> Unit)? = null
     ) {
         finishMutex.withLock {
@@ -624,20 +636,20 @@ class AutopilotCaptureSession(
             acceptingSamples = false
             running = false
             waitingForFix = false
-            recorder.stop()
+            handoffSink = onLandingSample
+            if (handoffSink == null) recorder.stop()
             stateMachine.beginFinish(nowMs())
             syncStateFields()
 
             // Drain accepted writes BEFORE changing generation so tail samples are never dropped!
-            awaitInFlightWrites()
-            if (lastFinishReason == FinishReason.STORAGE_FAILURE) {
-                error("Recording stopped due to local storage failure before finish completed")
-            }
-            check(generation == originalGeneration && trip?.id == active.id)
-            val finishToken = ++generation
-
-            val localOnly = isTripLocalOnly(active.id) || onDeviceOnlyProvider() || !cloudTrackSyncProvider()
             try {
+                awaitInFlightWrites()
+                if (lastFinishReason == FinishReason.STORAGE_FAILURE) {
+                    error("Recording stopped due to local storage failure before finish completed")
+                }
+                check(generation == originalGeneration && trip?.id == active.id)
+                val finishToken = if (handoffSink == null) ++generation else generation
+                val localOnly = isTripLocalOnly(active.id) || onDeviceOnlyProvider() || !cloudTrackSyncProvider()
                 if (!localOnly) {
                     flushQueue()
                     if (hasQueuedPointsFor(active.id)) {
@@ -661,10 +673,26 @@ class AutopilotCaptureSession(
                     }
                 }
             } catch (e: Exception) {
-                stateMachine.pause("FINISH_DEFERRED", nowMs())
-                syncStateFields()
+                if (trip?.id == active.id) {
+                    stateMachine.pause("FINISH_DEFERRED", nowMs())
+                    syncStateFields()
+                }
                 throw e
+            } finally {
+                if (handoffSink != null) {
+                    handoffSink = null
+                    if (generation == originalGeneration && trip?.id == active.id) recorder.stop()
+                }
             }
+        }
+    }
+
+    internal fun replayLandingFixes(destination: String, fixes: List<DeviceLocationSample?>, strings: UiStrings) {
+        if (!running || trip?.id != destination || !acceptingSamples) return
+        val token = generation
+        for (fix in fixes) {
+            if (generation != token || !acceptingSamples) return
+            if (fix == null) markDiscontinuity(destination) else handleSample(destination, token, fix, strings)
         }
     }
 
@@ -687,6 +715,7 @@ class AutopilotCaptureSession(
     }
 
     fun clear() {
+        handoffSink = null
         acceptingSamples = false
         generation++
         running = false

@@ -81,6 +81,10 @@ class AutopilotFlightCoordinator(
             lastFixInTerminalByFlight.clear()
             evidenceTripId = activeTripId
         }
+        if (latestSample != null && (latestSample.sessionId != activeTripId ||
+                latestSample.accuracyMeters !in 0.0..100.0 || latestSample.isMock)) {
+            return FlightEvaluationResult(FlightSplitOutcome.NoSplit("UNRELIABLE_FLIGHT_FIX"))
+        }
         val sampleMs = explicitLandingFixMs ?: latestSample?.epochMillis ?: nowMs
         // Track real departure-airport fence hits from live GPS samples.
         for (flight in plannedFlights) {
@@ -96,6 +100,7 @@ class AutopilotFlightCoordinator(
                     lastFixInTerminalByFlight[flight.segmentId] = latestSample.epochMillis
                     val depWindow = (flight.scheduledDepartureMs - 4 * HOUR_MS)..(flight.scheduledDepartureMs + HOUR_MS)
                     if (latestSample.epochMillis in depWindow &&
+                        (latestSample.speedMps ?: 0.0) < 30.0 &&
                         latestSample.epochMillis > (departureFenceHitByFlight[flight.segmentId] ?: Long.MIN_VALUE)) {
                         departureFenceHitByFlight[flight.segmentId] = latestSample.epochMillis
                     }
@@ -127,11 +132,10 @@ class AutopilotFlightCoordinator(
         if (activeMatching.size > 1) {
             // Multiple overlapping flights: check if there is an airside transfer chain or true ambiguity.
             val sorted = activeMatching.sortedBy { it.scheduledDepartureMs }
-            val leg1 = sorted[0]
-            val leg2 = sorted[1]
-            val gapBetweenLegs = leg2.scheduledDepartureMs - leg1.scheduledArrivalMs
-            val isTransferChain = leg1.arrivalIata.equals(leg2.departureIata, ignoreCase = true) &&
-                gapBetweenLegs in 0L..(6 * HOUR_MS)
+            val isTransferChain = sorted.zipWithNext().all { (leg1, leg2) ->
+                leg1.arrivalIata.equals(leg2.departureIata, ignoreCase = true) &&
+                    leg2.scheduledDepartureMs - leg1.scheduledArrivalMs in 0L..(6 * HOUR_MS)
+            }
             if (!isTransferChain) {
                 return FlightEvaluationResult(
                     FlightSplitOutcome.CandidatePrompt(
@@ -146,7 +150,9 @@ class AutopilotFlightCoordinator(
             }
         }
 
-        val flight = activeMatching.minByOrNull { it.scheduledDepartureMs }
+        // A transfer can leave the inbound flight in the matching window for 18 hours.
+        val flight = activeMatching.filter { sampleMs >= it.scheduledDepartureMs }
+            .maxByOrNull { it.scheduledDepartureMs } ?: activeMatching.minByOrNull { it.scheduledDepartureMs }
         if (flight == null) {
             val outcome = splitEngine.evaluateSplit(
                 activeTripId = activeTripId,
@@ -183,7 +189,8 @@ class AutopilotFlightCoordinator(
             AutopilotGeo.distanceMeters(it.latitude, it.longitude, flight.arrivalLat, flight.arrivalLon)
         }
         val arrivedAtDestination = explicitLandingFixMs != null ||
-            (arrDistM != null && arrDistM <= LandingDetector.FENCE_RADIUS_M && (latestSample?.speedMps ?: 0.0) * 3.6 < LandingDetector.MAX_LANDING_GROUND_SPEED_KMH)
+            (arrDistM != null && arrDistM <= LandingDetector.FENCE_RADIUS_M &&
+                latestSample?.speedMps?.let { it >= 0.0 && it * 3.6 < LandingDetector.MAX_LANDING_GROUND_SPEED_KMH } == true)
         val landingFixMs = explicitLandingFixMs ?: if (arrivedAtDestination) latestSample?.epochMillis else null
 
         val lastTerminalMs = lastFixInTerminalByFlight[flight.segmentId]
@@ -196,9 +203,11 @@ class AutopilotFlightCoordinator(
         val airplaneModeOnly = airplaneModeActive && landingFixMs == null
 
         // Check TV-1066 LandingDetector strictly before auto-executing when arrival fix comes from live GPS.
-        val nextOnwardFlight = activeMatching.firstOrNull {
-            it.segmentId != flight.segmentId && it.departureIata.equals(flight.arrivalIata, ignoreCase = true)
-        }
+        val nextOnwardFlight = plannedFlights.filter {
+            it.status == "PLANNED" && it.segmentId != flight.segmentId &&
+                it.scheduledDepartureMs >= flight.scheduledArrivalMs &&
+                it.departureIata.equals(flight.arrivalIata, ignoreCase = true)
+        }.minByOrNull { it.scheduledDepartureMs }
         val decision = if (landingFixMs != null && latestSample != null && !flight.isSameAirportLoop) {
             landingDetector.evaluate(
                 flight = flight,
@@ -232,6 +241,7 @@ class AutopilotFlightCoordinator(
                     uncertaintyStartMs = depEvidenceMs ?: flight.scheduledDepartureMs,
                     uncertaintyEndMs = landingFixMs ?: flight.scheduledArrivalMs,
                     departureEvidenceMs = depEvidenceMs,
+                    landingEvidenceMs = landingFixMs?.takeIf { decision is LandingDecision.AskUser && nextOnwardFlight == null },
                     reason = reason
                 )
             )
@@ -267,6 +277,11 @@ class AutopilotFlightCoordinator(
         return if (outcome is FlightSplitOutcome.SplitExecuted) {
             val key = deterministicKey(activeTripId, flight.segmentId, outcome.finishedAtMs)
             val alreadyDone = key in executedKeys
+            if (outcome.isTransfer || alreadyDone) {
+                return FlightEvaluationResult(FlightSplitOutcome.NoSplit(
+                    if (outcome.isTransfer) "AIRSIDE_CONNECTION" else "FLIGHT_ALREADY_SPLIT"
+                ))
+            }
             FlightEvaluationResult(
                 outcome = outcome,
                 idempotencyKey = key,

@@ -320,7 +320,7 @@ class RoadTripSegmentService(
         }
 
         val startedAt = jdbc.queryForObject(
-            "SELECT started_at FROM road_trip_entry WHERE id = ? AND user_id = ?",
+            "SELECT started_at FROM road_trip_entry WHERE id = ? AND user_id = ? FOR UPDATE",
             Timestamp::class.java, tripId, userId
         )?.toInstant()
         val rawFinish = Instant.ofEpochMilli(request.finishAtEpochMillis)
@@ -329,26 +329,62 @@ class RoadTripSegmentService(
         val endMs = request.nextTripStartEpochMillis ?: request.finishAtEpochMillis
         require(endMs >= request.finishAtEpochMillis)
         val finishInstant = rawFinish
-        jdbc.update(
-            "UPDATE road_trip_entry SET status = 'COMPLETED', ended_at = ?, row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?",
+        val changed = jdbc.update(
+            """UPDATE road_trip_entry SET status = 'COMPLETED', ended_at = ?, row_version = row_version + 1, updated_at = now()
+                 WHERE id = ? AND user_id = ? AND status = 'RECORDING' AND capture_mode = 'GPS_RECORDING'""",
             Timestamp.from(finishInstant), tripId, userId
         )
-        // Idempotent flight link: attach as a segment with zero flight duplication.
-        val linkSegId = UUID.nameUUIDFromBytes("flight-link:$userId:$tripId:$flightId".toByteArray())
-        jdbc.update(
-            """INSERT INTO road_trip_segment(
-                   id, user_id, trip_id, mode, confidence, reason, rules_version, provenance,
-                   start_epoch_ms, end_epoch_ms, start_zone_id, end_zone_id, start_local_date, end_local_date,
-                   start_sequence_no, end_sequence_no, distance_meters, linked_flight_id, row_version
-               ) VALUES (?, ?, ?, 'PLANE', 0.96, 'SMART_FLIGHT_SPLIT', 'autopilot-rules-v1', 'INFERRED',
-                         ?, ?, 'UTC', 'UTC', ?, ?, 0, 0, 0.0, ?, 1)
-               ON CONFLICT (id) DO NOTHING""".trimIndent(),
-            linkSegId, userId, tripId,
-            request.finishAtEpochMillis, endMs,
-            LocalDate.ofInstant(finishInstant, java.time.ZoneOffset.UTC).toString(),
-            LocalDate.ofInstant(Instant.ofEpochMilli(endMs), java.time.ZoneOffset.UTC).toString(),
-            flightId
-        )
+        if (changed != 1) throw staleTopology("Flight split requires the active recording")
+        val existing = listSegments(userId, tripId)
+        if (request.startNextTrip && existing.any { it.endEpochMillis >= endMs }) {
+            throw staleTopology("Resolve edits overlapping the landing before splitting")
+        }
+        // Use the same classifier and gap checks as the phone. A scheduled flight alone
+        // never supplies coordinates, distance or a synthetic airport-to-airport polyline.
+        val points = jdbc.query(
+            """SELECT client_sample_id, sequence_no, recorded_at, latitude, longitude, accuracy_meters,
+                      altitude_meters, speed_mps, discontinuity_before
+                 FROM road_trip_track_point WHERE user_id = ? AND road_trip_id = ? AND recorded_at >= ?
+                 ORDER BY sequence_no""",
+            { rs, _ ->
+                val time = rs.getTimestamp("recorded_at").toInstant()
+                io.tripventory.shared.autopilot.AutopilotSample(
+                    sampleId = rs.getString("client_sample_id"), sessionId = tripId.toString(),
+                    accountId = userId.toString(), sequenceNo = rs.getLong("sequence_no"),
+                    epochMillis = time.toEpochMilli(), zoneId = "UTC",
+                    localDate = LocalDate.ofInstant(time, java.time.ZoneOffset.UTC).toString(),
+                    latitude = rs.getDouble("latitude"), longitude = rs.getDouble("longitude"),
+                    accuracyMeters = rs.getDouble("accuracy_meters"),
+                    altitudeMeters = rs.getDouble("altitude_meters").takeUnless { rs.wasNull() },
+                    speedMps = rs.getDouble("speed_mps").takeUnless { rs.wasNull() },
+                    discontinuityBefore = rs.getBoolean("discontinuity_before")
+                )
+            }, userId, tripId, Timestamp.from(finishInstant)
+        ).filter { !request.startNextTrip || it.epochMillis < endMs }
+        val hint = io.tripventory.shared.autopilot.GeoContextHint(activeFlightMatchId = flightId.toString())
+        val legs = io.tripventory.shared.autopilot.TransportClassifier().segment(
+            tripId.toString(), points, points.associate { it.sampleId to hint }
+        ).filter { leg ->
+            leg.mode == io.tripventory.shared.autopilot.AutopilotMode.PLANE &&
+                leg.endSequenceNo > leg.startSequenceNo && existing.none {
+                    it.startSequenceNo <= leg.endSequenceNo && it.endSequenceNo >= leg.startSequenceNo
+                }
+        }
+        // Keep the link in the edit record even when the cabin had no GPS reception.
+        for (leg in legs) {
+            val linkId = UUID.nameUUIDFromBytes("flight-link:$userId:$tripId:$flightId:${leg.startSequenceNo}".toByteArray())
+            jdbc.update(
+                """INSERT INTO road_trip_segment(
+                       id, user_id, trip_id, mode, confidence, reason, rules_version, provenance,
+                       start_epoch_ms, end_epoch_ms, start_zone_id, end_zone_id, start_local_date, end_local_date,
+                       start_sequence_no, end_sequence_no, distance_meters, linked_flight_id, row_version
+                   ) VALUES (?, ?, ?, 'PLANE', ?, 'SMART_FLIGHT_SPLIT', ?, 'INFERRED',
+                             ?, ?, 'UTC', 'UTC', ?, ?, ?, ?, ?, ?, 1)""",
+                linkId, userId, tripId, leg.confidence, leg.rulesVersion,
+                leg.startEpochMillis, leg.endEpochMillis, leg.startLocalDate, leg.endLocalDate,
+                leg.startSequenceNo, leg.endSequenceNo, leg.distanceMeters, flightId
+            )
+        }
 
         var nextTripId: UUID? = null
         if (request.startNextTrip && request.nextTripStartEpochMillis != null) {
@@ -365,6 +401,20 @@ class RoadTripSegmentService(
                 nextTripId, nextAct, userId,
                 request.nextTripTitle?.trim()?.takeIf { it.isNotEmpty() }?.take(140) ?: "Next leg",
                 Timestamp.from(nextStart)
+            )
+            // Move, rather than duplicate, the landing fix and any accepted tail. This
+            // transaction shares the source row lock with road-trip append.
+            jdbc.update(
+                """WITH tail AS (
+                       SELECT id, row_number() OVER (ORDER BY sequence_no) - 1 AS new_seq
+                         FROM road_trip_track_point
+                        WHERE user_id = ? AND road_trip_id = ? AND recorded_at >= ?
+                   )
+                   UPDATE road_trip_track_point p
+                      SET road_trip_id = ?, sequence_no = tail.new_seq,
+                          discontinuity_before = p.discontinuity_before OR tail.new_seq = 0
+                     FROM tail WHERE p.id = tail.id AND p.user_id = ? AND p.road_trip_id = ?""",
+                userId, tripId, Timestamp.from(nextStart), nextTripId, userId, tripId
             )
         }
         recordEditOp(userId, tripId, mutationId, "FLIGHT_SPLIT", mapOf("flightId" to flightId.toString(), "nextTripId" to (nextTripId?.toString() ?: ""),

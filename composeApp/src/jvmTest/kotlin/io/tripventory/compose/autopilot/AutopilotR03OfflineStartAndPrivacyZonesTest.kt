@@ -137,6 +137,7 @@ class AutopilotR03OfflineStartAndPrivacyZonesTest {
 
     @Test
     fun offlineFlightTraceSurvivesSplitAndRestartWithoutUploading() = runTest {
+        var now = 1_783_670_400_000L
         val storage = SessionCacheStorage()
         val outbox = OfflineOutbox(storage, "acct-r03")
         val readCache = OfflineReadCache(storage, "acct-r03")
@@ -170,29 +171,46 @@ class AutopilotR03OfflineStartAndPrivacyZonesTest {
             languageTagProvider = { "en" },
             stringsProvider = { strings },
             flushQueue = {},
-            clockMs = { 1_783_670_400_000L }
+            clockMs = { now }
         )
 
         val first = controller()
         first.saveConsentsAndStart(AutopilotConsentMatrix(exactTrackRecording = true, landingDetection = true))
+        testScheduler.runCurrent()
+        first.updatePreferences(first.prefs.copy(autoFinishOnFlight = true, autoStartAfterFlight = true,
+            flightSplitPolicy = "NEW_TRIP_AFTER_DESTINATION_FLIGHT"))
         testScheduler.runCurrent()
         val trip = checkNotNull(first.captureSession?.trip)
         val start = 1_783_670_400_000L
         first.seedPlannedFlightsForSession(listOf(io.tripventory.shared.autopilot.PlannedFlightWindow(
             "flight-1", "BGY", 45.67, 9.70, "ALC", 38.28, -0.56, start - 60_000L, start + 7_200_000L
         )))
+        recorder.emit(DeviceLocationSample("00000000-0000-4000-8000-000000000030",
+            "2026-07-10T08:00:00Z", 45.67, 9.70, 5.0, speedMetersPerSecond = 2.0))
+        testScheduler.runCurrent()
         repeat(5) { index ->
+            now = start + 1_800_000L + index * 1_000L
             recorder.emit(DeviceLocationSample("00000000-0000-4000-8000-00000000004$index",
-                "2026-07-10T08:00:0${index}Z", 44.0, 9.0 + index * 0.003, 5.0))
+                "2026-07-10T08:30:0${index}Z", 44.0, 9.0 + index * 0.003, 5.0, speedMetersPerSecond = 240.0))
             testScheduler.runCurrent()
         }
-        first.executeFlightSplit("flight-1", start, false)
+        now = start + 7_200_000L
+        val landingId = "00000000-0000-4000-8000-000000000050"
+        recorder.emit(DeviceLocationSample(landingId, "2026-07-10T10:00:00Z", 38.28, -0.56, 5.0,
+            speedMetersPerSecond = 3.0))
         testScheduler.runCurrent()
-        assertFalse(recorder.active)
+        assertTrue(recorder.active)
+        val nextId = checkNotNull(first.captureSession?.trip?.id)
+        assertTrue(nextId != trip.id)
+        assertEquals(landingId, first.captureSession!!.currentSamples.single().sampleId)
+        assertEquals(0L, first.captureSession!!.currentSamples.single().sequenceNo)
         assertTrue(api.attempts.isEmpty())
         assertTrue(outbox.pending().isEmpty())
         val restored = controller()
         restored.loadTripDetails(restored.trips.single { it.id == trip.id })
+        assertTrue(restored.effectiveSamples().none { it.sampleId == landingId })
+        assertEquals(6, restored.effectiveSamples().size)
+        assertEquals(landingId, restored.captureSession!!.loadAllDurableSamples(nextId).single().sampleId)
         val segments = restored.effectiveSegments()
         val projection = io.tripventory.shared.autopilot.AutopilotPublicProjection.build(
             "", segments, restored.effectiveSamples(), emptyList()

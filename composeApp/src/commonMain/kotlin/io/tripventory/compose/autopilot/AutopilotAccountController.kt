@@ -273,7 +273,18 @@ class AutopilotAccountController(
         observersStarted = true
         autoVisitEngine?.let { engine ->
             scope.launch {
-                engine.snapshot.collect { recomputeDerivedPanels() }
+                engine.snapshot.collect { snapshot ->
+                    val session = captureSession
+                    val active = session?.trip
+                    if (session != null && active != null && session.running && incognitoPreset == null) {
+                        for (arrival in snapshot.arrivals) {
+                            discoveryProjector.captureArrival(arrival, active, trips, session.currentSamples,
+                                session.liveSegments, privacyZones, cachedPlacesById[arrival.placeId],
+                                exploreStore.snapshot.value.state)
+                        }
+                    }
+                    recomputeDerivedPanels()
+                }
             }
         }
         scope.launch {
@@ -452,11 +463,14 @@ class AutopilotAccountController(
                 }
                 val masks = (segments + recorded).filter { it.isPrivate }.distinct()
                 val authoritative = recorded.filterNot { it.isPrivate }
-                val localAir = segments.filter { it.mode == AutopilotMode.PLANE && !it.isPrivate }
-                segments = if (authoritative.isEmpty()) segments.filterNot { it.isPrivate } + masks
-                else authoritative + localAir.filter { leg ->
+                val observed = if (segments.isEmpty() && samples.isNotEmpty() &&
+                    authoritative.all { it.reason == "SMART_FLIGHT_SPLIT" }) {
+                    val hints = samples.associate { it.sampleId to resolver.resolve(it) }
+                    io.tripventory.shared.autopilot.TransportClassifier().segment(trip.id, samples, hints)
+                } else segments.filterNot { it.isPrivate }
+                segments = (authoritative + observed.filter { leg ->
                     authoritative.none { it.startSequenceNo <= leg.endSequenceNo && it.endSequenceNo >= leg.startSequenceNo }
-                } + masks
+                } + masks).sortedBy { it.startSequenceNo }
             }
             if (segments.isEmpty() && samples.isNotEmpty()) {
                 val hints = samples.associate { it.sampleId to resolver.resolve(it) }
@@ -771,14 +785,26 @@ class AutopilotAccountController(
         scope.launch { recomputeDerivedPanels() }
     }
 
+    private var refreshJob: kotlinx.coroutines.Job? = null
+    private var refreshRequested = false
+    private fun scheduleGpsRefresh() {
+        refreshRequested = true
+        if (refreshJob?.isActive == true) return
+        refreshJob = scope.launch {
+            while (refreshRequested) {
+                kotlinx.coroutines.delay(250)
+                refreshRequested = false
+                recomputeDerivedPanels()
+            }
+        }
+    }
+
     internal fun onLiveSample(sample: AutopilotSample) {
         val session = captureSession ?: return
         val tripId = session.trip?.id ?: return
         if (!session.running || sample.sessionId != tripId || splitPending) return
-        if (!consents.landingDetection) {
-            scope.launch { recomputeDerivedPanels() }
-            return
-        }
+        scheduleGpsRefresh()
+        if (!consents.landingDetection) return
         val result = flightCoordinator.evaluate(
             activeTripId = tripId,
             plannedFlights = cachedPlannedFlights,
@@ -790,7 +816,6 @@ class AutopilotAccountController(
             nowMs = sample.epochMillis
         )
         handleFlightEvaluationResult(result)
-        scope.launch { recomputeDerivedPanels() }
     }
 
     fun evaluateFlights(
@@ -869,6 +894,7 @@ class AutopilotAccountController(
             finishAtEpochMillis = finishAtMs,
             startNextTrip = landing != null,
             nextTripStartEpochMillis = landing,
+            nextTripTitle = cachedPlannedFlights.singleOrNull { it.segmentId == flightSegmentId }?.arrivalIata,
             clientMutationId = flightCoordinator.deterministicKey(tripId, flightSegmentId, finishAtMs)
         ))
     }
@@ -894,8 +920,17 @@ class AutopilotAccountController(
                 check(consents.exactTrackRecording && incognitoPreset == null && session.trip?.id == tripId)
                 var next: RoadTripDto? = null
                 var applied = false
-                session.finish(roadTripApi, FinishReason.FLIGHT_SPLIT, request.finishAtEpochMillis, tripId) { local ->
+                val handoff = mutableListOf<io.tripventory.compose.DeviceLocationSample?>()
+                val landingMs = request.nextTripStartEpochMillis
+                val sink: ((io.tripventory.compose.DeviceLocationSample?) -> Unit)? = if (landingMs == null) null else { fix ->
+                    if (consents.exactTrackRecording && incognitoPreset == null &&
+                        (fix == null || (parseInstantMs(fix.recordedAt) ?: Long.MIN_VALUE) >= landingMs)) {
+                        handoff.add(fix)
+                    }
+                }
+                session.finish(roadTripApi, FinishReason.FLIGHT_SPLIT, request.finishAtEpochMillis, tripId, sink) { local ->
                     check(consents.exactTrackRecording && incognitoPreset == null)
+                    request.nextTripStartEpochMillis?.let { session.localTrackStore.checkLandingBoundary(tripId, it) }
                     val nextId = if (local) {
                         if (request.startNextTrip) "$tripId:after:${request.flightSegmentId}" else null
                     } else {
@@ -909,7 +944,8 @@ class AutopilotAccountController(
                     if (nextId != null) {
                         val start = checkNotNull(request.nextTripStartEpochMillis)
                         val created = localOnlyTripDto(start).copy(id = nextId, title = request.nextTripTitle ?: "Next leg")
-                        session.localTrackStore.ensureTripRegistered(created, localOnly = local, nowMs = clockMs())
+                        check(consents.exactTrackRecording && incognitoPreset == null && session.trip?.id == tripId)
+                        session.localTrackStore.moveLandingFixes(tripId, created, start, local, request.clientMutationId, clockMs())
                         next = created
                     }
                     applied = true
@@ -924,6 +960,7 @@ class AutopilotAccountController(
                     session.restore(created)
                     session.begin(languageTagProvider(), stringsProvider())
                     if (!session.running) lastError = session.message
+                    else session.replayLandingFixes(created.id, handoff, stringsProvider())
                 }
                 trips = mergeLocalAndRemoteTrips(trips.filterNot { it.id == tripId || it.id == created?.id })
                 if (created == null && selectedTrip?.id == tripId) {
@@ -1121,13 +1158,18 @@ class AutopilotAccountController(
 
     fun cancelExport() { AutopilotMediaExporter.cancel() }
 
+    private var candidateCatalogue: List<io.tripventory.shared.api.PlaceSnapshotEntryDto>? = null
+    private var candidateSeen = emptySet<String>()
+    private var candidateWants = emptySet<String>()
+    private var cachedCandidates = emptyList<RadarCandidate>()
+
     private suspend fun recomputeDerivedPanels() {
-        val explore = exploreStore.snapshot.value.state
-        val activeWantIds = explore.wantEpisodesByPlace.filterValues { eps -> eps.any { it.isOpen } }.keys
         if (cachedAllPlaces.isEmpty()) {
             val loaded = runCatching { placeCatalogue.all() }.getOrDefault(emptyList())
             if (loaded.isNotEmpty()) { cachedAllPlaces = loaded; cachedPlacesById = loaded.associateBy { it.geoEntityId } }
         }
+        val explore = exploreStore.snapshot.value.state
+        val activeWantIds = explore.wantEpisodesByPlace.filterValues { eps -> eps.any { it.isOpen } }.keys
         val curSamples = effectiveSamples(); val curSegs = effectiveSegments()
         val anchor = curSamples.lastOrNull { sample ->
             privacyZones.none { it.contains(sample.latitude, sample.longitude) } &&
@@ -1137,11 +1179,19 @@ class AutopilotAccountController(
         val arrivals = autoVisitEngine?.snapshot?.value?.arrivals.orEmpty()
         val suggestions = autoVisitEngine?.snapshot?.value?.suggestions.orEmpty()
         val lifetimeSeenIds = explore.footprintBeenIds + arrivals.map { it.placeId }
-        val candidates = cachedAllPlaces.mapNotNull { p ->
-            val lat = p.latitude ?: return@mapNotNull null; val lon = p.longitude ?: return@mapNotNull null
-            RadarCandidate(p.geoEntityId, p.name, lat, lon, p.categoryCode ?: p.entityType,
-                p.explore?.publishedScore?.score?.totalTenThousandths?.div(10_000.0), p.geoEntityId in lifetimeSeenIds, p.geoEntityId in activeWantIds)
+        if (candidateCatalogue !== cachedAllPlaces || candidateSeen != lifetimeSeenIds || candidateWants != activeWantIds) {
+            cachedCandidates = cachedAllPlaces.mapNotNull { p ->
+                val lat = p.latitude ?: return@mapNotNull null
+                val lon = p.longitude ?: return@mapNotNull null
+                RadarCandidate(p.geoEntityId, p.name, lat, lon, p.categoryCode ?: p.entityType,
+                    p.explore?.publishedScore?.score?.totalTenThousandths?.div(10_000.0),
+                    p.geoEntityId in lifetimeSeenIds, p.geoEntityId in activeWantIds)
+            }
+            candidateCatalogue = cachedAllPlaces
+            candidateSeen = lifetimeSeenIds
+            candidateWants = activeWantIds.toSet()
         }
+        val candidates = cachedCandidates
         nearbyCandidates = if (anchor != null) {
             radarEngine.filter(candidates, anchor.latitude, anchor.longitude, captureSession?.currentMode ?: AutopilotMode.CAR, clockMs(), RadarFilter(maxDistanceKm = 120.0)).map { it.first }.take(40)
         } else candidates.sortedByDescending { it.score ?: -1.0 }.take(20)

@@ -39,7 +39,9 @@ data class LocalTrackManifest(
     val lastLat: Double? = null,
     val lastLon: Double? = null,
     val lastUpdatedAtMs: Long = 0L,
-    val rowVersion: Long = 1L
+    val rowVersion: Long = 1L,
+    val splitBeforeMs: Long? = null,
+    val splitMutation: String? = null
 ) {
     fun toRoadTripDto(): RoadTripDto = RoadTripDto(
         id = tripId,
@@ -334,7 +336,9 @@ class AutopilotLocalTrackStore(
     fun loadSegments(tripId: String): List<AutopilotSegment> {
         val raw = storage?.getStringOrNull(segKey(tripId))
         if (raw != null) {
-            return runCatching { json.decodeFromString<List<AutopilotSegment>>(raw) }.getOrDefault(emptyList())
+            val decoded = runCatching { json.decodeFromString<List<AutopilotSegment>>(raw) }.getOrDefault(emptyList())
+            val cutoff = manifests[tripId]?.splitBeforeMs ?: return decoded
+            return decoded.filter { it.isPrivate || it.endEpochMillis < cutoff }
         }
         migrateLegacyIfPresent(tripId)
         val migratedRaw = storage?.getStringOrNull(segKey(tripId)) ?: return emptyList()
@@ -348,6 +352,7 @@ class AutopilotLocalTrackStore(
         for (idx in 0 until manifest.chunkCount) {
             val chunk = readVerifiedChunk(tripId, idx) ?: continue
             for (s in chunk) {
+                if (manifest.splitBeforeMs != null && s.epochMillis >= manifest.splitBeforeMs) continue
                 if (seenIds.add(s.sampleId)) out.add(s)
             }
         }
@@ -361,11 +366,91 @@ class AutopilotLocalTrackStore(
         for (idx in (manifest.chunkCount - 1) downTo 0) {
             val chunk = readVerifiedChunk(tripId, idx) ?: continue
             for (i in (chunk.size - 1) downTo 0) {
+                if (manifest.splitBeforeMs != null && chunk[i].epochMillis >= manifest.splitBeforeMs) continue
                 tail.addFirst(chunk[i])
                 if (tail.size >= maxCount) return tail.toList()
             }
         }
         return tail.toList()
+    }
+
+    fun checkLandingBoundary(sourceId: String, landingMs: Long) {
+        val raw = storage?.getStringOrNull(segKey(sourceId)) ?: return
+        val segments = json.decodeFromString<List<AutopilotSegment>>(raw)
+        check(segments.none { (it.isPrivate || it.manualOverride) && it.endEpochMillis >= landingMs }) {
+            "Review private or edited segments at the landing boundary"
+        }
+    }
+
+    /** Publish the new leg and the source cutoff together, after verifying the destination chunks. */
+    suspend fun moveLandingFixes(
+        sourceId: String, destination: RoadTripDto, landingMs: Long, localOnly: Boolean,
+        mutation: String, nowMs: Long
+    ) {
+        val store = checkNotNull(storage)
+        val old = checkNotNull(manifests[sourceId])
+        if (old.splitMutation == mutation) {
+            check(old.splitBeforeMs == landingMs && manifests.containsKey(destination.id))
+            return
+        }
+        check(old.splitMutation == null && sourceId != destination.id && !manifests.containsKey(destination.id))
+        val fixes = loadAllSamples(sourceId)
+        check(fixes.size.toLong() == old.sampleCount) { "Incomplete source track" }
+        val before = fixes.takeWhile { it.epochMillis < landingMs }
+        val after = fixes.drop(before.size).mapIndexed { index, fix ->
+            check(fix.epochMillis >= landingMs && fix.accountId == accountId && fix.sessionId == sourceId)
+            fix.copy(sessionId = destination.id, sequenceNo = index.toLong(),
+                discontinuityBefore = index == 0 || fix.discontinuityBefore)
+        }
+        val oldSegments = loadSegments(sourceId)
+        check(oldSegments.none { (it.isPrivate || it.manualOverride) && it.endEpochMillis >= landingMs }) {
+            "Review private or edited segments at the landing boundary"
+        }
+        check(old.chunkCount == (fixes.size + chunkSize - 1) / chunkSize)
+        val chunks = after.chunked(chunkSize)
+        suspend fun verified(key: String, bytes: String) {
+            store.putString(key, bytes)
+            val ok = store.awaitPersistenceFor(setOf(key)) ?: run { store.awaitPersistence(); true }
+            check(ok && store.getPrimaryStringOrNull(key) == bytes) { "Flight split storage failed" }
+        }
+        for ((index, group) in chunks.withIndex()) {
+            verified(chunkKey(destination.id, index), encodeChunk(index, group))
+        }
+        val ground = io.tripventory.shared.autopilot.TransportClassifier().segment(destination.id, after)
+        verified(segKey(destination.id), json.encodeToString(ground))
+        val next = LocalTrackManifest(
+            tripId = destination.id, activityId = destination.activityId, title = destination.title,
+            startedAt = destination.startedAt, localOnly = localOnly || old.localOnly,
+            chunkCount = chunks.size, sampleCount = after.size.toLong(),
+            lastSequenceNo = after.lastOrNull()?.sequenceNo ?: -1L,
+            distanceMeters = ground.sumOf { it.distanceMeters },
+            lastLat = after.lastOrNull()?.latitude, lastLon = after.lastOrNull()?.longitude,
+            lastUpdatedAtMs = nowMs
+        )
+        val prior = old.copy(
+            chunkCount = (before.size + chunkSize - 1) / chunkSize,
+            sampleCount = before.size.toLong(), lastSequenceNo = before.lastOrNull()?.sequenceNo ?: -1L,
+            lastLat = before.lastOrNull()?.latitude, lastLon = before.lastOrNull()?.longitude,
+            splitBeforeMs = landingMs, splitMutation = mutation,
+            distanceMeters = oldSegments.filter { !it.isPrivate && it.endEpochMillis < landingMs &&
+                it.mode != io.tripventory.shared.autopilot.AutopilotMode.PLANE }.sumOf { it.distanceMeters }
+        )
+        val updated = manifests.toMutableMap()
+        updated[sourceId] = prior
+        updated[destination.id] = next
+        verified(indexKey, json.encodeToString(LocalTrackIndexEnvelope(updated)))
+        manifests = updated
+        cachedTripId = null
+        // The committed manifest already fences reads if interrupted during cleanup.
+        if (after.isNotEmpty()) {
+            val first = before.size / chunkSize
+            for (index in first until old.chunkCount) {
+                val key = chunkKey(sourceId, index)
+                if (index == first && before.size % chunkSize != 0) {
+                    verified(key, encodeChunk(index, before.takeLast(before.size % chunkSize)))
+                } else store.remove(key)
+            }
+        }
     }
 
     fun markFinished(tripId: String, endedAtIso: String, nowMs: Long) {

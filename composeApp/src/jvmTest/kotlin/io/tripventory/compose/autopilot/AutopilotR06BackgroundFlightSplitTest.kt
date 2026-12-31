@@ -135,6 +135,15 @@ class AutopilotR06BackgroundFlightSplitTest {
         val cXfer = AutopilotFlightCoordinator()
         cXfer.evaluate("t1", listOf(leg1, leg2), FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, true, true, depFix, listOf(depFix), depFix.epochMillis)
         val rx = cXfer.evaluate("t1", listOf(leg1, leg2), FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, true, true, leg1Arr, listOf(depFix, leg1Arr), leg1Arr.epochMillis)
-        assertTrue(rx.outcome is FlightSplitOutcome.SplitExecuted || rx.outcome is FlightSplitOutcome.CandidatePrompt)
+        assertFalse(rx.shouldAutoExecute)
+        assertTrue(rx.outcome is FlightSplitOutcome.NoSplit || rx.outcome is FlightSplitOutcome.CandidatePrompt)
+        val gate = sampleAt(4, leg2.scheduledDepartureMs - 600_000L, 45.63, 8.72, 1.0)
+        val destination = sampleAt(5, leg2.scheduledArrivalMs, 38.282, -0.558, 2.0)
+        cXfer.evaluate("t1", listOf(leg1, leg2), FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT,
+            true, true, gate, listOf(gate), gate.epochMillis)
+        val last = cXfer.evaluate("t1", listOf(leg1, leg2), FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT,
+            true, true, destination, listOf(gate, destination), destination.epochMillis)
+        assertEquals("l2", (last.outcome as FlightSplitOutcome.SplitExecuted).linkedFlightSegmentId)
+        assertTrue(last.shouldAutoExecute)
     }
 }

@@ -1029,8 +1029,12 @@ jobs:
           docker compose pull postgres &
           pull_pid=$!
           # The hosted image normally has apt indexes already; refresh only if installation fails.
-          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 ||
-            (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2)
+          media_tools=()
+          if [[ "$TRIPVENTORY_E2E_BROWSER" == chromium && ( "$TRIPVENTORY_E2E_SHARD" == discovery || "$TRIPVENTORY_E2E_SHARD" == all ) ]]; then
+            media_tools=(ffmpeg)
+          fi
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 "${media_tools[@]}" ||
+            (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 "${media_tools[@]}")
           wait "$pull_pid"
       - name: Run PostGIS-backed web E2E
         run: |

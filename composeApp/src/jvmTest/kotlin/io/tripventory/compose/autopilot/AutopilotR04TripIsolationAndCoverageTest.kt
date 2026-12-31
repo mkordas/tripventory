@@ -61,6 +61,32 @@ class AutopilotR04TripIsolationAndCoverageTest {
     }
 
     @Test
+    fun activeArrivalNeedsUniqueDateAndLocationAndSurvivesConsumption() {
+        val storage = SessionCacheStorage()
+        val projector = AutopilotDiscoveryProjector(storage, "local", TripRecapAndCoverageEngine())
+        val trip = RoadTripDto("t", "drive", "Garda", "GPS_RECORDING", "RECORDING",
+            startedAt = "2026-07-10T08:00:00Z", rowVersion = 1L, createdAt = "2026-07-10T08:00:00Z")
+        val arrival = io.tripventory.compose.autovisit.AutoVisitArrival(detectionId = "d", visitId = "v",
+            activityId = "visit", placeId = "castle", localDate = "2026-07-10")
+        val fix = io.tripventory.shared.autopilot.AutopilotSample("fix", "t", "local", 0L,
+            1_783_670_400_000L, "Europe/Rome", "2026-07-10", 45.76, 10.81, 5.0)
+        val place = ratedPlace("castle", "Castle", "ITA", 9.8)
+        fun capture(trips: List<RoadTripDto>, lon: Double) = projector.captureArrival(
+            arrival, trip, trips, listOf(fix.copy(longitude = lon)), emptyList(), emptyList(), place,
+            ExploreState(footprintBeenIds = setOf("castle"))
+        )
+        capture(listOf(trip, trip.copy(id = "other", activityId = "other")), 10.81)
+        capture(listOf(trip), 9.0)
+        assertTrue(projector.episodesForTrip("t").isEmpty())
+        repeat(2) { capture(listOf(trip), 10.81) }
+        val persisted = AutopilotDiscoveryProjector(storage, "local", TripRecapAndCoverageEngine())
+        val episode = persisted.episodesForTrip("t").single()
+        assertEquals("v", episode.visitId)
+        assertFalse(episode.wasAlreadyBeenBeforeTrip)
+        assertTrue(AutopilotDiscoveryProjector(storage, "other", TripRecapAndCoverageEngine()).episodesForTrip("t").isEmpty())
+    }
+
+    @Test
     fun tripDiscoveriesIsolateHistorical99AndTrack84To98ToUndoAcrossRestart() {
         val storage = SessionCacheStorage()
         val projector = AutopilotDiscoveryProjector(storage, "acct-r04", TripRecapAndCoverageEngine())

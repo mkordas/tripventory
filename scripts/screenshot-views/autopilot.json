@@ -5,6 +5,8 @@
     ["autopilot-live-desktop", "desktop"],
     ["autopilot-live-mobile", "mobile"],
     ["autopilot-live-3d-desktop", "desktop"],
+    ["autopilot-flight-desktop", "desktop"],
+    ["autopilot-flight-mobile", "mobile"],
     ["autopilot-segments-desktop", "desktop"],
     ["autopilot-recap-desktop", "desktop"],
     ["autopilot-together-guest-desktop", "desktop"],

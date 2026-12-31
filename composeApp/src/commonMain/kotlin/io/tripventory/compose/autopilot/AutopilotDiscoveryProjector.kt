@@ -106,6 +106,53 @@ class AutopilotDiscoveryProjector(
         persist()
     }
 
+    /** A visit activity normally has its own ID, distinct from the recording activity.
+     * Bind only with matching on-device evidence and an unambiguous owner. */
+    fun captureArrival(
+        arrival: AutoVisitArrival, active: RoadTripDto, trips: List<RoadTripDto>,
+        samples: List<io.tripventory.shared.autopilot.AutopilotSample>,
+        segments: List<AutopilotSegment>, zones: List<io.tripventory.shared.autopilot.LocalPrivacyZone>,
+        place: PlaceSnapshotEntryDto?, explore: ExploreState
+    ) {
+        val id = "arr-${arrival.visitId}"
+        if (id in undoneEpisodeIds || byTrip.values.any { entries -> entries.any { it.visitId == arrival.visitId } }) return
+        val owner = trips.firstOrNull { it.activityId.isNotBlank() && it.activityId == arrival.activityId }
+        if (owner != null && owner.id != active.id) return
+        val direct = active.activityId.isNotBlank() && arrival.activityId == active.activityId
+        if (!direct) {
+            val lat = place?.latitude ?: return
+            val lon = place.longitude ?: return
+            if (lat == 0.0 && lon == 0.0 || zones.any { it.contains(lat, lon) }) return
+            if (trips.any { other ->
+                other.id != active.id && (other.startedAt?.take(10) ?: "") <= arrival.localDate &&
+                    (other.endedAt?.take(10) ?: "9999-12-31") >= arrival.localDate
+            }) return
+            val nearby = samples.any { fix ->
+                fix.sessionId == active.id && fix.localDate == arrival.localDate && fix.accuracyMeters in 0.0..50.0 &&
+                    !fix.isMock && zones.none { it.contains(fix.latitude, fix.longitude) } &&
+                    segments.none { (it.isPrivate || it.mode == io.tripventory.shared.autopilot.AutopilotMode.PLANE) &&
+                        (fix.sequenceNo in it.startSequenceNo..it.endSequenceNo ||
+                            fix.epochMillis in it.startEpochMillis..it.endEpochMillis) } &&
+                    io.tripventory.shared.autopilot.AutopilotGeo.distanceMeters(lat, lon, fix.latitude, fix.longitude) <= 100.0
+            }
+            if (!nearby) return
+        }
+        recordEpisode(TripDiscoveryEpisode(
+            episodeId = id, tripId = active.id, geoEntityId = arrival.placeId, visitId = arrival.visitId,
+            localDate = arrival.localDate, wasAlreadyBeenBeforeTrip = priorVisit(arrival, explore)
+        ))
+    }
+
+    private fun priorVisit(arrival: AutoVisitArrival, explore: ExploreState): Boolean {
+        val evidence = explore.evidencesByPlace[arrival.placeId].orEmpty().filter { it.active }
+        val earlier = evidence.any { it.evidenceId != arrival.visitId && it.evidenceId != arrival.activityId &&
+            it.latestKnownDate?.toString()?.let { date -> date < arrival.localDate } == true }
+        return earlier || byTrip.values.any { entries -> entries.any { previous ->
+            previous.confirmed && previous.episodeId !in undoneEpisodeIds && previous.visitId != arrival.visitId &&
+                previous.geoEntityId == arrival.placeId && previous.localDate?.let { it < arrival.localDate } == true
+        } }
+    }
+
     /**
      * Build discoveries strictly for [trip] (or empty when [trip] is null).
      *
@@ -171,8 +218,7 @@ class AutopilotDiscoveryProjector(
                     tid != trip.id && eps.any { it.visitId == arr.visitId }
                 }
                 if (!alreadyInOtherTrip) {
-                    val alreadyBeenBefore = arr.placeId in explore.footprintBeenIds &&
-                        !mergedEpisodes.values.any { it.geoEntityId == arr.placeId && !it.wasAlreadyBeenBeforeTrip }
+                    val alreadyBeenBefore = priorVisit(arr, explore)
                     mergedEpisodes[epId] = TripDiscoveryEpisode(
                         episodeId = epId,
                         tripId = trip.id,
@@ -184,6 +230,7 @@ class AutopilotDiscoveryProjector(
                         localDate = arr.localDate,
                         wasAlreadyBeenBeforeTrip = alreadyBeenBefore
                     )
+                    if (ownedByActivity) recordEpisode(mergedEpisodes.getValue(epId))
                     currentTripVisitIds += arr.visitId
                 }
             }
@@ -227,7 +274,13 @@ class AutopilotDiscoveryProjector(
                 val lat = place.latitude
                 val lon = place.longitude
                 val hasCoords = lat != null && lon != null && lat.isFinite() && lon.isFinite() && (lat != 0.0 || lon != 0.0)
-                val isFirst = !ep.wasAlreadyBeenBeforeTrip && ep.geoEntityId !in priorLifetimeBeenIds
+                val earlierEvidence = ep.localDate?.let { date ->
+                        explore.evidencesByPlace[ep.geoEntityId].orEmpty().any { row ->
+                            row.active && row.evidenceId != ep.visitId &&
+                                row.latestKnownDate?.toString()?.let { it < date } == true
+                        }
+                    } == true
+                val isFirst = !earlierEvidence && !ep.wasAlreadyBeenBeforeTrip && ep.geoEntityId !in priorLifetimeBeenIds
                 ConfirmedDiscoveryFact(
                     geoEntityId = ep.geoEntityId,
                     name = name,
