@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.window.ComposeUIViewController
 import io.tripventory.compose.autovisit.AutoVisitRuntime
 import io.tripventory.compose.autovisit.IosTravelModeMonitor
@@ -18,9 +20,11 @@ fun MainViewController(): UIViewController {
     if (AutoVisitRuntime.foregroundSource == null) AutoVisitRuntime.foregroundSource = iosTravelModeMonitor
     if (AutoVisitRuntime.travelMode == null) AutoVisitRuntime.travelMode = iosTravelModeMonitor
     return ComposeUIViewController {
+        val locationRecorder = remember { IosDeviceLocationRecorder() }
+        DisposableEffect(locationRecorder) { onDispose { locationRecorder.stop() } }
         App(
             googleAuthProvider = platformGoogleAuthProvider(),
-            locationRecorder = IosDeviceLocationRecorder()
+            locationRecorder = locationRecorder
         )
     }
 }

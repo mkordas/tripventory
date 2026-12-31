@@ -46,10 +46,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
+
+/** Each independent authenticated read has a foreground bound, never a synthetic empty result. */
+internal const val FLIGHT_HISTORY_SOURCE_TIMEOUT_MS = 15_000L
 
 /** Availability of both saved-flight sources; an empty list is not proof of an empty history. */
 internal enum class FlightHistoryAvailability {
@@ -382,21 +386,27 @@ internal class AppSessionController(
         try {
             loadMyFlightsForSessionLocked(session)
         } finally {
-            // A cancelled or superseded read must not leave the current owner spinning.
-            // Fresh timed rows can appear before the independent date source settles,
-            // but neither a provisional row nor a cancelled attempt proves a known total.
+            // A current-session cancellation, refused durable grant or superseded read
+            // can return before the final availability transition. This synchronous,
+            // non-suspending settlement owns the history mutex; it cannot grant a total
+            // or change another account's state. Already authorized timed rows remain usable.
             if (sessionActive(session) && _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING) {
-                val timedAllowed = !readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHTS)
-                val datesAllowed = !readCache.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS)
-                val authorizedRows = _state.value.savedFlights.filter { if (it.dateOnly) datesAllowed else timedAllowed }
-                _state.update { current -> AddFlightReducer.reduce(current, FlightsLoaded(authorizedRows)) }
-                val partial = authorizedRows.isNotEmpty() || (timedAllowed && timedHistoryKnown) ||
-                    (datesAllowed && dateOnlyHistoryKnown)
-                _flightHistoryAvailability.value = if (partial) FlightHistoryAvailability.PARTIAL
-                    else FlightHistoryAvailability.UNAVAILABLE
+                val hasAuthorizedRows = _state.value.savedFlights.any { row ->
+                    !readCache.privateReadDenied(if (row.dateOnly) OfflineReadCache.KEY_DATE_ONLY_FLIGHTS else OfflineReadCache.KEY_FLIGHTS)
+                }
+                val hasAuthorizedLane = (timedHistoryKnown && !readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHTS)) ||
+                    (dateOnlyHistoryKnown && !readCache.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS))
+                _flightHistoryAvailability.value = if (hasAuthorizedRows || hasAuthorizedLane)
+                    FlightHistoryAvailability.PARTIAL else FlightHistoryAvailability.UNAVAILABLE
             }
         }
     }
+    // Bound a single idempotent GET, not the durable privacy recovery transaction.
+    // Parent cancellation still propagates; a 401/403 is never retried or converted
+    // to timeout, and the existing per-source attempt/session checks remain authoritative.
+    private suspend fun <T> readHistorySource(read: suspend () -> T): Result<T> =
+        withTimeoutOrNull(FLIGHT_HISTORY_SOURCE_TIMEOUT_MS) { cancellableRunCatching { read() } }
+            ?: Result.failure(IllegalStateException("Flight history source timed out"))
 
     private suspend fun loadMyFlightsForSessionLocked(session: Long) {
         // Each source is independent; a failed refresh must not erase the other source or its cached rows.
@@ -418,7 +428,7 @@ internal class AppSessionController(
             if (!sessionActive(session)) return
         }
         val timedAttempt = readCache.beginPrivateRead(timedKey)
-        val timed = cancellableRunCatching { flightApi.myFlights() }
+        val timed = readHistorySource { flightApi.myFlights() }
         val timedRecovery = readCache.privateReadDenied(timedKey) || readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE)
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (!sessionActive(session)) return
@@ -448,13 +458,14 @@ internal class AppSessionController(
         val freshTimedRows = timed.getOrNull()?.takeIf { it.isNotEmpty() }
         if (freshTimedRows != null && !timedRecovery && !readCache.privateReadDenied(timedKey) &&
             _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING && _state.value.savedFlights.isEmpty()) {
+            timedHistoryKnown = true
             _state.update { current -> AddFlightReducer.reduce(current, FlightsLoaded(freshTimedRows.map { it.toSavedOption() })) }
         }
         // Retire the previous generation before opening a new date-only attempt.
         lateDateReceipt?.cancel()
         lateDateReceipt = null
         val dateAttempt = readCache.beginPrivateRead(dateKey)
-        val dates = cancellableRunCatching { flightApi.myDateOnlyFlights() }
+        val dates = readHistorySource { flightApi.myDateOnlyFlights() }
         val dateRecovery = readCache.privateReadDenied(dateKey) || readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE)
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (!sessionActive(session)) return

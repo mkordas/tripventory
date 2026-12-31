@@ -9,6 +9,8 @@ import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
 import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
 import platform.CoreLocation.kCLAuthorizationStatusDenied
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
+import platform.CoreLocation.kCLErrorDenied
+import platform.CoreLocation.kCLErrorDomain
 import platform.CoreLocation.kCLLocationAccuracyBest
 import platform.Foundation.NSDate
 import platform.Foundation.NSError
@@ -23,14 +25,26 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalForeignApi::class)
 class IosDeviceLocationRecorder : DeviceLocationRecorder {
     private val manager = CLLocationManager()
-    private var sampleCallback: ((DeviceLocationSample) -> Unit)? = null
-    private var errorCallback: ((DeviceLocationError) -> Unit)? = null
     private var startedAtIso8601: String = ""
+    // All Core Location callbacks run on the manager's initialization runloop.
+    // Initial/passive callbacks are harmless until an explicit trip starts.
+    private val session = IosTripRecordingSession(
+        requestAlways = { manager.requestAlwaysAuthorization() },
+        startUpdates = { manager.startUpdatingLocation() },
+        stopUpdates = {
+            startedAtIso8601 = ""
+            manager.stopUpdatingLocation()
+        },
+    )
 
     // Keep an NSObject-based Objective-C delegate separate from the Kotlin recorder implementation.
     private val delegate = LocationManagerDelegate(
         onLocations = ::handleLocations,
-        onFailure = { errorCallback?.invoke(DeviceLocationError.PLATFORM_ERROR) },
+        onFailure = { error ->
+            if (error.domain == kCLErrorDomain && error.code == kCLErrorDenied) {
+                session.authorizationChanged(IosTripAuthorization.DENIED)
+            } else session.reportError(DeviceLocationError.PLATFORM_ERROR)
+        },
         onAuthorizationChanged = ::handleAuthorizationChanged
     )
 
@@ -44,20 +58,17 @@ class IosDeviceLocationRecorder : DeviceLocationRecorder {
     }
 
     override fun start(languageTag: String, onSample: (DeviceLocationSample) -> Unit, onError: (DeviceLocationError) -> Unit) {
-        sampleCallback = onSample
-        errorCallback = onError
+        session.begin(onSample, onError)
         startedAtIso8601 = Clock.System.now().minus(30.seconds).toString().toIso8601Seconds()
         handleAuthorizationChanged()
     }
 
     override fun stop() {
-        manager.stopUpdatingLocation()
-        sampleCallback = null
-        errorCallback = null
-        startedAtIso8601 = ""
+        session.stop()
     }
 
     private fun handleLocations(locations: List<*>) {
+        if (!session.isCollecting) return
         locations.filterIsInstance<CLLocation>().forEach { location ->
             if (location.horizontalAccuracy < 0.0) return@forEach
             val recordedAt = location.timestamp.toUtcIso8601()
@@ -65,7 +76,7 @@ class IosDeviceLocationRecorder : DeviceLocationRecorder {
             val coordinate = location.coordinate.useContents { latitude to longitude }
             val nowMs = Clock.System.now().toEpochMilliseconds()
             val sampleAgeMs = (nowMs - (location.timestamp.timeIntervalSince1970 * 1000.0).toLong()).coerceAtLeast(0L)
-            sampleCallback?.invoke(
+            session.deliver(
                 DeviceLocationSample(
                     clientSampleId = NSUUID().UUIDString,
                     recordedAt = recordedAt,
@@ -83,12 +94,13 @@ class IosDeviceLocationRecorder : DeviceLocationRecorder {
     }
 
     private fun handleAuthorizationChanged() {
-        when (CLLocationManager.authorizationStatus()) {
-            kCLAuthorizationStatusAuthorizedAlways -> manager.startUpdatingLocation()
-            kCLAuthorizationStatusAuthorizedWhenInUse, kCLAuthorizationStatusNotDetermined -> manager.requestAlwaysAuthorization()
-            kCLAuthorizationStatusDenied -> errorCallback?.invoke(DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED)
-            else -> errorCallback?.invoke(DeviceLocationError.IOS_LOCATION_ALWAYS_REQUIRED)
-        }
+        session.authorizationChanged(when (CLLocationManager.authorizationStatus()) {
+            kCLAuthorizationStatusAuthorizedAlways -> IosTripAuthorization.ALWAYS
+            kCLAuthorizationStatusAuthorizedWhenInUse -> IosTripAuthorization.WHEN_IN_USE
+            kCLAuthorizationStatusNotDetermined -> IosTripAuthorization.NOT_DETERMINED
+            kCLAuthorizationStatusDenied -> IosTripAuthorization.DENIED
+            else -> IosTripAuthorization.RESTRICTED
+        })
     }
 
     private fun NSDate.toUtcIso8601(): String = NSISO8601DateFormatter().stringFromDate(this)

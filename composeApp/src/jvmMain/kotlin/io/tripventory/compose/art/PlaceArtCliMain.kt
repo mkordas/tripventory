@@ -119,6 +119,8 @@ internal fun runPackCommand(args: List<String>, repoRoot: File = File(".")): Int
 internal fun runValidateCommand(args: List<String>, repoRoot: File = File(".")): Int {
     var shardArg: String? = null
     var finalMode = false
+    var featuredMode = false
+    var featuredReleaseMode = false
     var artRootOverride: File? = null
 
     var i = 0
@@ -126,25 +128,35 @@ internal fun runValidateCommand(args: List<String>, repoRoot: File = File(".")):
         when (val arg = args[i]) {
             "--shard" -> shardArg = args.getOrNull(++i) ?: return failArg("Missing value for --shard")
             "--final" -> finalMode = true
+            "--featured" -> featuredMode = true
+            "--featured-release" -> featuredReleaseMode = true
             "--art-root" -> artRootOverride = File(args.getOrNull(++i) ?: return failArg("Missing value for --art-root"))
             else -> return failArg("Unknown flag '$arg' for validate")
         }
         i++
     }
 
-    if ((shardArg == null) == !finalMode) {
-        return failArg("validate requires exactly one of --shard <name> or --final")
+    val selected = listOf(shardArg != null, finalMode, featuredMode, featuredReleaseMode).count { it }
+    if (selected != 1) {
+        return failArg("validate requires exactly one of --shard <name>, --final, --featured or --featured-release")
     }
 
-    val mode = if (finalMode) ValidateMode.Final else ValidateMode.Shard(shardArg!!)
+    val mode = when {
+        finalMode -> ValidateMode.Final
+        featuredMode || featuredReleaseMode -> ValidateMode.Featured
+        else -> ValidateMode.Shard(shardArg!!)
+    }
     val resolvedArtRoot = PlaceArtEditionLoader.resolveArtRoot(repoRoot, artRootOverride, shardArg)
+    var runtime: PlaceArtFeaturedEdition.RuntimeCoverage? = null
     val report = try {
         val edition = if (shardArg == "pilot" && !File(resolvedArtRoot, "manifest.json").isFile) {
             LoadedEdition(repoRoot, resolvedArtRoot, emptySet(), emptySet(), emptyMap(), emptyMap())
         } else {
             PlaceArtEditionLoader.load(repoRoot, resolvedArtRoot)
         }
-        PlaceArtValidator.validate(edition, mode)
+        PlaceArtValidator.validate(edition, mode).also { report ->
+            if (mode == ValidateMode.Featured && report.passed) runtime = PlaceArtFeaturedEdition.runtimeCoverage(edition)
+        }
     } catch (e: Exception) {
         System.err.println("Place-art validate error: ${e.message}")
         return 1
@@ -156,12 +168,26 @@ internal fun runValidateCommand(args: List<String>, repoRoot: File = File(".")):
         return 1
     }
 
+    val denominator = if (mode == ValidateMode.Featured) {
+        "${report.reviewedCount}/${PlaceArtFeaturedEdition.DENOMINATOR} reviewed source originals"
+    } else {
+        "${report.totalTargetRows} place(s)"
+    }
     println(
-        "OK validate (${report.modeLabel}): ${report.totalTargetRows} place(s) " +
+        "OK validate (${report.modeLabel}): $denominator " +
             "[REVIEWED=${report.reviewedCount}, DRAWN=${report.drawnCount}, " +
             "BRIEFED=${report.briefedCount}, REJECTED=${report.rejectedCount}], " +
             "renderer=${PlaceArtRendererIdentity.currentVersion()}"
     )
+    runtime?.let { coverage ->
+        val count = coverage.verifiedKeys.size
+        println("Featured runtime originals: $count/" + PlaceArtFeaturedEdition.DENOMINATOR + " (bundled pack)")
+        if (!coverage.releaseReady) {
+            System.err.println("TV-817 release BLOCKED: missing reviewed runtime originals=" + coverage.missingKeys)
+            coverage.errors.forEach { System.err.println("  - $it") }
+            if (featuredReleaseMode) return 1
+        } else println("TV-817 runtime coverage verified (release still requires independent qualification)")
+    }
     return 0
 }
 
@@ -373,7 +399,7 @@ Subcommands:
        deterministic <512 KB binary pack chunks + places-index.bin into <out>.
        Defaults to the canonical production source and bundled resource directory.
 
-  validate (--shard <name> | --final) [--art-root <dir>]
+  validate (--shard <name> | --final | --featured | --featured-release) [--art-root <dir>]
        Runs G1 (structure + 24dp silhouette legibility), G2 (32x32 whole-edition
        silhouette IoU + sibling ICON distinction), factual review checks, and bound
        artwork-review evidence verification (plus rendererVersion).
