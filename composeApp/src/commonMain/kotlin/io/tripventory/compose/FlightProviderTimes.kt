@@ -98,9 +98,10 @@ internal fun FlightProviderTimes(
                 if (expanded) changes.forEach { Text("${it.utc} UTC · ${it.description} · AeroDataBox", style = MaterialTheme.typography.bodyMedium) }
             }
         }
-        if (data == null || unavailable || flight.status == "PLANNED" && (age == null || age >= 5)) return@key
-        FlightProviderTimePanel(data, strings) {
-            if (!canRead()) null else api.flightMedians(flight.id)?.takeIf { canRead() && it.delaysAvailable }?.delays
+        if (data != null && !unavailable && (flight.status != "PLANNED" || age != null && age < 5)) {
+            FlightProviderTimePanel(data, strings) {
+                if (!canRead()) null else api.flightMedians(flight.id)?.takeIf { canRead() && it.delaysAvailable }?.delays
+            }
         }
     }
 }
