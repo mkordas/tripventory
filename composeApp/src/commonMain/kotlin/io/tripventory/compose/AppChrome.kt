@@ -191,8 +191,8 @@ internal fun resolveAppListLayout(
         chrome.focusedNarrowDetail -> 16.dp
         else -> 20.dp
     }
-    val topPadding = (if (compactTrips || chrome.compactTopPadding || isFirstRunOverview) 8.dp else 20.dp) +
-        if (chrome.focusedNarrowDetail) safeInsets.calculateTopPadding() else 0.dp
+    // The shell column already clears the top inset for every route.
+    val topPadding = if (compactTrips || chrome.compactTopPadding || isFirstRunOverview) 8.dp else 20.dp
     val bottomPadding = 20.dp +
         if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
     return AppListLayout(

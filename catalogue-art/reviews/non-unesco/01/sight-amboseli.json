@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-amboseli",
+  "placeSha256": "253f659aa209a459395411048106a9f962a5005073f80b3d5abd024ee7b6d75a",
+  "briefSha256": "4dcfca61aae7139c4c417459575be8947b21577a862b3f68ac825f53cd2df543",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Elephants_at_Amboseli_national_park_against_Mount_Kilimanjaro.jpg",
+      "title": "Elephants at Amboseli national park against Mount Kilimanjaro.jpg",
+      "author": "Amoghavarsha JS amoghavarsha.com",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Elephants at Amboseli national park against Mount Kilimanjaro.jpg — Amoghavarsha JS amoghavarsha.com, CC BY-SA 3.0",
+      "features": [
+        "line of elephants",
+        "broad snow-streaked summit",
+        "flat open foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg",
+      "title": "Kilimanjaro from Amboseli.jpg",
+      "author": "Sergey Pesterev",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kilimanjaro from Amboseli.jpg — © Sergey Pesterev / Wikimedia Commons, CC BY-SA 4.0",
+      "features": [
+        "broad snow-streaked summit",
+        "flat open foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

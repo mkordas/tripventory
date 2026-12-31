@@ -323,10 +323,9 @@ internal fun AppRouteHost(
                             if (!isSettings) navigate(AppRoute.Settings())
                         }
                     }
-                    // Scrolled content must stop below the status bar. Focused detail pads inside its own list instead.
-                    val topInset = if (chrome.focusedNarrowDetail) Modifier else
-                        Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                    Column(modifier = Modifier.weight(1f).fillMaxSize().then(topInset)) {
+                    // Padding the column, not the list, stops scrolled content below the status bar.
+                    Column(modifier = Modifier.weight(1f).fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))) {
                         OfflineModeNotice()
                         DevBuildBadge(
                             enabled = showDeveloperBadge,
@@ -437,6 +436,11 @@ internal fun AppRouteHost(
             } else null
             val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
                 rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
+            val previewFocus = androidx.compose.ui.platform.LocalFocusManager.current
+            PlatformBackHandler(enabled = preview?.open == true) {
+                previewFocus.clearFocus(force = true)
+                preview?.close()
+            }
             val listLayout = resolveAppListLayout(route, expandedLayout, chrome, isFirstRunOverview, isExploreMapPhone, safeInsets)
             val compactTrips = listLayout.compactTrips
             val placeContent = rememberPlaceContentRenderer(
