@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1025": {
+      "owner": "dot-b1025-ios-infra",
+      "expectedHead": "a82568f65e7b10f850aa6a494977a1468623d96c",
+      "baseHead": "59922ed4683ccefbb1aa724757af672281f786b9",
+      "leaseUntil": "2026-12-31T10:12:18.257Z"
+    }
+  }
 }
