@@ -16,8 +16,14 @@
     <path class="t-shade" d="M59 27H65V48H59ZM59 53V50H65V60H59Z"/>
     <path class="t-paper" d="M42 62V53L46 51V62ZM49 61V52L53 50V61ZM62 13H66V17H62Z"/>
     <path class="t-a1" d="M60 28L65 33 60 38 65 43 60 48 63 43 59 38 63 33Z"/>
+    <path class="t-mid" d="M10 51L24 42 34 51 24 46ZM11 57H14V64H11ZM31 56H34V64H31Z"/>
+    <path class="t-a1" d="M57 25H68V27H57ZM56 47H68V49H56ZM60 53L64 53 64 58H60Z"/>
+    <path class="t-a2" d="M59 29L65 35 61 39 65 44 62 46 63 43 59 39 63 35ZM61 54H63V57H61Z"/>
+    <path class="t-ink" d="M37 49L56 44V46L37 51ZM71 26V56H70V27Z"/>
   </g>
   <g id="accent">
     <path class="t-ink" d="M7 70L26 67 35 71 58 67 72 70 89 65 79 72 59 70 32 75ZM29 78L48 75 62 78 46 80Z"/>
+    <path class="t-shade" d="M12 74L25 73 30 76 21 75ZM52 80L76 75 65 79Z"/>
+    <path class="t-a1" d="M57 61H67V63H57Z"/>
   </g>
 </svg>

@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-danakil",
-    "svgSha256": "d16395de19a47760608714eff8b959661ec5aaffed022c2e7b1bb1e2fe9dd96d",
+    "svgSha256": "d4d0cad087b76dbaf0d045f8933b0e5ba504aa22b403603a2b36efa56b23500b",
     "placeSha256": "87d9d6c2fe96bfcaccf12ed147862c1f6a0809d69b7fbd7468457f6ea7e31457",
     "briefSha256": "469c7ddec59d1b402b43a73b85d1e3fee203913dc77da60616f88338bbc1a3a4",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -12,18 +12,18 @@
         "passed": true,
         "occupancyRatio": 0.8605072463768115,
         "legibleAt24dp": true,
-        "checkedOn": "2026-12-30"
+        "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.6903225806451613,
+        "maxIoU": 0.6913183279742765,
         "nearestArtKey": "sight-mauritius",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
         "reviewer": "Codex factual_review",
-        "reviewedOn": "2026-12-30",
+        "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "pale knobbly mineral cone",
             "short bubbling water jet",
@@ -31,7 +31,7 @@
         ],
         "notes": "Short droplets rise from a low faceted cone over yellow bands.",
         "inputBinding": [
-            "d16395de19a47760608714eff8b959661ec5aaffed022c2e7b1bb1e2fe9dd96d",
+            "d4d0cad087b76dbaf0d045f8933b0e5ba504aa22b403603a2b36efa56b23500b",
             "87d9d6c2fe96bfcaccf12ed147862c1f6a0809d69b7fbd7468457f6ea7e31457",
             "469c7ddec59d1b402b43a73b85d1e3fee203913dc77da60616f88338bbc1a3a4",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-blind-837",
-        "reviewedOn": "2026-12-30",
-        "testId": "g4-77b9a44df385",
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -70,6 +70,32 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "7b642dfb4fe6458ebfc0bd65e58a884662c013fd506f591d7c11bbecc832128a"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kalahari Desert",
+                    "Sossusvlei Dunes",
+                    "Rub' al Khali",
+                    "Namib Desert",
+                    "Danakil Depression"
+                ],
+                "selectedCandidate": "Danakil Depression",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "Danakil Depression",
+                "inputBinding": [
+                    "d4d0cad087b76dbaf0d045f8933b0e5ba504aa22b403603a2b36efa56b23500b",
+                    "87d9d6c2fe96bfcaccf12ed147862c1f6a0809d69b7fbd7468457f6ea7e31457",
+                    "469c7ddec59d1b402b43a73b85d1e3fee203913dc77da60616f88338bbc1a3a4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0c755f9fa7ea425ce0e33fb51e39a3492f26211e053c51ee426c73273e054f4b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5bb9649e1fc1008b48e2e6323e52ec14ebac3cc35b5e6f09a3d2772a1fdc7480"
             }
         ]
     }

@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-sahara",
-    "svgSha256": "a5d6508fe4888ab4c691854f964ea7f5317edd177afb50f5814fa15b815a9541",
+    "svgSha256": "b03180ebc0d5b5bfa454e481ab1d01669dbbae405c0f94807ec327f7db3d2947",
     "placeSha256": "1215fcf37dcf12a7cdb45806e8d1ad8e6cf255a0a313e53db42be311994a17d8",
     "briefSha256": "82ff90d7f8edd12767f849de86a348155641a2240c1ab6b37094909f6f1dfeb5",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -12,26 +12,26 @@
         "passed": true,
         "occupancyRatio": 0.8831521739130435,
         "legibleAt24dp": true,
-        "checkedOn": "2026-12-30"
+        "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.8068535825545171,
-        "nearestArtKey": "sight-sossusvlei",
+        "maxIoU": 0.7879518072289157,
+        "nearestArtKey": "sight-lalibela",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
         "reviewer": "Codex factual_review",
-        "reviewedOn": "2026-12-30",
+        "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "long bare convex crest",
             "overlapping dune slopes",
             "deep curved shadow at a slip face"
         ],
-        "notes": "Bare overlapping crests form a curved slip-face shadow.",
+        "notes": "A tall bare crest, overlapping slopes and a curved slip-face shadow match the Erg Chebbi references.",
         "inputBinding": [
-            "a5d6508fe4888ab4c691854f964ea7f5317edd177afb50f5814fa15b815a9541",
+            "b03180ebc0d5b5bfa454e481ab1d01669dbbae405c0f94807ec327f7db3d2947",
             "1215fcf37dcf12a7cdb45806e8d1ad8e6cf255a0a313e53db42be311994a17d8",
             "82ff90d7f8edd12767f849de86a348155641a2240c1ab6b37094909f6f1dfeb5",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-blind-837",
-        "reviewedOn": "2026-12-30",
-        "testId": "g4-77b9a44df385",
+        "reviewer": "Codex-iconcheck-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5f4cbbf9b1ca",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -70,6 +70,58 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "58e0d25236b2a980cef2553ded93aa253a9b803d68d4a422c2b8f88eba4b5aea"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Danakil Depression",
+                    "Sahara",
+                    "Wahiba Sands",
+                    "Rub' al Khali",
+                    "White Desert"
+                ],
+                "selectedCandidate": "Rub' al Khali",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "Sahara",
+                "inputBinding": [
+                    "fe424020d803ba9c311291e32c7e7b9340a11bca5bec6ead53d7dcc4ab18b582",
+                    "1215fcf37dcf12a7cdb45806e8d1ad8e6cf255a0a313e53db42be311994a17d8",
+                    "82ff90d7f8edd12767f849de86a348155641a2240c1ab6b37094909f6f1dfeb5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bf161bda4d15dea3f1e7cc3cf659fcf8ceca7d27376bc61c288bc37cf1026abb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3fafc07a69437e6391ffe6b2f86fb4829c71531c84206207695f41343edd93a4"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sahara",
+                    "Danakil Depression",
+                    "Rub' al Khali",
+                    "Wahiba Sands",
+                    "White Desert"
+                ],
+                "selectedCandidate": "Sahara",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-iconcheck-837",
+                "testId": "g4-5f4cbbf9b1ca",
+                "expectedAnswer": "Sahara",
+                "inputBinding": [
+                    "b03180ebc0d5b5bfa454e481ab1d01669dbbae405c0f94807ec327f7db3d2947",
+                    "1215fcf37dcf12a7cdb45806e8d1ad8e6cf255a0a313e53db42be311994a17d8",
+                    "82ff90d7f8edd12767f849de86a348155641a2240c1ab6b37094909f6f1dfeb5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bf161bda4d15dea3f1e7cc3cf659fcf8ceca7d27376bc61c288bc37cf1026abb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d6a8191d988e5d99d43d7e293cafd26d7ee075a6c4e6a2ab49bf26c2da7b5daf"
             }
         ]
     }

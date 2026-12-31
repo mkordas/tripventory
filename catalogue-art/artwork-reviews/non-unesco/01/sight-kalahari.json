@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-kalahari",
-    "svgSha256": "c50b26418f1a7a6b035e71cc8f6ce2bf0a990d186c35a07e4f6879e7bfaa7eaf",
+    "svgSha256": "2a740e813dccd167b2d945d28b6259afbbb639e869e48106517692b10a2548d5",
     "placeSha256": "6deaeef72a8688b38b49fa1eba517f9f64f17bc078f48f51ab434fb214a1cf32",
     "briefSha256": "19367c69b9c7979e8d012f09f61f46149061ec1bd958907a370c1cf2196f3d24",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -12,7 +12,7 @@
         "passed": true,
         "occupancyRatio": 0.8718297101449275,
         "legibleAt24dp": true,
-        "checkedOn": "2026-12-30"
+        "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
@@ -23,7 +23,7 @@
     "g3": {
         "passed": true,
         "reviewer": "Codex factual_review",
-        "reviewedOn": "2026-12-30",
+        "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "low scrub dotted across red sand",
             "scattered dark trees",
@@ -31,7 +31,7 @@
         ],
         "notes": "A smaller second tree and separate scrub clumps punctuate the sandy slope.",
         "inputBinding": [
-            "c50b26418f1a7a6b035e71cc8f6ce2bf0a990d186c35a07e4f6879e7bfaa7eaf",
+            "2a740e813dccd167b2d945d28b6259afbbb639e869e48106517692b10a2548d5",
             "6deaeef72a8688b38b49fa1eba517f9f64f17bc078f48f51ab434fb214a1cf32",
             "19367c69b9c7979e8d012f09f61f46149061ec1bd958907a370c1cf2196f3d24",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-blind-837",
-        "reviewedOn": "2026-12-30",
-        "testId": "g4-77b9a44df385",
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -70,6 +70,32 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "fefd077146b0ac05eaa520f0e6ed7e8368981b085b2242e1d7b4b4b9e6490370"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Namib Desert",
+                    "Sahara",
+                    "Danakil Depression",
+                    "Sossusvlei Dunes",
+                    "Kalahari Desert"
+                ],
+                "selectedCandidate": "Kalahari Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "Kalahari Desert",
+                "inputBinding": [
+                    "2a740e813dccd167b2d945d28b6259afbbb639e869e48106517692b10a2548d5",
+                    "6deaeef72a8688b38b49fa1eba517f9f64f17bc078f48f51ab434fb214a1cf32",
+                    "19367c69b9c7979e8d012f09f61f46149061ec1bd958907a370c1cf2196f3d24",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1dbbe70385a75ab86359c8090cbe05d620f4ebe16b65a455abb7a27b93dfa195",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cc2d0d9df4e66905139f60937506cbefdf80914c0d7f7ead629de0c62183ca9d"
             }
         ]
     }

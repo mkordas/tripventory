@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,terracotta">
   <g id="backdrop">
+    <path class="t-a2" d="M66 45Q66 35 76 35Q86 35 86 45Q86 55 76 55Q66 55 66 45Z"/>
     <path class="t-light" d="M6 67L16 50 23 62 40 56 67 62 78 45 91 63V72H6Z"/>
     <path class="t-mid" d="M7 67L21 61 53 67 82 58 89 70 55 75Z"/>
   </g>
@@ -11,9 +12,13 @@
   <g id="detail">
     <path class="t-mid" d="M19 38L39 34 33 41ZM47 43L59 34 74 37 62 44 55 46ZM51 57L55 52 54 61 61 68 53 69Z"/>
     <path class="t-light" d="M30 26L39 21 55 24 48 28ZM61 25L67 22 76 28Z"/>
+    <path class="t-ink" d="M20 43L32 44 39 48 36 49ZM53 46L75 36 68 43 59 44ZM42 59L49 55 46 65ZM47 22L63 21 70 26 57 24Z"/>
+    <path class="t-shade" d="M14 30L23 25 29 26 20 31ZM41 32L59 27 68 30 56 30ZM40 52L49 54 44 55Z"/>
   </g>
   <g id="accent">
     <path class="t-a2" d="M37 74L67 71 87 73 59 77Z"/>
     <path class="t-ink" d="M8 68L12 59 18 62 23 70ZM70 68L77 61 82 69Z"/>
+    <path class="t-shade" d="M11 70L29 70 21 73ZM54 77L73 74 68 77Z"/>
+    <path class="t-ink" d="M25 75L30 71 38 76Z"/>
   </g>
 </svg>

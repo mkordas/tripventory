@@ -13,8 +13,13 @@
     <path class="t-mid" d="M23 32L30 12 35 18 31 29 26 46ZM53 35L61 33 55 43 49 47Z"/>
     <path class="t-paper" d="M34 34L40 30 35 46 30 52ZM60 45L70 37 63 48Z"/>
     <path class="t-a2" d="M46 64Q48 53 58 56L68 62 63 69 51 70Z"/>
+    <path class="t-light" d="M20 33Q26 15 31 12L27 25 26 38ZM38 32L43 49 37 54ZM49 47L60 37 56 45ZM66 33L71 41 65 51 67 43Z"/>
+    <path class="t-ink" d="M16 59L29 62 35 61 31 64ZM69 54L81 44 78 50Z"/>
+    <path class="t-a1" d="M24 67L36 66 44 64 36 69ZM51 63L56 60 61 61 56 62Z"/>
   </g>
   <g id="accent">
     <path class="t-ink" d="M12 69L32 71 44 68 33 74ZM68 60L85 47 80 56ZM57 73L76 65 70 71Z"/>
+    <path class="t-mid" d="M46 63L55 57 60 60 56 61 51 67Z"/>
+    <path class="t-ink" d="M15 74L28 75 38 73 32 76ZM68 67L79 59 76 64Z"/>
   </g>
 </svg>

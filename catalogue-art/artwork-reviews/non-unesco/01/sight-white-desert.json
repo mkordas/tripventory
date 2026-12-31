@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-white-desert",
-    "svgSha256": "cb9506e66391b484e764cf12eb74900039eb0f8ca6a09a7a3ab18b5b142ba251",
+    "svgSha256": "644c968251ce270cf07eb2782a3b999e1335f39703ee3f6a6b03815a488710bb",
     "placeSha256": "dd5142798582c08aaf954f9a7512f52c07bcfb2a5edfbf372deada57cb1fbfeb",
     "briefSha256": "8c9ad427268ed1ea6a1c3e3309a2b64b488ef4d1263d9ddccd7555abd047c460",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -12,18 +12,18 @@
         "passed": true,
         "occupancyRatio": 0.8491847826086956,
         "legibleAt24dp": true,
-        "checkedOn": "2026-12-30"
+        "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.6577540106951871,
+        "maxIoU": 0.6631016042780749,
         "nearestArtKey": "sight-mount-sinai",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
         "reviewer": "Codex factual_review",
-        "reviewedOn": "2026-12-30",
+        "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "broad irregular rock cap",
             "narrow eroded pedestal",
@@ -31,7 +31,7 @@
         ],
         "notes": "The irregular cap pinches to a thin waist above an open field.",
         "inputBinding": [
-            "cb9506e66391b484e764cf12eb74900039eb0f8ca6a09a7a3ab18b5b142ba251",
+            "644c968251ce270cf07eb2782a3b999e1335f39703ee3f6a6b03815a488710bb",
             "dd5142798582c08aaf954f9a7512f52c07bcfb2a5edfbf372deada57cb1fbfeb",
             "8c9ad427268ed1ea6a1c3e3309a2b64b488ef4d1263d9ddccd7555abd047c460",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-blind-837",
-        "reviewedOn": "2026-12-30",
-        "testId": "g4-77b9a44df385",
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -70,6 +70,32 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "922144b7662ee3ecb3aa1d386bcb7b02b304e38044235adb1b0811a47f59b306"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wahiba Sands",
+                    "White Desert",
+                    "Sahara",
+                    "Danakil Depression",
+                    "Rub' al Khali"
+                ],
+                "selectedCandidate": "White Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "White Desert",
+                "inputBinding": [
+                    "644c968251ce270cf07eb2782a3b999e1335f39703ee3f6a6b03815a488710bb",
+                    "dd5142798582c08aaf954f9a7512f52c07bcfb2a5edfbf372deada57cb1fbfeb",
+                    "8c9ad427268ed1ea6a1c3e3309a2b64b488ef4d1263d9ddccd7555abd047c460",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "41b07b953b28ea3085c256f4f14c88df48ba1b6ed1b64687deb5786881aed398",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "270a7af8a6747901e429c6a4dbad3137b84707a685ef7817dfef2f66f588424e"
             }
         ]
     }

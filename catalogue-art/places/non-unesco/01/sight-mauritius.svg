@@ -14,6 +14,9 @@
     <path class="t-mid" d="M55 27L62 30 64 41 73 45 58 43ZM23 49L40 52 62 46 52 54 32 55Z"/>
     <path class="t-light" d="M36 31L40 28 34 43 31 43ZM43 47L47 29 50 36Z"/>
     <path class="t-paper" d="M18 57L39 61 64 57 48 64 28 62Z"/>
+    <path class="t-shade" d="M23 47L43 49 32 53ZM52 39L54 27 57 37 61 42Z"/>
+    <path class="t-ink" d="M21 58L32 59 42 57 36 60ZM47 59L67 53 61 58ZM15 65L46 71 33 71ZM64 63L81 55 75 61Z"/>
+    <path class="t-a2" d="M22 62L41 65 31 66ZM54 67L75 61 66 67Z"/>
   </g>
   <g id="accent">
     <path class="t-ink" d="M7 56L19 65 38 70 52 73 74 66 88 54 81 65 54 78 27 72 13 66Z"/>

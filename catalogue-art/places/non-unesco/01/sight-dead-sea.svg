@@ -12,8 +12,13 @@
   <g id="detail">
     <path class="t-shade" d="M6 52L35 51 21 57 35 63 17 60ZM59 61L77 57 83 60 65 65Z"/>
     <path class="t-light" d="M45 44H87L68 46ZM46 53H72L52 55ZM38 36L55 34 64 37Z"/>
+    <path class="t-mid" d="M8 37L23 32 29 36 18 35ZM52 36L74 32 85 35 70 34Z"/>
+    <path class="t-ink" d="M15 41L26 39 50 41ZM68 47H83L78 49ZM51 51L72 50 62 52Z"/>
+    <path class="t-a1" d="M7 49L19 48 25 51 18 50ZM66 69L82 62 76 67Z"/>
+    <path class="t-light" d="M13 59L22 56 19 59 33 63 19 61 14 65ZM71 73L78 66 87 65 80 67Z"/>
   </g>
   <g id="accent">
     <path class="t-ink" d="M14 42H74L53 44ZM42 59L52 56 56 58 48 61ZM46 71L52 68 56 70 48 73Z"/>
+    <path class="t-shade" d="M29 47L50 48 37 51 43 49ZM48 66L60 63 54 67ZM62 75L86 67 76 73Z"/>
   </g>
 </svg>

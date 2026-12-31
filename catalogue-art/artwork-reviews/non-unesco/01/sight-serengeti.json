@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-serengeti",
-    "svgSha256": "e9003392f91dd2cb8ebf37b08e997e28ecb6787c091957efb0651eb3d49d5396",
+    "svgSha256": "68c3f62bf2ca762cd81de45d3ba28e4605a37c0c25007b78d8bec68d3d2c09bb",
     "placeSha256": "d34569cf297035942f3e722ef247319a81f2463ee8cc277e3cc015bf660e34b4",
     "briefSha256": "5d7b01e164741926cbd329a53332f55d29e679389347504c57d3621e8a67088a",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -12,18 +12,18 @@
         "passed": true,
         "occupancyRatio": 0.8605072463768115,
         "legibleAt24dp": true,
-        "checkedOn": "2026-12-30"
+        "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.5854430379746836,
+        "maxIoU": 0.5981012658227848,
         "nearestArtKey": "sight-white-desert",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
         "reviewer": "Codex factual_review",
-        "reviewedOn": "2026-12-30",
+        "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "single spreading flat-crowned tree",
             "wide grass plain",
@@ -31,7 +31,7 @@
         ],
         "notes": "A fork supports the long canopy above a plain edged by low hills.",
         "inputBinding": [
-            "e9003392f91dd2cb8ebf37b08e997e28ecb6787c091957efb0651eb3d49d5396",
+            "68c3f62bf2ca762cd81de45d3ba28e4605a37c0c25007b78d8bec68d3d2c09bb",
             "d34569cf297035942f3e722ef247319a81f2463ee8cc277e3cc015bf660e34b4",
             "5d7b01e164741926cbd329a53332f55d29e679389347504c57d3621e8a67088a",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-blind-837",
-        "reviewedOn": "2026-12-30",
-        "testId": "g4-77b9a44df385",
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -70,6 +70,32 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "3af38d01c592be45a7bd47d16433be94bc6d9f9f99d7faac54b7f9fdd033603a"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Selous Game Reserve",
+                    "Serengeti National Park",
+                    "Amboseli National Park",
+                    "Maasai Mara National Reserve",
+                    "Ngorongoro Crater"
+                ],
+                "selectedCandidate": "Serengeti National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "Serengeti National Park",
+                "inputBinding": [
+                    "68c3f62bf2ca762cd81de45d3ba28e4605a37c0c25007b78d8bec68d3d2c09bb",
+                    "d34569cf297035942f3e722ef247319a81f2463ee8cc277e3cc015bf660e34b4",
+                    "5d7b01e164741926cbd329a53332f55d29e679389347504c57d3621e8a67088a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fce9c15d4de056d4d088b4737718558d90543c4d7a7b6d7403511ff5b831e72f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dc846b5e362db73a3deb9c8673056ae4caf0ec2adbdded5643d939a454cfc735"
             }
         ]
     }

@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-seychelles-la-digue",
-    "svgSha256": "f39e8ba990da655531c4310b6dc1c32ed2d70ea4235a77fe6604f8306e002266",
+    "svgSha256": "c11306682ee6bd42c2103f56f42b16158574b2c5d2edba5a6ebc41c9ffb46757",
     "placeSha256": "21b27e7345c859eb6b398a11c69d152badf960ee2a763365f1c80909aa354dff",
     "briefSha256": "2f8d1863fc17ba1687dfd67a941c977c26b7a4077b93889bcd680a51e7260272",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -12,7 +12,7 @@
         "passed": true,
         "occupancyRatio": 0.8831521739130435,
         "legibleAt24dp": true,
-        "checkedOn": "2026-12-30"
+        "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
@@ -23,7 +23,7 @@
     "g3": {
         "passed": true,
         "reviewer": "Codex factual_review",
-        "reviewedOn": "2026-12-30",
+        "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "cluster of rounded granite boulders",
             "narrow pale beach",
@@ -31,7 +31,7 @@
         ],
         "notes": "Rounded boulders cluster on a narrow beach beside shallow water.",
         "inputBinding": [
-            "f39e8ba990da655531c4310b6dc1c32ed2d70ea4235a77fe6604f8306e002266",
+            "c11306682ee6bd42c2103f56f42b16158574b2c5d2edba5a6ebc41c9ffb46757",
             "21b27e7345c859eb6b398a11c69d152badf960ee2a763365f1c80909aa354dff",
             "2f8d1863fc17ba1687dfd67a941c977c26b7a4077b93889bcd680a51e7260272",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-blind-837",
-        "reviewedOn": "2026-12-30",
-        "testId": "g4-77b9a44df385",
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -70,6 +70,32 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "9dd85738a4f870c061a7c79adbb76e1f060fa7bbf85749e1fc803ff4ab52cb67"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "La Digue, Seychelles",
+                    "Mauritius",
+                    "Maldives",
+                    "Madagascar",
+                    "Zanzibar"
+                ],
+                "selectedCandidate": "La Digue, Seychelles",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "La Digue, Seychelles",
+                "inputBinding": [
+                    "c11306682ee6bd42c2103f56f42b16158574b2c5d2edba5a6ebc41c9ffb46757",
+                    "21b27e7345c859eb6b398a11c69d152badf960ee2a763365f1c80909aa354dff",
+                    "2f8d1863fc17ba1687dfd67a941c977c26b7a4077b93889bcd680a51e7260272",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5dd214f13c54275c147125b2ab8016b899aaacfa30ba20700c1953a438471cbc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "687a2d473161e8b109e07eaf56a21e6abc90de8b9da423e7024b25a493ad1610"
             }
         ]
     }
