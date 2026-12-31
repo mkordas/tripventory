@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1271": {
+      "owner": "dot-tv834-journey-diagnostic-2242",
+      "expectedHead": "a0b06e83e6f289a98280fd2aa1f0a48408edbdc3",
+      "baseHead": "b6372a5d83e356b379b500b58cfa2ac6f013a92d",
+      "leaseUntil": "2026-12-31T21:47:17.523Z"
+    }
+  }
 }
