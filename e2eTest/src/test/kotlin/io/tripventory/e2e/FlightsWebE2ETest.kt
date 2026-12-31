@@ -1455,9 +1455,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `a short connection can be acknowledged and reopened on Flights`() = withFailureArtifact {
         val inbound = seedManualFlight("LH1363", "KRK", "FRA", "2028-05-01T08:00", "2028-05-01T09:40", status = "PLANNED")
         val id = JsonParser.parseString(inbound).asJsonObject.get("id").asString
-        seedManualFlight("LH1028", "FRA", "CDG", "2028-05-01T10:50", "2028-05-01T12:00", status = "PLANNED")
-        page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-history-header").waitFor()
+        val outbound = seedManualFlight("LH1028", "FRA", "CDG", "2028-05-01T10:50", "2028-05-01T12:00", status = "PLANNED")
+        val outboundId = JsonParser.parseString(outbound).asJsonObject.get("id").asString
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/flights") && it.request().method() == "GET" }) {
+            page.navigate("$webBaseUrl/#/flights")
+        }
+        assertTrue(response.ok(), "Both planned legs must arrive from the real timed history request")
+        assertTrue(response.text().let { id in it && outboundId in it }, "Both exact planned legs must be present in history")
+        // A visible risk card can be painted while the date-only lane still hydrates.
+        // Removing the availability notice subsequently shifts its button by 92px.
+        // Wait for the authoritative combined history, not just for the list shell.
+        page.waitForReadyFlightHistory()
+        assertThat(page.locator("#flight-history-total")).hasText("2 flights")
         val note = page.locator("#connection-risk-$id")
         val accept = page.locator("#connection-accept-$id")
         val undo = page.locator("#connection-undo-$id")
@@ -1466,12 +1475,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(accept).containsText("I accept the risk")
         captureResponsiveEvidence("flight-connection-wide", "flight-connection-phone", accept,
             phoneBottomInset = 100.0, phoneFrame = note)
-        accept.clickCompose()
+        page.waitForReadyFlightHistory()
+        accept.clickComposeInMainList(minimumStableMillis = 350L)
+        assertTrue(page.url().endsWith("#/flights"), "Accepting the risk must stay on the Flights list")
         assertThat(note).containsText("Risk accepted for LH1028")
         assertThat(undo).containsText("Undo")
         captureResponsiveEvidence("flight-connection-accepted-wide", "flight-connection-accepted-phone", undo,
             phoneBottomInset = 100.0, phoneFrame = note)
-        undo.clickCompose()
+        page.waitForReadyFlightHistory()
+        undo.clickComposeInMainList(minimumStableMillis = 350L)
+        assertTrue(page.url().endsWith("#/flights"), "Undo must stay on the Flights list")
         assertThat(accept).containsText("I accept the risk")
         assertThat(note).containsText("70 min at FRA before LH1028")
     }
