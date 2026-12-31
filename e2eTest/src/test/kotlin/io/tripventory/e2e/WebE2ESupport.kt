@@ -43,6 +43,28 @@ internal fun isDisconnectedSnapshotRead(method: String, url: String, failure: St
 internal fun isDisconnectedSnapshotConsole(url: String, message: String, expectedUrl: String?): Boolean =
     expectedUrl != null && url == expectedUrl && message == "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
 
+/** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
+internal fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
+    val width = image.width
+    val height = image.height
+    if (width < 30 || height < 12) return false
+    fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
+    val columns = (width * 15 / 100 until width * 85 / 100 step maxOf(1, width / 100)).toList()
+    // Material's 48 dp touch target includes a 4 dp vertical inset around
+    // its painted 40 dp outline. The rim is at offset 4, not within 0..3.
+    // Include the boundary; still require both high-coverage contrasting edges.
+    val edgeRows = 0..maxOf(2, height / 10)
+    fun edge(bottom: Boolean): Boolean {
+        val interior = if (bottom) height * 84 / 100 else height * 16 / 100
+        return edgeRows.any { distance ->
+            val row = if (bottom) height - 1 - distance else distance
+            columns.count { column -> kotlin.math.abs(luma(image.getRGB(column, row)) -
+                luma(image.getRGB(column, interior))) >= 10 } * 100 >= columns.size * 85
+        }
+    }
+    return edge(false) && edge(true)
+}
+
 /**
  * Browser E2E for the actual Compose Multiplatform Wasm UI. Android and iOS reuse this same App()
  * composable and shared reducer/API client; this suite verifies the shared UI flow through a real browser.
@@ -799,24 +821,6 @@ abstract class WebE2ESupport {
         locator("#visit-place-search").waitFor()
     }
 
-    /** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
-    private fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
-        val width = image.width
-        val height = image.height
-        if (width < 30 || height < 12) return false
-        fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
-        val columns = (width * 15 / 100 until width * 85 / 100 step maxOf(1, width / 100)).toList()
-        val edgeRows = 0 until maxOf(2, height / 10)
-        fun edge(bottom: Boolean): Boolean {
-            val interior = if (bottom) height * 84 / 100 else height * 16 / 100
-            return edgeRows.any { distance ->
-                val row = if (bottom) height - 1 - distance else distance
-                columns.count { column -> kotlin.math.abs(luma(image.getRGB(column, row)) -
-                    luma(image.getRGB(column, interior))) >= 10 } * 100 >= columns.size * 85
-            }
-        }
-        return edge(false) && edge(true)
-    }
 
     protected fun Page.openOverviewDetails(countries: Boolean = false) {
         locator("#navigation-overview").clickCompose()

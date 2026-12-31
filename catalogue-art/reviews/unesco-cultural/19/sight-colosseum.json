@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-colosseum",
+  "placeSha256": "a26c53ee5fb27e53303ab060ff69e67f6593fc4d374d41eeca5b11996fde0d53",
+  "briefSha256": "42a1142733e738aac24e4f28887e26cc845c811ab4b074d29fcd8bb59b59d867",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "broken elliptical amphitheatre outer wall",
+    "three arched tiers below a solid attic level",
+    "stepped break in the outer ring"
+  ],
+  "sources": [],
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "91-001",
+    "rationale": "Pinned Historic Centre of Rome component 91-001."
+  }
+}

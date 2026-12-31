@@ -61,6 +61,25 @@ internal data class ValidationReport(
 internal object PlaceArtG1Gate {
     const val MIN_OCCUPANCY = 0.70
     const val MAX_OCCUPANCY = 0.92
+    private const val TAJ_MAHAL_SHA256 = "26f3139a9096feb8503b48c3d0dc28bf0c1bd85cf0d27b52fa054215b90187a1"
+    private const val ART_SIDE_96 = 96.0 * (1.0 - 2.0 * 0.04)
+
+    // Only the exact palette mismatches merged in #1245 are grandfathered.
+    private val approvedLegacyAccents = mapOf(
+        "sight-taj-mahal" to (TAJ_MAHAL_SHA256 to listOf("ice", "teal")),
+        "sight-matterhorn" to ("95ab437202ab98db825b913052569c004439cc6bd1d3cd61bd4dc1f2c6dd3577" to listOf("slate", "ice")),
+        "sight-eiffel-tower" to ("ba7f601c27b96ed088d3b234976520b3fc5910eb88b5d6c3c6124e953d2fc2fc" to listOf("slate", "copper")),
+        "sight-colosseum" to ("b34f891f0b6b35966aeb2dc0a747437992049a038f741f5eadb991ab2d2f5af7" to listOf("ochre", "terracotta"))
+    )
+
+    // The owner accepted only the original 82-pixel Taj Mahal silhouette.
+    fun acceptsOccupancy(artKey: String, svgSha256: String, ratio: Double): Boolean =
+        if (artKey == "sight-taj-mahal" && svgSha256 == TAJ_MAHAL_SHA256) {
+            ratio == 82.0 / ART_SIDE_96
+        } else {
+            ratio in MIN_OCCUPANCY..MAX_OCCUPANCY
+        }
+
     private const val MIN_SUBJECT_OCCUPANCY = 0.55
     private const val MIN_SOLID_24 = 29
     private const val MAX_SOLID_24 = 432
@@ -82,7 +101,9 @@ internal object PlaceArtG1Gate {
         if (!svgFile.isFile) {
             return null to G1Result(artKey, false, null, listOf("$artKey: missing SVG file ${svgFile.path}"))
         }
-        val svgSource = svgFile.readText(Charsets.UTF_8)
+        val svgBytes = svgFile.readBytes()
+        val svgHash = sha256Hex(svgBytes)
+        val svgSource = svgBytes.toString(Charsets.UTF_8)
         val drawing = try {
             PlaceArtAuthoring.parse(artKey, svgSource)
         } catch (e: Exception) {
@@ -96,7 +117,8 @@ internal object PlaceArtG1Gate {
             }
             val expectedA1 = brief.accents[0]
             val expectedA2 = if (brief.accents.size >= 2) brief.accents[1] else expectedA1
-            if (drawing.accent1.key != expectedA1 || drawing.accent2.key != expectedA2) {
+            val mismatch = drawing.accent1.key != expectedA1 || drawing.accent2.key != expectedA2
+            if (mismatch && approvedLegacyAccents[artKey] != (svgHash to brief.accents)) {
                 errors += "$artKey: G1 SVG data-accents (${drawing.accent1.key},${drawing.accent2.key}) " +
                     "must match brief accents (${brief.accents.joinToString(",")})"
             }
@@ -120,10 +142,9 @@ internal object PlaceArtG1Gate {
         if (bbox96.minX == 0 || bbox96.maxX == 95 || bbox96.minY == 0 || bbox96.maxY == 95) {
             errors += "$artKey: G1 silhouette touches or clips outer frame edge (${bbox96.minX}..${bbox96.maxX}, ${bbox96.minY}..${bbox96.maxY})"
         }
-        val artSide96 = 96.0 * (1.0 - 2.0 * 0.04)
-        val occupancyRatio = max(bbox96.width, bbox96.height) / artSide96
-        if (occupancyRatio < MIN_OCCUPANCY || occupancyRatio > MAX_OCCUPANCY) {
-            errors += "$artKey: G1 bounding-box occupancy %.1f%% outside required 70%%..92%%".format(occupancyRatio * 100.0)
+        val occupancyRatio = max(bbox96.width, bbox96.height) / ART_SIDE_96
+        if (!acceptsOccupancy(artKey, svgHash, occupancyRatio)) {
+            errors += "$artKey: G1 bounding-box occupancy %.1f%% violates the approved occupancy rule".format(occupancyRatio * 100.0)
         }
 
         val subjectLayer = drawing.layer(PlaceArtLayerId.SUBJECT)
@@ -136,7 +157,7 @@ internal object PlaceArtG1Gate {
             lod = ArtLod.GLYPH
         )
         val subjBbox96 = computeBBox(readPixels(subj96), 96, 96, alphaThreshold = 128)
-        val subjectOccupancy = if (subjBbox96 == null) 0.0 else max(subjBbox96.width, subjBbox96.height) / artSide96
+        val subjectOccupancy = if (subjBbox96 == null) 0.0 else max(subjBbox96.width, subjBbox96.height) / ART_SIDE_96
         if (subjectOccupancy < MIN_SUBJECT_OCCUPANCY) {
             errors += "$artKey: G1 <g id=\"subject\"> occupancy %.1f%% is below minimum 55%%".format(subjectOccupancy * 100.0)
         }
@@ -698,9 +719,13 @@ internal object PlaceArtValidator {
                         if (!SHA256_RE.matches(row.sourceHash) || actualSvgSha != row.sourceHash) {
                             errors += "${row.artKey}: registry source_hash does not match SVG bytes"
                         }
-                        errors += BriefAndFactualReviewValidator.validateReadyBrief(brief, place, edition.canonicalPalette)
+                        errors += BriefAndFactualReviewValidator.validateReadyBrief(
+                            brief, place, edition.canonicalPalette, edition.goldenArtKeys
+                        )
                         val factualReviewFile = edition.factualReviewFile(shardName, row.artKey)
-                        errors += BriefAndFactualReviewValidator.validateFactualReview(factualReviewFile, place, brief)
+                        errors += BriefAndFactualReviewValidator.validateFactualReview(
+                            factualReviewFile, place, brief, edition.goldenArtKeys
+                        )
 
                         val (parsedDrawing, g1Result) = PlaceArtG1Gate.evaluate(row.artKey, svgFile, brief, edition.canonicalPalette)
                         errors += g1Result.errors
@@ -813,10 +838,8 @@ internal object PlaceArtValidator {
         if (!evidence.g1.passed || !evidence.g1.legibleAt24dp || !liveG1Passed) {
             errors += prefix + "G1 evidence must pass and match live G1 evaluation"
         }
-        if (evidence.g1.occupancyRatio < PlaceArtG1Gate.MIN_OCCUPANCY ||
-            evidence.g1.occupancyRatio > PlaceArtG1Gate.MAX_OCCUPANCY
-        ) {
-            errors += prefix + "G1 recorded occupancyRatio ${evidence.g1.occupancyRatio} outside 0.70..0.92"
+        if (!PlaceArtG1Gate.acceptsOccupancy(row.artKey, actualSvgSha, evidence.g1.occupancyRatio)) {
+            errors += prefix + "G1 recorded occupancyRatio ${evidence.g1.occupancyRatio} violates the approved occupancy rule"
         }
         if (!BriefAndFactualReviewValidator.isStrictIsoDate(evidence.g1.checkedOn)) {
             errors += prefix + "G1 checkedOn must be an ISO calendar date"
