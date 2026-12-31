@@ -165,3 +165,22 @@ internal fun MobileDataCard(
         }
     }
 }
+
+@Composable
+internal fun ArrivalMobileData(
+    flight: io.tripventory.shared.domain.SavedFlightOption,
+    stay: io.tripventory.shared.api.FlightLandingDto,
+    country: String,
+    cache: OfflineReadCache?,
+    owner: Any,
+) {
+    val key = stay.countryMapKey
+    val arrivalZone = runCatching { TimeZone.of(flight.actualArrivalZone ?: flight.arrivalZone) }.getOrNull()
+    if (key != null && stay.counted && !flight.dateOnly && arrivalZone != null &&
+        stay.arrivedOn == Clock.System.now().toLocalDateTime(arrivalZone).date.toString()
+    ) {
+        val mobile = remember(owner, cache, flight.id, key) { MobileState(cache) }
+        LoadRoamingRules(mobile, cache)
+        MobileDataCard(key, country, mobile, travellerDirectory(cache), zone = arrivalZone)
+    }
+}

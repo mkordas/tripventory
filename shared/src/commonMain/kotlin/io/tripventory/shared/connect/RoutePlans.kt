@@ -58,10 +58,8 @@ fun selectPlans(
     data class Use(val start: Long, val remaining: Int)
     val used = mutableMapOf<String, Use>()
     val picks = mutableListOf<String?>()
-    var best = Selection(stops, List(stops.size) { null }, null, null, false)
+    val winners = mutableMapOf<String?, Selection>()
     var bestMissing = stops.size
-    var bestCount = 0
-    var bestCost = 0L
     var budget = 100_000
     fun search(i: Int, missing: Int, cost: Long) {
         if (missing > bestMissing || --budget < 0) return
@@ -69,22 +67,18 @@ fun selectPlans(
             val selected = used.keys.map { bySku.getValue(it) }
             val unit = selected.map { it.currency }.distinct().singleOrNull()
             val total = cost.takeIf { unit != null && selected.all { it.minor != null } }
-            // Never compare amounts across currencies. Keep a deterministic currency group
-            // when FX is absent and prefer a quote to a missing price within that group.
-            val price = when {
-                total == null && best.totalMinor != null -> 1
-                total != null && best.totalMinor == null -> -1
-                unit != best.currency -> 0
-                total != null -> cost.compareTo(bestCost)
-                else -> 0
-            }
-            val count = used.size.compareTo(bestCount)
-            val order = if (preferInstallations) count.takeIf { it != 0 } ?: price else price.takeIf { it != 0 } ?: count
-            if (missing < bestMissing || missing == bestMissing && order < 0) {
+            if (missing < bestMissing) {
+                winners.clear()
                 bestMissing = missing
-                bestCost = cost
-                bestCount = used.size
-                best = Selection(stops, picks.toList(), total, unit, false)
+            }
+            // Compare amounts only within a currency. Treat unpriced baskets separately.
+            val group = unit.takeIf { total != null }
+            val previous = winners[group]
+            val count = used.size.compareTo(previous?.installations ?: Int.MAX_VALUE)
+            val price = if (total != null) total.compareTo(previous?.totalMinor ?: Long.MAX_VALUE) else 0
+            val order = if (preferInstallations) count.takeIf { it != 0 } ?: price else price.takeIf { it != 0 } ?: count
+            if (previous == null || order < 0) {
+                winners[group] = Selection(stops, picks.toList(), total, unit, false)
             }
             return
         }
@@ -114,5 +108,9 @@ fun selectPlans(
         return Selection(stops, batches.flatMap { it.assignments }, null, null, true)
     }
     search(0, 0, 0)
+    val best = winners.values.minWithOrNull(compareBy<Selection>(
+        { if (preferInstallations) it.installations else 0 },
+        { it.totalMinor == null }, { it.installations },
+    )) ?: Selection(stops, List(stops.size) { null }, null, null, true)
     return best.copy(approximate = budget <= 0)
 }

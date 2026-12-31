@@ -96,10 +96,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-import io.tripventory.compose.countryprofile.LoadRoamingRules
-import io.tripventory.compose.countryprofile.MobileDataCard
-import io.tripventory.compose.countryprofile.MobileState
-import io.tripventory.compose.countryprofile.travellerDirectory
+import io.tripventory.compose.countryprofile.ArrivalMobileData
 import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -873,15 +870,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
             if (stay.counted && stay.overrideMode != "TRANSIT") OutlinedButton(onClick = { change("TRANSIT") }, modifier = Modifier.testTag("flight-stay-override-transit")) { Text(strings.text(UiTextAviation.FLIGHTD_OVERRIDE_TRANSIT)) }
             if (stay.overrideMode != null) TextButton(onClick = { change("AUTO") }, modifier = Modifier.testTag("flight-stay-override-auto")) { Text(strings.text(UiTextAviation.FLIGHTD_OVERRIDE_AUTO)) }
         }
-        val key = stay.countryMapKey
-        val arrivalZone = runCatching { TimeZone.of(flight.actualArrivalZone ?: flight.arrivalZone) }.getOrNull()
-        if (key != null && stay.counted && !flight.dateOnly && arrivalZone != null &&
-            stay.arrivedOn == Clock.System.now().toLocalDateTime(arrivalZone).date.toString()
-        ) {
-            val mobile = remember(api, cache, flight.id, key) { MobileState(cache) }
-            LoadRoamingRules(mobile, cache)
-            MobileDataCard(key, country, mobile, travellerDirectory(cache), zone = arrivalZone)
-        }
+        ArrivalMobileData(flight, stay, country, cache, api)
     }
 }
 
