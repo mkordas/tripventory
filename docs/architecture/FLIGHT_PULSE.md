@@ -72,3 +72,40 @@ SELECT count(*) AS queued, max(now() - due_at) AS oldest FROM pulse_delivery WHE
 ## Verification boundaries
 
 Use FlightPulseFeedTest for the inbound scenario, FlightPulseTransportTest for local encryption and redaction, FlightPulseIntegrationTest for lease fencing, quotas, device expiry and owner isolation. Native reminders follow the saved departure, skip elapsed times and are reconciled on app sync. ActivityKit starts in the app, subscribes to token changes, and routes APNs updates to the linked flight. Signed device delivery, a provider-native subscription lifecycle, global cross-device settings, calibrated online percentages and comparison with settled forecasts are not verified by these tests. No live vendor calls or environment activation are part of validation.
+
+## Aircraft Radar
+
+Open a saved timed flight under Flights or Overview, enable monitoring for that segment and use the existing status refresh. Expand **Where is my plane?** below passenger actions. Selecting a row emphasizes its estimated route locally. The map does not show a measured track or position. The history filter uses completed segments in the active session and matches registrations only. It never writes to the collection.
+
+The existing signed signal remains a zero-HTTP source. A gate-only patch keeps rotation evidence independently of the forecast. A replacement assignment clears the association and pending tail deliveries. The first assignment is silent. New clients use optional radar details. Legacy rotations stay oldest first and retain scheduled buffer semantics. Displayed margin uses scheduled departure minus expected stand arrival minus typical turnaround. Its lower bound uses latest arrival and longest turn. The upper bound uses earliest arrival and shortest turn. Neither changes official times. A provider arrival takes precedence over a fresh v1 arrival prediction for onward risk.
+
+### Provider and rights
+
+Reviewed the [Direct contract](https://doc.aerodatabox.com/docs/openapi-direct-v1.json), [pricing](https://aerodatabox.com/pricing/), [coverage](https://aerodatabox.com/data-coverage/) and [terms](https://aerodatabox.com/terms/) on 2026-12-31. Flight Status single day is Tier 2. Direct lists 2 units, Tier 3 lists 6. The default host is api.aerodatabox.com. A marketplace account needs separate verification. No paid subscription or coverage is inferred. Registration, tracking and actual gate times vary independently. Use a revised arrival as a stand time only when later than a separate runway time. A scheduled arrival alone cannot establish slack.
+
+PulseWorker holds the occurrence lease for both manual and background refresh. The existing DetailTimes adapter matches number, date and airports. Radar additionally checks operator, UTC departure, watch and remaining time. Within six hours it may request GET /flights/reg/{registration}/{dateLocal} with dateLocalRole=Both and withLocation=true, omitting the optional plan. Before 06:00 local an empty predecessor set permits one previous date. There is no public registration lookup. Observations span at most 48 hours before the segment. Missing or ambiguous evidence can leave history without a forecast.
+
+V1292_1 adds a public cache by approved billing scope, normalized registration, day and query shape. A conditional upsert serializes acquisition across replicas. The lease lasts 150 seconds and publication requires the current token. No transaction spans HTTP. Positive entries last five minutes, empty results ten minutes and errors five to seven minutes with jitter. The existing client handles Retry-After, authentication and local pacing. The Pulse expiry job removes expired entries. The occurrence reading is separately governed by Pulse retention. The standard terms cap storage at the earliest applicable limit including seven days, shorter response directives and end of purpose. Do not rely on identifier or personal-entry exceptions to retain movement histories. Do not activate if the contract requires shorter lifetimes than these controls support.
+
+### Activation and rollback
+
+Use synthetic HTTP in FlightPulseIntegrationTest.numberToRegistrationToSharedReading. No key is required. Production activation additionally requires all existing Pulse and non-Journey provider gates, approved shared use, and these Spring properties under tripventory.pulse.
+
+| Property | Default | Meaning |
+|---|---|---|
+| radar | false | Enables registration reads only |
+| radar-units | 0 | Approved cost per registration read |
+| tier-two-units | 1 | Weight of a local equivalent across the existing ledger, must match radar-units for activation |
+| radar-limit | 5 | Lifetime attempts per Pulse occurrence, allowed range 1–5 |
+| radar-budget | 0 | Rolling 744-hour Radar sublimit, strictly below background |
+| turns | empty | Approved airport, operator-code, exact model, source, sample, valid-until and low/typical/high minutes |
+
+Use a consistent billing unit across the entire window. Never change units against an unconverted ledger or mix accounting versions across replicas. Roll out the additive migration and readers with Radar disabled. Drain previous writers before activation. Old replicas may omit optional details on refresh. No universal turnaround fallback exists. Missing, ambiguous or expired cohorts disable the model. Disable radar first to roll back, retain the attempt ledger and migration, then drain the cache. Existing provider operations still consume their normal budget. Inspect tripventory.flight.provider.operations, tripventory.pulse.radar by result and pulse_attempt totals grouped by operation. Never label metrics with flight or user identifiers.
+
+### Cost and availability
+
+Run bash scripts/flight-pulse-cost.sh with JDK 21. RADAR_UNITS=2 and RADAR_MODEL_BUDGET=40000 are synthetic defaults. The CSV assumes fifteen ordinary reads per occurrence and one or fifty passengers sharing them. Missing assignments and hits add zero, cold adds one, midnight two. The error scenario requests six and applies both the five-attempt ceiling and the modeled sublimit. The legacy one-unit simulator follows the CSV. These are capacity projections, not observed coverage or invoices. Direct monthly tiers listed at review were Starter 40,000 units ($19), Growth 400,000 ($99) and Scale 4,000,000 ($499). Included consumption reduces headroom. There is no assumed marginal dollar price. Reserve existing workloads before sizing any sublimit.
+
+The optional availability study is off. With rights approval, preselect 100 distinct monitored occurrences without selecting for successful matches. At T−6h, T−3h, T−90m and T−30m aggregate existing authorized Pulse reads by no attempt, attempted without answer, no assignment, no reliable predecessor and matched. Keep the denominator 100 per horizon, report missing stand times separately and discard temporary links. Do not trigger requests or retain raw histories for this study.
+
+Unverified areas include real carrier coverage, contract-specific response directives, native accessibility, large text on devices, actual track rendering and full multi-replica failure recovery. The current localhost evidence is synthetic and cannot establish those properties.
