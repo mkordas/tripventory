@@ -8,8 +8,8 @@ The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Vali
 |---:|---|---|---:|---:|---:|---:|---:|---|
 | 01 | TV-837 | non-unesco/01 | 26 | 26 | 26 | 26 | 26 | [Approved](01/approval.json) · [Ticket](../../implementation/status/TV-837.md) |
 | 02 | TV-838 | non-unesco/02 | 26 | 26 | 26 | 26 | 26 | [Approved](02/approval.json) · [Ticket](../../implementation/status/TV-838.md) |
-| 03 | TV-839 | non-unesco/03 | 26 | 26 | 26 | 26 | 0 | [Awaiting owner review](../../implementation/status/TV-839.md) |
-| 04 | TV-840 | non-unesco/04 | 26 | 0 | 0 | 0 | 0 | Pending |
+| 03 | TV-839 | non-unesco/03 | 26 | 26 | 26 | 26 | 26 | [Approved](03/approval.json) · [Ticket](../../implementation/status/TV-839.md) |
+| 04 | TV-840 | non-unesco/04 | 26 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-840.md) |
 | 05 | TV-841 | non-unesco/05 | 26 | 4 | 4 | 4 | 4 | Pending |
 | 06 | TV-842 | non-unesco/06 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 07 | TV-843 | non-unesco/07 | 26 | 0 | 0 | 0 | 0 | Pending |
@@ -116,4 +116,8 @@ The owner approved all 26 drawings in revision 2. [G5 evidence](02/approval.json
 - The [technical sheet](../../../catalogue-art/reviews/non-unesco/03/contact-sheet.png) has SHA-256 `1c45770293059aaa025e48a015d4d33424db972aa7f819d5c2063aa6b6fa7f2e`. All three shards validate. The standalone preview pack uses 32,806 bytes plus a 741-byte index. The protected release pack is unchanged.
 - 52 JVM tests passed. The preview test resolves 78 keys and opens 19 places from the map, including [four new examples](03/app.png) with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv839-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
-Wait for owner review before TV-840.
+The owner approved all 26 drawings in revision 1. [G5 evidence](03/approval.json) records the reviewed hashes. Platform checks and publication are separate.
+
+## TV-840
+
+Preparing references and original artwork for 26 places in non-unesco/04.
