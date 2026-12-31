@@ -1,4 +1,1 @@
-{
-  "schema": 1,
-  "leases": {}
-}
+{"schema":1,"leases":{"pr:1261":{"owner":"dot-a1248-featured-gate","expectedHead":"b16faaaa6a2d8005413e3fee5f59945476605b48","baseHead":"9fd5dfe7bc34697b207fb4d8dc2ec604980443a1","leaseUntil":"2026-12-31T12:58:32.247Z"},"merge:main":{"owner":"dot-a1248-featured-gate","expectedHead":"b16faaaa6a2d8005413e3fee5f59945476605b48","baseHead":"9fd5dfe7bc34697b207fb4d8dc2ec604980443a1","leaseUntil":"2026-12-31T12:58:32.247Z"}}}
