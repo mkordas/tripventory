@@ -5,6 +5,12 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 
 private var connectivity: ConnectivityManager? = null
+private var foreground = false
+
+/** MainActivity reports native lifecycle on the UI thread, not delayed recomposition. */
+fun setAndroidOfflineMapsForeground(active: Boolean) { foreground = active }
+
+internal actual fun offlineMapInForeground(): Boolean = foreground
 private var choicePrefs: android.content.SharedPreferences? = null
 
 /** Set once by the Android host. Until then no automatic download starts. */

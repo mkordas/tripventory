@@ -7,4 +7,9 @@ package io.tripventory.compose.explore.map
 private external fun browserUnmetered(): Boolean
 
 internal actual fun onUnmeteredNetwork(): Boolean = browserUnmetered()
+@JsFun("() => typeof document !== 'undefined' && document.visibilityState === 'visible'")
+private external fun visibleDocument(): Boolean
+
+internal actual fun offlineMapInForeground(): Boolean = visibleDocument()
+
 internal actual val offlineTripsByDefault: Boolean = false

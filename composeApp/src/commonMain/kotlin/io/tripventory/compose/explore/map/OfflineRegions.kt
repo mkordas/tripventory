@@ -65,6 +65,7 @@ internal class OfflineRegions(
     private val unmetered: () -> Boolean = ::onUnmeteredNetwork,
     private val automaticByDefault: Boolean = offlineTripsByDefault,
     private val onEpochRetired: () -> Unit = {},
+    private val foreground: () -> Boolean = ::offlineMapInForeground,
 ) {
     var regions: List<OfflineRegion> by mutableStateOf(emptyList())
         private set
@@ -237,7 +238,7 @@ internal class OfflineRegions(
     fun check() {
         if (!current()) return
         if (automatic && choicesConfirmed && !store.isChoiceCurrent(choiceReceipt)) rejectChoice()
-        if (source() == null) return
+        if (!foreground() || source() == null) return
         launchOwned {
             for (region in regions) {
                 if (region.automatic && region.territoryKey !in keep && region.territoryKey != running?.key) remove(region.id)
@@ -406,7 +407,9 @@ internal class OfflineRegions(
                 try {
                     val failure = run(request)
                     refresh()
-                    if (!closed && failure != null) failures = failures + (request.key to failure)
+                    if (!closed && failure != null && (!request.automatic || foreground())) {
+                        failures = failures + (request.key to failure)
+                    }
                 } finally {
                     running = null
                     download = null
@@ -427,6 +430,7 @@ internal class OfflineRegions(
     }
 
     private suspend fun run(request: Request): OfflineRegionFailure? {
+        if (request.automatic && !foreground()) return null
         purge() // a map that expired while paused has nothing worth finishing
         if (!admitted(request)) return OfflineRegionFailure.INTERRUPTED
         val saved = regionOf(request.key)
@@ -535,6 +539,7 @@ internal class OfflineRegions(
             // Terms and network are checked for every request: both can change during a long download.
             val terms = source.permitted(now()) ?: return Read.Failed(OfflineRegionFailure.NOT_PERMITTED)
             if (!admitted(request)) return Read.Failed(OfflineRegionFailure.INTERRUPTED)
+            if (request.automatic && !foreground()) return Read.Failed(OfflineRegionFailure.INTERRUPTED)
             if (request.automatic && !unmetered()) return Read.Failed(OfflineRegionFailure.WAITING_FOR_WIFI)
             val result = try {
                 terms.reader.read(request.key, from, length)
@@ -775,7 +780,9 @@ internal fun OfflineMapsForTrips(flights: List<SavedFlightOption>?, airports: Ai
     if (flights == null || !relevant && !OfflineStorageProvider.mapRegionsUsed) return
     val regions = rememberOfflineRegions() ?: return
     val disconnected by OfflineMode.disconnected.collectAsState()
-    LaunchedEffect(regions, flights, airportRevision, disconnected, today) {
+    val foreground = io.tripventory.compose.motion.rememberMotionAppLifecycle()
+    LaunchedEffect(regions, flights, airportRevision, disconnected, today, foreground.current) {
+        if (!foreground.current.inForeground) return@LaunchedEffect
         delay(START_DELAY_MS) // the first screen goes first
         // This runs for the whole app: a country list that fails to load must not take it down.
         val plan = try {

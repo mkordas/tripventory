@@ -15,6 +15,8 @@ import platform.Network.nw_path_monitor_set_update_handler
 import platform.Network.nw_path_monitor_start
 import platform.Network.nw_path_status_satisfied
 import platform.darwin.dispatch_get_main_queue
+import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationState
 
 private var unmetered = false
 
@@ -41,5 +43,8 @@ internal actual fun onUnmeteredNetwork(): Boolean {
     monitor
     return unmetered
 }
+
+internal actual fun offlineMapInForeground(): Boolean =
+    UIApplication.sharedApplication.applicationState == UIApplicationState.UIApplicationStateActive
 
 internal actual val offlineTripsByDefault: Boolean = true

@@ -3,6 +3,9 @@ package io.tripventory.compose.explore.map
 /** Whether large automatic downloads are fine now: Wi-Fi or a cable, without a data limit. */
 internal expect fun onUnmeteredNetwork(): Boolean
 
+/** Automatic I/O is admitted only by a currently foreground application. */
+internal expect fun offlineMapInForeground(): Boolean
+
 /** Unknown, cellular (including mixed transports) and constrained paths never qualify. */
 internal fun allowsAutomaticOfflineMaps(
     connected: Boolean,

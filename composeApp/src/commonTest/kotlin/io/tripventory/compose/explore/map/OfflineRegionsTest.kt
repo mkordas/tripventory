@@ -33,6 +33,7 @@ import kotlin.time.Instant
 class OfflineRegionsTest {
     private var clock = START
     private var wifi = true
+    private var foreground = true
 
     /** Counts entries and can refuse writes like a full disk or a browser quota. */
     private class Disk : OfflineCacheStorage {
@@ -115,7 +116,7 @@ class OfflineRegionsTest {
     ): OfflineRegions {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val store = OfflineRegionStore(disk, owner, dispatcher, { clock.toEpochMilliseconds() }, total, region, disk.fence)
-        return OfflineRegions(store, sources, this, { clock }, dispatcher, { wifi }, automaticByDefault = true)
+        return OfflineRegions(store, sources, this, { clock }, dispatcher, { wifi }, automaticByDefault = true, foreground = { foreground })
     }
 
     private fun trips(vararg keys: String, keep: Set<String> = emptySet()) =
@@ -472,6 +473,45 @@ class OfflineRegionsTest {
         assertEquals(listOf(headRange, firstRange, secondRange), asked)
         assertEquals(OfflineRegionState.READY, regions.regionOf("POL")?.state)
         assertNull(regions.failures["POL"])
+    }
+
+    @Test
+    fun automaticRangesPauseWhenAppIsNotForegroundAndResumeWithTheSameConsent() = runTest {
+        val keys = listOf(TileKey(3, 4, 2), TileKey(4, 9, 5))
+        val pngs = keys.map { key -> png(key).copyOf(600_000).also { it[18] = 2; it[22] = 2 } }
+        val fixture = VerifiedRangeFixture("POL", "20261231", pngs, "[[3,2,4,4],[4,5,9,9]]", "[[3,1,600000],[4,1,600000]]")
+        val headRange = "bytes=0-${fixture.head.size-1}"
+        val firstRange = "bytes=${fixture.head.size}-${fixture.head.size+pngs[0].size-1}"
+        val secondRange = "bytes=${fixture.head.size+pngs[0].size}-${fixture.file.size-1}"
+        val asked = mutableListOf<String>()
+        val sources = OfflineTileSources.reviewed(fixture.catalogue) {
+            HttpClient(MockEngine(MockEngineConfig().apply {
+                dispatcher = StandardTestDispatcher(testScheduler)
+                addHandler { request ->
+                    val range = assertNotNull(request.headers[HttpHeaders.Range])
+                    asked += range
+                    respond(fixture.slice(range).also { if (range == firstRange) foreground = false },
+                        HttpStatusCode.PartialContent, headersOf(HttpHeaders.ContentRange, fixture.contentRange(range)))
+                }
+            }))
+        }
+        val regions = regions(Disk(), sources)
+        regions.open()
+        foreground = false
+        regions.follow(trips("POL")); advanceUntilIdle()
+        assertTrue(asked.isEmpty(), "Wi-Fi alone cannot admit a background download")
+        foreground = true
+        regions.check(); advanceUntilIdle()
+        assertEquals(listOf(headRange, firstRange), asked)
+        assertEquals(OfflineRegionState.PARTIAL, regions.regionOf("POL")?.state)
+        assertNull(regions.failures["POL"], "Intentional background pause is not a connection failure")
+        regions.check(); advanceUntilIdle()
+        assertEquals(listOf(headRange, firstRange), asked)
+        foreground = true
+        regions.check(); advanceUntilIdle()
+        assertEquals(listOf(headRange, firstRange, secondRange), asked)
+        assertEquals(OfflineRegionState.READY, regions.regionOf("POL")?.state)
+        assertTrue(regions.automatic, "Pause must not change durable automatic consent")
     }
 
     @Test
