@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-zanzibar",
+    "svgSha256": "f8d16062a393990a0dec2ba77da8b57c693bef3daa88d6098c4d8046b6749319",
+    "placeSha256": "cd3daa58e86e03e5982554ab728a1b2116d950a9df9efc4f0c548df0705680a0",
+    "briefSha256": "a7a400bc2807b1f7c51fd399d1ef8ea298b5108a558237d728d16184f74ad8d3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dc56e191c398a0be3fd79931e41c1a97462117c7b68dd0e7bba0307cfb0c7a3a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8228228228228228,
+        "nearestArtKey": "sight-sossusvlei",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rows of stakes in shallow water",
+            "hanging strands of seaweed",
+            "turquoise reef shallows"
+        ],
+        "notes": "Seaweed hangs from receding stakes in turquoise water.",
+        "inputBinding": [
+            "f8d16062a393990a0dec2ba77da8b57c693bef3daa88d6098c4d8046b6749319",
+            "cd3daa58e86e03e5982554ab728a1b2116d950a9df9efc4f0c548df0705680a0",
+            "a7a400bc2807b1f7c51fd399d1ef8ea298b5108a558237d728d16184f74ad8d3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dc56e191c398a0be3fd79931e41c1a97462117c7b68dd0e7bba0307cfb0c7a3a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low ring-shaped reef",
+                    "rows of stakes in shallow water",
+                    "cluster of rounded granite boulders",
+                    "steep isolated mountain block",
+                    "massive columnar baobab trunks"
+                ],
+                "selectedCandidate": "rows of stakes in shallow water",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "rows of stakes in shallow water",
+                "inputBinding": [
+                    "64773c782f4feceb1364aa45071e37ffa5b5caf8f06e725ab3f3a1e84048da15",
+                    "cd3daa58e86e03e5982554ab728a1b2116d950a9df9efc4f0c548df0705680a0",
+                    "a7a400bc2807b1f7c51fd399d1ef8ea298b5108a558237d728d16184f74ad8d3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dc56e191c398a0be3fd79931e41c1a97462117c7b68dd0e7bba0307cfb0c7a3a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a543879b772532b08aaee06501a6a58e4489e0e7e28428fbafde5d583aa6dbb1"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "massive columnar baobab trunks",
+                    "cluster of rounded granite boulders",
+                    "low ring-shaped reef",
+                    "rows of stakes in shallow water",
+                    "steep isolated mountain block"
+                ],
+                "selectedCandidate": "rows of stakes in shallow water",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "rows of stakes in shallow water",
+                "inputBinding": [
+                    "f8d16062a393990a0dec2ba77da8b57c693bef3daa88d6098c4d8046b6749319",
+                    "cd3daa58e86e03e5982554ab728a1b2116d950a9df9efc4f0c548df0705680a0",
+                    "a7a400bc2807b1f7c51fd399d1ef8ea298b5108a558237d728d16184f74ad8d3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dc56e191c398a0be3fd79931e41c1a97462117c7b68dd0e7bba0307cfb0c7a3a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b564f21a55ef27c6ee3dba52104360983444171b5c84731865c772a24d0f3fa8"
+            }
+        ]
+    }
+}

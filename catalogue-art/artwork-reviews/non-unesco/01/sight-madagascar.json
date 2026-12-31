@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-madagascar",
+    "svgSha256": "dfd58e205c247a0c1c273121ecdd819dcb664b19ddb93313ae7a2fdbee9e3258",
+    "placeSha256": "b42d486c0ddfee7c0f0f4685579a76299fe6ee7727d01b3ddada53cd4e0acc7c",
+    "briefSha256": "5e8bb2e6d6603397005bc168c4583deccb42cc93566f4176aa5140e658f5ecb9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e192e6846720691e6ec4b042cfc161fdae87d6fd8b5fb6874e4a26f680ba6870",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.53099173553719,
+        "nearestArtKey": "sight-notre-dame-paris",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "massive columnar baobab trunks",
+            "short branching crowns",
+            "earth road narrowing into the distance"
+        ],
+        "notes": "An unmarked road narrows between massive trunks with small crowns.",
+        "inputBinding": [
+            "dfd58e205c247a0c1c273121ecdd819dcb664b19ddb93313ae7a2fdbee9e3258",
+            "b42d486c0ddfee7c0f0f4685579a76299fe6ee7727d01b3ddada53cd4e0acc7c",
+            "5e8bb2e6d6603397005bc168c4583deccb42cc93566f4176aa5140e658f5ecb9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e192e6846720691e6ec4b042cfc161fdae87d6fd8b5fb6874e4a26f680ba6870",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "massive columnar baobab trunks",
+                    "rows of stakes in shallow water",
+                    "low ring-shaped reef",
+                    "steep isolated mountain block",
+                    "cluster of rounded granite boulders"
+                ],
+                "selectedCandidate": "massive columnar baobab trunks",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "massive columnar baobab trunks",
+                "inputBinding": [
+                    "f1a6c02701665e0927babe310e611c09a237817567436b06584edb7fe205ddad",
+                    "b42d486c0ddfee7c0f0f4685579a76299fe6ee7727d01b3ddada53cd4e0acc7c",
+                    "5e8bb2e6d6603397005bc168c4583deccb42cc93566f4176aa5140e658f5ecb9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e192e6846720691e6ec4b042cfc161fdae87d6fd8b5fb6874e4a26f680ba6870",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4d0a5dac72216e665318bb9d26132d7548ba002d08cab0dab45039bbcc973303"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep isolated mountain block",
+                    "rows of stakes in shallow water",
+                    "low ring-shaped reef",
+                    "cluster of rounded granite boulders",
+                    "massive columnar baobab trunks"
+                ],
+                "selectedCandidate": "massive columnar baobab trunks",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "massive columnar baobab trunks",
+                "inputBinding": [
+                    "dfd58e205c247a0c1c273121ecdd819dcb664b19ddb93313ae7a2fdbee9e3258",
+                    "b42d486c0ddfee7c0f0f4685579a76299fe6ee7727d01b3ddada53cd4e0acc7c",
+                    "5e8bb2e6d6603397005bc168c4583deccb42cc93566f4176aa5140e658f5ecb9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e192e6846720691e6ec4b042cfc161fdae87d6fd8b5fb6874e4a26f680ba6870",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "02a43f304ed0f72964a3a1fd3eca812566632bd71daf7b860ec63e9a33757bdc"
+            }
+        ]
+    }
+}

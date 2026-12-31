@@ -1,11 +1,15 @@
 package io.tripventory.compose.countryprofile
 
+import io.tripventory.shared.countryprofile.EntryOutcome
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.platformLanguageTag
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.stateDescription
@@ -46,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,7 +93,9 @@ internal fun CountryEssentialsSection(
     val home = directory.countries.find { it.key == travellerSettings.homeCountryKey }
     val differentVoltage = home?.low != null && home.high != null &&
         ((ess.power.voltageMax ?: Int.MAX_VALUE) < home.low || (ess.power.voltageMin ?: 0) > home.high)
-    val activePassport = travellerSettings.passportNationalities.firstOrNull()
+    val activePassport = travellerSettings.activePassport(strings.language.code, platformLanguageTag())
+    val passportAssumed = activePassport != null && travellerSettings.passportNationalities.isEmpty()
+    val sectionFocus = LocalFocusManager.current
     var detail by remember(profile.mapKey) { mutableStateOf("") }
     var expandedList by remember(profile.mapKey) { mutableStateOf(false) }
     val voltage = listOfNotNull(ess.power.voltageMin, ess.power.voltageMax).distinct().joinToString("–")
@@ -114,7 +121,9 @@ internal fun CountryEssentialsSection(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (arrival) 8.dp else 14.dp)) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // 1. Tap water
-            EssentialTile(title = waterLabel(waterVerdict, strings), subtitle = null, modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-water"), onClick = { detail = "water" }) {
+            EssentialTile(title = waterLabel(waterVerdict, strings), subtitle = waterScope(ess.tapWater.scope, strings)
+                ?.takeIf { waterVerdict == ess.tapWater.verdict && ess.tapWater.scope == "DRINKING_SUPPLY_NOT_FOUNTAINS" },
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-water"), onClick = { detail = "water" }) {
                 TapWaterGraphic(waterVerdict, waterLabel(waterVerdict, strings))
             }
             // 2. Power sockets + voltage
@@ -172,7 +181,7 @@ internal fun CountryEssentialsSection(
                     color = Color(0xFF879CF3),
                 )
             }
-            // Only confirmed citizenship can produce a verdict.
+            // An assumed citizenship is labelled in the dialog and replaced by any explicit choice.
             EssentialTile(
                 title = entryTitle,
                 subtitle = entryRule.caveatKey?.takeUnless {
@@ -190,7 +199,10 @@ internal fun CountryEssentialsSection(
                         for (y in listOf(.35f,.54f,.73f)) drawLine(Color(0xFF223052), Offset(size.width*.54f,size.height*y),
                             Offset(size.width*.85f,size.height*y), 1.5.dp.toPx())
                     }
-                    activePassport?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
+                    activePassport?.let {
+                        Text(if (passportAssumed) strings.text("cp.entry.assumed_short", it) else it,
+                            style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                    }
                 }
             }
         }
@@ -216,7 +228,18 @@ internal fun CountryEssentialsSection(
             }
         }
 
-        if (detail.isNotEmpty()) Dialog(onDismissRequest = { detail = "" }) {
+        // The app's outer SelectionContainer and this modal use different layout roots on Web.
+        // Never register modal text with its parent selection registrar: a real desktop click
+        // otherwise throws "layouts are not part of the same hierarchy" before dismissing.
+        if (detail.isNotEmpty()) DisableSelection { Dialog(onDismissRequest = {
+            sectionFocus.clearFocus(force = true)
+            detail = ""
+        }) {
+            val dialogFocus = LocalFocusManager.current
+            fun closeDetail() {
+                dialogFocus.clearFocus(force = true)
+                detail = ""
+            }
             Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp).testTag("cp-detail"),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -260,7 +283,18 @@ internal fun CountryEssentialsSection(
                             }
 
                             // Entry rule caveat / conflict warning banner (when applicable)
-                            val hasEntryNotes = !entryRule.summaryNote.isNullOrBlank() ||
+                            val summaryNote = when {
+                                activePassport == null -> strings.text("cp.entry.select_passport")
+                                entryRule.outcome == EntryOutcome.UNSUPPORTED_CITIZENSHIP -> strings.text("cp.entry.pl_only")
+                                else -> entryRule.summaryNote
+                            }
+                            if (passportAssumed) Text(
+                                strings.text("cp.entry.assumed_passport", activePassport.orEmpty()),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("cp-entry-assumed"),
+                            )
+                            val hasEntryNotes = !summaryNote.isNullOrBlank() ||
                                 !entryRule.regionalCaveat.isNullOrBlank() ||
                                 !entryRule.conflictWarning.isNullOrBlank()
                             if (hasEntryNotes) {
@@ -280,7 +314,7 @@ internal fun CountryEssentialsSection(
                                                 color = Color(0xFFFF9A9A),
                                             )
                                         }
-                                        entryRule.summaryNote?.takeIf { it.isNotBlank() }?.let { note ->
+                                        summaryNote?.takeIf { it.isNotBlank() }?.let { note ->
                                             Text(
                                                 text = note,
                                                 style = MaterialTheme.typography.bodySmall,
@@ -347,6 +381,7 @@ internal fun CountryEssentialsSection(
                             ess.languages.scriptSpecimen?.let { Text(countryNativeText(profile.mapKey, it)) }
                             ess.phrases.forEach { phrase ->
                                 Text(countryNativeText(profile.mapKey, phrase.nativeText))
+                                phraseMeaning(phrase.key, strings)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                                 phrase.transliteration?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                             }
                         }
@@ -363,7 +398,7 @@ internal fun CountryEssentialsSection(
                         }
                     }
                     if (openSettings != null && detail in setOf("power", "entry") && profile.dataVersion != "offline") {
-                        TextButton(onClick = { detail = ""; openSettings() }) {
+                        TextButton(onClick = { closeDetail(); openSettings() }) {
                             Text(strings.text(UiTextCountryProfile.SETTINGS_TITLE) + "  ›")
                         }
                     }
@@ -377,12 +412,12 @@ internal fun CountryEssentialsSection(
                             Text(listOfNotNull(url.substringAfter("://").substringBefore('/'), source.reviewedAt).joinToString(" · "))
                         }
                     }
-                    TextButton(onClick = { detail = "" }, modifier = Modifier.testTag("cp-detail-close")) {
+                    TextButton(onClick = ::closeDetail, modifier = Modifier.testTag("cp-detail-close")) {
                         Text(strings.text("country.close"))
                     }
                 }
             }
-        }
+        } }
 
         // Pocket-reference FX card
         val localCurr = ess.currencies.firstOrNull()
@@ -469,13 +504,23 @@ internal fun CountryEssentialsSection(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
+                    var openPhrase by remember(profile.mapKey) { mutableStateOf("") }
                     ess.phrases.forEach { ph ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                        val meaning = phraseMeaning(ph.key, strings)
+                        Column(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .clickable(enabled = meaning != null, onClickLabel = strings.text("cp.phrases.show_meaning")) {
+                                    openPhrase = if (openPhrase == ph.key) "" else ph.key
+                                }.testTag("cp-phrase-${ph.key}"),
+                            verticalArrangement = Arrangement.Center,
                         ) {
-                            Text(countryNativeText(profile.mapKey, ph.nativeText), modifier = Modifier.weight(1f), style = if (arrival) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                            Text(ph.transliteration ?: "", modifier = Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(countryNativeText(profile.mapKey, ph.nativeText), modifier = Modifier.weight(1f), style = if (arrival) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Text(ph.transliteration ?: "", modifier = Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (openPhrase == ph.key && meaning != null) Text(meaning,
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.testTag("cp-phrase-meaning"))
                         }
                     }
                 }
@@ -684,6 +729,7 @@ private fun waterScope(scope: String?, strings: io.tripventory.compose.UiStrings
     when (scope) {
         "COLD_PUBLIC_SUPPLY" -> strings.text("cp.water.scope.cold")
         "PUBLIC_SUPPLY" -> strings.text("cp.water.scope.public")
+        "DRINKING_SUPPLY_NOT_FOUNTAINS" -> strings.text("cp.water.scope.drinking_not_fountains")
         "PUBLIC_AND_PRIVATE" -> strings.text("cp.water.scope.private")
         "URBAN_AND_REMOTE" -> strings.text("cp.water.scope.remote")
         "BOILED_OR_BOTTLED" -> strings.text("cp.water.scope.boiled")
@@ -776,4 +822,12 @@ private fun durationText(offset: String, strings: io.tripventory.compose.UiStrin
         if (hours > 0) "$hours $unit" else null,
         if (minutes > 0) "$minutes min" else null,
     ).joinToString(" ")
+}
+
+private fun phraseMeaning(key: String, strings: UiStrings): String? = when (key) {
+    "hello", "greeting" -> strings.text("cp.phrases.hello")
+    "thanks" -> strings.text("cp.phrases.thanks")
+    "how_much", "price" -> strings.text("cp.phrases.how_much")
+    "help" -> strings.text("cp.phrases.help")
+    else -> null
 }

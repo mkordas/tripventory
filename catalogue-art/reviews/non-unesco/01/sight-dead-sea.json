@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-dead-sea",
+  "placeSha256": "a2996e79132f87567668056950d3129a36177d37fbf4729a9e386da1aad6deae",
+  "briefSha256": "c4125961b9d2c6418e17a5a94ee8c171e0aad5878f962577eb4438af76bc7968",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dead_Sea_Halite_View_031712.jpg",
+      "title": "Dead Sea Halite View 031712.jpg",
+      "author": "Wilson44691",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dead Sea Halite View 031712.jpg — Wilson44691, CC BY-SA 3.0",
+      "features": [
+        "irregular pale salt shelf",
+        "calm blue water",
+        "dry hills across the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dead_Sea_beach_00.JPG",
+      "title": "Dead Sea beach 00.JPG",
+      "author": "لا روسا",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dead Sea beach 00.JPG — لا روسا, CC BY-SA 4.0",
+      "features": [
+        "calm blue water",
+        "dry hills across the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
