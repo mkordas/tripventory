@@ -180,6 +180,7 @@ abstract class WebE2ESupport {
         E2eEvidenceMode.parse(System.getenv("TRIPVENTORY_E2E_EVIDENCE"))
     protected val pageErrors = mutableListOf<String>()
     protected val consoleErrors = mutableListOf<String>()
+    private val flightHistoryStages = ArrayDeque<String>()
     protected val failedApiRequests = mutableListOf<String>()
     protected val serverErrorResponses = mutableListOf<String>()
     private val apiConflicts = ApiConflictDiagnostics()
@@ -205,6 +206,7 @@ abstract class WebE2ESupport {
         }
         pageErrors.clear()
         consoleErrors.clear()
+        flightHistoryStages.clear()
         failedApiRequests.clear()
         serverErrorResponses.clear()
         apiConflicts.clear()
@@ -1363,6 +1365,16 @@ abstract class WebE2ESupport {
             Files.writeString(artifacts.resolve("page-errors.log"), errorMessage + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
         }
         targetPage.onConsoleMessage { message ->
+            // Capture only fixed stage names. No request URLs, identifiers or payloads.
+            val historyStage = message.text().removePrefix("TV_HISTORY_STAGE ")
+            if (message.text().startsWith("TV_HISTORY_STAGE ") && historyStage in setOf(
+                    "START", "TIMED_READ", "TIMED_OK", "TIMED_FAILED", "TIMED_CHECKED",
+                    "DATE_READ", "DATE_OK", "DATE_FAILED", "DATE_CHECKED", "TIMED_CACHE_DONE",
+                    "DATE_CACHE_DONE", "SETTLED_READY", "SETTLED_CACHED", "SETTLED_PARTIAL", "SETTLED_UNAVAILABLE",
+                )) {
+                if (flightHistoryStages.size >= 24) flightHistoryStages.removeFirst()
+                flightHistoryStages.addLast(historyStage)
+            }
             if (message.type() == "error") {
                 // Chromium can omit the HTTP reason phrase ("404 ()"). Accept only a
                 // deliberately requested resource at its exact observed URL, not arbitrary 404s.
@@ -1413,6 +1425,7 @@ abstract class WebE2ESupport {
                 println("FAILURE-DIAG visible text: " + page.locator("body").innerText().replace('\n', '|').take(1500))
             }
             bestEffortCapture { println("FAILURE-DIAG semantics: " + page.collectFailureSemantics()) }
+            if (flightHistoryStages.isNotEmpty()) println("FAILURE-DIAG flight-history-stages: " + flightHistoryStages.joinToString(","))
             throw failure
         }
     }
