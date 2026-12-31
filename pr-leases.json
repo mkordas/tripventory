@@ -1,4 +1,1 @@
-{
-  "schema": 1,
-  "leases": {}
-}
+{"schema":1,"leases":{"pr:1271":{"owner":"dot-tv834-owner-gcs","expectedHead":"541c4ea3fb9e78a334c54a9c677a765370574b29","baseHead":"5fba5089b3d8ff6c5b9fed227b48a0b03ac8bbdd","leaseUntil":"2026-12-31T13:39:26.748Z"}}}
