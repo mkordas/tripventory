@@ -1,0 +1,16 @@
+{
+  "pr": 1280,
+  "head": "4d99b6bfb3ed06f2d4da6045becdc3d957aedbf1",
+  "revision": "4d99b6bfb3ed06f2d4da6045becdc3d957aedbf1",
+  "spec": "flight-list-phone, flight-list-wide",
+  "views": [
+    "flight-list-phone",
+    "flight-list-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile"
+  },
+  "key": "2d0c48a4eff24890"
+}
