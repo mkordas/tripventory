@@ -85,7 +85,7 @@ class McpServerService(
                     "title" to "Tripventory Connect",
                     "version" to "1.0.0"
                 ),
-                "instructions" to "Tripventory is the user's authoritative personal Travel OS. Always distinguish Tripventory data from external research or estimates. This stage supports read-only tools. Mutations are disabled."
+                "instructions" to "Tripventory is the user's authoritative personal Travel OS. Always distinguish Tripventory data from external research or estimates. Before planning a city itinerary, use search_places with the city ID to check recorded visits when authorized. Skip visited attractions unless the user asks for repeats. A city visit does not imply a sight visit. Treat missing history as unknown. This stage supports read-only tools. Mutations are disabled."
             )
         )
     }
