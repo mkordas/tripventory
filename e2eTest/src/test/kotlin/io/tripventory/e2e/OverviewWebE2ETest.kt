@@ -1256,47 +1256,156 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate("$webBaseUrl/#/overview")
-        val retry = page.locator("#overview-rarest-finds-retry")
+        val retryId = "overview-rarest-finds-retry"
+        val retry = page.locator("#$retryId")
         val list = page.locator("#main-scroll-list")
-        fun reveal(target: Locator) {
-            list.waitFor()
-            for (step in 1..35) {
-                if (rarityTargetSettled(target)) break
-                val box = checkNotNull(list.boundingBox())
-                page.mouse().move(box.x + 8.0, box.y + box.height / 2.0)
-                page.mouse().wheel(0.0, box.height * 0.55)
-                runCatching { page.waitForCondition({ target.count() == 1 && target.isVisible },
-                    Page.WaitForConditionOptions().setTimeout(1000.0)) }
+        val cards = page.locator("[id^='overview-rarest-find-']")
+        var deniedReads: Int? = null
+        fun assertDenied() {
+            if (!allow) {
+                deniedReads?.let { assertEquals(it, reads, "Ordinary route return must not retry the denied history") }
+                assertEquals(0, cards.count(), "Denied rarest finds must not expose any trophy")
             }
-            page.locator("#overview-rarity-predecessors-settled").waitFor(
-                Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
-            target.scrollComposeInMainList(minimumStableMillis = 350L)
+        }
+        fun rememberOutgoingList() {
+            list.evaluate("node => { window.__tvDeniedOutgoingList = node; }")
+        }
+        fun awaitFreshList(route: String, navId: String) {
+            page.waitForCondition { page.url().endsWith(route) }
+            assertThat(page.locator("#$navId")).hasAttribute("aria-selected", "true")
+            // Hash navigation can complete before the old Compose semantics list has
+            // detached. Observe the new real list atomically rather than dereferencing
+            // an element handle between the outgoing and incoming composition.
+            page.waitForCondition {
+                assertDenied()
+                list.evaluateAll("""nodes => {
+                    const old = window.__tvDeniedOutgoingList;
+                    if (nodes.length !== 1 || !old || old.isConnected || nodes[0] === old || !nodes[0].isConnected) return false;
+                    const box = nodes[0].getBoundingClientRect();
+                    return box.width > 0 && box.height > 0;
+                }""") == true
+            }
+        }
+        data class RevealBox(val x: Double, val y: Double, val width: Double, val height: Double) {
+            val bottom get() = y + height
+            val right get() = x + width
+        }
+        fun reveal(targetId: String): RevealBox {
+            val target = page.locator("#$targetId")
+            val nodes = page.locator("#main-scroll-list, #$targetId, #overview-band-rarity-vault, " +
+                "#overview-rarity-predecessors-settled, #unvisited-airports")
+            var previous: Map<String, RevealBox>? = null
+            var stableSince = 0L
+            var lastWheel = 0L
+            var steps = 0
+            var settled: RevealBox? = null
+            page.waitForCondition {
+                assertTrue(page.url().endsWith("#/overview"), "Reveal must stay on Overview")
+                assertDenied()
+                // One browser read snapshots connected rectangles, not independent
+                // locator RPCs that can race a LazyColumn or accessibility root remount.
+                val raw = nodes.evaluateAll("""nodes => {
+                    const result = {};
+                    for (const n of nodes) {
+                        if (!n.isConnected || Object.hasOwn(result,n.id) || !n.getClientRects().length) return {};
+                        for (let p = n; p; p = p.parentElement ?? p.getRootNode()?.host ?? null) {
+                            const css = getComputedStyle(p);
+                            if (p.matches('[inert],[hidden],[aria-hidden=true]') || css.display === 'none' || css.visibility !== 'visible') return {};
+                        }
+                        const r = n.getBoundingClientRect();
+                        if (r.width > 0 && r.height > 0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)) {
+                            result[n.id] = [r.x,r.y,r.width,r.height];
+                        }
+                    }
+                    return result;
+                }""") as Map<*, *>
+                val geometry = raw.mapNotNull { (id, value) ->
+                    val box = (value as? List<*>)?.mapNotNull { (it as? Number)?.toDouble() } ?: return@mapNotNull null
+                    if (id !is String || box.size != 4) null else id to RevealBox(box[0], box[1], box[2], box[3])
+                }.toMap()
+                val pane = geometry["main-scroll-list"]
+                if (pane == null) {
+                    previous = null
+                    return@waitForCondition false // Incoming list has not laid out yet; no wheel.
+                }
+                val now = System.nanoTime()
+                val old = previous
+                fun same(a: RevealBox, b: RevealBox) = listOf(a.x-b.x, a.y-b.y, a.width-b.width, a.height-b.height)
+                    .all { kotlin.math.abs(it) < 1.0 }
+                if (old == null || old.keys != geometry.keys || geometry.any { (id, box) -> !same(old.getValue(id), box) }) {
+                    previous = geometry
+                    stableSince = now
+                    return@waitForCondition false
+                }
+                val targetBox = geometry[targetId]
+                val section = geometry["overview-band-rarity-vault"]
+                val nextBand = geometry["unvisited-airports"]
+                val minimumHeight = if (targetId == retryId) 44.0 else 87.0
+                val fullyVisible = targetBox != null && targetBox.height >= minimumHeight &&
+                    targetBox.x >= pane.x && targetBox.right <= pane.right &&
+                    targetBox.y >= pane.y + 8.0 && targetBox.bottom <= pane.bottom - 8.0
+                val ready = "overview-rarity-predecessors-settled" in geometry
+                if (fullyVisible) {
+                    if (!ready || now - stableSince < 350_000_000L) return@waitForCondition false
+                    settled = targetBox
+                    return@waitForCondition true
+                }
+                // When the shelf is already physically framed, wait for its current
+                // state/tag instead of scrolling past it during disclosure hydration.
+                if (section != null && section.y >= pane.y && section.bottom <= pane.bottom && targetBox == null) return@waitForCondition false
+                if (now - stableSince < 350_000_000L || now - lastWheel < 650_000_000L) return@waitForCondition false
+                check(steps++ < 35) { "Rarest finds did not settle in the actual Overview list" }
+                val middle = pane.y + pane.height / 2.0
+                val delta = when {
+                    targetBox != null && targetBox.height < minimumHeight && targetBox.y <= pane.y + 2.0 -> -pane.height * 0.35
+                    targetBox != null -> (targetBox.y + targetBox.height / 2.0 - middle).coerceIn(-pane.height * 0.55, pane.height * 0.55)
+                    section != null -> if (section.y > middle) pane.height * 0.35 else -pane.height * 0.35
+                    nextBand != null && nextBand.y < pane.bottom && nextBand.bottom > pane.y -> -pane.height * 0.45
+                    else -> pane.height * 0.55
+                }
+                page.mouse().move(pane.x + 8.0, middle)
+                page.mouse().wheel(0.0, delta)
+                lastWheel = now
+                previous = null
+                false
+            }
             assertThat(target).isVisible()
+            assertDenied()
+            return checkNotNull(settled)
         }
         page.locator("#overview-stats").waitFor()
-        reveal(retry)
+        reveal(retryId)
         assertTrue(reads > 0)
-        assertThat(page.locator("[id^='overview-rarest-find-']")).hasCount(0)
+        assertThat(retry).hasText("Retry")
+        assertThat(page.locator("#overview-band-rarity-vault")).containsText("Rarest finds are unavailable. Try again.")
+        assertThat(cards).hasCount(0)
         val beforeReturn = reads
-        page.locator("#navigation-flights").clickCompose()
-        page.waitForCondition { page.url().endsWith("#/flights") }
-        page.locator("#navigation-overview").clickCompose()
-        page.waitForCondition { page.url().endsWith("#/overview") }
-        reveal(retry)
+        deniedReads = beforeReturn
+        rememberOutgoingList()
+        page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
+        awaitFreshList("#/flights", "navigation-flights")
+        rememberOutgoingList()
+        page.locator("#navigation-overview").clickCompose(minimumStableMillis = 350L)
+        awaitFreshList("#/overview", "navigation-overview")
+        reveal(retryId)
         assertEquals(beforeReturn, reads, "Ordinary Overview re-entry must not re-read denied history")
-        assertThat(page.locator("[id^='overview-rarest-find-']")).hasCount(0)
-        val frame = checkNotNull(retry.boundingBox())
+        assertThat(cards).hasCount(0)
+        assertThat(page.locator("#overview-band-rarity-vault")).containsText("Rarest finds are unavailable. Try again.")
         assertThat(retry).isEnabled()
         val recovered = page.waitForResponse({ response -> response.request().method() == "GET" &&
             response.url().substringBefore('?').endsWith("/api/v1/dashboard/rarest-finds") && response.ok() }) {
+            // Sample the settled current frame again before arming the one retry.
+            val frame = reveal(retryId)
+            assertDenied()
             allow = true
             page.mouse().click(frame.x + frame.width / 2, frame.y + frame.height / 2)
         }
         assertTrue(recovered.ok())
         val actual = com.google.gson.JsonParser.parseString(recovered.text()).asJsonObject.getAsJsonArray("items")
         val airport = actual.map { it.asJsonObject }.single { it.get("airportCode")?.takeUnless { v -> v.isJsonNull }?.asString == "SAB" }
-        val row = page.locator("#overview-rarest-find-${airport.get("geoEntityId").asString}")
-        reveal(row)
+        val rowId = "overview-rarest-find-${airport.get("geoEntityId").asString}"
+        val row = page.locator("#$rowId")
+        reveal(rowId)
         assertThat(row).containsText("SAB")
         assertEquals(beforeReturn + 1, reads, "One physical retry issues exactly one new authorized read")
         assertThat(retry).hasCount(0)
