@@ -41,14 +41,14 @@ class DealIntegrationTest {
             LocalDate.now().plusDays(10).toString(), null, "EUROPE", 6600,
             "REGULAR","https://www.kayak.pl/loty/")
         val body = Json.encodeToString(Batch(1,true,listOf(lead)))
-        fun deliver(nonce: String, data: String = body, sign: String = data) = tx.execute {
+        fun deliver(nonce: String, data: String = body, sign: String = data) = run {
             val mac = Mac.getInstance("HmacSHA256")
             mac.init(SecretKeySpec(secret.toByteArray(), "HmacSHA256"))
             val sig = HexFormat.of().formatHex(mac.doFinal("${now.epochSecond}\n$nonce\n$sign".toByteArray()))
             mvc.perform(post("/api/internal/deals/observations").contentType("application/json")
                 .header("X-Deal-Time", now.epochSecond).header("X-Deal-Nonce",nonce)
                 .header("X-Deal-Signature",sig).content(data)).andReturn().response
-        }!!
+        }
         val nonce = UUID.randomUUID().toString()
         assertEquals(401, deliver(nonce, body, body + " ").status)
         assertEquals(400, deliver(nonce, "{").status)

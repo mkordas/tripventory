@@ -33,9 +33,9 @@ class DealIngress(
     @PostMapping("/api/internal/deals/observations", consumes = ["application/json"])
     fun accept(request: HttpServletRequest): Map<String, Int> {
         if (secret.isBlank()) throw ResponseStatusException(HttpStatus.NOT_FOUND)
-        val now = Instant.now()
         val body = request.inputStream.readNBytes(32769)
         if (body.size > 32768) throw ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE)
+        val now = Instant.now()
         val nonce = request.getHeader("X-Deal-Nonce").orEmpty()
         if (!authentic(secret, request.getHeader("X-Deal-Time").orEmpty(), nonce, body,
                 request.getHeader("X-Deal-Signature").orEmpty(), now)) {
@@ -46,12 +46,14 @@ class DealIngress(
         if (batch.version != 1 || batch.results.size > 20 || batch.test != env.matchesProfiles("local")) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST)
         }
-        return transaction.execute { store(nonce, batch, now) }!!
+        return transaction.execute { store(nonce, batch, request.getHeader("X-Deal-Time").toLong()) }!!
     }
 
-    private fun store(nonce: String, batch: Batch, now: Instant): Map<String, Int> {
+    private fun store(nonce: String, batch: Batch, signedAt: Long): Map<String, Int> {
         // Serialize the short critical section across instances. Keep receipts past both skew windows.
         jdbc.queryForList("SELECT pg_advisory_xact_lock(1291, 1)")
+        val now = Instant.now()
+        if (signedAt !in now.epochSecond - 300..now.epochSecond + 300) throw ResponseStatusException(HttpStatus.UNAUTHORIZED)
         jdbc.update("DELETE FROM deal_receipt WHERE received_at < now() - interval '20 minutes'")
         if (jdbc.queryForObject("SELECT count(*) FROM deal_receipt WHERE received_at > now() - interval '1 minute'",
                 Int::class.java)!! >= 12) throw ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS)

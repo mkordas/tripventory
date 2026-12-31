@@ -59,10 +59,17 @@ internal fun ColumnScope.DealsScreen(
     }
     val current = draft ?: filter
     val known by produceState<Set<String>?>(null, ledger, airports) {
+        value = null
         if (ledger?.availability?.hasKnownTotal == true) {
             value = cancellableRunCatching {
                 val catalogue = airports.all()
-                val visited = io.tripventory.compose.loadVisitedAirportIds(catalogue, cache, outbox)
+                val snapshot = io.tripventory.compose.loadAirportFactSnapshot(cache, outbox)
+                if (!snapshot.complete || !io.tripventory.compose.hasCompleteRankingEndpoints(catalogue, snapshot.flights)) {
+                    return@cancellableRunCatching null
+                }
+                val visited = io.tripventory.shared.offline.airports.VisitedAirports.ids(
+                    catalogue, snapshot.flights, snapshot.visits
+                )
                 catalogue.filter { it.geoEntityId in visited }.map { it.iataCode }.toSet().ifEmpty { null }
             }.getOrNull()
         }

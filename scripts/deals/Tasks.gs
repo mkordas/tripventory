@@ -36,9 +36,10 @@ function collectDeals_(send) {
         if (!batch.results.length) empty++;
         if (!send) continue;
         const ack = deliverDeals_(props, JSON.stringify(batch));
+        if (ack === "FORMAT") { malformed = true; continue; }
         if (!ack || !Number.isInteger(ack.rejected) || !Number.isInteger(ack.new) || !Number.isInteger(ack.repeated) ||
             ack.new + ack.repeated + ack.rejected !== batch.results.length) return "NO_ACK";
-        if (ack.rejected) { malformed = true; continue; }
+        if (ack.rejected) malformed = true;
         done.push(marker);
         props.setProperty(checkpoint + "_partial", JSON.stringify(done));
         added += ack.new;
@@ -46,10 +47,11 @@ function collectDeals_(send) {
       }
       args.pageToken = page.nextPageToken;
     } while (args.pageToken);
-    if (malformed) return "FORMAT";
-    if (send) props.setProperty(checkpoint + "_partial", "[]");
+
+    if (send && !malformed) props.setProperty(checkpoint + "_partial", "[]");
     if (!seen) return "NO_RUN";
-    if (send) props.setProperty(checkpoint, start.toISOString());
+    if (send && !malformed) props.setProperty(checkpoint, start.toISOString());
+    if (malformed) return "FORMAT";
     return empty === seen ? "NONE" : send ? {added, repeated} : "PREVIEW";
   } finally { lock.releaseLock(); }
 }
@@ -64,6 +66,7 @@ function deliverDeals_(props, body) {
   const response = UrlFetchApp.fetch(url, {method:"post", contentType:"application/json",
     payload:body, followRedirects:false, muteHttpExceptions:true,
     headers:{"X-Deal-Time":time,"X-Deal-Nonce":nonce,"X-Deal-Signature":signature}});
+  if (response.getResponseCode() === 400) return "FORMAT";
   return response.getResponseCode() === 200 ? JSON.parse(response.getContentText()) : null;
 }
 
