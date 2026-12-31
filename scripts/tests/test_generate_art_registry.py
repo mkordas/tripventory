@@ -529,7 +529,9 @@ class GenerateArtRegistryTest(unittest.TestCase):
 
     def test_draft_validation_rejects_missing_or_inactive_concepts(self):
         _, rows = gen.read_tsv(gen.BRIEFS_DIR / "non-unesco-01.tsv")
-        valid = rows[0]
+        # Exercise the draft contract even after the shard has passed review.
+        valid = dict(rows[0], brief_review_status="DRAFT", must_show_features="",
+                     candidate_features="ridge|surf", signature_feature="ridge")
         self.assertEqual([], gen.validate_brief_row(valid, "non-unesco/01"))
         for changes in ({"candidate_features": ""},
                         {"candidate_features": "same|SAME"},
@@ -645,6 +647,10 @@ class GenerateArtRegistryTest(unittest.TestCase):
             self.assertTrue(any("review evidence JSON" in e for e in gen.check_artifacts(tmp_root)))
             proof.write_text(json.dumps(evidence), encoding="utf-8")
             self.assertEqual([], gen.check_artifacts(tmp_root))
+            # Remove the copied production binding only for this synthetic drawing.
+            art_review = tmp_root / "catalogue-art/artwork-reviews/non-unesco/01" / f"{key}.json"
+            art_review.parent.mkdir(parents=True, exist_ok=True)
+            art_review.unlink(missing_ok=True)
             # REVIEWED is distinct from DRAWN and must bind to actual review inputs.
             cols[4] = "REVIEWED"
             lines[header_idx + 1] = "\t".join(cols)
@@ -654,8 +660,6 @@ class GenerateArtRegistryTest(unittest.TestCase):
             # invalidate every existing REVIEWED artwork, not just this fixture.
             style = tmp_root / "catalogue-art/STYLE.md"
             original_direction = style.read_bytes()
-            art_review = tmp_root / "catalogue-art/artwork-reviews/non-unesco/01" / f"{key}.json"
-            art_review.parent.mkdir(parents=True)
             binding = {"schemaVersion": 1, "artKey": key, "svgSha256": sample_hash,
                        "placeSha256": gen.fingerprint(gen.asdict(place)),
                        "briefSha256": gen.fingerprint(rows[0]), "rendererVersion": "fixture-renderer",
