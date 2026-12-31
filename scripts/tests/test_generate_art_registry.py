@@ -529,14 +529,22 @@ class GenerateArtRegistryTest(unittest.TestCase):
 
     def test_draft_validation_rejects_missing_or_inactive_concepts(self):
         # Synthetic DRAFT, independent of production art being promoted to READY.
-        _, rows = gen.read_tsv(gen.BRIEFS_DIR / "non-unesco-01.tsv")
-        valid = rows[0]
+        # Keep a valid positive control and require the specific DRAFT diagnostics.
+        valid = dict(art_key="fixture-draft", subject="Fixture subject", viewpoint="Fixture viewpoint",
+                     brief_review_status="DRAFT", must_show_features="",
+                     candidate_features="ridge|pan", signature_feature="ridge",
+                     composition="Frame the ridge and pan.", accents="ochre",
+                     references="https://example.org/a (Source A, CC0)|https://example.org/b (Source B, CC0)",
+                     notes="Synthetic fixture only.")
         self.assertEqual([], gen.validate_brief_row(valid, "non-unesco/01"))
-        for changes in ({"candidate_features": ""},
-                        {"candidate_features": "same|SAME"},
-                        {"signature_feature": "unrelated"},
-                        {"composition": " "}):
-            self.assertTrue(gen.validate_brief_row(dict(valid, **changes), "non-unesco/01"), changes)
+        cases = (({"candidate_features": ""}, "DRAFT needs 2-4 distinct candidate_features"),
+                 ({"candidate_features": "same|SAME"}, "DRAFT needs 2-4 distinct candidate_features"),
+                 ({"signature_feature": "unrelated"}, "DRAFT signature must be an active candidate feature"),
+                 ({"composition": " "}, "DRAFT needs composition guidance"))
+        for changes, diagnostic in cases:
+            with self.subTest(changes=changes):
+                self.assertIn(f"non-unesco/01/fixture-draft: {diagnostic}",
+                              gen.validate_brief_row(dict(valid, **changes), "non-unesco/01"))
 
     def test_component_geometry_invalidates_only_affected_place(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -647,6 +655,10 @@ class GenerateArtRegistryTest(unittest.TestCase):
             proof.write_text(json.dumps(evidence), encoding="utf-8")
             self.assertEqual([], gen.check_artifacts(tmp_root))
             # REVIEWED is distinct from DRAWN and must bind to actual review inputs.
+            # The shipped row may already have a review. Clear only its isolated
+            # copy so the test still exercises a genuinely missing binding.
+            art_review = tmp_root / "catalogue-art/artwork-reviews/non-unesco/01" / f"{key}.json"
+            art_review.unlink(missing_ok=True)
             cols[4] = "REVIEWED"
             lines[header_idx + 1] = "\t".join(cols)
             reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -655,8 +667,7 @@ class GenerateArtRegistryTest(unittest.TestCase):
             # invalidate every existing REVIEWED artwork, not just this fixture.
             style = tmp_root / "catalogue-art/STYLE.md"
             original_direction = style.read_bytes()
-            art_review = tmp_root / "catalogue-art/artwork-reviews/non-unesco/01" / f"{key}.json"
-            art_review.parent.mkdir(parents=True)
+            art_review.parent.mkdir(parents=True, exist_ok=True)
             binding = {"schemaVersion": 1, "artKey": key, "svgSha256": sample_hash,
                        "placeSha256": gen.fingerprint(gen.asdict(place)),
                        "briefSha256": gen.fingerprint(rows[0]), "rendererVersion": "fixture-renderer",
