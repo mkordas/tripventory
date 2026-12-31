@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-acropolis",
+  "placeSha256": "733d347083c1907988b8391fbdb4d5abab0e2ccd87f6fb1ccdb1cebe0b188e37",
+  "briefSha256": "577caeecc3355a8bf147409e78d95df8bfed7bdcf2e5248fe796f5a27289e0a0",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "Parthenon Doric colonnade and pediment atop rocky citadel outcrop",
+    "fortified retaining walls along cliff",
+    "open ruined roof profile"
+  ],
+  "sources": []
+}

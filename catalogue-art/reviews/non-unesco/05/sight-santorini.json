@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-santorini",
+  "placeSha256": "7c9600a9d18724c5c6a5fb5cd3647845e2d23ded5d3cd208df16c76f31bc4e6c",
+  "briefSha256": "a39c49f8d72d47e6e64a0197740201661d86df458ca8f5847ac3da1a24f2f3ec",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "dark volcanic caldera cliff crowned by a white settlement ribbon",
+    "deep Aegean water below"
+  ],
+  "sources": []
+}

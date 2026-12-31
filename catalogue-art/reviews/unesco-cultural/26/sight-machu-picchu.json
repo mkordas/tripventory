@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-machu-picchu",
+  "placeSha256": "2257b2e622e40dabfa96468e70a00591bfe35b7646840b50877ba20c3734edec",
+  "briefSha256": "ea1fefe45eeacdfc7d7c6555d1539a79d3881c60d17f867a1d0962fff31ee4de",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "steep Huayna Picchu peak above stepped Inca terraces",
+    "roofless dry-stone ruins"
+  ],
+  "sources": []
+}

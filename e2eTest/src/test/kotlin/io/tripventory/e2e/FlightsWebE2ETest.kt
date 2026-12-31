@@ -333,6 +333,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun assertReturnedToFlights() {
         assertThat(page).hasURL("$webBaseUrl/#/flights")
+        page.waitForReadyFlightHistory()
         assertThat(page.locator("#flight-history-total")).hasText("1 flight")
         page.openAirportTools()
         revealBelow(page.locator("#personal-records"))
@@ -344,7 +345,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         keyboardTools: Boolean = false,
         afterRecordsOpen: () -> Unit = {},
     ): String {
-        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val seededFlight = JsonParser.parseString(seedManualFlight(
+            "LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40",
+        )).asJsonObject.get("id").asString
         // Seed measurements before the browser reads any Explore revision.
         // The real catalogue identifies the same canonical Matterhorn without opening a stale browser view.
         val catalogue = httpClient.send(
@@ -371,13 +374,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
 
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("[id^='flight-item-']").first().waitFor()
+        // A freshly authorized timed row may arrive before the independent date-only
+        // response and durable receipt. Wait for the real complete-history signal
+        // before requiring the numeric total or traversing the header by keyboard.
+        page.waitForReadyFlightHistory()
+        val seededRow = page.locator("#flight-item-$seededFlight")
+        seededRow.waitFor()
+        assertThat(seededRow).containsText("LH1363")
         assertThat(page.locator("#flight-history-total")).hasText("1 flight")
-        page.locator("#flight-history-availability").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         val editor = page.locator("#close-flight-editor, #origin-airport-field")
         assertThat(editor).hasCount(0)
         if (keyboardTools) {
-            page.waitForReadyFlightHistory()
             tabAndEnter("flight-airport-tools")
             assertThat(page.locator("#flight-airport-tools-focused")).isVisible()
         } else {

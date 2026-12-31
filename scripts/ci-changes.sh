@@ -25,6 +25,7 @@ while IFS= read -r f; do
     .opencode/opencode.jsonc|scripts/research-preflight.py|scripts/tests/test_research_preflight.py|scripts/research-source.py|scripts/tests/test_research_source.py|scripts/preflight-push.sh|scripts/tests/test_preflight_push.py) ;;
     # The read-only worksheet generator is covered by the required context digest; it cannot publish runtime data.
     scripts/bootstrap-experience-candidates.py|scripts/tests/test_bootstrap_experience_candidates.py) ;;
+    server-assets/craft/*|scripts/craft/*) ;; # pictures served beside the app and their hand-run generator; no build contains them
     scripts/test-claim-integration.sh) ;; # Backlog Doctor runs this fixture via test-backlog-item.sh
     scripts/tests/test_release_graph.py) ;; # the required agent context digest runs the exact release graph suite
     scripts/model-outcomes.py|scripts/tests/test_model_outcomes.py) jvm=true ;; # verify-jvm-profiled runs their exact Python suite; no product inputs
@@ -39,7 +40,9 @@ while IFS= read -r f; do
     .github/workflows/gcp-iac-check.yml|scripts/validate-gcp-iac.sh|scripts/test-gcp-iac.sh|scripts/generate-gcp-cost-dossier.py) ;; # dedicated GCP IaC workflow
     deploy/gcp/main.tf|deploy/gcp/variables.tf|deploy/gcp/outputs.tf|deploy/gcp/sample.tfvars|deploy/gcp/cost-inputs.json|deploy/gcp/tests/credential_free.tftest.hcl) ;; # dedicated GCP IaC workflow validates these exact inputs
     # Web bundle fingerprints and verifies this cache and runs its Python suite.
-    scripts/ci-wasm-cache-key.py) web=true ;;
+    scripts/ci-wasm-cache-key.py|scripts/restore-ci-backend.sh) web=true ;;
+    # Pure diagnostics and restore fixtures run in the required changes job.
+    scripts/compare-gradle-snapshots.py|scripts/tests/test_compare_gradle_snapshots.py|scripts/tests/test_restore_ci_backend.py) ;;
     # The shard manifest changes the actual browser partition; execute Web E2E for it.
     e2eTest/ci-shards.tsv) web=true ;;
     scripts/tests/test_e2e_shards.py) ;; # the required changes job runs the exact smoke shard contract

@@ -650,8 +650,10 @@ class GenerateArtRegistryTest(unittest.TestCase):
             lines[header_idx + 1] = "\t".join(cols)
             reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
             self.assertTrue(any("artwork review binding" in e for e in gen.check_artifacts(tmp_root)))
+            # Keep the copied catalogue's real direction: changing it would
+            # invalidate every existing REVIEWED artwork, not just this fixture.
             style = tmp_root / "catalogue-art/STYLE.md"
-            style.write_text("fixture approved direction", encoding="utf-8")
+            original_direction = style.read_bytes()
             art_review = tmp_root / "catalogue-art/artwork-reviews/non-unesco/01" / f"{key}.json"
             art_review.parent.mkdir(parents=True)
             binding = {"schemaVersion": 1, "artKey": key, "svgSha256": sample_hash,
@@ -660,6 +662,14 @@ class GenerateArtRegistryTest(unittest.TestCase):
                        "directionSha256": hashlib.sha256(style.read_bytes()).hexdigest(),
                        "factualReviewSha256": hashlib.sha256(proof.read_bytes()).hexdigest()}
             art_review.write_text(json.dumps(binding), encoding="utf-8")
+            self.assertEqual([], gen.check_artifacts(tmp_root))
+            # Deliberately change the shared direction, require rejection, then
+            # restore the original bytes so unrelated production bindings stay valid.
+            try:
+                style.write_bytes(original_direction + b"\nfixture changed direction\n")
+                self.assertIn(f"{key}: artwork review directionSha256 mismatch", gen.check_artifacts(tmp_root))
+            finally:
+                style.write_bytes(original_direction)
             self.assertEqual([], gen.check_artifacts(tmp_root))
             binding["svgSha256"] = "0" * 64
             art_review.write_text(json.dumps(binding), encoding="utf-8")

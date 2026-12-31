@@ -20,6 +20,85 @@ import kotlin.test.*
 class MotionSharePackTest {
     @BeforeTest fun backend() = registerSkikoComposeImplementation()
     @AfterTest fun clear() = clearSkikoComposeImplementation()
+    @Test fun fullFramePolishPreviewFillsTheCanvasAndHeldFramesMatchRandomAccess() {
+        for (format in MotionFormat.entries) {
+            val facts = snapshot.copy(locale = "pl", facts = listOf(distance))
+            val job = request(approved = facts, format = format)
+            val p = job.profile
+            val bitmap = ImageBitmap(p.width, p.height)
+            fun renderer() = MotionShareFrames(job, facts,
+                TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr),
+                FontFamily.Default, 300, false, fullFrame = true)
+            val source = renderer()
+            val column = IntArray(p.height)
+            for (frame in listOf(60, 157, 300, 410, 411, 550)) {
+                source.render(frame, bitmap)
+                bitmap.readPixels(column, startX = 0, width = 1, height = p.height, stride = 1)
+                assertNotEquals(column[p.height * 3 / 4], column[p.height * 95 / 100], "flat caption band")
+                System.getenv("TV_MP4_FRAME_DIR")?.let { dir ->
+                    java.io.File(dir, "${p.height}-$frame.png").writeBytes(requireNotNull(encodePng(bitmap)))
+                }
+                if (frame == 411) {
+                    val fresh = ImageBitmap(p.width, p.height)
+                    renderer().render(frame, fresh)
+                    assertContentEquals(encodePng(fresh), encodePng(bitmap))
+                }
+            }
+        }
+    }
+
+    @Test fun nativeAdapterRejectsUnboundFactsAndAlteredProfilesBeforeStartingDocker() = kotlinx.coroutines.runBlocking {
+        val encoder = DesktopMotionEncoder("sha256:" + "0".repeat(64), java.io.File("."))
+        val job = request()
+        val invalid = listOf(job, job.copy(profile = job.profile.copy(fps = 30)),
+            job.copy(authorizedRevision = job.authorizedRevision.copy(
+                canonicalFacts = MotionFactValidator.canonicalJson(snapshot.copy(facts = emptyList())))))
+        for (bad in invalid) {
+            val result = encoder.encode(bad, { fail() }, { fail() }, { fail() })
+            assertFalse(assertIs<MotionLocalEncodeOutcome.Failed>(result).retryable)
+        }
+    }
+
+    @Test fun liveIsolatedWrappedExport() {
+        val image = System.getenv("TRIPVENTORY_WRAPPED_TEST_IMAGE_ID") ?: return
+        val scratch = java.nio.file.Files.createTempDirectory("wrapped-test").toFile()
+        try {
+            val encoder = DesktopMotionEncoder(image, scratch)
+            kotlinx.coroutines.runBlocking {
+                for (format in MotionFormat.entries) {
+                    val raw = request(format = format)
+                    val job = raw.copy(authorizedRevision = raw.authorizedRevision.copy(
+                        canonicalFacts = MotionFactValidator.canonicalJson(snapshot)))
+                    var bytes = 0L
+                    var poster = false
+                    var progress = -1
+                    val result = encoder.encode(job, {
+                        assertTrue(it.encodedFrames > progress)
+                        progress = it.encodedFrames
+                    }, {
+                        if (bytes == 0L) assertEquals("ftyp", it.decodeToString(4, 8))
+                        bytes += it.size
+                    }, {
+                        assertEquals("PNG", it.decodeToString(1, 4))
+                        poster = true
+                    })
+                    assertEquals(MotionLocalEncodeOutcome.Succeeded(job.jobRevision), result)
+                    assertTrue(bytes > 0 && poster && progress == job.outputFrames)
+                    assertTrue(scratch.listFiles()!!.isEmpty())
+                    println("Wrapped ${job.profile.id} ${job.outputFrames} frames, $bytes bytes")
+                }
+                val raw = request()
+                val job = raw.copy(authorizedRevision = raw.authorizedRevision.copy(
+                    canonicalFacts = MotionFactValidator.canonicalJson(snapshot)))
+                assertFailsWith<kotlinx.coroutines.CancellationException> {
+                    encoder.encode(job, { if (it.encodedFrames >= 15) throw kotlinx.coroutines.CancellationException() },
+                        { fail() }, { fail() })
+                }
+                assertTrue(scratch.listFiles()!!.isEmpty())
+            }
+        } finally { scratch.deleteRecursively() }
+    }
+
 
     private val distance = MotionFact(
         MotionFactIds.derive("test", "distance"), MotionFactKind.DISTANCE,
@@ -44,7 +123,7 @@ class MotionSharePackTest {
             privacy = approved.privacy, scenes = listOf(
                 MotionScene.Hook("hook", 90, headlineKey = if (year == null) "motion.story.hook.lifetime" else "motion.story.hook.year"),
                 MotionScene.Stat("beat1", 150, MotionTransition.FADE, 15,
-                    headlineKey = requireNotNull(distance.labelKey), factRefs = listOf(ref)),
+                    headlineKey = if (approved.locale == "pl") "motion.story.lifetime.recordedFlightGreatCircle" else requireNotNull(distance.labelKey), factRefs = listOf(ref)),
                 MotionScene.EndCard("end", 75, headlineKey = "motion.story.end"),
             ),
         )

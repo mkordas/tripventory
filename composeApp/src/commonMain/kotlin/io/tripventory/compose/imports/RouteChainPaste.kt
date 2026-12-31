@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.layout.heightIn
 import io.tripventory.compose.TripventoryIcons
 import androidx.compose.ui.unit.dp
@@ -82,6 +83,10 @@ internal fun routeLegsToCsv(legs: List<RouteLegDraft>): String? {
     }
 }
 
+/** Never send a built CSV after the visible route changed, even before UI recomposition. */
+internal fun routeDraftReviewCsv(pasted: String, builtText: String?, legs: List<RouteLegDraft>): String? =
+    if (builtText == pasted) routeLegsToCsv(legs) else null
+
 internal fun canonicalImportAirport(code: String): Boolean =
     code.length == 3 && code.all { it in 'A'..'Z' }
 
@@ -121,15 +126,15 @@ internal fun RouteChainPasteSection(
     retryContent: (@Composable () -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
-    var pasted by remember(accountNamespace) { mutableStateOf("") }
+    var pasted by remember(accountNamespace) { mutableStateOf(TextFieldValue("")) }
     var builtText by remember(accountNamespace) { mutableStateOf<String?>(null) }
     var legs by remember(accountNamespace) { mutableStateOf<List<RouteLegDraft>>(emptyList()) }
     var parseError by remember(accountNamespace) { mutableStateOf<String?>(null) }
 
     fun build() {
         onDraftChanged()
-        builtText = pasted
-        when (val parsed = parseRouteChain(pasted)) {
+        builtText = pasted.text
+        when (val parsed = parseRouteChain(pasted.text)) {
             is RouteChainParse.Legs -> {
                 parseError = null
                 // Keep dates already picked for the same leg at the same position, so re-building after an edit does not wipe them.
@@ -154,9 +159,12 @@ internal fun RouteChainPasteSection(
         )
         OutlinedTextField(
             value = pasted,
-            onValueChange = { text ->
-                if (pasted != text) {
-                    pasted = text
+            onValueChange = { input ->
+                // Retain selection and IME composition so a real select-all paste
+                // replaces the previous route, rather than resetting the editor.
+                val changed = pasted.text != input.text
+                pasted = input
+                if (changed) {
                     builtText = null
                     parseError = null
                     onDraftChanged()
@@ -170,19 +178,19 @@ internal fun RouteChainPasteSection(
         )
         Button(
             onClick = { build() },
-            enabled = enabled && pasted.isNotBlank(),
+            enabled = enabled && pasted.text.isNotBlank(),
             shape = MaterialTheme.shapes.small,
             modifier = Modifier.heightIn(min = 48.dp).testTag("flight-route-build")
         ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_BUILD)) }
         parseError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
-        val currentLegs = legs.takeIf { builtText == pasted }.orEmpty()
+        val currentLegs = legs.takeIf { builtText == pasted.text }.orEmpty()
         currentLegs.forEachIndexed { index, leg ->
             key(index, leg.origin, leg.destination) {
                 StepDateField(
                     value = leg.date,
                     onValueChange = { picked ->
-                        if (builtText == pasted && legs.getOrNull(index)?.date != picked) {
+                        if (builtText == pasted.text && legs.getOrNull(index)?.date != picked) {
                             legs = legs.mapIndexed { i, current -> if (i == index) current.copy(date = picked) else current }
                             onDraftChanged()
                         }
@@ -199,7 +207,7 @@ internal fun RouteChainPasteSection(
             val csv = routeLegsToCsv(currentLegs)
             Row(Modifier.fillMaxWidth()) {
                 Button(
-                    onClick = { csv?.let(onReview) },
+                    onClick = { routeDraftReviewCsv(pasted.text, builtText, legs)?.let(onReview) },
                     enabled = enabled && csv != null,
                     modifier = Modifier.fillMaxWidth().testTag("flight-route-review")
                 ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_REVIEW, currentLegs.size)) }
