@@ -81,6 +81,7 @@ import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.UiTextPrivacy
 import io.tripventory.compose.UiTextTravelFilm
+import io.tripventory.compose.UiTextYearMap
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.encodePng
@@ -93,6 +94,7 @@ import io.tripventory.compose.platformWebBaseUrl
 import io.tripventory.compose.rememberSaveBinaryFile
 import io.tripventory.compose.rememberSaveBinaryFiles
 import io.tripventory.compose.wrapped.film.TravelFilmPanel
+import io.tripventory.compose.wrapped.film.YearMapPanel
 import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
 import io.tripventory.shared.api.CreatedRedactedSnapshotDto
 import io.tripventory.shared.api.PrivacyScopeDto
@@ -153,7 +155,10 @@ internal fun WrappedStudioScreen(
     var pendingKind by remember { mutableStateOf(initialKind) }
     var studioTab by remember(api, accountNamespace) { mutableStateOf(if (initialStory != null) WrappedStudioTab.VIDEO else WrappedStudioTab.CARDS) }
     var travelFilm by remember(api, accountNamespace) { mutableStateOf(false) }
-    val selectionVisible = useSelection && studioTab == WrappedStudioTab.VIDEO && !travelFilm && year == null && !rangeMode
+    // "My year on the map": the countries of one year. Never open together with the Travel film.
+    var yearMap by remember(api, accountNamespace) { mutableStateOf(false) }
+    val yearMapShelf = remember(api, accountNamespace) { io.tripventory.compose.wrapped.film.YearMapShelf() }
+    val selectionVisible = useSelection && studioTab == WrappedStudioTab.VIDEO && !travelFilm && !yearMap && year == null && !rangeMode
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     var linkBusy by remember { mutableStateOf(false) }
     var sharedSnapshot by remember { mutableStateOf<CreatedRedactedSnapshotDto?>(null) }
@@ -175,6 +180,7 @@ internal fun WrappedStudioScreen(
     val atlas = rememberWrappedAtlas(placeCatalogue, exploreStore, accountNamespace, strings.language.code)
     val atlasYears = if (studioTab == WrappedStudioTab.CARDS) atlas.input?.years.orEmpty() else emptyList()
     val filmMode = studioTab == WrappedStudioTab.VIDEO && travelFilm
+    val yearMapMode = studioTab == WrappedStudioTab.VIDEO && yearMap
     val years = remember(input, atlasYears, filmMode, travelFilms) {
         val available = if (filmMode) travelFilms?.films?.keys.orEmpty() else
             input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
@@ -183,8 +189,8 @@ internal fun WrappedStudioScreen(
                 } } + input.videoFlightCountsByYear?.keys.orEmpty() + input.annualByYear.keys + atlasYears
         available.filter { it in 1900..2100 }.distinct().sortedDescending()
     }
-    LaunchedEffect(filmMode, years) {
-        if (filmMode) {
+    LaunchedEffect(filmMode, yearMapMode, years) {
+        if (filmMode || yearMapMode) {
             if (years.none { it == year }) year = years.firstOrNull()
             rangeMode = false
         }
@@ -245,19 +251,19 @@ internal fun WrappedStudioScreen(
     @Composable
     fun Periods() {
         WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
-            if (hasSelection && studioTab == WrappedStudioTab.VIDEO && !travelFilm) {
+            if (hasSelection && studioTab == WrappedStudioTab.VIDEO && !travelFilm && !yearMap) {
                 WrappedChip(strings.text("motion.story.hook.selection"), null, selectionVisible, "wrapped-period-selection") {
                     year = null; rangeMode = false; useSelection = true; go(0)
                 }
             }
             // A film always tells one year.
-            if (studioTab != WrappedStudioTab.VIDEO || !travelFilm) WrappedChip(strings.text(UiTextWrapped.LIFETIME), null, year == null && !rangeMode && !selectionVisible, "wrapped-period-lifetime") { useSelection = false; year = null; rangeMode = false; go(0) }
+            if (studioTab != WrappedStudioTab.VIDEO || !(travelFilm || yearMap)) WrappedChip(strings.text(UiTextWrapped.LIFETIME), null, year == null && !rangeMode && !selectionVisible, "wrapped-period-lifetime") { useSelection = false; year = null; rangeMode = false; go(0) }
             years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), null, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
-            if (!filmMode && (studioTab == WrappedStudioTab.CARDS || rangeMode)) {
+            if (!filmMode && !yearMapMode && (studioTab == WrappedStudioTab.CARDS || rangeMode)) {
                 WrappedChip(strings.text(UiTextWrapped.RANGE_CHIP), null, rangeMode, "wrapped-period-range") { year = null; rangeMode = true; go(0) }
             }
         }
-        if (rangeMode && !filmMode) {
+        if (rangeMode && !filmMode && !yearMapMode) {
             StepDateRangeField(
                 from = rangeFrom, to = rangeTo, onChange = { f, t -> rangeFrom = f; rangeTo = t; go(0) },
                 label = strings.text(UiTextWrapped.RANGE_LABEL), tag = "wrapped-range", modifier = Modifier.fillMaxWidth()
@@ -344,9 +350,15 @@ internal fun WrappedStudioScreen(
             @Composable
             fun Styles() {
                 FlowRow(Modifier.semantics { contentDescription = strings.text(UiTextTravelFilm.STYLE_GROUP) }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WrappedChip(strings.text(UiTextTravelFilm.STYLE_RECAP), StatIcons.Timer, !travelFilm, "wrapped-video-recap") { travelFilm = false }
+                    WrappedChip(strings.text(UiTextTravelFilm.STYLE_RECAP), StatIcons.Timer, !travelFilm && !yearMap, "wrapped-video-recap") { travelFilm = false; yearMap = false }
+                    WrappedChip(strings.text(UiTextYearMap.TITLE), TripventoryIcons.Public, yearMap, "wrapped-video-year-map") {
+                        focusManager.clearFocus(force = true)
+                        travelFilm = false
+                        yearMap = true
+                    }
                     WrappedChip(strings.text(UiTextTravelFilm.STYLE_FILM), TripventoryIcons.Flight, travelFilm, "wrapped-video-travel-film") {
                         focusManager.clearFocus(force = true)
+                        yearMap = false
                         travelFilm = true
                         // A film always tells one year; start with the latest that has journeys.
                         if (year == null) travelFilms?.films?.keys?.maxOrNull()?.let { year = it; rangeMode = false }
@@ -403,7 +415,12 @@ internal fun WrappedStudioScreen(
                 ) }
             } else if (studioTab == WrappedStudioTab.VIDEO) {
                 if (!isDesktopWidth) Styles()
-                if (travelFilm) TravelFilmPanel(
+                if (yearMap) androidx.compose.runtime.key(api, accountNamespace) {
+                    YearMapPanel(
+                        api = api, year = year?.takeIf { it in years }, periods = { Periods() }, shelf = yearMapShelf,
+                        saveFile = { name, mime, bytes, share -> !demoRestricted && saveFile(name, mime, bytes, share) },
+                    )
+                } else if (travelFilm) TravelFilmPanel(
                     history = travelFilms, year = year?.takeIf { it in years }, periods = { Periods() },
                     saveFilmFile = { name, bytes -> !demoRestricted && filmCanSave() && saveFile(name, "application/json", bytes, false) },
                     sourceCurrent = filmSourceCurrent,

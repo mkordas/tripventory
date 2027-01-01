@@ -62,7 +62,9 @@ class TravelAnalyticsReadService(private val loader: TravelAnalyticsFactsLoader,
                     entityId = row.entityId, name = names[row.entityId]?.name, stays = row.stays, staysAtLeast = row.staysAtLeast,
                     movements = row.movements, firstDay = row.firstDay?.toString(), lastDay = row.lastDay?.toString(),
                     unknownReason = row.unknownReason?.name,
-                    sourceRef = row.sourceRef?.let { source -> source.factKind?.let { TravelAnalyticsSourceRefDto(it.name, source.id) } })
+                    sourceRef = row.sourceRef?.let { source -> source.factKind?.let { TravelAnalyticsSourceRefDto(it.name, source.id) } },
+                    visits = row.visits.takeIf { it.size > 1 || (row.staysAtLeast && it.isNotEmpty()) }
+                        ?.map { TravelAnalyticsRangeDto(it.start.toString(), it.end.toString()) })
                 is AnalyticsFlightItem -> {
                     val flight = flights.getValue(row.segmentId)
                     TravelAnalyticsItemDto("FLIGHT", row.status.name, activityId = row.segmentId,

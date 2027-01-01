@@ -20,6 +20,11 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.TravelAnalyticsItemDto
+import io.tripventory.shared.api.TravelAnalyticsItemsDto
+import io.tripventory.shared.api.TravelAnalyticsPeriodRequest
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryTheme
@@ -96,6 +101,13 @@ class WrappedStudioLayoutTest {
         val api = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(TravelDataApi::class.java)) { self, method, arguments ->
             when (method.name) {
                 "editorialMotionAccess" -> owner
+                "countriesProgress" -> CountryProgressDto(0, emptyList(), listOf("JPN", "ITA", "PER", "FRA").map { CountryItemDto("id-$it", it, mapKey = it) })
+                "travelAnalyticsItems" -> {
+                    fun row(key: String, status: String, day: String) = TravelAnalyticsItemDto("COUNTRY", status, entityId = "id-$key", stays = 1, staysAtLeast = false, firstDay = day, lastDay = day)
+                    val period = arguments[0] as TravelAnalyticsPeriodRequest
+                    TravelAnalyticsItemsDto(if (period.year != null) listOf(row("JPN", "NEW", "2026-03-04"), row("ITA", "REVISITED", "2026-05-02"), row("PER", "NEW", "2026-09-01"))
+                        else listOf(row("ITA", "NEW", "2019-03-04"), row("FRA", "NEW", "2018-03-04")))
+                }
                 "equals" -> self === arguments[0]
                 "hashCode" -> System.identityHashCode(self)
                 else -> throw UnsupportedOperationException(method.name)
@@ -154,6 +166,27 @@ class WrappedStudioLayoutTest {
         save("$name-film"); assertFits("$name film")
         assertNull(find("wrapped-period-lifetime"), "A film tells one year.")
         assertEquals(true, until("wrapped-period-2026").config.getOrNull(SemanticsProperties.Selected))
+        click("wrapped-video-year-map")
+        until("year-map-scrub"); frames(4)
+        save("$name-year-map"); assertFits("$name year map")
+        assertNull(find("travel-film-preview"))
+        assertNull(find("wrapped-period-lifetime"))
+        assertTrue(top("year-map-preview") < top("year-map-scrub"))
+        fun spoken() = until("year-map-preview").config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
+        val whole = spoken()
+        assertTrue("4" in whole && "Peru" in whole, whole)
+        click("year-map-total")
+        assertTrue("4" !in spoken(), spoken())
+        click("year-map-figures")
+        assertTrue("Peru" !in spoken(), spoken())
+        assertNull(find("year-map-privacy-earlier"))
+        frames(4); save("$name-year-map-figures"); assertFits("$name year map figures")
+        click("year-map-figures"); click("year-map-total")
+        click("year-map-transcript"); frames(4); assertFits("$name year map transcript")
+        click("year-map-play"); frames(30)
+        until("year-map-pause")
+        click("wrapped-video-travel-film")
+        until("travel-film-scrub"); frames(4)
     }
 
     @Test
