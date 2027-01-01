@@ -246,6 +246,8 @@ internal class WrappedMotionExportController(
                         encoder.capability.unsupportedReason ?: MotionExportUnavailableReason.CLEARANCE_PENDING,
                     )
                     !activated -> WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.STORAGE_UNAVAILABLE)
+                    !encoder.capability.supportsProfile(_state.value.profile) ->
+                        WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.ENCODER_UNAVAILABLE)
                     else -> WrappedMotionExportJobPhase.Idle
                 }
                 _state.value = _state.value.copy(visible = true, ownerAccess = access, phase = initialPhase)
@@ -353,7 +355,19 @@ internal class WrappedMotionExportController(
         }.coerceIn(profile.minFrames, profile.maxFrames)
         val estimate = MotionResourceEstimate.forProfile(profile, outputFrames)
         val current = _state.value
-        val resetPhase = if (selectionChanged && (current.phase is WrappedMotionExportJobPhase.Ready ||
+        // An iPhone may support just one of the two native aspect ratios. An
+        // unsupported selection must have an explicit reason, not an unexplained
+        // disabled button. Recovery is possible only for a live authorized store:
+        // never turn a storage, clearance or identity failure into Ready/Idle.
+        val profileUnavailable = current.visible && session != null && encoder.capability.canEncode &&
+            !encoder.capability.supportsProfile(profile)
+        val profileRestored = current.visible && session != null && encoder.capability.supportsProfile(profile) &&
+            (current.phase as? WrappedMotionExportJobPhase.Unsupported)?.reason == MotionExportUnavailableReason.ENCODER_UNAVAILABLE
+        val resetPhase = if (profileUnavailable) {
+            WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.ENCODER_UNAVAILABLE)
+        } else if (profileRestored) {
+            WrappedMotionExportJobPhase.Idle
+        } else if (selectionChanged && (current.phase is WrappedMotionExportJobPhase.Ready ||
             current.phase is WrappedMotionExportJobPhase.Authorizing ||
             current.phase is WrappedMotionExportJobPhase.Rendering ||
             current.phase is WrappedMotionExportJobPhase.Failed ||
