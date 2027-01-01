@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1597",
+    "svgSha256": "4ecdbc69c781551ba12ee90f14cb5ad58f012641afc5883d2a4533b75b7ae68c",
+    "placeSha256": "39d568100114b29b4f6fad146f7a2d8b53b0dcdae9b54f5cfedcf9bbcdf1bad6",
+    "briefSha256": "6ccbf002dc9415ddf4bd7020adf78810e9ca3da9716a7a1f20245f51b6e36dc3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6dec17cc2849e5cb1b3a8b3cd353c1e441f384638d37340b4d214022bd2e632f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7336561743341404,
+        "nearestArtKey": "sight-terracotta-army",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "irregular sandstone hoodoos with projecting caps",
+            "layered waists and flared bases",
+            "Milk River below the bluffs"
+        ],
+        "notes": "Two irregular sandstone columns have overhanging caps, layered constrictions and spreading feet. A thin blue river shows between their bases beyond the bluff.",
+        "inputBinding": [
+            "4ecdbc69c781551ba12ee90f14cb5ad58f012641afc5883d2a4533b75b7ae68c",
+            "39d568100114b29b4f6fad146f7a2d8b53b0dcdae9b54f5cfedcf9bbcdf1bad6",
+            "6ccbf002dc9415ddf4bd7020adf78810e9ca3da9716a7a1f20245f51b6e36dc3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6dec17cc2849e5cb1b3a8b3cd353c1e441f384638d37340b4d214022bd2e632f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low rocky tidal flats",
+                    "irregular sandstone hoodoos with projecting caps",
+                    "conifers rooted above a fractured rock wall",
+                    "timber storefronts facing across a broad street",
+                    "abrupt broken sandstone escarpment"
+                ],
+                "selectedCandidate": "irregular sandstone hoodoos with projecting caps",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "irregular sandstone hoodoos with projecting caps",
+                "inputBinding": [
+                    "4ecdbc69c781551ba12ee90f14cb5ad58f012641afc5883d2a4533b75b7ae68c",
+                    "39d568100114b29b4f6fad146f7a2d8b53b0dcdae9b54f5cfedcf9bbcdf1bad6",
+                    "6ccbf002dc9415ddf4bd7020adf78810e9ca3da9716a7a1f20245f51b6e36dc3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6dec17cc2849e5cb1b3a8b3cd353c1e441f384638d37340b4d214022bd2e632f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8f5f36270b6c44cfc13d45559cd403afab128477d2809947ecbe3ac3d1048635"
+            }
+        ]
+    }
+}

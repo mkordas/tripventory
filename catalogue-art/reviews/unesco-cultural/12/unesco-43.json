@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-43",
+  "placeSha256": "4e11f7bc1220e0e021f3e930f592bc158b282093f3464b6f2f9ee761eb09aa7a",
+  "briefSha256": "e301f323315b54c2076ba5134fc8ab57571b063649c6b7d4b2ae89d58893066d",
+  "author": "Codex /root/west20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Madara_Rider_2016.jpg",
+      "title": "Madara Rider 2016.jpg",
+      "author": "PlusUA",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Madara Rider 2016.jpg — PlusUA, CC BY-SA 4.0",
+      "features": [
+        "right-facing horse and rider in worn stone relief",
+        "raised bent foreleg",
+        "deep vertical fissure across the horse"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Madara_rider_Izvora.jpg",
+      "title": "Madara rider Izvora.jpg",
+      "author": "Izvora",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Madara rider Izvora.jpg — Izvora, CC BY-SA 4.0",
+      "features": [
+        "right-facing horse and rider in worn stone relief",
+        "raised bent foreleg",
+        "deep vertical fissure across the horse"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

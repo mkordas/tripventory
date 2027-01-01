@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-42",
+  "placeSha256": "5bc95baa74c4a1b50cd5f0d712d27514f44b9aabba68b55d5bb7e655079e7e7c",
+  "briefSha256": "1d856bb7f3a52f1d471c5fc405c598a0013e8c788da9540e6e0005aa3b62e856",
+  "author": "Codex /root/west20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Boyana_Church_2_TB.JPG",
+      "title": "Boyana Church 2 TB.JPG",
+      "author": "Todor Bozhinov / Тодор Божинов",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Boyana Church 2 TB.JPG — Todor Bozhinov / Тодор Божинов, CC BY-SA 3.0",
+      "features": [
+        "wooden outside stair climbing to an upper doorway",
+        "stepped brick volumes with two short roof drums",
+        "rough stone extension at left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Boyana_Church_015.JPG",
+      "title": "Boyana Church 015.JPG",
+      "author": "DMY",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Boyana Church 015.JPG — DMY, CC BY-SA 3.0",
+      "features": [
+        "wooden outside stair climbing to an upper doorway",
+        "stepped brick volumes with two short roof drums",
+        "rough stone extension at left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-860",
+    "svgSha256": "ab1cb79c4218aa8ef0cc44ad5811deb7d9f2fe97e89a3ac8dc1c3f4fa2a8b18f",
+    "placeSha256": "298d89c942e67c7c02ce5c10d5d3e143fdf334a8863a8d373957bbbf79fffeb1",
+    "briefSha256": "8bb9be48d313c53e7b6b2d46a3e33840797d78d18f3331c6343ffccceddf0944",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "874fb5ddcf3b11fb5afb37eadb1154f7a48e795fc2d9d5544c62e0f425cbd8f9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8051470588235294,
+        "nearestArtKey": "unesco-359",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad regular palace front under a shallow hip roof",
+            "central arched garden loggia",
+            "curling clipped hedges"
+        ],
+        "notes": "Regular window ranks span the broad facade under a shallow hipped roof. Four central arches overlook two curling green hedge beds.",
+        "inputBinding": [
+            "ab1cb79c4218aa8ef0cc44ad5811deb7d9f2fe97e89a3ac8dc1c3f4fa2a8b18f",
+            "298d89c942e67c7c02ce5c10d5d3e143fdf334a8863a8d373957bbbf79fffeb1",
+            "8bb9be48d313c53e7b6b2d46a3e33840797d78d18f3331c6343ffccceddf0944",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "874fb5ddcf3b11fb5afb37eadb1154f7a48e795fc2d9d5544c62e0f425cbd8f9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall Baroque Trinity Column with stacked carved figures",
+                    "Renaissance castle facade covered in sgraffito",
+                    "horizontal modernist villa with broad glass wall",
+                    "broad regular palace front under a shallow hip roof",
+                    "white neo-Gothic Lednice chateau with pointed towers"
+                ],
+                "selectedCandidate": "broad regular palace front under a shallow hip roof",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "broad regular palace front under a shallow hip roof",
+                "inputBinding": [
+                    "ab1cb79c4218aa8ef0cc44ad5811deb7d9f2fe97e89a3ac8dc1c3f4fa2a8b18f",
+                    "298d89c942e67c7c02ce5c10d5d3e143fdf334a8863a8d373957bbbf79fffeb1",
+                    "8bb9be48d313c53e7b6b2d46a3e33840797d78d18f3331c6343ffccceddf0944",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "874fb5ddcf3b11fb5afb37eadb1154f7a48e795fc2d9d5544c62e0f425cbd8f9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1d518e657d2e6f4692321e21589e4c59ccaef0ac6bb0e7baa064567e316db925"
+            }
+        ]
+    }
+}
