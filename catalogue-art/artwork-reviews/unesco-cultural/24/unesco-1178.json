@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1178",
+    "svgSha256": "9913be6681d51d1e0050627e98662a50e22168d2845b45f5cb56d3f323fe9457",
+    "placeSha256": "2168b2085aa6381767b4aa503807f003cd91974cb2295fd46584f775a1854678",
+    "briefSha256": "eab8668e40db814a64bbea080b200f1aa8ea047509ce820f13cccfefb5539786",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "879c1d5472268cc1712cd62919c31df4c3f3ce8744fdd89d585626b7ea37415b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7170418006430869,
+        "nearestArtKey": "sight-mount-bromo",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall industrial stack enclosed in metal latticework",
+            "low rust-roofed factory sheds",
+            "bare pampa scattered with foundations"
+        ],
+        "notes": "Cross-bracing encloses the tall stack beside low rust-edged sheds. Scattered foundation shapes interrupt the bare plain.",
+        "inputBinding": [
+            "9913be6681d51d1e0050627e98662a50e22168d2845b45f5cb56d3f323fe9457",
+            "2168b2085aa6381767b4aa503807f003cd91974cb2295fd46584f775a1854678",
+            "eab8668e40db814a64bbea080b200f1aa8ea047509ce820f13cccfefb5539786",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "879c1d5472268cc1712cd62919c31df4c3f3ce8744fdd89d585626b7ea37415b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Quarter of the Seaport City of Valparaíso",
+                    "Qhapaq Ñan, Andean Road System",
+                    "Humberstone and Santa Laura Saltpeter Works",
+                    "Sewell Mining Town",
+                    "Settlement and Artificial Mummification of the Chinchorro Culture in the Arica and Parinacota Region"
+                ],
+                "selectedCandidate": "Humberstone and Santa Laura Saltpeter Works",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Humberstone and Santa Laura Saltpeter Works",
+                "inputBinding": [
+                    "9913be6681d51d1e0050627e98662a50e22168d2845b45f5cb56d3f323fe9457",
+                    "2168b2085aa6381767b4aa503807f003cd91974cb2295fd46584f775a1854678",
+                    "eab8668e40db814a64bbea080b200f1aa8ea047509ce820f13cccfefb5539786",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "879c1d5472268cc1712cd62919c31df4c3f3ce8744fdd89d585626b7ea37415b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8876aa853dbf0d89af3f9955f53e70a6380ea1ac920bdf8ec7c3c3619b7b9117"
+            }
+        ]
+    }
+}

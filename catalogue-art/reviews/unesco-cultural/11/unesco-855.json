@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-855",
+  "placeSha256": "fdf0c6c33965879a0ca3a4a10af01da6966e0c86efe44dca7bf96106e45ea9d4",
+  "briefSha256": "9844ce296285b3b6c8b9fa10ba6594d69e60b86a5e4f4238e8c459004ff913c6",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "855-012",
+    "rationale": "Béguinage de Bruges (855-012) — The dark skirting runs beneath the joined white houses around a quiet communal green."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Begijnhofhuizen_in_Brugge.jpg",
+      "title": "Begijnhofhuizen in Brugge.jpg",
+      "author": "Leo Van Vreckem",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Begijnhofhuizen in Brugge.jpg — Leo Van Vreckem, CC BY-SA 4.0",
+      "features": [
+        "whitewashed gabled row with a dark continuous foot",
+        "grass court"
+      ],
+      "representativeComponent": "Béguinage de Bruges (855-012)",
+      "componentScope": "COMPONENT",
+      "componentRef": "855-012"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:00_Bruges_JPG5.jpg",
+      "title": "00 Bruges JPG5.jpg",
+      "author": "Jean-Pol GRANDMONT",
+      "licence": "CC BY 3.0",
+      "attribution": "00 Bruges JPG5.jpg — Jean-Pol GRANDMONT, CC BY 3.0",
+      "features": [
+        "whitewashed gabled row with a dark continuous foot",
+        "grass court",
+        "tall tree trunks in front"
+      ],
+      "representativeComponent": "Béguinage de Bruges (855-012)",
+      "componentScope": "COMPONENT",
+      "componentRef": "855-012"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:0_Bruges_B%C3%A9guinage_%282%29.jpg",
+      "title": "0 Bruges Béguinage (2).jpg",
+      "author": "Jean-Pol GRANDMONT",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "0 Bruges Béguinage (2).jpg — Jean-Pol GRANDMONT, CC BY-SA 4.0",
+      "features": [
+        "grass court",
+        "tall tree trunks in front"
+      ],
+      "representativeComponent": "Béguinage de Bruges (855-012)",
+      "componentScope": "COMPONENT",
+      "componentRef": "855-012"
+    }
+  ]
+}

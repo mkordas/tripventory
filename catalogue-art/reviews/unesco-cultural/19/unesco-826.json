@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-826",
+  "placeSha256": "6721823bc675bdec288541e07cc689dee8909410f52537e48da988615bb5a086",
+  "briefSha256": "d05fb1f7aec3764ab83e4bd6f03d41ec103aa942d2bcdc993a2ada706a66b8da",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "826-001",
+    "rationale": "Vernazza, Cinque Terre and Portovenere (826bis-001, catalogue 826-001) — Vernazza follows the curve of its sheltered inlet to the headland."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_vernazza_2012.jpg",
+      "title": "1 vernazza 2012.jpg",
+      "author": "chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 vernazza 2012.jpg — chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "curved harbour lined with narrow stacked houses",
+        "round watchtower above the rocky point",
+        "stone breakwater curling around blue water"
+      ],
+      "representativeComponent": "Vernazza, Cinque Terre and Portovenere (826bis-001, catalogue 826-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "826-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vernazza_and_the_sea%2C_Cinque_Terre%2C_Italy.jpg",
+      "title": "Vernazza and the sea, Cinque Terre, Italy.jpg",
+      "author": "Flickr user 150594450@N07",
+      "licence": "CC BY 2.0",
+      "attribution": "Vernazza and the sea, Cinque Terre, Italy.jpg — Flickr user 150594450@N07, CC BY 2.0",
+      "features": [
+        "curved harbour lined with narrow stacked houses",
+        "round watchtower above the rocky point",
+        "stone breakwater curling around blue water"
+      ],
+      "representativeComponent": "Vernazza, Cinque Terre and Portovenere (826bis-001, catalogue 826-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "826-001"
+    }
+  ]
+}

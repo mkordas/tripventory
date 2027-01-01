@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-482",
+  "placeSha256": "1ceeba286d07e7e17bb6aeb2c43942d94d45dfea51ff6384ab6e2c6d943ea3e6",
+  "briefSha256": "4888852d74dec7d9272d30b6cf2f832e809f8ceacdf12eeab07b287e37b6b8df",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_de_Guanajuato.jpg",
+      "title": "Vista aérea de Guanajuato.jpg",
+      "author": "Carlos ZGZ",
+      "licence": "CC0",
+      "attribution": "Vista aérea de Guanajuato.jpg — Carlos ZGZ, CC0",
+      "features": [
+        "yellow basilica with red dome",
+        "open belfry and shorter clock tower",
+        "close-packed hillside houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_Colegiata_de_Nuestra_Se%C3%B1ora_de_Guanajuato_2.2_%28cropped%29.jpg",
+      "title": "Basílica Colegiata de Nuestra Señora de Guanajuato 2.2 (cropped).jpg",
+      "author": "Sandra Dominic Saldaña Garcia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Basílica Colegiata de Nuestra Señora de Guanajuato 2.2 (cropped).jpg — Sandra Dominic Saldaña Garcia, CC BY-SA 3.0",
+      "features": [
+        "yellow basilica with red dome",
+        "open belfry and shorter clock tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

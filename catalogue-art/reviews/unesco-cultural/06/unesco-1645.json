@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1645",
+  "placeSha256": "a802cd27ed2813675249ab8fbd22c2a65ae42bab494f8644bdb2af9b1ba53157",
+  "briefSha256": "1c8e63a8692a2eb706be383fa896ac859362012e97e744720feb9531409d8bf3",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:DHOLAVIRA_SITE_%2824%29.jpg",
+      "title": "DHOLAVIRA SITE (24).jpg",
+      "author": "Lalit Gajjer",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "DHOLAVIRA SITE (24).jpg — Lalit Gajjer, CC BY-SA 4.0",
+      "features": [
+        "rectangular sunken reservoir",
+        "stone stair descending across the end wall",
+        "low coursed stone walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dholavira1.JPG",
+      "title": "Dholavira1.JPG",
+      "author": "Rama's Arrow",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dholavira1.JPG — Rama's Arrow, CC BY-SA 3.0",
+      "features": [
+        "rectangular sunken reservoir",
+        "stone stair descending across the end wall",
+        "low coursed stone walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

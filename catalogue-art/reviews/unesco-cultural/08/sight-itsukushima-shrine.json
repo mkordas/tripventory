@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-itsukushima-shrine",
+  "placeSha256": "ef5d374daaf4621c4bde566220ee607510bc8f2423353027153bdcbef13494f5",
+  "briefSha256": "4d50799a435298594656d13b19f5d412419442bec84064f653000ecf843777ce",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Itsukushima_Shrine_Torii_Gate_%2813890465459%29.jpg",
+      "title": "Itsukushima Shrine Torii Gate (13890465459).jpg",
+      "author": "redlegsfan21",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Itsukushima Shrine Torii Gate (13890465459).jpg — redlegsfan21, CC BY-SA 2.0",
+      "features": [
+        "broad upturned cap over vermilion uprights",
+        "paired bracing posts at each foot",
+        "tidal water with broken reflections"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tori_gate_01.jpg",
+      "title": "Tori gate 01.jpg",
+      "author": "Dariusz Jemielniak (\"Pundit\")",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tori gate 01.jpg — Dariusz Jemielniak (\"Pundit\"), CC BY-SA 3.0",
+      "features": [
+        "broad upturned cap over vermilion uprights",
+        "paired bracing posts at each foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Itsukushima-jinja_torii_at_sunset.jpg",
+      "title": "Itsukushima-jinja torii at sunset.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Itsukushima-jinja torii at sunset.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "broad upturned cap over vermilion uprights",
+        "paired bracing posts at each foot",
+        "tidal water with broken reflections"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

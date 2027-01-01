@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1056",
+  "placeSha256": "ea95ea67aea1ed37a10fa1700d2a6f2ad6493f334d39dc874c6104782d7752c3",
+  "briefSha256": "ce605b58264264f121fd7b55efdaa55dafe54d8d8079358288fa9e4819b8de78",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mahabodhi_temple_complex.jpg",
+      "title": "Mahabodhi temple complex.jpg",
+      "author": "Rohit Sharma",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mahabodhi temple complex.jpg — Rohit Sharma, CC BY-SA 4.0",
+      "features": [
+        "steep straight-sided tower with a tiered gold finial",
+        "smaller corner spires",
+        "stacked arched niches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Mahabodhi_Temple.jpg",
+      "title": "The Mahabodhi Temple.jpg",
+      "author": "IamShrivastava",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The Mahabodhi Temple.jpg — IamShrivastava, CC BY-SA 4.0",
+      "features": [
+        "smaller corner spires",
+        "stacked arched niches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-antarctic-polar-desert",
+    "svgSha256": "9d36bf6446c591543f679268a56d60670086904c1aac5c98d027d03915b7ef2f",
+    "placeSha256": "f054be2d262ad0e18b6f40044e0ff940c90710585c20f0b4385fe157f574def7",
+    "briefSha256": "8f4808e1018fd79b188ca823d8cdf7bee9d32970891918c3fcbf20ba560c192a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c8e01dd079fb488c9f9bbd1cec87482a5bb04db971d1a6da0403d9cd5ddc6881",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8404558404558404,
+        "nearestArtKey": "sight-tatra",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "vast wind-sculpted snow plain",
+            "low ice ridges",
+            "unbroken polar horizon"
+        ],
+        "notes": "Low ridges with tapering blue shadows sweep diagonally across the wind-sculpted snow plain. The distant polar horizon runs level and uninterrupted.",
+        "inputBinding": [
+            "9d36bf6446c591543f679268a56d60670086904c1aac5c98d027d03915b7ef2f",
+            "f054be2d262ad0e18b6f40044e0ff940c90710585c20f0b4385fe157f574def7",
+            "8f4808e1018fd79b188ca823d8cdf7bee9d32970891918c3fcbf20ba560c192a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c8e01dd079fb488c9f9bbd1cec87482a5bb04db971d1a6da0403d9cd5ddc6881",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Antarctic Polar Desert",
+                    "Namib Desert",
+                    "Atacama Desert",
+                    "Kalahari Desert",
+                    "Sossusvlei Dunes"
+                ],
+                "selectedCandidate": "Antarctic Polar Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Antarctic Polar Desert",
+                "inputBinding": [
+                    "9d36bf6446c591543f679268a56d60670086904c1aac5c98d027d03915b7ef2f",
+                    "f054be2d262ad0e18b6f40044e0ff940c90710585c20f0b4385fe157f574def7",
+                    "8f4808e1018fd79b188ca823d8cdf7bee9d32970891918c3fcbf20ba560c192a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c8e01dd079fb488c9f9bbd1cec87482a5bb04db971d1a6da0403d9cd5ddc6881",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cbcaf0e79cdd49891581c0546f4f2bf6961ac609e80a17cadd9e741baa62bc83"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1745",
+  "placeSha256": "55a70ea7717e46cc70f9bfc0082d92a6761a58db72330bd67d293be63698a6a5",
+  "briefSha256": "bc56b5933e6e2be131e513d190b44d81291aad4e1c5ca80e51aff4aaab39da46",
+  "author": "Codex /root/west9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://doi.org/10.1371/journal.pone.0112191.g002",
+      "title": "Laser phase scans of DGB-1 and DGB-2, fig. 2",
+      "author": "Wright, MacEachern and Lee (2014), scans courtesy of Heinz Rüther and the Zamani Project",
+      "licence": "CC BY 4.0",
+      "attribution": "Laser phase scans of DGB-1 and DGB-2, fig. 2 — Wright, MacEachern and Lee (2014), scans courtesy of Heinz Rüther and the Zamani Project, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Factual consultation only.",
+      "features": [
+        "curving dry-stone enclosure walls",
+        "tiered agricultural terraces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://doi.org/10.1007/978-3-030-80910-2_14",
+      "title": "Extension of Sukur Cultural Landscape, figs. 2–3, pp. 161–162",
+      "author": "Anthony Sham, UNESCO (2023)",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Extension of Sukur Cultural Landscape, figs. 2–3, pp. 161–162 — Anthony Sham, UNESCO (2023), CC BY-SA 3.0 IGO (https://creativecommons.org/licenses/by-sa/3.0/igo/). Factual consultation only.",
+      "features": [
+        "curving dry-stone enclosure walls",
+        "tiered agricultural terraces",
+        "rocky Mandara slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-dachstein-ice-cave",
+    "svgSha256": "c4eade33b87db696bb38a5838ecdc4a52eee34f708cc4b769cb6aa6e59e3d273",
+    "placeSha256": "344f6491c7be4447aea7d4e2bc9bb83105de1c1551440aaabd649b0c7e9d6386",
+    "briefSha256": "2dc54c3466532e4673c0b913d33ac3d8978b453b30ba48441b39804e256b9519",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a1347829396343505b0eb453e6a22f9755a6635af10bfd9a5a8a72409a0f9fe2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8014354066985646,
+        "nearestArtKey": "sight-jog-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pink-lit ice towers",
+            "suspended walkway above ice",
+            "rough rock vault"
+        ],
+        "notes": "Pink illumination picks out irregular ice towers beneath a rugged rock vault. A suspended walkway crosses behind the tallest pinnacle above the ice, with rail supports distinct on the plate and the span legible on the icon.",
+        "inputBinding": [
+            "c4eade33b87db696bb38a5838ecdc4a52eee34f708cc4b769cb6aa6e59e3d273",
+            "344f6491c7be4447aea7d4e2bc9bb83105de1c1551440aaabd649b0c7e9d6386",
+            "2dc54c3466532e4673c0b913d33ac3d8978b453b30ba48441b39804e256b9519",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a1347829396343505b0eb453e6a22f9755a6635af10bfd9a5a8a72409a0f9fe2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04ra",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-7cfa75d2b079",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Eisriesenwelt",
+                    "Blue Grotto, Capri",
+                    "Postojna Cave",
+                    "Škocjan Caves",
+                    "Dachstein Giant Ice Cave"
+                ],
+                "selectedCandidate": "Dachstein Giant Ice Cave",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Dachstein Giant Ice Cave",
+                "inputBinding": [
+                    "8e62a35b35246284403954ff343f3f367f843096b25b4eff60037e0b588505eb",
+                    "344f6491c7be4447aea7d4e2bc9bb83105de1c1551440aaabd649b0c7e9d6386",
+                    "2dc54c3466532e4673c0b913d33ac3d8978b453b30ba48441b39804e256b9519",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a1347829396343505b0eb453e6a22f9755a6635af10bfd9a5a8a72409a0f9fe2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "855e0b3668efa658c42f826313f0d2d7a185d1ac74c3a68737063d3adadd5a7f"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dachstein Giant Ice Cave",
+                    "Eisriesenwelt",
+                    "Postojna Cave",
+                    "Škocjan Caves",
+                    "Blue Grotto, Capri"
+                ],
+                "selectedCandidate": "Dachstein Giant Ice Cave",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04ra",
+                "testId": "g4-7cfa75d2b079",
+                "expectedAnswer": "Dachstein Giant Ice Cave",
+                "inputBinding": [
+                    "c4eade33b87db696bb38a5838ecdc4a52eee34f708cc4b769cb6aa6e59e3d273",
+                    "344f6491c7be4447aea7d4e2bc9bb83105de1c1551440aaabd649b0c7e9d6386",
+                    "2dc54c3466532e4673c0b913d33ac3d8978b453b30ba48441b39804e256b9519",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a1347829396343505b0eb453e6a22f9755a6635af10bfd9a5a8a72409a0f9fe2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9f63b86252064ce3a94bc96a6ec0cab63a33d22da9bb1b9499fcb7eb535fec83"
+            }
+        ]
+    }
+}

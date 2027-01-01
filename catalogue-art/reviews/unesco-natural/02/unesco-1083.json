@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1083",
+  "placeSha256": "00f7f9d035a32dbcf63515d33832c24d38588ce00d03f1bff3a7308cfd1f9a26",
+  "briefSha256": "d3a8dcdeae0777f873ba71c4b7bd92d69b414ef1ddb21fa96be6dbfa7e0a2d86",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%80%92%E6%B1%9F%E4%BB%8E%E8%BF%9C%E6%96%B9%E8%B5%B0%E6%9D%A5_where_River_Nu_originates_%28543159679%29.jpg",
+      "title": "怒江从远方走来 where River Nu originates (543159679).jpg",
+      "author": "Chen Zhao from Beijing, China",
+      "licence": "CC BY 2.0",
+      "attribution": "怒江从远方走来 where River Nu originates (543159679).jpg — Chen Zhao from Beijing, China, CC BY 2.0",
+      "features": [
+        "three separate nearly parallel rivers",
+        "steep continuous dividing ridges",
+        "deep bends in the gorge floors"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%BE%9C%E6%B2%A7%E6%B1%9F_Lancang_River_%28485606714%29.jpg",
+      "title": "澜沧江 Lancang River (485606714).jpg",
+      "author": "Chen Zhao from Beijing, China",
+      "licence": "CC BY 2.0",
+      "attribution": "澜沧江 Lancang River (485606714).jpg — Chen Zhao from Beijing, China, CC BY 2.0",
+      "features": [
+        "three separate nearly parallel rivers",
+        "steep continuous dividing ridges",
+        "deep bends in the gorge floors"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E9%87%91%E6%B2%99%E6%B1%9F_upper_Yangtze_River_%28437149366%29.jpg",
+      "title": "金沙江 upper Yangtze River (437149366).jpg",
+      "author": "Chen Zhao from Beijing, China",
+      "licence": "CC BY 2.0",
+      "attribution": "金沙江 upper Yangtze River (437149366).jpg — Chen Zhao from Beijing, China, CC BY 2.0",
+      "features": [
+        "three separate nearly parallel rivers",
+        "steep continuous dividing ridges",
+        "deep bends in the gorge floors"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:56762-Yunnan%2C_Three_Parallel_Rivers_02.jpg",
+      "title": "56762-Yunnan, Three Parallel Rivers 02.jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "56762-Yunnan, Three Parallel Rivers 02.jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "steep continuous dividing ridges",
+        "deep bends in the gorge floors"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

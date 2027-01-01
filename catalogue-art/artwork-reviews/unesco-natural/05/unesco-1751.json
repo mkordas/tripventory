@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1751",
+    "svgSha256": "4388373d97673efa09f1143a0294982082a9a6b05613a7dd1ec59247067ef4fa",
+    "placeSha256": "c66f3d65f49296684d2455b071f0001f5c4f70478974351ca0d4885eaa72a6cb",
+    "briefSha256": "f423ce91a4dd4716991f09e808038ec2ce6c523f41bf77d69f784ab0a45464f7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dbb2473c489ed1e9702484cf8d89874fcd051fc7616404328121906408ad3050",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6506849315068494,
+        "nearestArtKey": "sight-gyeongbokgung",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "swamp cypress with flared base",
+            "sparse tiers of leafy branches",
+            "dark water with broken trunk reflection"
+        ],
+        "notes": "Sparse green tiers branch from a tall trunk widening into a buttressed foot. Short interrupted highlights cross the dark water beneath the trunk.",
+        "inputBinding": [
+            "4388373d97673efa09f1143a0294982082a9a6b05613a7dd1ec59247067ef4fa",
+            "c66f3d65f49296684d2455b071f0001f5c4f70478974351ca0d4885eaa72a6cb",
+            "f423ce91a4dd4716991f09e808038ec2ce6c523f41bf77d69f784ab0a45464f7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dbb2473c489ed1e9702484cf8d89874fcd051fc7616404328121906408ad3050",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Everglades National Park",
+                    "Yellowstone National Park",
+                    "Great Smoky Mountains National Park",
+                    "Arches National Park",
+                    "Okefenokee National Wildlife Refuge"
+                ],
+                "selectedCandidate": "Okefenokee National Wildlife Refuge",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Okefenokee National Wildlife Refuge",
+                "inputBinding": [
+                    "4388373d97673efa09f1143a0294982082a9a6b05613a7dd1ec59247067ef4fa",
+                    "c66f3d65f49296684d2455b071f0001f5c4f70478974351ca0d4885eaa72a6cb",
+                    "f423ce91a4dd4716991f09e808038ec2ce6c523f41bf77d69f784ab0a45464f7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dbb2473c489ed1e9702484cf8d89874fcd051fc7616404328121906408ad3050",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b9abe2decb6f6cc4a1f99bab253c51b439a2adc30bbd52c33ca399daf62d6777"
+            }
+        ]
+    }
+}

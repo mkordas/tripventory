@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-hermitage-winter-palace",
+  "placeSha256": "a14a708101f02ab07f98ff38e587bb7c574124d21a1fe5848d6e9f43cb5e592b",
+  "briefSha256": "3db70b2ba4690f8506e582c9c20da7bac2160ef463f32aaa64ca493fb833a54e",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "540-001",
+    "rationale": "Historic Centre of Saint-Petersburg — The long palace front opens onto the square through three dark arches."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Winter_Palace_Panorama_2.jpg",
+      "title": "Winter Palace Panorama 2.jpg",
+      "author": "Florstein (Telegram:WikiPhoto.Space)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Winter Palace Panorama 2.jpg — Florstein (Telegram:WikiPhoto.Space), CC BY-SA 4.0",
+      "features": [
+        "three arched passages under the central pediment",
+        "paired pale columns across the green facade",
+        "projecting end bays"
+      ],
+      "representativeComponent": "Historic Centre of Saint-Petersburg",
+      "componentScope": "COMPONENT",
+      "componentRef": "540-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RUS-2016-Aerial-SPB-Winter_Palace_%28crop%29.jpg",
+      "title": "RUS-2016-Aerial-SPB-Winter Palace (crop).jpg",
+      "author": "Godot13",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "RUS-2016-Aerial-SPB-Winter Palace (crop).jpg — Godot13, CC BY-SA 4.0",
+      "features": [
+        "paired pale columns across the green facade",
+        "projecting end bays"
+      ],
+      "representativeComponent": "Historic Centre of Saint-Petersburg",
+      "componentScope": "COMPONENT",
+      "componentRef": "540-001"
+    }
+  ]
+}

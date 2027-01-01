@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-bund-shanghai",
+  "placeSha256": "60c4aef6643dcbd70f60f282c7f7f73ab9c6b34fbaa5347dbf6e80af75a709c4",
+  "briefSha256": "bee5df92797822c55da65e3f6dba3eef98d6c4b9ea6bb920f326c6c1c5e61e41",
+  "author": "Codex /root/east",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bund_at_night.jpg",
+      "title": "Bund at night.jpg",
+      "author": "Mr. Tickle",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bund at night.jpg — Mr. Tickle, CC BY-SA 3.0",
+      "features": [
+        "square Customs House clock tower",
+        "domed former HSBC building",
+        "long classical colonnade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Customs_House_20212-Shanghai_%2832203033004%29.jpg",
+      "title": "Customs House 20212-Shanghai (32203033004).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "Customs House 20212-Shanghai (32203033004).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "square Customs House clock tower",
+        "domed former HSBC building"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

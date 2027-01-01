@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1329",
+  "placeSha256": "c381159b693a57a27e9bf6f369fc650fbd0550fb2c82945b7f17d6035e2a9721",
+  "briefSha256": "fde6bc45d0430bcfbf021b93106d2831ae05aa75ae7488ce5f6111cb976f22c5",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%82%D8%B5%D8%B1_%D8%B3%D9%84%D9%88%D9%89.jpg",
+      "title": "قصر سلوى.jpg",
+      "author": "Heritage Commission",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "قصر سلوى.jpg — Heritage Commission, CC BY-SA 4.0",
+      "features": [
+        "stepped mudbrick palace walls with scooped crests",
+        "small clustered vents",
+        "low buttresses beside doorways"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:At-Turaif_District.jpg",
+      "title": "At-Turaif District.jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "At-Turaif District.jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "stepped mudbrick palace walls with scooped crests",
+        "small clustered vents",
+        "low buttresses beside doorways"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

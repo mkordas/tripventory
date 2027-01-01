@@ -51,6 +51,8 @@ internal object OverviewHighlights {
         zone: ZoneId,
         inPeriod: (Int) -> Boolean = { true },
         useScheduledLocalDate: Boolean = false,
+        /** Month and custom range: the flight's whole recorded span must lie inside these inclusive local days. */
+        within: ClosedRange<LocalDate>? = null,
     ): OverviewFlightSummary {
         val years = mutableSetOf<Int>()
         val airportIds = mutableSetOf<UUID>()
@@ -86,6 +88,7 @@ internal object OverviewHighlights {
             val departure = flight.calendarDay(zone, useScheduledLocalDate)
             years.add(departure.year)
             if (!inPeriod(departure.year)) continue
+            if (within != null && !spanWithin(departure, flight.timePrecision, within)) continue
 
             flightCount++
             when (flight.timePrecision) {
@@ -149,6 +152,21 @@ internal object OverviewHighlights {
             top(routeCounts.mapKeys { (route, _) -> "${route.first}–${route.second}" }),
             top(carrierCounts), dateOnlyFlights, monthOnlyFlights, yearOnlyFlights,
         )
+    }
+
+    /** A MONTH or YEAR record is never narrowed to its placeholder day. */
+    internal fun spanWithin(day: LocalDate, timePrecision: String, range: ClosedRange<LocalDate>): Boolean {
+        val start = when (timePrecision) {
+            "YEAR" -> day.withDayOfYear(1)
+            "MONTH" -> day.withDayOfMonth(1)
+            else -> day
+        }
+        val end = when (timePrecision) {
+            "YEAR" -> day.withDayOfYear(day.lengthOfYear())
+            "MONTH" -> day.withDayOfMonth(day.lengthOfMonth())
+            else -> day
+        }
+        return start >= range.start && end <= range.endInclusive
     }
 
     private fun top(counts: Map<String, Int>): OverviewTop? =

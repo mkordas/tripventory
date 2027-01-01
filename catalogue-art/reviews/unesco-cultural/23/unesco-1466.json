@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1466",
+  "placeSha256": "44044445a9676d31041e636ed2d1c640ba5bc999c85170c0c8b1008779c31dc7",
+  "briefSha256": "8643f1c890eab90035cfec0882e9aec2a0f63d972105a40705ef5e55f60cff14",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1466-003",
+    "rationale": "Mission San José (1466-003) — A richly framed doorway contrasts with the largely plain stone exterior."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mission_San_Jos%C3%A9_San_Antonio.JPG",
+      "title": "Mission San José San Antonio.JPG",
+      "author": "Liveon001 ©Travis Witt",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mission San José San Antonio.JPG — Liveon001 ©Travis Witt, CC BY-SA 3.0",
+      "features": [
+        "single square tower with open bell arches",
+        "ornate arched portal",
+        "low dome and adjoining masonry wall"
+      ],
+      "representativeComponent": "Mission San José (1466-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1466-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mission_san_jose_4.jpg",
+      "title": "Mission san jose 4.jpg",
+      "author": "xiomara mathey",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mission san jose 4.jpg — xiomara mathey, CC BY-SA 4.0",
+      "features": [
+        "single square tower with open bell arches",
+        "low dome and adjoining masonry wall"
+      ],
+      "representativeComponent": "Mission San José (1466-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1466-003"
+    }
+  ]
+}

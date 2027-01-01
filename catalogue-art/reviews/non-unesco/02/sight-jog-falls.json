@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-jog-falls",
+  "placeSha256": "93d1620ecfdc85efe5c53b02b605f9f46e1f3b1d057f4af3c4f0526f6a2c325e",
+  "briefSha256": "5417dd7890ecacfcf17c132ba90234488eb4022ff9d069a1b99e58a2d5e392f7",
+  "author": "Codex /root/south",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jog_Falls_05092016.jpg",
+      "title": "Jog Falls 05092016.jpg",
+      "author": "Nikhilb239",
+      "licence": "CC BY 3.0",
+      "attribution": "Jog Falls 05092016.jpg — Nikhilb239, CC BY 3.0",
+      "features": [
+        "four unequal plunges including a shorter stream beside the slender left fall",
+        "sheer dark gorge",
+        "green rim above the falls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jog_falls_1705.jpg",
+      "title": "Jog falls 1705.jpg",
+      "author": "Manjunath1705",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Jog falls 1705.jpg — Manjunath1705, CC BY-SA 4.0",
+      "features": [
+        "sheer dark gorge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

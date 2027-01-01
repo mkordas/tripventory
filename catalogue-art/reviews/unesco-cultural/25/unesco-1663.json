@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1663",
+  "placeSha256": "390b8bf2e71a7f857834accd9e1f9c13483faad7f94748aadb134c39e0f5a969",
+  "briefSha256": "0e62fe96b9079dbee068cb25f482620fb6a80521ceadd183e8fc3080e0427fda",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ESTRUCTURA_12_MUSEO_AL_AIRE_LIBRE_ESQUINA_NOROESTE_-TAKALIK_ABAJ.jpg",
+      "title": "ESTRUCTURA 12 MUSEO AL AIRE LIBRE ESQUINA NOROESTE -TAKALIK ABAJ.jpg",
+      "author": "Gobierno de Guatemala",
+      "licence": "Public Domain",
+      "attribution": "ESTRUCTURA 12 MUSEO AL AIRE LIBRE ESQUINA NOROESTE -TAKALIK ABAJ.jpg — Gobierno de Guatemala, Public domain",
+      "features": [
+        "low grass-topped mound with rounded stone facing",
+        "stacked inset corner steps",
+        "tropical woodland fringe"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:TakalikAbajView2.jpg",
+      "title": "TakalikAbajView2.jpg",
+      "author": "Simon Burchell",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "TakalikAbajView2.jpg — Simon Burchell, CC BY-SA 3.0",
+      "features": [
+        "tropical woodland fringe"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

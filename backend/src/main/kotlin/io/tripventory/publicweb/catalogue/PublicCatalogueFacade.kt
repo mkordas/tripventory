@@ -384,11 +384,11 @@ class PublicCatalogueFacade(
             slug = "unesco-world-heritage",
             nameEn = setsI18nEn["set.WORLD_UNESCO.name"] ?: "UNESCO World Heritage",
             namePl = setsI18nPl["set.WORLD_UNESCO.name"] ?: "Lista Światowego Dziedzictwa UNESCO",
-            descriptionEn = setsI18nEn["set.WORLD_UNESCO.description"] ?: "Official UNESCO World Heritage properties tracked by external ref ID. Redistribution clearance pending owner review.",
-            descriptionPl = setsI18nPl["set.WORLD_UNESCO.description"] ?: "Obiekty Światowego Dziedzictwa UNESCO śledzone po zewnętrznym ID. Weryfikacja licencji w toku.",
+            descriptionEn = setsI18nEn["set.WORLD_UNESCO.description"] ?: "Official UNESCO World Heritage properties tracked by external ref ID.",
+            descriptionPl = setsI18nPl["set.WORLD_UNESCO.description"] ?: "Obiekty Światowego Dziedzictwa UNESCO śledzone po zewnętrznym ID.",
             memberCount = unescoRows.size,
             sampleMemberSlugs = emptyList(),
-            sourceNote = "UNESCO DataHub whc001 (CC BY-SA 4.0 — redistribution owner review pending)",
+            sourceNote = "UNESCO World Heritage Centre · UNESCO DataHub whc001 · Unesco.cc · CC BY-SA 4.0 · Wikidata CC0",
             lastReviewed = reviewed,
         )
         val capitals = readTsvRows("/catalogue/sets/world-capitals.tsv")

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1108",
+    "svgSha256": "2fe3c689ec6a0ca7d1de36294428852617d6742d4234681ddfc893ac5d597798",
+    "placeSha256": "83f797cbd034f23ec1c6aca9b7efeb8cb4c567e2e2daa2090154c6ce347dabb5",
+    "briefSha256": "0bcacbff4b44b9897e79d4f6ae1e7660fa34dc17098e5d0d485547a98b57a3aa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "829a49d1e48a6701d1b0de720c784788fe88afce4cd1c231a415c7b10a0d30e1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6892307692307692,
+        "nearestArtKey": "unesco-401",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "open passage between staggered masonry projections",
+            "large squared base blocks below rougher stone",
+            "palm above the ruins"
+        ],
+        "notes": "A widening path separates offset masonry ends. Large rectangular lower blocks support irregular rubble courses beneath palm fronds.",
+        "inputBinding": [
+            "2fe3c689ec6a0ca7d1de36294428852617d6742d4234681ddfc893ac5d597798",
+            "83f797cbd034f23ec1c6aca9b7efeb8cb4c567e2e2daa2090154c6ce347dabb5",
+            "0bcacbff4b44b9897e79d4f6ae1e7660fa34dc17098e5d0d485547a98b57a3aa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "829a49d1e48a6701d1b0de720c784788fe88afce4cd1c231a415c7b10a0d30e1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long pale masonry wall",
+                    "open passage between staggered masonry projections",
+                    "tall tapered opening in a scalloped cliff",
+                    "white horizontal bands sweeping around a rounded corner",
+                    "three recessed arches framing a single open central door"
+                ],
+                "selectedCandidate": "open passage between staggered masonry projections",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "open passage between staggered masonry projections",
+                "inputBinding": [
+                    "2fe3c689ec6a0ca7d1de36294428852617d6742d4234681ddfc893ac5d597798",
+                    "83f797cbd034f23ec1c6aca9b7efeb8cb4c567e2e2daa2090154c6ce347dabb5",
+                    "0bcacbff4b44b9897e79d4f6ae1e7660fa34dc17098e5d0d485547a98b57a3aa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "829a49d1e48a6701d1b0de720c784788fe88afce4cd1c231a415c7b10a0d30e1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "589a65d42bb059ae225995d86211210b2dc838fa8d9414c26d9aada5eef59254"
+            }
+        ]
+    }
+}

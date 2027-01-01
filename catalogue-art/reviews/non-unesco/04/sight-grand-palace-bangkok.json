@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-grand-palace-bangkok",
+  "placeSha256": "b9e7ed3cf17e29037048d8fbd549f281da81fb5b7ede71df05daa9473b428d1a",
+  "briefSha256": "bbc5b87fa47030f6dc950cde78d35b8c067e9d3e3c010087edec97871d0accfb",
+  "author": "Codex /root/isles4",
+  "reviewer": "Codex /root/g3revision04",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_The_Grand_Place_in_Bangkok_Thailand_by_Don_Ramey_Logan.jpg",
+      "title": "Aerial view of The Grand Place in Bangkok Thailand by Don Ramey Logan.jpg",
+      "author": "Don Ramey Logan",
+      "licence": "CC BY 4.0",
+      "attribution": "Aerial view of The Grand Place in Bangkok Thailand by Don Ramey Logan.jpg — Don Ramey Logan, CC BY 4.0",
+      "features": [
+        "pointed gold chedi",
+        "cluster of steep tiered red and green roofs",
+        "white perimeter wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:0005574_-_Wat_Phra_Kaew_006.jpg",
+      "title": "0005574 - Wat Phra Kaew 006.jpg",
+      "author": "Preecha.MJ",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "0005574 - Wat Phra Kaew 006.jpg — Preecha.MJ, CC BY-SA 4.0",
+      "features": [
+        "pointed gold chedi",
+        "cluster of steep tiered red and green roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

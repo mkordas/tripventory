@@ -18,7 +18,29 @@ class MobileDetailFocusWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights")
         assertThat(page.locator("#main-bottom-navigation")).isVisible()
         assertThat(page.locator("#global-quick-capture")).isVisible()
-        page.locator("[id='flight-item-$flightId']").clickComposeInMainList()
+        val row = page.locator("[id='flight-item-$flightId']")
+        assertThat(page.locator("#flight-history-total")).containsText("1 flight")
+        assertThat(page.locator("#flight-history-first-recorded-legend")).isVisible()
+        assertThat(row).containsText("LH1363")
+        // The real row can shift when the asynchronous history header settles. The
+        // central hit region must still be the actual painted card, not the page below it.
+        val rowBounds = row.requireStablePaintedBounds(browserBottomInset = 80.0,
+            minimumTargetHeight = 100.0, reframeOnShift = true, paintReady = { image ->
+                var matching = 0
+                var samples = 0
+                for (y in image.height / 2 - 8 until image.height / 2 + 8 step 2) {
+                    for (x in image.width / 2 - 12 until image.width / 2 + 12 step 2) {
+                        val rgb = image.getRGB(x, y)
+                        if (kotlin.math.abs((rgb shr 16 and 255) - 23) <= 5 &&
+                            kotlin.math.abs((rgb shr 8 and 255) - 30) <= 5 &&
+                            kotlin.math.abs((rgb and 255) - 45) <= 5) matching++
+                        samples++
+                    }
+                }
+                samples > 0 && matching * 2 > samples
+            })
+        check(row.isEnabled()) { "The seeded flight row must be enabled" }
+        page.mouse().click(rowBounds.x + rowBounds.width / 2.0, rowBounds.y + rowBounds.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/flights/$flightId") }
         page.locator("#flight-detail-header").waitFor()
 

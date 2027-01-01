@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1227",
+  "placeSha256": "fbc422e802b880b28a8548c6a753a83ab240dc15e96e8b4bdcd0c05c4f1f67f9",
+  "briefSha256": "2d699987e852de79c38c50eb6278711b2ffe3dd092a3aefc4d8ef0e72a11f158",
+  "author": "Codex /root/west10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aapravasi_Ghat_Museum%2C_Mauritius_%2852%29.jpg",
+      "title": "Aapravasi Ghat Museum, Mauritius (52).jpg",
+      "author": "Suyash Dwivedi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aapravasi Ghat Museum, Mauritius (52).jpg — Suyash Dwivedi, CC BY-SA 4.0",
+      "features": [
+        "dark stone gable with narrow slit",
+        "roofless foreground wall with a rectangular opening",
+        "contrasting masonry courses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aapravasi_Ghat_Museum%2C_Mauritius_%2841%29.jpg",
+      "title": "Aapravasi Ghat Museum, Mauritius (41).jpg",
+      "author": "Suyash Dwivedi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aapravasi Ghat Museum, Mauritius (41).jpg — Suyash Dwivedi, CC BY-SA 4.0",
+      "features": [
+        "contrasting masonry courses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aapravasi_Ghat_2019-09-27_%285%29.jpg",
+      "title": "Aapravasi Ghat 2019-09-27 (5).jpg",
+      "author": "Z thomas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aapravasi Ghat 2019-09-27 (5).jpg — Z thomas, CC BY-SA 4.0",
+      "features": [
+        "contrasting masonry courses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

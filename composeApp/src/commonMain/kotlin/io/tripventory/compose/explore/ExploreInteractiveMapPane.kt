@@ -62,6 +62,7 @@ import io.tripventory.compose.explore.lens.aroundMeRadiiMeters
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
+import io.tripventory.compose.explore.map.OfflineRegionsEntry
 import io.tripventory.compose.explore.map.hitsSerialComponent
 import io.tripventory.compose.explore.map.rememberEarthLayerSession
 import io.tripventory.shared.api.EntityDetailDto
@@ -535,6 +536,10 @@ internal fun ExploreInteractiveMapPane(
                 val viewport = if (fixedViewportHeight == null) Modifier.weight(1f) else Modifier.height(fixedViewportHeight)
                 MapViewport(viewport.fillMaxWidth())
                 with(earth) { Controls(viewModel.camera.zoom) }
+                if (windowMode == null) {
+                    OfflineRegionsEntry(earth.offlineRegions, viewModel.camera, uiState.territoryOptions,
+                        Modifier.align(Alignment.Start).padding(horizontal = 6.dp))
+                }
             }
         }
         if (previewBelowMap && !densityMode && selectedPlace != null) {

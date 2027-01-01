@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-425",
+    "svgSha256": "a6c237080b5561e01430f013d7ef91f75e424939f4a403d2a94d2ebc9f996caa",
+    "placeSha256": "4bbf33c468c45984c3e2ddb5efaf4ece84297b3b84c2093e3a3b2d6758ffafd1",
+    "briefSha256": "c3db08ffb57c394a81ce7cbe074ccd40dfb7931ae1b98d74033db010ae5af8b8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b7048842eb2884342307e6cdf5d953b544285807c23549331e87e6d72204c258",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8431952662721893,
+        "nearestArtKey": "unesco-169",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad raised centre between two square corner pavilions",
+            "giant columns beside tall windows",
+            "open crowns with finials on the end towers"
+        ],
+        "notes": "A broad projecting centre stands between square corner pavilions with pierced crowns and pointed finials. Tall columns flank the central window bays.",
+        "inputBinding": [
+            "a6c237080b5561e01430f013d7ef91f75e424939f4a403d2a94d2ebc9f996caa",
+            "4bbf33c468c45984c3e2ddb5efaf4ece84297b3b84c2093e3a3b2d6758ffafd1",
+            "c3db08ffb57c394a81ce7cbe074ccd40dfb7931ae1b98d74033db010ae5af8b8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b7048842eb2884342307e6cdf5d953b544285807c23549331e87e6d72204c258",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Big Ben and Palace of Westminster",
+                    "Royal Botanic Gardens, Kew",
+                    "Blenheim Palace",
+                    "Stonehenge",
+                    "City of Bath"
+                ],
+                "selectedCandidate": "Blenheim Palace",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Blenheim Palace",
+                "inputBinding": [
+                    "a6c237080b5561e01430f013d7ef91f75e424939f4a403d2a94d2ebc9f996caa",
+                    "4bbf33c468c45984c3e2ddb5efaf4ece84297b3b84c2093e3a3b2d6758ffafd1",
+                    "c3db08ffb57c394a81ce7cbe074ccd40dfb7931ae1b98d74033db010ae5af8b8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b7048842eb2884342307e6cdf5d953b544285807c23549331e87e6d72204c258",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7a21591cd6ae39a2153c9531d825726aeccd4d9cf5f29762217a05604ab6d34e"
+            }
+        ]
+    }
+}

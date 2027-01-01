@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1733",
+  "placeSha256": "c45771ae0b02a96b7bbb985e76976450acb381ac8f64ef4030404020f7bc6676",
+  "briefSha256": "79cb995fa4322cb670ff3a64a9a6ca2625164602b13822ce970c4f600e93f3bc",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1733-001",
+    "rationale": "Knossos (1733-001) — The bright horns and curved lip stand out against polished dark stone."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:AMI_-_Stierrhyton.jpg",
+      "title": "AMI - Stierrhyton.jpg",
+      "author": "Wolfgang Sauber",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "AMI - Stierrhyton.jpg — Wolfgang Sauber, CC BY-SA 3.0",
+      "features": [
+        "two sweeping upright horns on a tapering dark stone head",
+        "pale inlay around the muzzle",
+        "small projecting ears below the horns"
+      ],
+      "representativeComponent": "Knossos (1733-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1733-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rhyton_in_the_form_of_a_bulls_head_from_Knossos_06.jpg",
+      "title": "Rhyton in the form of a bulls head from Knossos 06.jpg",
+      "author": "ArchaiOptix",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Rhyton in the form of a bulls head from Knossos 06.jpg — ArchaiOptix, CC BY-SA 4.0",
+      "features": [
+        "two sweeping upright horns on a tapering dark stone head",
+        "pale inlay around the muzzle",
+        "small projecting ears below the horns"
+      ],
+      "representativeComponent": "Knossos (1733-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1733-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bullls-head_rhyton%2C_stone%2C_Knossos%2C_1600-1450_BC%2C_AMH%2C_145160.jpg",
+      "title": "Bullls-head rhyton, stone, Knossos, 1600-1450 BC, AMH, 145160.jpg",
+      "author": "Zde",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bullls-head rhyton, stone, Knossos, 1600-1450 BC, AMH, 145160.jpg — Zde, CC BY-SA 4.0",
+      "features": [
+        "two sweeping upright horns on a tapering dark stone head",
+        "pale inlay around the muzzle",
+        "small projecting ears below the horns"
+      ],
+      "representativeComponent": "Knossos (1733-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1733-001"
+    }
+  ]
+}

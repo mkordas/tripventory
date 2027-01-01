@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-999",
+    "svgSha256": "9fdb6e92e05708906fb98911a495eb2171c86a2ae6a5564bb1c7d573e5dbd96d",
+    "placeSha256": "c035516ecf4df99dc5244b06be3e328d81de1a1a2a4a6147776a971ab3137234",
+    "briefSha256": "ac8b23f5a53af3ec6a8ccda520f5d8ee7b9f9ce07ef71382a0e14487895e92eb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e95e1d9c5e47d0813cb2451d8f038281aa238a544b9d98e16b8c66b393cb485a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6802168021680217,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stocky jaguar with a broad head and rounded ears",
+            "dark rosettes across the flank",
+            "flooded grassland"
+        ],
+        "notes": "A thick-bodied cat with a broad muzzle and short rounded ear silhouette walks through grass-fringed water. Dark open rosettes cover the flank.",
+        "inputBinding": [
+            "9fdb6e92e05708906fb98911a495eb2171c86a2ae6a5564bb1c7d573e5dbd96d",
+            "c035516ecf4df99dc5244b06be3e328d81de1a1a2a4a6147776a971ab3137234",
+            "ac8b23f5a53af3ec6a8ccda520f5d8ee7b9f9ce07ef71382a0e14487895e92eb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e95e1d9c5e47d0813cb2451d8f038281aa238a544b9d98e16b8c66b393cb485a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Iguaçu National Park",
+                    "Cerrado Protected Areas: Chapada dos Veadeiros and Emas National Parks",
+                    "Pantanal Conservation Area",
+                    "Atlantic Forest South-East Reserves",
+                    "Peruaçu River Canyon"
+                ],
+                "selectedCandidate": "Pantanal Conservation Area",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "Pantanal Conservation Area",
+                "inputBinding": [
+                    "9fdb6e92e05708906fb98911a495eb2171c86a2ae6a5564bb1c7d573e5dbd96d",
+                    "c035516ecf4df99dc5244b06be3e328d81de1a1a2a4a6147776a971ab3137234",
+                    "ac8b23f5a53af3ec6a8ccda520f5d8ee7b9f9ce07ef71382a0e14487895e92eb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e95e1d9c5e47d0813cb2451d8f038281aa238a544b9d98e16b8c66b393cb485a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "52ba1e51865058258c7de48e2bfb63ed07544d990721aecee09f06449fe8a09e"
+            }
+        ]
+    }
+}

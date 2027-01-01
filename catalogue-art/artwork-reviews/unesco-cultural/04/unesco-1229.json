@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1229",
+    "svgSha256": "a26e3c84533fa6a749fb01b3eb17d3db976c75b676d06d3916f171dfa194e72f",
+    "placeSha256": "37e8841b5c835fa9276becd9fbdab511f9ea0de1b98894edf59f309381b6fc96",
+    "briefSha256": "77c894309380e9da2655a2d70bd1d2c4a5e8d15003a755b496ee387fea431205",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "59784e802502f199f32ef84205e94faba418aeaedeb4b2fc0c672333d85d029e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8433734939759037,
+        "nearestArtKey": "unesco-516",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "high round towers over a sloping stone apron",
+            "lower outer curtain with projecting towers",
+            "steep hill"
+        ],
+        "notes": "Broad round towers rise above a battered apron and a lower curtain with projecting drums. The green hillside drops steeply away below.",
+        "inputBinding": [
+            "a26e3c84533fa6a749fb01b3eb17d3db976c75b676d06d3916f171dfa194e72f",
+            "37e8841b5c835fa9276becd9fbdab511f9ea0de1b98894edf59f309381b6fc96",
+            "77c894309380e9da2655a2d70bd1d2c4a5e8d15003a755b496ee387fea431205",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "59784e802502f199f32ef84205e94faba418aeaedeb4b2fc0c672333d85d029e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high gatehouse on a steep mound",
+                    "roofless stone baths with standing gables",
+                    "faceted Treasury raised on slender columns",
+                    "receding line of columns beneath a broken lintel course",
+                    "high round towers over a sloping stone apron"
+                ],
+                "selectedCandidate": "high round towers over a sloping stone apron",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "high round towers over a sloping stone apron",
+                "inputBinding": [
+                    "a26e3c84533fa6a749fb01b3eb17d3db976c75b676d06d3916f171dfa194e72f",
+                    "37e8841b5c835fa9276becd9fbdab511f9ea0de1b98894edf59f309381b6fc96",
+                    "77c894309380e9da2655a2d70bd1d2c4a5e8d15003a755b496ee387fea431205",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "59784e802502f199f32ef84205e94faba418aeaedeb4b2fc0c672333d85d029e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "959571dad5c3b4aa619c9f1a2ae12717b54c13175442c615ea701b9f3f347b30"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-561",
+    "svgSha256": "9a2ae4694dfe7ec4d9b4ba1d6d27555adedcff3429bce973760defd0dbe714f3",
+    "placeSha256": "2acb4c0aa3be9c945ca196e6e2f8c661a33f7e722ea67a4ed4e311266ffe63b2",
+    "briefSha256": "69850ebab9cc3fd65592024287a3a518fdf6f2c4bdbad9e04b4c464faaea84e7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1905cb30accde8cc9ee56edc5dc76b36baf3ad47706dd0791d576c0616276492",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8458498023715415,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "receding seated Buddha sculptures",
+            "low sloping painted cave ceiling",
+            "shared raised ledge"
+        ],
+        "notes": "Three seated sculptures recede to the left on one continuous raised ledge. The patterned cave roof dips close above them.",
+        "inputBinding": [
+            "9a2ae4694dfe7ec4d9b4ba1d6d27555adedcff3429bce973760defd0dbe714f3",
+            "2acb4c0aa3be9c945ca196e6e2f8c661a33f7e722ea67a4ed4e311266ffe63b2",
+            "69850ebab9cc3fd65592024287a3a518fdf6f2c4bdbad9e04b4c464faaea84e7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1905cb30accde8cc9ee56edc5dc76b36baf3ad47706dd0791d576c0616276492",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient City of Polonnaruwa",
+                    "Rangiri Dambulla Cave Temple",
+                    "Sacred City of Kandy",
+                    "Sigiriya",
+                    "Sacred City of Anuradhapura"
+                ],
+                "selectedCandidate": "Rangiri Dambulla Cave Temple",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Rangiri Dambulla Cave Temple",
+                "inputBinding": [
+                    "9a2ae4694dfe7ec4d9b4ba1d6d27555adedcff3429bce973760defd0dbe714f3",
+                    "2acb4c0aa3be9c945ca196e6e2f8c661a33f7e722ea67a4ed4e311266ffe63b2",
+                    "69850ebab9cc3fd65592024287a3a518fdf6f2c4bdbad9e04b4c464faaea84e7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1905cb30accde8cc9ee56edc5dc76b36baf3ad47706dd0791d576c0616276492",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9794c7bd3eee4fd67ebdc3c700a0e760f4e30390707ee3254e3ebe6c65e57d07"
+            }
+        ]
+    }
+}

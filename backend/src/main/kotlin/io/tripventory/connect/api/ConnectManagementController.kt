@@ -47,7 +47,7 @@ class ConnectManagementController(
             providers = providerCatalog(),
             connections = connections,
             availableScopes = ConnectScope.entries
-                .filter { it.value in ConnectScope.allSupportedValues() }
+                .filter { it.value in ConnectScope.allSupportedValues() || (it == ConnectScope.VISIT_REQUEST && properties.browserConsentEnabled()) }
                 .map { ConnectScopeInfoDto(id = it.value, category = it.category, isWrite = it.isWrite) }
         )
     }
@@ -71,8 +71,8 @@ class ConnectManagementController(
             supportsInteractiveUi = true,
             supportsOAuthDcr = true,
             supportsOAuthCimd = false,
-            eligibilityNote = "Read-only integration preview. Account linking and browser consent are not available.",
-            setupSteps = listOf("Account linking and browser consent are not available in this read-only preview."),
+            eligibilityNote = if (properties.browserConsentEnabled()) "ChatGPT linking requires a compatible client. Visits require separate approval." else "Read-only integration preview. Account linking and browser consent are not available.",
+            setupSteps = if (properties.browserConsentEnabled()) listOf("Add the MCP URL in ChatGPT on the web.", "Review permissions in Tripventory.") else listOf("Account linking and browser consent are not available in this read-only preview."),
             examplePrompts = listOf(
                 "Which countries have I not visited yet?",
                 "Analyze my Boeing 747 flight history.",

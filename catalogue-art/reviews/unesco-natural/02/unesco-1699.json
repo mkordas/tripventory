@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1699",
+  "placeSha256": "122aef36b0d1fc4c19e996f047d9a7b873eb55d3669c7fe727d83db7004b9584",
+  "briefSha256": "d040b2de9a7a6f1ccb7565dde1dccb317591d016ea56f15db9f6c09a04bcaa07",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arabian_oryx_%28oryx_leucoryx%29.jpg",
+      "title": "Arabian oryx (oryx leucoryx).jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Arabian oryx (oryx leucoryx).jpg — Charles J. Sharp, CC BY-SA 3.0",
+      "features": [
+        "pale Arabian oryx with long paired horns and dark face marks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rub_al_khali_sunset_Nov_2007.jpg",
+      "title": "Rub al khali sunset Nov 2007.jpg",
+      "author": "Javierblas",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rub al khali sunset Nov 2007.jpg — Javierblas, CC BY-SA 3.0",
+      "features": [
+        "successive windblown dune ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

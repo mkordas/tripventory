@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-chitwan",
+  "placeSha256": "e37da4a3e5fee08fec195255984c97adea9b0f6c51b3ba6b7159e085dbd6270b",
+  "briefSha256": "efb0dff32940c7f5828c36dd49c742cc2173796c9735bed50482e8d4c6445b39",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Greater_one-horned_Rhinoceros_Chitwan_National_Park_2026_176.jpg",
+      "title": "Greater one-horned Rhinoceros Chitwan National Park 2026 176.jpg",
+      "author": "Nabin K. Sapkota",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Greater one-horned Rhinoceros Chitwan National Park 2026 176.jpg — Nabin K. Sapkota, CC BY-SA 4.0",
+      "features": [
+        "greater one-horned rhinoceros with upright ears",
+        "armour-like shoulder folds",
+        "tall grass against forest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chitwan_swamp.jpg",
+      "title": "Chitwan swamp.jpg",
+      "author": "Vadim Tolbatov",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Chitwan swamp.jpg — Vadim Tolbatov, CC BY-SA 4.0",
+      "features": [
+        "tall grass against forest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -19,7 +19,8 @@ class ExplorePhoneLayoutTest {
 
     @Test
     fun `phone map leaves room for ten rows and takes the screen while the list peeks`() {
-        assertEquals(196.dp, height(844f))
+        assertEquals(156.dp, height(844f))
+        assertEquals(172.dp, height(860f), "Keep ten rows above bottom navigation")
         assertEquals(150.dp, height(640f), "A small phone keeps a usable map")
         assertEquals(340.dp, height(1200f))
         assertEquals(608.dp, height(844f, list = false))

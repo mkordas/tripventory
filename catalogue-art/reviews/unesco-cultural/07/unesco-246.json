@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-246",
+  "placeSha256": "1f6516aec7fd007c4aa07b0153277b1a63b9e4aec1b1cbcccb4d89760262d31e",
+  "briefSha256": "8539d03d35e9d924686116a66a39dfbc15fc92c6d0d0ab67dfdd8d3d0cf3444c",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stone_wheel_engraved_in_the_13th_century_built_Konark_Sun_Temple_in_Orissa%2C_India.jpg",
+      "title": "Stone wheel engraved in the 13th century built Konark Sun Temple in Orissa, India.jpg",
+      "author": "Subhrajyoti07",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stone wheel engraved in the 13th century built Konark Sun Temple in Orissa, India.jpg — Subhrajyoti07, CC BY-SA 4.0",
+      "features": [
+        "monumental stone wheel with eight broad spokes",
+        "raised hub and patterned rim",
+        "horizontal sculpted platform bands"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Closeup_of_the_center_of_a_stone_wheel_-_Konark_Sun_Temple%2C_Orissa%2C_India.jpg",
+      "title": "Closeup of the center of a stone wheel - Konark Sun Temple, Orissa, India.jpg",
+      "author": "Subhrajyoti07",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Closeup of the center of a stone wheel - Konark Sun Temple, Orissa, India.jpg — Subhrajyoti07, CC BY-SA 4.0",
+      "features": [
+        "monumental stone wheel with eight broad spokes",
+        "raised hub and patterned rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:24_Chariot_Wheels%2C_illustrative_intricate_carving_in_one_at_the_Konarka_Sun_Temple.jpg",
+      "title": "24 Chariot Wheels, illustrative intricate carving in one at the Konarka Sun Temple.jpg",
+      "author": "Andrew Moore from Johannesburg, South Africa",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "24 Chariot Wheels, illustrative intricate carving in one at the Konarka Sun Temple.jpg — Andrew Moore from Johannesburg, South Africa, CC BY-SA 2.0",
+      "features": [
+        "raised hub and patterned rim",
+        "horizontal sculpted platform bands"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

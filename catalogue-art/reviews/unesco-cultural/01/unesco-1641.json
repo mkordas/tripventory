@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1641",
+  "placeSha256": "02bf1b0cf803d8da4332fa5a19019ac7ebf20dfb90e6a92e57f75e99432b038c",
+  "briefSha256": "e154eeee86a4636e57965acd26dbebf86dc1fca0405c03209bcfef22b0c4c89b",
+  "author": "Codex /root/east9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ensete_%284731675777%29.jpg",
+      "title": "Ensete (4731675777).jpg",
+      "author": "Ton Rulkens from Mozambique",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Ensete (4731675777).jpg — Ton Rulkens from Mozambique, CC BY-SA 2.0",
+      "features": [
+        "broad upright enset leaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:WomanEnset.jpg",
+      "title": "WomanEnset.jpg",
+      "author": "Italian boy",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "WomanEnset.jpg — Italian boy, CC BY-SA 4.0",
+      "features": [
+        "broad upright enset leaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Starr_070308-5472_Coffea_arabica.jpg",
+      "title": "Starr 070308-5472 Coffea arabica.jpg",
+      "author": "Forest & Kim Starr",
+      "licence": "CC BY 3.0",
+      "attribution": "Starr 070308-5472 Coffea arabica.jpg — Forest & Kim Starr, CC BY 3.0",
+      "features": [
+        "layered coffee foliage",
+        "coffee branch with berries"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Starr_070617-7322_Coffea_arabica.jpg",
+      "title": "Starr 070617-7322 Coffea arabica.jpg",
+      "author": "Forest & Kim Starr",
+      "licence": "CC BY 3.0",
+      "attribution": "Starr 070617-7322 Coffea arabica.jpg — Forest & Kim Starr, CC BY 3.0",
+      "features": [
+        "layered coffee foliage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

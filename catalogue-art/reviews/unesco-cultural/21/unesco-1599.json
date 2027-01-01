@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1599",
+  "placeSha256": "164e9dc9b140eb3044bcd0906c492f691dc266472c4d947ea81c1335742a12fe",
+  "briefSha256": "b47f532fc8cbc2e990777943270d2e5b908f731f78d3f8a6062a3805b119985f",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1599-001",
+    "rationale": "Krzemionki Opatowskie Mining Field (1599-001) — A dark inclusion breaks the pale wall of the Krzemionki Opatowskie workings."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Krzemie%C5%84_pasiasty_Krzemionki_Opatowskie_1.jpg",
+      "title": "Krzemień pasiasty Krzemionki Opatowskie 1.jpg",
+      "author": "Robert Niedźwiedzki",
+      "licence": "CC BY 4.0",
+      "attribution": "Krzemień pasiasty Krzemionki Opatowskie 1.jpg — Robert Niedźwiedzki, CC BY 4.0",
+      "features": [
+        "elongated dark flint nodule with nested pale bands"
+      ],
+      "representativeComponent": "Krzemionki Opatowskie Mining Field (1599-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1599-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bu%C5%82a_krzemienna_1.jpg",
+      "title": "Buła krzemienna 1.jpg",
+      "author": "Wojtek-Rajpold",
+      "licence": "CC BY 3.0",
+      "attribution": "Buła krzemienna 1.jpg — Wojtek-Rajpold, CC BY 3.0",
+      "features": [
+        "narrow flint seam in pale rock"
+      ],
+      "representativeComponent": "Krzemionki Opatowskie Mining Field (1599-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1599-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Krzemionki.JPG",
+      "title": "Krzemionki.JPG",
+      "author": "Pe pawel",
+      "licence": "Public Domain",
+      "attribution": "Krzemionki.JPG — Pe pawel, Public domain",
+      "features": [
+        "narrow flint seam in pale rock"
+      ],
+      "representativeComponent": "Krzemionki Opatowskie Mining Field (1599-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1599-001"
+    }
+  ]
+}

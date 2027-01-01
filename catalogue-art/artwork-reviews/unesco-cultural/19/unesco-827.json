@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-827",
+    "svgSha256": "be3162dd8bc223859e98d17cd35515d6d8d4e5bbbf41406417f0eac2673f98ea",
+    "placeSha256": "9dbe025337f4e24195613cda3b6f6264cdb6d670ec8b9d045fa53365bd18e2dd",
+    "briefSha256": "4b01da2eae2df8fa9eff67fd7a6d1694e60b4a32574fce06e94b3d8fb2abd1ac",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0b57868849b8e322224f78fa71c1789673832eda703145d6b8f26ffa1f2c5984",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8367875647668394,
+        "nearestArtKey": "unesco-1221",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tiered gable of Modena Cathedral with a large rose window",
+            "tall square Ghirlandina with pointed spire",
+            "arcaded gallery over a projecting porch"
+        ],
+        "notes": "The wheel window fills the raised central gable above a projecting porch. Side arcades continue below the stepped square belfry and its pointed spire at left.",
+        "inputBinding": [
+            "be3162dd8bc223859e98d17cd35515d6d8d4e5bbbf41406417f0eac2673f98ea",
+            "9dbe025337f4e24195613cda3b6f6264cdb6d670ec8b9d045fa53365bd18e2dd",
+            "4b01da2eae2df8fa9eff67fd7a6d1694e60b4a32574fce06e94b3d8fb2abd1ac",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0b57868849b8e322224f78fa71c1789673832eda703145d6b8f26ffa1f2c5984",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ferrara, City of the Renaissance, and its Po Delta",
+                    "Mantua and Sabbioneta",
+                    "Cathedral, Torre Civica and Piazza Grande, Modena",
+                    "The Porticoes of Bologna",
+                    "City of Verona"
+                ],
+                "selectedCandidate": "Cathedral, Torre Civica and Piazza Grande, Modena",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Cathedral, Torre Civica and Piazza Grande, Modena",
+                "inputBinding": [
+                    "be3162dd8bc223859e98d17cd35515d6d8d4e5bbbf41406417f0eac2673f98ea",
+                    "9dbe025337f4e24195613cda3b6f6264cdb6d670ec8b9d045fa53365bd18e2dd",
+                    "4b01da2eae2df8fa9eff67fd7a6d1694e60b4a32574fce06e94b3d8fb2abd1ac",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0b57868849b8e322224f78fa71c1789673832eda703145d6b8f26ffa1f2c5984",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d9793749c474f7584c12e557d894bfbc8dd4cadca1455f0b33aefd3dcec05ecc"
+            }
+        ]
+    }
+}

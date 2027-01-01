@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-senso-ji",
+    "svgSha256": "21274d7f487b298ad8b0d1d1901b87b0d2aa29dd55dc4df3b0b21234bd77c358",
+    "placeSha256": "19071a0787b332b9fb1f368ead12f1e6f1240b7368916ae7df9e96aecf74eef8",
+    "briefSha256": "36652273fd2a28ce65d5afc01c9290ffeb93f0dbe78c8a67e1b1ed0305204bf9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b243b4e02b118991ea324d186f78d749bf253c4672c68a75202892c0be9a7ba1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/asia3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7945205479452054,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "large central red lantern",
+            "paired guardian bays behind tall red posts",
+            "wide tiled roof with raised corners"
+        ],
+        "notes": "One oversized red lantern fills the central passage. Red posts separate the two recessed guardian figures beneath a single broad tiled roof with lifted ends, as in the street view of Kaminarimon.",
+        "inputBinding": [
+            "21274d7f487b298ad8b0d1d1901b87b0d2aa29dd55dc4df3b0b21234bd77c358",
+            "19071a0787b332b9fb1f368ead12f1e6f1240b7368916ae7df9e96aecf74eef8",
+            "36652273fd2a28ce65d5afc01c9290ffeb93f0dbe78c8a67e1b1ed0305204bf9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b243b4e02b118991ea324d186f78d749bf253c4672c68a75202892c0be9a7ba1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tomioka Silk Mill and Related Sites",
+                    "Shrines and Temples of Nikko",
+                    "Historic Villages of Shirakawa-go and Gokayama",
+                    "Sensō-ji",
+                    "Sado Island Gold Mines"
+                ],
+                "selectedCandidate": "Sensō-ji",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Sensō-ji",
+                "inputBinding": [
+                    "21274d7f487b298ad8b0d1d1901b87b0d2aa29dd55dc4df3b0b21234bd77c358",
+                    "19071a0787b332b9fb1f368ead12f1e6f1240b7368916ae7df9e96aecf74eef8",
+                    "36652273fd2a28ce65d5afc01c9290ffeb93f0dbe78c8a67e1b1ed0305204bf9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b243b4e02b118991ea324d186f78d749bf253c4672c68a75202892c0be9a7ba1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "93a2fcf7e6eafd1c21e8559487f6843bb9decd94c6cd4b0b2e230801b867f4b3"
+            }
+        ]
+    }
+}

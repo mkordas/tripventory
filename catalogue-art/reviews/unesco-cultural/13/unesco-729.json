@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-729",
+  "placeSha256": "5e2e0b46e2662d6a8d74c8e76835878008fbe678679e256f5f6fb659a71e6a43",
+  "briefSha256": "86a0e4156f2f8ed02096dcc8516450c942afba93112e90a74f5c3d6e60551c55",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "729-004",
+    "rationale": "The Bauhaus in Dessau (729-004) — The road passes through the school beneath a link between white walls and continuous glazing."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bauhaus_Dessau%2CGropiusallee.jpg",
+      "title": "Bauhaus Dessau,Gropiusallee.jpg",
+      "author": "M_H.DE",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bauhaus Dessau,Gropiusallee.jpg — M_H.DE, CC BY-SA 3.0",
+      "features": [
+        "Bauhaus glass workshop corner above inset supports",
+        "white school wing with ribbon windows",
+        "elevated bridge across the road"
+      ],
+      "representativeComponent": "The Bauhaus in Dessau (729-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "729-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bauhaus-Dessau_Werkst%C3%A4tten.jpg",
+      "title": "Bauhaus-Dessau Werkstätten.jpg",
+      "author": "Cethegus",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bauhaus-Dessau Werkstätten.jpg — Cethegus, CC BY-SA 3.0",
+      "features": [
+        "Bauhaus glass workshop corner above inset supports"
+      ],
+      "representativeComponent": "The Bauhaus in Dessau (729-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "729-004"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-rugen",
+  "placeSha256": "e39f10c5dead9ade56acf5d9a3a8be225860d8ae9d310faff58f64b0635511c5",
+  "briefSha256": "4c1f8d4163f13b6708fb94c6058bb399c570594dbc57c5cc1946f593613b0a16",
+  "author": "Codex /root/med5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2019_-_Nationalpark_Jasmund_-_03.jpg",
+      "title": "2019 - Nationalpark Jasmund - 03.jpg",
+      "author": "Moahim",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2019 - Nationalpark Jasmund - 03.jpg — Moahim, CC BY-SA 4.0",
+      "features": [
+        "high white chalk cliff",
+        "beech forest atop cliff",
+        "blue Baltic Sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:K%C3%B6nigsstuhl_und_Viktoria-Sicht.jpg",
+      "title": "Königsstuhl und Viktoria-Sicht.jpg",
+      "author": "Thomas Wolf, www.foto-tw.de",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Königsstuhl und Viktoria-Sicht.jpg — Thomas Wolf, www.foto-tw.de, CC BY-SA 3.0",
+      "features": [
+        "high white chalk cliff",
+        "beech forest atop cliff",
+        "blue Baltic Sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

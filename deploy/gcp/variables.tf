@@ -280,3 +280,14 @@ variable "allowed_web_origins" {
     error_message = "allowed_web_origins must use HTTPS."
   }
 }
+
+variable "chatgpt_redirect_uri" {
+  type        = string
+  default     = ""
+  description = "Exact ChatGPT callback. Empty disables Connect. Requires production Web and API on the same origin."
+
+  validation {
+    condition     = var.chatgpt_redirect_uri == "" || can(regex("^https://chatgpt[.]com/connector(_platform_oauth_redirect|/oauth/[A-Za-z0-9_-]+)$", var.chatgpt_redirect_uri))
+    error_message = "Use the exact ChatGPT HTTPS callback from the MCP settings."
+  }
+}

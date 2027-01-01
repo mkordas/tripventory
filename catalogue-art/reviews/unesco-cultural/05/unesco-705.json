@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-705",
+  "placeSha256": "ed31a6de80af821397bc688d72fa352e98539cc463338ae91b094f2ffbcda469",
+  "briefSha256": "cb97de2cb5c8b4652c730488734620bceb51500a71708c6a28175b77fb36e2fd",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "705-022",
+    "rationale": "Nanyan Palace (705-022) — The approach hugs the precipice just outside the temple walls."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%AD%A6%E5%BD%93%E5%B1%B1%E5%8D%97%E5%B2%A9%E5%AE%AB.JPG",
+      "title": "武当山南岩宫.JPG",
+      "author": "Gisling",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "武当山南岩宫.JPG — Gisling, CC BY-SA 3.0",
+      "features": [
+        "narrow stone stair on a cliff ledge rising under tiled eaves",
+        "red wall and stone parapet",
+        "forested drop beside the stairs"
+      ],
+      "representativeComponent": "Nanyan Palace (705-022)",
+      "componentScope": "COMPONENT",
+      "componentRef": "705-022"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%AD%A6%E5%BD%93%E5%B1%B1%E5%8D%97%E5%B2%A9%E5%AE%AB%E9%BE%99%E5%A4%B4%E9%A6%99.JPG",
+      "title": "武当山南岩宫龙头香.JPG",
+      "author": "Gisling",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "武当山南岩宫龙头香.JPG — Gisling, CC BY-SA 3.0",
+      "features": [
+        "forested drop beside the stairs"
+      ],
+      "representativeComponent": "Nanyan Palace (705-022)",
+      "componentScope": "COMPONENT",
+      "componentRef": "705-022"
+    }
+  ]
+}

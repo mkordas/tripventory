@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1078",
+    "svgSha256": "46be7e3b545459b5cc8f7bcfa7b672d4e82f99121cb00eba2976f2026e0b1ae5",
+    "placeSha256": "c334113e2650ae563938d4b692ab4eba408abed89d989ca934328d9e3860f51a",
+    "briefSha256": "f9225d1a1d26c30783459e40a77bee8760938adcac51fb8491d7e39742372b25",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "071e6b778db53e16a20639f9569ea9bd1b7e499b3608cda289c2029ba53618c5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8346456692913385,
+        "nearestArtKey": "unesco-565",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two square towers under dark swelling caps",
+            "single tall pointed window between the towers",
+            "small shaped gable below the belfries"
+        ],
+        "notes": "Two square towers with swelling pointed caps frame the small shaped gable and single elongated pointed opening above the door.",
+        "inputBinding": [
+            "46be7e3b545459b5cc8f7bcfa7b672d4e82f99121cb00eba2976f2026e0b1ae5",
+            "c334113e2650ae563938d4b692ab4eba408abed89d989ca934328d9e3860f51a",
+            "f9225d1a1d26c30783459e40a77bee8760938adcac51fb8491d7e39742372b25",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "071e6b778db53e16a20639f9569ea9bd1b7e499b3608cda289c2029ba53618c5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "deep horizontal terrace fascia over a glass wall",
+                    "varied sculpted gables over a continuous arcade",
+                    "stepped ornamental gables along a broad square block",
+                    "two square towers under dark swelling caps",
+                    "scalloped star-like cloister ring"
+                ],
+                "selectedCandidate": "two square towers under dark swelling caps",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "two square towers under dark swelling caps",
+                "inputBinding": [
+                    "46be7e3b545459b5cc8f7bcfa7b672d4e82f99121cb00eba2976f2026e0b1ae5",
+                    "c334113e2650ae563938d4b692ab4eba408abed89d989ca934328d9e3860f51a",
+                    "f9225d1a1d26c30783459e40a77bee8760938adcac51fb8491d7e39742372b25",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "071e6b778db53e16a20639f9569ea9bd1b7e499b3608cda289c2029ba53618c5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2536e88355a03d3a062cfc7f15e8aec61935df54c6ba850a9b711a9b7c2117db"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-751",
+    "svgSha256": "94dd1c1fc6548fdc197d284b4250bbe564ee50291dab9e1175682972af2098ef",
+    "placeSha256": "ff54b1212b24c2fd9292f136634ae635097580793068f2859057a8aa57dbece7",
+    "briefSha256": "db07dcd170448109c92d3e144adca9755b81b7ba632b8d6cfb319f7775d94fa3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b9d0489ef5c419691be6c8dce4ae20b098b224826acf8986d5b006538a7dcfd7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8199513381995134,
+        "nearestArtKey": "unesco-621",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "brick gable crowned by three slim pinnacles",
+            "tall square chimney beside the long side wall",
+            "gridded windows divided by brick piers"
+        ],
+        "notes": "Three slender pinnacles crown the brick gable, with the middle one higher. Brick piers divide a window grid and a tall square chimney rises along the side.",
+        "inputBinding": [
+            "94dd1c1fc6548fdc197d284b4250bbe564ee50291dab9e1175682972af2098ef",
+            "ff54b1212b24c2fd9292f136634ae635097580793068f2859057a8aa57dbece7",
+            "db07dcd170448109c92d3e144adca9755b81b7ba632b8d6cfb319f7775d94fa3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b9d0489ef5c419691be6c8dce4ae20b098b224826acf8986d5b006538a7dcfd7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Fortress of Suomenlinna",
+                    "Verla Groundwood and Board Mill",
+                    "Petäjävesi Old Church",
+                    "Struve Geodetic Arc",
+                    "Aalto Works"
+                ],
+                "selectedCandidate": "Verla Groundwood and Board Mill",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Verla Groundwood and Board Mill",
+                "inputBinding": [
+                    "94dd1c1fc6548fdc197d284b4250bbe564ee50291dab9e1175682972af2098ef",
+                    "ff54b1212b24c2fd9292f136634ae635097580793068f2859057a8aa57dbece7",
+                    "db07dcd170448109c92d3e144adca9755b81b7ba632b8d6cfb319f7775d94fa3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b9d0489ef5c419691be6c8dce4ae20b098b224826acf8986d5b006538a7dcfd7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "34b24bb74d5ea9d662c61571abbb4219acd99aebb2aa51680a4c8a9f546d38cc"
+            }
+        ]
+    }
+}

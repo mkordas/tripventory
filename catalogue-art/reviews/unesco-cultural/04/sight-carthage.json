@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-carthage",
+  "placeSha256": "266bbf5addf43190d263bb75118f23dac8206e1c8cbfaf74cfa2190f4cc273c6",
+  "briefSha256": "c615a3f259c937ad8cda6d166da6f43422d777fe0938abaf2c06668695deca76",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "37-001",
+    "rationale": "Antonine Baths within The area of the hills (37-001) — The surviving bath remains look out over the Gulf of Tunis."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Antonine_Baths.jpg",
+      "title": "Antonine Baths.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Antonine Baths.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "two isolated columns of unequal height",
+        "low broken masonry",
+        "sea beyond"
+      ],
+      "representativeComponent": "Antonine Baths within The area of the hills (37-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "37-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Antonine_Baths_at_Carthage.jpg",
+      "title": "Antonine Baths at Carthage.jpg",
+      "author": "Institute for the Study of the Ancient World",
+      "licence": "CC BY 2.0",
+      "attribution": "Antonine Baths at Carthage.jpg — Institute for the Study of the Ancient World, CC BY 2.0",
+      "features": [
+        "two isolated columns of unequal height",
+        "low broken masonry",
+        "sea beyond"
+      ],
+      "representativeComponent": "Antonine Baths within The area of the hills (37-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "37-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Antonine_Baths_01.jpg",
+      "title": "Antonine Baths 01.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Antonine Baths 01.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "two isolated columns of unequal height",
+        "low broken masonry"
+      ],
+      "representativeComponent": "Antonine Baths within The area of the hills (37-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "37-001"
+    }
+  ]
+}

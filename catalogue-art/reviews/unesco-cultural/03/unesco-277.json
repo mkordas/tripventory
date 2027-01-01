@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-277",
+  "placeSha256": "628119a324b4d9f3eafe3735d0ef638fb290ddec641d279468829453ef6225f4",
+  "briefSha256": "2498c8ce456e8b48859cae2fb63143196df6332d44d33e10c475a4103c32f809",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D8%A7%D8%AB%D8%A7%D8%B1_%D8%A7%D9%84%D8%AD%D8%B6%D8%B1.jpg",
+      "title": "اثار الحضر.jpg",
+      "author": "Husseinal-mauktar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "اثار الحضر.jpg — Husseinal-mauktar, CC BY-SA 4.0",
+      "features": [
+        "pediment pierced by a central arch",
+        "two projecting colonnaded wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hatra-Ruins-2008-8.jpg",
+      "title": "Hatra-Ruins-2008-8.jpg",
+      "author": "Staff Sgt. JoAnn Makinano",
+      "licence": "Public Domain",
+      "attribution": "Hatra-Ruins-2008-8.jpg — Staff Sgt. JoAnn Makinano, Public Domain",
+      "features": [
+        "pediment pierced by a central arch",
+        "two projecting colonnaded wings",
+        "broad stone steps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hatra-Ruins-2006-5.jpg",
+      "title": "Hatra-Ruins-2006-5.jpg",
+      "author": "Spc. Leigh Campbell",
+      "licence": "Public Domain",
+      "attribution": "Hatra-Ruins-2006-5.jpg — Spc. Leigh Campbell, Public Domain",
+      "features": [
+        "pediment pierced by a central arch",
+        "broad stone steps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

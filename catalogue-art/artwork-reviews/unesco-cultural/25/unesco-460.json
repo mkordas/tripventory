@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-460",
+    "svgSha256": "aca9f0768f9d0c4506e32c9c1993e04a909ad7d758e407a5d7906b070fbb27ec",
+    "placeSha256": "deeb56ac0e6640d94b41d83744cf1f918475a0a78af14f31fdeddcd98939effa",
+    "briefSha256": "d3c51372ddbad5b6ef490fcd3756466963481425c69def5dc9d27f2f5fc596a7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0c0e21c081bb847bfa09907bfa55aa5ed2e7e8634c70d4203760c075ee75f968",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7441253263707572,
+        "nearestArtKey": "unesco-1721",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Trinidad convent tower with a low dome and arched belfry",
+            "layered tiled roofs",
+            "tall palm among the houses"
+        ],
+        "notes": "A tall palm and a low-domed tower with an open arched bell stage rise separately above overlapping tiled roofs.",
+        "inputBinding": [
+            "aca9f0768f9d0c4506e32c9c1993e04a909ad7d758e407a5d7906b070fbb27ec",
+            "deeb56ac0e6640d94b41d83744cf1f918475a0a78af14f31fdeddcd98939effa",
+            "d3c51372ddbad5b6ef490fcd3756466963481425c69def5dc9d27f2f5fc596a7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0c0e21c081bb847bfa09907bfa55aa5ed2e7e8634c70d4203760c075ee75f968",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "rounded limestone mogotes with steep sides",
+                    "five round arches of Teatro Tomás Terry",
+                    "Arco de Belén spanning a narrow street",
+                    "Trinidad convent tower with a low dome and arched belfry",
+                    "tall square La Merced bell tower"
+                ],
+                "selectedCandidate": "Trinidad convent tower with a low dome and arched belfry",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Trinidad convent tower with a low dome and arched belfry",
+                "inputBinding": [
+                    "aca9f0768f9d0c4506e32c9c1993e04a909ad7d758e407a5d7906b070fbb27ec",
+                    "deeb56ac0e6640d94b41d83744cf1f918475a0a78af14f31fdeddcd98939effa",
+                    "d3c51372ddbad5b6ef490fcd3756466963481425c69def5dc9d27f2f5fc596a7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0c0e21c081bb847bfa09907bfa55aa5ed2e7e8634c70d4203760c075ee75f968",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5ec871c90d3fc184ddaac0035b4be295b6a041f35cfbf224f8f82e27bba7f063"
+            }
+        ]
+    }
+}

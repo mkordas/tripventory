@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1087",
+  "placeSha256": "82fc70dfd5d9b7ddfb710d4c6c5847131f9ead158b69c0bbe0e8710168bd9af0",
+  "briefSha256": "6d5268e5ceeed7bc1c6b64125373557418d9e2d45547a1aee4533be98d7629f3",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bremer_Rathaus_und_Bremer_Roland_%282007%29.jpg",
+      "title": "Bremer Rathaus und Bremer Roland (2007).jpg",
+      "author": "JoachimKohler-HB",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bremer Rathaus und Bremer Roland (2007).jpg — JoachimKohler-HB, CC BY-SA 4.0",
+      "features": [
+        "high stepped central bay and two smaller gables",
+        "open arcade along the base",
+        "Roland statue with shield on the left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roland_Bremen_0065.JPG",
+      "title": "Roland Bremen 0065.JPG",
+      "author": "Bin im Garten",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Roland Bremen 0065.JPG — Bin im Garten, CC BY-SA 3.0",
+      "features": [
+        "Roland statue with shield on the left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

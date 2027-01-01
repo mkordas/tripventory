@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-azores-sao-miguel",
+    "svgSha256": "48ae2323feb54e3a93e1dac4547e1d6eecc55c1b5d917cafe1c55287af3b22d9",
+    "placeSha256": "1732f7ce46f72e60470dab580059e04a4d8eba593017c59980d3cd53491cde22",
+    "briefSha256": "8e58c1726f2fababa6eab2fd8673ad6e066d4253e6873973715a863d5fefcaab",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "68b32e5263c1ff8c6762bbb376d0c7fd0f7c1f80ea99cdea1ab32a0ee8d4a7de",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7246376811594202,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8305084745762712,
+        "nearestArtKey": "sight-lalibela",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "twin crater lakes",
+            "narrow crossing",
+            "green caldera rim"
+        ],
+        "notes": "A thin pale crossing separates the near and far lakes. A continuous green rim encloses both basins beyond the small settlement.",
+        "inputBinding": [
+            "48ae2323feb54e3a93e1dac4547e1d6eecc55c1b5d917cafe1c55287af3b22d9",
+            "1732f7ce46f72e60470dab580059e04a4d8eba593017c59980d3cd53491cde22",
+            "8e58c1726f2fababa6eab2fd8673ad6e066d4253e6873973715a863d5fefcaab",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "68b32e5263c1ff8c6762bbb376d0c7fd0f7c1f80ea99cdea1ab32a0ee8d4a7de",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Isle of Skye",
+                    "Tenerife",
+                    "São Miguel, Azores",
+                    "Madeira",
+                    "Mallorca"
+                ],
+                "selectedCandidate": "São Miguel, Azores",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "São Miguel, Azores",
+                "inputBinding": [
+                    "6c399360d30b51251b36142d850dfb42bc9ba22816f0fecd91d10e0a5cd9dfe4",
+                    "1732f7ce46f72e60470dab580059e04a4d8eba593017c59980d3cd53491cde22",
+                    "8e58c1726f2fababa6eab2fd8673ad6e066d4253e6873973715a863d5fefcaab",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "68b32e5263c1ff8c6762bbb376d0c7fd0f7c1f80ea99cdea1ab32a0ee8d4a7de",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d6e4b5f9dd869d828068b91a1eb7847f71979d2477eea6e21d9526f8af3031d8"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tenerife",
+                    "Madeira",
+                    "Mallorca",
+                    "Isle of Skye",
+                    "São Miguel, Azores"
+                ],
+                "selectedCandidate": "São Miguel, Azores",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "São Miguel, Azores",
+                "inputBinding": [
+                    "48ae2323feb54e3a93e1dac4547e1d6eecc55c1b5d917cafe1c55287af3b22d9",
+                    "1732f7ce46f72e60470dab580059e04a4d8eba593017c59980d3cd53491cde22",
+                    "8e58c1726f2fababa6eab2fd8673ad6e066d4253e6873973715a863d5fefcaab",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "68b32e5263c1ff8c6762bbb376d0c7fd0f7c1f80ea99cdea1ab32a0ee8d4a7de",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cd42f561519e0b16b6754366d290f31cc75232a66a1905b5136a2311190ea735"
+            }
+        ]
+    }
+}

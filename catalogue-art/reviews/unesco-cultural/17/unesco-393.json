@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-393",
+  "placeSha256": "bff34b72e55b9162dd9324d5c156f854b5d8aabb0787209048a646cb439428a3",
+  "briefSha256": "c9561fa161373a3394a4b28663dc6e9b2a7f0edcadaed568e22f07b6d88de176",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ancient_Delphi_-_Temple_of_Apollo_%2815491188648%29.jpg",
+      "title": "Ancient Delphi - Temple of Apollo (15491188648).jpg",
+      "author": "Paul Stephenson from London",
+      "licence": "CC BY 2.0",
+      "attribution": "Ancient Delphi - Temple of Apollo (15491188648).jpg — Paul Stephenson from London, CC BY 2.0",
+      "features": [
+        "six uneven columns on the open temple terrace",
+        "one high shaft with a capital",
+        "steep mountain flank beside the columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Delphi_Temple_of_Apollo.jpg",
+      "title": "Delphi Temple of Apollo.jpg",
+      "author": "Skyring",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Delphi Temple of Apollo.jpg — Skyring, CC BY-SA 4.0",
+      "features": [
+        "six uneven columns on the open temple terrace",
+        "one high shaft with a capital",
+        "steep mountain flank beside the columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_of_Apollo_at_Delphi_Panoramic.jpg",
+      "title": "Temple of Apollo at Delphi Panoramic.jpg",
+      "author": "Jason M Ramos",
+      "licence": "CC BY 2.0",
+      "attribution": "Temple of Apollo at Delphi Panoramic.jpg — Jason M Ramos, CC BY 2.0",
+      "features": [
+        "six uneven columns on the open temple terrace",
+        "steep mountain flank beside the columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

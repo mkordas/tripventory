@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1280",
+  "placeSha256": "f902eb0fb1b8120fef32ef8f14def30c820623024cc1742f10376fb247997568",
+  "briefSha256": "8ba97f5313d332ada98f70fddd6eebb0fc40d425a104e29c014057d108dfebc1",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eretoka-2.jpg",
+      "title": "Eretoka-2.jpg",
+      "author": "Phillip Capper from Wellington, New Zealand",
+      "licence": "CC BY 2.0",
+      "attribution": "Eretoka-2.jpg — Phillip Capper from Wellington, New Zealand, CC BY 2.0",
+      "features": [
+        "broad wooded island with a steep central crown and long low shelves",
+        "open water across the foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eretoka_%28Hat_Island%29_from_Lelepa_Landing%2C_Efate%2C_Vanuatu%2C_5_June_2006_-_Flickr_-_PhillipC.jpg",
+      "title": "Eretoka (Hat Island) from Lelepa Landing, Efate, Vanuatu, 5 June 2006 - Flickr - PhillipC.jpg",
+      "author": "Phillip Capper from Wellington, New Zealand",
+      "licence": "CC BY 2.0",
+      "attribution": "Eretoka (Hat Island) from Lelepa Landing, Efate, Vanuatu, 5 June 2006 - Flickr - PhillipC.jpg — Phillip Capper from Wellington, New Zealand, CC BY 2.0",
+      "features": [
+        "broad wooded island with a steep central crown and long low shelves",
+        "open water across the foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-337",
+    "svgSha256": "8592e3b61d4a69a33ddd4dd019e067ebfe6fc45bf1bad553c06bef5bb28fa18b",
+    "placeSha256": "405c8ec0d6badef4e029417519280a96de27d0506369457d6371a25f5a47f753",
+    "briefSha256": "d9bf283c2bd9897c1e403687e3982d3695be6bb7a2ebf3675e7752f3dbca82ae",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "10096eef323fa5bc6236a671b3f22712521f1bbb2b7d96b0b2f6bdb10d756f64",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7368421052631579,
+        "nearestArtKey": "unesco-491",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "greater one-horned rhinoceros with folded skin and raised muzzle",
+            "grassy high ground above floodwater"
+        ],
+        "notes": "A single horn rises from the lifted muzzle ahead of heavy shoulder folds. Grass hides the feet above narrow ripples of floodwater.",
+        "inputBinding": [
+            "8592e3b61d4a69a33ddd4dd019e067ebfe6fc45bf1bad553c06bef5bb28fa18b",
+            "405c8ec0d6badef4e029417519280a96de27d0506369457d6371a25f5a47f753",
+            "d9bf283c2bd9897c1e403687e3982d3695be6bb7a2ebf3675e7752f3dbca82ae",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "10096eef323fa5bc6236a671b3f22712521f1bbb2b7d96b0b2f6bdb10d756f64",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Nanda Devi and Valley of Flowers National Parks",
+                    "Sundarbans National Park",
+                    "Jim Corbett National Park",
+                    "Manas Wildlife Sanctuary",
+                    "Kaziranga National Park"
+                ],
+                "selectedCandidate": "Kaziranga National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Kaziranga National Park",
+                "inputBinding": [
+                    "8592e3b61d4a69a33ddd4dd019e067ebfe6fc45bf1bad553c06bef5bb28fa18b",
+                    "405c8ec0d6badef4e029417519280a96de27d0506369457d6371a25f5a47f753",
+                    "d9bf283c2bd9897c1e403687e3982d3695be6bb7a2ebf3675e7752f3dbca82ae",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "10096eef323fa5bc6236a671b3f22712521f1bbb2b7d96b0b2f6bdb10d756f64",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ec522dd0021342643cf3dd10f2c846b8924198c7ef96a48e9a11ec4d6ac72b81"
+            }
+        ]
+    }
+}

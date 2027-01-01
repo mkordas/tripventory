@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-kenya",
+  "placeSha256": "9c961dbbbbf987791c1404d5a9c7d770c39f40b9eb1a1962da0c684c0e378a75",
+  "briefSha256": "7a3abb06146cbc4d90c99ea3da9fbd26997965fc09521bc1ea264a41d059eaea",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "800-001",
+    "rationale": "Mount Kenya National Park/Natural Forest (800ter-001; pinned 800-001) — The summits rise close together above the broken shoulders of Mount Kenya."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Batian_Nelion_and_pt_Slade_in_the_foreground_Mt_Kenya.JPG",
+      "title": "Batian Nelion and pt Slade in the foreground Mt Kenya.JPG",
+      "author": "User:Chris 73",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Batian Nelion and pt Slade in the foreground Mt Kenya.JPG — User:Chris 73, CC BY-SA 3.0",
+      "features": [
+        "unequal twin summit towers",
+        "deep ribbed rock walls",
+        "snow in high gullies"
+      ],
+      "representativeComponent": "Mount Kenya National Park/Natural Forest (800ter-001; pinned 800-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "800-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Kenya_Lenana_Nelion_Batian.jpg",
+      "title": "Mount Kenya Lenana Nelion Batian.jpg",
+      "author": "Franco Pecchio",
+      "licence": "CC BY 2.0",
+      "attribution": "Mount Kenya Lenana Nelion Batian.jpg — Franco Pecchio, CC BY 2.0",
+      "features": [
+        "unequal twin summit towers",
+        "deep ribbed rock walls",
+        "snow in high gullies"
+      ],
+      "representativeComponent": "Mount Kenya National Park/Natural Forest (800ter-001; pinned 800-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "800-001"
+    }
+  ]
+}

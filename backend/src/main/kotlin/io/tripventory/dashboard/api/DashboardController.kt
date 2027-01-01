@@ -29,8 +29,10 @@ class DashboardController(
         @RequestParam(name = "timeZone", required = false) timeZone: String?,
         @RequestParam(name = "year", required = false) year: Int?,
         @RequestParam(name = "through", required = false) through: Int?,
-        @org.springframework.web.bind.annotation.RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ): OverviewStats = overviewStats.stats(currentUser.requireUserId(), timeZone, year, acceptLanguage, through)
+        @org.springframework.web.bind.annotation.RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
+        @RequestParam(name = "from", required = false) from: String? = null,
+        @RequestParam(name = "to", required = false) to: String? = null,
+    ): OverviewStats = overviewStats.stats(currentUser.requireUserId(), timeZone, year, acceptLanguage, through, from = from, to = to)
 
     @GetMapping("/summary")
     fun summary(

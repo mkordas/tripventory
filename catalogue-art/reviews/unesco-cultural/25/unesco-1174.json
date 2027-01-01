@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1174",
+  "placeSha256": "7e7a255d225dc34b0abf7a0961d40b52379fa05fafe3d553bd894f88f5757663",
+  "briefSha256": "fe2d90eb34afa77b01a607e0282d713ef9ffaea47ea6f161ddb632c401c8d7c8",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chiribiquete_view.jpg",
+      "title": "Chiribiquete view.jpg",
+      "author": "Carlos Castaño Uribe",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chiribiquete view.jpg — Carlos Castaño Uribe, CC BY-SA 3.0",
+      "features": [
+        "flat sandstone table above Amazon forest",
+        "deep clefts breaking the cliff face",
+        "dense canopy below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Parque_Nacional_Natural_Serran%C3%ADa_de_Chiribiquete.jpg",
+      "title": "Parque Nacional Natural Serranía de Chiribiquete.jpg",
+      "author": "Ministerio de Ambiente de Colombia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Parque Nacional Natural Serranía de Chiribiquete.jpg — Ministerio de Ambiente de Colombia, CC BY-SA 4.0",
+      "features": [
+        "flat sandstone table above Amazon forest",
+        "dense canopy below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

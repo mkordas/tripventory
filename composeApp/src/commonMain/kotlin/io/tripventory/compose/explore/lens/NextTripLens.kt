@@ -352,7 +352,7 @@ private fun TripRow(
             Text(listOfNotNull(distance, status?.let { strings.text(it) }).joinToString(" · "),
                 style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             place.unescoKind?.let { UnescoKindLabel(it) }
-            UnescoAttractionMetadata(place.categoryCode, place.setCodes)
+            UnescoAttractionMetadata(place.categoryCode, place.setCodes, place.artKey)
             if (place.canRecordVisit && ink != InkState.INKED && ink != InkState.GO_AGAIN) {
                 key(impacts, ink) {
                     var attempt by remember { mutableIntStateOf(0) }
