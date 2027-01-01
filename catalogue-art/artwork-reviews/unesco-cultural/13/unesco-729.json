@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-729",
+    "svgSha256": "6d1cc60ddaea6bea7d5df7858a1a8b932c16c406d33d672cb565e1cc23daef0d",
+    "placeSha256": "5e2e0b46e2662d6a8d74c8e76835878008fbe678679e256f5f6fb659a71e6a43",
+    "briefSha256": "86a0e4156f2f8ed02096dcc8516450c942afba93112e90a74f5c3d6e60551c55",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6671fa3ad46d755a4a725e08f3b9cb00c40d62ca70cafe5f1d84c5e57f3e8121",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7473404255319149,
+        "nearestArtKey": "sight-forbidden-city",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Bauhaus glass workshop corner above inset supports",
+            "white school wing with ribbon windows",
+            "elevated bridge across the road"
+        ],
+        "notes": "The gridded glass corner stands above inset supports opposite a white block with horizontal window strips. A raised link leaves a visible road passage underneath.",
+        "inputBinding": [
+            "6d1cc60ddaea6bea7d5df7858a1a8b932c16c406d33d672cb565e1cc23daef0d",
+            "5e2e0b46e2662d6a8d74c8e76835878008fbe678679e256f5f6fb659a71e6a43",
+            "86a0e4156f2f8ed02096dcc8516450c942afba93112e90a74f5c3d6e60551c55",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6671fa3ad46d755a4a725e08f3b9cb00c40d62ca70cafe5f1d84c5e57f3e8121",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "red Villa Hamilton on a rocky island",
+                    "two tall pinnacled western spires and two shorter domed eastern towers",
+                    "tall cylindrical tower with pointed open crown and slender spire",
+                    "Bauhaus glass workshop corner above inset supports",
+                    "St Servatius with twin pyramidal towers above a stone terrace"
+                ],
+                "selectedCandidate": "Bauhaus glass workshop corner above inset supports",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Bauhaus glass workshop corner above inset supports",
+                "inputBinding": [
+                    "6d1cc60ddaea6bea7d5df7858a1a8b932c16c406d33d672cb565e1cc23daef0d",
+                    "5e2e0b46e2662d6a8d74c8e76835878008fbe678679e256f5f6fb659a71e6a43",
+                    "86a0e4156f2f8ed02096dcc8516450c942afba93112e90a74f5c3d6e60551c55",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6671fa3ad46d755a4a725e08f3b9cb00c40d62ca70cafe5f1d84c5e57f3e8121",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6e3b0bfc0a1a87cb8b8e7ac362a554da672c7b40bbb7b92de865fe7e908e6212"
+            }
+        ]
+    }
+}
