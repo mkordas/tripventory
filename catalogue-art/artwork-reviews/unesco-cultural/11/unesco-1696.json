@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1696",
+    "svgSha256": "63d33cd30cd70413d1cc57654e96127b22e58118137fbc79cf873173d4812e7b",
+    "placeSha256": "0f100b43ac3562c6ed0f44c5f0774eae429ea7c905daf75581ee48d954af625a",
+    "briefSha256": "80134ce5d5121e6f723c1289ea6025da9d6c69e3bd4275621cbd314b70dba1c0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1fe6212469c525e3bff44879307c2a7e4fa7a8fc7d8a413339a72a68cae0e3b9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8498985801217038,
+        "nearestArtKey": "unesco-1039",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tight mass of low stone houses climbing a rounded spur",
+            "narrow winding approach below the village",
+            "folded mountain slopes"
+        ],
+        "notes": "Low stone houses cluster on a rounded spur above a narrow winding approach. Faceted mountain folds rise behind the village in both sizes.",
+        "inputBinding": [
+            "63d33cd30cd70413d1cc57654e96127b22e58118137fbc79cf873173d4812e7b",
+            "0f100b43ac3562c6ed0f44c5f0774eae429ea7c905daf75581ee48d954af625a",
+            "80134ce5d5121e6f723c1289ea6025da9d6c69e3bd4275621cbd314b70dba1c0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1fe6212469c525e3bff44879307c2a7e4fa7a8fc7d8a413339a72a68cae0e3b9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cultural Landscape of Khinalig People and “Köç Yolu” Transhumance Route",
+                    "Walled City of Baku with the Shirvanshah's Palace and Maiden Tower",
+                    "Historic Centre of Sheki with the Khan’s Palace",
+                    "Citadel, Ancient City and Fortress Buildings of Derbent",
+                    "Gobustan Rock Art Cultural Landscape"
+                ],
+                "selectedCandidate": "Cultural Landscape of Khinalig People and “Köç Yolu” Transhumance Route",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Cultural Landscape of Khinalig People and “Köç Yolu” Transhumance Route",
+                "inputBinding": [
+                    "63d33cd30cd70413d1cc57654e96127b22e58118137fbc79cf873173d4812e7b",
+                    "0f100b43ac3562c6ed0f44c5f0774eae429ea7c905daf75581ee48d954af625a",
+                    "80134ce5d5121e6f723c1289ea6025da9d6c69e3bd4275621cbd314b70dba1c0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1fe6212469c525e3bff44879307c2a7e4fa7a8fc7d8a413339a72a68cae0e3b9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5cd0c960c398e477483c755b908165193ffbff5efa78f88478b0f4000f133808"
+            }
+        ]
+    }
+}

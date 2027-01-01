@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-salar-de-uyuni",
+    "svgSha256": "763f95cec5f99bd838d8fddf9dfb3acf7bfd04b005e0a9f8a81ec20e36879c10",
+    "placeSha256": "f99bd3d6535ca539731ea0a12d838a0874e525b9f3ed5ea35d7bdb575d6eddb7",
+    "briefSha256": "e9f7b587b10f8024192d7dd88142bf2697364b0c38429a7c8885eccdf6aa18f1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5e2476741da052a8b3058d32d1eff8cd6cb953efd894c6b92c692408a4db1bbe",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/andes8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8285714285714286,
+        "nearestArtKey": "sight-hekla",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "hexagonal salt crust pattern",
+            "vast flat white horizon",
+            "distant low mountain ridge"
+        ],
+        "notes": "Irregular six-sided salt panels widen towards the viewer. A low blue ridge and its reflection meet along the level white expanse of the salar.",
+        "inputBinding": [
+            "763f95cec5f99bd838d8fddf9dfb3acf7bfd04b005e0a9f8a81ec20e36879c10",
+            "f99bd3d6535ca539731ea0a12d838a0874e525b9f3ed5ea35d7bdb575d6eddb7",
+            "e9f7b587b10f8024192d7dd88142bf2697364b0c38429a7c8885eccdf6aa18f1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5e2476741da052a8b3058d32d1eff8cd6cb953efd894c6b92c692408a4db1bbe",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tiwanaku: Spiritual and Political Centre of the Tiwanaku Culture",
+                    "Salar de Uyuni",
+                    "City of Potosí",
+                    "Historic City of Sucre",
+                    "Fuerte de Samaipata"
+                ],
+                "selectedCandidate": "Salar de Uyuni",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Salar de Uyuni",
+                "inputBinding": [
+                    "763f95cec5f99bd838d8fddf9dfb3acf7bfd04b005e0a9f8a81ec20e36879c10",
+                    "f99bd3d6535ca539731ea0a12d838a0874e525b9f3ed5ea35d7bdb575d6eddb7",
+                    "e9f7b587b10f8024192d7dd88142bf2697364b0c38429a7c8885eccdf6aa18f1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5e2476741da052a8b3058d32d1eff8cd6cb953efd894c6b92c692408a4db1bbe",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "67ca67b277234972bac9591f0f44e4f9ae67efaba2b7b075b72df14ad156b67d"
+            }
+        ]
+    }
+}

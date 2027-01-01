@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1731",
+  "placeSha256": "210df4a8b083e5a2f49c2083dffa46f12462578f285fb12c5799ff9004fcfb90",
+  "briefSha256": "8b0f291ac29e9c6fc45b4bd1b6f3780fc94709e5d30862bff86b55c8e90a30f1",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1731-001",
+    "rationale": "Sardis (1731-001) — A pair of isolated columns rises over the temple platform at Sardis."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Temple_of_Artemis%2C_originally_built_in_300_BC%2C_renovated_by_the_Romans_in_the_2nd_century_AD%2C_Sardis%2C_Lydia_%2832015884502%29.jpg",
+      "title": "The Temple of Artemis, originally built in 300 BC, renovated by the Romans in the 2nd century AD, Sardis, Lydia (32015884502).jpg",
+      "author": "Carole Raddato from FRANKFURT, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "The Temple of Artemis, originally built in 300 BC, renovated by the Romans in the 2nd century AD, Sardis, Lydia (32015884502).jpg — Carole Raddato from FRANKFURT, Germany, CC BY-SA 2.0",
+      "features": [
+        "two complete Ionic columns with scroll capitals",
+        "short broken shafts and layered foundations",
+        "rugged hill behind the temple"
+      ],
+      "representativeComponent": "Sardis (1731-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1731-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Artemistempel_Sardes.jpg",
+      "title": "Artemistempel Sardes.jpg",
+      "author": "Klaus-Peter Simon",
+      "licence": "CC BY 3.0",
+      "attribution": "Artemistempel Sardes.jpg — Klaus-Peter Simon, CC BY 3.0",
+      "features": [
+        "two complete Ionic columns with scroll capitals",
+        "short broken shafts and layered foundations"
+      ],
+      "representativeComponent": "Sardis (1731-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1731-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2_%E2%80%93_Sardis%2C_Temple_of_Artemis%2C_View_from_West_toward_East._The_Cella_%2851153008057%29.jpg",
+      "title": "2 – Sardis, Temple of Artemis, View from West toward East. The Cella (51153008057).jpg",
+      "author": "Egisto Sani from Viareggio, Italia",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "2 – Sardis, Temple of Artemis, View from West toward East. The Cella (51153008057).jpg — Egisto Sani from Viareggio, Italia, CC BY-SA 2.0",
+      "features": [
+        "short broken shafts and layered foundations",
+        "rugged hill behind the temple"
+      ],
+      "representativeComponent": "Sardis (1731-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1731-001"
+    }
+  ]
+}

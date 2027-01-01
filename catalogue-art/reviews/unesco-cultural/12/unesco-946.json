@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-946",
+  "placeSha256": "f1a4dfc81cd2def1320b13f41d5f6200df3f08c14c4d96d7ec1ee335a8257609",
+  "briefSha256": "32c31f230b869f419391006f8d6a6e596dee59e5bde013416b3ff2a88dd0f838",
+  "author": "Codex /root/west20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mostar_Old_Town_Panorama_2007.jpg",
+      "title": "Mostar Old Town Panorama 2007.jpg",
+      "author": "Ramirez",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mostar Old Town Panorama 2007.jpg — Ramirez, CC BY-SA 4.0",
+      "features": [
+        "one high arch rising to a pointed deck crest",
+        "stone towers above both abutments",
+        "Neretva River"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stari_most_Mostar_redbull_diving_2019-08-24_4.jpg",
+      "title": "Stari most Mostar redbull diving 2019-08-24 4.jpg",
+      "author": "Z thomas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stari most Mostar redbull diving 2019-08-24 4.jpg — Z thomas, CC BY-SA 4.0",
+      "features": [
+        "one high arch rising to a pointed deck crest",
+        "Neretva River"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stari_Most_viewed_from_North.jpg",
+      "title": "Stari Most viewed from North.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stari Most viewed from North.jpg — Bernard Gagnon, CC BY-SA 4.0",
+      "features": [
+        "one high arch rising to a pointed deck crest",
+        "stone towers above both abutments",
+        "Neretva River"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

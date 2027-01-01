@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-889",
+  "placeSha256": "b7c036e8582aa5d9add27f7cd9fd9ce705e0f8ddd32a155de02220df3e684d6b",
+  "briefSha256": "399b3c1667c496c5f172b5cfe39209b8a3bb1ac61043a52203035329750e5362",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Costa_t%C3%ADpica_del_Parque_Nacional_Desembarco_del_Granma.jpg",
+      "title": "Costa típica del Parque Nacional Desembarco del Granma.jpg",
+      "author": "Ray Osorio",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Costa típica del Parque Nacional Desembarco del Granma.jpg — Ray Osorio, CC BY-SA 4.0",
+      "features": [
+        "flat scrub-covered limestone terrace",
+        "deeply undercut pale sea cliff",
+        "surf against Caribbean water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_del_Parque_Nacional_Desembarco_del_Granma.jpg",
+      "title": "Vista del Parque Nacional Desembarco del Granma.jpg",
+      "author": "Ray Osorio",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vista del Parque Nacional Desembarco del Granma.jpg — Ray Osorio, CC BY-SA 4.0",
+      "features": [
+        "flat scrub-covered limestone terrace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vegetaci%C3%B3n_xer%C3%B3fila_del_Parque_Nacional_Desembarco_del_Granma_-_panoramio.jpg",
+      "title": "Vegetación xerófila del Parque Nacional Desembarco del Granma - panoramio.jpg",
+      "author": "Ray Osorio",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Vegetación xerófila del Parque Nacional Desembarco del Granma - panoramio.jpg — Ray Osorio, CC BY-SA 3.0",
+      "features": [
+        "flat scrub-covered limestone terrace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

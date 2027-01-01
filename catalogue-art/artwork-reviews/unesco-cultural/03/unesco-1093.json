@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1093",
+    "svgSha256": "7e2aaef754e673a0c981e76a409474bf1ef1891ebc2c95cde479db45c4899541",
+    "placeSha256": "287224ef82d15254ef2ae0e43d65259b0374fc18c4451141fefce4eaab69bdab",
+    "briefSha256": "7e0efb122fedac352b3060d931c69382ab5f2e7eb0e378149ef6d9c77cda45d2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3883a2c4154a05f00c5aabb03173798c5517c967b3421ccad949310c7f166a27",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.4981549815498155,
+        "nearestArtKey": "unesco-89",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "isolated slender square stone tower",
+            "projecting ledge below a broken crown",
+            "low excavated walls"
+        ],
+        "notes": "A lone narrow square shaft rises among low wall traces. A projecting rim separates the block courses from two jagged remnants at the top.",
+        "inputBinding": [
+            "7e2aaef754e673a0c981e76a409474bf1ef1891ebc2c95cde479db45c4899541",
+            "287224ef82d15254ef2ae0e43d65259b0374fc18c4451141fefce4eaab69bdab",
+            "7e0efb122fedac352b3060d931c69382ab5f2e7eb0e378149ef6d9c77cda45d2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3883a2c4154a05f00c5aabb03173798c5517c967b3421ccad949310c7f166a27",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "irregular pale salt shelf",
+                    "stone descent to a recessed pool",
+                    "isolated slender square stone tower",
+                    "broad stone stairs narrowing uphill",
+                    "three adjoining rounded vault ends"
+                ],
+                "selectedCandidate": "isolated slender square stone tower",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "isolated slender square stone tower",
+                "inputBinding": [
+                    "7e2aaef754e673a0c981e76a409474bf1ef1891ebc2c95cde479db45c4899541",
+                    "287224ef82d15254ef2ae0e43d65259b0374fc18c4451141fefce4eaab69bdab",
+                    "7e0efb122fedac352b3060d931c69382ab5f2e7eb0e378149ef6d9c77cda45d2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3883a2c4154a05f00c5aabb03173798c5517c967b3421ccad949310c7f166a27",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c9ff2fcde17414be698ecd897f73fb8c728c53259cd7809a7aea015971deab49"
+            }
+        ]
+    }
+}

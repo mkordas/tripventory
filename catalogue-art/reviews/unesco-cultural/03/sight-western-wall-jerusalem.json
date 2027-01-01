@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-western-wall-jerusalem",
+  "placeSha256": "1f976005f4212ebd7b5744f50c17ba3c81cdb055f7d917ee0dd0dd8375e7206f",
+  "briefSha256": "70064a04321274be7ce13ac568401d6d19de0708f2f46c5960ac89bfc9714a0e",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Westernwall2.jpg",
+      "title": "Westernwall2.jpg",
+      "author": "Golasso",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Westernwall2.jpg — Golasso, CC BY-SA 4.0",
+      "features": [
+        "long pale masonry wall",
+        "trees above the parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jerusalem_Western_Wall_stones.jpg",
+      "title": "Jerusalem Western Wall stones.jpg",
+      "author": "Gilabrand at en.wikipedia",
+      "licence": "CC BY 3.0",
+      "attribution": "Jerusalem Western Wall stones.jpg — Gilabrand at en.wikipedia, CC BY 3.0",
+      "features": [
+        "oversized jointed lower blocks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Western_Wall_and_Dome_of_the_rock_in_the_old_city_of_Jerusalem.jpg",
+      "title": "The Western Wall and Dome of the rock in the old city of Jerusalem.jpg",
+      "author": "Yourway-to-israel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "The Western Wall and Dome of the rock in the old city of Jerusalem.jpg — Yourway-to-israel, CC BY-SA 3.0",
+      "features": [
+        "long pale masonry wall",
+        "trees above the parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

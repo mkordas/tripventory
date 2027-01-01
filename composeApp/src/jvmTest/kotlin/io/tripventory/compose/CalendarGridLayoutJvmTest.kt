@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import kotlin.test.assertNotNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -50,13 +51,22 @@ class CalendarGridLayoutJvmTest {
                 val texts = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree() }
                     .filter { it.config.getOrNull(SemanticsProperties.Text) != null }
                 assertEquals(7 + 31, texts.size, language.code)
+                val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree() }
+                val scroll = assertNotNull(nodes.singleOrNull { it.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) != null })
+                val axis = scroll.config[SemanticsProperties.HorizontalScrollAxisRange]
+                assertTrue(axis.maxValue() > 0f, "Full-size calendar must scroll on ${language.code}")
+                val days = nodes.filter { it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("2026-08-") == true }
+                assertEquals(31, days.size)
+                for (day in days) {
+                    assertTrue(day.size.width >= 44 && day.size.height >= 48, "Small target ${day.config[SemanticsProperties.TestTag]}")
+                }
                 for (node in texts) {
                     val layouts = mutableListOf<TextLayoutResult>()
                     node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
                     val layout = layouts.single()
                     val text = "${language.code} '${layout.layoutInput.text.text}'"
                     assertEquals(1, layout.lineCount, "Wrapped $text")
-                    assertTrue(layout.getLineRight(0) - layout.getLineLeft(0) <= node.boundsInRoot.width + 1f, "Clipped $text")
+                    assertTrue(!layout.hasVisualOverflow && layout.getLineRight(0) - layout.getLineLeft(0) <= layout.size.width + 1f, "Clipped $text")
                 }
             } finally { scene.close() }
         }

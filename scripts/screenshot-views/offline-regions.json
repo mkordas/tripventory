@@ -1,0 +1,39 @@
+{
+  "checkpoints": [
+    [
+      "offline-regions-saving-wide",
+      "desktop"
+    ],
+    [
+      "offline-regions-map-offline-wide",
+      "desktop"
+    ],
+    [
+      "offline-regions-saved-phone",
+      "mobile"
+    ],
+    [
+      "offline-regions-interrupted-phone",
+      "mobile"
+    ],
+    [
+      "offline-regions-trips-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/OfflineRegionsWebE2ETest.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/OfflineRegions.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/OfflineMapsPanel.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/OfflineCountryRow.kt"
+  ],
+  "rules": [
+    {
+      "priority": 226,
+      "order": 0,
+      "patterns": [
+        "*offlineregion*"
+      ]
+    }
+  ]
+}

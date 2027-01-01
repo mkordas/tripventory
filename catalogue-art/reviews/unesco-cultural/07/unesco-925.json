@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-925",
+  "placeSha256": "cd5bf8d81b01113bf226c5c91e100a0569bcffc008addb5b36187b1167a32ff0",
+  "briefSha256": "eb2474fad580860c37cff2771eb03603c89b31002a85e7da050d30ca71f7f91d",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "925-001",
+    "rationale": "Larger group (925-001), Auditorium Cave — Daylight breaks through a deep cleft beneath the rock shelter."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Entry_to_%22Auditorium_Cave%22.jpg",
+      "title": "Entry to \"Auditorium Cave\".jpg",
+      "author": "Sanmarga Mitra",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Entry to \"Auditorium Cave\".jpg — Sanmarga Mitra, CC BY-SA 4.0",
+      "features": [
+        "irregular overhanging sandstone ceiling",
+        "narrow opening to daylight",
+        "broad faceted rock wall at right"
+      ],
+      "representativeComponent": "Larger group (925-001), Auditorium Cave",
+      "componentScope": "COMPONENT",
+      "componentRef": "925-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_of_the_rock_shelter_caves_at_Bhimbetka%2C_Madhya_Pradesh.jpg",
+      "title": "1 of the rock shelter caves at Bhimbetka, Madhya Pradesh.jpg",
+      "author": "solarisgirl from Pune, India",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "1 of the rock shelter caves at Bhimbetka, Madhya Pradesh.jpg — solarisgirl from Pune, India, CC BY-SA 2.0",
+      "features": [
+        "irregular overhanging sandstone ceiling"
+      ],
+      "representativeComponent": "Larger group (925-001), Auditorium Cave",
+      "componentScope": "COMPONENT",
+      "componentRef": "925-001"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-625",
+    "svgSha256": "d8725e02b4c1ac52b9475889f53fa8a1e055a3bc2b046ddc9566038343ff69f2",
+    "placeSha256": "7f90eb5a1b5dc9f42583539a6855899a9765d465cea2698cea43b7cec06fa8c1",
+    "briefSha256": "1c970405894f98ec2daeff3cbb554cb889a07077ff077dfee2ea4f7101b8a569",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "06474ba241c9394212b8bd27d9d1d62ea5dbf9ac42ce95abc7e92f4a2baba43a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8272921108742004,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall polygonal brick towers under steep pointed roofs",
+            "pale recessed panels in the upper stages",
+            "lower brick curtain wall"
+        ],
+        "notes": "Two faceted brick towers with steep caps and pale inset panels flank a lower banded wall. The right tower projects ahead of the gate.",
+        "inputBinding": [
+            "d8725e02b4c1ac52b9475889f53fa8a1e055a3bc2b046ddc9566038343ff69f2",
+            "7f90eb5a1b5dc9f42583539a6855899a9765d465cea2698cea43b7cec06fa8c1",
+            "1c970405894f98ec2daeff3cbb554cb889a07077ff077dfee2ea4f7101b8a569",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "06474ba241c9394212b8bd27d9d1d62ea5dbf9ac42ce95abc7e92f4a2baba43a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kernavė Archaeological Site (Cultural Reserve of Kernavė)",
+                    "Architectural, Residential and Cultural Complex of the Radziwill Family at Nesvizh",
+                    "Vilnius Historic Centre",
+                    "Mir Castle Complex",
+                    "Struve Geodetic Arc"
+                ],
+                "selectedCandidate": "Mir Castle Complex",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Mir Castle Complex",
+                "inputBinding": [
+                    "d8725e02b4c1ac52b9475889f53fa8a1e055a3bc2b046ddc9566038343ff69f2",
+                    "7f90eb5a1b5dc9f42583539a6855899a9765d465cea2698cea43b7cec06fa8c1",
+                    "1c970405894f98ec2daeff3cbb554cb889a07077ff077dfee2ea4f7101b8a569",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "06474ba241c9394212b8bd27d9d1d62ea5dbf9ac42ce95abc7e92f4a2baba43a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4ca8a26660cc205a58df1e070104f2b7a788ddc25fbce55257341ad9bee44b5b"
+            }
+        ]
+    }
+}

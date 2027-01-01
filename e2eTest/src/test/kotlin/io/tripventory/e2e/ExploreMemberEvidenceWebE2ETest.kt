@@ -111,8 +111,19 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
             openWorldIcons()
             assertEquals(1, evidenceBatchRequests, "Visible collected members must resolve in one batch call, never per member")
 
+            // The accessibility mirror can report the member while the painted
+            // World Icons shelf is still on its earlier, transparent video action.
+            // Require the actual colored Why it counts pill before one real click.
+            fun openMemberEvidence() {
+                val trigger = page.locator("#world-set-member-evidence-unesco-sights-$firstSightId")
+                assertThat(trigger).hasText("Why it counts")
+                val target = trigger.requirePaintedShelfAction(
+                    labelColor = 0x879CF3, fillColor = 0x313B5A, scrollTowardShelf = 1.0,
+                )
+                page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
+            }
             // Open the owner-scoped evidence sheet from the collected set member.
-            page.locator("#world-set-member-evidence-unesco-sights-$firstSightId").clickComposeInMainList()
+            openMemberEvidence()
             val sheet = page.locator("#evidence-sheet")
             sheet.waitFor()
             assertThat(sheet).containsText(firstSightName)
@@ -165,10 +176,13 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
 
             // Open the completed personal collection's paged receipt grouped by shared source.
             val receiptTrigger = page.locator("#collection-receipt-$collectionId")
+            val receiptAction = receiptTrigger.requirePaintedShelfAction(
+                labelColor = 0x879CF3, scrollTowardShelf = -1.0,
+            )
             val receiptResponse = page.waitForResponse({ res ->
                 res.request().method() == "GET" && res.url().contains("/api/v1/collections/$collectionId/receipt")
             }) {
-                receiptTrigger.clickComposeInMainList()
+                page.mouse().click(receiptAction.x + receiptAction.width / 2.0, receiptAction.y + receiptAction.height / 2.0)
             }
             assertEquals(200, receiptResponse.status())
             val receiptSheet = page.locator("#receipt-sheet")
@@ -197,7 +211,7 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
             }
             page.reload()
             openWorldIcons()
-            page.locator("#world-set-member-evidence-unesco-sights-$firstSightId").clickComposeInMainList()
+            openMemberEvidence()
             val unavailable = page.locator("#evidence-sheet-unavailable")
             unavailable.waitFor()
             assertThat(unavailable).containsText("Evidence unavailable")

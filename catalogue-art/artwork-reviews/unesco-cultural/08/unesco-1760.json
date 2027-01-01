@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1760",
+    "svgSha256": "ec15b862ff72c8fa78185cc93b42ad902223a7b6ee510fa4402ddcb21c3e35a1",
+    "placeSha256": "7fe2284b14c4f2337f0f751a0c2fb3c7034a541a185272342b20b9382d814eda",
+    "briefSha256": "1928e9963a5beb8c292083c6b009d3a7aef76c2aa891e6c40e7ddd7577e331ed",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c73336cc6a81c4e1effa08c828e2f4041aefeccc253eae80700614ce84df9646",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8106060606060606,
+        "nearestArtKey": "unesco-38",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rock-cut portal beneath an eroded ledge",
+            "small square structure on the rim",
+            "stepped approach"
+        ],
+        "notes": "Steps rise to the narrow portal recessed beneath an eroded overhang. A small square building with its own opening stands on the rim.",
+        "inputBinding": [
+            "ec15b862ff72c8fa78185cc93b42ad902223a7b6ee510fa4402ddcb21c3e35a1",
+            "7fe2284b14c4f2337f0f751a0c2fb3c7034a541a185272342b20b9382d814eda",
+            "1928e9963a5beb8c292083c6b009d3a7aef76c2aa891e6c40e7ddd7577e331ed",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c73336cc6a81c4e1effa08c828e2f4041aefeccc253eae80700614ce84df9646",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall tapering Kutlug Timur minaret",
+                    "battered earthen walls with eroded crest",
+                    "deep pointed portal between thick round towers",
+                    "rock-cut portal beneath an eroded ledge",
+                    "cluster of dark upright slabs on an open slope"
+                ],
+                "selectedCandidate": "rock-cut portal beneath an eroded ledge",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "rock-cut portal beneath an eroded ledge",
+                "inputBinding": [
+                    "ec15b862ff72c8fa78185cc93b42ad902223a7b6ee510fa4402ddcb21c3e35a1",
+                    "7fe2284b14c4f2337f0f751a0c2fb3c7034a541a185272342b20b9382d814eda",
+                    "1928e9963a5beb8c292083c6b009d3a7aef76c2aa891e6c40e7ddd7577e331ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c73336cc6a81c4e1effa08c828e2f4041aefeccc253eae80700614ce84df9646",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4f617d42a2549dd09fdea86ef9b38381a7dc04c017b83f51d0df477c6f0779ca"
+            }
+        ]
+    }
+}

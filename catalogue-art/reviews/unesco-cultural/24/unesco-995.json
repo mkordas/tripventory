@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-995",
+  "placeSha256": "eccc87790bbb05ff872d84ad3b8e8b816ca161f3143fef65603a3e4da37d0422",
+  "briefSha256": "03a24688861e3f4b2edd542a573dbb8d1d1c737c7645d363af803e60dd433323",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "995-001",
+    "rationale": "Jesuit Block (995-001) — The stone church fronts the Jesuit Block beside the historic university precinct, whose courtyard is outside the frame."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Manzana_Jesu%C3%ADtica-Iglesia_de_la_Compa%C3%B1%C3%ADa_de_Jes%C3%BAs.JPG",
+      "title": "Manzana Jesuítica-Iglesia de la Compañía de Jesús.JPG",
+      "author": "Lcsrns",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Manzana Jesuítica-Iglesia de la Compañía de Jesús.JPG — Lcsrns, CC BY-SA 3.0",
+      "features": [
+        "plain stone front between two open belfries with pyramidal caps",
+        "tiered central window group",
+        "arched portal behind the forecourt wall"
+      ],
+      "representativeComponent": "Jesuit Block (995-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "995-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:552_templo_y_colegio_de_la_compa%C3%B1ia_de_jesus.JPG",
+      "title": "552 templo y colegio de la compañia de jesus.JPG",
+      "author": "Venteveo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "552 templo y colegio de la compañia de jesus.JPG — Venteveo, CC BY-SA 3.0",
+      "features": [
+        "plain stone front between two open belfries with pyramidal caps",
+        "tiered central window group",
+        "arched portal behind the forecourt wall"
+      ],
+      "representativeComponent": "Jesuit Block (995-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "995-001"
+    }
+  ]
+}

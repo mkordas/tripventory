@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-976",
+    "svgSha256": "8e11b0c7c8b9a8f25a011ae5cb915f74cd28a6c6c6d9055aab9181d4aafefe9e",
+    "placeSha256": "c13d5a2c65acf765d84abe3158353e180c4ed6901e6557b881749089e7a147a0",
+    "briefSha256": "fc2c9e0245d2b45a3a9c28e078b4ef736ce9b7f6c9febd9981bf030b794d1e09",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e967b0ee269396bd0fd0c0c5db0f9ebc3137a5445a250759960559ac42546a41",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.83399209486166,
+        "nearestArtKey": "unesco-1279",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curving taper of the stone observatory",
+            "square opening halfway up",
+            "projecting square top courses"
+        ],
+        "notes": "The masonry sides draw inward above the broad base. A dark square opening sits near mid-height below the overhanging square cap.",
+        "inputBinding": [
+            "8e11b0c7c8b9a8f25a011ae5cb915f74cd28a6c6c6d9055aab9181d4aafefe9e",
+            "c13d5a2c65acf765d84abe3158353e180c4ed6901e6557b881749089e7a147a0",
+            "fc2c9e0245d2b45a3a9c28e078b4ef736ce9b7f6c9febd9981bf030b794d1e09",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e967b0ee269396bd0fd0c0c5db0f9ebc3137a5445a250759960559ac42546a41",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "curving taper of the stone observatory",
+                    "whale forms on a broad rock panel",
+                    "cluster of rounded thatched roofs",
+                    "two steep flights of divided stone stairs",
+                    "chain of rounded burial mounds along a rising ridge"
+                ],
+                "selectedCandidate": "curving taper of the stone observatory",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "curving taper of the stone observatory",
+                "inputBinding": [
+                    "8e11b0c7c8b9a8f25a011ae5cb915f74cd28a6c6c6d9055aab9181d4aafefe9e",
+                    "c13d5a2c65acf765d84abe3158353e180c4ed6901e6557b881749089e7a147a0",
+                    "fc2c9e0245d2b45a3a9c28e078b4ef736ce9b7f6c9febd9981bf030b794d1e09",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e967b0ee269396bd0fd0c0c5db0f9ebc3137a5445a250759960559ac42546a41",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ffa7997a047ec5fa084c1aaa473c5f5da58a04894f5a71001ac84980bc09dfa1"
+            }
+        ]
+    }
+}

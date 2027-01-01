@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1326",
+  "placeSha256": "719976ba261c80e99cf7813c2ccbdc0f7c39cb0b5bb23d8bcce60702e800defe",
+  "briefSha256": "7fef6ba6cf1aca5a4a5ed6bf5d6abb076ccd12086c709ee8673d959ee9306acc",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Laysan_Albatross_in_Aleutians_by_USFWS.jpg",
+      "title": "Laysan Albatross in Aleutians by USFWS.jpg",
+      "author": "US Fish and Wildlife Service",
+      "licence": "Public Domain",
+      "attribution": "Laysan Albatross in Aleutians by USFWS.jpg — US Fish and Wildlife Service, Public Domain",
+      "features": [
+        "long-winged Laysan albatross with dark eye patch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Laysan_albatross_fws.JPG",
+      "title": "Laysan albatross fws.JPG",
+      "author": "John Klavitter/U. S. Fish and Wildlife Service",
+      "licence": "Public Domain",
+      "attribution": "Laysan albatross fws.JPG — John Klavitter/U. S. Fish and Wildlife Service, Public Domain",
+      "features": [
+        "long-winged Laysan albatross with dark eye patch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Midway_Atoll_aerial_photo_2008.JPG",
+      "title": "Midway Atoll aerial photo 2008.JPG",
+      "author": "U.S. Fish and Wildlife Service",
+      "licence": "Public Domain",
+      "attribution": "Midway Atoll aerial photo 2008.JPG — U.S. Fish and Wildlife Service, Public Domain",
+      "features": [
+        "broken reef rim enclosing a lagoon",
+        "larger Sand Island and smaller Eastern Island"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

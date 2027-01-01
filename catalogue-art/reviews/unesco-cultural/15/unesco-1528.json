@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1528",
+  "placeSha256": "2a879ec9ae104b7469a55925c274aaa3da44a6d0ce811946079b5fb4553f6214",
+  "briefSha256": "ace66c89bfd089f9c2336d5485d93cb838c2566cf91276f410d29d581ac784d6",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1528-001",
+    "rationale": "C1: Plains of Ciutadella (1528rev-001, catalogue 1528-001), Naveta des Tudons — A tiny opening reveals the scale of the huge blocks at the base of the naveta."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Naveta_tudons_01.jpg",
+      "title": "Naveta tudons 01.jpg",
+      "author": "Muabdib",
+      "licence": "Public Domain",
+      "attribution": "Naveta tudons 01.jpg — Muabdib, Public domain",
+      "features": [
+        "low rectangular entrance under a heavy lintel",
+        "smaller courses above massive base stones"
+      ],
+      "representativeComponent": "C1: Plains of Ciutadella (1528rev-001, catalogue 1528-001), Naveta des Tudons",
+      "componentScope": "COMPONENT",
+      "componentRef": "1528-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Naveta_des_Tudons.jpg",
+      "title": "Naveta des Tudons.jpg",
+      "author": "Isolmar",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Naveta des Tudons.jpg — Isolmar, CC BY-SA 3.0 es",
+      "features": [
+        "tapering boat-shaped dry-stone chamber",
+        "smaller courses above massive base stones"
+      ],
+      "representativeComponent": "C1: Plains of Ciutadella (1528rev-001, catalogue 1528-001), Naveta des Tudons",
+      "componentScope": "COMPONENT",
+      "componentRef": "1528-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Naveta_des_tudons.jpg",
+      "title": "Naveta des tudons.jpg",
+      "author": "Daniele Paccaloni",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Naveta des tudons.jpg — Daniele Paccaloni, CC BY-SA 3.0",
+      "features": [
+        "tapering boat-shaped dry-stone chamber"
+      ],
+      "representativeComponent": "C1: Plains of Ciutadella (1528rev-001, catalogue 1528-001), Naveta des Tudons",
+      "componentScope": "COMPONENT",
+      "componentRef": "1528-001"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-corsica",
+  "placeSha256": "78e7411014978a101d2ded6e55404f5756ea50189b8604f6b7199843e1133488",
+  "briefSha256": "8e57aa7e5ac9d302c3b1cc948128048945018b3bf0f423b0404d37907f117cd4",
+  "author": "Codex /root/med5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:02_Calanche_Piana.jpg",
+      "title": "02 Calanche Piana.jpg",
+      "author": "Myrabella",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "02 Calanche Piana.jpg — Myrabella, CC BY-SA 3.0",
+      "features": [
+        "jagged red-rock coastal pinnacle above blue sea",
+        "rugged headland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:01_Calanche_Piana.jpg",
+      "title": "01 Calanche Piana.jpg",
+      "author": "Myrabella",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "01 Calanche Piana.jpg — Myrabella, CC BY-SA 3.0",
+      "features": [
+        "jagged red-rock coastal pinnacle above blue sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Piana_Golfe_vu_des_Calanche.jpg",
+      "title": "Piana Golfe vu des Calanche.jpg",
+      "author": "Pierre Bona",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Piana Golfe vu des Calanche.jpg — Pierre Bona, CC BY-SA 3.0",
+      "features": [
+        "jagged red-rock coastal pinnacle above blue sea",
+        "rugged headland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

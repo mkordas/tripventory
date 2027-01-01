@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-162",
+    "svgSha256": "f9f968822b4ce6fb46e62d63d47cd17883d18c427d55bf8d5dd4687fbb1dc669",
+    "placeSha256": "bd8a883e66378fccee6fec12085a4501709117565a20dc6120f0e6786fe92769",
+    "briefSha256": "e2e1a57a0dcdbcda3521c357a5a3c4131d3630a325ee084190348c24b402698b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "06287b059f70e00325dc7f6d1e4e8da4f269d24fe6a942b5a9240163665a94be",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8486140724946695,
+        "nearestArtKey": "sight-fatehpur-sikri",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "unequal open west towers with the left taller",
+            "large central rose between paired belfry openings",
+            "three deep pointed portals with a larger middle arch"
+        ],
+        "notes": "The left open tower rises above the right. Paired belfry openings flank the large rose above three recessed pointed portals with a wider central arch.",
+        "inputBinding": [
+            "f9f968822b4ce6fb46e62d63d47cd17883d18c427d55bf8d5dd4687fbb1dc669",
+            "bd8a883e66378fccee6fec12085a4501709117565a20dc6120f0e6786fe92769",
+            "e2e1a57a0dcdbcda3521c357a5a3c4131d3630a325ee084190348c24b402698b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "06287b059f70e00325dc7f6d1e4e8da4f269d24fe6a942b5a9240163665a94be",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Eiffel Tower",
+                    "Amiens Cathedral",
+                    "Paris, Banks of the Seine",
+                    "Louvre Museum",
+                    "Nord-Pas de Calais Mining Basin"
+                ],
+                "selectedCandidate": "Amiens Cathedral",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Amiens Cathedral",
+                "inputBinding": [
+                    "f9f968822b4ce6fb46e62d63d47cd17883d18c427d55bf8d5dd4687fbb1dc669",
+                    "bd8a883e66378fccee6fec12085a4501709117565a20dc6120f0e6786fe92769",
+                    "e2e1a57a0dcdbcda3521c357a5a3c4131d3630a325ee084190348c24b402698b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "06287b059f70e00325dc7f6d1e4e8da4f269d24fe6a942b5a9240163665a94be",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "783af776ac3a968dd63854c51d0afc37f9f4c0d550a165bae4dab90ad34ffaa1"
+            }
+        ]
+    }
+}

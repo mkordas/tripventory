@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1243",
+    "svgSha256": "4ad3ea6f16d6ee889789f1dd8f1e39addae20de5dbc15f61ac55e01a445e1d99",
+    "placeSha256": "169bbc3ac8a819fccd3d1b43541e3299abaa95930d4ea6061ae17f9ce8491ad4",
+    "briefSha256": "3a612e076bdc8e51f5ff85b256eec225476a82fca740f73386fb90ddaac75a7d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "086abd1f120de71c491ccac639295af3af6b31a73f2a146165d328355da2b992",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8358974358974359,
+        "nearestArtKey": "unesco-1709",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stone retaining walls stepping down vineyard slopes",
+            "parallel vine rows",
+            "Lake Geneva below the terraces"
+        ],
+        "notes": "Pale curved retaining walls step down across parallel vineyard strips. The lake opens to the right below the hill.",
+        "inputBinding": [
+            "4ad3ea6f16d6ee889789f1dd8f1e39addae20de5dbc15f61ac55e01a445e1d99",
+            "169bbc3ac8a819fccd3d1b43541e3299abaa95930d4ea6061ae17f9ce8491ad4",
+            "3a612e076bdc8e51f5ff85b256eec225476a82fca740f73386fb90ddaac75a7d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "086abd1f120de71c491ccac639295af3af6b31a73f2a146165d328355da2b992",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Three Castles, Defensive Wall and Ramparts of the Market-Town of Bellinzona",
+                    "La Chaux-de-Fonds / Le Locle, Watchmaking Town Planning",
+                    "Prehistoric Pile Dwellings around the Alps",
+                    "Old City of Berne",
+                    "Lavaux, Vineyard Terraces"
+                ],
+                "selectedCandidate": "Lavaux, Vineyard Terraces",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Lavaux, Vineyard Terraces",
+                "inputBinding": [
+                    "4ad3ea6f16d6ee889789f1dd8f1e39addae20de5dbc15f61ac55e01a445e1d99",
+                    "169bbc3ac8a819fccd3d1b43541e3299abaa95930d4ea6061ae17f9ce8491ad4",
+                    "3a612e076bdc8e51f5ff85b256eec225476a82fca740f73386fb90ddaac75a7d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "086abd1f120de71c491ccac639295af3af6b31a73f2a146165d328355da2b992",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c93d4b091d066c38e42cc6bd8927d43fbbb14db93a92651621d6c65d8327467e"
+            }
+        ]
+    }
+}

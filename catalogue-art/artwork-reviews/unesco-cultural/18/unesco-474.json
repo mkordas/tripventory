@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-474",
+    "svgSha256": "1b707b662131fba8fdf1a5c62032ef2118364e8b5042daf5e90c461cfc004786",
+    "placeSha256": "efc2863701dea5c6f3b2768a9874b340e250093e612fcdf2a13a03d9412e2cad",
+    "briefSha256": "4c5d8e2e6b491196b8ca53abb56b6c962ad20471e150f3caa1a5facb2cae63bb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a306876c682188a1f07a6a7c06394beb31734e2cdad79059f1d1e9f7d2bf206e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7903780068728522,
+        "nearestArtKey": "sight-hollywood-sign",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "nine round spans in a long pale bridge",
+            "low river piers",
+            "reedy river edge"
+        ],
+        "notes": "Nine separate round-headed openings grow toward the right. Their pale piers meet the water behind green banks and pointed reed shapes.",
+        "inputBinding": [
+            "1b707b662131fba8fdf1a5c62032ef2118364e8b5042daf5e90c461cfc004786",
+            "efc2863701dea5c6f3b2768a9874b340e250093e612fcdf2a13a03d9412e2cad",
+            "4c5d8e2e6b491196b8ca53abb56b6c962ad20471e150f3caa1a5facb2cae63bb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a306876c682188a1f07a6a7c06394beb31734e2cdad79059f1d1e9f7d2bf206e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hortobágy National Park - the Puszta",
+                    "Old Village of Hollókő and its Surroundings",
+                    "Buda Castle",
+                    "Tokaj Wine Region Historic Cultural Landscape",
+                    "Hungarian Parliament Building"
+                ],
+                "selectedCandidate": "Hortobágy National Park - the Puszta",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Hortobágy National Park - the Puszta",
+                "inputBinding": [
+                    "1b707b662131fba8fdf1a5c62032ef2118364e8b5042daf5e90c461cfc004786",
+                    "efc2863701dea5c6f3b2768a9874b340e250093e612fcdf2a13a03d9412e2cad",
+                    "4c5d8e2e6b491196b8ca53abb56b6c962ad20471e150f3caa1a5facb2cae63bb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a306876c682188a1f07a6a7c06394beb31734e2cdad79059f1d1e9f7d2bf206e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "eb84e82f477799620a9df74b60e4da216463c534ccb6a14b069eb8ca57dd760c"
+            }
+        ]
+    }
+}

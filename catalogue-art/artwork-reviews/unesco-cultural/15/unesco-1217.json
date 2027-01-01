@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1217",
+    "svgSha256": "2d70b900ce8469befdf5d303e49f0882ffdd7aeb2a8cbd97f48352a312151154",
+    "placeSha256": "8b9f9651e95897af9f30da98bfe8ba8e020e1ca7ebe51a2d3f6b457eefc263d9",
+    "briefSha256": "f09ab365a412e859d831f946cf0722f5529cbf03d193f91c5d66f56bbe822631",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "08b26a56821aa03e8361a70ce19697483b013536f379b2bb28c726896f8dc67c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.49226804123711343,
+        "nearestArtKey": "unesco-194",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high level truss joining two slender towers",
+            "gondola suspended just above the water",
+            "cables descending from tower heads"
+        ],
+        "notes": "The high lattice truss links two slender towers. Cables slope from their tops and separate hangers support a short gondola just above the water.",
+        "inputBinding": [
+            "2d70b900ce8469befdf5d303e49f0882ffdd7aeb2a8cbd97f48352a312151154",
+            "8b9f9651e95897af9f30da98bfe8ba8e020e1ca7ebe51a2d3f6b457eefc263d9",
+            "f09ab365a412e859d831f946cf0722f5529cbf03d193f91c5d66f56bbe822631",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "08b26a56821aa03e8361a70ce19697483b013536f379b2bb28c726896f8dc67c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Burgos Cathedral",
+                    "San Millán Yuso and Suso Monasteries",
+                    "Archaeological Site of Atapuerca",
+                    "Vizcaya Bridge",
+                    "Cave of Altamira and Paleolithic Cave Art of Northern Spain"
+                ],
+                "selectedCandidate": "Vizcaya Bridge",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Vizcaya Bridge",
+                "inputBinding": [
+                    "2d70b900ce8469befdf5d303e49f0882ffdd7aeb2a8cbd97f48352a312151154",
+                    "8b9f9651e95897af9f30da98bfe8ba8e020e1ca7ebe51a2d3f6b457eefc263d9",
+                    "f09ab365a412e859d831f946cf0722f5529cbf03d193f91c5d66f56bbe822631",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "08b26a56821aa03e8361a70ce19697483b013536f379b2bb28c726896f8dc67c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "984fd3697b66ef18aa89735f80521ed1668a8e9a40817eda50d913a413b20658"
+            }
+        ]
+    }
+}

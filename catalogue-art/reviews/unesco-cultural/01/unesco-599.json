@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-599",
+  "placeSha256": "6a3b4669bae4bc2a10aeb532dc47ab83e008686082145aa8d70b4ce8f2b4c315",
+  "briefSha256": "f974fadb6bc3c6473e4de1c6074df4750e126c57b18549d261bbcde70d54df2d",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/coast9",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "599-001",
+    "rationale": "Fort São Sebastião — The chapel and fortress guard the north end of the island."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chapel_of_Nossa_Senhora_de_Baluarte.jpg",
+      "title": "Chapel of Nossa Senhora de Baluarte.jpg",
+      "author": "Stig Nygaard from Copenhagen, Denmark",
+      "licence": "CC BY 2.0",
+      "attribution": "Chapel of Nossa Senhora de Baluarte.jpg — Stig Nygaard from Copenhagen, Denmark, CC BY 2.0",
+      "features": [
+        "seaward bastion and long masonry wall",
+        "white crenellated chapel",
+        "Indian Ocean shoreline"
+      ],
+      "representativeComponent": "Fort São Sebastião",
+      "componentScope": "COMPONENT",
+      "componentRef": "599-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ilha_de_Mocambique.jpg",
+      "title": "Ilha de Mocambique.jpg",
+      "author": "Stig Nygaard from Copenhagen, Denmark",
+      "licence": "CC BY 2.0",
+      "attribution": "Ilha de Mocambique.jpg — Stig Nygaard from Copenhagen, Denmark, CC BY 2.0",
+      "features": [
+        "seaward bastion and long masonry wall",
+        "Indian Ocean shoreline"
+      ],
+      "representativeComponent": "Fort São Sebastião",
+      "componentScope": "COMPONENT",
+      "componentRef": "599-001"
+    }
+  ]
+}

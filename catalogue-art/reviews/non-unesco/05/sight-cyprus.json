@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-cyprus",
+  "placeSha256": "7754c63bac14d8bebb67cee1d86509d55f4a9dadcbb28bb380bec290c61c1cde",
+  "briefSha256": "f30dade65e546137e59e018c2a8c3ab0c41e82a86caeb0c29f6ab3e8810ff125",
+  "author": "Codex /root/alps5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Petra_tou_romiou_beach.jpg",
+      "title": "Petra tou romiou beach.jpg",
+      "author": "Nino Verde",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Petra tou romiou beach.jpg — Nino Verde, CC BY-SA 3.0",
+      "features": [
+        "pale coastal stacks with a dominant block and smaller outliers",
+        "blue Mediterranean water",
+        "curved shingle beach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Petra_Tou_Romiou_00669.jpg",
+      "title": "Petra Tou Romiou 00669.jpg",
+      "author": "Anna Anichkova",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Petra Tou Romiou 00669.jpg — Anna Anichkova, CC BY-SA 3.0",
+      "features": [
+        "pale coastal stacks with a dominant block and smaller outliers",
+        "blue Mediterranean water",
+        "curved shingle beach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

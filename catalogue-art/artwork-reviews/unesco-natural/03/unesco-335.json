@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-335",
+    "svgSha256": "d097a9b1af4637ca34e32cf2867db213fbcd024aa70cf6ca5e9eb90c9e7de0a6",
+    "placeSha256": "e6dede93f2d8766ed87c382a2759f9d61863506bed8b834763a3241c2ea47a14",
+    "briefSha256": "48032ab6b0e3817e196a00e193f3a27e2855f3a756546109deecd957b2c74294",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c2436f6377fc71c425d11f4a0537d4815fd066d5110c99d8b5ba4f7a87aa4df4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8347457627118644,
+        "nearestArtKey": "unesco-1055",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "purple alpine blooms above a flower meadow",
+            "steep green valley sides framing distant snow"
+        ],
+        "notes": "Tall purple flowers rise over scattered blooms. Green valley walls form a notch around a distant snowy ridge.",
+        "inputBinding": [
+            "d097a9b1af4637ca34e32cf2867db213fbcd024aa70cf6ca5e9eb90c9e7de0a6",
+            "e6dede93f2d8766ed87c382a2759f9d61863506bed8b834763a3241c2ea47a14",
+            "48032ab6b0e3817e196a00e193f3a27e2855f3a756546109deecd957b2c74294",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c2436f6377fc71c425d11f4a0537d4815fd066d5110c99d8b5ba4f7a87aa4df4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "painted stork bending its long bill down to feed",
+                    "snow streaked Himalayan cirque",
+                    "walking Bengal tiger with a long striped flank",
+                    "purple alpine blooms above a flower meadow",
+                    "resting Bengal tiger with raised head and forepaws stretched forward"
+                ],
+                "selectedCandidate": "purple alpine blooms above a flower meadow",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "purple alpine blooms above a flower meadow",
+                "inputBinding": [
+                    "d097a9b1af4637ca34e32cf2867db213fbcd024aa70cf6ca5e9eb90c9e7de0a6",
+                    "e6dede93f2d8766ed87c382a2759f9d61863506bed8b834763a3241c2ea47a14",
+                    "48032ab6b0e3817e196a00e193f3a27e2855f3a756546109deecd957b2c74294",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c2436f6377fc71c425d11f4a0537d4815fd066d5110c99d8b5ba4f7a87aa4df4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "95ddc89f3ba3496294c2363caccdf025a61f0666740d9b1c2e0617a0df5c2b87"
+            }
+        ]
+    }
+}

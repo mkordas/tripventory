@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1280",
+    "svgSha256": "c20532fa4fffdbfd894e4f460f6c1bd8f67f42ea6fa47c1c580dbb136aa95a0e",
+    "placeSha256": "f902eb0fb1b8120fef32ef8f14def30c820623024cc1742f10376fb247997568",
+    "briefSha256": "8ba97f5313d332ada98f70fddd6eebb0fc40d425a104e29c014057d108dfebc1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "18c3e5c6d608c84f97acc0022625ed815e09171155979f706162836cf228d6c5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6787330316742082,
+        "nearestArtKey": "unesco-193",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad wooded island with a steep central crown and long low shelves",
+            "open water across the foreground"
+        ],
+        "notes": "A steep wooded central rise sits on extended low island shelves above broad open water. The plate adds a framing branch and tapering reflections.",
+        "inputBinding": [
+            "c20532fa4fffdbfd894e4f460f6c1bd8f67f42ea6fa47c1c580dbb136aa95a0e",
+            "f902eb0fb1b8120fef32ef8f14def30c820623024cc1742f10376fb247997568",
+            "8ba97f5313d332ada98f70fddd6eebb0fc40d425a104e29c014057d108dfebc1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "18c3e5c6d608c84f97acc0022625ed815e09171155979f706162836cf228d6c5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single steel through arch",
+                    "row of low shopfronts under sloping awnings",
+                    "round yellow door with diamond pane",
+                    "branching irregular reef patches",
+                    "broad wooded island with a steep central crown and long low shelves"
+                ],
+                "selectedCandidate": "broad wooded island with a steep central crown and long low shelves",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "broad wooded island with a steep central crown and long low shelves",
+                "inputBinding": [
+                    "c20532fa4fffdbfd894e4f460f6c1bd8f67f42ea6fa47c1c580dbb136aa95a0e",
+                    "f902eb0fb1b8120fef32ef8f14def30c820623024cc1742f10376fb247997568",
+                    "8ba97f5313d332ada98f70fddd6eebb0fc40d425a104e29c014057d108dfebc1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "18c3e5c6d608c84f97acc0022625ed815e09171155979f706162836cf228d6c5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3f43d975600a88042773ab07d7062ebff07e1d359c72d92c361a73125def6ffd"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-85",
+    "svgSha256": "1e2af3fe4df1d2f5cb26368999259068999fbdc167558aaa76eeae9db0243396",
+    "placeSha256": "85daac412de576cd42ba6f397962b82023ba58c1d170eb8b1f9324ea6e60ce20",
+    "briefSha256": "31d1e43197ebfe25086c17c07986c2a1d96a08933c934071d8bfc895ebcba550",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "261e8bbf773090308608514596dc70d551722837ae5ef6e52a817a566df13ee3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8337182448036952,
+        "nearestArtKey": "unesco-1422",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two opposing horned heads outlined on uneven rock",
+            "long tapering horns above pale muzzles",
+            "ochre animals below the larger outlines"
+        ],
+        "notes": "Long pointed horns curve above two facing pale muzzles on broken limestone. A pair of smaller ochre animals runs beneath the dark outlines.",
+        "inputBinding": [
+            "1e2af3fe4df1d2f5cb26368999259068999fbdc167558aaa76eeae9db0243396",
+            "85daac412de576cd42ba6f397962b82023ba58c1d170eb8b1f9324ea6e60ce20",
+            "31d1e43197ebfe25086c17c07986c2a1d96a08933c934071d8bfc895ebcba550",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "261e8bbf773090308608514596dc70d551722837ae5ef6e52a817a566df13ee3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two opposing horned heads outlined on uneven rock",
+                    "curved roofline ending in a pedimented pavilion",
+                    "five arcaded octagonal stages tapering into a slender spire",
+                    "tapering spire above a square open belfry",
+                    "tiered brick belfry with rounded corner shafts"
+                ],
+                "selectedCandidate": "two opposing horned heads outlined on uneven rock",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "two opposing horned heads outlined on uneven rock",
+                "inputBinding": [
+                    "1e2af3fe4df1d2f5cb26368999259068999fbdc167558aaa76eeae9db0243396",
+                    "85daac412de576cd42ba6f397962b82023ba58c1d170eb8b1f9324ea6e60ce20",
+                    "31d1e43197ebfe25086c17c07986c2a1d96a08933c934071d8bfc895ebcba550",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "261e8bbf773090308608514596dc70d551722837ae5ef6e52a817a566df13ee3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c6b6cffb035ae05680db5391215fe945c89c2ccc987938b2a757944a0a485d27"
+            }
+        ]
+    }
+}

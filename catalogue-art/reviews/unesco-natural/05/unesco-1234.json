@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1234",
+  "placeSha256": "c545d33f077b057e4f76d4f33cd2eec94f71b7a372ceaa8eaff3d02e2dc56481",
+  "briefSha256": "9eab146094db527e25a7232856784794c19e199cd1c496933148a767520583a3",
+  "author": "Codex /root/east31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B8%D1%88%D0%B8%D0%BD%D0%B0_%D0%BE%D0%B7%D0%B5%D1%80%D0%B0_%D0%94%D1%8E%D0%BF%D0%BA%D1%83%D0%BD.jpg",
+      "title": "Тишина озера Дюпкун.jpg",
+      "author": "Александр Лещёнок",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Тишина озера Дюпкун.jpg — Александр Лещёнок, CC BY-SA 4.0",
+      "features": [
+        "flat-topped stepped basalt walls",
+        "lake with low wooded islet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%BE%D0%B4%D0%BE%D0%BF%D0%B0%D0%B4_%D0%BD%D0%B0_%D0%BF%D0%BB%D0%B0%D1%82%D0%BE_%D0%9F%D1%83%D1%82%D0%BE%D1%80%D0%B0%D0%BD%D0%B0_%D1%83_%D0%BE%D0%B7%D0%B5%D1%80%D0%B0_%D0%94%D1%8E%D0%BF%D0%BA%D1%83%D0%BD.jpg",
+      "title": "Водопад на плато Путорана у озера Дюпкун.jpg",
+      "author": "Дозор Сибири",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Водопад на плато Путорана у озера Дюпкун.jpg — Дозор Сибири, CC BY-SA 4.0",
+      "features": [
+        "flat-topped stepped basalt walls",
+        "long thin waterfall in a deep cleft"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

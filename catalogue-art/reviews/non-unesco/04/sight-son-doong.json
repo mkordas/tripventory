@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-son-doong",
+  "placeSha256": "9ed19a2221a6794125c7b62e89ac0e14db0e97337957fccd1f147a64625b9106",
+  "briefSha256": "127de8831b174ac86040d7b2b6fa5445dce87957ef45265100500226f2b94a23",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/north4",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Son_Doong_Cave_Doline_with_Scale.jpg",
+      "title": "Son Doong Cave Doline with Scale.jpg",
+      "author": "Linhcandng (thảo luận)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Son Doong Cave Doline with Scale.jpg — Linhcandng (thảo luận), CC BY-SA 3.0",
+      "features": [
+        "green growth over large boulders",
+        "dark towering rock walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Son_Doong_Cave_1.jpg",
+      "title": "Son Doong Cave 1.jpg",
+      "author": "Doug Knuth from Woodstock, IL",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Son Doong Cave 1.jpg — Doug Knuth from Woodstock, IL, CC BY-SA 2.0",
+      "features": [
+        "irregular sunlit roof opening",
+        "green growth over large boulders",
+        "dark towering rock walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

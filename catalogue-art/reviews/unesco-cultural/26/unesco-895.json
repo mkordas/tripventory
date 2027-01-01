@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-895",
+  "placeSha256": "67f7fefaefb125b84fa2df788659aa64d3c022f02cf2dddc25a2303134126ab3",
+  "briefSha256": "aaa3164d54f658b69e7e5165bf07a9fdbcd2f99d0cb680f11a030f756dfe4066",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fuerte_Puerta_de_Tierra_Campeche_09.jpg",
+      "title": "Fuerte Puerta de Tierra Campeche 09.jpg",
+      "author": "WendyAvilesR",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Fuerte Puerta de Tierra Campeche 09.jpg — WendyAvilesR, CC BY-SA 4.0",
+      "features": [
+        "low weathered curtain wall with two deep parapet notches",
+        "single broad low arch",
+        "small shaped bell gable"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Campeche_%28Etat_de_Campeche%29_Mexique_2022-03_-_Puerta_de_Tierra.jpg",
+      "title": "Campeche (Etat de Campeche) Mexique 2022-03 - Puerta de Tierra.jpg",
+      "author": "Globetrotteur17... Ici, là-bas ou ailleurs...",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Campeche (Etat de Campeche) Mexique 2022-03 - Puerta de Tierra.jpg — Globetrotteur17... Ici, là-bas ou ailleurs..., CC BY-SA 2.0",
+      "features": [
+        "low weathered curtain wall with two deep parapet notches",
+        "single broad low arch",
+        "small shaped bell gable"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -257,7 +257,13 @@ class CountriesWebE2ETest : WebE2ESupport() {
         page.fillCompose("Where have you been?", "Colosseum")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Colosseum · Attraction")).clickComposeAndDismiss()
-        page.selectDate("visit-when", "2026-06-15")
+        page.selectDate("visit-when", "2026-06-15", beforeDone = {
+            if (evidenceRequested("visits-calendar-wide") || evidenceRequested("visits-calendar-phone")) {
+                val selected = page.locator("#visit-when-day-15")
+                assertThat(selected).isVisible()
+                captureResponsiveEvidence("visits-calendar-wide", "visits-calendar-phone", selected)
+            }
+        })
         page.locator("#visit-when-done").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
             .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         saveVisit("EXACT_DAY", "2026-06-15", "2026-06-15")

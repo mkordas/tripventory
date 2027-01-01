@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1449",
+    "svgSha256": "5967e441273ff1bc090a55f423aeb8df4a617245172dc239538a2834e5dc7736",
+    "placeSha256": "a754da14cca47910059e752e17706a2b4a4b13670734c62a5aa95055654dcb85",
+    "briefSha256": "6a776e9d2ef36832b380291a571dcfcb250393fec93d35f6c05169a20c6e86a8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "07fc91cad8ecd129a55bae02a8d8e0da0beb4900350a2940b49cef8bb9697990",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7857142857142857,
+        "nearestArtKey": "unesco-1619",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long two-storey brick warehouse crossed by pale timber framing",
+            "arched passage below an upper gallery",
+            "repeated pale shutters"
+        ],
+        "notes": "Two rows of pale shutters recede along the brick wall between light timber uprights. An arched passage interrupts the lower storey beneath the gallery.",
+        "inputBinding": [
+            "5967e441273ff1bc090a55f423aeb8df4a617245172dc239538a2834e5dc7736",
+            "a754da14cca47910059e752e17706a2b4a4b13670734c62a5aa95055654dcb85",
+            "6a776e9d2ef36832b380291a571dcfcb250393fec93d35f6c05169a20c6e86a8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "07fc91cad8ecd129a55bae02a8d8e0da0beb4900350a2940b49cef8bb9697990",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "swept roof with a central curved gable",
+                    "long two-storey brick warehouse crossed by pale timber framing",
+                    "steep thick triangular thatch",
+                    "deep narrow mine cut between unequal summits",
+                    "large central red lantern"
+                ],
+                "selectedCandidate": "long two-storey brick warehouse crossed by pale timber framing",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "long two-storey brick warehouse crossed by pale timber framing",
+                "inputBinding": [
+                    "5967e441273ff1bc090a55f423aeb8df4a617245172dc239538a2834e5dc7736",
+                    "a754da14cca47910059e752e17706a2b4a4b13670734c62a5aa95055654dcb85",
+                    "6a776e9d2ef36832b380291a571dcfcb250393fec93d35f6c05169a20c6e86a8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "07fc91cad8ecd129a55bae02a8d8e0da0beb4900350a2940b49cef8bb9697990",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1385424e7de43794426f2dccf8a0a2437de534f897e0812cb19a8bf4589b8646"
+            }
+        ]
+    }
+}

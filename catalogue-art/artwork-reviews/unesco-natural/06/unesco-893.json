@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-893",
+    "svgSha256": "c8588e003f98215f3daceca563e23b16d0c27f92017f5acafaaf639c21138457",
+    "placeSha256": "2baaf4291c7619f6fa695a6f2207f4a2e847f550e8c83171c265513221790270",
+    "briefSha256": "d8b6f0eb2b0324aea18295ea9f98b0a0617b0f207f093e1d1859a88f04658725",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "42b8a9804610559667bcd9ab80fbda24bf52f1bbd42fbac85c0f2fc626edac13",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8148148148148148,
+        "nearestArtKey": "unesco-825",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "ragged tapering daylight opening at Timimina",
+            "pendant limestone formations",
+            "Atlantic forest foliage spilling into the cave"
+        ],
+        "notes": "Pointed limestone hangs over a ragged tapering opening with green foliage at right. A dark rock interrupts the floor.",
+        "inputBinding": [
+            "c8588e003f98215f3daceca563e23b16d0c27f92017f5acafaaf639c21138457",
+            "2baaf4291c7619f6fa695a6f2207f4a2e847f550e8c83171c265513221790270",
+            "d8b6f0eb2b0324aea18295ea9f98b0a0617b0f207f093e1d1859a88f04658725",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "42b8a9804610559667bcd9ab80fbda24bf52f1bbd42fbac85c0f2fc626edac13",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "ragged tapering daylight opening at Timimina",
+                    "giant anteater with long snout and sweeping bushy tail",
+                    "broad panorama of separated cascades",
+                    "tall irregular limestone opening",
+                    "stocky jaguar with a broad head and rounded ears"
+                ],
+                "selectedCandidate": "ragged tapering daylight opening at Timimina",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "ragged tapering daylight opening at Timimina",
+                "inputBinding": [
+                    "c8588e003f98215f3daceca563e23b16d0c27f92017f5acafaaf639c21138457",
+                    "2baaf4291c7619f6fa695a6f2207f4a2e847f550e8c83171c265513221790270",
+                    "d8b6f0eb2b0324aea18295ea9f98b0a0617b0f207f093e1d1859a88f04658725",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "42b8a9804610559667bcd9ab80fbda24bf52f1bbd42fbac85c0f2fc626edac13",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "32cff910110aca6a36f10efd32c1e0062d7709933351c615c10fcd83e43ff08e"
+            }
+        ]
+    }
+}

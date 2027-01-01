@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1211",
+    "svgSha256": "25ccf14c22f51974a8f23421acf0465abc876a069226cc3611dca12539f18f51",
+    "placeSha256": "521ca9a1624884c62006e5320621cfd8904967a16fcda3d0252cb5b9569fd5f5",
+    "briefSha256": "d1083a07d341c7abe500fa32630d6ff90244a0df65f61787c44ae7563f14b46b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d8612f567e89a50e89687cd67c9ea558d4da4103abe3bf143ec03d1a2d8d0de8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8305084745762712,
+        "nearestArtKey": "unesco-45",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "arched stone portal under a triangular pediment",
+            "high shuttered windows above a rusticated base",
+            "short staircase to a raised landing"
+        ],
+        "notes": "Staggered courses of rusticated stone now flank the arched portal beneath tall shuttered windows. The short staircase ends at a raised landing under the triangular pediment.",
+        "inputBinding": [
+            "25ccf14c22f51974a8f23421acf0465abc876a069226cc3611dca12539f18f51",
+            "521ca9a1624884c62006e5320621cfd8904967a16fcda3d0252cb5b9569fd5f5",
+            "d1083a07d341c7abe500fa32630d6ff90244a0df65f61787c44ae7563f14b46b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d8612f567e89a50e89687cd67c9ea558d4da4103abe3bf143ec03d1a2d8d0de8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Vineyard Landscape of Piedmont: Langhe-Roero and Monferrato",
+                    "Portovenere, Cinque Terre, and the Islands (Palmaria, Tino and Tinetto)",
+                    "Residences of the Royal House of Savoy",
+                    "Church and Dominican Convent of Santa Maria delle Grazie with “The Last Supper” by Leonardo da Vinci",
+                    "Genoa: Le Strade Nuove and the system of the Palazzi dei Rolli"
+                ],
+                "selectedCandidate": "Genoa: Le Strade Nuove and the system of the Palazzi dei Rolli",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Genoa: Le Strade Nuove and the system of the Palazzi dei Rolli",
+                "inputBinding": [
+                    "25ccf14c22f51974a8f23421acf0465abc876a069226cc3611dca12539f18f51",
+                    "521ca9a1624884c62006e5320621cfd8904967a16fcda3d0252cb5b9569fd5f5",
+                    "d1083a07d341c7abe500fa32630d6ff90244a0df65f61787c44ae7563f14b46b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d8612f567e89a50e89687cd67c9ea558d4da4103abe3bf143ec03d1a2d8d0de8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0a532dccd45a467c09d89fdf3c2901d3a0aa0d3512c43434095383b39e543b46"
+            }
+        ]
+    }
+}

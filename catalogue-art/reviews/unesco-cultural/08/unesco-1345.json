@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1345",
+  "placeSha256": "8fd60ba415432505fed7c1ffbbee7612a0a040d68dd6bfaac4aa16a0fe4a46e6",
+  "briefSha256": "e59fe956b5f6d5250c8ced25ce21b424ac8c73a1b50824e5658fd299e7c3aecc",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sheikh_Safi_Addin_complex.jpg",
+      "title": "Sheikh Safi Addin complex.jpg",
+      "author": "Shayan imani",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sheikh Safi Addin complex.jpg — Shayan imani, CC BY-SA 4.0",
+      "features": [
+        "cylindrical tower under a tiled dome",
+        "tall rectangular tile surround",
+        "lower ochre dome at right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tomb_of_Shayk_Safi_%28central_tower_tomb%29%2C_built_in_1335_by_his_son_and_successor_Sadr_al-din_Musa.jpg",
+      "title": "Tomb of Shayk Safi (central tower tomb), built in 1335 by his son and successor Sadr al-din Musa.jpg",
+      "author": "MAF70",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tomb of Shayk Safi (central tower tomb), built in 1335 by his son and successor Sadr al-din Musa.jpg — MAF70, CC BY-SA 4.0",
+      "features": [
+        "cylindrical tower under a tiled dome",
+        "tall rectangular tile surround",
+        "lower ochre dome at right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sheikh_Safi_Al_din_Tomb.jpg",
+      "title": "Sheikh Safi Al din Tomb.jpg",
+      "author": "AmirForoozan7030",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sheikh Safi Al din Tomb.jpg — AmirForoozan7030, CC BY-SA 4.0",
+      "features": [
+        "cylindrical tower under a tiled dome",
+        "tall rectangular tile surround",
+        "lower ochre dome at right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

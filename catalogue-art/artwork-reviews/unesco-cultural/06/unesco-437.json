@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-437",
+    "svgSha256": "f06936006b87220e13ca2949494093770f656be4fa8dc5edaaff44dd98e71ecb",
+    "placeSha256": "186ca3665d92f7a03f96f16be5f69bfa584853330b40c37f5f152d91cff395d9",
+    "briefSha256": "cfd721378965bbae3fc5e31cd7185a78e18b63f8f6e1e8f897e3022848f4552f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "953113eb40281c349c5f462e5077a927a3fd91fcfb6e59ce952c365fbc717e27",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.844311377245509,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep stone stair converging on a red arched gate",
+            "upturned tiled roof above the arch",
+            "rocky flanks"
+        ],
+        "notes": "A steep fan of pale stone steps narrows between rocky green flanks to the dark arch in Nantianmen’s red wall. The gold tiled roof turns up at both ends.",
+        "inputBinding": [
+            "f06936006b87220e13ca2949494093770f656be4fa8dc5edaaff44dd98e71ecb",
+            "186ca3665d92f7a03f96f16be5f69bfa584853330b40c37f5f152d91cff395d9",
+            "cfd721378965bbae3fc5e31cd7185a78e18b63f8f6e1e8f897e3022848f4552f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "953113eb40281c349c5f462e5077a927a3fd91fcfb6e59ce952c365fbc717e27",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Yin Xu",
+                    "Mount Taishan",
+                    "Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu",
+                    "Imperial Tombs of the Ming and Qing Dynasties",
+                    "The Grand Canal"
+                ],
+                "selectedCandidate": "Mount Taishan",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Mount Taishan",
+                "inputBinding": [
+                    "f06936006b87220e13ca2949494093770f656be4fa8dc5edaaff44dd98e71ecb",
+                    "186ca3665d92f7a03f96f16be5f69bfa584853330b40c37f5f152d91cff395d9",
+                    "cfd721378965bbae3fc5e31cd7185a78e18b63f8f6e1e8f897e3022848f4552f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "953113eb40281c349c5f462e5077a927a3fd91fcfb6e59ce952c365fbc717e27",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8427ee5f5fa0553b747e59b13e15f82bd4ec3a97d78c33db59599a25de955418"
+            }
+        ]
+    }
+}

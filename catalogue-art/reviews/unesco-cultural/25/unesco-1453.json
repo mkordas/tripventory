@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1453",
+  "placeSha256": "16c6416e458a5955dc918772d9134d5264bc3b50e5ac747ed645b7e909476a66",
+  "briefSha256": "ba02df49532c4672feea12c9d8c9e9a218e1860eecfad3a67f8e99aedff7be01",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1453-001",
+    "rationale": "Finca 6 (1453-001) — The curve of each Finca 6 stone continues below the grass."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Parque_de_las_Esferas_de_Costa_Rica.JPG",
+      "title": "Parque de las Esferas de Costa Rica.JPG",
+      "author": "Axxis10",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Parque de las Esferas de Costa Rica.JPG — Axxis10, CC BY-SA 3.0",
+      "features": [
+        "large weathered stone sphere",
+        "smaller sphere partly sunk into the ground",
+        "grassy clearing"
+      ],
+      "representativeComponent": "Finca 6 (1453-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1453-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Farm_6_archaeological_site%2C_Costa_Rica.jpg",
+      "title": "Farm 6 archaeological site, Costa Rica.jpg",
+      "author": "A. Egitto",
+      "licence": "CC BY 3.0",
+      "attribution": "Farm 6 archaeological site, Costa Rica.jpg — A. Egitto, CC BY 3.0",
+      "features": [
+        "smaller sphere partly sunk into the ground",
+        "grassy clearing"
+      ],
+      "representativeComponent": "Finca 6 (1453-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1453-001"
+    }
+  ]
+}

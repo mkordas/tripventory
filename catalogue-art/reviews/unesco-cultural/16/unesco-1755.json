@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1755",
+  "placeSha256": "fdb3d0a98483acf2ca8ba5a187c06642d5442281876be776f1afa1a252745956",
+  "briefSha256": "f06c89dc37339afdaebc7c76c93d5b7522ca011c2ab8ab09b35d27d7cdad692a",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1755-005",
+    "rationale": "Château de Peyrepertuse (1755-005) — The ridge itself bridges the two surviving groups of walls."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Peyrepertuse_%28face_nord%29.JPG",
+      "title": "Château de Peyrepertuse (face nord).JPG",
+      "author": "User:Saruman",
+      "licence": "Public Domain",
+      "attribution": "Château de Peyrepertuse (face nord).JPG — User:Saruman, Public Domain",
+      "features": [
+        "long broken curtain wall facing a separate high keep on the same ridge",
+        "exposed saddle of rock between the ruins",
+        "sheer limestone face below the keep"
+      ],
+      "representativeComponent": "Château de Peyrepertuse (1755-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1755-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:067_Pays_catare_Ch%C3%A2teau_de_Peyrepertuse.JPG",
+      "title": "067 Pays catare Château de Peyrepertuse.JPG",
+      "author": "Henri MOREAU",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "067 Pays catare Château de Peyrepertuse.JPG — Henri MOREAU, CC BY-SA 4.0",
+      "features": [
+        "long broken curtain wall facing a separate high keep on the same ridge",
+        "exposed saddle of rock between the ruins",
+        "sheer limestone face below the keep"
+      ],
+      "representativeComponent": "Château de Peyrepertuse (1755-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1755-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ChateaudePeyrepertuseSouthFassade.jpg",
+      "title": "ChateaudePeyrepertuseSouthFassade.jpg",
+      "author": "Hien Le",
+      "licence": "CC BY 2.0",
+      "attribution": "ChateaudePeyrepertuseSouthFassade.jpg — Hien Le, CC BY 2.0",
+      "features": [
+        "sheer limestone face below the keep"
+      ],
+      "representativeComponent": "Château de Peyrepertuse (1755-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1755-005"
+    }
+  ]
+}

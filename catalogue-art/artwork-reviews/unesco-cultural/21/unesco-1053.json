@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1053",
+    "svgSha256": "ca5b3af4fe49d0751369b695262f4d234fb4ff512d50ed6b48b8123daeecd848",
+    "placeSha256": "45c28a3b164531b153e8672442c7e10a398274b953099b8224cb33db70eac1fd",
+    "briefSha256": "f620cc78e30c86d7fc2131368938f09f1ca5d214cb761fd9d7c73a805ee0de15",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "aa1c65e0294762983846a41222483805e4effc4349b7f25e88eb698006407ae7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8227513227513228,
+        "nearestArtKey": "unesco-345",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tapering shingled tower with overhanging belfry",
+            "long steep roof with small ridge turret",
+            "low porch with peaked door canopy"
+        ],
+        "notes": "A projecting belfry sits over the tapering shingled base. The long roof has a small turret and the porch has its own peaked hood.",
+        "inputBinding": [
+            "ca5b3af4fe49d0751369b695262f4d234fb4ff512d50ed6b48b8123daeecd848",
+            "45c28a3b164531b153e8672442c7e10a398274b953099b8224cb33db70eac1fd",
+            "f620cc78e30c86d7fc2131368938f09f1ca5d214cb761fd9d7c73a805ee0de15",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "aa1c65e0294762983846a41222483805e4effc4349b7f25e88eb698006407ae7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "cathedral towers beside the small gold dome",
+                    "square central timber volume with stepped pyramidal cap",
+                    "broad hewn salt chamber with carved wall recesses",
+                    "paired tiered bulbous tower caps",
+                    "tapering shingled tower with overhanging belfry"
+                ],
+                "selectedCandidate": "tapering shingled tower with overhanging belfry",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "tapering shingled tower with overhanging belfry",
+                "inputBinding": [
+                    "ca5b3af4fe49d0751369b695262f4d234fb4ff512d50ed6b48b8123daeecd848",
+                    "45c28a3b164531b153e8672442c7e10a398274b953099b8224cb33db70eac1fd",
+                    "f620cc78e30c86d7fc2131368938f09f1ca5d214cb761fd9d7c73a805ee0de15",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "aa1c65e0294762983846a41222483805e4effc4349b7f25e88eb698006407ae7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "112681a258f6c41d693fe0efc1ebd198b601c665e5c1a5b163903600093ea397"
+            }
+        ]
+    }
+}

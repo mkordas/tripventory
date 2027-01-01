@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1328",
+    "svgSha256": "23a3a109a72ce76c73e9732a22eb511a7ace3516610e58fe51e7d002118e65f4",
+    "placeSha256": "906131ba2809816f4b7d07cf93d71bf3881c614c7aa2e513adff5b1ae27b80c8",
+    "briefSha256": "9b8d60c720986a69bea256030c418aaee8447afcff2e368c790808fe549ac83d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3d42d3773b18e189680b2fbaeada9d3601f25c3b03d7993820d732799f9c44dd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7964601769911505,
+        "nearestArtKey": "unesco-1135",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long stone base with five arched passages",
+            "yellow upper storey with three arches",
+            "small central pavilion with two upturned roofs"
+        ],
+        "notes": "Five passages pierce the long stone base, with three grouped centrally. Three arches in the yellow storey support a smaller pavilion with two upturned roofs.",
+        "inputBinding": [
+            "23a3a109a72ce76c73e9732a22eb511a7ace3516610e58fe51e7d002118e65f4",
+            "906131ba2809816f4b7d07cf93d71bf3881c614c7aa2e513adff5b1ae27b80c8",
+            "9b8d60c720986a69bea256030c418aaee8447afcff2e368c790808fe549ac83d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3d42d3773b18e189680b2fbaeada9d3601f25c3b03d7993820d732799f9c44dd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ha Long Bay",
+                    "Central Sector of the Imperial Citadel of Thang Long - Hanoi",
+                    "Trang An Landscape Complex",
+                    "Yen Tu-Vinh Nghiem-Con Son, Kiep Bac Complex of Monuments and Landscapes",
+                    "Citadel of the Ho Dynasty"
+                ],
+                "selectedCandidate": "Central Sector of the Imperial Citadel of Thang Long - Hanoi",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "Central Sector of the Imperial Citadel of Thang Long - Hanoi",
+                "inputBinding": [
+                    "23a3a109a72ce76c73e9732a22eb511a7ace3516610e58fe51e7d002118e65f4",
+                    "906131ba2809816f4b7d07cf93d71bf3881c614c7aa2e513adff5b1ae27b80c8",
+                    "9b8d60c720986a69bea256030c418aaee8447afcff2e368c790808fe549ac83d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3d42d3773b18e189680b2fbaeada9d3601f25c3b03d7993820d732799f9c44dd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "866c320fcd70699885f62901854bf5574d3e6be112740c102ea5dfd5e7d3241f"
+            }
+        ]
+    }
+}

@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-table-mountain",
-    "svgSha256": "0509be84a388e135230cc336970096cd6074f9529f3f0e22d8737e5ea93efe21",
+    "svgSha256": "d3222afbaf244733785f03a6ed44fd5d31aba334697ecb979b24e2ac1cd13e11",
     "placeSha256": "c062306a4d3f41d63da0c0dcaf91aa263e8b7776b40439715311be069d2b1a0a",
     "briefSha256": "64ca21b9d6cbadade4caa09bb61fb54af8777fe9efe5a0b4cb2fcf02d67f7175",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -10,28 +10,28 @@
     "author": "Codex TV-837",
     "g1": {
         "passed": true,
-        "occupancyRatio": 0.8605072463768115,
+        "occupancyRatio": 0.8718297101449275,
         "legibleAt24dp": true,
         "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.8125,
-        "nearestArtKey": "sight-mauritius",
+        "maxIoU": 0.7350993377483444,
+        "nearestArtKey": "sight-sossusvlei",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
-        "reviewer": "Codex factual_review",
+        "reviewer": "Codex /root/review TV-837-r2",
         "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "wide flat summit",
             "steep front face",
             "lower flanking peaks"
         ],
-        "notes": "The broad plateau face rises above two lower flanks.",
+        "notes": "The flat central ridge has a steep, faceted face. The near-height left shoulder and lower pointed right peak across a saddle match the Table Bay skyline at both scales.",
         "inputBinding": [
-            "0509be84a388e135230cc336970096cd6074f9529f3f0e22d8737e5ea93efe21",
+            "d3222afbaf244733785f03a6ed44fd5d31aba334697ecb979b24e2ac1cd13e11",
             "c062306a4d3f41d63da0c0dcaf91aa263e8b7776b40439715311be069d2b1a0a",
             "64ca21b9d6cbadade4caa09bb61fb54af8777fe9efe5a0b4cb2fcf02d67f7175",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-refresh-blind-837",
+        "reviewer": "Codex /root/blind_r2",
         "reviewedOn": "2026-12-31",
-        "testId": "g4-68180ed8a978",
+        "testId": "g4-d0b0603b57d7",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -96,6 +96,32 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "4c4cce8fcd75ceac75dfeb1a7201f508ded6b461e0da71ae546def00ca75006b"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Table Mountain",
+                    "Mount Sinai",
+                    "Vinson Massif",
+                    "Sugarloaf Mountain",
+                    "Mount Kenya"
+                ],
+                "selectedCandidate": "Table Mountain",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind_r2",
+                "testId": "g4-d0b0603b57d7",
+                "expectedAnswer": "Table Mountain",
+                "inputBinding": [
+                    "d3222afbaf244733785f03a6ed44fd5d31aba334697ecb979b24e2ac1cd13e11",
+                    "c062306a4d3f41d63da0c0dcaf91aa263e8b7776b40439715311be069d2b1a0a",
+                    "64ca21b9d6cbadade4caa09bb61fb54af8777fe9efe5a0b4cb2fcf02d67f7175",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b8141110fe1231dc04c25558af4a23037c791ee8047505e6b404c20d4ea9f78f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3a17835380fe3aa3179397c86335e0d7e08456b5b5512e920a81140eac391828"
             }
         ]
     }

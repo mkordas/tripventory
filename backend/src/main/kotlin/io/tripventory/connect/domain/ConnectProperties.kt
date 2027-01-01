@@ -17,8 +17,14 @@ data class ConnectProperties(
     val allowLoopbackRedirects: Boolean = false,
     val maxActiveConnectionsPerUser: Int = 25,
     val rateLimitCapacity: Int = 120,
-    val rateLimitRefillPerMinute: Int = 120
+    val rateLimitRefillPerMinute: Int = 120,
+    val chatgptRedirectUri: String = ""
 ) {
+    fun browserConsentEnabled(): Boolean = enabled &&
+        normalizedIssuer().startsWith("https://") && normalizedWebBase().startsWith("https://") &&
+        normalizedResource().startsWith("https://") &&
+        Regex("https://chatgpt[.]com/connector(?:_platform_oauth_redirect|/oauth/[A-Za-z0-9_-]+)").matches(chatgptRedirectUri)
+
     fun normalizedIssuer(): String = issuerUrl.trimEnd('/')
     fun normalizedResource(): String = resourceUrl.trimEnd('/')
     fun normalizedWebBase(): String = webBaseUrl.trimEnd('/')

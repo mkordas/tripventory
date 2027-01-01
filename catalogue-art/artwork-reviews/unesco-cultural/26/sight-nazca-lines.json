@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-nazca-lines",
+    "svgSha256": "7d3a490c0cea733b6f722a27be19f67bd08f2152e1daacc38ddf8e1b8a5d996d",
+    "placeSha256": "f658039a27fc04250ee11af24135cf26ae8fe656b77f2b0283bbdbbe2ea7e4d1",
+    "briefSha256": "36ab6cbf951be8928266f70eb5930bfdeb9e4f246404c09c80797efc4c954819",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "11374bc858ea07735a8afed95d0cb85fa2ea89927b8ba6f11cfb33a3d6cc5b79",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7628032345013477,
+        "nearestArtKey": "unesco-1114",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long straight hummingbird bill",
+            "two comb-like spread wings",
+            "narrow parallel tail loops"
+        ],
+        "notes": "A straight doubled bill extends left between two comb-like spread wings. Narrow tail loops run parallel on the right, closely spaced at icon size.",
+        "inputBinding": [
+            "7d3a490c0cea733b6f722a27be19f67bd08f2152e1daacc38ddf8e1b8a5d996d",
+            "f658039a27fc04250ee11af24135cf26ae8fe656b77f2b0283bbdbbe2ea7e4d1",
+            "36ab6cbf951be8928266f70eb5930bfdeb9e4f246404c09c80797efc4c954819",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "11374bc858ea07735a8afed95d0cb85fa2ea89927b8ba6f11cfb33a3d6cc5b79",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long straight hummingbird bill",
+                    "steep Huayna Picchu peak above stepped Inca terraces",
+                    "two projecting enclosed wooden balconies of unequal length",
+                    "straight coastal Inka road narrowing to a distant opening",
+                    "large twelve-angled stone with stepped upper edge"
+                ],
+                "selectedCandidate": "long straight hummingbird bill",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "long straight hummingbird bill",
+                "inputBinding": [
+                    "7d3a490c0cea733b6f722a27be19f67bd08f2152e1daacc38ddf8e1b8a5d996d",
+                    "f658039a27fc04250ee11af24135cf26ae8fe656b77f2b0283bbdbbe2ea7e4d1",
+                    "36ab6cbf951be8928266f70eb5930bfdeb9e4f246404c09c80797efc4c954819",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "11374bc858ea07735a8afed95d0cb85fa2ea89927b8ba6f11cfb33a3d6cc5b79",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "40c41b15684d15d857a4dd7e606676659a569883f953acc3b41cff698b4a4852"
+            }
+        ]
+    }
+}

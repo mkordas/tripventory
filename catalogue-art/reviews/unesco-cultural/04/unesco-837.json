@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-837",
+  "placeSha256": "ad03ae4f5d51ca4a3180ec416a4736cdcc0566eb5482ae452f683419bdcc9aa8",
+  "briefSha256": "be0476175bbd2dae1c6d4c53dbf484be3c7d6a0fe52c89165791c1ec11241b0c",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tetouan_Old_Medina_streets_4.jpg",
+      "title": "Tetouan Old Medina streets 4.jpg",
+      "author": "Ideophagous",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tetouan Old Medina streets 4.jpg — Ideophagous, CC BY-SA 4.0",
+      "features": [
+        "receding pointed braces across a whitewashed lane",
+        "barred windows",
+        "dark timber door"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Medina.jpg",
+      "title": "Old Medina.jpg",
+      "author": "Imane aragon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Old Medina.jpg — Imane aragon, CC BY-SA 4.0",
+      "features": [
+        "dark timber door"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

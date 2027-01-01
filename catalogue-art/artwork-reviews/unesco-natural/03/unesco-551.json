@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-551",
+    "svgSha256": "86c15d77e3f535ed87684be8def88654927d4cd5a2e73d4cc9bc5590730677c4",
+    "placeSha256": "c3b27014ab7e8bcbe627d968b13f708ef71c40e0ba5ab25047d6ef75bfea85e2",
+    "briefSha256": "8d9a9758edb4beea0fe3787cccd22624f98a632f14ae6d78c8a9070fe34cbfa9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "031810adcd4c016fb51f1c1debc98184981f6804c11f3907c24848213cf43c82",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8496420047732697,
+        "nearestArtKey": "sight-jog-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad Franz Josef icefall split around a rock spur",
+            "broken ridges of ice",
+            "steep enclosing valley walls"
+        ],
+        "notes": "The broken blue-white icefall splits around a central rock wedge, with steep dark walls enclosing both sides.",
+        "inputBinding": [
+            "86c15d77e3f535ed87684be8def88654927d4cd5a2e73d4cc9bc5590730677c4",
+            "c3b27014ab7e8bcbe627d968b13f708ef71c40e0ba5ab25047d6ef75bfea85e2",
+            "8d9a9758edb4beea0fe3787cccd22624f98a632f14ae6d78c8a9070fe34cbfa9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "031810adcd4c016fb51f1c1debc98184981f6804c11f3907c24848213cf43c82",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad Franz Josef icefall split around a rock spur",
+                    "steep isolated cone of Ngauruhoe",
+                    "low wooded Fergusson Island",
+                    "royal penguin with swept yellow crest",
+                    "Auckland shag with upturned forehead crest"
+                ],
+                "selectedCandidate": "broad Franz Josef icefall split around a rock spur",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "broad Franz Josef icefall split around a rock spur",
+                "inputBinding": [
+                    "86c15d77e3f535ed87684be8def88654927d4cd5a2e73d4cc9bc5590730677c4",
+                    "c3b27014ab7e8bcbe627d968b13f708ef71c40e0ba5ab25047d6ef75bfea85e2",
+                    "8d9a9758edb4beea0fe3787cccd22624f98a632f14ae6d78c8a9070fe34cbfa9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "031810adcd4c016fb51f1c1debc98184981f6804c11f3907c24848213cf43c82",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5ca3331f8c573a60b6191f418be3324459a1daecb5583d9116d7a5cbf58484bb"
+            }
+        ]
+    }
+}

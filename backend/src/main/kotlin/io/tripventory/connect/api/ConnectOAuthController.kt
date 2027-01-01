@@ -1,5 +1,6 @@
 package io.tripventory.connect.api
 
+import io.tripventory.connect.application.ConnectConsentService
 import io.tripventory.connect.application.ConnectOAuthService
 import io.tripventory.connect.application.DcrRequest
 import io.tripventory.connect.domain.ConnectOAuthException
@@ -28,7 +29,8 @@ import java.util.Base64
 class ConnectOAuthController(
     private val oauthService: ConnectOAuthService,
     private val environment: Environment,
-    private val currentUser: CurrentUserProvider
+    private val currentUser: CurrentUserProvider,
+    private val consent: ConnectConsentService? = null
 ) {
     @GetMapping(
         "/.well-known/oauth-protected-resource",
@@ -43,14 +45,15 @@ class ConnectOAuthController(
     fun authorizationServerMetadata(): ResponseEntity<Map<String, Any>> =
         ResponseEntity.ok()
             .header(HttpHeaders.CACHE_CONTROL, "public, max-age=300")
-            .body(oauthService.authorizationServerMetadata(localAuthorizationHarness()))
+            .body(oauthService.authorizationServerMetadata(browserEnabled() || localAuthorizationHarness()))
 
     @PostMapping("/oauth2/register", consumes = [MediaType.APPLICATION_JSON_VALUE])
     fun registerClient(@RequestBody body: Map<String, Any?>): ResponseEntity<Map<String, Any?>> {
-        requireLocalAuthorizationHarness()
+        if (!browserEnabled()) requireLocalAuthorizationHarness()
         @Suppress("UNCHECKED_CAST")
         val redirectUris = (body["redirect_uris"] as? List<*>)?.filterIsInstance<String>().orEmpty()
-        val clientName = body["client_name"] as? String
+        if (browserEnabled()) consent!!.checkRegistration(body["redirect_uris"])
+        val clientName = if (browserEnabled()) "ChatGPT" else body["client_name"] as? String
         val authMethod = body["token_endpoint_auth_method"] as? String
         val registered = oauthService.registerClient(
             DcrRequest(
@@ -91,6 +94,14 @@ class ConnectOAuthController(
         @RequestParam("resource", required = false) resource: String?,
         @RequestParam("nonce", required = false) nonce: String?
     ): ResponseEntity<String> {
+        if (browserEnabled()) {
+            val url = consent!!.start(clientId, redirectUri, responseType, scope, state,
+                codeChallenge, codeChallengeMethod, resource, nonce)
+            return ResponseEntity.status(HttpStatus.FOUND)
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .header("Referrer-Policy", "no-referrer")
+                .location(URI.create(url)).build()
+        }
         requireLocalAuthorizationHarness()
         val client = oauthService.requireRegisteredRedirect(clientId, redirectUri)
         if (responseType != "code") {
@@ -208,7 +219,7 @@ button{flex:1;padding:12px;border-radius:12px;border:0;font-weight:600;cursor:po
         val clientSecret = formClientSecret ?: basicSecret
         val issued = when (grantType) {
             "authorization_code" -> {
-                requireLocalAuthorizationHarness()
+                if (!browserEnabled()) requireLocalAuthorizationHarness()
                 if (code.isNullOrBlank() || redirectUri.isNullOrBlank() || codeVerifier.isNullOrBlank() || clientId.isNullOrBlank()) {
                     throw ConnectOAuthException("invalid_request", "Missing required authorization_code parameters")
                 }
@@ -257,7 +268,9 @@ button{flex:1;padding:12px;border-radius:12px;border:0;font-weight:600;cursor:po
             .header(HttpHeaders.CACHE_CONTROL, "no-store")
             .body(mapOf("error" to ex.error, "error_description" to ex.errorDescription))
 
-    private fun localAuthorizationHarness(): Boolean = environment.activeProfiles.contentEquals(arrayOf("local"))
+    private fun browserEnabled() = consent?.enabled() == true
+
+    private fun localAuthorizationHarness(): Boolean = !browserEnabled() && environment.activeProfiles.contentEquals(arrayOf("local"))
 
     private fun requireLocalAuthorizationHarness() {
         if (!localAuthorizationHarness()) {

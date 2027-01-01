@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-493",
+  "placeSha256": "6bd178a9df29cf42916eaf82ec41c5315ff1724700a40f7efc2c6c5d9a73c816",
+  "briefSha256": "83bd9ffd02e64d7579403ce352271b75d4dd0056f07a2860c2a8746f40ec481a",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Entrance_to_the_Old_Town_in_Rhodes_Town_-_panoramio.jpg",
+      "title": "Entrance to the Old Town in Rhodes Town - panoramio.jpg",
+      "author": "ianpudsey",
+      "licence": "CC BY 3.0",
+      "attribution": "Entrance to the Old Town in Rhodes Town - panoramio.jpg — ianpudsey, CC BY 3.0",
+      "features": [
+        "twin round towers flanking a narrow arch",
+        "overhanging crenellated crowns on rows of corbels",
+        "pointed relief panel above the entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Marine_Gate_Akti_Sachtouri_Rhodes_1_September_2019.jpg",
+      "title": "Marine Gate Akti Sachtouri Rhodes 1 September 2019.jpg",
+      "author": "Pjotr Mahhonin",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Marine Gate Akti Sachtouri Rhodes 1 September 2019.jpg — Pjotr Mahhonin, CC BY-SA 4.0",
+      "features": [
+        "twin round towers flanking a narrow arch",
+        "overhanging crenellated crowns on rows of corbels",
+        "pointed relief panel above the entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Marientor_Rhodos.jpg",
+      "title": "Marientor Rhodos.jpg",
+      "author": "Olbertz 20:06, 20. Dez. 2010 (CET)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Marientor Rhodos.jpg — Olbertz 20:06, 20. Dez. 2010 (CET), CC BY-SA 3.0",
+      "features": [
+        "twin round towers flanking a narrow arch",
+        "pointed relief panel above the entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-annapurna",
+    "svgSha256": "24da328520a608da2c48ccd730a2aece900da41c52b79fb1c40c35d61bc1907e",
+    "placeSha256": "546cd1590138f68f604a68de3fab43307f842f9ea9d080ad94b76afca7470da8",
+    "briefSha256": "8e825c618ba09d4c295f576be653c9764d56521b9e4fc24a7c914577bab2990f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "77916a5564add043b1e4fd279ade5e2077ed34427e7825386c653eb3f4342a11",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/himal3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8364197530864198,
+        "nearestArtKey": "sight-taklamakan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad sloping south wall",
+            "long ribs of exposed rock dividing snowfields",
+            "glacial apron at the base"
+        ],
+        "notes": "Long exposed ribs divide the snow across a wide sloping wall. The pale apron spreads between darker slopes at its foot as in the south face and sunrise views.",
+        "inputBinding": [
+            "24da328520a608da2c48ccd730a2aece900da41c52b79fb1c40c35d61bc1907e",
+            "546cd1590138f68f604a68de3fab43307f842f9ea9d080ad94b76afca7470da8",
+            "8e825c618ba09d4c295f576be653c9764d56521b9e4fc24a7c914577bab2990f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "77916a5564add043b1e4fd279ade5e2077ed34427e7825386c653eb3f4342a11",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dhaulagiri I",
+                    "Manaslu",
+                    "Annapurna I",
+                    "Cho Oyu",
+                    "Mount Everest"
+                ],
+                "selectedCandidate": "Annapurna I",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Annapurna I",
+                "inputBinding": [
+                    "24da328520a608da2c48ccd730a2aece900da41c52b79fb1c40c35d61bc1907e",
+                    "546cd1590138f68f604a68de3fab43307f842f9ea9d080ad94b76afca7470da8",
+                    "8e825c618ba09d4c295f576be653c9764d56521b9e4fc24a7c914577bab2990f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "77916a5564add043b1e4fd279ade5e2077ed34427e7825386c653eb3f4342a11",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c08b38290e454bf439a0788931c6eaf09b699328feaf30c05d076c271ad7e44f"
+            }
+        ]
+    }
+}

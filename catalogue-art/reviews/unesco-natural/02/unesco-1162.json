@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1162",
+  "placeSha256": "28868eab7b6f29a30145674a757b964ecf12450ee801fe2ec255477a7326a5d9",
+  "briefSha256": "bbe664fa793b99917901b6d2fe66fddc90dd50d57626721f35952457f6616010",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1162-001",
+    "rationale": "Vredefort Dome core area (1162-001) — The river cuts across a series of ribs that curve around the eroded impact structure."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vredefort_Dome_STS51I-33-56AA.jpg",
+      "title": "Vredefort Dome STS51I-33-56AA.jpg",
+      "author": "NASA / Júlio Reis (User:Tintazul)",
+      "licence": "Public Domain",
+      "attribution": "Vredefort Dome STS51I-33-56AA.jpg — NASA / Júlio Reis (User:Tintazul), Public domain",
+      "features": [
+        "broken concentric arc of exposed ridges",
+        "winding Vaal River through the hills"
+      ],
+      "representativeComponent": "Vredefort Dome core area (1162-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1162-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aasvoelkop.jpg",
+      "title": "Aasvoelkop.jpg",
+      "author": "Tadpolefarm",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aasvoelkop.jpg — Tadpolefarm, CC BY-SA 4.0",
+      "features": [
+        "winding Vaal River through the hills"
+      ],
+      "representativeComponent": "Vredefort Dome core area (1162-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1162-001"
+    }
+  ]
+}

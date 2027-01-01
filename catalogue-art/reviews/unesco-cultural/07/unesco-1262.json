@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1262",
+  "placeSha256": "16d0fd974fdd5e69d57fdb3d34c57f575b093d2ff12b2f4efa55ac5f4f6f907d",
+  "briefSha256": "5d16fa942b790d9b48de13b73157b4bd53ece4d92b5d044bfd7d6b7acfb1fa75",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1262-001",
+    "rationale": "The Monastery of Saint Thaddeus (1262-001) — A taller pale drum with narrow openings rises beside the lower banded one."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Qareh_kelissa.jpg",
+      "title": "Qareh kelissa.jpg",
+      "author": "Zereshk",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Qareh kelissa.jpg — Zereshk, CC BY-SA 3.0",
+      "features": [
+        "unequal paired conical roofs on polygonal drums",
+        "horizontal dark bands on the shorter drum",
+        "stone enclosure below the church"
+      ],
+      "representativeComponent": "The Monastery of Saint Thaddeus (1262-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1262-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Closer_view_of_the_domes.jpg",
+      "title": "Closer view of the domes.jpg",
+      "author": "Andrehmarouti",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Closer view of the domes.jpg — Andrehmarouti, CC BY-SA 4.0",
+      "features": [
+        "unequal paired conical roofs on polygonal drums",
+        "horizontal dark bands on the shorter drum",
+        "stone enclosure below the church"
+      ],
+      "representativeComponent": "The Monastery of Saint Thaddeus (1262-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1262-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Armenian_Monastery_of_Saint_Thaddeus_-_closeup.jpg",
+      "title": "Armenian Monastery of Saint Thaddeus - closeup.jpg",
+      "author": "Nicola e Pina in Iran 2008",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Armenian Monastery of Saint Thaddeus - closeup.jpg — Nicola e Pina in Iran 2008, CC BY-SA 3.0",
+      "features": [
+        "unequal paired conical roofs on polygonal drums",
+        "horizontal dark bands on the shorter drum"
+      ],
+      "representativeComponent": "The Monastery of Saint Thaddeus (1262-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1262-001"
+    }
+  ]
+}

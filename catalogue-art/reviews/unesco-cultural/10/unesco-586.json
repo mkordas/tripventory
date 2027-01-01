@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-586",
+  "placeSha256": "3ed6ecd53579ceb847e28fb1aa8f2a33a57d685e71d10c287f7a65732916edc5",
+  "briefSha256": "ac6a67b2d25085e69b74fa23e34d67ac6834a668680a614ea136a05c7d24a3d1",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sohail_Gate_-_Rohtas_Fort_by_Hassan.jpg",
+      "title": "Sohail Gate - Rohtas Fort by Hassan.jpg",
+      "author": "Hassantahir6009",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sohail Gate - Rohtas Fort by Hassan.jpg — Hassantahir6009, CC BY-SA 4.0",
+      "features": [
+        "high square gate block with a pointed passage",
+        "lower crenellated wings",
+        "single raised hood at the upper right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sohail_Gate_-_Rohtas_Fort_by_ibneazhar_01.jpg",
+      "title": "Sohail Gate - Rohtas Fort by ibneazhar 01.jpg",
+      "author": "Ibnazhar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sohail Gate - Rohtas Fort by ibneazhar 01.jpg — Ibnazhar, CC BY-SA 4.0",
+      "features": [
+        "high square gate block with a pointed passage",
+        "lower crenellated wings",
+        "single raised hood at the upper right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

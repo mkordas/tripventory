@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-park-guell",
+  "placeSha256": "99991478b333639aa910caae2afdb9cfb914d9372e927ecec2b26a15842e74af",
+  "briefSha256": "14c02f01a0618bd9f232dd436a453ae0eaf59b6af5f207631b79e2d9f44e1d96",
+  "author": "Codex /root/med5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Trencadis-Gaudi-1195.jpg",
+      "title": "Trencadis-Gaudi-1195.jpg",
+      "author": "Codex",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Trencadis-Gaudi-1195.jpg — Codex, CC BY-SA 3.0",
+      "features": [
+        "serpentine Gaudí mosaic bench silhouette",
+        "broken ceramic mosaic pattern"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Trencadis-Guell-1196.jpg",
+      "title": "Trencadis-Guell-1196.jpg",
+      "author": "Codex",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Trencadis-Guell-1196.jpg — Codex, CC BY-SA 3.0",
+      "features": [
+        "serpentine Gaudí mosaic bench silhouette",
+        "broken ceramic mosaic pattern"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Teatre_Grec_G%C3%BCell.jpg",
+      "title": "Teatre Grec Güell.jpg",
+      "author": "Canaan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Teatre Grec Güell.jpg — Canaan, CC BY-SA 4.0",
+      "features": [
+        "serpentine Gaudí mosaic bench silhouette"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

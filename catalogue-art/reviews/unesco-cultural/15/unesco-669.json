@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-669",
+  "placeSha256": "d58fd073c824da702e260f8f978e1a3cfac5088bb9a01159eb7fc04cd8761696",
+  "briefSha256": "1891555d72b0cc44f30adc4634434921c06dd680c77c956bdb4bcd255efa24f1",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "669-017",
+    "rationale": "Chaussée et Tunnel de San Adrian (669bis-017, catalogue 669-017) — An old stone gateway controls passage through a natural mountain tunnel on the pilgrimage route."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:San_Adriango_tunela.jpg",
+      "title": "San Adriango tunela.jpg",
+      "author": "Xabier Eskisabel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "San Adriango tunela.jpg — Xabier Eskisabel, CC BY-SA 3.0",
+      "features": [
+        "deep irregular tunnel mouth beneath a limestone ridge",
+        "stone wall with an arched gateway on the left",
+        "grassy approach"
+      ],
+      "representativeComponent": "Chaussée et Tunnel de San Adrian (669bis-017, catalogue 669-017)",
+      "componentScope": "COMPONENT",
+      "componentRef": "669-017"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lizarrateren_ekialdeko_sarrera.JPG",
+      "title": "Lizarrateren ekialdeko sarrera.JPG",
+      "author": "Xabier Armendaritz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lizarrateren ekialdeko sarrera.JPG — Xabier Armendaritz, CC BY-SA 3.0",
+      "features": [
+        "deep irregular tunnel mouth beneath a limestone ridge",
+        "stone wall with an arched gateway on the left"
+      ],
+      "representativeComponent": "Chaussée et Tunnel de San Adrian (669bis-017, catalogue 669-017)",
+      "componentScope": "COMPONENT",
+      "componentRef": "669-017"
+    }
+  ]
+}

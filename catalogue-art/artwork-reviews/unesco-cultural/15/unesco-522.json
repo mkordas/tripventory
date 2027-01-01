@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-522",
+    "svgSha256": "cb6a95cd158a6d919d3388e3a11f7bd40d46888946a9e5819d6a32583902b904",
+    "placeSha256": "dd5fb32d67953f50c4000ba6cdb73fdaf43a71c66ca4a5747132c9c29a610426",
+    "briefSha256": "d181bf029c1801f098692fad725288c187e7a472f29ee8be7f4be20ab3ee87c9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "eaf472097ec33646ab6cf159029459f3c3742b7bf6cd09c29bc4c1c7ded39fd5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8198614318706697,
+        "nearestArtKey": "sight-fatehpur-sikri",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pedimented chapel with a single domed bell tower on the right",
+            "paired turreted shoulders",
+            "round portal under a sculpted rectangular panel"
+        ],
+        "notes": "A single domed belfry rises at right behind the triangular pediment. Lower turrets flank the round portal and a rectangular band of relief figures sits above its arch.",
+        "inputBinding": [
+            "cb6a95cd158a6d919d3388e3a11f7bd40d46888946a9e5819d6a32583902b904",
+            "dd5fb32d67953f50c4000ba6cdb73fdaf43a71c66ca4a5747132c9c29a610426",
+            "d181bf029c1801f098692fad725288c187e7a472f29ee8be7f4be20ab3ee87c9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "eaf472097ec33646ab6cf159029459f3c3742b7bf6cd09c29bc4c1c7ded39fd5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three horseshoe openings carried on two slender columns",
+                    "long Alhambra ridge of red walls and square towers",
+                    "double tiers of striped arches",
+                    "massive irregular lintel over a dark portal",
+                    "pedimented chapel with a single domed bell tower on the right"
+                ],
+                "selectedCandidate": "pedimented chapel with a single domed bell tower on the right",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "pedimented chapel with a single domed bell tower on the right",
+                "inputBinding": [
+                    "cb6a95cd158a6d919d3388e3a11f7bd40d46888946a9e5819d6a32583902b904",
+                    "dd5fb32d67953f50c4000ba6cdb73fdaf43a71c66ca4a5747132c9c29a610426",
+                    "d181bf029c1801f098692fad725288c187e7a472f29ee8be7f4be20ab3ee87c9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "eaf472097ec33646ab6cf159029459f3c3742b7bf6cd09c29bc4c1c7ded39fd5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cedb718ce348ed8927fae3ceeca0cd6e7d94a9583d23a4bff923eed30f3de3b4"
+            }
+        ]
+    }
+}

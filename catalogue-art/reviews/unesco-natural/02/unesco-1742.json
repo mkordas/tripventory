@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1742",
+  "placeSha256": "24058d99b18ace2d4e55f4ce687a56e62a8ea8775b0155d746eea8591a188558",
+  "briefSha256": "a0d8bce2e29070f7db61a457142a36bdb0362ba6ef61b4fb934ae958c5b96f02",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Diving_in_Aqaba.jpg",
+      "title": "Diving in Aqaba.jpg",
+      "author": "Joi Ito",
+      "licence": "CC BY 2.0",
+      "attribution": "Diving in Aqaba.jpg — Joi Ito, CC BY 2.0",
+      "features": [
+        "folded lobes of a large reef coral",
+        "shoal of small fish above the colony"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sea_goldies_swimming_next_to_a_coral%2C_the_Red_Sea%2C_Gulf_of_Eilat%2C_Israel..jpg",
+      "title": "Sea goldies swimming next to a coral, the Red Sea, Gulf of Eilat, Israel..jpg",
+      "author": "Yuvalr",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sea goldies swimming next to a coral, the Red Sea, Gulf of Eilat, Israel..jpg — Yuvalr, CC BY-SA 3.0",
+      "features": [
+        "shoal of small fish above the colony"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

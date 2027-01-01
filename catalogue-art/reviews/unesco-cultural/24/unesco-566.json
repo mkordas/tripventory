@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-566",
+  "placeSha256": "8f344d9482e74546db1a9f4e151a39eef67b4fd286c7c1c35786dd0cb5e50f70",
+  "briefSha256": "642f4b22f9328f94fa4ac2373710de5da6bd551b1a470ee27fb73bb7dacef2d0",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Convento_de_San_Felipe_de_Neri_en_Sucre.jpg",
+      "title": "Convento de San Felipe de Neri en Sucre.jpg",
+      "author": "Parallelepiped09",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Convento de San Felipe de Neri en Sucre.jpg — Parallelepiped09, CC BY-SA 4.0",
+      "features": [
+        "two white belfries with red caps and curved connecting gable",
+        "low dome and lantern",
+        "diagonal terrace parapet with pointed finials"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Convento_de_San_Felipe_de_Neri_en_Sucre_%282%29.jpg",
+      "title": "Convento de San Felipe de Neri en Sucre (2).jpg",
+      "author": "Parallelepiped09",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Convento de San Felipe de Neri en Sucre (2).jpg — Parallelepiped09, CC BY-SA 4.0",
+      "features": [
+        "two white belfries with red caps and curved connecting gable",
+        "diagonal terrace parapet with pointed finials"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:San_Felipe_de_Neri_desde_la_Merced.jpg",
+      "title": "San Felipe de Neri desde la Merced.jpg",
+      "author": "Pablo Torrez",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "San Felipe de Neri desde la Merced.jpg — Pablo Torrez, CC BY-SA 4.0",
+      "features": [
+        "two white belfries with red caps and curved connecting gable",
+        "low dome and lantern"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
