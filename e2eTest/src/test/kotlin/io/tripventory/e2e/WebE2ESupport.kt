@@ -236,6 +236,12 @@ abstract class WebE2ESupport {
                 else com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE
             )
         if (evidence.video) options.setRecordVideoDir(Files.createDirectories(artifacts.resolve("video")))
+        // Tests injecting an unavailable bundled resource must intercept the
+        // actual request before the offline service worker can satisfy it.
+        // Offline/restart and all ordinary browser tests retain service workers.
+        if ("no-service-worker" in testInfo.tags) {
+            options.setServiceWorkers(com.microsoft.playwright.options.ServiceWorkerPolicy.BLOCK)
+        }
         context = sessionBrowser.newContext(options)
         if (evidence.trace) {
             context.tracing().start(
