@@ -27,6 +27,8 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.builtins.serializer
 import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import io.tripventory.compose.explore.lens.LocalTripSources
 import io.tripventory.compose.TravelDataApi
 import kotlinx.coroutines.delay
 
@@ -36,7 +38,7 @@ internal class MobileState(val cache: OfflineReadCache?, val api: TravelDataApi?
     private val saved = cache?.load(OfflineReadCache.KEY_DATA_SIM, String.serializer())
         ?.split('|')?.takeIf { it.size == 3 && it[0].matches(Regex("[A-Z_]{3,48}")) &&
             it.drop(1).all { flag -> flag == "true" || flag == "false" } }
-    var onboard by mutableStateOf(saved?.get(1) == "true")
+    var onboard by mutableStateOf(false)
         private set
     var alternative by mutableStateOf(saved?.get(2) == "true")
         private set
@@ -44,17 +46,19 @@ internal class MobileState(val cache: OfflineReadCache?, val api: TravelDataApi?
         private set
     private fun persist() {
         val key = line ?: return
-        cache?.save(OfflineReadCache.KEY_DATA_SIM, String.serializer(), "$key|$onboard|$alternative")
+        cache?.save(OfflineReadCache.KEY_DATA_SIM, String.serializer(), "$key|false|$alternative")
     }
     fun toggleOnboard() {
         onboard = !onboard
-        persist()
     }
     fun toggleAlternative() {
         alternative = !alternative
         persist()
     }
     var rules by mutableStateOf(RoamingRules.empty)
+    var arrival by mutableStateOf<LocalDate?>(null)
+    var validFrom by mutableStateOf<LocalDate?>(null)
+    var destination by mutableStateOf<String?>(null)
     var through by mutableStateOf("")
     var remaining by mutableStateOf("")
     var measured by mutableStateOf<LocalDate?>(null)
@@ -66,6 +70,8 @@ internal class MobileState(val cache: OfflineReadCache?, val api: TravelDataApi?
     fun choose(key: String?) {
         if (key == null || key != line) {
             alternative = false
+            validFrom = null
+            destination = null
             through = ""
             remaining = ""
             measured = null
@@ -74,8 +80,6 @@ internal class MobileState(val cache: OfflineReadCache?, val api: TravelDataApi?
         if (key == null) {
             onboard = false
             planned = 1
-            days = 3
-            stops.value = emptyList()
             esim = null
             cache?.remove(OfflineReadCache.KEY_DATA_SIM)
         } else persist()
@@ -84,10 +88,10 @@ internal class MobileState(val cache: OfflineReadCache?, val api: TravelDataApi?
     fun visit(key: String, today: LocalDate, connected: Boolean): Visit {
         val sim = line
         val end = runCatching { LocalDate.parse(through) }.getOrNull()
-        val pack = if (sim != null && end != null && end >= today) {
-            Allowance(sim, setOf(key), today, end, remaining.toLongOrNull()?.times(1000L), measured)
+        val pack = if (sim != null && end != null && destination == key && validFrom != null) {
+            Allowance(sim, setOf(key), requireNotNull(validFrom), end, remaining.toLongOrNull()?.times(1000L), measured)
         } else null
-        return Visit(key, today, sim,
+        return Visit(key, arrival ?: today, sim,
             network = if (onboard) Network.ONBOARD else Network.LAND,
             alternativeTariff = alternative, alreadyConnected = connected, allowance = pack,
             plannedMb = planned * 1000L, esim = esim)
@@ -128,6 +132,8 @@ internal fun MobileDataCard(
     item: ChecklistItemDto? = null,
     zone: TimeZone = TimeZone.currentSystemDefault(),
     toggle: ((String, Boolean) -> Unit)? = null,
+    itinerary: List<MobileLeg> = emptyList(),
+    landed: LocalDate? = null,
 ) {
     val strings = LocalUiStrings.current
     val uri = LocalUriHandler.current
@@ -139,7 +145,8 @@ internal fun MobileDataCard(
         }
     }
     val pageFocus = androidx.compose.ui.platform.LocalFocusManager.current
-    val visit = state.visit(mapKey, today, item?.completed == true)
+    val initial = itinerary.firstOrNull()
+    val visit = state.visit(mapKey, today, item?.completed == true).let { it.copy(day = state.arrival ?: initial?.stop?.localDay ?: landed ?: today) }
     val advice = state.rules.forStay(visit, today, state.days)
     val color = if (advice.verdict == Verdict.INCLUDED) TripventorySemanticColors.success
         else MaterialTheme.colorScheme.tertiary
@@ -163,7 +170,8 @@ internal fun MobileDataCard(
     }
     val title = strings.text(UiTextCountryProfile.MOBILE_DATA)
     val warning = strings.text("cp.net.off")
-    val regional = RegionalWarning.forDestination(mapKey)
+    val regional = if (initial != null || landed != null) RegionalWarning.forStop(mapKey, initial?.city)
+        else RegionalWarning.forDestination(mapKey)
     Surface(
         onClick = { open = true }, modifier = Modifier.fillMaxWidth().testTag("cp-mobile"),
         shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer,
@@ -198,67 +206,88 @@ internal fun MobileDataCard(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp).testTag("cp-mobile-details"),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("$title · $name", style = MaterialTheme.typography.titleLarge)
+                var editSim by remember { mutableStateOf(false) }
+                var editTrip by remember { mutableStateOf(false) }
+                var help by remember { mutableStateOf(false) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    TextButton({ editSim = !editSim }, Modifier.testTag("cp-mobile-sim")) { Text("$simLabel ▾") }
+                }
                 Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("$simLabel · ${strings.date(today.toString())}", style = MaterialTheme.typography.labelLarge)
-                        Text(verdict, color = color, style = MaterialTheme.typography.titleMedium)
-                        if (advice.verdict != Verdict.INCLUDED && !advice.onboard) Text(warning)
-                        if (mapKey == "SABA") Text(strings.text("cp.net.saba"), style = MaterialTheme.typography.bodyMedium)
+                        val date = strings.date(visit.day.toString())
+                        Text(if (state.arrival == null && initial == null && landed == null)
+                            strings.text("cp.net.today") + " · " + date else date, style = MaterialTheme.typography.labelLarge)
+                        Text(if (state.line == "POL" && advice.verdict == Verdict.RISK && !advice.onboard && !advice.shortage)
+                            strings.text("cp.net.disable") else verdict, color = color, style = MaterialTheme.typography.titleMedium)
+                        if (advice.verdict != Verdict.INCLUDED && !advice.onboard && (advice.verdict != Verdict.RISK || state.line != "POL" || advice.shortage)) Text(warning)
+                        if (mapKey == "SABA" && !advice.onboard) Text(strings.text("cp.net.saba"), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 if (regional != null && !state.onboard) {
                     Text(strings.text("cp.net." + regional.label))
                     TextButton({ uri.openUri(regional.source) }) {
-                        Text("${regional.publisher} · ${regional.reviewed}")
+                        Text("${regional.publisher} · ${strings.date(regional.reviewed)}")
                     }
                 }
-                var query by remember { mutableStateOf("") }
-                FlowRow {
-                    TextButton({ focus.clearFocus(force = true); state.choose("POL"); query = "" }, Modifier.testTag("cp-mobile-pl")) {
-                        Text(strings.text("cp.net.polish"))
-                    }
-                    TextButton({ focus.clearFocus(force = true); state.choose(null); query = "" }, Modifier.testTag("cp-mobile-reset")) { Text(strings.text("cp.net.reset")) }
-                }
-                OutlinedTextField(query, { query = it }, label = { Text(strings.text("cp.net.line")) },
-                    singleLine = true, modifier = Modifier.fillMaxWidth())
-                if (query.isNotBlank()) {
-                    directory.countries.filter { it.name.contains(query.trim(), true) || it.iso.equals(query.trim(), true) }
-                        .take(5).forEach { country ->
-                            TextButton({ focus.clearFocus(force = true); state.choose(country.key); query = "" }) { Text(country.name) }
+                if (state.line == null || editSim) {
+                    var query by remember { mutableStateOf("") }
+                    FlowRow {
+                        TextButton({ focus.clearFocus(force = true); state.choose("POL"); editSim = false; query = "" }, Modifier.testTag("cp-mobile-pl")) {
+                            Text(strings.text("cp.net.polish"))
                         }
+                        TextButton({ focus.clearFocus(force = true); state.choose(null); editSim = false; query = "" }, Modifier.testTag("cp-mobile-reset")) { Text(strings.text("cp.net.reset")) }
+                    }
+                    OutlinedTextField(query, { query = it }, label = { Text(strings.text("cp.net.line")) },
+                        singleLine = true, modifier = Modifier.fillMaxWidth())
+                    if (query.isNotBlank()) {
+                        directory.countries.filter { it.name.contains(query.trim(), true) || it.iso.equals(query.trim(), true) }
+                            .take(5).forEach { country ->
+                                TextButton({ focus.clearFocus(force = true); state.choose(country.key); editSim = false; query = "" }) { Text(country.name) }
+                            }
+                    }
                 }
-                FilterChip(state.onboard, { state.toggleOnboard() },
-                    label = { Text(strings.text("cp.net.onboard")) }, modifier = Modifier.testTag("cp-mobile-onboard"))
-                FilterChip(state.alternative, { state.toggleAlternative() },
-                    label = { Text(strings.text("cp.net.alternative")) })
+                if (state.line != null && !state.onboard && (!visit.alreadyConnected || state.stops.value.isNotEmpty())) {
+                    if (advice.verdict != Verdict.INCLUDED || editTrip || state.stops.value.isNotEmpty()) MobileDevice(state)
+                    if (state.line == "POL" && state.esim == true && state.api != null) {
+                        MobileComparison(state.api, state, mapKey, directory, advice, visit, today, initial?.stop, editTrip)
+                    }
+                }
                 if (item != null && toggle != null) {
                     FilterChip(item.completed, { toggle(item.key, !item.completed) },
                         label = { Text(strings.text("cp.net.done")) }, modifier = Modifier.testTag("cp-mobile-done"))
                 }
-                if (state.line != null && !state.onboard) {
-                    MobileAllowanceFields(state, today)
-                    if (state.line == "POL" && state.esim == true && !visit.alreadyConnected &&
-                        (state.stops.value.isNotEmpty() || !advice.hasAllowance || advice.verdict != Verdict.INCLUDED) &&
-                        state.api != null) {
-                        MobileComparison(state.api, state, mapKey, directory, advice)
+                if (!state.onboard) {
+                    TextButton({ editTrip = !editTrip }, Modifier.testTag("cp-mobile-route")) {
+                        Text(strings.text("cp.net.period") + " · ${state.days} / ${state.planned} GB ▾")
+                    }
+                    if (editTrip) {
+                        MobileAllowanceFields(state, today, mapKey, visit.day)
+                        MobileRouteEditor(state, directory)
                     }
                 }
-                Text(strings.text("cp.net.calls"))
-                if (!state.onboard) Text(strings.text("cp.net.ship"))
-                if (state.line == "POL") {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        carriers.forEach { (name, url) ->
-                            TextButton({ uri.openUri(url) }) { Text(name) }
+                FilterChip(state.onboard, { state.toggleOnboard() },
+                    label = { Text(strings.text("cp.net.onboard")) }, modifier = Modifier.testTag("cp-mobile-onboard"))
+                if (!state.onboard && editSim) FilterChip(state.alternative, { state.toggleAlternative() },
+                    label = { Text(strings.text("cp.net.alternative")) })
+                TextButton({ help = !help }, Modifier.testTag("cp-mobile-help")) { Text(strings.text("cp.net.help") + " ▾") }
+                if (help) {
+                    Text(strings.text("cp.net.calls"))
+                    if (!state.onboard) Text(strings.text("cp.net.ship"))
+                    if (state.line == "POL") {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            carriers.forEach { (name, url) ->
+                                TextButton({ uri.openUri(url) }) { Text(name) }
+                            }
                         }
                     }
-                }
-                if (!state.onboard && state.esim != false) Text(strings.text("cp.net.setup"))
-                if (!state.onboard) Text(strings.text("cp.net.return"))
-                if (!state.onboard) Text(strings.text("cp.net.other"))
-                TextButton({ uri.openUri(state.rules.source(mapKey)) }) {
-                    Text("European Commission · $CHECKED")
+                    if (!state.onboard && state.esim != false) Text(strings.text("cp.net.setup"))
+                    if (!state.onboard) Text(strings.text("cp.net.return"))
+                    if (!state.onboard) Text(strings.text("cp.net.other"))
+                    TextButton({ uri.openUri(state.rules.source(mapKey)) }) {
+                        Text("European Commission · ${strings.date(CHECKED)}")
+                    }
                 }
                 Text("Tripventory Connect", style = MaterialTheme.typography.labelSmall)
                 TextButton({ focus.clearFocus(force = true); open = false }) { Text(strings.text("country.close")) }
@@ -278,10 +307,11 @@ internal fun ArrivalMobileData(
     val key = stay.countryMapKey
     val arrivalZone = runCatching { TimeZone.of(flight.actualArrivalZone ?: flight.arrivalZone) }.getOrNull()
     if (key != null && stay.counted && !flight.dateOnly && arrivalZone != null &&
-        stay.arrivedOn == Clock.System.now().toLocalDateTime(arrivalZone).date.toString()
+        LocalDate.parse(stay.arrivedOn).daysUntil(Clock.System.now().toLocalDateTime(arrivalZone).date) in 0..1
     ) {
-        val mobile = remember(owner, cache, flight.id, key) { MobileState(cache) }
+        val api = LocalTripSources.current?.api
+        val mobile = remember(owner, cache, flight, key, api) { MobileState(cache, api) }
         LoadRoamingRules(mobile, cache)
-        MobileDataCard(key, country, mobile, travellerDirectory(cache), zone = arrivalZone)
+        MobileDataCard(key, country, mobile, travellerDirectory(cache), zone = arrivalZone, landed = LocalDate.parse(stay.arrivedOn))
     }
 }

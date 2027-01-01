@@ -285,6 +285,9 @@ internal fun FlightDetailPage(
                                 CachedFlightBriefingCard(flight, briefingReadCache, strings, airports)
                             }
                         }
+                        if (flight.status == "PLANNED" && !briefingBlockedByPendingCorrection) {
+                            io.tripventory.compose.countryprofile.PlannedMobileData(flight, briefingReadCache)
+                        }
                         FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged, briefingReadCache, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, strings, airports)
                         if (flight.dateOnly && (!flight.aircraftTypeCode.isNullOrBlank() || !flight.actualAircraftRegistration.isNullOrBlank())) {

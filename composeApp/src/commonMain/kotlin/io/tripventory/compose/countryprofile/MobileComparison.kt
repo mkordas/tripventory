@@ -16,6 +16,8 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.connect.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
@@ -35,17 +37,28 @@ private fun amount(minor: Long, decimals: Int, code: String, language: String): 
 @Composable
 internal fun MobileComparison(
     api: TravelDataApi, state: MobileState, key: String, directory: TravellerDirectory, advice: Advice,
+    visit: Visit, today: LocalDate, initial: DataRequest?, editing: Boolean,
 ) {
     val strings = LocalUiStrings.current
     fun duration(days: Int) = if (days == 1) strings.text(UiTextAviation.FLIGHTD_AGE_DAY_ONE, days)
         else "${strings.integer(days.toLong())} ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}"
     val focus = LocalFocusManager.current
     val uri = LocalUriHandler.current
-    var extra by state.stops
-    var query by remember { mutableStateOf("") }
+    val extra by state.stops
+    val first = if (initial != null && state.arrival == null && initial.days == state.days)
+        initial.copy(gb = state.planned) else DataRequest(key, state.days, state.planned, localDay = visit.day)
+    val names = remember(directory) { directory.countries.associate { it.key to it.name } }
+    val route = state.rules.evaluateRoute(listOf(first) + extra, visit, today)
+    val requests = route.filterNot { it.covered }.sortedBy { it.startHour }
+    if (route.size > 1) route.forEach { stop ->
+        Text(listOfNotNull(names[stop.key] ?: stop.key, stop.localDay?.let { strings.date(it.toString()) },
+            if (stop.covered) strings.text("cp.net.protected") else "${stop.gb} GB").joinToString(" · "),
+            style = MaterialTheme.typography.bodyMedium)
+    }
+    if (requests.isEmpty()) return
     var hotspot by remember { mutableStateOf(false) }
     var fewest by remember { mutableStateOf(false) }
-    var requested by remember(api, key) { mutableStateOf(false) }
+    var requested by remember(api, key, advice.compareEsim) { mutableStateOf(advice.compareEsim) }
     if (!requested) {
         TextButton({ focus.clearFocus(force = true); requested = true }, Modifier.testTag("cp-mobile-compare")) {
             Text(strings.text(if (advice.compareEsim) "cp.net.compare" else "cp.net.options"))
@@ -55,7 +68,7 @@ internal fun MobileComparison(
 
     var revision by remember { mutableStateOf(0) }
     var now by remember { mutableStateOf(Clock.System.now().epochSeconds) }
-    var fetched by remember { mutableStateOf(0L) }
+
     var failed by remember { mutableStateOf(false) }
     var offers by remember { mutableStateOf<List<MobileOffer>?>(null) }
     val offline by OfflineMode.disconnected.collectAsState()
@@ -71,11 +84,12 @@ internal fun MobileComparison(
             kotlinx.coroutines.withTimeoutOrNull(8_000) { api.mobileOffers(mobileChannel) } ?: error("Offer timeout")
         }
         failed = response.isFailure
-        fetched = Clock.System.now().epochSeconds
-        now = fetched
+        now = Clock.System.now().epochSeconds
         offers = response.getOrDefault(emptyList())
-        while (now - fetched in 0L..59L) {
-            delay(1000)
+        while (true) {
+            val deadline = offers.orEmpty().flatMap { listOf(it.priceUntil, it.linkUntil, it.availableUntil, it.coverageUntil) }
+                .filter { it > now }.minOrNull() ?: break
+            delay((deadline - now).coerceAtMost(60) * 1000)
             now = Clock.System.now().epochSeconds
         }
     }
@@ -84,7 +98,7 @@ internal fun MobileComparison(
         LinearProgressIndicator(Modifier.fillMaxWidth())
         return
     }
-    val fresh = !offline && now - fetched in 0L..59L
+    val fresh = !offline && !failed
     val active = remember(raw, now, fresh) { if (fresh) raw.mapNotNull { it.current(now) } else emptyList() }
     if (active.isEmpty()) {
         Text(strings.text(if (failed || !fresh) "cp.net.retry" else "cp.net.none"))
@@ -92,18 +106,122 @@ internal fun MobileComparison(
         return
     }
 
-    val route = listOf(DataRequest(key, state.days, state.planned)) + extra
-    // A verified allowance applies only to the initial stay, including when a later stop revisits it.
-    val requests = if (advice.hasAllowance && advice.verdict == Verdict.INCLUDED) extra else route
+    if (editing) FilterChip(hotspot, { hotspot = !hotspot }, label = { Text("Hotspot") })
+    if (editing) FilterChip(fewest, { fewest = !fewest }, label = { Text(strings.text("cp.net.fewest")) })
+    // A changed requirement must invalidate the previous action in the same composition.
+    val snapshot = remember(requests, active, hotspot, fewest) {
+        ComparisonInput(requests, active, hotspot, fewest)
+    }
+    val result = remember(snapshot) { mutableStateOf<Selection?>(null) }
+    LaunchedEffect(snapshot) {
+        val at = now
+        result.value = withContext(Dispatchers.Default) {
+            compareMobilePlans(snapshot.requests, snapshot.offers, at, snapshot.hotspot, snapshot.fewest)
+        }
+    }
+    val winner = result.value ?: return
+    val variants = listOf(winner) + winner.alternatives
+    var option by remember(snapshot) { mutableStateOf(0) }
+    if (variants.size > 1) {
+        Text(strings.text("cp.net.criteria"))
+        FlowRow {
+            variants.forEachIndexed { i, variant ->
+                FilterChip(option == i, { option = i }, label = { Text(variant.currency.orEmpty()) })
+            }
+        }
+    }
+    val plan = variants[option]
+    val chosen = plan.assignments.filterNotNull().distinct().mapNotNull { id -> active.find { it.id == id } }
+    val gaps = plan.gaps.map { gap ->
+        val date = requests.find { it.startHour == gap.start && it.key == gap.key }?.localDay
+        (names[gap.key] ?: gap.key) + (date?.let { " · " + strings.date(it.toString()) } ?: "")
+    }
+    if (gaps.isNotEmpty()) Text(strings.text("cp.net.gaps") + " · " + gaps.joinToString(),
+        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.tertiary,
+        modifier = Modifier.testTag("cp-mobile-gaps"))
+    if (plan.approximate) Text(strings.text("cp.net.approx"))
+    val unit = plan.currency
+    val total = plan.totalMinor
+    val precision = chosen.firstOrNull()?.decimals
+    if (unit != null && total != null && precision != null && chosen.size > 1) {
+        Text(strings.text("cp.net.total") + " · " + amount(total, precision, unit, strings.language.code))
+    }
+    val links = if (requests.size == 1 && !hotspot && chosen.isEmpty())
+        active.filter { it.gb == null && requests.single().key in it.destinations }.take(3) else emptyList()
+    if (chosen.isEmpty() && links.isEmpty()) Text(strings.text("cp.net.none"))
+
+    key(snapshot, option) {
+        (chosen + links).forEach { offer ->
+            val seller = if (offer.partner == "AIRALO") "Airalo" else "MobiMatter"
+            val covered = plan.stops.filterIndexed { i, _ -> offer in links || plan.assignments[i] == offer.id }
+            HorizontalDivider()
+            Text(strings.text("cp.net.ad") + " · " + seller, style = MaterialTheme.typography.labelLarge)
+            Text(covered.joinToString(" → ") { names[it.key] ?: it.key })
+            if (offer.gb != null && offer.days != null) {
+                Text("${offer.gb} GB · ${duration(requireNotNull(offer.days))} · ${strings.text("cp.net.first")}")
+                val price = offer.priceMinor
+                val code = offer.currency
+                val scale = offer.decimals
+                if (price != null && code != null && scale != null) Text(amount(price, scale, code, strings.language.code), style = MaterialTheme.typography.headlineSmall)
+            }
+            Text(strings.text("cp.net.disclose"), style = MaterialTheme.typography.bodySmall)
+            var broken by remember(offer) { mutableStateOf(false) }
+            var checking by remember(offer) { mutableStateOf(false) }
+            val scope = rememberCoroutineScope()
+            if (broken) {
+                Text(strings.text("cp.net.retry"))
+                TextButton({ revision++ }) { Text(strings.text("cp.net.refresh")) }
+                return@forEach
+            }
+            Button({
+                if (!checking) {
+                    checking = true
+                    scope.launch {
+                        val authorized = cancellableRunCatching {
+                            kotlinx.coroutines.withTimeoutOrNull(8_000) { api.mobileOffers(mobileChannel, verify = true) }
+                        }.getOrNull()
+                        val second = Clock.System.now().epochSeconds
+                        if (OfflineMode.disconnected.value || authorized == null || offer !in authorized ||
+                            offer.current(second) != offer) {
+                            failed = authorized == null
+                            offers = authorized.orEmpty()
+                            now = second
+                            broken = true
+                        } else {
+                            broken = runCatching { uri.openUri(offer.url) }.isFailure
+                        }
+                        checking = false
+                    }
+                }
+            }, enabled = !checking, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("cp-mobile-open-${offer.partner}")) {
+                Text(strings.text("cp.net.open") + " " + seller)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun MobileRouteEditor(state: MobileState, directory: TravellerDirectory) {
+    val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    var extra by state.stops
+    var query by remember { mutableStateOf("") }
     val names = remember(directory) { directory.countries.associate { it.key to it.name } }
-    Text(strings.text("cp.net.period"))
-    route.forEachIndexed { index, stop ->
-        Text("${index + 1}. ${names[stop.key] ?: stop.key} · ${stop.gb} GB · ${duration(stop.days)}")
-        if (index != 0) {
+    extra.forEachIndexed { position, stop ->
+        val index = position + 1
+        run {
+            Text("${index + 1}. ${names[stop.key] ?: stop.key} · ${stop.gb} GB")
+            io.tripventory.compose.StepDateField(stop.localDay?.toString().orEmpty(), { value ->
+                val day = runCatching { LocalDate.parse(value) }.getOrNull()
+                extra = extra.toMutableList().apply {
+                    set(index - 1, stop.copy(localDay = day, startHour = day?.toEpochDays()?.toLong()?.times(24), endHour = null))
+                }
+            }, strings.text("cp.net.start"), "cp-mobile-date-$index", allowFuture = true)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(1, 3, 5, 7, 10, 15, 30).forEach { n ->
                     FilterChip(stop.days == n, {
-                        extra = extra.toMutableList().apply { set(index - 1, stop.copy(days = n)) }
+                        extra = extra.toMutableList().apply { set(index - 1, stop.copy(days = n, endHour = null)) }
                     }, label = { Text(n.toString()) })
                 }
             }
@@ -129,63 +247,5 @@ internal fun MobileComparison(
                 query = ""
             }, Modifier.testTag("cp-mobile-add-${c.key}")) { Text(c.name) }
         }
-    }
-    FilterChip(hotspot, { hotspot = !hotspot }, label = { Text("Hotspot") })
-    FilterChip(fewest, { fewest = !fewest }, label = { Text(strings.text("cp.net.fewest")) })
-    // A changed requirement must invalidate the previous action in the same composition.
-    val snapshot = remember(requests, active, hotspot, fewest) {
-        ComparisonInput(requests, active, hotspot, fewest)
-    }
-    val result = remember(snapshot) { mutableStateOf<Selection?>(null) }
-    LaunchedEffect(snapshot) {
-        val at = now
-        result.value = withContext(Dispatchers.Default) {
-            compareMobilePlans(snapshot.requests, snapshot.offers, at, snapshot.hotspot, snapshot.fewest)
-        }
-    }
-    val plan = result.value ?: return
-    val chosen = plan.assignments.filterNotNull().distinct().mapNotNull { id -> active.find { it.id == id } }
-    val gaps = plan.gaps.map { names[it.key] ?: it.key }.distinct()
-    if (gaps.isNotEmpty()) Text(strings.text("cp.net.gaps") + " · " + gaps.joinToString(),
-        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.tertiary,
-        modifier = Modifier.testTag("cp-mobile-gaps"))
-    if (plan.approximate) Text(strings.text("cp.net.approx"))
-    val unit = plan.currency
-    val total = plan.totalMinor
-    val precision = chosen.firstOrNull()?.decimals
-    if (unit != null && total != null && precision != null && chosen.size > 1) {
-        Text(strings.text("cp.net.total") + " · " + amount(total, precision, unit, strings.language.code))
-    }
-    val links = if (requests.size == 1 && !hotspot && chosen.isEmpty())
-        active.filter { it.gb == null && requests.single().key in it.destinations }.take(3) else emptyList()
-    if (chosen.isEmpty() && links.isEmpty()) Text(strings.text("cp.net.none"))
-    if (chosen.isNotEmpty()) Text(strings.text("cp.net.criteria"))
-    (chosen + links).forEach { offer ->
-        val seller = if (offer.partner == "AIRALO") "Airalo" else "MobiMatter"
-        val covered = requests.filterIndexed { i, _ -> offer in links || plan.assignments[i] == offer.id }
-        HorizontalDivider()
-        Text(strings.text("cp.net.ad") + " · " + seller, style = MaterialTheme.typography.labelLarge)
-        Text(covered.joinToString(" → ") { names[it.key] ?: it.key })
-        if (offer.gb != null && offer.days != null) {
-            Text("${offer.gb} GB · ${duration(requireNotNull(offer.days))} · ${strings.text("cp.net.first")}")
-            val price = offer.priceMinor
-            val code = offer.currency
-            val scale = offer.decimals
-            if (price != null && code != null && scale != null) Text(amount(price, scale, code, strings.language.code), style = MaterialTheme.typography.headlineSmall)
-        }
-        Text(strings.text("cp.net.disclose"), style = MaterialTheme.typography.bodySmall)
-        var broken by remember(offer) { mutableStateOf(false) }
-        var opened by remember(offer) { mutableStateOf<Long?>(null) }
-        Button({
-            val second = Clock.System.now().epochSeconds
-            if (OfflineMode.disconnected.value || second - fetched !in 0L..59L || offer.current(second) != offer) revision++
-            else if (opened != second) {
-                opened = second
-                broken = runCatching { uri.openUri(offer.url) }.isFailure
-            }
-        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("cp-mobile-open-${offer.partner}")) {
-            Text(strings.text("cp.net.open") + " " + seller)
-        }
-        if (broken) Text(strings.text("cp.net.retry"))
     }
 }

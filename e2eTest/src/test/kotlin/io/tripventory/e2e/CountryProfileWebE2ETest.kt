@@ -35,10 +35,16 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `Saba requires explicit product evidence and a compatible device`() = withFailureArtifact {
+        page.clock().setFixedTime("2027-01-01T12:00:00Z")
+        val revoked = java.util.concurrent.atomic.AtomicBoolean()
         val reads = java.util.concurrent.atomic.AtomicInteger()
         page.route("**/api/v1/countries/mobile-offers*") { route ->
             reads.incrementAndGet()
-            val until = java.time.Instant.now().epochSecond + 3600
+            if (revoked.get()) {
+                route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("[]"))
+                return@route
+            }
+            val until = java.time.Instant.parse("2027-01-02T00:00:00Z").epochSecond
             fun offer(key: String, partner: String) = """
                 {"partner":"$partner","sku":"TEST-$key","destinations":["$key"],
                  "url":"https://supplier.example/TEST-$key","gb":3,"days":7,"hotspot":true,
@@ -61,18 +67,22 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         captureEvidence("country-profile-mobile-risk-phone", stable = true)
         tap("-esim-no")
         assertThat(page.locator("#cp-mobile-compare")).hasCount(0)
-        tap("-esim-yes")
         check(reads.get() == 0)
-        tap("-compare")
+        page.setViewportSize(360, 800)
+        tap("-esim-yes")
         val cta = page.locator("#cp-mobile-open-AIRALO")
-        cta.scrollComposeIntoView(bottomInset = 96.0)
         assertThat(cta).containsText("Airalo")
+        captureEvidence("country-profile-mobile-first-360", stable = true)
+        val box = requireNotNull(cta.boundingBox())
+        check(box.y >= 0 && box.y + box.height <= 800)
+        page.setViewportSize(390, 844)
         assertThat(details).containsText("3 GB · 7 days")
         assertThat(page.locator("#cp-mobile-open-MOBIMATTER")).hasCount(0)
         assertThat(page.locator("#cp-mobile-details")).containsText("12.34 PLN")
         check(reads.get() == 1)
         cta.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 250L)
         captureEvidence("country-profile-mobile-saba-phone", stable = true)
+        tap("-route")
         page.locator("#cp-mobile-add").scrollComposeIntoView(bottomInset = 96.0)
         page.fillCompose("Add destination", "Japan", testTagOverride = "cp-mobile-add")
         tap("-add-JPN")
@@ -82,6 +92,32 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         tap("-gb-5")
         assertThat(cta).hasCount(0)
         check(reads.get() == 1)
+        tap("-gb-1")
+        assertThat(cta).containsText("Airalo")
+        revoked.set(true)
+        tap("-open-AIRALO")
+        assertThat(cta).hasCount(0)
+        assertThat(details).containsText("No verified match")
+        check(reads.get() == 2)
+        page.locator("#cp-mobile-sim").scrollComposeIntoView()
+        captureEvidence("country-profile-mobile-revoked-phone", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Saba without a partner keeps the itinerary editable`() = withFailureArtifact {
+        page.clock().setFixedTime("2027-01-01T12:00:00Z")
+        page.navigate("$webBaseUrl/#/country/SABA")
+        val card = page.locator("#cp-mobile")
+        card.scrollComposeIntoView(bottomInset = 96.0)
+        card.clickCompose(requireWholeBounds = true)
+        page.locator("#cp-mobile-pl").clickCompose(requireWholeBounds = true)
+        page.locator("#cp-mobile-esim-yes").clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-mobile-details")).containsText("No verified match")
+        captureEvidence("country-profile-mobile-no-partner-phone", stable = true)
+        page.locator("#cp-mobile-route").clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-mobile-add")).hasCount(1)
     }
 
     @Test
@@ -556,6 +592,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-mobile-details")).containsText("flight mode")
         assertThat(page.locator("#cp-mobile-esim-yes")).hasCount(0)
         captureEvidence("country-profile-mobile-onboard-wide", stable = true)
+        page.locator("#cp-mobile-sim").clickCompose(requireWholeBounds = true)
         page.locator("#cp-mobile-reset").clickCompose(requireWholeBounds = true)
         assertThat(page.locator("#cp-mobile-details")).containsText("Do you use a Polish SIM?")
         page.keyboard().press("Escape")

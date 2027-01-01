@@ -13,9 +13,11 @@ import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun MobileAllowanceFields(state: MobileState, today: LocalDate) {
+internal fun MobileAllowanceFields(state: MobileState, today: LocalDate, key: String, day: LocalDate) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
+    StepDateField(day.toString(), { state.arrival = runCatching { LocalDate.parse(it) }.getOrNull() },
+        strings.text("cp.net.start"), "cp-mobile-start", allowFuture = true, todayOverride = today)
     val line = state.line
     var edit by remember(line) { mutableStateOf(state.through.isNotEmpty()) }
     TextButton(onClick = { focus.clearFocus(force = true); edit = !edit }, modifier = Modifier.testTag("cp-mobile-pack")) {
@@ -24,6 +26,8 @@ internal fun MobileAllowanceFields(state: MobileState, today: LocalDate) {
     if (edit) {
         StepDateField(state.through, {
             state.through = it
+            state.validFrom = today
+            state.destination = key
             if (it.isEmpty()) {
                 state.remaining = ""
                 state.measured = null
@@ -37,7 +41,7 @@ internal fun MobileAllowanceFields(state: MobileState, today: LocalDate) {
                 }
             }, label = { Text(strings.text("cp.net.left")) }, singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("cp-mobile-balance"))
-            state.measured?.let { Text(it.toString(), style = MaterialTheme.typography.labelSmall) }
+            state.measured?.let { Text(strings.date(it.toString()), style = MaterialTheme.typography.labelSmall) }
         }
     }
     Text(strings.text("cp.net.days"))
@@ -53,6 +57,13 @@ internal fun MobileAllowanceFields(state: MobileState, today: LocalDate) {
                 modifier = Modifier.testTag("cp-mobile-gb-$gb"))
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun MobileDevice(state: MobileState) {
+    val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
     Text(strings.text("cp.net.device"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(true to "yes", false to "no", null to "unsure").forEach { (answer, key) ->

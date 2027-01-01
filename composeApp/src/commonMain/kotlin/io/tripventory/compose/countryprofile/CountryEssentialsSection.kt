@@ -420,9 +420,15 @@ internal fun CountryEssentialsSection(
             }
         } }
 
+        val legs = if (arrival) emptyList() else mobileItinerary(directory)
+            .dropWhile { it.stop.key != profile.mapKey }.connectedJourney()
+        val selectedMobile = if (legs.isEmpty()) mobile else plannedMobileState(legs, mobile.cache)
+        val localZone = directory.countries.find { it.key == profile.mapKey }?.zone
         MobileDataCard(
-            profile.mapKey, profile.name, mobile, directory,
-            profile.checklist.find { it.key == "mobile-data" }, toggle = onToggleChecklist,
+            profile.mapKey, profile.name, selectedMobile, directory,
+            itinerary = legs, zone = runCatching { kotlinx.datetime.TimeZone.of(localZone.orEmpty()) }
+                .getOrDefault(kotlinx.datetime.TimeZone.currentSystemDefault()),
+            item = profile.checklist.find { it.key == "mobile-data" }, toggle = onToggleChecklist,
         )
 
         // Pocket-reference FX card
