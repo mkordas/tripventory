@@ -4,6 +4,8 @@ import androidx.compose.runtime.*
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.lens.LocalTripSources
 import io.tripventory.compose.explore.lens.plannedTripAirport
+import io.tripventory.shared.api.RoadTripCityStopDto
+import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.connect.DataRequest
 import io.tripventory.shared.domain.SavedFlightOption
 import kotlinx.datetime.*
@@ -11,7 +13,8 @@ import kotlin.time.Instant
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
-internal data class MobileLeg(val flight: SavedFlightOption, val stop: DataRequest, val city: String?, val transit: Boolean)
+internal data class MobileLeg(val flight: SavedFlightOption, val stop: DataRequest, val city: String?, val transit: Boolean,
+    val nextId: String? = null, val groundTransfer: Boolean = false)
 
 internal fun shortMobileTransit(arrival: Instant, departure: Instant): Boolean =
     departure > arrival && departure - arrival <= 6.hours
@@ -49,15 +52,19 @@ internal fun mobileItinerary(directory: TravellerDirectory): List<MobileLeg> {
                     val zone = flight.actualArrivalZone ?: flight.arrivalZone
                     val arrival = flight.mobileArrival() ?: return@runCatching null
                     if (arrival < Clock.System.now()) return@runCatching null
-                    val next = legs.getOrNull(i + 1)?.takeIf { it.originIata == code }
+                    val following = legs.getOrNull(i + 1)
+                    // Different airports in the same country are a stay, never a sterile connection.
+                    val next = following?.takeIf {
+                        it.originIata == code || plannedTripAirport(airports, it.originIata)?.countryName == airport.countryName
+                    }
                     val departure = next?.scheduledDepartureInstant?.let { Instant.parse(it) }
                     if (departure != null && departure <= arrival) return@runCatching null
-                    val transit = departure != null && shortMobileTransit(arrival, departure)
+                    val transit = departure != null && next?.originIata == code && shortMobileTransit(arrival, departure)
                     val first = arrival.mobileDay(zone) ?: return@runCatching null
                     val days = departure?.let { first.daysUntil(requireNotNull(it.mobileDay(zone))) + 1 } ?: 3
                     val hour = arrival.epochSeconds / 3600
                     MobileLeg(flight, DataRequest(country.key, days, 1, hour, localDay = first,
-                        endHour = departure?.let { (it.epochSeconds + 3599) / 3600 }), airport.cityName, transit)
+                        endHour = departure?.let { (it.epochSeconds + 3599) / 3600 }), airport.cityName, transit, following?.id, next != null && next.originIata != code)
                 }.getOrNull()
             }
         }.value
@@ -97,7 +104,8 @@ internal fun List<MobileLeg>.connectedJourney(): List<MobileLeg> {
         if (previous != null) {
             val airport = previous.flight.actualDestinationIata ?: previous.flight.scheduledDestinationIata
                 ?: previous.flight.destinationIata
-            if (airport == null || airport == home || airport != leg.flight.originIata ||
+            if (previous.nextId != null && previous.nextId != leg.flight.id) break
+            if (airport == null || airport == home || (!previous.groundTransfer && airport != leg.flight.originIata) ||
                 previous.stop.endHour == null || requireNotNull(previous.stop.endHour) > requireNotNull(leg.stop.startHour) + 1) break
         }
         // A return closes this journey. Its departure may belong to a completely different trip.
@@ -107,4 +115,54 @@ internal fun List<MobileLeg>.connectedJourney(): List<MobileLeg> {
         result.add(leg)
     }
     return result.filterNot { it.transit }
+}
+
+/** Resolve only explicit, dated stays. Never bridge an unknown country or guess from a GPS point. */
+internal fun roadDataStops(
+    stops: List<RoadTripCityStopDto>, directory: TravellerDirectory, today: LocalDate,
+): List<DataRequest> {
+    val result = mutableListOf<DataRequest>()
+    var last: LocalDate? = null
+    val stays = stops.filterNot { it.transit }.sortedBy { it.ordinal }
+    if (stays.distinctBy { it.ordinal }.size != stays.size) return emptyList()
+    for (stop in stays) {
+        val end = stop.departureOn?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return emptyList()
+        if (end < today) continue
+        val arrival = stop.arrivalOn?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return emptyList()
+        if (end < arrival || last?.let { arrival < it } == true) return emptyList()
+        val country = directory.countries.singleOrNull { choice ->
+            stop.countryNames.isNotEmpty() && stop.countryNames.all { it.isNotBlank() && it in choice.countryNames }
+        } ?: return emptyList()
+        val first = maxOf(today, arrival)
+        val previous = result.lastOrNull()
+        val join = previous?.key == country.key && last?.let { it.daysUntil(first) in 0..1 } == true
+        val start = if (join) requireNotNull(result.removeAt(result.lastIndex).localDay) else first
+        val days = start.daysUntil(end) + 1
+        if (days !in 1..365) return emptyList()
+        result.add(DataRequest(country.key, days, 1, start.toEpochDays().toLong() * 24, localDay = start))
+        last = end
+    }
+    return result
+}
+
+@Composable
+internal fun RoadMobileData(
+    trip: RoadTripDto, cache: io.tripventory.shared.offline.OfflineReadCache,
+    api: io.tripventory.compose.TravelDataApi?,
+) {
+    if (trip.cityStops.isEmpty() || trip.status in setOf("CANCELLED", "CANCELED", "DELETED")) return
+    val directory = travellerDirectory(cache)
+    val today = Clock.System.now().mobileDay("UTC") ?: return
+    val route = remember(trip.cityStops, directory, today) { roadDataStops(trip.cityStops, directory, today) }
+    val first = route.firstOrNull() ?: return
+    val country = directory.countries.single { it.key == first.key }
+    val state = remember(trip.id, route, cache, api) {
+        MobileState(cache, api).apply {
+            arrival = first.localDay
+            days = first.days
+            stops.value = route.drop(1)
+        }
+    }
+    LoadRoamingRules(state, cache)
+    MobileDataCard(country.key, country.name, state, directory, zone = country.zone)
 }

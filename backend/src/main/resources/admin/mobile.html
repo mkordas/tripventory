@@ -28,7 +28,7 @@ summary{cursor:pointer}
 </style>
 <main>
 <small>Tripventory / Reference data</small><h1>Affiliate Revenue</h1>
-<p>Statement amounts by programme and currency. Revenue remains unattributed without a verified click reference.</p>
+<p>Statement amounts by programme and currency. Only approved campaign codes from partner statements receive credit.</p>
 <section><h2>Settlement</h2>
 <details><summary>Filter and export</summary>
 <label>Partner <select id="partner"><option value="">All</option><option>AIRALO</option><option>MOBIMATTER</option></select></label>
@@ -140,7 +140,23 @@ function render(rows) {
     const caption = table.createCaption()
     caption.textContent = 'Excluded items awaiting an earlier approval: ' + unresolved
   }
-  return table
+  if (!rows.some(r => r.campaigns?.length)) return table
+  const group = document.createElement('div')
+  const heading = document.createElement('h2')
+  heading.textContent = 'Net by campaign'
+  group.append(table, heading)
+  for (const r of rows) {
+    const fmt = new Intl.NumberFormat('en',{style:'currency',currency:r.currency})
+    const scale = 10 ** fmt.resolvedOptions().maximumFractionDigits
+    for (const c of [...(r.campaigns || []), {campaign:'Unattributed',netMinor:r.unattributedMinor}]) {
+      const line = document.createElement('p')
+      const net = Number.isSafeInteger(c.netMinor) ? fmt.format(c.netMinor/scale) : 'Unavailable'
+      line.textContent = [r.partner,c.campaign,net].join(' · ')
+      line.style.overflowWrap = 'anywhere'
+      group.append(line)
+    }
+  }
+  return group
 }
 let totals = []
 function filtered() {
@@ -179,7 +195,7 @@ function refresh() {
 }
 let version = 0
 function invalidate() { version++; el('commit').disabled=true }
-const fields = ['partner','transaction','item','revision','stage','minor','currency']
+const fields = ['partner','transaction','item','revision','stage','minor','currency','campaign']
 for (const name of fields) {
   const label = document.createElement('label')
   const input = document.createElement('input')

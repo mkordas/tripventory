@@ -1,5 +1,11 @@
 # Mobile data in Tripventory
 
+## Campaign attribution
+
+Apply the campaign migration before upgrading the API. Register static non-personal codes via TRIPVENTORY_MOBILE_CAMPAIGNS, for example `AIRALO/WEB_TEST,MOBIMATTER/IOS_TEST`. Only register a code already present in an independently approved partner link, confirmed in the partner report. Never reuse a code for a different placement. Keep historical approvals for late reports. No changes are made to outbound URLs.
+
+An optional eighth statement column `campaign` (or its mapped header) assigns net commission automatically on import. The seven-column format still works. A missing or unknown code alone leaves net revenue unattributed. A valid code on a later revision or replay attaches to the same partner, transaction and item, including corrections. Conflicting approved codes reject the transaction. The dashboard separates attributed and unattributed net by partner and currency. No visitor identifier, click history, report download or pixel is involved. Campaign totals are partner-reported, not proof of an individual click.
+
 ## Campaign performance
 
 In Affiliate Revenue expand Campaign performance. Use one programme, currency, channel, placement, territory and period at a time after the partner attribution and correction windows close. Record eligibility before exposure. Keep public visits separate from trips. Enter gross approved commission and positive reversals in minor units. Zero means measured zero. Leave missing counts or adjustments blank. The calculator does not infer a campaign from unattributed settlement, collect visitor data or persist the inputs. A trusted source of cohort totals is still required.
@@ -14,19 +20,19 @@ The day count includes the first day of use. An allowance ending on day three co
 
 Italy keeps the normal country verdict. Near Como the user is prompted to check for a Swiss network and consult [Play’s Swiss roaming terms](https://www.play.pl/roaming/szwajcaria) (checked 2027-01-01). No serving network is inferred from coordinates.
 
-## Evidence checked 2026-12-31
+## Evidence checked 2027-01-01
 
 The denominator is the 270 distinct map keys in `catalogue/country-profile/essentials-core.tsv`. On that day, a Polish SIM on a terrestrial network with no reported exception yields these results.
 
 | Result | Keys | Evidence and limits |
 | --- | ---: | --- |
 | Usually included | 37 | 26 EU members outside Poland, 3 EEA partners, Ukraine and Moldova, 6 French outermost regions represented separately |
-| Check plan | 6 | Switzerland, UK, Monaco, Andorra, San Marino and Vatican City. No assumption about a particular tariff |
-| Extra charges possible | 12 | Overseas countries and territories outside the EU. Verify any individual allowance |
-| Unknown | 215 | Includes aggregate BES and domestic Poland. Domestic service is excluded from a roaming purchase. No inference from sovereign or neighbouring islands |
+| Check plan | 34 | Includes UK subdivisions, Western Balkans and territories with uncertain local treatment |
+| Extra charges possible | 190 | 12 OCT keys plus 178 explicit destinations outside the published RLAH area for Polish lines. Verify individual allowances |
+| Unknown | 9 | Includes aggregate BES and domestic Poland. Domestic service is excluded from a roaming purchase. No inference from sovereign or neighbouring islands |
 | Conflicting records identified | 0 | No comprehensive tariff conflict audit yet |
 
-These are classifications, with 49 cross-border membership or territory determinations and 6 conditional prompts. No individual operator tariff or checkout SKU has been certified. The 267-byte file is a compact zone index. Per-record validity, border geometries and carrier exceptions are incomplete.
+The OUTSIDE list is a conservative exposure warning based on the [EU coverage summary](https://europa.eu/youreurope/citizens/consumers/internet-telecoms/mobile-roaming-costs/index_en.htm) reviewed on 2027-01-01, applicable from that date. It does not assert a charge, available mobile service or eSIM coverage. Unknown keys never inherit this classification. No individual operator tariff or checkout SKU has been certified. Border geometries and carrier exceptions remain incomplete.
 
 - [EU membership](https://european-union.europa.eu/principles-countries-history/eu-countries_en), [Commission roaming policy](https://digital-strategy.ec.europa.eu/en/policies/roaming) and [Your Europe](https://europa.eu/youreurope/citizens/consumers/internet-telecoms/mobile-roaming-costs/index_en.htm) cover general eligibility, fair use and satellite networks. EU reciprocity with Ukraine and Moldova starts on 2026-01-01. The Commission describes negotiations with Western Balkan countries. Negotiations do not establish coverage.
 - [Outermost regions](https://regions-and-cities.ec.europa.eu/policy/themes/outermost-regions_en) include French Saint-Martin. [Overseas countries and territories](https://international-partnerships.ec.europa.eu/countries/overseas-countries-and-territories_en) lists Saba, Sint Eustatius, Bonaire, Aruba, Curaçao, Sint Maarten and Saint Barthélemy separately. The [Saba country page](https://international-partnerships.ec.europa.eu/countries-obsolete/saba_en) gives background only.
@@ -140,4 +146,4 @@ bash scripts/screenshots.sh --registry country-profile-mobile
 
 For a single uncovered stop, two more approved offers in the same currency can be selected below the primary action. Switching offers does not call either partner. Only a signed-off, unchanged product can open after backend verification. A change to an indicative currency estimate alone does not invalidate the seller's original terms.
 
-The shared route selector takes prevalidated plans, UTC hour intervals and one data requirement per stop. Only first-use plans are admitted. The engine supports repeatable purchases when explicitly enabled. Published products default to one purchase. The country profile and planned flight details use available planned flight dates, an exact country name match and linked airports. A same-airport connection of six hours or less is skipped. This heuristic cannot resolve every transit override. The final stop defaults to three editable days. Manually appended undated stops are consecutive. Click Trip and data to edit dates, packages and demand offline. Full trip grouping, nonflight itinerary import, GPS and Flight Pulse are outstanding. Recheck that expired prices disappear, expired coverage removes the plan and an island with no exact evidence remains a gap. The fixture for Uganda and Rwanda uses synthetic PLN prices. No customer prices are bundled.
+The shared route selector takes prevalidated plans, UTC hour intervals and one data requirement per stop. Only first-use plans are admitted. The engine supports repeatable purchases when explicitly enabled. Published products default to one purchase. The country profile and planned flight details use available planned flight dates, an exact country name match and linked airports. A same-airport connection of six hours or less is skipped. This heuristic cannot resolve every transit override. The final stop defaults to three editable days. Manually appended undated stops are consecutive. Click Trip and data to edit dates, packages and demand offline. A change of airports in the same resolved country counts as a stay. The road trip detail page uses dated non-transit city stops with unambiguous directory matches, coalesces consecutive stays in one country and retains return visits. Past days are excluded at the UTC date boundary. Missing dates, ambiguous places or overlapping sequences disable the automatic proposal. GPS geometry is never used to infer a network or coverage. Recheck that expired prices disappear, expired coverage removes the plan and an island with no exact evidence remains a gap. The fixture for Uganda and Rwanda uses synthetic PLN prices. No customer prices are bundled.

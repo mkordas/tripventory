@@ -14,6 +14,30 @@ class MobileItineraryTest {
             DataRequest(key, 1, 1, start, endHour = end), null, transit,
         )
 
+    @Test fun roadTripCoalescesCitiesSkipsTransitAndPreservesReturn() {
+        val countries = listOf("UGA", "RWA").map { HomeChoice(it, it, it, "UTC", null, null, emptyList(), it, it) }
+        val directory = TravellerDirectory(countries)
+        val today = kotlinx.datetime.LocalDate(2027, 2, 13)
+        fun stop(n: Int, key: String, from: Int, to: Int) = io.tripventory.shared.api.RoadTripCityStopDto(
+            "TEST$n", n, "TEST", "TEST", "2027-02-$from", "2027-02-$to", countryNames = listOf(key))
+        val stops = listOf(stop(1, "UGA", 12, 13), stop(2, "UGA", 13, 14),
+            stop(3, "TEST", 14, 14).copy(transit = true), stop(4, "RWA", 14, 16), stop(5, "UGA", 16, 20))
+        val route = roadDataStops(stops.reversed(), directory, today)
+        assertEquals(listOf("UGA", "RWA", "UGA"), route.map { it.key })
+        assertEquals(listOf(2, 3, 5), route.map { it.days })
+        assertEquals(today, route.first().localDay)
+        assertTrue(roadDataStops(stops + stop(6, "BES", 20, 21), directory, today).isEmpty())
+        assertTrue(roadDataStops(stops + stop(6, "RWA", 19, 21), directory, today).isEmpty())
+        assertTrue(roadDataStops(stops + stop(6, "RWA", 20, 21).copy(departureOn = null), directory, today).isEmpty())
+    }
+
+    @Test fun airportChangeNeedsTheActualAdjacentFlight() {
+        val next = leg("HND", "ICN", "KOR", 72, 90)
+        val first = leg("KRK", "NRT", "JPN", 10, 65).copy(groundTransfer = true, nextId = next.flight.id)
+        assertEquals(listOf(first, next), listOf(first, next).connectedJourney())
+        assertEquals(1, listOf(first.copy(nextId = "MISSING"), next).connectedJourney().size)
+    }
+
     @Test fun actualOffsetWinsAcrossTheDateLine() {
         val scheduled = leg("LAX", "NRT", "JPN", 10, 25).flight.copy(
             scheduledArrivalInstant = "2027-01-01T15:15:00Z", arrivalZone = "Asia/Tokyo")

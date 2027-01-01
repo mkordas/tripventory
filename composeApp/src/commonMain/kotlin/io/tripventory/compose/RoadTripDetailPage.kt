@@ -298,6 +298,7 @@ internal fun RoadTripDetailPage(
                 }
 
                 io.tripventory.compose.explore.lens.RoadTripLensLink(trip, withTrack)
+                io.tripventory.compose.countryprofile.RoadMobileData(trip, readCache, travelApi)
                 val timingAdvice = remember(trip.id, trip.cityStops, trip.startsOn, trip.endsOn, trip.startedAt, trip.endedAt, stopSummaries) {
                     TripTimingAdvisor.assessDateSpan(
                         places = trip.cityStops.map { TripTimingPlace(it.geoEntityId, it.cityName, stopSummaries[it.geoEntityId]) },

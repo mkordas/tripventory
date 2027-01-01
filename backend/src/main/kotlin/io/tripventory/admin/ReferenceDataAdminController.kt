@@ -66,7 +66,10 @@ class ReferenceDataAdminController(
             )
         }
 
-    private val ledger = io.tripventory.roaming.RevenueLedger(jdbc)
+    @org.springframework.beans.factory.annotation.Value("\${tripventory.mobile.campaigns:}")
+    private var campaigns: String = ""
+
+    private val ledger by lazy { io.tripventory.roaming.RevenueLedger(jdbc, campaigns.split(',').toSet()) }
 
     @org.springframework.web.bind.annotation.GetMapping("/affiliate-revenue")
     fun revenueSummary() = ledger.summary()
@@ -152,7 +155,7 @@ data class VisitPropagationRuleRequest(
 
 data class AffiliatePreviewRequest(
     @field:NotBlank @field:Size(max = 2_000_000) val csvText: String,
-    @field:Size(max = 7) val columns: Map<String, String> = emptyMap(),
+    @field:Size(max = 8) val columns: Map<String, String> = emptyMap(),
 )
 
 data class MobilePreviewRequest(@field:NotBlank @field:Size(max = 1_000_000) val csvText: String)

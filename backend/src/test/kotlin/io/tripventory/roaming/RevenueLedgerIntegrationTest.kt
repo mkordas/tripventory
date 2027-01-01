@@ -21,7 +21,7 @@ class RevenueLedgerIntegrationTest {
         flyway.migrate()
         flyway.validate()
         assertEquals(0, flyway.migrate().migrationsExecuted)
-        val ledger = RevenueLedger(jdbc)
+        val ledger = RevenueLedger(jdbc, setOf("AIRALO/WEB_TEST", "AIRALO/IOS_TEST"))
         val tx = TransactionTemplate(DataSourceTransactionManager(source))
         val header = "partner,transaction,item,revision,stage,minor,currency\n"
         for (partner in Partner.entries) {
@@ -38,6 +38,12 @@ class RevenueLedgerIntegrationTest {
             save("2,PAID,800")
             assertThrows(IllegalArgumentException::class.java) { save("1,APPROVED,900") }
         }
+        fun tag(code: String) = tx.execute {
+            ledger.save(header.trimEnd() + ",campaign\nAIRALO,SYNTH,TEST,1,APPROVED,800,PLN,$code", emptyMap())
+        }
+        tag("WEB_TEST")
+        tag("WEB_TEST")
+        assertThrows(IllegalArgumentException::class.java) { tag("IOS_TEST") }
         // Run twice with independent class loaders and processes. No in-memory ledger can survive this.
         val classpath = listOf(LedgerReader::class.java, Unit::class.java, Class.forName("org.postgresql.Driver"))
             .joinToString(java.io.File.pathSeparator) { java.io.File(it.protectionDomain.codeSource.location.toURI()).path }
@@ -54,6 +60,8 @@ class RevenueLedgerIntegrationTest {
         }
         val report = RevenueLedger(JdbcTemplate(connection())).summary()
         assertEquals(2, report.size)
+        assertEquals(500L, report.single { it.partner.name == "AIRALO" }.campaigns.single().netMinor)
+        assertEquals(500L, report.single { it.partner.name == "MOBIMATTER" }.unattributedMinor)
         report.forEach {
             assertEquals(0, it.unresolvedItems)
             assertEquals(500L, it.netMinor)

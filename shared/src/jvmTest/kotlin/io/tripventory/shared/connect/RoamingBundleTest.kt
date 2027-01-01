@@ -15,7 +15,7 @@ class RoamingBundleTest {
         val rules = RoamingRules.parse(raw)
         val listed = raw.lines().filter(String::isNotBlank).flatMap { it.substringAfterLast('\t').split(' ') }
         assertTrue(known.containsAll(listed))
-        val date = LocalDate(2026, 12, 31)
+        val date = LocalDate(2027, 1, 1)
         fun verdict(key: String) = rules.decide(Visit(key, date, "POL"), date).verdict
         assertEquals(RegionalWarning.SAINT_MARTIN, RegionalWarning.forDestination("MAF"))
         assertEquals(RegionalWarning.SAINT_MARTIN, RegionalWarning.forDestination("SXM"))
@@ -23,13 +23,25 @@ class RoamingBundleTest {
         assertEquals(RegionalWarning.CYPRUS, RegionalWarning.forDestination("CYP"))
         assertEquals(RegionalWarning.COMO, RegionalWarning.forDestination("ITA"))
         assertNull(RegionalWarning.forDestination("SABA"))
+        listOf("UGA", "RWA", "USA", "JPN", "BGD", "TUR", "ARE", "MAR").forEach { key ->
+            val trip = Visit(key, date, "POL", esim = true)
+            assertEquals(Verdict.RISK, verdict(key), key)
+            assertEquals(COVERAGE_SOURCE, rules.source(key))
+            assertEquals(Verdict.UNKNOWN, rules.decide(trip.copy(line = "FRA"), date).verdict)
+            assertEquals(Verdict.CHECK, rules.decide(trip.copy(alternativeTariff = true), date).verdict)
+            assertEquals(Verdict.UNKNOWN, rules.decide(trip, LocalDate(2027, 4, 1)).verdict)
+            val pack = Allowance("POL", setOf(key), date, date, 2000, date)
+            assertFalse(rules.decide(trip.copy(allowance = pack), date).compareEsim)
+        }
+        assertEquals(Verdict.CHECK, verdict("ENGLAND"))
+        assertEquals(Verdict.CHECK, verdict("NORTHERN_CYPRUS"))
         assertEquals(Verdict.INCLUDED, verdict("MAF"))
         assertEquals(Verdict.INCLUDED, verdict("NLD"))
         assertEquals(Verdict.UNKNOWN, verdict("BES"))
         listOf("SXM", "SABA", "BONAIRE", "SINT_EUSTATIUS", "ABW", "CUW", "BLM").forEach {
             assertEquals(Verdict.RISK, verdict(it), it)
         }
-        assertEquals(mapOf(Verdict.INCLUDED to 37, Verdict.CHECK to 6, Verdict.RISK to 12, Verdict.UNKNOWN to 215),
+        assertEquals(mapOf(Verdict.INCLUDED to 37, Verdict.CHECK to 34, Verdict.RISK to 190, Verdict.UNKNOWN to 9),
             known.groupingBy { verdict(it) }.eachCount())
     }
 

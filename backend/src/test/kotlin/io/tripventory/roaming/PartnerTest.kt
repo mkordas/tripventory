@@ -5,6 +5,24 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
 
 class PartnerTest {
+    @Test fun campaignIsScopedAndReconcilesLateRefunds() {
+        val header = "partner,transaction,item,revision,stage,minor,currency,ref\n"
+        val rights = setOf("AIRALO/WEB_TEST", "AIRALO/IOS_TEST")
+        fun parse(row: String) = Revenue.parse(header + row, mapOf("campaign" to "ref"), rights)
+        val approval = "AIRALO,SYNTH,TEST,1,APPROVED,800,PLN,"
+        val payment = parse(approval + "WEB_TEST")
+        val adjustment = parse("AIRALO,SYNTH,TEST,2,REVERSED,300,PLN,")
+        assertTrue(Revenue.summarize(adjustment).single().campaigns.isEmpty())
+        val result = Revenue.summarize(adjustment + payment + payment + parse(approval)).single()
+        assertEquals(listOf(CampaignRevenue("WEB_TEST", 500L)), result.campaigns)
+        assertEquals(0L, result.unattributedMinor)
+        assertEquals(800L, Revenue.summarize(parse(approval + "UNKNOWN")).single().unattributedMinor)
+        assertNull(parse(approval.replace("AIRALO", "MOBIMATTER") + "WEB_TEST").single().campaign)
+        assertThrows(IllegalArgumentException::class.java) {
+            Revenue.summarize(payment + parse(approval + "IOS_TEST"))
+        }
+    }
+
     @Test fun settlement() {
         val header = "partner,transaction,item,revision,stage,minor,currency"
         val approval = "AIRALO,SYNTH,TEST,1,APPROVED,800,PLN"

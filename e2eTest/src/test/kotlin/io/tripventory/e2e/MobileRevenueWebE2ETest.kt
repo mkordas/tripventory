@@ -13,7 +13,9 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `mobile revenue reconciles both programmes`() = withFailureArtifact {
         page.setViewportSize(390, 844)
-        reconcile(phone = true)
+        reconcile()
+        captureEvidence("mobile-campaign-phone", stable = true)
+        resetCampaign()
         captureEvidence("mobile-revenue-corrected-phone", stable = true)
     }
 
@@ -21,17 +23,20 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `desktop revenue reconciles both programmes`() = withFailureArtifact {
         page.setViewportSize(1440, 1000)
-        reconcile(phone = false)
+        reconcile()
+        captureEvidence("mobile-campaign-wide", stable = true)
+        resetCampaign()
         captureEvidence("mobile-revenue-corrected-wide", stable = true)
     }
 
-    private fun reconcile(phone: Boolean) {
+    private fun reconcile() {
         val root = "$webBaseUrl/api/v1/admin/reference"
         val panel = File("../backend/src/main/resources/admin/mobile.html").readText()
         var saved = false
         val report = listOf("AIRALO", "MOBIMATTER").joinToString(",", "[", "]") {
             """{"partner":"$it","currency":"PLN","pendingMinor":0,"approvedMinor":800,
-                "reversedMinor":300,"paidMinor":800,"netMinor":500,"outstandingMinor":-300}"""
+                "reversedMinor":300,"paidMinor":800,"netMinor":500,"outstandingMinor":-300,
+                "campaigns":[{"campaign":"WEB_TEST","netMinor":500}],"unattributedMinor":0}"""
         }
         page.onDialog { it.accept() }
         page.route("$root/**") { route ->
@@ -56,9 +61,9 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
         }
         page.navigate("$root/mobile")
         assertThat(page.locator("#ledger")).containsText("No statements")
-        page.locator("#csv").fill("partner,transaction,item,revision,stage,amount,currency\n" +
+        page.locator("#csv").fill("partner,transaction,item,revision,stage,amount,currency,campaign\n" +
             listOf("AIRALO", "MOBIMATTER").joinToString("\n") {
-                "$it,SYNTH,TEST,1,APPROVED,800,PLN\n$it,SYNTH,TEST,2,PAID,800,PLN\n$it,SYNTH,TEST,3,REVERSED,300,PLN"
+                "$it,SYNTH,TEST,1,APPROVED,800,PLN,WEB_TEST\n$it,SYNTH,TEST,2,PAID,800,PLN,\n$it,SYNTH,TEST,3,REVERSED,300,PLN,"
             })
         page.locator("#mapping summary").click()
         page.locator("#column-minor").fill("amount")
@@ -74,6 +79,8 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
         assertThat(ledger.locator("tr")).hasCount(3)
         assertThat(ledger).containsText("MOBIMATTER")
         assertThat(ledger).containsText("5.00")
+        assertThat(ledger).containsText("WEB_TEST")
+        assertThat(ledger).containsText("Unattributed")
         assertThat(ledger).containsText("-PLN")
         page.locator("#cohort summary").click()
         val rates = page.locator("#rates")
@@ -91,11 +98,11 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
         rates.evaluate("e => { document.activeElement.blur(); e.scrollIntoView({block:'end'}) }")
         check(rates.evaluate("e => e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().bottom <= innerHeight + 1") == true)
         check(page.locator("#figures").evaluate("e => e.scrollWidth <= e.clientWidth") == true)
-        if (phone) {
-            captureEvidence("mobile-campaign-phone", stable = true)
-        } else {
-            captureEvidence("mobile-campaign-wide", stable = true)
-        }
+    }
+
+    private fun resetCampaign() {
+        val rates = page.locator("#rates")
+        val ledger = page.locator("#ledger")
         page.locator("#figures [name=eligible]").fill("2000")
         page.locator("#figures [name=approved]").fill("835")
         assertThat(rates).containsText("PLN 2.68")

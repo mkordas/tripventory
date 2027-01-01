@@ -5,7 +5,7 @@ import kotlinx.datetime.daysUntil
 
 enum class Verdict { INCLUDED, CHECK, RISK, UNKNOWN }
 enum class Network { LAND, ONBOARD, UNCONFIRMED }
-enum class Zone { EU, EEA, EXTENSION, CHECK, OCT }
+enum class Zone { EU, EEA, EXTENSION, CHECK, OCT, OUTSIDE }
 
 data class Allowance(
     val line: String,
@@ -41,7 +41,8 @@ data class Advice(
 
 const val EU_SOURCE = "https://digital-strategy.ec.europa.eu/en/policies/roaming"
 const val OCT_SOURCE = "https://international-partnerships.ec.europa.eu/countries/overseas-countries-and-territories_en"
-const val CHECKED = "2026-12-31"
+const val COVERAGE_SOURCE = "https://europa.eu/youreurope/citizens/consumers/internet-telecoms/mobile-roaming-costs/index_en.htm"
+const val CHECKED = "2027-01-01"
 private val extension = LocalDate(2026, 1, 1)
 
 
@@ -61,7 +62,8 @@ class RoamingRules private constructor(private val zones: Map<String, Zone>, pri
                     require(key.matches(Regex("[A-Z_]+")) && zones.put(key, zone) == null)
                 }
             }
-            require(zones.values.toSet() == Zone.entries.toSet())
+            // Older installed catalogues lack OUTSIDE. Unlisted keys must remain unknown.
+            require(zones.values.containsAll(Zone.entries.filterNot { it == Zone.OUTSIDE }))
             return RoamingRules(zones, dates)
         }
     }
@@ -71,7 +73,11 @@ class RoamingRules private constructor(private val zones: Map<String, Zone>, pri
         return minOf(origin, deadlines[visit.destination] ?: origin)
     }
 
-    fun source(key: String) = if (zones[key] == Zone.OCT) OCT_SOURCE else EU_SOURCE
+    fun source(key: String) = when (zones[key]) {
+        Zone.OCT -> OCT_SOURCE
+        Zone.OUTSIDE, Zone.CHECK -> COVERAGE_SOURCE
+        else -> EU_SOURCE
+    }
 
     /** A package valid on arrival may still expire before the end of the selected stay. */
     fun forStay(visit: Visit, today: LocalDate, days: Int): Advice {
@@ -112,10 +118,12 @@ class RoamingRules private constructor(private val zones: Map<String, Zone>, pri
             sim == destination -> Verdict.UNKNOWN
             standard -> Verdict.INCLUDED
             target == Zone.OCT -> Verdict.RISK
+            target == Zone.OUTSIDE && sim == "POL" && day >= LocalDate(2027, 1, 1) -> Verdict.RISK
             target == Zone.CHECK || target == Zone.EXTENSION -> Verdict.CHECK
             else -> Verdict.UNKNOWN
         }
         val compare = network == Network.LAND && esim == true && !alreadyConnected &&
+            !sim.isNullOrBlank() && destination.isNotBlank() && sim != destination &&
             (shortage || verdict == Verdict.RISK || alternativesRequested)
         Advice(verdict, onboard, shortage, stale, compare, active != null)
     }

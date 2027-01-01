@@ -198,7 +198,7 @@ internal fun MobileComparison(
                         }.getOrNull()
                         val second = Clock.System.now().epochSeconds
                         if (OfflineMode.disconnected.value || authorized == null ||
-                            !offer.confirmedBy(authorized, second)) {
+                            !offer.confirmedBy(authorized, second) || chosen.any { !it.confirmedBy(authorized, second) }) {
                             failed = authorized == null
                             offers = authorized.orEmpty()
                             now = second
