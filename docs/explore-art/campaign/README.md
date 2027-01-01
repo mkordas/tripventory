@@ -594,3 +594,13 @@ Factual reinspection confirmed the dark gun barrels in the restored Fort Charles
 - 73 JVM tests passed. The preview resolves 1468 keys and opens 171 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv879-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Kept Machu Picchu unchanged. Revised Puebla's forecourt, the shallow Hospicio Cabañas dome, Portobelo's wooded backdrop and the vaulted crest of Dieste's church after factual comparison. G4 missed three of the 38 new drawings. A second independent reviewer recognized the oblique balconies in Lima, two excavated chambers at Joya de Cerén and the bridge and gateway of Colonia del Sacramento. The prior misses remain in the evidence. All 39 earlier shards passed. The JVM preview loaded 1,468 keys and exercised 171 map and detail pairs, including the Barragán house, Teotihuacan, Chankillo and the Nazca Lines.
+
+## G5-03
+
+[Owner decision 03](G5-03.tsv) covers all 449 remaining drawings from TV-865 position 17 through TV-879 position 39. The manifest excludes previously approved golden works. Check evidence and hashes before recording approval.
+
+Review evidence is filed under the numbered directories in this campaign. No merge or release authorization is implied.
+
+## TV-901
+
+[Audit](../../implementation/status/TV-901.md) · [All 1,474 keys and evidence digests](TV-901.tsv). Six owner exclusions remain in the canonical denominator. The final gate remains open.

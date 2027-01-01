@@ -3179,7 +3179,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** Scoped validator negative fixtures + real phone and desktop gallery for a featured original and an unfeatured fallback; existing full-validator contract tests still pass.
 
 ### TV-901 - Complete the full-catalogue original-art audit
-**PLANNED** · Med · S · P2 · Depends: TV-837, TV-838, TV-839, TV-840, TV-841, TV-842, TV-843, TV-844, TV-845, TV-846, TV-847, TV-848, TV-849, TV-850, TV-851, TV-852, TV-853, TV-854, TV-855, TV-856, TV-857, TV-858, TV-859, TV-860, TV-861, TV-862, TV-863, TV-864, TV-865, TV-866, TV-867, TV-868, TV-872, TV-873, TV-874, TV-875, TV-876, TV-877, TV-878, TV-879 · Lanes: catalogue-art/coverage
+**IN_PROGRESS** · Med · S · P2 · Depends: TV-837, TV-838, TV-839, TV-840, TV-841, TV-842, TV-843, TV-844, TV-845, TV-846, TV-847, TV-848, TV-849, TV-850, TV-851, TV-852, TV-853, TV-854, TV-855, TV-856, TV-857, TV-858, TV-859, TV-860, TV-861, TV-862, TV-863, TV-864, TV-865, TV-866, TV-867, TV-868, TV-872, TV-873, TV-874, TV-875, TV-876, TV-877, TV-878, TV-879 · Lanes: catalogue-art/coverage
+- **Evidence:** [TV-901](status/TV-901.md) · [Full edition audit](../explore-art/campaign/TV-901.tsv).
 - **Run:** art · Why: runs the existing final validator over every shard.
 - **Tier:** Med, because the existing `--final` gate defines done.
 - **Contract:** [Quality gates](../architecture/EXPLORE_ARCHITECTURE.md#quality-gates), OD-58.

@@ -607,6 +607,30 @@
       "throughTicket": "TV-877",
       "reason": "Last independently verified GitHub snapshot before this local tracker update. Owner authorized campaign pushes and draft PR updates without merging."
     },
-    "nextDecision": "G5-03"
+    "nextDecision": "G5-03",
+    "active": {
+      "id": "G5-03",
+      "count": 449,
+      "manifest": "G5-03.tsv",
+      "firstKey": "unesco-1193",
+      "lastKey": "unesco-658"
+    },
+    "carryOver": []
+  },
+  "audit": {
+    "ticket": "TV-901",
+    "status": "in_progress",
+    "canonical": 1474,
+    "reviewed": 1468,
+    "failedKeys": [
+      "sight-iceland",
+      "sight-malta",
+      "sight-svalbard",
+      "sight-cuba",
+      "sight-jamaica",
+      "sight-saint-lucia"
+    ],
+    "final": "failed",
+    "ledger": "TV-901.tsv"
   }
 }
