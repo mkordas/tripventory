@@ -132,7 +132,9 @@ class PulseWorker(
             if (!fresh) return@execute null
             val prior = (row["prior"] as? String)?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) }
             val revision = (row["revision"] as Long) + 1
-            val oldKey = registrationKey(prior?.registration)
+            val oldKey = registrationKey(prior?.registration)?.takeUnless {
+                prior?.assignedAt?.let { now.toEpochMilli() - it >= config.retentionHours * 3600000L } == true
+            }
             val patch = if (data.providerDepartureUtc != null && data.registration == null &&
                 data.operationalStatus in setOf(null, "SCHEDULED", "BOARDING") && prior?.assignedAt?.let {
                     now.toEpochMilli() - it in 0 until config.retentionHours * 3600000L
@@ -218,6 +220,8 @@ class PulseWorker(
         val hours = if (config.storageAllowed) config.retentionHours else 0
         jdbc.update("DELETE FROM pulse_change WHERE occurred_at<=now()-? * interval '1 hour'", hours)
         jdbc.update("UPDATE pulse_occurrence SET reading=NULL WHERE reading IS NOT NULL AND observed_at<=now()-? * interval '1 hour'", hours)
+        jdbc.update("""UPDATE pulse_occurrence SET reading=reading-'radar'-'rotations'-'forecast'-'assignedAt'-'registration'-'aircraftModel'
+            WHERE (reading->>'assignedAt')::bigint <= extract(epoch FROM now()-? * interval '1 hour') * 1000""", hours)
         // A subsequent status update never extends retention of older movement facts.
         jdbc.update("""UPDATE pulse_occurrence SET reading=reading-'radar'-'rotations'-'forecast'
             WHERE (reading->'radar'->>'historyUntil')::bigint <= extract(epoch FROM now()) * 1000 OR reading->'radar'->>'observed' IS NOT NULL AND

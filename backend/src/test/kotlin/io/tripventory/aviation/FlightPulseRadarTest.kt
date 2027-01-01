@@ -5,6 +5,9 @@ import io.tripventory.shared.api.RadarLegDto
 import java.time.Instant
 import io.tripventory.aviation.infrastructure.aerodatabox.radarPosition
 import kotlin.test.*
+import io.tripventory.aviation.pulse.*
+import io.tripventory.shared.api.FlightDetailTimesDto
+import io.tripventory.shared.api.RadarPositionDto
 
 class FlightPulseRadarTest {
     @Test
@@ -18,6 +21,44 @@ class FlightPulseRadarTest {
         assertNull(fix("""{"lat":44,"lon":181,"reportedAtUtc":"$at"}"""))
         assertEquals(123.0, fix("""{"lat":42,"lon":11,"track":{"deg":123},"reportedAtUtc":"$at"}""")?.heading)
         assertEquals(0.0, fix("""{"lat":0,"lon":11,"reportedAtUtc":"$at"}""")?.latitude)
+    }
+
+    @Test fun sparseChecksDoNotRefreshHistoryOrAStaleFix() {
+        val departure = Instant.parse("2030-03-31T01:30:00Z")
+        val arrival = departure.plusSeconds(7200)
+        var at = departure.minusSeconds(21600)
+        val stamp = at.toEpochMilli()
+        val leg = RadarLegDto("ZZ123", "BIO", "MXP", stamp - 3600000, scheduledArrival = stamp + 600000,
+            stand = stamp + 600000, status = "DEPARTED", updated = stamp,
+            position = RadarPositionDto(44.0, 3.0, stamp - 300000))
+        val decision = rotation(listOf(leg), "MXP", departure, stamp)
+        val data = FlightDetailTimesDto(registration = "SYN-TH", assignedAt = stamp,
+            aircraftModel = "A320", confirmedOperator = "ZZ")
+        val turn = RadarTurn().apply {
+            airport = "MXP"
+            operatorCode = "ZZ"
+            model = "A320"
+            source = "synthetic"
+            sample = 30
+            validUntil = departure
+            low = 30
+            typical = 35
+            high = 40
+        }
+        val value = data.withRotation(decision, departure, "MXP", at, listOf(turn))
+        assertTrue(value.rotations.isEmpty())
+        val noFix = decision.copy(legs = listOf(leg.copy(position = null)))
+        assertTrue(data.withRotation(noFix, departure, "MXP", at, listOf(turn)).rotations.isNotEmpty())
+        turn.sample = 29
+        assertTrue(data.withRotation(noFix, departure, "MXP", at, listOf(turn)).rotations.isEmpty())
+        while (at <= departure.plusSeconds(1800)) {
+            val history = requireNotNull(value.project(at.toEpochMilli(), 7, false))
+            assertEquals(stamp, history.radar?.observed)
+            assertNull(history.forecast)
+            assertFalse(history.radar!!.inbound)
+            at = requireNotNull(nextPulseCheck(at, departure, arrival, null, 0))
+        }
+        assertNull(value.project(stamp + 7 * 3600000, 7, false))
     }
 
     @Test fun correctionsAndContinuityBeforeTruncation() {

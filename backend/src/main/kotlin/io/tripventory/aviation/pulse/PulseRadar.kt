@@ -50,10 +50,12 @@ class PulseRadar(
         // One initial automatic lookup and one final check. Swaps still share the lifetime ceiling.
         if (!manual && previous != null && previous.source != "PULSE" && job.departure > now.plusSeconds(5400)) return data.copy(radar = previous)
         val current = read(job, client, tail, date) ?: return data
-        var result = rotation(current.second, origin, job.departure, current.first)
+        // The matched provider time may precede the imported departure after a timetable correction.
+        val cutoff = minOf(job.departure, data.providerDepartureUtc?.let(Instant::parse) ?: job.departure)
+        var result = rotation(current.second, origin, cutoff, current.first)
         if (result.reason in setOf("EMPTY", "GAP", "STATUS") && data.scheduledDeparture!!.substring(11, 13).toInt() < 6) {
             read(job, client, tail, date.minusDays(1))?.let {
-                result = rotation(it.second + current.second, origin, job.departure, maxOf(it.first, current.first))
+                result = rotation(it.second + current.second, origin, cutoff, maxOf(it.first, current.first))
             }
         }
         count(result.reason ?: "matched")
@@ -70,12 +72,15 @@ class PulseRadar(
             WHERE pulse_radar_cache.expires_at<=clock_timestamp()""", key, token)
         if (claimed == 0) {
             // Wait outside any transaction. Cache and consent are checked again on every pass.
-            for (retry in 1..30) {
+            for (retry in 1..301) {
                 val waiting = jdbc.queryForObject("""SELECT EXISTS(SELECT 1 FROM pulse_radar_cache
                     WHERE cache_key=? AND lease IS NOT NULL AND expires_at>now())""", Boolean::class.java, key)
                 if (waiting != true) break
-                if (retry == 30) return null
-                Thread.sleep(100)
+                if (jdbc.queryForObject("""SELECT EXISTS(SELECT 1 FROM pulse_occurrence o WHERE
+                        o.occurrence_id=? AND o.lease_id=? AND o.leased_until>now() AND EXISTS(SELECT 1 $ACTIVE
+                        AND w.user_id=? AND w.flight_id=? AND w.revision=? AND w.segment_version=?))""",
+                        Boolean::class.java, job.occurrence, job.lease, job.owner, job.flight, job.watch, job.version) != true) return null
+                Thread.sleep(500)
             }
             val hit = jdbc.query("""SELECT fetched_at,movements::text FROM pulse_radar_cache
                 WHERE cache_key=? AND lease IS NULL AND movements IS NOT NULL AND expires_at>now()""",
@@ -127,7 +132,7 @@ internal fun FlightDetailTimesDto.withRotation(
 ): FlightDetailTimesDto {
     val leg = result.predecessor?.let(result.legs::getOrNull) ?: result.legs.lastOrNull()
     val stand = leg?.stand
-    if (!result.inbound || stand == null || registration == null || leg.to != origin ||
+    if (!result.usableForForecast(now.toEpochMilli()) || !result.inbound || stand == null || registration == null || leg.to != origin ||
         now.toEpochMilli() - result.observed !in 0 until 300000L) return copy(radar = result)
     val cohort = cohorts.singleOrNull {
         it.airport == origin && it.operatorCode == confirmedOperator && it.model == aircraftModel &&
@@ -167,8 +172,16 @@ internal fun FlightDetailTimesDto.keepFeedHistory(
     return copy(radar = evidence.copy(legs = history, inbound = false, reason = "HISTORY", turnLow = null, turnTypical = null, turnHigh = null, predecessor = null))
 }
 
+private fun AircraftRadarDto.usableForForecast(now: Long) = legs.none { leg ->
+    leg.status == "DEPARTED" && listOfNotNull(leg.updated, leg.position?.reportedAt).any { now - it !in 0 until 300000L }
+}
+
 /** Never give a previous client expired operational fields in a freshly stamped reading. */
 internal fun FlightDetailTimesDto.project(now: Long, hours: Int, valid: Boolean): FlightDetailTimesDto? {
+    if (assignedAt?.let { now - it >= hours * 3600000L } == true) {
+        return if (!valid) null else copy(registration = null, aircraftModel = null, radar = null,
+            assignedAt = null, rotations = emptyList(), forecast = null)
+    }
     val evidence = radar?.takeIf { now < (it.historyUntil ?: (it.observed + hours * 3600000L)) &&
         now - it.observed in 0 until hours * 3600000L }
     if (!valid) {
@@ -183,7 +196,7 @@ internal fun FlightDetailTimesDto.project(now: Long, hours: Int, valid: Boolean)
             radar = evidence.copy(legs = history, inbound = false, reason = "HISTORY", predecessor = null,
                 turnLow = null, turnTypical = null, turnHigh = null))
     }
-    val recent = evidence == null && radar == null || evidence != null && now - evidence.observed in 0 until 300000L
+    val recent = evidence == null && radar == null || evidence != null && evidence.usableForForecast(now) && now - evidence.observed in 0 until 300000L
     return copy(radar = evidence, rotations = if (recent) rotations else emptyList(),
         forecast = forecast?.takeIf { recent && now - it.issued in 0 until 300000L })
 }

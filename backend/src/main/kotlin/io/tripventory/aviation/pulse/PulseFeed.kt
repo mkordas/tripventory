@@ -36,7 +36,7 @@ data class PulseSignal(
 
 internal fun PulseSignal.merge(
     prior: FlightDetailTimesDto?, start: Instant, end: Instant, origin: String, destination: String,
-    fromZone: ZoneId, toZone: ZoneId, now: Instant,
+    fromZone: ZoneId, toZone: ZoneId, now: Instant, retentionHours: Int = 1,
 ): FlightDetailTimesDto {
     fun local(at: Instant, zone: ZoneId) = at.atZone(zone).toLocalDateTime().toString()
     require(status == null || status in setOf("SCHEDULED","BOARDING","CANCELLED","DIVERTED","RETURNED","DEPARTED","ARRIVED"))
@@ -45,7 +45,7 @@ internal fun PulseSignal.merge(
     val stopped = state in setOf("CANCELLED","DIVERTED","RETURNED","ARRIVED")
     fun field(key: String, value: String?, old: String?) = if (stopped || key in clear) null else value ?: old
     val oldStamp = prior?.assignedAt ?: prior?.observedAtUtc?.let { Instant.parse(it).toEpochMilli() }
-    val oldTail = prior?.registration?.takeIf { oldStamp != null && oldStamp <= now.toEpochMilli() }
+    val oldTail = prior?.registration?.takeIf { oldStamp != null && now.toEpochMilli() - oldStamp in 0 until retentionHours * 3600000L }
     val tail = field("TAIL", registration, oldTail)
     val assignedAt = if (registration != null) observed else oldStamp
     val tailFresh = assignedAt != null && now.toEpochMilli() - assignedAt in 0 until 300000L
@@ -60,7 +60,9 @@ internal fun PulseSignal.merge(
     } && it.zipWithNext().all { (a,b) -> a.to == b.from && a.expectedStand < b.expectedStand } &&
         it.lastOrNull()?.to == origin }.orEmpty()
     val radar = if (keepRotation) prior?.radar else if (legs.isNotEmpty()) AircraftRadarDto(
-        "PULSE", observed, inbound = true, turnLow = turn?.low, turnTypical = turn?.typical, turnHigh = turn?.high,
+        "PULSE", observed, legs = legs.map {
+            RadarLegDto(it.number, it.from, it.to, null, it.scheduledStand, it.expectedStand)
+        }, decisionVersion = 1, predecessor = legs.lastIndex, inbound = true, turnLow = turn?.low, turnTypical = turn?.typical, turnHigh = turn?.high,
     ) else null
     val previous = legs.lastOrNull()?.takeIf { it.expectedStand >= now.minusSeconds(21600).toEpochMilli() }
     fun time(key: String, at: Long?, old: String?): Instant? {
@@ -121,7 +123,7 @@ class PulseFeed(private val config: PulseConfig, private val jdbc: JdbcTemplate,
         }, event.leg, java.sql.Timestamp.from(at)).singleOrNull() ?: return
         val candidate = flights.findByIdForUser(job.owner, job.flight)?.candidate ?: return
         val data = event.merge(prior, job.departure, job.arrival, candidate.originIata, candidate.destinationIata,
-            candidate.scheduledDeparture.zoneId, candidate.scheduledArrival.zoneId, now)
+            candidate.scheduledDeparture.zoneId, candidate.scheduledArrival.zoneId, now, config.retentionHours)
         jdbc.update("UPDATE pulse_occurrence SET lease_id=?,leased_until=now()+interval '1 minute' WHERE occurrence_id=?",
             lease,job.occurrence)
         worker.finish(job, data.copy(segmentVersion = job.version))

@@ -33,6 +33,12 @@ class FlightPulseFeedTest {
         assertNull(noTurn.forecast)
         val patch = PulseSignal("TEST", now.toEpochMilli(), terminal = "2")
         assertEquals(listOf(previous), state(patch, noTurn).rotations)
+        val later = now.plusSeconds(3600)
+        val gateOnly = patch.copy(observed = later.toEpochMilli()).merge(first, start, end, "MXP", "ALC",
+            ZoneOffset.UTC, ZoneOffset.UTC, later, retentionHours = 1)
+        assertNull(gateOnly.registration)
+        assertNull(gateOnly.radar)
+        assertNull(gateOnly.forecast)
         assertTrue(state(patch.copy(clear = setOf("TAIL")), noTurn).rotations.isEmpty())
         assertNull(state(patch.copy(registration = "SYNTH2"), first).radar)
         assertNull(state(patch.copy(status = "DEPARTED"), first).forecast)
