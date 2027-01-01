@@ -88,29 +88,44 @@ internal class RoadCaptureSession(
         }
     }
 
-    suspend fun finish(api: RoadTripApi) = finish { id -> api.stopRecording(id) }
+    suspend fun finish(api: RoadTripApi) = finish { id ->
+        val stopped = api.stopRecording(id)
+        check(stopped.id == id && stopped.status == "COMPLETED" && stopped.captureMode == "GPS_RECORDING")
+    }
 
     internal suspend fun finish(stopRecording: suspend (String) -> Unit) {
         check(accountCurrent()) { "GPS account changed" }
         val id = checkNotNull(trip).id
         check(!finishing) { "GPS stop already in progress" }
         finishing = true
-        stop()
-        val version = generation
+        val version = generation + 1
         fun current() = accountCurrent() && generation == version && trip?.id == id && !running && finishing
         try {
+            stop()
             writes.withLock { /* Drain callbacks accepted before stop. */ }
             upload?.join()
             check(current())
-            // Validate queued payloads before transport could discard malformed commands.
-            queuedTrackPoints(id)
+            // Validate the queue before transport could discard malformed commands.
+            val pending = queueForStop(id)
             check(current())
-            sync()
+            if (pending.conflicted) throw RoadStopBlocked(RoadStopBlock.QUEUE_CONFLICT)
+            if (pending.points.isNotEmpty()) {
+                // A failed unrelated sync must not block stopping a fully uploaded recording.
+                // Only send stop after this trip's own durable queue has drained.
+                cancellableRunCatching { sync() }
+                check(current())
+                val remaining = queueForStop(id)
+                if (remaining.conflicted) throw RoadStopBlocked(RoadStopBlock.QUEUE_CONFLICT)
+                if (remaining.points.isNotEmpty()) throw RoadStopBlocked(RoadStopBlock.QUEUED_POINTS)
+            }
             check(current())
-            check(queuedTrackPoints(id).isEmpty())
+            cancellableRunCatching { stopRecording(id) }.getOrElse { failure ->
+                if (failure is ApiCallException) throw failure
+                // The server might have committed the stop even when its response was lost.
+                throw RoadStopBlocked(RoadStopBlock.UNCONFIRMED, failure)
+            }
             check(current())
-            stopRecording(id)
-            if (current()) clear()
+            clear()
         } finally {
             if (generation == version) finishing = false
         }
@@ -194,17 +209,27 @@ internal class RoadCaptureSession(
         }
     }
 
-    private suspend fun queuedTrackPoints(tripId: String): List<RoadTripTrackPointRequestDto> = offlineOutbox.pending()
-        .asSequence()
-        .filter { it.mutationType == "ROAD_TRIP_TRACK_APPEND" }
-        .map { mutation ->
-            // An unreadable track mutation might belong to this trip. Never finish or rewind through it.
-            offlineJson.decodeFromString<RoadTripTrackAppendOfflinePayload>(mutation.payloadJson).roadTripTrackAppend
-        }
-        .filter { it.tripId == tripId }
-        .flatMap { it.points.asSequence() }
-        .sortedBy { it.sequenceNo }
-        .toList()
+    private data class QueuedTrack(val points: List<RoadTripTrackPointRequestDto>, val conflicted: Boolean)
+
+    private suspend fun queuedTrack(tripId: String): QueuedTrack {
+        val relevant = offlineOutbox.pending().asSequence()
+            .filter { it.mutationType == "ROAD_TRIP_TRACK_APPEND" }
+            .map { mutation ->
+                // An unreadable track mutation might belong to this trip. Never finish or rewind through it.
+                mutation to offlineJson.decodeFromString<RoadTripTrackAppendOfflinePayload>(mutation.payloadJson).roadTripTrackAppend
+            }
+            .filter { (_, payload) -> payload.tripId == tripId }.toList()
+        // An empty pending append is malformed, not evidence that the route was uploaded.
+        require(relevant.all { it.second.points.isNotEmpty() })
+        return QueuedTrack(relevant.flatMap { it.second.points }.sortedBy { it.sequenceNo },
+            relevant.any { it.first.state == MutationState.CONFLICT })
+    }
+
+    private suspend fun queuedTrackPoints(tripId: String) = queuedTrack(tripId).points
+
+    private suspend fun queueForStop(tripId: String) = cancellableRunCatching { queuedTrack(tripId) }.getOrElse {
+        throw RoadStopBlocked(RoadStopBlock.LOCAL_QUEUE_UNREADABLE, it)
+    }
 
     private suspend fun queuePoint(tripId: String, point: RoadTripTrackPointRequestDto, stillAllowed: () -> Boolean): Boolean {
         val payload = offlineJson.encodeToString(RoadTripTrackAppendOfflinePayload(RoadTripTrackAppendPayload(tripId, listOf(point))))

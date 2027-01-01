@@ -672,10 +672,19 @@ fun RoadTripPanel(
                         onClick = {
                             busy = true
                             scope.launch {
+                                errorMessage = null
+                                serverError = null
                                 cancellableRunCatching { capture.finish(api) }.onSuccess {
                                     statusMessage = strings.text(UiTextWorld.GPS_TRACK_SAVED)
                                     refresh()
-                                }.onFailure { errorMessage = strings.text(UiTextWorld.STOP_RECORDING_FAILED) }
+                                }.onFailure {
+                                    val shown = roadCaptureStopError(it, strings)
+                                    serverError = shown
+                                    errorMessage = shown.message
+                                    // The recording may have been removed or completed elsewhere.
+                                    // Refresh only from the authorized server; never delete local samples.
+                                    if (it is ApiCallException && it.statusCode == 404) refresh()
+                                }
                                 busy = false
                             }
                         },

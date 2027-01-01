@@ -5,6 +5,7 @@ import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.RoadTripDistanceMethodology
+import io.tripventory.shared.api.RoadRecordingStopConflict
 import io.tripventory.shared.domain.ActivityId
 import io.tripventory.shared.domain.ActivityInterval
 import io.tripventory.shared.domain.ActivityKind
@@ -232,12 +233,13 @@ class RoadTripService(
     /** A trip with a time range may not overlap any other dated activity; a layover between flights is free time, so it is allowed. */
     private fun requireNoTimelineOverlap(
         userId: UUID, activityId: UUID, mode: TravelMode, range: TemporalRange,
-        message: String = "This road trip overlaps another activity in your timeline. Review the dates and times before saving it."
+        message: String = "This road trip overlaps another activity in your timeline. Review the dates and times before saving it.",
+        conflictKind: String? = null
     ) {
         val candidate = ActivityInterval(ActivityId(activityId.toString()), UserId(userId.toString()), mode.activityKind, ActivityStatus.COMPLETED, range)
         val existing = repository.findOccupiedIntervals(userId, activityId)
         val relations = repository.findActivityRelations(userId)
-        if (TimelineValidator.findUnexplainedOverlaps(candidate, existing, relations).isNotEmpty()) throw ConflictException(message)
+        if (TimelineValidator.findUnexplainedOverlaps(candidate, existing, relations).isNotEmpty()) throw ConflictException(message, conflictKind)
     }
 
     private fun validateCityStopDates(cityStops: List<HistoricalCityStopInput>, startsOn: LocalDate?, endsOn: LocalDate?) {
@@ -351,17 +353,22 @@ class RoadTripService(
         // Match the same per-user lock used by flight writes before checking the shared timeline.
         timelineLock.lockIfExists(userId)
         val active = repository.lockActiveRecording(tripId, userId) ?: throw NotFoundException("Active GPS recording was not found")
-        if (active.status != "RECORDING" || active.captureMode != "GPS_RECORDING") {
-            throw NotFoundException("Active GPS recording was not found")
-        }
+        if (active.captureMode != "GPS_RECORDING") throw NotFoundException("Active GPS recording was not found")
+        // A lost stop response can be retried on the same owned, non-deleted GPS trip.
+        // Never shift the already committed interval, touch another recording, or restore a deleted trip.
+        if (active.status == "COMPLETED") return get(userId, tripId, languageTag = languageTag)
+        if (active.status != "RECORDING") throw NotFoundException("Active GPS recording was not found")
         val pointCount = repository.countTrackPoints(tripId, userId)
-        if (pointCount == 0L) throw ConflictException("The recording has no GPS samples. Keep recording or delete this empty session.")
+        if (pointCount == 0L) throw ConflictException(
+            "The recording has no GPS samples. Keep recording or delete this empty session.", RoadRecordingStopConflict.EMPTY
+        )
         val endedAt = Instant.now()
         val startedAt = active.startedAt
         val finalEnd = if (endedAt.isBefore(startedAt)) startedAt.plusMillis(1) else endedAt
         requireNoTimelineOverlap(
             userId, active.activityId, active.travelMode, TemporalRange(startedAt.toEpochMilli(), finalEnd.toEpochMilli()),
-            "This recorded road trip overlaps another activity in your timeline. Review the conflicting activity before saving it."
+            "This recorded road trip overlaps another activity in your timeline. Review the conflicting activity before saving it.",
+            RoadRecordingStopConflict.TIMELINE_OVERLAP
         )
         val updated = repository.completeRecording(tripId, userId, finalEnd)
         if (updated != 1) throw ConflictException("The recording is already stopped or was not found")

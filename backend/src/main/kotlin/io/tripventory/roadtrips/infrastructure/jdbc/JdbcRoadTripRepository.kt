@@ -189,7 +189,7 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
     }
 
     override fun lockActiveRecording(tripId: UUID, userId: UUID): ActiveRecording? = jdbc.query(
-        "SELECT status, capture_mode, travel_mode, started_at, activity_id FROM road_trip_entry WHERE id = ? AND user_id = ? AND $TRIP_ACTIVITY_IS_ACTIVE FOR UPDATE",
+        "SELECT status, capture_mode, travel_mode, started_at, activity_id FROM road_trip_entry WHERE id = ? AND user_id = ? AND capture_mode = 'GPS_RECORDING' AND $TRIP_ACTIVITY_IS_ACTIVE FOR UPDATE",
         { rs, _ -> ActiveRecording(
             rs.getString("status"), rs.getString("capture_mode"), TravelMode.valueOf(rs.getString("travel_mode")),
             rs.getTimestamp("started_at").toInstant(), rs.getObject("activity_id", UUID::class.java)
