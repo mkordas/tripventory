@@ -4,7 +4,7 @@ The registry and briefs define the active edition. The older 1,480 assignments i
 
 The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Validated and reviewed counts below reflect existing evidence in the registry, including [TV-890](../../implementation/status/TV-890.md). Approval counts include the accepted golden set and signed-off batches. Campaign review is separate from historical ticket status. See [resume state](state.json).
 
-From TV-842 onward the owner wants specific places only. Exclude whole countries and territories from future drawings. The six exclusions listed in [state](state.json) remain in the canonical registry without new artwork. The production queue covers 1,468 subjects. Keep prior decisions including Greenland. Individual islands and UNESCO properties remain eligible when the subject is a distinct place.
+Historical scope before G5-04. From TV-842 onward the owner wants specific places only. Exclude whole countries and territories from future drawings. The six exclusions listed in [state](state.json) remain in the canonical registry without new artwork. The production queue covers 1,468 subjects. Keep prior decisions including Greenland. Individual islands and UNESCO properties remain eligible when the subject is a distinct place.
 
 G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single final review of all remaining work, including 24 carried forward from TV-865. Finish each shard and record G1–G4 separately. Existing approvals do not count towards the interval. Use the ordered [review queue](state.json) and its evidence commits to identify the exact pending versions. A change of review cadence is not approval.
 
@@ -38,18 +38,18 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 26 | TV-862 | unesco-cultural/18 | 40 | 40 | 40 | 40 | 40 | [Approved](26/approval.json) · [Ticket](../../implementation/status/TV-862.md) |
 | 27 | TV-863 | unesco-natural/01 | 38 | 38 | 38 | 38 | 38 | [Approved](27/approval.json) · [Ticket](../../implementation/status/TV-863.md) |
 | 28 | TV-864 | unesco-natural/02 | 40 | 40 | 40 | 40 | 40 | [Approved](28/approval.json) · [Ticket](../../implementation/status/TV-864.md) |
-| 29 | TV-865 | unesco-natural/03 | 40 | 40 | 40 | 40 | 16 | [16 approved, 24 pending](29/approval-G5-02.json) · [Ticket](../../implementation/status/TV-865.md) |
-| 30 | TV-866 | unesco-natural/04 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-866.md) |
-| 31 | TV-867 | unesco-natural/05 | 38 | 38 | 38 | 38 | 3 | [Awaiting owner review](../../implementation/status/TV-867.md) |
-| 32 | TV-868 | unesco-natural/06 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-868.md) |
-| 33 | TV-872 | unesco-cultural/19 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-872.md) |
-| 34 | TV-873 | unesco-cultural/20 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-873.md) |
-| 35 | TV-874 | unesco-cultural/21 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-874.md) |
-| 36 | TV-875 | unesco-cultural/22 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-875.md) |
-| 37 | TV-876 | unesco-cultural/23 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-876.md) |
-| 38 | TV-877 | unesco-cultural/24 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-877.md) |
-| 39 | TV-878 | unesco-cultural/25 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-878.md) |
-| 40 | TV-879 | unesco-cultural/26 | 39 | 39 | 39 | 39 | 1 | [Awaiting owner review](../../implementation/status/TV-879.md) |
+| 29 | TV-865 | unesco-natural/03 | 40 | 40 | 40 | 40 | 40 | [Approved](29/approval-G5-03.json) · [Ticket](../../implementation/status/TV-865.md) |
+| 30 | TV-866 | unesco-natural/04 | 40 | 40 | 40 | 40 | 40 | [Approved](30/approval.json) · [Ticket](../../implementation/status/TV-866.md) |
+| 31 | TV-867 | unesco-natural/05 | 38 | 38 | 38 | 38 | 38 | [Approved](31/approval.json) · [Ticket](../../implementation/status/TV-867.md) |
+| 32 | TV-868 | unesco-natural/06 | 40 | 40 | 40 | 40 | 40 | [Approved](32/approval.json) · [Ticket](../../implementation/status/TV-868.md) |
+| 33 | TV-872 | unesco-cultural/19 | 40 | 40 | 40 | 40 | 40 | [Approved](33/approval.json) · [Ticket](../../implementation/status/TV-872.md) |
+| 34 | TV-873 | unesco-cultural/20 | 39 | 39 | 39 | 39 | 39 | [Approved](34/approval.json) · [Ticket](../../implementation/status/TV-873.md) |
+| 35 | TV-874 | unesco-cultural/21 | 39 | 39 | 39 | 39 | 39 | [Approved](35/approval.json) · [Ticket](../../implementation/status/TV-874.md) |
+| 36 | TV-875 | unesco-cultural/22 | 39 | 39 | 39 | 39 | 39 | [Approved](36/approval.json) · [Ticket](../../implementation/status/TV-875.md) |
+| 37 | TV-876 | unesco-cultural/23 | 39 | 39 | 39 | 39 | 39 | [Approved](37/approval.json) · [Ticket](../../implementation/status/TV-876.md) |
+| 38 | TV-877 | unesco-cultural/24 | 39 | 39 | 39 | 39 | 39 | [Approved](38/approval.json) · [Ticket](../../implementation/status/TV-877.md) |
+| 39 | TV-878 | unesco-cultural/25 | 39 | 39 | 39 | 39 | 39 | [Approved](39/approval.json) · [Ticket](../../implementation/status/TV-878.md) |
+| 40 | TV-879 | unesco-cultural/26 | 39 | 39 | 39 | 39 | 39 | [Approved](40/approval.json) · [Ticket](../../implementation/status/TV-879.md) |
 
 TV-901 remains open until all 40 shards pass the final audit. At G5-02 preparation, TV-817 PRs #1261 and #1267 had merged and #1268 remained open. The ledger’s publication flag refers to release packaging. The draft PR is the review channel. Preserve the approved release pack until the publication gate passes.
 
@@ -459,7 +459,7 @@ Kept the golden Victoria Falls drawing unchanged. Revised the Wadi Wurayah drago
 
 ## TV-865
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/d1a6cc103eb7c9252c8ca6abe327947962747068) adds 40 drawings with 89 source citations. [Owner approval](29/approval-G5-02.json) covers 16 new drawings. The remaining 24 await G5-03.
+[Revision 1](https://github.com/mkordas/tripventory/commit/d1a6cc103eb7c9252c8ca6abe327947962747068) adds 40 drawings with 89 source citations. [Owner approval](29/approval-G5-02.json) covers 16 new drawings. [Owner approval](29/approval-G5-03.json) covers 24 new drawings.
 
 - [app](29/app.png) · [comparison-1](29/comparison-1.png) · [comparison-2](29/comparison-2.png) · [comparison-3](29/comparison-3.png) · [dark-1](29/dark-1.png) · [dark-2](29/dark-2.png) · [dark-3](29/dark-3.png) · [detail](29/detail.png) · [map](29/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-natural/03) cover 41 blind answers. The first reviewer matched 39 of 40 new icons.
@@ -476,7 +476,7 @@ Review evidence is filed under the numbered directories in this campaign. No mer
 
 ## TV-866
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/1f9dde757a5f47cceabee6de100d6669e02e4058) adds 39 drawings with 96 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/1f9dde757a5f47cceabee6de100d6669e02e4058) adds 39 drawings with 96 source citations. [Owner approval](30/approval.json) covers 39 new drawings.
 
 - [app](30/app.png) · [comparison-1](30/comparison-1.png) · [comparison-2](30/comparison-2.png) · [comparison-3](30/comparison-3.png) · [dark-1](30/dark-1.png) · [dark-2](30/dark-2.png) · [dark-3](30/dark-3.png) · [detail](30/detail.png) · [map](30/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-natural/04) cover 46 blind answers. The first reviewer matched 38 of 39 new icons.
@@ -487,7 +487,7 @@ The revised Pariou crater, solid basalt column caps, peat pool edges and Iluliss
 
 ## TV-867
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/191077e5018e568c83017ae1b961cf4033cb1cbe) adds 35 drawings with 79 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/191077e5018e568c83017ae1b961cf4033cb1cbe) adds 35 drawings with 79 source citations. [Owner approval](31/approval.json) covers 35 new drawings.
 
 - [app](31/app.png) · [comparison-1](31/comparison-1.png) · [comparison-2](31/comparison-2.png) · [comparison-3](31/comparison-3.png) · [dark-1](31/dark-1.png) · [dark-2](31/dark-2.png) · [dark-3](31/dark-3.png) · [detail](31/detail.png) · [map](31/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-natural/05) cover 38 blind answers. The first reviewer matched 32 of 35 new icons.
@@ -498,7 +498,7 @@ Reworked Salina’s broken crest, the dark surface of Black Lake and the mist at
 
 ## TV-868
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/dafd5fed01d12e9e02f91b1dfed000630ac0edcc) adds 40 drawings with 102 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/dafd5fed01d12e9e02f91b1dfed000630ac0edcc) adds 40 drawings with 102 source citations. [Owner approval](32/approval.json) covers 40 new drawings.
 
 - [app](32/app.png) · [comparison-1](32/comparison-1.png) · [comparison-2](32/comparison-2.png) · [comparison-3](32/comparison-3.png) · [dark-1](32/dark-1.png) · [dark-2](32/dark-2.png) · [dark-3](32/dark-3.png) · [detail](32/detail.png) · [map](32/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-natural/06) cover 41 blind answers. The first reviewer matched 39 of 40 new icons.
@@ -509,7 +509,7 @@ The Argentine and Brazilian falls use different viewpoints, a cataract overlook 
 
 ## TV-872
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/1d13256da71035da60dc869368c30c4ffcebfde2) adds 39 drawings with 84 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/1d13256da71035da60dc869368c30c4ffcebfde2) adds 39 drawings with 84 source citations. [Owner approval](33/approval.json) covers 39 new drawings.
 
 - [app](33/app.png) · [comparison-1](33/comparison-1.png) · [comparison-2](33/comparison-2.png) · [comparison-3](33/comparison-3.png) · [dark-1](33/dark-1.png) · [dark-2](33/dark-2.png) · [dark-3](33/dark-3.png) · [detail](33/detail.png) · [map](33/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/19) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
@@ -520,7 +520,7 @@ Genoa’s rusticated masonry and Pompeii’s fluted column stumps were restored 
 
 ## TV-873
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/844aac1665f1630f58998c6722c273f3d332fb91) adds 39 drawings with 87 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/844aac1665f1630f58998c6722c273f3d332fb91) adds 39 drawings with 87 source citations. [Owner approval](34/approval.json) covers 39 new drawings.
 
 - [app](34/app.png) · [comparison-1](34/comparison-1.png) · [comparison-2](34/comparison-2.png) · [comparison-3](34/comparison-3.png) · [dark-1](34/dark-1.png) · [dark-2](34/dark-2.png) · [dark-3](34/dark-3.png) · [detail](34/detail.png) · [map](34/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/20) cover 41 blind answers. The first reviewer matched 37 of 39 new icons.
@@ -531,7 +531,7 @@ Moved the crossing roads forward in Beemster. Changed Malbork’s aerial courtya
 
 ## TV-874
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/5aa8a871367ba4f73583521d38979315fcfd2e45) adds 39 drawings with 95 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/5aa8a871367ba4f73583521d38979315fcfd2e45) adds 39 drawings with 95 source citations. [Owner approval](35/approval.json) covers 39 new drawings.
 
 - [app](35/app.png) · [comparison-1](35/comparison-1.png) · [comparison-2](35/comparison-2.png) · [comparison-3](35/comparison-3.png) · [comparison-4](35/comparison-4.png) · [dark-1](35/dark-1.png) · [dark-2](35/dark-2.png) · [dark-3](35/dark-3.png) · [detail](35/detail.png) · [map](35/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/21) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
@@ -542,7 +542,7 @@ Independent comparison led to a blunter isolated rock pillar in the Marquesas an
 
 ## TV-875
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/17921034b54eb0b66837e57db791d36937989f83) adds 39 drawings with 93 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/17921034b54eb0b66837e57db791d36937989f83) adds 39 drawings with 93 source citations. [Owner approval](36/approval.json) covers 39 new drawings.
 
 - [app](36/app.png) · [comparison-1](36/comparison-1.png) · [comparison-2](36/comparison-2.png) · [comparison-3](36/comparison-3.png) · [comparison-4](36/comparison-4.png) · [dark-1](36/dark-1.png) · [dark-2](36/dark-2.png) · [dark-3](36/dark-3.png) · [detail](36/detail.png) · [map](36/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/22) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
@@ -553,7 +553,7 @@ The revised Kenozero meadow, Ljubljana balusters and braided Rapa channels passe
 
 ## TV-876
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/f13148941095dd6bdeed34723ae10f751c1a1243) adds 39 drawings with 91 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/f13148941095dd6bdeed34723ae10f751c1a1243) adds 39 drawings with 91 source citations. [Owner approval](37/approval.json) covers 39 new drawings.
 
 - [app](37/app.png) · [comparison-1](37/comparison-1.png) · [comparison-2](37/comparison-2.png) · [comparison-3](37/comparison-3.png) · [dark-1](37/dark-1.png) · [dark-2](37/dark-2.png) · [dark-3](37/dark-3.png) · [detail](37/detail.png) · [map](37/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/23) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
@@ -564,7 +564,7 @@ The diagonal Pueblo Bonito plan separates Chaco from other stepped terraces. The
 
 ## TV-877
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/8a7373893e1bc786eda80cc24be1af53c3b67d24) adds 39 drawings with 95 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/8a7373893e1bc786eda80cc24be1af53c3b67d24) adds 39 drawings with 95 source citations. [Owner approval](38/approval.json) covers 39 new drawings.
 
 - [app](38/app.png) · [comparison-1](38/comparison-1.png) · [comparison-2](38/comparison-2.png) · [comparison-3](38/comparison-3.png) · [dark-1](38/dark-1.png) · [dark-2](38/dark-2.png) · [dark-3](38/dark-3.png) · [detail](38/detail.png) · [map](38/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/24) cover 40 blind answers. The first reviewer matched 38 of 39 new icons.
@@ -575,7 +575,7 @@ Cerro Rico’s summit notch and the dark Corcovado pedestal passed repeat inspec
 
 ## TV-878
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/a99580c68e8e7e6cd6c414a0f3035d20cca1b441) adds 39 drawings with 90 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/a99580c68e8e7e6cd6c414a0f3035d20cca1b441) adds 39 drawings with 90 source citations. [Owner approval](39/approval.json) covers 39 new drawings.
 
 - [app](39/app.png) · [comparison-1](39/comparison-1.png) · [comparison-2](39/comparison-2.png) · [comparison-3](39/comparison-3.png) · [dark-1](39/dark-1.png) · [dark-2](39/dark-2.png) · [dark-3](39/dark-3.png) · [detail](39/detail.png) · [map](39/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/25) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
@@ -586,7 +586,7 @@ Factual reinspection confirmed the dark gun barrels in the restored Fort Charles
 
 ## TV-879
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/f9fbd3fd1f5a594bdafa4defa21cfcfe31258f99) adds 38 drawings with 80 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/f9fbd3fd1f5a594bdafa4defa21cfcfe31258f99) adds 38 drawings with 80 source citations. [Owner approval](40/approval.json) covers 38 new drawings.
 
 - [app](40/app.png) · [comparison-1](40/comparison-1.png) · [comparison-2](40/comparison-2.png) · [comparison-3](40/comparison-3.png) · [dark-1](40/dark-1.png) · [dark-2](40/dark-2.png) · [dark-3](40/dark-3.png) · [detail](40/detail.png) · [map](40/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/26) cover 41 blind answers. The first reviewer matched 35 of 38 new icons.
@@ -597,10 +597,14 @@ Kept Machu Picchu unchanged. Revised Puebla's forecourt, the shallow Hospicio Ca
 
 ## G5-03
 
-[Owner decision 03](G5-03.tsv) covers all 449 remaining drawings from TV-865 position 17 through TV-879 position 39. The manifest excludes previously approved golden works. Check evidence and hashes before recording approval.
+[Owner decision 03](G5-03.tsv) covers all 449 remaining drawings from TV-865 position 17 through TV-879 position 39. The manifest excludes previously approved golden works. [Approved](G5-03.json) against 25f105bdac15d272ae1093181beb67674efe667d.
 
 Review evidence is filed under the numbered directories in this campaign. No merge or release authorization is implied.
 
 ## TV-901
 
 [Audit](../../implementation/status/TV-901.md) · [All 1,474 keys and evidence digests](TV-901.tsv). Six owner exclusions remain in the canonical denominator. The final gate remains open.
+
+## Island supplement · G5-04
+
+After approving G5-03 the owner requested all remaining island, lake, cave and desert illustrations. Six canonical ISLAND keys return to scope in TV-842 and TV-844. Illustrate specific locations. Preserve all earlier approvals and the original audit as a historical snapshot.
