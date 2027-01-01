@@ -14,17 +14,7 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
         assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
         withFailureArtifact {
             context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
-            page.navigate("$webBaseUrl/#/flights")
-            page.openAirportTools()
-            page.locator("#flight-history-header").waitFor()
-            page.locator("#airport-search").scrollComposeInMainList()
-            page.fillCompose("Search airports", "EPKK")
-            val profile = page.waitForResponse(
-                { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") },
-                { page.locator("#airport-result-KRK").clickComposeInMainList() },
-            )
-            kotlin.test.assertTrue(profile.ok(), "Airport profile must load successfully for the IATA result")
-            assertThat(page.locator("#airport-passport-header")).containsText("Kraków")
+            openKrakowAirportPassport()
 
             val copy = page.locator("#airport-copy-iata")
             assertThat(copy).isVisible()
@@ -77,12 +67,7 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
     fun `hold the airport code itself to copy on a phone`() = withFailureArtifact {
         assumeTrue(context.browser()?.browserType()?.name() == "chromium", "touch hold uses Chromium DevTools input")
         context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
-        page.navigate("$webBaseUrl/#/flights")
-        page.openAirportTools()
-        page.locator("#flight-history-header").waitFor()
-        page.locator("#airport-search").scrollComposeInMainList()
-        page.fillCompose("Search airports", "EPKK")
-        page.locator("#airport-result-KRK").clickComposeInMainList()
+        openKrakowAirportPassport()
         val copy = page.locator("#airport-copy-iata")
         assertThat(copy).hasText("KRK")
         page.evaluate("() => navigator.clipboard.writeText('before hold')")
@@ -90,6 +75,27 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#airport-copy-iata-result")).hasText("IATA code copied")
         assertEquals("KRK", page.evaluate("() => navigator.clipboard.readText()"))
         captureEvidence("airport-copy-iata-phone")
+    }
+
+    /** Both pointer scenarios require the actual selected airport before testing clipboard input. */
+    private fun openKrakowAirportPassport() {
+        page.navigate("$webBaseUrl/#/flights")
+        page.openAirportTools()
+        page.locator("#flight-history-header").waitFor()
+        val search = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=EPKK") },
+            { page.fillCompose("Search airports", "EPKK", inMainList = true) },
+        )
+        check(search.ok()) { "Airport directory search must succeed for EPKK" }
+        val result = page.locator("#airport-result-KRK")
+        assertThat(result).isVisible()
+        val profile = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") },
+            { result.clickComposeInMainList(minimumStableMillis = 350L) },
+        )
+        check(profile.ok()) { "Airport profile must load successfully for the IATA result" }
+        assertThat(page.locator("#airport-passport-header")).containsText("Kraków")
     }
 
     private fun dragWhileHeld(code: Locator) {
