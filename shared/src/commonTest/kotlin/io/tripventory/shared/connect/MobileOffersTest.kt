@@ -55,6 +55,20 @@ class MobileOffersTest {
         assertFalse(shown.confirmedBy(emptyList(), 6))
     }
 
+    @Test fun comparableForeignWinnerKeepsOtherSellersUntilQuoteExpiry() {
+        val euro = offer.copy(sku = "EUR", currency = "EUR", priceMinor = 1000,
+            estimate = PlnEstimate(4300, "2027-01-01", "TEST", 5))
+        val second = euro.copy(partner = "MOBIMATTER", priceMinor = 1100,
+            estimate = PlnEstimate(4730, "2027-01-01", "TEST", 5))
+        val products = listOf(second, offer, euro)
+        fun choices(t: Long): List<Selection> {
+            val best = compareMobilePlans(request.take(1), products, t, false, false)
+            return listOf(best) + best.alternatives
+        }
+        assertEquals(listOf(4300L, 4730L, 5900L), choices(4).map { requireNotNull(it.totalMinor) })
+        assertEquals(listOf("EUR", "PLN"), choices(5).map { requireNotNull(it.currency) })
+    }
+
     @Test fun independentDeadlinesAndRepeatPermission() {
         val plan = offer.copy(priceUntil = 62, linkUntil = 80, availableUntil = 90, coverageUntil = 100)
         for (time in 59L..61L) assertEquals(plan, plan.current(time))

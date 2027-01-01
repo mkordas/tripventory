@@ -62,6 +62,20 @@ fun selectPlans(
         if (plan.currency == "PLN" || plan.minor == null) plan
         else plan.copy(minor = requireNotNull(plan.estimate).minor, currency = "PLN")
     }
+    // Single-stop comparisons use the same validated FX snapshot as the main ranking.
+    // Keep distinct currency groups when conversion is unavailable. Never rank their amounts together.
+    if (stops.size == 1) {
+        val groups = eligible.filter { it.minor != null }.groupBy { it.currency }
+            .entries.sortedBy { it.key }.map { it.value }
+        if (groups.isNotEmpty()) {
+            val choices = groups.flatMap { group ->
+                group.sortedWith(compareBy<Plan>({ it.minor }, { it.sku }))
+                    .take(if (groups.size == 1) 3 else 1)
+                    .map { Selection(stops, listOf(it.sku), it.minor, it.currency, false) }
+            }
+            return choices.first().copy(alternatives = choices.drop(1))
+        }
+    }
     val bySku = mutableMapOf<String, Plan>()
     val byKey = eligible.flatMap { plan -> plan.verifiedKeys.filter(keys::contains).map { it to plan } }
         .groupBy({ it.first }, { it.second })
