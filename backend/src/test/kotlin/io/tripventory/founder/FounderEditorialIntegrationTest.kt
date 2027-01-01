@@ -355,6 +355,17 @@ class FounderEditorialIntegrationTest {
     }
 
     @Test
+    fun `public pages and the application show the same score for every place`() {
+        val inApp = scores.forEntities(catalogue.places.map { ExploreIdentity.sightId(it.slug) })
+        assertTrue(ExploreIdentity.sightId("petra") in inApp, "a place rated under its UNESCO identity is covered")
+        val onWeb = catalogue.places.filter { ExploreIdentity.sightId(it.slug) in inApp }.associate { it.slug to it.score }
+        assertEquals(
+            catalogue.places.mapNotNull { place -> inApp[ExploreIdentity.sightId(place.slug)]?.score?.let { place.slug to listOf(it.wow, it.uniqueness, it.significance, it.atmosphere, it.experience) } }.toMap(),
+            onWeb.mapValues { (_, it) -> it?.let { s -> listOf(s.wow, s.uniqueness, s.significance, s.atmosphere, s.experience) } },
+        )
+    }
+
+    @Test
     fun `erasing the account removes founder content and plans`() {
         collection("synthetic-two", places.take(2))
         studio.setMark(places[0], SetFounderMarkRequestDto("FOUNDERS_PICK", true), "en")

@@ -13,6 +13,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextFounder
@@ -46,7 +48,11 @@ private const val LEAD_MARKS = 2
 internal fun FounderPlacePanel(entityId: String) {
     val founder = LocalFounder.current ?: return
     var content by remember(entityId, founder) { mutableStateOf<FounderPlaceDto?>(null) }
-    LaunchedEffect(entityId, founder) { content = cancellableRunCatching { founder.api.place(entityId) }.getOrNull() }
+    // Nothing is requested while disconnected. Reconnecting asks again, so a withdrawn note disappears.
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(entityId, founder, disconnected) {
+        if (!disconnected) content = cancellableRunCatching { founder.api.place(entityId) }.getOrNull()
+    }
     content?.takeUnless { it.isEmpty }?.let { FounderTake(it) }
 }
 

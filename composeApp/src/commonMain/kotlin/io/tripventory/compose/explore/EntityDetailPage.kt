@@ -35,6 +35,8 @@ import androidx.compose.ui.Alignment
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.founder.FounderByline
+import io.tripventory.compose.founder.FounderPlacePanel
 import io.tripventory.compose.rememberOpenMapPoint
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.semantics.Role
@@ -793,6 +795,7 @@ internal fun EntityDetailPage(
                                                         )
                                                     }
                                                 }
+                                                if (card.publishedScore != null) FounderByline()
                                                 val subtitle = card.shortDescription?.takeIf { it.isNotBlank() }
                                                     ?: card.visitGuide(experienceGuide)?.takeUnless { it.stale }?.signatureExperience
                                                 subtitle?.takeIf { it.isNotBlank() }?.let {
@@ -897,7 +900,7 @@ internal fun EntityDetailPage(
                         }
                     }
                 }
-                io.tripventory.compose.founder.FounderPlacePanel(card.id)
+                FounderPlacePanel(card.id)
                 card.visitGuide(experienceGuide)?.let { guide ->
                     PlaceExperienceCard(
                         guide,
@@ -924,6 +927,7 @@ internal fun EntityDetailPage(
                         SightScoreProfile(
                             score = published.score,
                             showSummary = published.officialRank,
+                            showAuthor = false, // named beside the score in the header
                             heading = if (published.officialRank) strings.text(
                                 if (airportScore) UiTextAviation.AIRPORT_SCORE_RANK else UiTextWorld.SIGHT_SCORE_RANK,
                                 strings.integer(published.rank.toLong()),

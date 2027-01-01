@@ -108,7 +108,7 @@ class FounderHtml(
     companion object {
         /** Authorship of the one Tripventory score. Shown for unvisited places too, so it says nothing about a visit. */
         fun byline(layout: PublicHtmlLayout, i18n: PublicWebI18n, loc: PublicLocale): String =
-            """<p class="score-byline">${layout.escapeHtml(i18n.get(loc, "founder.byline", FounderIdentity.NAME))} · <a href="${loc.pathPrefix}/methodology#author">${layout.escapeHtml(i18n.get(loc, "founder.byline.more"))}</a></p>"""
+            """<p class="score-byline"><a href="${loc.pathPrefix}/methodology#author">${layout.escapeHtml(i18n.get(loc, "founder.byline", FounderIdentity.NAME))}</a></p>"""
 
         /** Pages that carry founder content revalidate on every view, so a withdrawal shows at once. */
         fun fresh(response: ResponseEntity<String>, hasFounderContent: Boolean): ResponseEntity<String> =

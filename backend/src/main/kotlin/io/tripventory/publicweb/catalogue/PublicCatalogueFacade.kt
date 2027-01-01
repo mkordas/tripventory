@@ -1,5 +1,8 @@
 package io.tripventory.publicweb.catalogue
 
+import io.tripventory.explore.application.ApprovedSightScoreSeeds
+import io.tripventory.explore.application.ExploreIdentity
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.domain.FlightDistanceCalculator
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.resources.Utf8Properties
@@ -13,6 +16,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.springframework.stereotype.Component
 import kotlin.math.roundToInt
+import java.util.UUID
 
 /**
  * Loads Tripventory's canonical static catalogue resources into an immutable, versioned
@@ -431,6 +435,15 @@ class PublicCatalogueFacade(
             val exp = row["experience"]?.toIntOrNull() ?: return@forEach
             scoreMap[key] = PublicPlaceScore(wow, uniq, sig, atm, exp, row["rationale"].orEmpty(), row["source"].orEmpty())
         }
+        // Most ratings are keyed by a UNESCO or curated identity. Resolve them as the application does, so both show one value.
+        val boundScores = HashMap<UUID, PublicPlaceScore>()
+        ApprovedSightScoreSeeds.publicationTargets(UnescoCatalogLoader().curatedLinks).forEach { target ->
+            val score = target.entry.score.let {
+                PublicPlaceScore(it.wow, it.uniqueness, it.significance, it.atmosphere, it.experience, it.rationale, it.source)
+            }
+            listOfNotNull(target.binding.expectedId, target.reconciledId).forEach { boundScores[it] = score }
+        }
+        fun scoreOf(slug: String): PublicPlaceScore? = boundScores[ExploreIdentity.sightId(slug)] ?: scoreMap["sight:$slug"]
         val setsEn = readProps("/catalogue/sets-i18n/en.properties")
         val setsPl = readProps("/catalogue/sets-i18n/pl.properties")
         val standEn = readProps("/catalogue/standalone-sights-i18n/en.properties")
@@ -469,7 +482,7 @@ class PublicCatalogueFacade(
                     elevationMeters = row["elevation_m"]?.toIntOrNull(),
                     rankInSet = row["rank"]?.toIntOrNull(),
                     setCodes = placeToSets[rawSlug] ?: listOf(setCode),
-                    score = scoreMap[key],
+                    score = scoreOf(rawSlug),
                     lastReviewed = setsReviewedAt,
                 )
             }
@@ -494,7 +507,7 @@ class PublicCatalogueFacade(
                 elevationMeters = row["elevation_m"]?.toIntOrNull(),
                 rankInSet = row["rank"]?.toIntOrNull(),
                 setCodes = emptyList(),
-                score = scoreMap[key],
+                score = scoreOf(rawSlug),
                 lastReviewed = null,
             )
         }
