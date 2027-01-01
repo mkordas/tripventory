@@ -1,0 +1,48 @@
+package io.tripventory.shared.offline
+
+import io.tripventory.shared.offline.store.ChunkedLocalStore
+import io.tripventory.shared.offline.store.MigratingStorage
+import io.tripventory.shared.offline.store.PlatformUnavailableStorage
+import kotlinx.serialization.builtins.SetSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+
+/** Read both physical indices independently: choosing a primary index must not hide an older fallback. */
+internal fun physicalOverviewPeriods(storage: OfflineCacheStorage, namespace: String): Set<String>? = runCatching {
+    check(storage !is PlatformUnavailableStorage)
+    val index = OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS
+    val codec = SetSerializer(String.serializer())
+    val json = Json
+    val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+    val fallback = (storage as? MigratingStorage)?.countryFallbackMarkerStorage()
+    fun read(target: OfflineCacheStorage): Set<String> {
+        val root = "tripventory.store.cache.$namespace.$index"
+        val raw = ChunkedLocalStore(target, root).read()
+        check(raw != null || target.getStringOrNull("$root.manifest") == null)
+        fun decode(value: String?) = if (value == null || value == "null") emptySet()
+            else json.decodeFromString(codec, value)
+        return decode(raw) + decode(target.getStringOrNull("tripventory.cache.$namespace.$index"))
+    }
+    (read(primary) + fallback?.let(::read).orEmpty()).filterTo(mutableSetOf(), ::overviewPeriodStorageKey)
+}.getOrNull()
+
+/** Called only under the existing denial lock. Failure leaves the primary denial in force. */
+internal suspend fun recoverOverviewPeriods(
+    storage: OfflineCacheStorage, namespace: String, recovery: OverviewRecovery,
+    denied: Set<String>, current: () -> Boolean,
+    persist: suspend (String, String) -> Boolean, clearLegacy: suspend (String) -> Boolean,
+): Boolean {
+    val index = OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS
+    val existing = physicalOverviewPeriods(storage, namespace) ?: return false
+    val indexed = existing + denied.filter(::overviewPeriodStorageKey) + recovery.periodKey + "overview_stats_v3_all"
+    if (OVERVIEW_READ_SCOPE in denied) {
+        for (key in indexed - recovery.periodKey)
+            if (!current() || !persist(key, "null") || !current()) return false
+    }
+    val encodedIndex = Json.encodeToString(SetSerializer(String.serializer()), indexed)
+    if (!current() || !persist(index, encodedIndex) || !current() ||
+        !persist(recovery.periodKey, recovery.encoded) || !current()) return false
+    for (key in listOf(OVERVIEW_READ_SCOPE, recovery.periodKey))
+        if (key in denied && (!clearLegacy(key) || !current())) return false
+    return current()
+}

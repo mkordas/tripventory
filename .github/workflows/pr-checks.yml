@@ -149,3 +149,53 @@ jobs:
       - name: Validate backlog graph
         if: ${{ !cancelled() }}
         run: SKIP_GH=1 bash scripts/backlog-item.sh --doctor
+      - name: Select checks for this revision
+        id: scope
+        if: ${{ !cancelled() && steps.claim-only.outputs.confirmed != 'true' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # Privacy verification above is the last authenticated fetch. The offline
+          # importer tests must not inherit actions/checkout@v4's local HTTP header.
+          git config --local --unset-all "http.${GITHUB_SERVER_URL}/.extraheader" || test "$?" -eq 5
+          bash scripts/ci-pr-checks.sh "$BASE_SHA" "$HEAD_SHA" "$GITHUB_EVENT_NAME" >> "$GITHUB_OUTPUT"
+      - name: Test ANAC airport importer offline
+        if: ${{ !cancelled() && steps.scope.outputs.anac == 'true' }}
+        timeout-minutes: 5
+        run: |
+          echo 'Live ANAC source verification NOT RUN; previous download timed out. Use manual dispatch or verified local snapshot. Unit tests are not evidence of live data.' >> "$GITHUB_STEP_SUMMARY"
+          python3 -m unittest discover -s scripts/tests -p 'test_import_anac_airports.py'
+      - name: Test Statistics Canada airport importer offline
+        if: ${{ !cancelled() && steps.scope.outputs.statcan == 'true' }}
+        timeout-minutes: 5
+        run: |
+          echo 'Live source verification: NOT RUN. Statistics Canada returned HTTP 403 to the previous CI runs. Use workflow_dispatch for a live review or the local snapshot option. Passing tests do not certify new data.' >> "$GITHUB_STEP_SUMMARY"
+          python3 -m unittest discover -s scripts/tests -p 'test_import_statcan_airports.py'
+      - name: Validate attraction achievements
+        if: ${{ !cancelled() && steps.scope.outputs.achievements == 'true' }}
+        timeout-minutes: 5
+        run: |
+          python3 scripts/validate-attraction-achievements.py
+          python3 -m unittest discover -s scripts/tests -p test_attraction_achievements.py
+      - name: Validate Top 1000 research
+        if: ${{ !cancelled() && steps.scope.outputs.research == 'true' }}
+        timeout-minutes: 5
+        run: |
+          bash docs/research/top-1000/ci.sh
+      - name: Review Eurostat airport imports
+        if: ${{ !cancelled() && steps.scope.outputs.eurostat == 'true' }}
+        timeout-minutes: 10
+        uses: ./.github/actions/eurostat-airport-review
+      - name: Validate and render the quiet map
+        if: ${{ !cancelled() && steps.scope.outputs.map == 'true' }}
+        timeout-minutes: 17
+        uses: ./.github/actions/quiet-map-style
+      - name: Validate the release pipeline without deploying
+        if: ${{ !cancelled() && steps.scope.outputs.release == 'true' }}
+        timeout-minutes: 30
+        uses: ./.github/actions/release-check
+      - name: Verify live UNESCO coverage
+        if: ${{ !cancelled() && steps.scope.outputs.unesco == 'true' }}
+        timeout-minutes: 10
+        uses: ./.github/actions/verify-unesco-live

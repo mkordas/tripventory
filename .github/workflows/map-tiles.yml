@@ -1,0 +1,184 @@
+name: Publish our map tiles
+
+# Manual main-only dry render or separately approved public GCS edition.
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Protomaps daily build to use, yyyymmdd (recent)
+        required: true
+      countries:
+        description: Dry run country keys (MCO SGP); leave empty for whole-world publication
+        default: 'MCO SGP'
+      publish:
+        description: Publish whole world to the approved GCS bucket (paid)
+        type: boolean
+        default: false
+      bucket_verified:
+        description: Confirm actual bucket project, region, Standard, IAM/PAP, CORS, retention and billing were verified externally
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: map-tiles
+  cancel-in-progress: false
+
+jobs:
+  publication-preflight:
+    if: inputs.publish && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    environment: map-tiles
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 10
+    env:
+      BUILD: ${{ inputs.build }}
+      COUNTRIES: ${{ inputs.countries }}
+      BUCKET: ${{ vars.MAP_TILES_BUCKET }}
+      BUCKET_VERIFIED: ${{ inputs.bucket_verified }}
+    steps:
+      - name: Check publication inputs
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^20[0-9]{6}$ ]]
+          [[ -z "$COUNTRIES" && "$BUCKET" =~ ^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$ ]]
+          [[ "$BUCKET_VERIFIED" == true ]] || { echo "Actual dedicated bucket metadata and budget must be verified before publication."; exit 1; }
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.MAP_TILES_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify authenticated object permissions and effective public access (metadata only)
+        run: |
+          set -euo pipefail
+          python3 scripts/map-tiles/publish.py --bucket "$BUCKET" --preflight
+
+  draw:
+    needs: publication-preflight
+    if: always() && !cancelled() && ((inputs.publish && needs.publication-preflight.result == 'success') || (!inputs.publish && needs.publication-preflight.result == 'skipped')) && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    environment: map-tiles
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.publish && '[0,1,2,3,4,5,6,7]' || '[0]') }}
+    env:
+      BUILD: ${{ inputs.build }}
+      COUNTRIES: ${{ inputs.countries }}
+      PUBLISH: ${{ inputs.publish }}
+      PART: ${{ matrix.part }}
+      BUCKET: ${{ vars.MAP_TILES_BUCKET }}
+    steps:
+      - name: Check the input
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^20[0-9]{6}$ ]]
+          if [[ "$PUBLISH" == true ]]; then
+            [[ -z "$COUNTRIES" ]] || { echo "A publication holds every country"; exit 1; }
+            [[ "$BUCKET" =~ ^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$ ]]
+          else
+            [[ "$COUNTRIES" == "MCO SGP" ]] || { echo "First dry run is MCO SGP only"; exit 1; }
+          fi
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+          cache: false
+      - name: Draw and validate maps before any cloud action
+        run: |
+          set -euo pipefail
+          go install github.com/protomaps/go-pmtiles@v1.31.2
+          PATH="$(go env GOPATH)/bin:$PATH"
+          pip install -r scripts/map-tiles/requirements.txt
+          python3 scripts/map-tiles/codec_test.py
+          mkdir -p "$RUNNER_TEMP/packs"
+          if [[ "$PUBLISH" == true ]]; then
+            python3 scripts/map-tiles/pack.py --build "$BUILD" --out "$RUNNER_TEMP/packs" --shard "$PART/8"
+            python3 scripts/map-tiles/pack.py --index "$RUNNER_TEMP/packs" --shard "$PART/8" --require-packs --shard-budget > "$RUNNER_TEMP/validated.json"
+          else
+            python3 scripts/map-tiles/pack.py --build "$BUILD" --out "$RUNNER_TEMP/packs" MCO SGP
+            python3 scripts/map-tiles/pack.py --index "$RUNNER_TEMP/packs" --expected MCO SGP --require-packs > "$RUNNER_TEMP/validated.json"
+          fi
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, os
+          packs = json.load(open(os.environ["RUNNER_TEMP"] + "/validated.json"))["countries"]
+          print(f"Validated {len(packs)} packs, {sum(x['packBytes'] for x in packs.values())/1e9:.3f} GB.")
+          PY
+      - uses: google-github-actions/auth@v3
+        if: inputs.publish
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.MAP_TILES_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+        if: inputs.publish
+      - name: Create immutable objects and verify public Range and CORS
+        if: inputs.publish
+        run: |
+          set -euo pipefail
+          python3 scripts/map-tiles/publish.py --folder "$RUNNER_TEMP/packs" --bucket "$BUCKET" --build "$BUILD" --shard "$PART/8"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: index-${{ matrix.part }}
+          path: ${{ runner.temp }}/packs/*.json
+          if-no-files-found: error
+          retention-days: 7
+
+  index:
+    needs: draw
+    if: ${{ !cancelled() && needs.draw.result == 'success' }}
+    environment: map-tiles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      BUILD: ${{ inputs.build }}
+      BUCKET: ${{ vars.MAP_TILES_BUCKET }}
+      PUBLISH: ${{ inputs.publish }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: index-*
+          path: ${{ runner.temp }}/index
+          merge-multiple: true
+      - name: Write index only after every public object verified
+        run: |
+          set -euo pipefail
+          if [[ "$PUBLISH" == true ]]; then
+            python3 scripts/map-tiles/pack.py --index "$RUNNER_TEMP/index" --whole-world --require-publication \
+              --approved-bucket "$BUCKET" --base-url "https://storage.googleapis.com/$BUCKET/countries/$BUILD" > offline_countries.json
+          else
+            python3 scripts/map-tiles/pack.py --index "$RUNNER_TEMP/index" --expected MCO SGP > offline_countries.json
+          fi
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, os
+          index=json.load(open("offline_countries.json"))
+          packs=index["countries"]
+          if os.environ["PUBLISH"]=="true":
+              assert len(packs)==254 and index["baseUrl"]
+              print(f"Verified public edition: {len(packs)} countries, {sum(x['packBytes'] for x in packs.values())/1e9:.3f} GB. Separate reviewed index PR required; application not activated.")
+          else:
+              assert set(packs)=={"MCO","SGP"} and index["baseUrl"] is None
+              print("Two-country dry-run validated, no cloud credentials or uploads. This report is not an activation index.")
+          PY
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ inputs.publish && 'offline_countries' || 'map-tiles-dry-run' }}
+          path: offline_countries.json
