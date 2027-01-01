@@ -5861,6 +5861,22 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** Test disabled, invalid, throttled, expired, revoked and successful sessions, logout, full create-edit-delete-restore flows with persistence after re-login, cross-account API denial and Google/demo isolation in both directions. Verify phone and desktop entry, error, history and return to Google at 200% text and reduced motion. Document Cloud Run setup, rotation and rollback. Production activation and private import follow merge under owner control.
 - **Verify:** Backend integration tests, import replay and overlap tests, Wasm browser sign-in tests and registered phone/desktop visual review.
 
+### TV-1298 - Draw the artwork of the river and lake collections
+**PLANNED** · Med · L · P2 · Depends: none · Lanes: catalogue-art/waters
+- **Run:** ui · Needs: vision · Why: 276 new places need original artwork and an independent look.
+- **Contract:** [Art style](../explore-art/STYLE.md). Only the style and briefs registered for shards `non-unesco/09`–`non-unesco/15`.
+- **Spec:** Draw the rivers and lakes of `scripts/data/water-sets.json` in the registered shards. Until then the category emblems River and Lake stand in.
+- **Accept:** Every assigned place has an approved picture bound to its current brief. No review is forged and no emblem is shown as finished artwork.
+- **Verify:** `python3 scripts/generate-art-registry.py --check` and the artwork review of each shard.
+
+### TV-1299 - Check the offline atlas on real phones
+**PLANNED** · High · S · P1 · Depends: none · Lanes: compose-ui/explore/offline-atlas-device
+- **Run:** ui · Needs: vision, device · Why: the atlas was drawn and reviewed on desktop JVM only.
+- **Contract:** [Offline atlas](../architecture/OFFLINE_ATLAS.md).
+- **Spec:** On a mid-range Android phone and an iPhone measure frame times and memory while panning and zooming over Europe between zoom 4 and 9 in both themes, in flight mode too. If frames are missed, lower the line classes shown while moving before touching the pictures. Check the first paint on Web with a slow connection.
+- **Accept:** No missed frames in a steady pan on the chosen phones, memory within `mapImageLimitBytes`, and registered phone captures in both themes.
+- **Verify:** Device traces and captures in the ticket status.
+
 ### TV-1155 - Copy only the dates of a saved trip
 **IMPLEMENTED** · Med · S · P2 · Lanes: compose-ui/trips/date-copy
 - **Run:** code · Why: pinned shared UI and platform clipboard; vision review of phone and desktop is a separate gate.

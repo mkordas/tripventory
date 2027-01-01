@@ -65,6 +65,10 @@ class MapCameraState(
     var density: Float by mutableFloatStateOf(1f)
         private set
 
+    /** True while another basemap hides the offline atlas completely, so the atlas need not read its detailed tiles. */
+    var covered: Boolean by mutableStateOf(false)
+        internal set
+
     /** Embedded overview maps must never display more than one horizontal world. */
     val minimumZoom: Double
         get() = if (preventRepeatedWorld && viewportSize.width > 0) {

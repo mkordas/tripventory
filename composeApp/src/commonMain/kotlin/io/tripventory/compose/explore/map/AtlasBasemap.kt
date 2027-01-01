@@ -3,14 +3,18 @@ package io.tripventory.compose.explore.map
 import androidx.compose.foundation.Canvas
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -28,6 +32,7 @@ import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.map.worldCopiesFor
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -144,8 +149,8 @@ data class AtlasTerritoryOptions(
 )
 
 /**
- * Offline zero-network `ATLAS` basemap rendered from bundled `world_territories.bin` geometry
- * re-based on Web Mercator, with horizontal world wrap and visited-country tinting.
+ * Offline zero-network `ATLAS` basemap: painted relief, coasts, rivers, lakes, borders, roads, runways and names from
+ * `files/atlas`, with visited countries tinted from `world_territories.bin` and horizontal world wrap.
  */
 @Composable
 fun AtlasBasemap(
@@ -158,6 +163,10 @@ fun AtlasBasemap(
     /** Hybrid imagery draws only the approved vector labels above the pictures. */
     labelsOnly: Boolean = false,
     mapControlsBounds: Rect? = null,
+    /** Places the traveller has been to; of these, the rivers and lakes light up along their course. */
+    visitedPlaceIds: Set<String> = emptySet(),
+    /** Screen positions of marks that other layers put on top, kept free of names. */
+    markers: () -> List<Offset> = { emptyList() },
 ) {
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val palette = remember(darkTheme) { atlasPaletteFor(darkTheme) }
@@ -192,19 +201,60 @@ fun AtlasBasemap(
     val geometry = remember(visibleRings) { buildMercatorAtlasGeometry(visibleRings) }
     val language = LocalUiStrings.current.language
     val names = remember(language) { TerritoryNames.allFor(language) }
-    val labelRegions = remember(visibleRings, showCountryLabels) {
-        if (showCountryLabels) countryLabelRegions(visibleRings) else emptyList()
+    val labelRegions = remember(visibleRings, showCountryLabels, labelsOnly) {
+        if (showCountryLabels || !labelsOnly) countryLabelRegions(visibleRings) else emptyList()
     }
-    val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
+    val labelMeasurer = rememberTextMeasurer(cacheSize = 192)
+    val ink = remember(darkTheme) { atlasInkFor(darkTheme) }
+    val scope = rememberCoroutineScope()
+    val store = remember { AtlasStore(scope) }
+    DisposableEffect(store) { onDispose { store.close() } }
+    if (!labelsOnly) {
+        LaunchedEffect(store, camera) {
+            snapshotFlow {
+                val size = camera.viewportSize
+                val plan = atlasPlan(camera)
+                plan.kinds().flatMapTo(LinkedHashSet()) { kind -> visibleAtlasTiles(camera, kind, size.width.toFloat(), size.height.toFloat()).map { it.first } }
+                    .apply { add(AtlasKey(AtlasKind.WORLD_1, 0, 0)) } // always there to stand in
+            }.distinctUntilChanged().collect { store.request(it) }
+        }
+        LaunchedEffect(store) { store.loadLabels() }
+        LaunchedEffect(store, visitedPlaceIds.isEmpty()) { if (visitedPlaceIds.isNotEmpty()) store.loadWaters() }
+    }
 
     Canvas(modifier = modifier) {
-        if (!labelsOnly) drawAtlasBasemap(
+        store.version // redraw when tiles arrive
+        val frame = AtlasFrame(camera, size.width, size.height)
+        val plan = atlasPlan(camera)
+        val copies = visibleWorldCopies(camera, size.width)
+        val painted = !labelsOnly && store.picture(AtlasKey(AtlasKind.WORLD_1, 0, 0)) != null
+        if (painted) {
+            drawAtlasGround(frame, store, plan, ink) {
+                drawVisitedCountries(frame, geometry, visitedCountryKeys, ink, copies, onLand = plan.near)
+            }
+            plan.lines?.let { drawAtlasLines(frame, store, it, ink) }
+            drawVisitedWaters(frame, store.waters, visitedPlaceIds, ink, copies)
+        } else if (!labelsOnly) drawAtlasBasemap(
             camera = camera,
             geometry = geometry,
             visitedCountryKeys = visitedCountryKeys,
             palette = palette,
         )
-        if (showCountryLabels && camera.zoom in 3.0..8.0) {
+        if (painted && !camera.covered) {
+            val controls = listOfNotNull(mapControlsBounds)
+            val marks = markers().map { Rect(it, 20.dp.toPx()) }
+            val avoided = controls + marks + labelAvoidPoints.map { point ->
+                val p = camera.project(point)
+                Rect(p.x - 78.dp.toPx(), p.y - 28.dp.toPx(), p.x + 78.dp.toPx(), p.y + 58.dp.toPx())
+            }
+            val countries = if (camera.zoom in 2.6..5.7) {
+                drawCountryLabels(labelRegions, names, labelMeasurer, darkTheme, avoided, halo = null, outline = ink.halo, project = camera::project)
+            } else emptyList()
+            with(AtlasLettering(labelMeasurer, ink, size, avoided + countries)) {
+                names(frame, store.labels, language.code, copies)
+                if (plan.points) places(frame, store, language.code)
+            }
+        } else if (showCountryLabels && camera.zoom in 3.0..8.0) {
             val controlsWidth = if (size.width < 520.dp.toPx()) 156.dp.toPx() else 60.dp.toPx()
             val controlsHeight = if (size.width < 520.dp.toPx()) 60.dp.toPx() else 156.dp.toPx()
             val avoided = labelAvoidPoints.map { point ->
@@ -216,6 +266,32 @@ fun AtlasBasemap(
     }
 }
 
+private fun atlasPlan(camera: MapCameraState) = AtlasPlan.of(camera.zoom, camera.density, camera.worldSizePx, camera.covered)
+
+/**
+ * Colour over the visited countries. [onLand] keeps it on land that is already drawn, so it ends at the detailed coast although
+ * the country shapes are coarser.
+ */
+private fun DrawScope.drawVisitedCountries(
+    frame: AtlasFrame, geometry: MercatorAtlasGeometry, visited: Set<String>, ink: AtlasInk, copies: List<Int>, onLand: Boolean,
+) {
+    if (visited.isEmpty()) return
+    val scale = (frame.world / ATLAS_BASE_WORLD).toFloat()
+    val alpha = visitedTintAlpha(frame.zoom)
+    val line = Stroke(1.1.dp.toPx() / scale)
+    val blend = if (onLand) BlendMode.SrcAtop else BlendMode.SrcOver
+    for (copy in copies) withTransform({
+        translate(frame.x(0.0, copy), frame.y(0.0))
+        scale(scale, scale, pivot = Offset.Zero)
+    }) {
+        for (ring in geometry.rings) if (ring.countryKey in visited) {
+            drawPath(ring.path, ink.visited, alpha, blendMode = blend)
+            if (!onLand) drawPath(ring.path, ink.visitedLine, alpha * 0.8f, line)
+        }
+    }
+}
+
+/** The flat drawing shown until the painted atlas is read, and for good if it cannot be read. */
 private fun DrawScope.drawAtlasBasemap(
     camera: MapCameraState,
     geometry: MercatorAtlasGeometry,

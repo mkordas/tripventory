@@ -275,6 +275,7 @@ internal fun ExploreInteractiveMapPane(
                 basemap = earth.requestedBasemap,
                 osmBasemapContent = earth.basemapSlot,
                 visitedCountryKeys = uiState.visitedCountryKeys,
+                visitedPlaceIds = state.beenIds,
                 territoryOptions = uiState.territoryOptions,
                 anchorLookup = viewModel::anchorFor,
                 nodeMetadata = metadata,

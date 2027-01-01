@@ -132,8 +132,9 @@ private fun inspectGrid(frame: PixelMap, density: Float, stage: Stage): String {
     if (stage == Stage.Offline || stage == Stage.Denied) {
         // Gulf of Guinea, off the equator and prime meridian graticules.
         val sea = sample(-40, -40)
-        return if (sea.alpha > .95f && sea.red < .1f && sea.green in .07f.. .18f &&
-            sea.blue in .14f.. .26f) "OK" else "Atlas missing"
+        // The painted sea and the flat one before it is read: dark, and more blue than green than red.
+        return if (sea.alpha > .95f && sea.red < .15f && sea.green < .3f && sea.red <= sea.green &&
+            sea.blue in .08f.. .45f && sea.blue > sea.green + .02f) "OK" else "Atlas missing"
     }
     for (delta in listOf(-40, 40)) {
         for (seam in listOf(sample(delta, 0), sample(0, delta))) {

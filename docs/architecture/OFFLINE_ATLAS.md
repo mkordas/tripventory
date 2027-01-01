@@ -1,0 +1,78 @@
+# Offline atlas
+
+The world map that is always on the device. `AtlasBasemap` draws it in Explore, in the sight map, in flight and below every online map. It needs no network and never asks for one. The owner asked for it on 2027-01-01 with a budget of 15–20 MB.
+
+## What is in it
+
+`composeApp/src/commonMain/composeResources/files/atlas` holds 18.3 MB in 696 small tiles, none above 512 KB. Only tiles in view are read.
+
+| Part | Contents | Size |
+| :--- | :--- | ---: |
+| `relief/m1` `m2` `m4` `m8` | Painted land and sea together, 1,024 to 8,192 px around the world | 5.0 MB |
+| `relief/s4` | Sea floor alone, continued under the land | 0.9 MB |
+| `relief/l16` | Land alone, 16,384 px around the world, continued under the sea | 5.3 MB |
+| `vector/v4`, `v16` | Coasts, lakes, rivers, glaciers, towns, borders, first-level regions, roads, railways, reefs | 4.4 MB |
+| `vector/p16` | 103,090 cities, 48,102 airports, 17,307 runways, 632 peaks | 2.4 MB |
+| `vector/labels.bin` | Names of seas, ranges, deserts and islands in seven languages | 0.1 MB |
+| `vector/waters.bin` | Courses and shores of the river and lake collections | 0.2 MB |
+
+## How it stays small
+
+- **Two pictures and a knife.** Land is painted on under the sea and sea under the land. The vector coast cuts them apart on the device, so the shore is sharp at every zoom although the relief is soft. Sea tiles are four times coarser because depth is smooth.
+- **One painting, two themes.** The dark theme is the day picture through one colour matrix (`NightPicture`). It was fitted by least squares to a dark painting of the same relief. Nothing is stored twice.
+- **Visited countries end at the coast.** The tint is drawn only onto land that is already there (`SrcAtop`), so the coarse country shapes of `world_territories.bin` do not stick out into the sea.
+- **Lines** are whole steps of 1/16,384 tile, stored as differences in variable-length numbers. A tile edge is recognised by its coordinates and is not drawn as a coast.
+- **Names** are stored once, plus only those languages that differ.
+- **Flat country** gets its valleys from the height compared with its own neighbourhood, measured in its own roughness.
+
+## Rules
+
+- `AtlasPlan` chooses the tiles. Pictures share the memory budget of all maps (`mapImages`). When live map tiles cover the whole view, `MapCameraState.covered` is set and the atlas keeps only a coarse picture.
+- Until the atlas is read, or if it cannot be read, the flat drawing of the countries is shown.
+- Visited rivers and lakes light up along their course. 30 small places without a course in the source get a glowing point at their catalogue position, never an invented line.
+- Runways are drawn only where both ends are known in OurAirports: 17,307. Airports without them keep their sign. No direction is guessed from the runway number.
+- Names of landscapes that the source has only in English are left out.
+- Agreed borders are drawn in full, other lines fainter. Both come from Natural Earth and show its view. Country counting does not use them.
+- This is a map for orientation. It is not for navigation.
+
+## Known limits
+
+- The density of motorways differs by country in Natural Earth and is thin in Poland.
+- The relief has a resolution of about 2 km, so it is soft from zoom 8.
+- City names come from GeoNames. About 7,000 have names in all languages.
+
+## File format
+
+Every file starts with `TVA1`. Numbers are unsigned LEB128, steps are zigzag. `v` files hold one byte with the number of groups, then for each group its layer, its class, the number of shapes and the shapes. `p` files have the same groups with points. `AtlasTiles.kt` is the reader and `scripts/atlas/build-vectors.py` the writer.
+
+## Rebuild
+
+Put the originals into one folder. `scripts/atlas/build-relief.py <folder> <out>/relief` and `scripts/atlas/build-vectors.py <folder> <out>/vector` take about two minutes on four cores. Then write the sorted list of files to `index.txt`. They never run in a build or CI. Retrieved 2027-01-01. GeoNames and OurAirports change daily, so a later download gives other checksums.
+
+| Original | SHA-256 |
+| :--- | :--- |
+| [`cities1000.zip`](https://download.geonames.org/export/dump/cities1000.zip) | `e1227da9eed140b2f44b92a7a800747310866d2f8d2d08a0ee19d25789f64337` |
+| [`ne_10m_admin_0_boundary_lines_land.zip`](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_boundary_lines_land.zip) | `16ead035f539c8b6c23650c5845d86ad3556553e7456bdf9b4730210f26aacbe` |
+| [`ne_10m_admin_1_states_provinces_lines.zip`](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_1_states_provinces_lines.zip) | `86acd56ce6c0e47f5fa79725591533b5766f26d6ed1437b086f2b8d4028fe456` |
+| [`ne_10m_geography_marine_polys.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_geography_marine_polys.zip) | `a2d3395904c41e718e02c3ec5bc988712164c524c236fad32d95d282ca303b2a` |
+| [`ne_10m_geography_regions_elevation_points.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_geography_regions_elevation_points.zip) | `c7465b5df43045c3b639ab26ce61128273c2391b597074077a55f06fe63e1c99` |
+| [`ne_10m_geography_regions_polys.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_geography_regions_polys.zip) | `cb7b9db200284ed1551f20eacc7f3333e9b5f311c19f7cb2670694529f688682` |
+| [`ne_10m_glaciated_areas.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_glaciated_areas.zip) | `de6ff396ab7eee8cbe2146030cc29278ef67c468e5675c748b1372e241ecbbff` |
+| [`ne_10m_lakes.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_lakes.zip) | `0803a06f9c3cb4671d89b68c48b142aad9366ba40f665245e12a913fbc61722a` |
+| [`ne_10m_lakes_europe.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_lakes_europe.zip) | `c0b1f0da4dce6af3b27c49b3ed11a664d801ff3d140ca5b9814e7e85a35c1de1` |
+| [`ne_10m_lakes_north_america.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_lakes_north_america.zip) | `96c824a2f2646ea8b16fe6711f7906ba690788a547f51e391654c8e94271ffba` |
+| [`ne_10m_land.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_land.zip) | `e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc` |
+| [`ne_10m_populated_places.zip`](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_populated_places.zip) | `cd149186f03d2603e0410da399b980a4357d0ac32d3a2305a49ed3dffcc41d7b` |
+| [`ne_10m_railroads.zip`](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_railroads.zip) | `0bce64d1bb7ce1178810f0a341322b0459acb0689a61016259ef38f75abed0a4` |
+| [`ne_10m_reefs.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_reefs.zip) | `b29cce160628a9aa243ab9c88d2234d79af97aded495137248059230e36f508c` |
+| [`ne_10m_rivers_europe.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_rivers_europe.zip) | `c730ccb4cbe21c1f03d006de4032a0dc69ade342de941d10aa1facab59019dbf` |
+| [`ne_10m_rivers_lake_centerlines.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_rivers_lake_centerlines.zip) | `ded71b01870855ccfe19b51f2ec14c9bb48fae23c0e9f3c11974d426433b5c38` |
+| [`ne_10m_rivers_north_america.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_rivers_north_america.zip) | `7fbe85a2acbf1f3ef4361a16bb39677ad1ea86f888be1689f7a4caeafc7529e8` |
+| [`ne_10m_roads.zip`](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_roads.zip) | `880b235383a1e1ccf33f4ea6f82b6755a2ffbce07e3974e412b43e88fe954ae9` |
+| [`ne_10m_urban_areas.zip`](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_urban_areas.zip) | `2c593114e954ce1adb297ddee5465f05d9e81fa0a26deb13f8500d58a00d7051` |
+| [`airports.csv`](https://davidmegginson.github.io/ourairports-data/airports.csv) | `bf8933bd6a70797f04dd34ca8561f8381b061cf209ddbcabade0bac25552f565` |
+| [`runways.csv`](https://davidmegginson.github.io/ourairports-data/runways.csv) | `7784b0c2a70de324c79cc2d9f7a3a7f3702984c740d37f49e0ef2f38dbf2c6fb` |
+| [`world.200407.3x21600x10800.jpg`](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/july/world.200407.3x21600x10800.jpg) | `dea8b4dc8a4f93f5f8bce0c8c85a508a178e7901e9ed8e6bf86e6ce7ef6d61e2` |
+| [`ETOPO_2022_v1_60s_N90W180_surface.tif`](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif) | `9d27d4b8ea8e76977e2988bca667d7c8fa68b927355feffcddd6b4875a7fd08e` |
+
+Terms are in the [register](../legal/DATA_SOURCES.md): Natural Earth and OurAirports are public domain, ETOPO 2022 is a work of the United States government, GeoNames is CC BY 4.0, NASA asks for credit.
