@@ -5,6 +5,8 @@ package io.tripventory.compose.explore.map
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import io.tripventory.shared.explore.GeoPoint
 import java.io.File
+import java.math.BigInteger
+import java.security.MessageDigest
 import java.util.UUID
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -61,13 +63,21 @@ class AtlasTilesTest {
 
     @Test
     fun visitedWatersAreFoundByTheirCatalogueIdentity() {
-        fun id(key: String) = UUID.nameUUIDFromBytes("TRIPVENTORY_SIGHT:$key".toByteArray()).toString()
+        fun id(key: String) = sightId(key)
         val waters = decodeAtlasWaters(bytes("vector/waters.bin"))
         assertEquals(276, waters.size)
         assertEquals(waters.size + 2, waters.flatMap { it.ids }.toSet().size)
+        // Identities read from a real database, not computed here.
+        val baikal = "31a8827b-ac27-3369-2223-511ec7d8ebfb"
+        for (real in listOf("ad7fa170-0c29-e905-02d1-ac25d5160108", "3445fd7d-576f-663e-4c94-14bcca8cb6ec", baikal, "71b62c58-d029-5d61-629c-c3c0a10ca791")) {
+            assertEquals(1, waters.count { real in it.ids }, real)
+        }
+        assertEquals("ad7fa170-0c29-e905-02d1-ac25d5160108", id("danube"))
         val thames = waters.single { id("thames") in it.ids }
         assertTrue(!thames.lake && thames.path != null)
-        assertEquals(setOf(id("lake-baikal"), id("754")), waters.single { id("754") in it.ids }.ids.toSet())
+        // A database older than the lake albums knows the lake as a UNESCO site of its own.
+        val site = UUID.nameUUIDFromBytes("UNESCO_WHC:SITE:754".toByteArray()).toString()
+        assertEquals(setOf(baikal, site), waters.single { baikal in it.ids }.ids.toSet())
         // Too small for the source: a point, not an invented shore.
         val bled = waters.single { id("lake-bled") in it.ids }
         assertEquals(null, bled.path)
@@ -111,3 +121,8 @@ class AtlasTilesTest {
         assertEquals(2, tiles.map { it.second }.toSet().size)
     }
 }
+
+/** The identity the backend gives a curated place: the bare MD5, without the version bits of a UUID. */
+internal fun sightId(slug: String): String =
+    BigInteger(1, MessageDigest.getInstance("MD5").digest("TRIPVENTORY_SIGHT:$slug".toByteArray())).toString(16).padStart(32, '0')
+        .let { "${it.take(8)}-${it.substring(8, 12)}-${it.substring(12, 16)}-${it.substring(16, 20)}-${it.drop(20)}" }

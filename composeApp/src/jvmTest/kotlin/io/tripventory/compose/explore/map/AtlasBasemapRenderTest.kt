@@ -16,13 +16,12 @@ import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.shared.explore.GeoPoint
 import java.io.File
-import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /** Renders the real bundled atlas. Pictures go to `build/atlas` for a look by eye. */
 class AtlasBasemapRenderTest {
-    private fun sight(slug: String) = UUID.nameUUIDFromBytes("TRIPVENTORY_SIGHT:$slug".toByteArray()).toString()
+    private fun sight(slug: String) = sightId(slug)
 
     private fun render(
         name: String, lat: Double, lon: Double, zoom: Double, language: String = "pl",

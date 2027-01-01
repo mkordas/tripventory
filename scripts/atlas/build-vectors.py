@@ -8,12 +8,12 @@ Never runs in builds or CI.
 import collections
 import csv
 import hashlib
+import uuid
 import io
 import json
 import math
 import pathlib
 import sys
-import uuid
 import zipfile
 from concurrent.futures import ProcessPoolExecutor
 
@@ -334,13 +334,16 @@ def waters():
         shapes = [q for q in shapes if len(q) > 1]
         if slug in missing:
             shapes = [np.rint(shapely.get_coordinates(flat) * size).astype(np.int64)]
-        keys = [slug] + ([UNESCO_TWINS[slug]] if slug in UNESCO_TWINS else [])
+        # The backend casts the bare MD5 for curated places, but sets the version bits of a UUID for UNESCO sites.
+        keys = [hashlib.md5(f"TRIPVENTORY_SIGHT:{slug}".encode()).digest()]
+        if slug in UNESCO_TWINS:
+            keys.append(uuid.UUID(bytes=hashlib.md5(f"UNESCO_WHC:SITE:{UNESCO_TWINS[slug]}".encode()).digest(), version=3).bytes)
         rows.append((lake, keys, shapes))
     w.number(len(rows))
     for lake, keys, shapes in rows:
         w.data += bytes([lake, len(keys)])
         for key in keys:
-            w.data += uuid.UUID(bytes=hashlib.md5(f"TRIPVENTORY_SIGHT:{key}".encode()).digest(), version=3).bytes
+            w.data += key
         w.number(len(shapes))
         for q in shapes:
             w.shape(q)
