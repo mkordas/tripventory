@@ -2,6 +2,7 @@ package io.tripventory.compose.founder
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,11 +16,14 @@ import androidx.compose.ui.Modifier
 import io.tripventory.compose.AccessTokenProvider
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextFounder
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.common.EmptyState
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.ScreenStateNotice
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.shared.api.FounderMarkedPlacesDto
@@ -36,8 +40,7 @@ internal enum class FounderSection(val segment: String, val apiPath: String = ""
 
 /** What founder surfaces need, wherever they sit in the app. */
 internal class FounderScope(val api: FounderApi, val navigate: (AppRoute) -> Unit, val back: () -> Unit) {
-    /** Last loaded pages and their scroll positions, so going back shows the same place while the page refreshes. */
-    val pages = mutableMapOf<AppRoute.Founder, Any>()
+    /** Only scroll positions are retained; published content always needs a new authorized read. */
     val scrolls = mutableMapOf<AppRoute.Founder, ScrollState>()
     /** Order of the Studio's review queue, for "Next place". */
     var studioQueue: List<String> = emptyList()
@@ -47,13 +50,10 @@ internal class FounderScope(val api: FounderApi, val navigate: (AppRoute) -> Uni
     /** The traveller's own choice from their account. Null until it is known; nothing of his is hidden or hinted before that. */
     var preference by mutableStateOf<FounderViewerPreferenceDto?>(null)
         private set
-    /** Every public label at once, so no list or map asks place by place. */
-    var marked by mutableStateOf(FounderMarkedPlacesDto())
-        private set
     val hidden: Boolean get() = preference?.hidden == true
 
     suspend fun loadPreference() { cancellableRunCatching { api.preference() }.onSuccess { preference = it } }
-    suspend fun loadMarked() { cancellableRunCatching { api.markedPlaces() }.onSuccess { marked = it } }
+    suspend fun loadMarked(): FounderMarkedPlacesDto = cancellableRunCatching { api.markedPlaces() }.getOrDefault(FounderMarkedPlacesDto())
     suspend fun savePreference(value: FounderViewerPreferenceDto) { preference = api.savePreference(value) }
 }
 
@@ -82,15 +82,22 @@ internal sealed interface FounderLoad<out T> {
 
 /** Loads one page and shows its loading, missing and failed states. [content] can replace the value after an edit. */
 @Composable
-internal fun <T : Any> FounderLoader(key: Any?, load: suspend () -> T, initial: T? = null, onLoaded: (T?) -> Unit = {}, before: @Composable () -> Unit = {}, content: @Composable (value: T, replace: (T) -> Unit, reload: () -> Unit) -> Unit) {
+internal fun <T : Any> FounderLoader(key: Any?, load: suspend () -> T, onlineOnly: Boolean = false, before: @Composable () -> Unit = {}, content: @Composable (value: T, replace: (T) -> Unit, reload: () -> Unit) -> Unit) {
     val strings = LocalUiStrings.current
+    if (onlineOnly) {
+        val disconnected by OfflineMode.disconnected.collectAsState()
+        if (disconnected) {
+            before()
+            ScreenStateNotice(strings.text(UiText.STATE_OFFLINE), tag = "founder-offline")
+            return
+        }
+    }
     var attempt by remember(key) { mutableIntStateOf(0) }
-    var state by remember(key) { mutableStateOf<FounderLoad<T>>(initial?.let { FounderLoad.Ready(it) } ?: FounderLoad.Loading) }
+    var state by remember(key) { mutableStateOf<FounderLoad<T>>(FounderLoad.Loading) }
     LaunchedEffect(key, attempt) {
         cancellableRunCatching { load() }.fold(
-            { onLoaded(it); state = FounderLoad.Ready(it) },
+            { state = FounderLoad.Ready(it) },
             { error ->
-                onLoaded(null)
                 state = if ((error as? ApiCallException)?.statusCode == 404) FounderLoad.Missing
                 else FounderLoad.Failed(userFacingError(error, strings.text(UiTextFounder.LOAD_FAILED)))
             },
@@ -101,6 +108,6 @@ internal fun <T : Any> FounderLoader(key: Any?, load: suspend () -> T, initial: 
         FounderLoad.Loading -> LoadingState(tag = "founder-loading")
         FounderLoad.Missing -> EmptyState(Modifier, message = strings.text(UiTextFounder.UNPUBLISHED))
         is FounderLoad.Failed -> RetryState(current.error, onRetry = { state = FounderLoad.Loading; attempt++ }, quiet = true)
-        is FounderLoad.Ready -> content(current.value, { state = FounderLoad.Ready(it) }, { attempt++ })
+        is FounderLoad.Ready -> content(current.value, { state = FounderLoad.Ready(it) }, { if (onlineOnly) state = FounderLoad.Loading; attempt++ })
     }
 }

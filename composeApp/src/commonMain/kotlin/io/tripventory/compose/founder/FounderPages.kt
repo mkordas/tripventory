@@ -85,13 +85,13 @@ private fun FounderProfileDto.body(field: FounderTextField) = texts.firstOrNull 
 private val PROFILE_WIDE = 840.dp
 
 @Composable
-internal fun FounderProfileScreen(founder: FounderScope, route: AppRoute.Founder) {
+internal fun FounderProfileScreen(founder: FounderScope) {
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("founder-profile")) {
         val wide = maxWidth >= PROFILE_WIDE * LocalDensity.current.fontScale
         // A quiet horizon behind the opening. It never competes with the map.
         Box(Modifier.fillMaxWidth().alpha(if (wide) 0.45f else 1f)) { EarthHorizonArt(if (wide) 280.dp else 200.dp, fadeEdges = true) }
         Column(Modifier.padding(top = if (wide) 56.dp else 128.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
-            FounderLoader(founder, { founder.api.profile() }, founder.pages[route] as? FounderProfileDto, { founder.remember(route, it) },
+            FounderLoader(founder, { founder.api.profile() }, onlineOnly = true,
                 before = { Name(Modifier) }) { profile, _, _ -> PublishedProfile(founder, profile, wide) }
             FounderStudioEntry(founder)
         }
@@ -106,8 +106,6 @@ private fun Name(modifier: Modifier) {
         Text(FounderIdentity.NAME, style = MaterialTheme.typography.displayMedium, modifier = Modifier.semantics { heading() })
     }
 }
-
-internal fun FounderScope.remember(route: AppRoute.Founder, page: Any?) { if (page == null) pages -= route else pages[route] = page }
 
 /** Who he is and one thing to do, the map, a journey to start with, his story, then everything else. Empty parts take no room. */
 @Composable
@@ -291,9 +289,9 @@ private fun listTitle(section: FounderSection) = when (section) {
 }
 
 @Composable
-internal fun FounderGuideScreen(founder: FounderScope, route: AppRoute.Founder, section: FounderSection, slug: String) {
+internal fun FounderGuideScreen(founder: FounderScope, section: FounderSection, slug: String) {
     val strings = LocalUiStrings.current
-    FounderLoader(founder, { founder.api.guide(section, slug) }, founder.pages[route] as? FounderGuideDto, { founder.remember(route, it) }) { guide, _, reload ->
+    FounderLoader(founder, { founder.api.guide(section, slug) }, onlineOnly = true) { guide, _, reload ->
         Column(Modifier.testTag("founder-guide"), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FounderKicker(strings.text(listTitle(section)))
@@ -403,12 +401,12 @@ private fun CollectionActions(founder: FounderScope, guide: FounderGuideDto, rel
 }
 
 @Composable
-internal fun FounderCompareScreen(founder: FounderScope, route: AppRoute.Founder) {
+internal fun FounderCompareScreen(founder: FounderScope) {
     val strings = LocalUiStrings.current
     Column(Modifier.testTag("founder-compare"), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Text(strings.text(UiTextFounder.COMPARE_TITLE), style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
         FounderNote(strings.text(UiTextFounder.COMPARE_NOTE))
-        FounderLoader(founder, { founder.api.compare() }) { result, _, _ ->
+        FounderLoader(founder, { founder.api.compare() }, onlineOnly = true) { result, _, _ ->
             val scheme = MaterialTheme.colorScheme
             val groups = listOf(
                 CompareGroup(UiTextFounder.COMPARE_SHARED, "founder-compare-shared", TripventorySemanticColors.success, result.shared),

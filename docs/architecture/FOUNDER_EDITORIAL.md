@@ -114,7 +114,9 @@ A checked fact stores its source, check day and expiry day. Expired and revoked 
 - Comparison runs on the viewer's request, is `private, no-store` and is stored nowhere. The third group is called "Only on
   Michał's map" and the page states that a missing place may be private.
 - Copied plans belong to the copier. They hold places and days, and stay unchanged when the journey is edited or withdrawn.
-- Founder texts are not cached on the device, so a withdrawal takes effect on the next read.
+- Founder texts are not cached on the device; even returning to an open scroll position requires a fresh read.
+  Losing connectivity hides withdrawn-sensitive pages, labels, comparison and Studio content until they are read again;
+  unsaved editor text is still preserved in its own account-scoped local draft.
 
 ## Failure and rollback
 

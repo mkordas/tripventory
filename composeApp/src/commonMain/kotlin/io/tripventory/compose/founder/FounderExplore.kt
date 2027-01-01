@@ -15,6 +15,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -25,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.UiTextFounder
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.shared.api.FounderMarkedPlacesDto
@@ -35,21 +40,41 @@ private fun FounderMarkedPlacesDto.byFacet(): Map<ExploreFounderFacet, Set<Strin
     ExploreFounderFacet.PICK to picks.toSet(), ExploreFounderFacet.VISITED to visited.toSet(), ExploreFounderFacet.WOULD_RETURN to wouldReturn.toSet(),
 )
 
-/** Michał's public labels as filters beside the traveller's own status. It takes no room while he has published none. */
+/** Refresh labels for the entire Explore surface even while its filter sheet is closed. */
+@Composable
+internal fun rememberFounderPlaces(
+    active: Boolean,
+    onRefresh: (Map<ExploreFounderFacet, Set<String>>) -> Unit,
+): Map<ExploreFounderFacet, Set<String>> {
+    val founder = LocalFounder.current
+    val refresh by rememberUpdatedState(onRefresh)
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val hidden = founder?.hidden != false
+    var marked by remember(founder, disconnected, hidden, active) { mutableStateOf(FounderMarkedPlacesDto()) }
+    LaunchedEffect(founder, disconnected, hidden, active) {
+        if (!active) return@LaunchedEffect
+        refresh(FounderMarkedPlacesDto().byFacet())
+        if (!disconnected && !hidden && founder != null) {
+            marked = founder.loadMarked()
+            refresh(marked.byFacet())
+        }
+    }
+    return marked.byFacet()
+}
+
+/** Michał's public labels as filters beside the traveller's own status. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FounderFilterStrip(
     active: Set<ExploreFounderFacet>,
+    places: Map<ExploreFounderFacet, Set<String>>,
     onToggle: (ExploreFounderFacet, Map<ExploreFounderFacet, Set<String>>) -> Unit,
-    onRefresh: (Map<ExploreFounderFacet, Set<String>>) -> Unit,
 ) {
     val founder = LocalFounder.current ?: return
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
-    val refresh by rememberUpdatedState(onRefresh)
-    LaunchedEffect(founder) { founder.loadMarked(); refresh(founder.marked.byFacet()) }
-    val places = founder.marked.byFacet()
-    val shown = ExploreFounderFacet.entries.filter { it in active || !founder.hidden && places.getValue(it).isNotEmpty() }
+    val hidden = founder.hidden
+    val shown = ExploreFounderFacet.entries.filter { it in active || !hidden && places.getValue(it).isNotEmpty() }
     if (shown.isEmpty()) return
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth().testTag("founder-filter-strip")) {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -73,13 +98,16 @@ internal fun FounderWishlistHint(onShow: (Map<ExploreFounderFacet, Set<String>>)
     val founder = LocalFounder.current ?: return
     val strings = LocalUiStrings.current
     val action = rememberFounderAction(founder)
-    LaunchedEffect(founder) { if (founder.preference?.hidden == false && founder.preference?.hintDismissed == false) founder.loadMarked() }
+    val disconnected by OfflineMode.disconnected.collectAsState()
     val preference = founder.preference ?: return
-    if (preference.hidden || preference.hintDismissed || founder.marked.wouldReturn.isEmpty()) return
+    if (disconnected || preference.hidden || preference.hintDismissed) return
+    var marked by remember(founder) { mutableStateOf(FounderMarkedPlacesDto()) }
+    LaunchedEffect(founder) { marked = founder.loadMarked() }
+    if (marked.wouldReturn.isEmpty()) return
     Column(Modifier.testTag("founder-wishlist-hint"), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(strings.text(UiTextFounder.HINT), style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            FounderLink(strings.text(UiTextFounder.HINT_SHOW), Modifier.testTag("founder-hint-show")) { onShow(founder.marked.byFacet()) }
+            FounderLink(strings.text(UiTextFounder.HINT_SHOW), Modifier.testTag("founder-hint-show")) { onShow(marked.byFacet()) }
             FounderLink(strings.text(UiTextFounder.HINT_DISMISS), Modifier.testTag("founder-hint-dismiss"), enabled = !action.busy, color = MaterialTheme.colorScheme.onSurfaceVariant) {
                 action.run({ founder.savePreference(preference.copy(hintDismissed = true)) }) {}
             }

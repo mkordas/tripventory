@@ -21,6 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,6 +39,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.StepDateField
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventorySemanticColors
@@ -99,8 +101,9 @@ internal fun rememberFounderAction(key: Any? = Unit): FounderAction {
 /** The link to the Studio. The server decides who gets it, and everyone else sees nothing. */
 @Composable
 internal fun FounderStudioEntry(founder: FounderScope) {
-    var allowed by remember(founder) { mutableStateOf(false) }
-    LaunchedEffect(founder) { allowed = cancellableRunCatching { founder.api.access() }.getOrDefault(false) }
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    var allowed by remember(founder, disconnected) { mutableStateOf(false) }
+    LaunchedEffect(founder, disconnected) { if (!disconnected) allowed = cancellableRunCatching { founder.api.access() }.getOrDefault(false) }
     if (!allowed) return
     OutlinedButton(onClick = { founder.navigate(AppRoute.Founder(FounderSection.STUDIO.segment)) }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-studio-open")) {
         Text(LocalUiStrings.current.text(UiTextFounder.STUDIO_TITLE))
@@ -110,7 +113,7 @@ internal fun FounderStudioEntry(founder: FounderScope) {
 @Composable
 internal fun FounderStudioScreen(founder: FounderScope, placeId: String?, places: TravelDataApi) {
     val strings = LocalUiStrings.current
-    FounderLoader("access" to founder, { founder.api.access() }) { allowed, _, _ ->
+    FounderLoader("access" to founder, { founder.api.access() }, onlineOnly = true) { allowed, _, _ ->
         when {
             !allowed -> FounderNote(strings.text(UiTextFounder.STUDIO_DENIED), Modifier.testTag("founder-studio-denied"))
             placeId != null -> FounderStudioPlaceScreen(founder, placeId, places)

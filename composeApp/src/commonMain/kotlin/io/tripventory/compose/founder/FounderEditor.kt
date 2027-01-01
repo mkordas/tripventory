@@ -18,7 +18,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -50,13 +49,11 @@ import io.tripventory.shared.api.FounderTransitionRequestDto
 import io.tripventory.shared.api.SaveFounderDraftRequestDto
 import io.tripventory.shared.offline.FOUNDER_DRAFTS_CACHE_KEY
 import io.tripventory.shared.offline.OfflineReadCache
-import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 
 internal val FOUNDER_LOCALES = listOf("en", "pl")
-private const val LOCAL_SAVE_DELAY_MS = 400L
 
 /** Text typed on this device and not saved yet, with the server version it started from. */
 @Serializable
@@ -143,10 +140,13 @@ private fun LocaleEditor(
     val written = texts.filterValues(String::isNotBlank)
     val unsaved = written != saved || general.intersect(written.keys) != savedGeneral
     val conflict = unsaved && base != working?.rowVersion
-    LaunchedEffect(texts, general, base, unsaved) {
-        delay(LOCAL_SAVE_DELAY_MS)
-        store.write(draftKey, locale, if (unsaved) FounderLocalDraft(texts, base, general) else null)
+    fun persistDraft() {
+        val nonBlank = texts.filterValues(String::isNotBlank)
+        val changed = nonBlank != saved || general.intersect(nonBlank.keys) != savedGeneral
+        store.write(draftKey, locale, if (changed) FounderLocalDraft(texts, base, general) else null)
     }
+    // Local edits survive instant loss of the server access gate: no pending debounce is
+    // required to preserve an input before the private Studio screen is removed.
     fun accept(next: FounderSubjectDto, message: String?) {
         val revision = next.working(locale)
         texts = (revision ?: next.live(locale))?.texts.orEmpty().associate { it.field to it.body }
@@ -164,21 +164,21 @@ private fun LocaleEditor(
         ScreenStateNotice(strings.text(UiTextFounder.EDIT_CONFLICT), tag = "founder-conflict-notice")
         FounderTexts(saved.map { FounderTextDto(it.key, it.value) })
         FlowRow {
-            TextButton(onClick = { focus.clearFocus(force = true); texts = saved; general = savedGeneral; base = working?.rowVersion; notice = null }, modifier = Modifier.heightIn(min = 48.dp)) { Text(strings.text(UiTextFounder.EDIT_USE_SAVED)) }
-            TextButton(onClick = { focus.clearFocus(force = true); base = working?.rowVersion }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-keep-mine")) { Text(strings.text(UiTextFounder.EDIT_KEEP_MINE)) }
+            TextButton(onClick = { focus.clearFocus(force = true); texts = saved; general = savedGeneral; base = working?.rowVersion; notice = null; persistDraft() }, modifier = Modifier.heightIn(min = 48.dp)) { Text(strings.text(UiTextFounder.EDIT_USE_SAVED)) }
+            TextButton(onClick = { focus.clearFocus(force = true); base = working?.rowVersion; persistDraft() }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-keep-mine")) { Text(strings.text(UiTextFounder.EDIT_KEEP_MINE)) }
         }
     }
     FounderTextField.entries.filter { it in kind.fields }.sortedBy { FIELD_ORDER.indexOf(it) }.forEach { field ->
         val label = strings.text(UiTextFounder.field(field.name)) + if (field.firsthand) " · " + strings.text(UiTextFounder.FIRSTHAND) else ""
         OutlinedTextField(
-            texts[field.name].orEmpty(), { texts = texts + (field.name to it); notice = null }, label = { Text(label) },
+            texts[field.name].orEmpty(), { texts = texts + (field.name to it); notice = null; persistDraft() }, label = { Text(label) },
             singleLine = field == FounderTextField.TITLE, minLines = if (field == FounderTextField.STORY) 5 else 1,
             modifier = Modifier.fillMaxWidth().testTag("founder-field-${field.name.lowercase()}"),
         )
         // Advice can be true without a visit. He says which it is, and a first-hand one needs the visit to be public.
         if (kind == FounderSubjectKind.PLACE_TAKE && !field.firsthand && !texts[field.name].isNullOrBlank()) {
             val own = field.name !in general
-            CheckRow(strings.text(UiTextFounder.EDIT_FIRSTHAND), own, "founder-firsthand-${field.name.lowercase()}") { general = if (own) general + field.name else general - field.name; notice = null }
+            CheckRow(strings.text(UiTextFounder.EDIT_FIRSTHAND), own, "founder-firsthand-${field.name.lowercase()}") { general = if (own) general + field.name else general - field.name; notice = null; persistDraft() }
         }
     }
     FounderVoice("$draftKey|$locale", cache)

@@ -54,10 +54,10 @@ internal fun FounderHost(route: AppRoute.Founder, places: TravelDataApi, maxCont
                 verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 BackButton(founder)
                 when (section) {
-                    null -> FounderProfileScreen(founder, route)
-                    FounderSection.COMPARE -> FounderCompareScreen(founder, route)
+                    null -> FounderProfileScreen(founder)
+                    FounderSection.COMPARE -> FounderCompareScreen(founder)
                     FounderSection.STUDIO -> FounderStudioScreen(founder, route.slug, places)
-                    else -> FounderGuideScreen(founder, route, section, route.slug.orEmpty())
+                    else -> FounderGuideScreen(founder, section, route.slug.orEmpty())
                 }
             }
         }

@@ -211,6 +211,112 @@ class FounderScreensJvmTest {
     }
 
     @Test
+    fun `direct profile guide and compare drop results offline and revalidate on reconnect`() {
+        val prior = OfflineMode.disconnected.value
+        try {
+            OfflineMode.disconnected.value = false
+            api.founderAccount = true
+            screen(AppRoute.Founder()).use { page ->
+                assertTrue(page.shows("Sample opening line"))
+                assertNotNull(page.tag("founder-studio-open"))
+                OfflineMode.disconnected.value = true
+                page.settle()
+                assertFalse(page.shows("Sample opening line"))
+                assertNull(page.tag("founder-studio-open"))
+                assertNotNull(page.tag("founder-offline"))
+                api.published = false
+                api.founderAccount = false
+                OfflineMode.disconnected.value = false
+                page.settle()
+                assertFalse(page.shows("Sample opening line"))
+                assertNull(page.tag("founder-studio-open"))
+            }
+            api.published = true
+            screen(AppRoute.Founder("collection", "worth-flying-for"), height = 1800).use { page ->
+                assertNotNull(page.tag("founder-guide"))
+                val before = api.calls.count { it == "guide" }
+                OfflineMode.disconnected.value = true
+                page.settle()
+                assertNull(page.tag("founder-guide"))
+                assertEquals(before, api.calls.count { it == "guide" })
+                api.published = false
+                OfflineMode.disconnected.value = false
+                page.settle()
+                assertNull(page.tag("founder-guide"))
+                assertEquals(before + 1, api.calls.count { it == "guide" })
+            }
+            api.published = true
+            screen(AppRoute.Founder("compare"), height = 1200).use { page ->
+                assertNotNull(page.tag("founder-compare-yours"))
+                OfflineMode.disconnected.value = true
+                page.settle()
+                assertNull(page.tag("founder-compare-yours"))
+                api.failNext = io.tripventory.compose.ApiCallException(403, "Denied")
+                OfflineMode.disconnected.value = false
+                page.settle()
+                assertNull(page.tag("founder-compare-yours"))
+            }
+        } finally {
+            OfflineMode.disconnected.value = prior
+        }
+    }
+
+    @Test
+    fun `revoked Studio access hides editor after reconnect without losing a just typed draft`() {
+        val prior = OfflineMode.disconnected.value
+        val cache = OfflineReadCache(io.tripventory.compose.autovisit.MapSettings(), "founder-disconnect-test")
+        try {
+            OfflineMode.disconnected.value = false
+            api.founderAccount = true
+            screen(AppRoute.Founder("studio"), height = 3000, cache = cache).use { page ->
+                page.click("founder-page-worth-flying-for")
+                page.type("founder-field-title", "Unsent synthetic edit")
+                val before = api.calls.count { it == "overview" }
+                OfflineMode.disconnected.value = true
+                page.settle()
+                assertNull(page.tag("founder-field-title"))
+                assertNotNull(page.tag("founder-offline"))
+                assertEquals("Unsent synthetic edit", FounderDraftStore(cache).read("s1", "en")?.texts?.get("TITLE"))
+                api.founderAccount = false
+                OfflineMode.disconnected.value = false
+                page.settle()
+                assertNotNull(page.tag("founder-studio-denied"))
+                assertNull(page.tag("founder-field-title"))
+                assertEquals(before, api.calls.count { it == "overview" })
+            }
+        } finally {
+            cache.clearAll()
+            OfflineMode.disconnected.value = prior
+        }
+    }
+
+    @Test
+    fun `active founder filters refresh even when the filter sheet is not shown`() {
+        val prior = OfflineMode.disconnected.value
+        val pick = io.tripventory.shared.explore.ExploreFounderFacet.PICK
+        val observed = mutableListOf<Map<io.tripventory.shared.explore.ExploreFounderFacet, Set<String>>>()
+        api.marked = io.tripventory.shared.api.FounderMarkedPlacesDto(picks = listOf("synthetic"))
+        try {
+            OfflineMode.disconnected.value = false
+            Screen(390, 350, "en", 1f, null) { rememberFounderPlaces(true) { observed += it } }.use { page ->
+                assertEquals(setOf("synthetic"), observed.last().getValue(pick))
+                val before = api.calls.count { it == "marks" }
+                OfflineMode.disconnected.value = true
+                page.settle()
+                assertTrue(observed.last().getValue(pick).isEmpty())
+                assertEquals(before, api.calls.count { it == "marks" })
+                api.marked = io.tripventory.shared.api.FounderMarkedPlacesDto()
+                OfflineMode.disconnected.value = false
+                page.settle()
+                assertEquals(before + 1, api.calls.count { it == "marks" })
+                assertTrue(observed.last().getValue(pick).isEmpty())
+            }
+        } finally {
+            OfflineMode.disconnected.value = prior
+        }
+    }
+
+    @Test
     fun `the profile shows published content and hides the Studio from everyone else`() {
         screen(AppRoute.Founder()).use { page ->
             assertTrue(page.shows("Sample opening line"))
@@ -222,7 +328,6 @@ class FounderScreensJvmTest {
             assertEquals<AppRoute>(AppRoute.Founder("journey", "lake-garda"), visited.last())
         }
         api.published = false
-        scope.pages.clear()
         screen(AppRoute.Founder(), height = 800).use { page -> assertNotNull(page.tag("screen-state-empty")); page.save("profile-unpublished") }
         api.failNext = null
         api.published = true
@@ -283,7 +388,6 @@ class FounderScreensJvmTest {
             page.click("founder-copy-confirm")
         }
         // Published anew meanwhile. The copy the server may already hold is settled first.
-        scope.pages.clear()
         api.version = "v2"
         screen(journey, cache = OfflineReadCache(settings, "account-b")).use { assertNull(it.tag("founder-copy-form")) }
         screen(journey, cache = cache).use { page ->
@@ -326,7 +430,6 @@ class FounderScreensJvmTest {
             api.real = language
             api.place = io.tripventory.shared.api.FounderPlaceDto("x", language, ShippedDrafts.texts("madonna-della-corona", language),
                 listOf(io.tripventory.shared.api.FounderMarkDto("FOUNDERS_PICK", editorial = true)))
-            scope.pages.clear()
             screen(AppRoute.Founder(), height = 3600, language = language).use { it.save("real-profile-phone-$language") }
             screen(AppRoute.Founder(), width = 1280, height = 1800, language = language).use { it.save("real-profile-desktop-$language") }
             Screen(390, 620, language, 1f, null) { Column(Modifier.padding(16.dp)) { FounderPlacePanel("x") } }.use { it.save("real-note-phone-$language") }
@@ -337,7 +440,6 @@ class FounderScreensJvmTest {
             screen(AppRoute.Founder("collection", "garda-from-above"), height = 1300, language = language).use { it.save("real-collection-phone-$language") }
             screen(AppRoute.Founder("story", "three-hours-in-milan"), height = 1000, language = language).use { it.save("real-story-phone-$language") }
         }
-        scope.pages.clear()
         Screen(390, 1850, "pl", 2f, null) { Column(Modifier.padding(16.dp)) { FounderPlacePanel("x") } }.use { it.save("real-note-phone-pl-200") }
         screen(AppRoute.Founder(), height = 6400, language = "pl", fontScale = 2f).use { it.save("real-profile-phone-pl-200") }
     }
@@ -394,7 +496,6 @@ class FounderScreensJvmTest {
             page.save("compare-phone")
         }
         api.taste = io.tripventory.shared.api.FounderTasteDto(3, 14)
-        scope.pages.clear()
         screen(AppRoute.Founder("compare"), height = 1100).use { page ->
             assertTrue(page.shows("21% in common") && page.shows("3 of 14 different places"))
         }
