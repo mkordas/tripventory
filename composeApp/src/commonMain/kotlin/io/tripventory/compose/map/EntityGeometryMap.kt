@@ -269,7 +269,7 @@ internal fun EntityGeometryMap(
                             val ink = labelStyle.color.copy(alpha = 0.8f)
                             if (kmPerDegree > 1.0) {
                                 val pxPerKm = (screen(lon + 1.0, lat).x - center.x) / kmPerDegree.toFloat()
-                                val km = listOf(50, 20, 10, 5, 2, 1).firstOrNull { it * pxPerKm <= 82.dp.toPx() }
+                                val km = listOf(200, 100, 50, 20, 10, 5, 2, 1).firstOrNull { it * pxPerKm <= 82.dp.toPx() }
                                 if (km != null) {
                                     val scaleText = labelMeasurer.measure("$km km", style = labelStyle)
                                     val end = size.width - 16.dp.toPx()

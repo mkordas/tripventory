@@ -50,7 +50,7 @@ class FounderWebE2ETest : WebE2ESupport() {
             route.json(json("geoEntityId" to id, "locale" to "en", "texts" to draft("cima-capi"),
                 "marks" to list(json("kind" to "FOUNDERS_PICK", "editorial" to true))))
         }
-        openPlace(java.util.UUID.nameUUIDFromBytes(FERRATA.toByteArray()).toString())
+        openPlace(FERRATA)
         val note = page.locator("#founder-take")
         note.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
         assertThat(note).hasCount(1)
@@ -89,6 +89,8 @@ class FounderWebE2ETest : WebE2ESupport() {
         page.selectDate("founder-copy-start", "${java.time.Year.now().value + 1}-05-01")
         page.locator("#founder-copy-confirm").clickCompose(minimumStableMillis = 350L)
         page.locator("#founder-copy-changed").waitFor()
+        // The browser reports the refusal this test asked for.
+        assertTrue(consoleErrors.remove("Failed to load resource: the server responded with a status of 409 (Conflict)"))
         assertThat(page.getByText("Malcesine").first()).isVisible()
         assertEquals("v1", sent.single().get("version").asString, "The server is told which list was on the screen")
         assertEquals(4, sent.single().getAsJsonArray("positions").size())
@@ -135,7 +137,8 @@ class FounderWebE2ETest : WebE2ESupport() {
         .setHeaders(mapOf("Access-Control-Allow-Origin" to webBaseUrl, "Access-Control-Allow-Credentials" to "true")).setBody(body.toString()))
 
     private companion object {
-        const val FERRATA = "TRIPVENTORY_SIGHT:cima-capi-via-ferrata-fausto-susatti"
+        /** Catalogue identity of Cima Capi, the place the shipped note is about. */
+        const val FERRATA = "e8f78341-fcd3-4324-dbd0-c64262c43869"
         const val JOURNEY = "Four days at Lake Garda"
         const val PLAN = "33333333-3333-4333-8333-333333333333"
         val folder = File("../backend/src/main/resources/founder")

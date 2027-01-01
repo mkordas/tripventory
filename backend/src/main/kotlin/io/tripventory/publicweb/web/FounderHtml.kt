@@ -124,15 +124,16 @@ class FounderHtml(
         val left = middleX - width / 2
         val top = middleY - height / 2
         val land = catalogue.mapGeometry.payload.let { map ->
+            // Micro-territories are drawn as enlarged markers for the clickable world map. Here they would look like places.
             map.paths.filterKeys { key ->
-                map.bboxes[key]?.let { it[2] >= left && it[0] <= left + width && it[3] >= top && it[1] <= top + height } ?: false
+                !catalogue.mapGeometry.isMicro(key) && map.bboxes[key]?.let { it[2] >= left && it[0] <= left + width && it[3] >= top && it[1] <= top + height } ?: false
             }.values.joinToString("") { """<path class="map-land-static" d="$it"/>""" }
         }
         val line = if (connected && at.size > 1) """<path class="route" d="M${at.joinToString("L") { num(it.first) + "," + num(it.second) }}"/>""" else ""
         val dots = at.joinToString("") { (x, y) ->
             """<circle class="halo" cx="${num(x)}" cy="${num(y)}" r="${num(width * 0.014)}"/><circle class="stop" cx="${num(x)}" cy="${num(y)}" r="${num(width * 0.0065)}"/>"""
         }
-        return """<svg class="founder-atlas" viewBox="${num(left)} ${num(top)} ${num(width)} ${num(height)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">$land$line$dots</svg>"""
+        return """<svg class="founder-atlas${if (width < CLOSE_WIDTH) " is-close" else ""}" viewBox="${num(left)} ${num(top)} ${num(width)} ${num(height)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">$land$line$dots</svg>"""
     }
 
     private fun num(value: Double): String = "%.2f".format(Locale.ROOT, value)
@@ -145,6 +146,9 @@ class FounderHtml(
 
     companion object {
         private const val ATLAS_RATIO = 2.4
+
+        /** Below this width the simplified borders no longer meet, so the land is drawn as one shape. */
+        private const val CLOSE_WIDTH = 160.0
 
         /** Authorship of the one Tripventory score. Shown for unvisited places too, so it says nothing about a visit. */
         fun byline(layout: PublicHtmlLayout, i18n: PublicWebI18n, loc: PublicLocale): String =

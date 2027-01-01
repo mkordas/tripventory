@@ -369,6 +369,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .founder-hero .founder-monogram { margin: 7px 7px 26px; }
 .founder-hero h1 { font-size: clamp(2.5rem, 5.4vw, 4.4rem); }
 .founder-hero .founder-quote { max-width: 30ch; margin: 0 0 16px; font-size: clamp(1.35rem, 2.1vw, 1.75rem); }
+.founder-hero-lead .founder-card { max-width: none; }
 .founder-map .is-visited { fill: var(--gold); }
 .founder-map a .is-visited { transition: fill 0.15s ease; }
 .founder-map a:hover .is-visited { fill: var(--glacier); }
@@ -389,6 +390,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .founder-atlas { display: block; width: 100%; aspect-ratio: 2.4; border: 1px solid var(--border); border-radius: 18px; background: linear-gradient(145deg, var(--surface-elev), var(--bg)); }
 .founder-atlas path { vector-effect: non-scaling-stroke; }
+.founder-atlas.is-close .map-land-static { stroke: var(--land); stroke-width: 10; stroke-linejoin: round; }
 .founder-atlas .route { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .founder-atlas .halo { fill: var(--gold); opacity: 0.2; }
 .founder-atlas .stop { fill: var(--gold); stroke: var(--bg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }

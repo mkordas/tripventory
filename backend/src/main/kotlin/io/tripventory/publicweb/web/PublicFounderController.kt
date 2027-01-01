@@ -78,8 +78,11 @@ class PublicFounderController(
               <p><a class="btn-secondary" href="/app/#/michal/compare">${html.t(loc, "founder.compare")}</a></p></section>"""
         }
         val story = html.body(profile.texts, FounderTextField.STORY)?.let { """<section class="founder-prose"${html.lang(profile.locale, loc)}>${html.paragraphs(it)}</section>""" }.orEmpty()
+        // Without a released country map the opening leads with one page of his, which is then not repeated below.
+        val lead = (profile.journeys.firstOrNull { it.featured } ?: profile.journeys.firstOrNull())?.takeIf { heroMap.isEmpty() && it.cover.isNotEmpty() }
+        val leadHtml = lead?.let { """<div class="founder-hero-lead">${card(loc, "journeys", it)}</div>""" }.orEmpty()
         val body = """
-        <section class="founder-hero${if (heroMap.isEmpty()) "" else " has-map"}">
+        <section class="founder-hero${if (heroMap.isEmpty() && lead == null) "" else " has-map"}">
           <div class="founder-hero-copy">
             ${html.monogram()}
             <p class="kicker">${html.t(loc, "founder.role")}</p>
@@ -91,11 +94,11 @@ class PublicFounderController(
               <a class="btn-secondary" href="${FounderIdentity.INSTAGRAM_URL}" rel="me noopener noreferrer" target="_blank">Instagram</a>
             </div>
           </div>
-          $heroMap
+          $heroMap$leadHtml
         </section>
         $figuresHtml
-        ${listings(loc, "journeys", "founder.featured", profile.journeys.filter { it.featured })}
-        ${listings(loc, "journeys", "founder.journeys", profile.journeys.filter { !it.featured })}
+        ${listings(loc, "journeys", "founder.featured", profile.journeys.filter { it.featured && it != lead })}
+        ${listings(loc, "journeys", "founder.journeys", profile.journeys.filter { !it.featured && it != lead })}
         ${listings(loc, "collections", "founder.collections", profile.collections)}
         $story
         ${listings(loc, "stories", "founder.stories", profile.stories.filter { it.topic == null })}
@@ -117,13 +120,15 @@ class PublicFounderController(
 
     private fun listings(loc: PublicLocale, section: String, titleKey: String, items: List<FounderListingDto>): String {
         if (items.isEmpty()) return ""
-        val cards = items.joinToString("") { item ->
-            val count = if (item.placeCount > 0) """<p class="small muted tnum">${html.t(loc, "founder.places", item.placeCount)}</p>""" else ""
-            """<a class="atlas-card founder-card" href="${loc.pathPrefix}${FounderIdentity.PUBLIC_PATH}/$section/${item.slug}"${html.lang(item.locale, loc)}>${html.atlas(item.cover, connected = section == "journeys")}<h3>${html.esc(item.title)}</h3>
-              ${item.intro?.let { """<p class="muted small">${html.esc(it.take(180))}</p>""" }.orEmpty()}$count</a>"""
-        }
+        val cards = items.joinToString("") { card(loc, section, it) }
         val anchor = titleKey.replace('.', '-')
         return """<section class="story-section" aria-labelledby="$anchor"><h2 id="$anchor">${html.t(loc, titleKey)}</h2><div class="card-grid founder-cards">$cards</div></section>"""
+    }
+
+    private fun card(loc: PublicLocale, section: String, item: FounderListingDto): String {
+        val count = if (item.placeCount > 0) """<p class="small muted tnum">${html.t(loc, "founder.places", item.placeCount)}</p>""" else ""
+        return """<a class="atlas-card founder-card" href="${loc.pathPrefix}${FounderIdentity.PUBLIC_PATH}/$section/${item.slug}"${html.lang(item.locale, loc)}>${html.atlas(item.cover, connected = section == "journeys")}<h3>${html.esc(item.title)}</h3>
+          ${item.intro?.let { """<p class="muted small">${html.esc(it.take(180))}</p>""" }.orEmpty()}$count</a>"""
     }
 
     private fun guide(loc: PublicLocale, section: String, slug: String): ResponseEntity<String> {
@@ -157,7 +162,7 @@ class PublicFounderController(
         </section>
         ${html.atlas(guide.stops.mapNotNull { it.point }, connected = kind == FounderSubjectKind.JOURNEY)}
         ${if (kind == FounderSubjectKind.JOURNEY && guide.stops.size > 1) """<p class="micro muted">${html.t(loc, "founder.route.note")}</p>""" else ""}
-        <div class="founder-guide-body"><div>${stops(guide, loc)}${if (action.isEmpty() || guide.stops.size < 6) "" else """<div class="cta-row">$action</div>"""}</div>${if (texts.isEmpty()) "" else """<section class="founder-prose"${html.lang(guide.locale, loc)}>$texts</section>"""}</div>
+        <div class="founder-guide-body">${if (guide.stops.isEmpty()) "" else """<div>${stops(guide, loc)}${if (action.isEmpty() || guide.stops.size < 6) "" else """<div class="cta-row">$action</div>"""}</div>"""}${if (texts.isEmpty()) "" else """<section class="founder-prose"${html.lang(guide.locale, loc)}>$texts</section>"""}</div>
         """.trimIndent()
         return page(loc, path, "${guide.title} | Tripventory", intro?.ifBlank { null } ?: guide.title, "", body)
     }
