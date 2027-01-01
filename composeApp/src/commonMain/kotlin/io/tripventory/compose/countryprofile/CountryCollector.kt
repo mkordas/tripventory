@@ -1,5 +1,6 @@
 package io.tripventory.compose.countryprofile
 
+import io.tripventory.compose.UiTextWorld
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -112,9 +113,6 @@ internal fun CountryCollectorHeader(
                                 tint = if (showDetails) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                } else {
-                    Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp).testTag("entity-no-rarity"))
                 }
                 if (showLogVisit) ActionPill(
                     text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED),
@@ -141,6 +139,7 @@ internal fun CountryCollectorHeader(
 @Composable
 internal fun CountryBackButton(label: String?, focusOnArrival: Boolean, onBack: () -> Unit) {
     val focus = LocalFocusManager.current
+    val backDescription = LocalUiStrings.current.text(UiTextWorld.EXPLORE_HUNT_BACK)
     val requester = remember { FocusRequester() }
     LaunchedEffect(focusOnArrival) {
         if (focusOnArrival) {
@@ -151,7 +150,7 @@ internal fun CountryBackButton(label: String?, focusOnArrival: Boolean, onBack: 
     TextButton(
         onClick = { focus.clearFocus(force = true); onBack() },
         modifier = Modifier.heightIn(min = 48.dp).focusRequester(requester).testTag("cp-back-button")
-            .then(if (label == null) Modifier.semantics { contentDescription = "Back" } else Modifier),
+            .then(if (label == null) Modifier.semantics { contentDescription = backDescription } else Modifier),
     ) {
         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(20.dp))
         label?.let { Text(it, Modifier.padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
