@@ -33,8 +33,11 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
 
     private val revoked = java.util.concurrent.atomic.AtomicBoolean()
     private val reads = java.util.concurrent.atomic.AtomicInteger()
+    private var heldVerification: (() -> Unit)? = null
 
-    private fun openSabaOffers(seller: String = "AIRALO", compare: Boolean = false, japanLink: Boolean = false) {
+    private fun openSabaOffers(seller: String = "AIRALO", compare: Boolean = false, japanLink: Boolean = false,
+        holdVerification: Boolean = false,
+    ) {
         page.clock().setFixedTime("2027-01-01T12:00:00Z")
         page.route("**/api/v1/countries/mobile-offers*") { route ->
             reads.incrementAndGet()
@@ -49,7 +52,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
                  "priceMinor":1234,"currency":"PLN","decimals":2,"priceUntil":$until,
                  "linkUntil":$until,"coverageUntil":$until,"availableUntil":$until}
             """.trimIndent()
-            route.fulfill(Route.FulfillOptions().setContentType("application/json")
+            val response = Route.FulfillOptions().setContentType("application/json")
                 .setBody(listOfNotNull(offer("BONAIRE", "MOBIMATTER"),
                     if (japanLink && reads.get() > 1) null else offer("SABA", seller),
                     if (japanLink) """{"partner":"MOBIMATTER","sku":"TEST-JPN","destinations":["JPN"],
@@ -57,7 +60,11 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
                         "priceMinor":null,"currency":null,"decimals":null,"priceUntil":0,
                         "linkUntil":$until,"coverageUntil":$until,"availableUntil":$until}""" else null,
                     if (compare) offer("SABA", "MOBIMATTER").replace("1234,", "1399,") else null)
-                    .joinToString(prefix = "[", postfix = "]")))
+                    .joinToString(prefix = "[", postfix = "]"))
+            if (holdVerification && route.request().url().contains("verify=true")) {
+                check(heldVerification == null) { "Concurrent verification requests" }
+                heldVerification = { route.fulfill(response) }
+            } else route.fulfill(response)
         }
         page.navigate("$webBaseUrl/#/country/SABA")
     }
@@ -71,7 +78,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
             targets.add(route.request().url())
             route.fulfill(Route.FulfillOptions().setContentType("text/plain").setBody("Local test destination"))
         }
-        openSabaOffers(japanLink = true)
+        openSabaOffers(japanLink = true, holdVerification = true)
         tapMobile("")
         tapMobile("-pl")
         tapMobile("-esim-yes")
@@ -86,6 +93,15 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-mobile-open-AIRALO")).containsText("Saba")
         check(reads.get() == 1)
         tapMobile("-link-MOBIMATTER-JPN")
+        page.waitForCondition { heldVerification != null }
+        try {
+            assertThat(page.locator("#cp-mobile-open-AIRALO")).isDisabled()
+            assertThat(page.locator("#cp-mobile-link-MOBIMATTER-JPN")).isDisabled()
+            check(reads.get() == 2 && targets.isEmpty())
+        } finally {
+            heldVerification?.invoke()
+            heldVerification = null
+        }
         page.waitForCondition { targets.isNotEmpty() }
         check(targets == listOf("https://supplier.example/TEST-JPN"))
         assertThat(page.locator("#cp-mobile-open-AIRALO")).hasCount(0)

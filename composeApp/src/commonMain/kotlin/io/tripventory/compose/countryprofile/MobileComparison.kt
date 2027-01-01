@@ -15,7 +15,10 @@ import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.connect.*
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.delay
@@ -161,6 +164,9 @@ internal fun MobileComparison(
     val links = plan.destinationLinks(active, now, hotspot)
     if (chosen.isEmpty() && links.isEmpty()) Text(strings.text("cp.net.none"))
 
+    // Every visible purchase or destination link shares one authorization flight.
+    // Otherwise an older response can overwrite a newer catalogue or open a second seller page.
+    var checking by remember(api, key, revision, offline) { mutableStateOf(false) }
     key(snapshot, option, visit, revision) {
         (purchases + links.map { it.id to it }).forEach { (purchase, offer) ->
             val seller = if (offer.partner == "AIRALO") "Airalo" else "MobiMatter"
@@ -187,7 +193,6 @@ internal fun MobileComparison(
             Text(strings.text("cp.net.disclose"), style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.testTag("cp-mobile-disclosure-${offer.partner}"))
             var broken by remember(offer) { mutableStateOf(false) }
-            var checking by remember(offer) { mutableStateOf(false) }
             val scope = rememberCoroutineScope()
             if (broken) {
                 Text(strings.text("cp.net.retry"))
@@ -199,22 +204,26 @@ internal fun MobileComparison(
             Button({
                 if (!checking) {
                     checking = true
-                    scope.launch {
-                        val authorized = cancellableRunCatching {
-                            kotlinx.coroutines.withTimeoutOrNull(8_000) { api.mobileOffers(mobileChannel, verify = true) }
-                        }.getOrNull()
-                        val second = Clock.System.now().epochSeconds
-                        // Refresh other sellers and stops even when this particular link survives.
-                        offers = authorized.orEmpty()
-                        now = second
-                        if (OfflineMode.disconnected.value || authorized == null ||
-                            !offer.confirmedBy(authorized, second) || (!isLink && chosen.any { !it.confirmedBy(authorized, second) })) {
-                            failed = authorized == null
-                            broken = true
-                        } else {
-                            broken = runCatching { uri.openUri(offer.url) }.isFailure
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        try {
+                            val authorized = cancellableRunCatching {
+                                kotlinx.coroutines.withTimeoutOrNull(8_000) { api.mobileOffers(mobileChannel, verify = true) }
+                            }.getOrNull()
+                            currentCoroutineContext().ensureActive()
+                            val second = Clock.System.now().epochSeconds
+                            // Refresh other sellers and stops even when this particular link survives.
+                            offers = authorized.orEmpty()
+                            now = second
+                            if (OfflineMode.disconnected.value || authorized == null ||
+                                !offer.confirmedBy(authorized, second) || (!isLink && chosen.any { !it.confirmedBy(authorized, second) })) {
+                                failed = authorized == null
+                                broken = true
+                            } else {
+                                broken = runCatching { uri.openUri(offer.url) }.isFailure
+                            }
+                        } finally {
+                            checking = false
                         }
-                        checking = false
                     }
                 }
             }, enabled = !checking, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(actionTag)) {
