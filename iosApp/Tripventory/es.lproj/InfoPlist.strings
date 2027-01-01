@@ -1,2 +1,4 @@
 "NSLocationWhenInUseUsageDescription" = "Tripventory solo registra tu ruta cuando inicias la grabación, incluso con la pantalla bloqueada. Cerca de mí usa tu ubicación una vez. El modo de viaje opcional detecta los lugares que visitas sin enviar datos GPS sin procesar.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Cuando activas el modo de viaje, Tripventory detecta visitas en segundo plano en tu dispositivo. Los datos sin procesar de las visitas automáticas nunca salen de tu dispositivo.";
+
+"NSPhotoLibraryAddUsageDescription" = "Guarda un vídeo de viaje solo cuando elijas añadirlo a Fotos.";

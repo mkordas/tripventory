@@ -1,2 +1,4 @@
 "NSLocationWhenInUseUsageDescription" = "Tripventory zeichnet deine Route erst auf, wenn du die Aufnahme startest, auch bei gesperrtem Bildschirm. Für „In meiner Nähe“ wird dein Standort einmal abgefragt. Der optionale Reisemodus erkennt besuchte Orte, ohne GPS-Rohdaten hochzuladen.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Im aktivierten Reisemodus erkennt Tripventory Besuche lokal im Hintergrund. Rohdaten automatischer Besuche verlassen dein Gerät nie.";
+
+"NSPhotoLibraryAddUsageDescription" = "Speichere ein Reisevideo nur, wenn du es ausdrücklich zu Fotos hinzufügen möchtest.";

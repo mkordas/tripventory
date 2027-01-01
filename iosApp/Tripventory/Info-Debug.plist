@@ -47,6 +47,12 @@
 	<string>Tripventory records your route only after you start recording, even when the screen is locked. It uses your location once for Around Me. Optional Travel Mode detects nearby places you visit without uploading raw GPS samples.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>When you enable Travel Mode, Tripventory detects visits locally in the background. Raw automatic-visit samples never leave your device.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save a travel video only when you choose to add it to Photos.</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).motion.*</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

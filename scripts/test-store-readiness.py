@@ -61,7 +61,18 @@ def main() -> None:
         require(entry["NSPrivacyCollectedDataTypeLinked"] is True, "iOS linked data declaration changed unexpectedly")
         require(entry["NSPrivacyCollectedDataTypeTracking"] is False, "iOS tracking declaration changed unexpectedly")
         require(entry["NSPrivacyCollectedDataTypePurposes"] == ["NSPrivacyCollectedDataTypePurposeAppFunctionality"], "iOS purpose declaration changed unexpectedly")
-    require(manifest["NSPrivacyAccessedAPITypes"] == [], "Audit direct required-reason APIs before adding declarations")
+    require(manifest["NSPrivacyAccessedAPITypes"] == [{
+        "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+        "NSPrivacyAccessedAPITypeReasons": ["E174.1"],
+    }], "Only local pre-write capacity checks are declared for local MP4 export")
+    movie = (ROOT / "iosApp/Tripventory/MotionMovie.swift").read_text(encoding="utf-8")
+    require(".volumeAvailableCapacityKey" in movie and "NativeMotionHost" in movie and
+            "isExcludedFromBackup = true" in movie and ".requestAuthorization(for: .addOnly)" in movie,
+            "Production native export disk-space and add-only Photos usage must remain local and purpose-limited")
+    normal_app = (ROOT / "iosApp/Tripventory/TripventoryApp.swift").read_text(encoding="utf-8")
+    require("IosMotionHost.shared.install(host: NativeMotionHost.shared)" in normal_app,
+            "Normal application must install the native export host")
+
     language = (ROOT / "composeApp/src/iosMain/kotlin/io/tripventory/compose/platform/PlatformLanguage.kt").read_text(encoding="utf-8")
     require("NSLocale.preferredLanguages" in language and "AppleLanguages" not in language and "NSUserDefaults" not in language,
             "Use the supported system language API rather than a system-written defaults key")
@@ -69,6 +80,8 @@ def main() -> None:
     with (ROOT / "iosApp/Tripventory/Info.plist").open("rb") as info_file:
         info = plistlib.load(info_file)
     require(info["ITSAppUsesNonExemptEncryption"] is False, "iOS export-compliance key must be false")
+    require("choose" in info["NSPhotoLibraryAddUsageDescription"] and "NSPhotoLibraryUsageDescription" not in info,
+            "Native video export requires only the explicit add-only Photos purpose")
     when_in_use = info["NSLocationWhenInUseUsageDescription"]
     always = info["NSLocationAlwaysAndWhenInUseUsageDescription"]
     require("Around Me" in when_in_use and "Travel Mode" in when_in_use and "start recording" in when_in_use, "English when-in-use location prompt is incomplete")
@@ -79,7 +92,13 @@ def main() -> None:
         debug = plistlib.load(debug_file)
     for config in (info, debug):
         require("location" in config.get("UIBackgroundModes", []), "Route recording requires background location support")
-        require(config["NSLocationWhenInUseUsageDescription"] == when_in_use, "Debug and release location prompts must match")
+        require(config["NSLocationWhenInUseUsageDescription"] == when_in_use and
+                config["NSLocationAlwaysAndWhenInUseUsageDescription"] == always,
+                "Debug and release location prompts must match")
+        require(config["NSPhotoLibraryAddUsageDescription"] == info["NSPhotoLibraryAddUsageDescription"] and
+                "NSPhotoLibraryUsageDescription" not in config, "Debug and release require the same add-only Photos purpose")
+    require("$(PRODUCT_BUNDLE_IDENTIFIER).motion.*" in debug.get("BGTaskSchedulerPermittedIdentifiers", []),
+            "Debug native movie diagnostics require their background task identifier")
 
     locale_files = sorted((ROOT / "iosApp/Tripventory").glob("*.lproj/InfoPlist.strings"))
     require([path.parent.stem for path in locale_files] == ["de", "es", "fr", "it", "pl", "pt"], "iOS locale set changed unexpectedly")
@@ -87,6 +106,7 @@ def main() -> None:
         content = path.read_text(encoding="utf-8")
         require('"NSLocationWhenInUseUsageDescription"' in content, f"{path} missing when-in-use location prompt")
         require('"NSLocationAlwaysAndWhenInUseUsageDescription"' in content, f"{path} missing always location prompt")
+        require('"NSPhotoLibraryAddUsageDescription"' in content, f"{path} missing add-only Photos purpose")
 
     project = (ROOT / "iosApp/Tripventory.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
     require(re.search(r"isa = PBXResourcesBuildPhase;[^}]*PrivacyInfo\.xcprivacy in Resources", project), "Privacy manifest is not in the actual target Resources phase")

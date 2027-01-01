@@ -1,2 +1,4 @@
 "NSLocationWhenInUseUsageDescription" = "Tripventory zapisuje trasę dopiero po rozpoczęciu nagrywania, także przy zablokowanym ekranie. W widoku „W pobliżu” sprawdza lokalizację raz. Opcjonalny Tryb podróży rozpoznaje odwiedzone miejsca bez wysyłania surowych danych GPS.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Po włączeniu Trybu podróży Tripventory rozpoznaje wizyty w tle na urządzeniu. Surowe dane GPS z automatycznego wykrywania wizyt nigdy nie opuszczają urządzenia.";
+
+"NSPhotoLibraryAddUsageDescription" = "Zapisz film z podróży tylko wtedy, gdy wybierzesz dodanie go do Zdjęć.";
