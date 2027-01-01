@@ -169,6 +169,7 @@ class FlightRadarTest {
                 render("inbound")
                 assertTrue(nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-map-BIO-MXP" })
                 click("radar-history")
+                render("expanded-history")
                 scroll.dispatchRawDelta(10000f)
                 render("history")
                 render("bottom")

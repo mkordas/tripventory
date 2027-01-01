@@ -65,7 +65,14 @@ internal fun radarGlobeScene(
     map: FlightRouteMap, selected: Pair<String, String>, flying: RadarLegDto?, code: String?, airspace: FlightAirspace?,
     onward: List<String> = emptyList(),
 ): GlobeScene {
-    val base = flightRouteGlobeScene(map)
+    val initial = flightRouteGlobeScene(map)
+    val base = initial.copy(declutterStops = true, markers = initial.markers.sortedBy {
+        when (it.label) {
+            selected.first, selected.second -> 0
+            flying?.from, flying?.to -> 1
+            else -> 2
+        }
+    })
     val lines = base.routes.mapIndexed { index, line ->
         val route = map.routes[index]
         val pair = route.originIata to route.destinationIata
@@ -166,7 +173,8 @@ internal fun RadarMap(
             FlightRouteGlobe(map, description + " · " + position, radarScene = scene) { full = false }
         } else if (flat) {
             FlightZoomedRouteMap(map, description + " · " + position, focus = focused,
-                measurement = fix?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }, openGlobe = { flat = false })
+                measurement = fix?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
+                heading = scene.aircraft?.headingDegrees, openGlobe = { flat = false })
         } else {
             val camera = remember(map, focused) { GlobeCameraState() }
             var mode by remember(camera) { mutableStateOf(GlobeCameraMode.FIT) }

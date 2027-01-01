@@ -54,6 +54,8 @@ internal data class GlobeScene(
     val territoryNames: Map<String, String> = emptyMap(),
     /** Raised arcs, nodes and the moving silhouette of a film; null everywhere else. */
     val film: GlobeFilmLayer? = null,
+    /** In a rotation the timeline also identifies every stop. Prefer omission to overlapping labels. */
+    val declutterStops: Boolean = false,
 )
 
 @Immutable

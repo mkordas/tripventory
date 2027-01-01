@@ -87,7 +87,7 @@ internal fun centreFlightMap(map: FlightRouteMap): Pair<Double, FlightRouteMap> 
 
 /** The route of one flight, zoomed in so both airports and the estimated route fill the card. Offline, like the world map. */
 @Composable
-internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false, countries: Map<String, String> = emptyMap(), focus: Pair<String, String>? = null, measurement: GeoCoordinate? = null, openGlobe: (() -> Unit)? = null) {
+internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false, countries: Map<String, String> = emptyMap(), focus: Pair<String, String>? = null, measurement: GeoCoordinate? = null, heading: Double? = null, openGlobe: (() -> Unit)? = null) {
     val (centre, drawing) = remember(map) { centreFlightMap(map) }
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = loadFlightRouteBasemap() }
@@ -148,6 +148,16 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                                 drawCircle(terrain, radius * 1.5f, here)
                                 drawCircle(palette.airportDot, radius, here)
                                 drawCircle(palette.airportDot, radius * 2, here, style = Stroke(radius / 4))
+                                heading?.let {
+                                    val angle = it * kotlin.math.PI / 180.0
+                                    val direction = Offset(kotlin.math.sin(angle).toFloat(), -kotlin.math.cos(angle).toFloat())
+                                    val side = Offset(-direction.y, direction.x) * radius
+                                    val tip = here + direction * radius * 3f
+                                    val base = here + direction * radius * 1.8f
+                                    for (wing in listOf(base + side, base - side)) {
+                                        drawLine(palette.airportDot, wing, tip, strokeWidth = radius / 2, cap = StrokeCap.Round)
+                                    }
+                                }
                             }
                         }
                     }
@@ -155,7 +165,8 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
             }
             // Place labels next to the real projected endpoints; never fabricate a location.
             // Very short/overlapping routes keep their dots and omit the labels.
-            val points = drawing.airports.map { (iata, coordinate) ->
+            val points = drawing.airports.filterKeys { focus == null || it == focus.first || it == focus.second }
+                .map { (iata, coordinate) ->
                 val (x, y) = WorldMapProjection.project(coordinate.longitude, coordinate.latitude)
                 iata to Offset(x * widthPx * viewport.zoom + viewport.translateX, y * baseHeight * viewport.zoom + viewport.translateY)
             }

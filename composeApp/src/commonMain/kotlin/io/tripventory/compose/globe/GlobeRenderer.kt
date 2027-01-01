@@ -477,6 +477,9 @@ internal class GlobeRenderer(
             view.project(a.position)?.let { Rect(it, aircraftPx * 0.55f) }
         }
         if (plane != null) taken += plane
+        if (scene.declutterStops) scene.markers.forEach { marker ->
+            view.project(marker.position)?.let { taken += Rect(it, 6.dp.toPx()) }
+        }
         val style = TextStyle(color = palette.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.4.sp)
         val pads = Offset(8.dp.toPx(), 3.dp.toPx())
         val gap = 10.dp.toPx()
@@ -508,7 +511,7 @@ internal class GlobeRenderer(
                 (if (outside) 1000 else 0) + taken.count { it.overlaps(rect) } * 100 + routeDots.count { rect.inflate(gap / 3).contains(it) }
             }
             if (free != null && (best.left < free.left || best.top < free.top || best.right > free.right || best.bottom > free.bottom)) continue
-            if (taken.any { it.overlaps(best) } && marker.kind == GlobeMarkerKind.ABANDONED) continue
+            if (taken.any { it.overlaps(best) } && (scene.declutterStops || marker.kind == GlobeMarkerKind.ABANDONED)) continue
             drawRoundRect(palette.space.copy(alpha = 0.82f), best.topLeft, best.size, CornerRadius(8.dp.toPx()))
             if (flag != null && flags != null) drawGlobeFlag(flag, Rect(Offset(best.left + pads.x, best.center.y - flagSize.height / 2), flagSize), text, flags)
             drawText(measured, topLeft = best.topLeft + pads + Offset(flagSize.width + space, 0f))

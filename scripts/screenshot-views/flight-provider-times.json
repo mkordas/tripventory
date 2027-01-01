@@ -2,6 +2,7 @@
   "checkpoints": [
     ["flight-radar-wide", "desktop"],
     ["flight-radar-phone", "mobile"],
+    ["flight-radar-compact", "mobile-compact"],
     ["flight-pulse-car-wide", "desktop"],
     ["flight-pulse-car-phone", "mobile"],
     ["flight-pulse-alerts-wide", "desktop"],

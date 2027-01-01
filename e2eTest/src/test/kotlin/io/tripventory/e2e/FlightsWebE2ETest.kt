@@ -225,6 +225,26 @@ class FlightsWebE2ETest : WebE2ESupport() {
         globe.waitFor()
         assertThat(page.locator("#radar-position")).containsText("ZZ111")
         captureResponsiveEvidence("flight-radar-wide", "flight-radar-phone", globe, phoneBottomInset = 100.0)
+        if (evidenceRequested("flight-radar-compact")) {
+            val viewport = requireNotNull(page.viewportSize())
+            val main = page.locator("#main-scroll-list")
+            page.setViewportSize(360, 800)
+            page.waitForCondition { (main.boundingBox()?.width ?: Double.MAX_VALUE) <= 361.0 }
+            globe.scrollComposeIntoView(bottomInset = 100.0)
+            captureEvidence("flight-radar-compact")
+            page.setViewportSize(1024, 900)
+            page.waitForCondition { (main.boundingBox()?.width ?: 0.0) > 400.0 }
+            globe.scrollComposeIntoView()
+            assertThat(page.locator("#radar-position")).containsText("ZZ111")
+            page.setViewportSize(viewport.width, viewport.height)
+            globe.waitFor()
+        }
+        page.locator("#radar-expand").clickComposeInMainList()
+        val full = page.locator("#flight-route-globe")
+        full.waitFor()
+        page.locator("#flight-globe-close").click()
+        assertThat(full).hasCount(0)
+        globe.waitFor()
         page.locator("#radar-flat").clickComposeInMainList()
         page.locator("#flight-map-3d").clickComposeInMainList()
         globe.waitFor()

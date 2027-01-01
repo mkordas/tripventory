@@ -105,6 +105,7 @@ internal fun PulseRotation(
         data == null || latest?.fresh(now) != true -> label("stale")
         data?.assignmentChanged == true -> label("swap")
         data?.registration == null -> label("waiting")
+        radar?.reason == "STALE" && assigned && radar.active != null -> label("old_status")
         radar?.reason in setOf("HISTORY", "STALE") || !assigned -> label("stale")
         inbound == null -> label("unknown")
         inbound.status == "ARRIVED" && stand != null && stand <= now -> label("parked")
@@ -209,10 +210,10 @@ internal fun PulseRotation(
                 val date = pulseTime(start, zone).substringBefore(' ')
                 val departure = if (date == pulseTime(stand, zone).substringBefore(' ')) time(start) else pulseTime(start, zone)
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(label("gap") + "  " + margin.available + "\u00a0min", Modifier.padding(end = 8.dp), style = type.labelLarge)
+                    if (turn != null) Text(label("gap") + "  " + margin.available + "\u00a0min", Modifier.padding(end = 8.dp), style = type.labelLarge)
                     Text("$planned  $departure", style = type.labelLarge)
                 }
-                StandBar(margin.available, turn)
+                if (turn != null) StandBar(margin.available, turn)
                 if (turn != null) Text(label("turn") + "  " + turn.range.first + "–\u2060" + turn.range.last + " min",
                     style = type.bodySmall, color = colors.secondary)
             } else Text(label("missing"), style = type.bodyMedium, color = colors.secondary)
@@ -227,7 +228,8 @@ internal fun PulseRotation(
             val visible = recent.take(limit)
             val legs = allLegs.filter { it !in recent || it in visible }
             var selectedIndex by remember(session, flight.id, data.assignmentRevision, legs.map { listOf(it.number, it.departure, it.from, it.to, it.status) }, inbound?.departure) {
-                mutableStateOf(legs.indexOfFirst { it == inbound } + 1)
+                val target = inbound ?: radar?.active?.let { radar.legs.getOrNull(it) }?.takeUnless { conflict }
+                mutableStateOf(legs.indexOfFirst { it == target } + 1)
             }
             val routes = listOf(own) + legs.map { it.from to it.to }
             val focused = routes.getOrNull(selectedIndex) ?: own
@@ -322,7 +324,7 @@ internal fun PulseRotation(
                     pastFlights()
                 }
             }
-            Text(listOfNotNull(radar?.source, observed?.let { pulseTime(it, zone) }, zone).joinToString("  ·  "),
+            Text(listOfNotNull(radar?.source, observed?.let { pulseTime(it, zone) + " " + zone }).joinToString("  ·  "),
                 Modifier.padding(top = 8.dp), style = type.bodySmall, color = colors.onSurfaceVariant)
         }
     }

@@ -67,9 +67,14 @@ internal fun RadarEndpoints(from: String, to: String, city: (String) -> String?)
             Text(to, style = style)
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(city(from).orEmpty(), Modifier.weight(1f), color = colors.secondary, style = type.bodyMedium)
-        Text(city(to).orEmpty(), Modifier.weight(1f), color = colors.secondary, style = type.bodyMedium, textAlign = TextAlign.End)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val names = listOfNotNull(city(from), city(to))
+        if (maxWidth < 220.dp * LocalDensity.current.fontScale) {
+            Text(names.joinToString(" – "), color = colors.secondary, style = type.bodyMedium)
+        } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(city(from).orEmpty(), Modifier.weight(1f), color = colors.secondary, style = type.bodyMedium)
+            Text(city(to).orEmpty(), Modifier.weight(1f), color = colors.secondary, style = type.bodyMedium, textAlign = TextAlign.End)
+        }
     }
 }
 
