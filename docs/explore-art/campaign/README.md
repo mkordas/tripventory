@@ -32,7 +32,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 20 | TV-856 | unesco-cultural/12 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-856.md) |
 | 21 | TV-857 | unesco-cultural/13 | 40 | 40 | 40 | 40 | 2 | [Awaiting owner review](../../implementation/status/TV-857.md) |
 | 22 | TV-858 | unesco-cultural/14 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-858.md) |
-| 23 | TV-859 | unesco-cultural/15 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-859.md) |
+| 23 | TV-859 | unesco-cultural/15 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-859.md) |
 | 24 | TV-860 | unesco-cultural/16 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 25 | TV-861 | unesco-cultural/17 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 26 | TV-862 | unesco-cultural/18 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -391,4 +391,11 @@ Clarified Neuschwanstein’s palace wing, square tower and woodland. Separated t
 
 ## TV-859
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/c5cc5e3b2d70758e4ad079e697d7380db72bf88a) adds 39 drawings with 96 source citations. Queued for combined G5 review.
+
+- [app](23/app.png) · [comparison-1](23/comparison-1.png) · [comparison-2](23/comparison-2.png) · [comparison-3](23/comparison-3.png) · [dark-1](23/dark-1.png) · [dark-2](23/dark-2.png) · [dark-3](23/dark-3.png) · [detail](23/detail.png) · [map](23/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/15) cover 40 blind answers. The first reviewer matched 38 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/15/contact-sheet.png) has SHA-256 `9da713ef20a6f3c5d301a849bd6e0f7694c149c0fa6c392ed045ed727b8ced64`. The preview uses 62,595 bytes plus a 922-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 799 keys and opens 103 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv859-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Preserved Sagrada Família. Rounded the aqueduct openings in Segovia, added timber panels at Córdoba and separated the carved panel from the arch at Úbeda. A blind reviewer chose Aranjuez for Alcalá de Henares. A second reviewer identified the redesigned university facade with the central crest, two five-bay galleries and pinnacles. Revalidated 22 previous shards and inspected Las Médulas, Segovia, Tallinn and Suomenlinna on the JVM preview map and detail screens.

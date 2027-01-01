@@ -3,15 +3,15 @@
   "branch": "feat/complete-living-atlas-svg-catalogue",
   "current": "TV-859",
   "currentShard": "unesco-cultural/15",
-  "status": "in_progress",
+  "status": "awaiting_owner_review",
   "lastApprovedBatch": "TV-852",
   "nextPending": "TV-860",
   "finalAudit": "TV-901",
-  "artworkCommit": null,
+  "artworkCommit": "c5cc5e3b2d70758e4ad079e697d7380db72bf88a",
   "sourcePR": null,
   "campaignPR": 1269,
   "previousReview": "645db2b039de1cd4f5ef77916252db110c4dd197",
-  "revision": 0,
+  "revision": 1,
   "ownerPreviewTheme": "dark",
   "lastApproval": "G5-01.json",
   "scopeExclusions": {
@@ -323,9 +323,9 @@
       }
     ],
     "publication": {
-      "lastPushed": "56a27aeb6e72202666ef86755e0f95698a695bf3",
+      "lastPushed": "db0d8fb6fa4c2531e2f4c577bb8e33a6421c2e36",
       "status": "draft",
-      "throughTicket": "TV-857",
+      "throughTicket": "TV-858",
       "reason": "Last independently verified GitHub snapshot before this local tracker update. Owner authorized campaign pushes and draft PR updates without merging."
     },
     "nextDecision": "G5-02"
