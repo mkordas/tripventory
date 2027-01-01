@@ -40,6 +40,12 @@ internal fun MobileAllowanceFields(state: MobileState, today: LocalDate) {
             state.measured?.let { Text(it.toString(), style = MaterialTheme.typography.labelSmall) }
         }
     }
+    Text(strings.text("cp.net.days"))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf(1, 3, 5, 7, 10, 15, 30).forEach { n ->
+            FilterChip(state.days == n, { state.days = n }, label = { Text(n.toString()) })
+        }
+    }
     Text(strings.text("cp.net.usage"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(1, 3, 5, 10, 20).forEach { gb ->

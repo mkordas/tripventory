@@ -1,6 +1,7 @@
 package io.tripventory.shared.connect
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
 enum class Verdict { INCLUDED, CHECK, RISK, UNKNOWN }
 enum class Network { LAND, ONBOARD, UNCONFIRMED }
@@ -65,6 +66,16 @@ class RoamingRules private constructor(private val zones: Map<String, Zone>) {
 
     fun source(key: String) = if (zones[key] == Zone.OCT) OCT_SOURCE else EU_SOURCE
 
+    /** A package valid on arrival may still expire before the end of the selected stay. */
+    fun forStay(visit: Visit, today: LocalDate, days: Int): Advice {
+        require(days > 0)
+        val arrival = decide(visit, today)
+        val pack = visit.allowance ?: return arrival
+        if (!arrival.hasAllowance || arrival.verdict != Verdict.INCLUDED) return arrival
+        return if (visit.day.daysUntil(pack.through) < days - 1) arrival.copy(verdict = Verdict.CHECK)
+            else arrival
+    }
+
     // Both sides use canonical map keys. Never fall back to a sovereign, country prefix or BQ.
     fun decide(visit: Visit, today: LocalDate): Advice = with(visit) {
         val sim = line ?: savedLine
@@ -87,7 +98,7 @@ class RoamingRules private constructor(private val zones: Map<String, Zone>) {
             onboard -> Verdict.RISK
             network != Network.LAND || sim.isNullOrBlank() || destination.isBlank() -> Verdict.UNKNOWN
             shortage -> Verdict.RISK
-            active?.remainingMb != null && remaining == null -> Verdict.CHECK
+            active != null && remaining == null -> Verdict.CHECK
             active != null -> Verdict.INCLUDED
             alternativeTariff -> Verdict.CHECK
             stale || day < LocalDate(2022, 7, 1) || origin != Zone.EU && !standard -> Verdict.UNKNOWN

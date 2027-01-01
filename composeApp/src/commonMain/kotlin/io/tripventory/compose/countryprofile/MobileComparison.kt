@@ -41,9 +41,9 @@ internal fun MobileComparison(
     var query by remember { mutableStateOf("") }
     var hotspot by remember { mutableStateOf(false) }
     var fewest by remember { mutableStateOf(false) }
-    var requested by remember(api, key, advice.verdict) { mutableStateOf(false) }
+    var requested by remember(api, key) { mutableStateOf(false) }
     if (!requested) {
-        TextButton({ requested = true }, Modifier.testTag("cp-mobile-compare")) {
+        TextButton({ focus.clearFocus(force = true); requested = true }, Modifier.testTag("cp-mobile-compare")) {
             Text(strings.text(if (advice.compareEsim) "cp.net.compare" else "cp.net.options"))
         }
         return
@@ -92,16 +92,15 @@ internal fun MobileComparison(
     val names = remember(directory) { directory.countries.associate { it.key to it.name } }
     Text(strings.text("cp.net.period"))
     requests.forEachIndexed { index, stop ->
-        Text("${index + 1}. ${names[stop.key] ?: stop.key} · ${stop.gb} GB")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(1, 3, 5, 7, 10, 15, 30).forEach { n ->
-                FilterChip(stop.days == n, {
-                    if (index == 0) state.days = n
-                    else extra = extra.toMutableList().apply { set(index - 1, stop.copy(days = n)) }
-                }, label = { Text(n.toString()) })
-            }
-        }
+        Text("${index + 1}. ${names[stop.key] ?: stop.key} · ${stop.gb} GB · ${strings.text("cp.net.days")} ${stop.days}")
         if (index != 0) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(1, 3, 5, 7, 10, 15, 30).forEach { n ->
+                    FilterChip(stop.days == n, {
+                        extra = extra.toMutableList().apply { set(index - 1, stop.copy(days = n)) }
+                    }, label = { Text(n.toString()) })
+                }
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(1, 3, 5, 10, 20).forEach { gb ->
                     FilterChip(stop.gb == gb, {
@@ -116,13 +115,13 @@ internal fun MobileComparison(
     }
     if (extra.size < 11) {
         OutlinedTextField(query, { query = it }, label = { Text(strings.text("cp.net.add")) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true)
+            modifier = Modifier.fillMaxWidth().testTag("cp-mobile-add"), singleLine = true)
         if (query.isNotBlank()) directory.countries.filter { it.name.contains(query.trim(), true) }.take(4).forEach { c ->
             TextButton({
                 focus.clearFocus(force = true)
                 extra = extra + DataRequest(c.key, 3, 1)
                 query = ""
-            }) { Text(c.name) }
+            }, Modifier.testTag("cp-mobile-add-${c.key}")) { Text(c.name) }
         }
     }
     FilterChip(hotspot, { hotspot = !hotspot }, label = { Text("Hotspot") })
@@ -141,7 +140,9 @@ internal fun MobileComparison(
     val plan = result.value ?: return
     val chosen = plan.assignments.filterNotNull().distinct().mapNotNull { id -> active.find { it.id == id } }
     val gaps = plan.gaps.map { names[it.key] ?: it.key }.distinct()
-    if (gaps.isNotEmpty()) Text(strings.text("cp.net.gaps") + " · " + gaps.joinToString())
+    if (gaps.isNotEmpty()) Text(strings.text("cp.net.gaps") + " · " + gaps.joinToString(),
+        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.tertiary,
+        modifier = Modifier.testTag("cp-mobile-gaps"))
     if (plan.approximate) Text(strings.text("cp.net.approx"))
     val unit = plan.currency
     val total = plan.totalMinor
@@ -156,6 +157,7 @@ internal fun MobileComparison(
     (chosen + links).forEach { offer ->
         val seller = if (offer.partner == "AIRALO") "Airalo" else "MobiMatter"
         val covered = requests.filterIndexed { i, _ -> offer in links || plan.assignments[i] == offer.id }
+        HorizontalDivider()
         Text(strings.text("cp.net.ad") + " · " + seller, style = MaterialTheme.typography.labelLarge)
         Text(covered.joinToString(" → ") { names[it.key] ?: it.key })
         if (offer.gb != null) {
@@ -163,7 +165,7 @@ internal fun MobileComparison(
             val price = offer.priceMinor
             val code = offer.currency
             val scale = offer.decimals
-            if (price != null && code != null && scale != null) Text(amount(price, scale, code, strings.language.code))
+            if (price != null && code != null && scale != null) Text(amount(price, scale, code, strings.language.code), style = MaterialTheme.typography.headlineSmall)
         }
         Text(strings.text("cp.net.disclose"), style = MaterialTheme.typography.bodySmall)
         var broken by remember(offer) { mutableStateOf(false) }
@@ -175,7 +177,7 @@ internal fun MobileComparison(
                 opened = second
                 broken = runCatching { uri.openUri(offer.url) }.isFailure
             }
-        }, modifier = Modifier.testTag("cp-mobile-open-${offer.partner}")) {
+        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("cp-mobile-open-${offer.partner}")) {
             Text(strings.text("cp.net.open") + " " + seller)
         }
         if (broken) Text(strings.text("cp.net.retry"))

@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextCountryProfile
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.resources.readBundledResourceBytes
@@ -137,8 +138,8 @@ internal fun MobileDataCard(
     }
     val pageFocus = androidx.compose.ui.platform.LocalFocusManager.current
     val visit = state.visit(mapKey, today, item?.completed == true)
-    val advice = state.rules.decide(visit, today)
-    val color = if (advice.verdict == Verdict.INCLUDED) MaterialTheme.colorScheme.primary
+    val advice = state.rules.forStay(visit, today, state.days)
+    val color = if (advice.verdict == Verdict.INCLUDED) TripventorySemanticColors.success
         else MaterialTheme.colorScheme.tertiary
     val verdict = strings.text(when {
         advice.onboard -> "cp.net.ship"
@@ -153,6 +154,11 @@ internal fun MobileDataCard(
         else -> "cp.net.unknown"
     })
     val line = directory.countries.find { it.key == state.line }?.name ?: state.line
+    val simLabel = when (state.line) {
+        null -> "SIM"
+        "POL" -> strings.text("cp.net.polish")
+        else -> "SIM · $line"
+    }
     val title = strings.text(UiTextCountryProfile.MOBILE_DATA)
     val warning = strings.text("cp.net.off")
     val regional = RegionalWarning.forDestination(mapKey)
@@ -169,9 +175,12 @@ internal fun MobileDataCard(
                     }
                 }
                 Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(line?.let { "SIM · $it" } ?: "SIM", color = color, modifier = Modifier.widthIn(max = 112.dp))
+                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Text(simLabel, style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.widthIn(max = 132.dp).padding(horizontal = 10.dp, vertical = 6.dp))
+                }
             }
-            Text(verdict, style = MaterialTheme.typography.bodyMedium)
+            Text(verdict, style = MaterialTheme.typography.titleSmall)
             if (advice.verdict != Verdict.INCLUDED) Text(warning, color = color)
             if (regional != null && !state.onboard) Text(strings.text("cp.net." + regional.label),
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("cp-mobile-regional"))
@@ -188,9 +197,15 @@ internal fun MobileDataCard(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text("$title · $name", style = MaterialTheme.typography.titleLarge)
-                Text("SIM · ${line ?: "?"} · $today")
-                Text(verdict, color = color)
-                if (advice.verdict != Verdict.INCLUDED) Text(warning)
+                Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("$simLabel · ${strings.date(today.toString())}", style = MaterialTheme.typography.labelLarge)
+                        Text(verdict, color = color, style = MaterialTheme.typography.titleMedium)
+                        if (advice.verdict != Verdict.INCLUDED && !advice.onboard) Text(warning)
+                        if (mapKey == "SABA") Text(strings.text("cp.net.saba"), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
                 if (regional != null && !state.onboard) {
                     Text(strings.text("cp.net." + regional.label))
                     TextButton({ uri.openUri(regional.source) }) {
@@ -198,11 +213,11 @@ internal fun MobileDataCard(
                     }
                 }
                 var query by remember { mutableStateOf("") }
-                Row {
+                FlowRow {
                     TextButton({ focus.clearFocus(force = true); state.choose("POL"); query = "" }, Modifier.testTag("cp-mobile-pl")) {
                         Text(strings.text("cp.net.polish"))
                     }
-                    TextButton({ focus.clearFocus(force = true); state.choose(null); query = "" }) { Text(strings.text("cp.net.reset")) }
+                    TextButton({ focus.clearFocus(force = true); state.choose(null); query = "" }, Modifier.testTag("cp-mobile-reset")) { Text(strings.text("cp.net.reset")) }
                 }
                 OutlinedTextField(query, { query = it }, label = { Text(strings.text("cp.net.line")) },
                     singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -222,13 +237,13 @@ internal fun MobileDataCard(
                 }
                 if (state.line != null && !state.onboard) {
                     MobileAllowanceFields(state, today)
-                    if (state.line == "POL" && state.esim == true && !visit.alreadyConnected && state.api != null) {
+                    if (state.line == "POL" && state.esim == true && !visit.alreadyConnected &&
+                        !(advice.hasAllowance && advice.verdict == Verdict.INCLUDED) && state.api != null) {
                         MobileComparison(state.api, state, mapKey, directory, advice)
                     }
                 }
                 Text(strings.text("cp.net.calls"))
                 if (!state.onboard) Text(strings.text("cp.net.ship"))
-                if (mapKey == "SABA") Text(strings.text("cp.net.saba"))
                 if (state.line == "POL") {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         carriers.forEach { (name, url) ->

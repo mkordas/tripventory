@@ -21,6 +21,7 @@ class RoamingBundleTest {
         assertEquals(RegionalWarning.SAINT_MARTIN, RegionalWarning.forDestination("SXM"))
         assertEquals(RegionalWarning.AEGEAN, RegionalWarning.forDestination("GRC"))
         assertEquals(RegionalWarning.CYPRUS, RegionalWarning.forDestination("CYP"))
+        assertEquals(RegionalWarning.COMO, RegionalWarning.forDestination("ITA"))
         assertNull(RegionalWarning.forDestination("SABA"))
         assertEquals(Verdict.INCLUDED, verdict("MAF"))
         assertEquals(Verdict.INCLUDED, verdict("NLD"))

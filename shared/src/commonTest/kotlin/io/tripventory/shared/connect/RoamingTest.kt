@@ -38,4 +38,14 @@ class RoamingTest {
         assertEquals(Verdict.CHECK, advice(ch.copy(allowance = pack, day = LocalDate(2026, 1, 2))).verdict)
         assertEquals(Verdict.RISK, advice(ch.copy(destination = "SABA", allowance = pack)).verdict)
     }
+
+    @Test fun coverageMustSpanTheStay() {
+        val pack = Allowance("POL", setOf("SABA"), day, LocalDate(2026, 1, 3), 1000, day)
+        val trip = visit.copy(destination = "SABA", plannedMb = 1000, allowance = pack)
+        assertEquals(Verdict.INCLUDED, rules.forStay(trip, day, 3).verdict)
+        assertFalse(rules.forStay(trip, day, 3).compareEsim)
+        assertEquals(Verdict.CHECK, rules.forStay(trip, day, 4).verdict)
+        assertEquals(Verdict.CHECK, rules.forStay(trip.copy(allowance = pack.copy(remainingMb = null)), day, 1).verdict)
+        assertTrue(rules.forStay(trip.copy(plannedMb = 1001), day, 4).shortage)
+    }
 }
