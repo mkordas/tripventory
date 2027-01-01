@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1271": {
+      "owner": "dot-tv834-ios-retry-01010324",
+      "expectedHead": "158d5b0715ddba484aa68902d86720ba5d436809",
+      "baseHead": "b6372a5d83e356b379b500b58cfa2ac6f013a92d",
+      "leaseUntil": "2027-01-01T02:40:01.521Z"
+    }
+  }
 }
