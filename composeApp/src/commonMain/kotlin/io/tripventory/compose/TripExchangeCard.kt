@@ -423,6 +423,7 @@ internal fun PastTripsSavedJourneysSection(
     onOpenJourney: (String) -> Unit
 ) {
     key(accountNamespace, storyApi, exchangeRevision) {
+        io.tripventory.compose.founder.TravelPlansCard()
         SavedJourneysCard(storyApi, onOpenJourney)
     }
 }

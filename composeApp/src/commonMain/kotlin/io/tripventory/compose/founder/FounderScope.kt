@@ -1,0 +1,87 @@
+package io.tripventory.compose.founder
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import io.tripventory.compose.AccessTokenProvider
+import io.tripventory.compose.ApiCallException
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiTextFounder
+import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.common.EmptyState
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.userFacingError
+import io.tripventory.shared.domain.AppRoute
+
+internal enum class FounderSection(val segment: String, val apiPath: String = "") {
+    JOURNEY("journey", "journeys"), COLLECTION("collection", "collections"), STORY("story", "stories"), COMPARE("compare"), STUDIO("studio");
+
+    companion object {
+        fun of(route: AppRoute.Founder): FounderSection? = entries.firstOrNull { it.segment == route.section }
+    }
+}
+
+/** What founder surfaces need, wherever they sit in the app. */
+internal class FounderScope(val api: FounderApi, val navigate: (AppRoute) -> Unit, val back: () -> Unit) {
+    /** Last loaded pages and their scroll positions, so going back shows the same place while the page refreshes. */
+    val pages = mutableMapOf<AppRoute.Founder, Any>()
+    val scrolls = mutableMapOf<AppRoute.Founder, ScrollState>()
+    /** Order of the Studio's review queue, for "Next place". */
+    var studioQueue: List<String> = emptyList()
+}
+
+/** Null in isolated previews and tests: the byline still names the author, without a link to the profile. */
+internal val LocalFounder = staticCompositionLocalOf<FounderScope?> { null }
+
+@Composable
+internal fun rememberFounderScope(
+    tokens: AccessTokenProvider?, language: String, accountNamespace: String, navigate: (AppRoute) -> Unit, back: () -> Unit,
+): FounderScope {
+    val api = remember(tokens, language, accountNamespace) { KtorFounderApi.create(tokens, language) }
+    DisposableEffect(api) { onDispose { api.close() } }
+    val go by rememberUpdatedState(navigate)
+    val leave by rememberUpdatedState(back)
+    return remember(api) { FounderScope(api, { go(it) }, { leave() }) }
+}
+
+internal sealed interface FounderLoad<out T> {
+    data object Loading : FounderLoad<Nothing>
+    data object Missing : FounderLoad<Nothing>
+    data class Failed(val error: UserFacingError) : FounderLoad<Nothing>
+    data class Ready<T>(val value: T) : FounderLoad<T>
+}
+
+/** Loads one page and shows its loading, missing and failed states. [content] can replace the value after an edit. */
+@Composable
+internal fun <T : Any> FounderLoader(key: Any?, load: suspend () -> T, initial: T? = null, onLoaded: (T?) -> Unit = {}, content: @Composable (value: T, replace: (T) -> Unit, reload: () -> Unit) -> Unit) {
+    val strings = LocalUiStrings.current
+    var attempt by remember(key) { mutableIntStateOf(0) }
+    var state by remember(key) { mutableStateOf<FounderLoad<T>>(initial?.let { FounderLoad.Ready(it) } ?: FounderLoad.Loading) }
+    LaunchedEffect(key, attempt) {
+        cancellableRunCatching { load() }.fold(
+            { onLoaded(it); state = FounderLoad.Ready(it) },
+            { error ->
+                onLoaded(null)
+                state = if ((error as? ApiCallException)?.statusCode == 404) FounderLoad.Missing
+                else FounderLoad.Failed(userFacingError(error, strings.text(UiTextFounder.LOAD_FAILED)))
+            },
+        )
+    }
+    when (val current = state) {
+        FounderLoad.Loading -> LoadingState(tag = "founder-loading")
+        FounderLoad.Missing -> EmptyState(Modifier, message = strings.text(UiTextFounder.UNPUBLISHED))
+        is FounderLoad.Failed -> RetryState(current.error, onRetry = { state = FounderLoad.Loading; attempt++ }, quiet = true)
+        is FounderLoad.Ready -> content(current.value, { state = FounderLoad.Ready(it) }, { attempt++ })
+    }
+}

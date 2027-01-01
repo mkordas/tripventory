@@ -38,6 +38,7 @@ import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.art.PlaceArtRasterizer
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.encodePng
+import io.tripventory.compose.founder.founderByline
 import io.tripventory.compose.rememberSaveBinaryFile
 import io.tripventory.shared.api.PublishedSightScore
 import io.tripventory.shared.api.SightScoreDimension
@@ -67,7 +68,7 @@ internal fun SightScoreShareCard(name: String, artKey: String?, published: Publi
                 saved = cancellableRunCatching {
                     val score = published.score
                     val image = renderScoreCard(
-                        name, strings.text(UiTextWorld.SIGHT_SCORE_TITLE), score.display(strings),
+                        name, strings.text(UiTextWorld.SIGHT_SCORE_TITLE), founderByline(strings), score.display(strings),
                         SightScoreDimension.entries.map { strings.text(it.labelKey()) to score.display(strings, it) },
                         art, measurer,
                     )
@@ -89,6 +90,7 @@ internal fun SightScoreShareCard(name: String, artKey: String?, published: Publi
 private fun renderScoreCard(
     name: String,
     title: String,
+    byline: String,
     overall: String,
     dimensions: List<Pair<String, String>>,
     art: PlaceArtDrawing,
@@ -117,7 +119,8 @@ private fun renderScoreCard(
             drawText(layout, topLeft = Offset(x, y))
         }
         text(name, 43, 82f, 452f, 604, lines = 2, bold = true)
-        text(title, 23, 82f, 573f, 465, accent)
+        text(title, 23, 82f, 561f, 465, accent)
+        text(byline, 19, 82f, 595f, 465)
         text(overall, 54, 555f, 551f, 130, accent, bold = true)
         dimensions.forEachIndexed { index, (label, score) ->
             val y = 647f + 45f * index

@@ -1,5 +1,7 @@
 package io.tripventory.founder
 
+import io.tripventory.explore.application.EditorialCandidateScores
+import io.tripventory.geography.infrastructure.jdbc.JdbcPublishedSightScores
 import io.tripventory.archive.application.PersonalArchiveService
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.ConflictException
@@ -81,6 +83,8 @@ class FounderEditorialIntegrationTest {
     @Autowired private lateinit var studio: FounderStudioService
     @Autowired private lateinit var public: FounderPublicService
     @Autowired private lateinit var archive: PersonalArchiveService
+    @Autowired private lateinit var editorial: EditorialCandidateScores
+    private val scores by lazy { JdbcPublishedSightScores(jdbc, editorial) }
 
     private val clock = MutableClock(Instant.parse("2026-10-20T12:00:00Z"))
     private val viewer: UUID = UUID.fromString("22222222-2222-4222-8222-222222222222")
@@ -333,9 +337,16 @@ class FounderEditorialIntegrationTest {
     fun `a score update reaches the card while the note stays the same`() {
         val place = places[0]
         publish(studio.saveDraft(id(create(FounderSubjectKind.PLACE_TAKE, place = place)), draft("en", "VERDICT" to "Unchanged")))
-        val before = jdbc.queryForMap("SELECT wow, score_rank FROM current_sight_score WHERE geo_entity_id = ?", place)
         val note = public.place(place, "en")
-        assertEquals(before, jdbc.queryForMap("SELECT wow, score_rank FROM current_sight_score WHERE geo_entity_id = ?", place))
+        // The rating workflow changes one score. Rolled back: the catalogue is shared by every test here.
+        transactions.executeWithoutResult { status ->
+            val before = scores.forEntities(listOf(place)).getValue(place).score
+            val changed = if (before.wow >= 500) before.wow - 100 else before.wow + 100
+            assertEquals(1, jdbc.update("UPDATE sight_score SET wow = ? WHERE geo_entity_id = ?", changed, place))
+            assertEquals(before.copy(wow = changed), scores.forEntities(listOf(place)).getValue(place).score)
+            assertEquals(note, public.place(place, "en"))
+            status.setRollbackOnly()
+        }
         // No founder table can hold a rating: the only numbers are positions, days and versions.
         val columns = jdbc.queryForList(
             "SELECT column_name FROM information_schema.columns WHERE table_name LIKE 'founder%'", String::class.java)

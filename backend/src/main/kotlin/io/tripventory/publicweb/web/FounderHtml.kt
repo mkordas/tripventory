@@ -39,7 +39,7 @@ class FounderHtml(
     /** The strongest few texts first, the rest behind a native disclosure. Never repeats the score. */
     fun panel(content: FounderPlaceDto, loc: PublicLocale): String {
         val texts = content.texts.associate { it.field to it.body }
-        val lead = LEAD.filter { it in texts }.take(LEAD_COUNT)
+        val lead = FounderTextField.lead(texts.keys)
         val rest = content.texts.map { it.field }.filter { it !in lead }
         return """
         <section class="founder-take" aria-labelledby="founder-take-title"${lang(content.locale, loc)}>
@@ -106,12 +106,6 @@ class FounderHtml(
     fun esc(text: String): String = layout.escapeHtml(text)
 
     companion object {
-        private const val LEAD_COUNT = 3
-        private val LEAD = listOf(
-            FounderTextField.VERDICT, FounderTextField.INSIDER_TIP, FounderTextField.VIEWPOINT, FounderTextField.DETOUR, FounderTextField.FIRST_IMPRESSION,
-            FounderTextField.SURPRISE, FounderTextField.EXPECTATIONS, FounderTextField.TIME_ALLOWANCE,
-        ).map { it.name }
-
         /** Authorship of the one Tripventory score. Shown for unvisited places too, so it says nothing about a visit. */
         fun byline(layout: PublicHtmlLayout, i18n: PublicWebI18n, loc: PublicLocale): String =
             """<p class="score-byline">${layout.escapeHtml(i18n.get(loc, "founder.byline", FounderIdentity.NAME))} · <a href="${loc.pathPrefix}/methodology#author">${layout.escapeHtml(i18n.get(loc, "founder.byline.more"))}</a></p>"""

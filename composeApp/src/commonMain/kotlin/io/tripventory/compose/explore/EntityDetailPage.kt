@@ -897,6 +897,7 @@ internal fun EntityDetailPage(
                         }
                     }
                 }
+                io.tripventory.compose.founder.FounderPlacePanel(card.id)
                 card.visitGuide(experienceGuide)?.let { guide ->
                     PlaceExperienceCard(
                         guide,

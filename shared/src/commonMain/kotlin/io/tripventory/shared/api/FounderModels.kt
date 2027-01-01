@@ -25,6 +25,14 @@ enum class FounderTextField {
 
     /** Only someone who was there can write these, so they are shown only while the visit is proven. */
     val firsthand: Boolean get() = this == FIRST_IMPRESSION || this == SURPRISE || this == EXPECTATIONS || this == MEMORABLE_MOMENT
+
+    companion object {
+        private const val LEAD_COUNT = 3
+        private val LEAD = listOf(VERDICT, INSIDER_TIP, VIEWPOINT, DETOUR, FIRST_IMPRESSION, SURPRISE, EXPECTATIONS, TIME_ALLOWANCE).map { it.name }
+
+        /** What a place page shows before "Read more", on the web and in the app. */
+        fun lead(present: Collection<String>): List<String> = LEAD.filter { it in present }.take(LEAD_COUNT)
+    }
 }
 
 enum class FounderSubjectKind(val fields: Set<FounderTextField>) {

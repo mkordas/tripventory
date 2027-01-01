@@ -867,6 +867,8 @@ fun App(
             }
         }
     }
+    CompositionLocalProvider(io.tripventory.compose.founder.LocalFounder provides io.tripventory.compose.founder.rememberFounderScope(
+        tokenProvider, activeLanguageTag, accountNamespace, ::navigate) { navigate(backStack.target()) }) {
     AppRouteHost(
         accountNamespace = accountNamespace,
         motionExportController = motionExportController.takeUnless { demoRestricted },
@@ -942,6 +944,7 @@ fun App(
         showQuickCaptureState = showQuickCaptureState,
         wrappedStudioOpenState = wrappedStudioOpenState
     )
+    }
     }
     }
     }

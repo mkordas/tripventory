@@ -50,6 +50,8 @@ sealed interface AppRoute {
     data class LiveOdyssey(val token: String) : AppRoute
     /** Typed interactive Country Profile destination (`#/country/<key>` or `#/country/<key>/<section>`). */
     data class CountryProfile(val countryKey: String, val section: String? = null) : AppRoute
+    /** The founder's profile (`#/michal`), one published page (`#/michal/journey/<slug>`), the comparison or the private Studio (TV-1300). */
+    data class Founder(val section: String? = null, val slug: String? = null) : AppRoute
 }
 
 /**
@@ -62,6 +64,7 @@ object AppRoutes {
     val EXPLORE_SECTIONS = setOf("countries", "country-memories", "visits", "collections", "ledger")
     val ALBUM_KINDS = setOf("country", "continent", "set")
     val COUNTRY_SECTIONS = listOf("overview", "plan", "essentials", "atlas", "my-story", "landing")
+    private val FOUNDER_PAGES = setOf("journey", "collection", "story")
     val SETTINGS_GROUPS = listOf("account", "travel-counting", "personal-fit", "privacy", "language", "data", "about", "danger-zone")
 
     fun toHash(route: AppRoute): String = when (route) {
@@ -114,6 +117,7 @@ object AppRoutes {
                 append('/').append(sec)
             }
         }
+        is AppRoute.Founder -> listOfNotNull("#/michal", route.section, route.slug).joinToString("/")
     }
 
     /** Builds a Flights return link only for canonical IDs carried by a record's resolved source. */
@@ -222,11 +226,22 @@ object AppRoutes {
             )
             "journeys" -> segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::JourneyDetail) ?: AppRoute.RoadTrips
             "settings" -> AppRoute.Settings(segments.getOrNull(1)?.lowercase()?.takeIf { it in SETTINGS_GROUPS })
+            "michal" -> founderRoute(segments.getOrNull(1)?.lowercase(), segments.getOrNull(2)?.lowercase())
             "s" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::SharedSnapshot) ?: DEFAULT
             "live" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::LiveOdyssey) ?: DEFAULT
             else -> DEFAULT
         }
     }
+
+    private fun founderRoute(section: String?, page: String?): AppRoute.Founder = when (section) {
+        "compare" -> AppRoute.Founder(section)
+        // A Studio page is one place under review.
+        "studio" -> AppRoute.Founder(section, page?.takeIf(::isUuid))
+        in FOUNDER_PAGES -> page?.takeIf(::isSlug)?.let { AppRoute.Founder(section, it) } ?: AppRoute.Founder()
+        else -> AppRoute.Founder()
+    }
+
+    private fun isSlug(value: String): Boolean = value.length in 1..80 && value.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
 
     /** Editorial IDs are read-only details, never accepted as flight-record or capture UUIDs. */
     fun isEditorialSubject(id: String): Boolean {
