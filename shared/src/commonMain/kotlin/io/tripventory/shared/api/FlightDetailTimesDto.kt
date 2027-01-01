@@ -30,6 +30,9 @@ data class FlightDetailTimesDto(
     val forecast: PulseForecastDto? = null,
     val operationalStatus: String? = null,
     val observedAtUtc: String? = null,
+    /** Exact schedule identity and confirmed runway arrival, never an ETA. */
+    val scheduledDepartureUtc: String? = null,
+    val confirmedRunwayArrivalUtc: String? = null,
 )
 
 @Serializable

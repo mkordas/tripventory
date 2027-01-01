@@ -53,7 +53,7 @@ internal class AeroDataBoxDetailTimes(
             "CANCELED", "CANCELLED" -> "CANCELLED"
             "DIVERTED" -> "DIVERTED"
             "DEPARTED" -> "DEPARTED"
-            "ARRIVED" -> "ARRIVED"
+            "ARRIVED", "LANDED" -> "ARRIVED"
             "BOARDING" -> "BOARDING"
             else -> null
         }
@@ -90,7 +90,25 @@ internal class AeroDataBoxDetailTimes(
             revisedArrival = (arr.time("revisedTime") ?: arr.time("predictedTime"))?.local(destination),
             runwayDeparture = takeoff?.local(origin),
             runwayArrival = landing?.local(destination),
+            scheduledDepartureUtc = start.toString(),
+            confirmedRunwayArrivalUtc = confirmedRunwayArrival(item, arr, landing, start, now)?.toString(),
         )
+    }
+
+    // A runwayTime can itself be an estimate according to the provider contract.
+    // Require a terminal movement with live (not approximate) provenance and a
+    // post-arrival provider update. Never substitute revisedTime or predictedTime.
+    private fun confirmedRunwayArrival(
+        item: JsonNode, arrival: JsonNode, landing: Instant?, start: Instant, now: Instant,
+    ): Instant? {
+        if (item.text("status")?.uppercase() !in setOf("ARRIVED", "LANDED")) return null
+        val qualities = arrival.path("quality").takeIf { it.isArray }
+            ?.map { it.asText().uppercase() }.orEmpty()
+        if ("LIVE" !in qualities || "APPROXIMATE" in qualities) return null
+        val updated = item.text("lastUpdatedUtc")?.let {
+            runCatching { OffsetDateTime.parse(it.trim().replace(' ', 'T')).toInstant() }.getOrNull()
+        } ?: return null
+        return landing?.takeIf { it > start && it <= updated && updated <= now }
     }
 
     private fun Instant.local(zone: ZoneId) = atZone(zone).toLocalDateTime().toString()
