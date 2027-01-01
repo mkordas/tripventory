@@ -31,13 +31,11 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         captureEvidence("country-profile-mobile-como-pl-360", stable = true)
     }
 
-    @Test
-    @Tag("smoke")
-    @Tag("mobile")
-    fun `Saba requires explicit product evidence and a compatible device`() = withFailureArtifact {
+    private val revoked = java.util.concurrent.atomic.AtomicBoolean()
+    private val reads = java.util.concurrent.atomic.AtomicInteger()
+
+    private fun openSabaOffers() {
         page.clock().setFixedTime("2027-01-01T12:00:00Z")
-        val revoked = java.util.concurrent.atomic.AtomicBoolean()
-        val reads = java.util.concurrent.atomic.AtomicInteger()
         page.route("**/api/v1/countries/mobile-offers*") { route ->
             reads.incrementAndGet()
             if (revoked.get()) {
@@ -55,42 +53,64 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
                 .setBody("[" + offer("BONAIRE", "MOBIMATTER") + "," + offer("SABA", "AIRALO") + "]"))
         }
         page.navigate("$webBaseUrl/#/country/SABA")
-        fun tap(tag: String) {
-            val control = page.locator("#cp-mobile$tag")
-            control.scrollComposeIntoView(bottomInset = 88.0)
-            control.clickCompose(requireWholeBounds = true)
-        }
-        tap("")
-        tap("-pl")
+    }
+
+    private fun tapMobile(tag: String) {
+        val control = page.locator("#cp-mobile$tag")
+        control.scrollComposeIntoView(bottomInset = 88.0, minimumStableMillis = 350L)
+        control.clickCompose(requireWholeBounds = true)
+    }
+
+    private fun assertVisibleOffer(height: Int) {
+        val cta = page.locator("#cp-mobile-open-AIRALO")
+        val disclosure = requireNotNull(page.locator("#cp-mobile-disclosure-AIRALO").boundingBox())
+        val box = requireNotNull(cta.boundingBox())
+        check(disclosure.y >= 0 && disclosure.height > 0 && disclosure.y + disclosure.height <= box.y + 1)
+        check(box.height > 0 && box.y + box.height <= height - 48)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Saba keeps the affiliate disclosure and action above the compact phone fold`() = withFailureArtifact {
+        page.setViewportSize(360, 800)
+        openSabaOffers()
+        tapMobile("")
+        tapMobile("-pl")
+        assertThat(page.locator("#cp-mobile-details")).containsText("Bonaire alone is insufficient")
+        tapMobile("-esim-yes")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).containsText("Airalo")
+        assertThat(page.locator("#cp-mobile-disclosure-AIRALO")).containsText("commission")
+        assertVisibleOffer(800)
+        captureEvidence("country-profile-mobile-first-360", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Saba requires explicit product evidence and a compatible device`() = withFailureArtifact {
+        openSabaOffers()
+        tapMobile("")
+        tapMobile("-pl")
         val details = page.locator("#cp-mobile-details")
         assertThat(details).containsText("Bonaire alone is insufficient")
         captureEvidence("country-profile-mobile-risk-phone", stable = true)
-        tap("-esim-no")
+        tapMobile("-esim-no")
         assertThat(page.locator("#cp-mobile-compare")).hasCount(0)
         check(reads.get() == 0)
-        page.setViewportSize(360, 800)
-        tap("-esim-yes")
+        tapMobile("-esim-yes")
         val cta = page.locator("#cp-mobile-open-AIRALO")
         assertThat(cta).containsText("Airalo")
-        fun assertVisibleOffer(height: Int) {
-            val disclosure = requireNotNull(page.locator("#cp-mobile-disclosure-AIRALO").boundingBox())
-            val box = requireNotNull(cta.boundingBox())
-            check(disclosure.y >= 0 && disclosure.height > 0 && disclosure.y + disclosure.height <= box.y + 1)
-            check(box.height > 0 && box.y + box.height <= height - 48)
-        }
-        assertVisibleOffer(800)
-        captureEvidence("country-profile-mobile-first-360", stable = true)
-        page.setViewportSize(390, 844)
         assertThat(details).containsText("3 GB · 7 days")
         assertThat(page.locator("#cp-mobile-open-MOBIMATTER")).hasCount(0)
         assertThat(page.locator("#cp-mobile-details")).containsText("12.34 PLN")
         check(reads.get() == 1)
         cta.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 250L)
         captureEvidence("country-profile-mobile-saba-phone", stable = true)
-        tap("-route")
+        tapMobile("-route")
         page.locator("#cp-mobile-add").scrollComposeIntoView(bottomInset = 96.0)
         page.fillCompose("Add destination", "Japan", testTagOverride = "cp-mobile-add")
-        tap("-add-JPN")
+        tapMobile("-add-JPN")
         val gap = page.locator("#cp-mobile-gaps")
         assertThat(gap).containsText("Japan")
         assertThat(cta).containsText("Saba")
@@ -102,13 +122,13 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         check(requireNotNull(gap.boundingBox()).y >= 0)
         assertVisibleOffer(844)
         captureEvidence("country-profile-mobile-partial-phone", stable = true)
-        tap("-gb-5")
+        tapMobile("-gb-5")
         assertThat(cta).hasCount(0)
         check(reads.get() == 1)
-        tap("-gb-1")
+        tapMobile("-gb-1")
         assertThat(cta).containsText("Airalo")
         revoked.set(true)
-        tap("-open-AIRALO")
+        tapMobile("-open-AIRALO")
         assertThat(cta).hasCount(0)
         assertThat(details).containsText("No verified match")
         check(reads.get() == 2)
