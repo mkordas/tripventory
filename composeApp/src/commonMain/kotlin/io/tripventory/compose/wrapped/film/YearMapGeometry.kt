@@ -9,10 +9,14 @@ import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.shared.domain.wrapped.YearMapFilmData
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.asinh
 import kotlin.math.cos
+import kotlin.math.cosh
 import kotlin.math.exp
 import kotlin.math.ln
+import kotlin.math.sinh
 import kotlin.math.sqrt
+import kotlin.math.tanh
 
 /**
  * The Natural Earth projection (T. Patterson; polynomial by B. Savric, public). The app's Robinson table bends at every fifth
@@ -76,16 +80,44 @@ internal data class YearMapCamera(val lon: Double, val lat: Double, val scale: D
     companion object {
         fun smooth(t: Double): Double = t * t * (3 - 2 * t)
 
-        /** One flight: it rises far enough to keep both ends in sight on the way and lands softly. [e] is already eased. */
+        /**
+         * One flight by J. van Wijk and W. Nuij (2003): it rises far enough to see both ends on the way, and the picture passes at an
+         * even speed, close up as well as from afar. [e] is already eased.
+         */
         fun between(a: YearMapCamera, b: YearMapCamera, e: Double): YearMapCamera {
-            val from = YearMapProjection.point(a.lon, a.lat)
-            val to = YearMapProjection.point(b.lon, b.lat)
-            val distance = (to - from).getDistance().toDouble()
-            val level = ln(a.scale) + (ln(b.scale) - ln(a.scale)) * e
-            val wide = if (distance > 1e-3) ln(760.0 / distance) else 99.0
-            val dip = ((ln(a.scale) + ln(b.scale)) / 2 - wide).coerceIn(0.0, 2.2)
-            return YearMapCamera(a.lon + (b.lon - a.lon) * e, a.lat + (b.lat - a.lat) * e, exp(level - dip * 4 * e * (1 - e)), a.focusY + (b.focusY - a.focusY) * e)
+            val path = Path(a, b)
+            val (share, scale) = path.at(e)
+            return YearMapCamera(a.lon + (b.lon - a.lon) * share, a.lat + (b.lat - a.lat) * share, scale, a.focusY + (b.focusY - a.focusY) * e)
         }
+
+        /** How long a flight feels: pictures passed by, in units of the zoom by a factor of e. */
+        fun length(a: YearMapCamera, b: YearMapCamera): Double = Path(a, b).length
+
+        private class Path(private val a: YearMapCamera, private val b: YearMapCamera) {
+            private val way = (YearMapProjection.point(b.lon, b.lat) - YearMapProjection.point(a.lon, a.lat)).getDistance().toDouble()
+            private val w0 = VIEW / a.scale
+            private val w1 = VIEW / b.scale
+            private val flat = way < 1e-3 * minOf(w0, w1)
+            private val r0 = if (flat) 0.0 else -asinh((w1 * w1 - w0 * w0 + R2 * R2 * way * way) / (2 * w0 * R2 * way))
+            private val r1 = if (flat) 0.0 else -asinh((w1 * w1 - w0 * w0 - R2 * R2 * way * way) / (2 * w1 * R2 * way))
+            val length: Double = if (flat) abs(ln(w1 / w0)) / RISE else (r1 - r0) / RISE
+
+            /** Share of the way and the scale at [e]. */
+            fun at(e: Double): Pair<Double, Double> = when {
+                e <= 0.0 -> 0.0 to a.scale
+                e >= 1.0 -> 1.0 to b.scale
+                flat -> e to exp(ln(a.scale) + (ln(b.scale) - ln(a.scale)) * e)
+                else -> {
+                    val r = r0 + (r1 - r0) * e
+                    w0 / R2 * (cosh(r0) * tanh(r) - sinh(r0)) / way to a.scale * cosh(r) / cosh(r0)
+                }
+            }
+        }
+
+        private const val VIEW = 900.0
+        /** How willingly a flight rises. */
+        private const val RISE = 1.25
+        private const val R2 = RISE * RISE
     }
 }
 
@@ -101,13 +133,17 @@ internal enum class YearMapDetail(val most: Double, val step: Float) {
 internal class YearMapShape { val path = Path(); val outline = Path(); val bounds: Rect by lazy { path.getBounds() } }
 
 /** One country on the map of the film. */
-internal class YearMapLand(val key: String, private val levels: List<YearMapShape>, /** The main body, without far islands and overseas parts. */ val main: Rect, val coast: Path) {
+internal class YearMapLand(val key: String, private val levels: List<YearMapShape>, /** The main body, without far islands and overseas parts. */ val main: Rect, val coast: Path, /** In the open sea, more than a degree from any other country. */ val remote: Boolean) {
     /** Extent of the largest single piece; an archipelago of atolls is wide, yet none of its islands can be seen from afar. */
-    val piece: Float = coast.getBounds().let { maxOf(it.width, it.height) }
+    val body: Rect = coast.getBounds()
+    val piece: Float = maxOf(body.width, body.height)
+    /** Too small to be seen in the closest picture of an ordinary country. */
+    val small: Boolean = piece < 0.026f
     /** The outline for a picture of [scale] pixels per map unit. */
     fun shape(scale: Double): YearMapShape = levels[YearMapDetail.of(scale).ordinal]
     val bounds: Rect = levels.last().bounds
-    val center: Offset get() = main.center
+    /** Where a sign stands. Between far atolls there is only water, so a small country has it on its largest island. */
+    val center: Offset get() = if (small) body.center else main.center
 }
 
 /**
@@ -135,8 +171,8 @@ internal class YearMapGeometry(rings: List<WorldMapRing>, film: YearMapFilmData)
         middle = middleFor(film.visited.mapNotNull { c -> byKey[c.key]?.let(::largest) }.map { (it.minLon + it.maxLon) / 2.0 })
         val lands = LinkedHashMap<String, YearMapLand>()
         for ((key, parts) in byKey) {
-            val land = land(key, parts)
-            if (key in keys) lands[key] = land
+            val land = if (key in keys) land(key, parts, shown) else null
+            if (land != null) lands[key] = land
             if (key != "ATA" || key in keys) for (ring in parts) {
                 if (ring.coordinates.size < 6) continue
                 for (part in cut(ring.coordinates)) {
@@ -187,7 +223,7 @@ internal class YearMapGeometry(rings: List<WorldMapRing>, film: YearMapFilmData)
 
     private fun line(points: List<Offset>) = points.forEachIndexed { i, p -> if (i == 0) graticule.moveTo(p.x, p.y) else graticule.lineTo(p.x, p.y) }
 
-    private fun land(key: String, rings: List<WorldMapRing>): YearMapLand {
+    private fun land(key: String, rings: List<WorldMapRing>, world: List<WorldMapRing>): YearMapLand {
         val levels = YearMapDetail.entries.map { YearMapShape() }
         val coast = YearMapShape()
         val first = largest(rings)
@@ -206,7 +242,8 @@ internal class YearMapGeometry(rings: List<WorldMapRing>, film: YearMapFilmData)
                 if (ring === first) trace(part, points, 0f, coast)
             }
         }
-        return YearMapLand(key, levels, if (body.isEmpty) levels.last().bounds else body.getBounds(), coast.outline)
+        return YearMapLand(key, levels, if (body.isEmpty) levels.last().bounds else body.getBounds(), coast.outline,
+            world.none { it.countryKey != key && midLon > it.minLon - 1 && midLon < it.maxLon + 1 && midLat > it.minLat - 1 && midLat < it.maxLat + 1 })
     }
 
     private fun onSeam(lon: Double) = abs(abs(lon) - 180) < 0.02 || abs(abs(lon + middle) - 180) < 0.02
@@ -248,12 +285,6 @@ internal class YearMapGeometry(rings: List<WorldMapRing>, film: YearMapFilmData)
         fun middleFor(visited: List<Double>): Double {
             fun clearance(middle: Double) = visited.minOfOrNull { lon -> 180 - abs(((lon - middle + 540) % 360 + 360) % 360 - 180) } ?: 180.0
             return if (clearance(USUAL) >= 12) USUAL else listOf(USUAL, 160.0, -100.0, 70.0).maxBy(::clearance)
-        }
-
-        /** Public anchor of a country for the choice of stops: the middle of its largest outline. */
-        fun anchors(rings: List<WorldMapRing>): (String) -> Pair<Double, Double>? {
-            val byKey = rings.groupBy { it.countryKey }
-            return { key -> byKey[key]?.maxByOrNull { (it.maxLon - it.minLon) * (it.maxLat - it.minLat) }?.let { (it.minLat + it.maxLat) / 2.0 to (it.minLon + it.maxLon) / 2.0 } }
         }
     }
 }

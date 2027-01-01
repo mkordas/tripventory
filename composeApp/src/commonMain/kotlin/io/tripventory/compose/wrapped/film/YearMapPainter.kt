@@ -242,7 +242,7 @@ internal class YearMapPainter(
     }
 
     private fun stampRadius(land: YearMapLand, camera: YearMapCamera): Float =
-        (Offset(land.main.width, land.main.height).getDistance() * camera.scale.toFloat() / 2 * 0.92f + 26f).coerceIn(64f, 282f)
+        ((if (land.small) land.body else land.main).let { Offset(it.width, it.height) }.getDistance() * camera.scale.toFloat() / 2 * 0.92f + 26f).coerceIn(64f, 282f)
 
     private fun DrawScope.stamp(at: Offset, radius: Float, pressed: Float, left: Float, color: Color) {
         val alpha = soft(pressed) * left

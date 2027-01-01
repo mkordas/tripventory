@@ -167,7 +167,6 @@ class YearMapFilmTest {
         }
         assertEquals(15_000_000, YearMapTimeline(year.film(open)).totalMicros)
         assertEquals(900, YearMapTimeline(year.film(open)).frames(60))
-        assertEquals(3, YearMapTimeline(many.film(open)).moments.count { it.held })
         assertEquals(10_000_000, YearMapTimeline(YearMapPlanner.plan(2026, rows.take(1), before).film(open)).totalMicros)
     }
 
@@ -177,7 +176,7 @@ class YearMapFilmTest {
     @Test fun everyCountryOfTheYearHasItsNameAndItsOwnStepOfTheFigure() {
         for (n in listOf(1, 2, 3, 4, 5, 6, 8, 9, 23, 51, 133, 250)) for (size in listOf(1, 4, 300)) {
             val film = film(n)
-            val t = YearMapTimeline(film, group = { it.chunked(size) })
+            val t = YearMapTimeline(film, group = { all -> all.chunked(size).map { YearMapPart(it) } })
             assertEquals(film.visited, t.moments.map { it.country }, "$n")
             assertEquals(film.visited, t.sights.flatMap { it.countries }, "$n")
             assertTrue(t.totalMicros in 10_000_000L..60_000_000L && t.totalMicros % 500_000L == 0L && t.frames(60) <= 3_600, "$n ${t.totalMicros}")
@@ -194,16 +193,18 @@ class YearMapFilmTest {
         }
     }
 
-    @Test fun theChoiceOfStopsIsStable() {
-        val places = mapOf("JPN" to (36.0 to 138.0), "ITA" to (42.0 to 12.0), "PER" to (-9.0 to -75.0), "CHL" to (-30.0 to -71.0), "ARG" to (-34.0 to -64.0), "KOR" to (36.0 to 128.0))
-        val film = YearMapPlanner.plan(2026, rows + row("CHL", "2026-09-12") + row("ARG", "2026-09-20") + row("KOR", "2026-03-20"), before).film(open)
-        val a = YearMapTimeline(film, places::get)
-        assertEquals(a.moments, YearMapTimeline(film.copy(), places::get).moments)
-        assertEquals("JPN", a.moments.first().country.key)
-        assertEquals(3, a.moments.count { it.held })
-        assertFalse(a.moments.single { it.country.key == "KOR" }.held, "the film does not stay at a neighbour of the first stop")
-        assertEquals(a.moments.map { film.visited.indexOf(it.country) }.sorted(), a.moments.map { film.visited.indexOf(it.country) })
-        assertNotNull(a.pulses["JPN"])
-        assertNotEquals(0, a.pulses.size)
+    /** A country that stays longer without a reason looks like a film that hangs. */
+    @Test fun aLongRowHasAnEvenRhythmAndStopsOnlyAtAMilestone() {
+        fun stays(t: YearMapTimeline) = t.moments.map { it.endMicros - it.settledMicros }
+        val even = YearMapTimeline(film(30), group = { all -> all.chunked(5).map { YearMapPart(it) } })
+        assertFalse(even.moments.any { it.held })
+        assertTrue(stays(even).max() < 2 * stays(even).min(), "${stays(even)}")
+        // The first country comes soon after the year has opened.
+        assertTrue(even.moments.first().settledMicros - even.openMicros < 500_000)
+        val round = YearMapTimeline(film(30).copy(total = 50, milestone = YearMapMilestone(25, "AEX")))
+        assertEquals(listOf("AEX"), round.moments.filter { it.held }.map { it.country.key })
+        assertEquals(round.moments.maxOf { it.endMicros - it.settledMicros }, round.moments.single { it.held }.let { it.endMicros - it.settledMicros })
+        val again = YearMapTimeline(film(8).let { f -> f.copy(countries = f.countries.mapIndexed { i, c -> if (i == 0) c.copy(againIn = 12) else c }) })
+        assertNotNull(again.pulses["AAX"])
     }
 }

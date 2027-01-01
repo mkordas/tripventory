@@ -8,6 +8,7 @@ import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.shared.domain.wrapped.YearMapCountry
 import io.tripventory.shared.domain.wrapped.YearMapFilmData
+import io.tripventory.shared.domain.wrapped.YearMapPart
 import io.tripventory.shared.domain.wrapped.YearMapStatus
 import io.tripventory.shared.domain.wrapped.YearMapTimeline
 import kotlin.math.exp
@@ -80,12 +81,12 @@ internal class YearMapScript(val film: YearMapFilmData, rings: List<WorldMapRing
         val edge = geometry.lands.values.maxOfOrNull { kotlin.math.abs(it.center.x) } ?: 0f
         YearMapCamera(0.0, 19.0, minOf(WORLD_WIDTH, 2 * YearMapProjection.HALF_WIDTH * 494.0 / edge.coerceAtLeast(0.01f)).coerceAtLeast(1000.0) / (2 * YearMapProjection.HALF_WIDTH), WORLD_FOCUS)
     }
-    val timeline = YearMapTimeline(film, YearMapGeometry.anchors(rings), ::parts)
+    val timeline = YearMapTimeline(film, ::parts)
     private val stops: List<YearMapCamera> = timeline.sights.map { look(it.countries) ?: world }
     /** The first picture looks at the region of the first country, a little wider than its stop. Without places it is the same for everyone. */
-    private val opening: YearMapCamera = timeline.moments.firstOrNull()?.let { geometry.lands[it.country.key] }?.let { land ->
+    private val opening: YearMapCamera = film.visited.firstOrNull()?.let { geometry.lands[it.key] }?.let { land ->
         val (lon, lat) = geometry.unproject(land.center)
-        YearMapCamera(lon * 0.97, lat * 0.9 + 1, minOf((look(listOf(timeline.moments.first().country)) ?: world).scale * 0.5, 980.0).coerceAtLeast(620.0), 900.0)
+        YearMapCamera(lon * 0.97, lat * 0.9 + 1, minOf((look(film.visited.take(1)) ?: world).scale * 0.5, 980.0).coerceAtLeast(620.0), 900.0)
     } ?: YearMapCamera(10.0, 24.0, 520.0, 900.0)
     private val box: Rect? = film.visited.mapNotNull { geometry.lands[it.key]?.main }.let { all ->
         all.reduceOrNull { a, b -> Rect(minOf(a.left, b.left), minOf(a.top, b.top), maxOf(a.right, b.right), maxOf(a.bottom, b.bottom)) }
@@ -104,15 +105,14 @@ internal class YearMapScript(val film: YearMapFilmData, rings: List<WorldMapRing
         if (regional) world else if (fit.scale < world.scale * 1.25) world.copy(scale = world.scale * 1.12, lon = fit.lon * 0.3) else fit
     }
 
-    private fun small(land: YearMapLand) = land.piece * CLOSEST < 60
-
     /** The picture of a few countries together. Several islands close to each other may come closer than any single country. */
     private fun look(countries: List<YearMapCountry>): YearMapCamera? {
         val lands = countries.mapNotNull { geometry.lands[it.key] }
         val box = lands.map { it.main }.reduceOrNull { a, b -> Rect(minOf(a.left, b.left), minOf(a.top, b.top), maxOf(a.right, b.right), maxOf(a.bottom, b.bottom)) }
-        if (lands.size < 2) return frame(box, 560f, 440f, CLOSEST, 806.0)
+        // An island alone in the ocean comes so close that it has a shape. Beside a mainland the coarser coast next to it sets the limit.
+        if (lands.size < 2) return if (lands.any { it.small }) frame(lands.single().body, 190f, 190f, if (lands.single().remote) ISLAND else ISLANDS, 806.0) else frame(box, 560f, 440f, CLOSEST, 806.0)
         // Countries all around the world fit only on the whole map; a little closer would push some of them out of the picture.
-        return frame(box, 660f, 420f, if (lands.all(::small)) ISLANDS else CLOSEST, 806.0)?.takeIf { it.scale > world.scale * 1.16 }
+        return frame(box, 660f, 420f, if (lands.all { it.small }) ISLANDS else CLOSEST, 806.0)?.takeIf { it.scale > world.scale * 1.16 }
     }
 
     /**
@@ -120,8 +120,8 @@ internal class YearMapScript(val film: YearMapFilmData, rings: List<WorldMapRing
      * costs more the smaller it looks next to a picture of its own; the cheapest cut wins, so a tour of neighbours stays one
      * picture and a far country gets a new one.
      */
-    private fun parts(visited: List<YearMapCountry>): List<List<YearMapCountry>> {
-        val ideal = visited.map { c -> geometry.lands[c.key]?.let { if (small(it)) ISLANDS else look(listOf(c))!!.scale } ?: world.scale }
+    private fun parts(visited: List<YearMapCountry>): List<YearMapPart> {
+        val ideal = visited.map { c -> geometry.lands[c.key]?.let { if (it.small) ISLANDS else look(listOf(c))!!.scale } ?: world.scale }
         val best = DoubleArray(visited.size + 1)
         val from = IntArray(visited.size + 1)
         for (end in 1..visited.size) {
@@ -132,7 +132,10 @@ internal class YearMapScript(val film: YearMapFilmData, rings: List<WorldMapRing
                 if (cost < best[end]) { best[end] = cost; from[end] = start }
             }
         }
-        return generateSequence(visited.size) { from[it] }.takeWhile { it > 0 }.map { visited.subList(from[it], it) }.toList().reversed()
+        val cuts = generateSequence(visited.size) { from[it] }.takeWhile { it > 0 }.map { visited.subList(from[it], it) }.toList().reversed()
+        val cameras = cuts.map { look(it) ?: world }
+        // A flight to the other side of the world takes longer than one to the neighbours, so none of them tears the picture.
+        return cuts.mapIndexed { i, countries -> YearMapPart(countries, if (i == 0) 0L else ((0.33 + 0.21 * YearMapCamera.length(cameras[i - 1], cameras[i])) * 1e6).toLong().coerceIn(550_000L, 1_500_000L)) }
     }
 
     private fun frame(box: Rect?, width: Float, height: Float, closest: Double, focusY: Double): YearMapCamera? {
@@ -145,6 +148,8 @@ internal class YearMapScript(val film: YearMapFilmData, rings: List<WorldMapRing
     /** A slow drift that the end of the film joins again, at the same place and the same speed. */
     private fun drift(micros: Long): YearMapCamera = opening.copy(lon = opening.lon + DRIFT * micros / 1e6)
 
+    private fun YearMapCamera.closer(share: Double) = copy(scale = scale * exp(CREEP * share))
+
     fun camera(micros: Long, reduced: Boolean = false): YearMapCamera {
         // Without movement the picture cuts once, softly covered by the change of the words.
         if (reduced) return if (micros >= timeline.finaleMicros) poster else world
@@ -154,8 +159,18 @@ internal class YearMapScript(val film: YearMapFilmData, rings: List<WorldMapRing
             return YearMapCamera.between(poster, drift(micros - t.totalMicros), 1 - (1 - p).pow(4))
         }
         var camera = drift(micros)
-        for ((i, sight) in t.sights.withIndex()) if (micros > sight.startMicros) camera = YearMapCamera.between(camera, stops[i], ease(micros, sight.startMicros, sight.travelMicros))
-        if (micros > t.overviewMicros) camera = YearMapCamera.between(camera, overview, ease(micros, t.overviewMicros, 950_000))
+        if (!t.brisk) { for ((i, sight) in t.sights.withIndex()) if (micros > sight.startMicros) camera = YearMapCamera.between(camera, stops[i], ease(micros, sight.startMicros, sight.travelMicros)) }
+        else if (micros > t.sights.first().startMicros) {
+            // Each flight ends before the next one begins. In between the picture still comes a little closer, so it never freezes.
+            val i = t.sights.indexOfLast { micros > it.startMicros }
+            val sight = t.sights[i]
+            val start = if (i == 0) camera else stops[i - 1].closer(1.0)
+            val until = t.sights.getOrNull(i + 1)?.startMicros ?: t.overviewMicros
+            camera = YearMapCamera.between(start, stops[i], YearMapCamera.smooth(((micros - sight.startMicros).toDouble() / sight.travelMicros).coerceIn(0.0, 1.0)))
+                .closer(YearMapCamera.smooth(((micros - sight.startMicros).toDouble() / (until - sight.startMicros)).coerceIn(0.0, 1.0)))
+        }
+        if (micros > t.overviewMicros) camera = YearMapCamera.between(camera, overview,
+            if (t.brisk) YearMapCamera.smooth(((micros - t.overviewMicros) / 1_400_000.0).coerceIn(0.0, 1.0)) else ease(micros, t.overviewMicros, 950_000))
         // The last move ends before the figures of the poster stand still.
         if (micros > t.finaleMicros - 450_000) camera = YearMapCamera.between(camera, poster, ease(micros, t.finaleMicros - 450_000, 900_000))
         return camera
@@ -178,8 +193,11 @@ internal class YearMapScript(val film: YearMapFilmData, rings: List<WorldMapRing
         const val WORLD_FOCUS = 742.0
         private const val CLOSEST = 2300.0
         private const val ISLANDS = 7000.0
+        private const val ISLAND = 22_000.0
+        /** Share by which the picture comes closer while it stays. */
+        private const val CREEP = 0.05
         /** What it costs to show a country at half the size that it could have, against one more flight. */
-        private const val SMALL = 0.24
+        private const val SMALL = 0.4
         private const val DRIFT = 2.2
         private const val HOLD = 620_000L
 

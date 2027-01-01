@@ -89,6 +89,41 @@ class YearMapPictureTest {
         }
     }
 
+    /** From frame to frame the picture neither jumps nor changes its speed suddenly, on the longest flights as well. */
+    @Test fun theCameraFliesSmoothly() {
+        val rings = runBlocking { WorldMapData.ensureLoaded() }
+        for ((name, history) in mapOf("busy" to YearMapFixture.busy, "islands" to YearMapFixture.islands)) {
+            val script = YearMapScript(history.film(open), rings)
+            val t = script.timeline
+            // Where a point 300 pixels from the middle moves within one frame, by the way of the picture and by its scale.
+            val steps = (70 until (t.closeMicros * 60 / 1_000_000).toInt()).map { n ->
+                val a = script.camera(t.microsAt(n)); val b = script.camera(t.microsAt(n + 1))
+                val shift = a.matrix().map(YearMapProjection.point(b.lon, b.lat)) - Offset(540f, a.focusY.toFloat())
+                Triple(shift.x.toDouble(), shift.y.toDouble(), 300 * kotlin.math.ln(b.scale / a.scale))
+            }
+            val speed = steps.map { kotlin.math.sqrt(it.first * it.first + it.second * it.second + it.third * it.third) }
+            val change = steps.zipWithNext { a, b -> kotlin.math.sqrt(listOf(a.first - b.first, a.second - b.second, a.third - b.third).sumOf { it * it }) }
+            println("CAMERA $name fastest ${speed.max()} sudden ${change.max()} at frame ${70 + change.indexOf(change.max())} of ${t.frames(60)}")
+            assertTrue(speed.max() < 85, "$name ${speed.max()}")
+            assertTrue(change.max() < 12, "$name ${change.max()}")
+        }
+    }
+
+    /** A country alone in the ocean is more than a point, and one picture never holds it together with half a continent. */
+    @Test fun aSmallCountryAloneComesClose() {
+        val film = io.tripventory.shared.domain.wrapped.YearMapPlanner.plan(2026, listOf("ARE", "KEN", "HKG", "CHN", "MAC", "SYC", "ROU", "NLD").mapIndexed { i, key -> YearMapFixture.row(key, "2026-05-${i + 10}") }, emptyList()).film(open)
+        source(film, 54).use { s ->
+            for (key in listOf("SYC", "HKG", "MAC")) {
+                val sight = s.script.timeline.sights.single { it.countries.any { c -> c.key == key } }
+                val land = s.script.geometry.lands.getValue(key)
+                val camera = s.script.camera(sight.startMicros + sight.travelMicros)
+                assertEquals(1, sight.countries.size, key)
+                assertTrue(camera.scale > 30 * s.script.world.scale, "$key ${camera.scale}")
+                if (key == "SYC") assertTrue(land.remote && land.piece * camera.scale > 60, "${land.piece * camera.scale} pixels")
+            }
+        }
+    }
+
     /** A quick tour of small neighbours comes close; one picture of half the world would show ten points on one spot. */
     @Test fun neighbouringIslandsShareOneClosePicture() {
         val islands = "SXM MAF AIA BLM VGB VIR PRI".split(' ')

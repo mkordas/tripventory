@@ -9,9 +9,12 @@ data class YearMapMoment(
     val endMicros: Long,
     /** The country has arrived; only now its name may appear. */
     val settledMicros: Long,
-    /** One of the few countries that the film stays at. */
+    /** A slow stop: every country of a short film, otherwise only a milestone. */
     val held: Boolean = true,
 )
+
+/** Countries that one position of the camera shows, and the time that the way there needs at the usual pace. */
+data class YearMapPart(val countries: List<YearMapCountry>, val travelMicros: Long = 650_000L)
 
 /** One position of the camera, for one country or for several that follow each other in the same part of the world. */
 data class YearMapSight(val countries: List<YearMapCountry>, val startMicros: Long, /** Travel of the camera to this position. */ val travelMicros: Long)
@@ -21,14 +24,12 @@ data class YearMapSight(val countries: List<YearMapCountry>, val startMicros: Lo
  * preview, the cover and the MP4 cannot drift apart. Every country of the year appears with its name, in the order of the
  * calendar, and the figure grows by one with each name: a figure that jumps looks like lost countries.
  *
- * @param anchor latitude and longitude of a country, used only to choose countries far apart to stay at.
  * @param group cuts the countries of the year, kept in their order, into parts that one position of the camera can show.
  */
 class YearMapTimeline(
-    val film: YearMapFilmData, anchor: (String) -> Pair<Double, Double>? = { null },
-    group: (List<YearMapCountry>) -> List<List<YearMapCountry>> = { listOf(it) },
+    val film: YearMapFilmData, group: (List<YearMapCountry>) -> List<YearMapPart> = { listOf(YearMapPart(it)) },
 ) {
-    /** Up to three countries get a slow stop each. With more, names follow each other quickly and the film stays at a few. */
+    /** Up to three countries get a slow stop each. With more, names follow each other in an even rhythm. */
     val brisk: Boolean = film.visited.size > FEW
     val totalMicros: Long
     /** The mask of the year is fully open. */
@@ -53,18 +54,19 @@ class YearMapTimeline(
 
     init {
         val visited = film.visited
-        val groups = if (visited.size > ALL_HELD) group(visited) else visited.map { listOf(it) }
-        check(groups.flatten() == visited) { "Every country of the year once and in its order" }
-        val held = if (visited.size <= ALL_HELD) visited.toSet() else choose(visited, FEW, anchor).toSet()
+        val parts = if (brisk) group(visited) else visited.map { YearMapPart(listOf(it)) }
+        check(parts.flatMap { it.countries } == visited) { "Every country of the year once and in its order" }
+        // No stop without a reason: in a long row a country that stays longer than the others looks like a film that hangs.
+        fun held(country: YearMapCountry) = visited.size <= ALL_HELD || country.key == film.milestone?.key
         val usual = when {
             film.figuresOnly || film.inYear == 1 -> 10_000_000L
             film.inYear <= 8 -> 15_000_000L
             else -> 20_000_000L
         }
         // Unscaled pace: the way to each part of the world, then the names.
-        fun travel(i: Int) = if (i == 0) TRAVEL_FIRST else TRAVEL
-        fun name(country: YearMapCountry, first: Boolean) = if (country in held) HELD else NAME + if (first) ARRIVAL else 0L
-        val needed = if (!brisk) 0L else groups.withIndex().sumOf { (i, g) -> travel(i) + g.withIndex().sumOf { (n, c) -> name(c, n == 0) } }
+        fun lead(i: Int) = if (i == 0) LEAD_FIRST else parts[i].travelMicros * 78 / 100
+        fun name(country: YearMapCountry, first: Boolean) = if (held(country)) HELD else NAME + if (first) ARRIVAL else 0L
+        val needed = if (!brisk) 0L else parts.withIndex().sumOf { (i, p) -> lead(i) + p.countries.withIndex().sumOf { (n, c) -> name(c, n == 0) } }
         val ending = ENDING + if (usual == 10_000_000L) 1_000_000L else 2_500_000L
         // Whole half seconds leave room for music. A file may be a minute long; beyond that all names share the time that is left.
         val step = 500_000L
@@ -87,19 +89,20 @@ class YearMapTimeline(
         } else {
             var passed = 0L
             fun at(unscaled: Long) = openMicros + (unscaled.toDouble() * window / needed).toLong()
-            groups.forEachIndexed { i, countries ->
-                val start = at(passed)
-                // The camera brakes long, so a name may come before the last pixels of the way.
-                sights += YearMapSight(countries, start, (at(travel(i)) - openMicros) * 3 / 2)
-                passed += travel(i)
+            parts.forEachIndexed { i, (countries, travel) ->
+                // The first way begins while the year still opens, so the film never waits on an empty map.
+                val start = if (i == 0) openMicros - OVERLAP else at(passed)
+                // The camera brakes softly, so a name may come before the last pixels of the way.
+                sights += YearMapSight(countries, start, if (i == 0) OVERLAP + (at(LEAD_FIRST) - openMicros) * 5 / 4 else at(travel) - openMicros)
+                passed += lead(i)
                 countries.forEachIndexed { n, country ->
                     val settled = at(passed)
                     passed += name(country, n == 0)
                     val end = at(passed)
                     // The last name of a part stays while the camera starts to leave.
-                    val stays = if (n == countries.lastIndex) minOf(at(passed + TRAVEL / 2) - end, 250_000L) else 0L
+                    val stays = if (n == countries.lastIndex) minOf(at(passed + 200_000L) - end, 250_000L) else 0L
                     reveals[country.key] = settled - FILL_BRISK
-                    moments += YearMapMoment(country, if (n == 0) start else settled, end + stays, settled, country in held)
+                    moments += YearMapMoment(country, if (n == 0) start else settled, end + stays, settled, held(country))
                 }
             }
         }
@@ -125,28 +128,6 @@ class YearMapTimeline(
     /** The last frame lies one step before the end, which is the first frame again: a loop shows no frame twice. */
     fun microsAt(frame: Int, fps: Int = FPS): Long = frame.toLong() * 1_000_000L / fps
 
-    /** The first country, the milestone, then first visits that lie far from the stops chosen so far. Ties follow the calendar. */
-    private fun choose(visited: List<YearMapCountry>, slots: Int, anchor: (String) -> Pair<Double, Double>?): List<YearMapCountry> {
-        if (visited.isEmpty()) return emptyList()
-        val picked = linkedSetOf(visited.first())
-        film.milestone?.let { m -> visited.firstOrNull { it.key == m.key }?.let(picked::add) }
-        while (picked.size < minOf(slots, visited.size)) {
-            picked += visited.filter { it !in picked }.maxBy { c ->
-                val here = anchor(c.key)
-                val apart = if (here == null) 0.0 else picked.mapNotNull { anchor(it.key) }.minOfOrNull { degrees(here, it) } ?: 0.0
-                apart.coerceAtMost(70.0) + if (c.status == YearMapStatus.NEW) 45.0 else 0.0
-            }
-        }
-        return visited.filter { it in picked }
-    }
-
-    private fun degrees(a: Pair<Double, Double>, b: Pair<Double, Double>): Double {
-        val r = kotlin.math.PI / 180
-        val h = kotlin.math.sin(a.first * r) * kotlin.math.sin(b.first * r) +
-            kotlin.math.cos(a.first * r) * kotlin.math.cos(b.first * r) * kotlin.math.cos((a.second - b.second) * r)
-        return kotlin.math.acos(h.coerceIn(-1.0, 1.0)) / r
-    }
-
     companion object {
         const val FPS = 60
         /** Travel of the camera to a stop. */
@@ -156,16 +137,15 @@ class YearMapTimeline(
         /** The ring of the stamp, pressed once. */
         const val STAMP = 220_000L
         private const val FILL_BRISK = 150_000L
-        /** How many countries the film stays at; up to this many share the usual length. */
         private const val FEW = 3
-        /** Up to this many countries each get a stop and a picture of their own. */
+        /** Up to this many countries each get a slow stop. */
         private const val ALL_HELD = 5
-        /** A name in a quick row; [ARRIVAL] more for the first one of a new part of the world, [HELD] for one the film stays at. */
-        private const val NAME = 360_000L
-        private const val ARRIVAL = 90_000L
+        /** A name in a quick row; [ARRIVAL] more for the first one of a new part of the world, [HELD] for a slow stop. */
+        private const val NAME = 440_000L
+        private const val ARRIVAL = 120_000L
         private const val HELD = 1_250_000L
-        private const val TRAVEL_FIRST = 850_000L
-        private const val TRAVEL = 430_000L
+        private const val LEAD_FIRST = 350_000L
+        private const val OVERLAP = 500_000L
         /** From the start of the finale to the end of the film. */
         private const val ENDING = 4_000_000L
         /** The longest film of the output profile. */

@@ -51,6 +51,9 @@ class YearMapStills {
                     val image = Image.makeRaster(ImageInfo(width, height, ColorType.RGBA_8888, ColorAlphaType.PREMUL), pixels, width * 4)
                     File(dir, "$label-${n.toString().padStart(4, '0')}.png").writeBytes(checkNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
                 }
+                val cameras = (70 until source.frameCount - 30).map { source.script.camera(source.script.timeline.microsAt(it)) }
+                val steps = cameras.zipWithNext { a, b -> (a.matrix().map(YearMapProjection.point(b.lon, b.lat)) - androidx.compose.ui.geometry.Offset(540f, a.focusY.toFloat())).getDistance() to 300 * kotlin.math.abs(kotlin.math.ln(b.scale / a.scale)) }
+                println("FLIGHT fastest step ${steps.maxOf { it.first }} px, zoom ${steps.maxOf { it.second }} px, standing frames ${steps.count { it.first + it.second < 0.001 }}")
                 for (sight in source.script.timeline.sights) println("SIGHT ${sight.startMicros / 1000} ms x${(source.script.camera(sight.startMicros + sight.travelMicros).scale / source.script.world.scale * 10).toInt() / 10.0} ${sight.countries.joinToString(" ") { it.key }}")
                 println("STILLS $label ${source.frameCount} frames, ${(System.nanoTime() - started) / 1_000_000 / times.size} ms each")
             }
