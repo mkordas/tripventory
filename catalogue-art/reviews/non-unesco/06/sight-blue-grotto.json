@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-blue-grotto",
+  "placeSha256": "caf31fff06a58884d9f0c407dae92353db383e3eb810bee8d6041c317231a2ed",
+  "briefSha256": "a778ad68e07b3e1167c065fb3e58b24177fdbc39edd08ed162ed99a64884b798",
+  "author": "Codex /root/italy6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grotta_azzurra.jpg",
+      "title": "Grotta azzurra.jpg",
+      "author": "Frédéric de Goldschmidt www.frederic.net",
+      "licence": "CC BY 3.0",
+      "attribution": "Grotta azzurra.jpg — Frédéric de Goldschmidt www.frederic.net, CC BY 3.0",
+      "features": [
+        "small low entrance",
+        "luminous blue water",
+        "dark cave vault"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blue_Grotto_Capri_Inside.jpg",
+      "title": "Blue Grotto Capri Inside.jpg",
+      "author": "Arnaud Gaillard",
+      "licence": "CC BY-SA 1.0",
+      "attribution": "Blue Grotto Capri Inside.jpg — Arnaud Gaillard, CC BY-SA 1.0",
+      "features": [
+        "small low entrance",
+        "luminous blue water",
+        "dark cave vault"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

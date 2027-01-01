@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1001",
+    "svgSha256": "e9c2cfe0734e90783e4b9c42e7acdc423d6cdbda18697a844088fcf41ba1c332",
+    "placeSha256": "076e5bc111c3dc778aac92ed37a7ff951dcba7448993e8c5da970a0c952ecd30",
+    "briefSha256": "4d091e204a237397ff824b881d1c7dc60d73af2253ed2f3132850993d3ec8111",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3a7b882385b80bf6cb89466c8e86cb8c0fb972dfc586a5bed9b27f03c67a8209",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8399014778325123,
+        "nearestArtKey": "sight-sri-lanka",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pointed river divider splitting the Min into two channels",
+            "tree-covered embankment with stone nose",
+            "layered mountains behind"
+        ],
+        "notes": "Two channels curve around the pointed stone nose of a tree-covered embankment. Layers of mountains step back beyond the river.",
+        "inputBinding": [
+            "e9c2cfe0734e90783e4b9c42e7acdc423d6cdbda18697a844088fcf41ba1c332",
+            "076e5bc111c3dc778aac92ed37a7ff951dcba7448993e8c5da970a0c952ecd30",
+            "4d091e204a237397ff824b881d1c7dc60d73af2253ed2f3132850993d3ec8111",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3a7b882385b80bf6cb89466c8e86cb8c0fb972dfc586a5bed9b27f03c67a8209",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "recessed row of standing guardian reliefs under a continuous rock shelf",
+                    "stone administrative compound walls",
+                    "colossal seated Buddha between red cliff walls",
+                    "pointed river divider splitting the Min into two channels",
+                    "small arched bridge spanning a narrow historic waterway"
+                ],
+                "selectedCandidate": "pointed river divider splitting the Min into two channels",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "pointed river divider splitting the Min into two channels",
+                "inputBinding": [
+                    "e9c2cfe0734e90783e4b9c42e7acdc423d6cdbda18697a844088fcf41ba1c332",
+                    "076e5bc111c3dc778aac92ed37a7ff951dcba7448993e8c5da970a0c952ecd30",
+                    "4d091e204a237397ff824b881d1c7dc60d73af2253ed2f3132850993d3ec8111",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3a7b882385b80bf6cb89466c8e86cb8c0fb972dfc586a5bed9b27f03c67a8209",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "46c3f05c2364ebc39ab97cdbffdf5db6dfd86613f4fd43816d624fb76b53b0ef"
+            }
+        ]
+    }
+}

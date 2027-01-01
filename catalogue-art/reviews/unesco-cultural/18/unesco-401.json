@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-401",
+  "placeSha256": "1313d14f39b08689322255405bddd9281018b30bdb8ca901920b4b31b1f66c45",
+  "briefSha256": "093190993dd890ab0193005d8a67956bb133dd35609fe58cff791230990ed290",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Holl%C3%B3k%C5%91_%C3%93falu_F%C5%91_utca_%28r%C3%A9szlet%29_002.jpg",
+      "title": "Hollókő Ófalu Fő utca (részlet) 002.jpg",
+      "author": "Krzyżówki",
+      "licence": "CC BY 3.0",
+      "attribution": "Hollókő Ófalu Fő utca (részlet) 002.jpg — Krzyżówki, CC BY 3.0",
+      "features": [
+        "whitewashed houses with dark timber porches",
+        "steep tiled roofs",
+        "small dark church tower at the bend"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Holloko_Village_Center.jpg",
+      "title": "Holloko Village Center.jpg",
+      "author": "Kfbs06",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Holloko Village Center.jpg — Kfbs06, CC BY-SA 3.0",
+      "features": [
+        "whitewashed houses with dark timber porches",
+        "steep tiled roofs",
+        "small dark church tower at the bend"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Holl%C3%B3k%C3%B6_Dorfkern_31.JPG",
+      "title": "Hollókö Dorfkern 31.JPG",
+      "author": "Zairon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hollókö Dorfkern 31.JPG — Zairon, CC BY-SA 3.0",
+      "features": [
+        "whitewashed houses with dark timber porches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-981",
+  "placeSha256": "5d67b9c36f3eb2257115d61be1142a0467bcc5fc45afd2bff4ee614779d8057a",
+  "briefSha256": "683f7d768723d2fb9882d5fb1fd79aedd026c648aa83c815893016591c7dee3b",
+  "author": "Codex /root/west36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "981-001",
+    "rationale": "Area 1 (981-001) — The reconstructed tower rises through the surviving mosque footprint."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%91%D1%83%D0%BB%D0%B3%D0%B0%D1%80%D1%81%D0%BA%D0%BE%D0%B5_%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B8%D1%89%D0%B5_9.JPG",
+      "title": "Булгарское городище 9.JPG",
+      "author": "Indeikin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Булгарское городище 9.JPG — Indeikin, CC BY-SA 3.0",
+      "features": [
+        "Great Minaret with a flared base and pierced cone cap stage",
+        "low broken courses of the Cathedral Mosque"
+      ],
+      "representativeComponent": "Area 1 (981-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "981-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%91%D1%83%D0%BB%D0%B3%D0%B0%D1%80%D1%81%D0%BA%D0%BE%D0%B5_%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B8%D1%89%D0%B5_4.JPG",
+      "title": "Булгарское городище 4.JPG",
+      "author": "Indeikin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Булгарское городище 4.JPG — Indeikin, CC BY-SA 3.0",
+      "features": [
+        "Great Minaret with a flared base and pierced cone cap stage",
+        "low broken courses of the Cathedral Mosque"
+      ],
+      "representativeComponent": "Area 1 (981-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "981-001"
+    }
+  ]
+}

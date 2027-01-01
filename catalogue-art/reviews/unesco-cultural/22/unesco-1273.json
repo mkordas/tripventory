@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1273",
+  "placeSha256": "9516fd5b45607c2f82e8e07343c540ec7d890b8a8773d08f2cf8e2f242384866",
+  "briefSha256": "d8b7cff91ee88bbbfc1269e5120103380f95607a018a06bbe94e63d87b710753",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1273-001",
+    "rationale": "Hervartov — The square bell chamber stands above a great sweep of shingles."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hervartov_dreveny_kostelik_Slovakia_3834.JPG",
+      "title": "Hervartov dreveny kostelik Slovakia 3834.JPG",
+      "author": "Hynek Moravec",
+      "licence": "CC BY 3.0",
+      "attribution": "Hervartov dreveny kostelik Slovakia 3834.JPG — Hynek Moravec, CC BY 3.0",
+      "features": [
+        "flared shingled tower base",
+        "projecting timber belfry with a steep cap",
+        "long lower nave roof behind"
+      ],
+      "representativeComponent": "Hervartov",
+      "componentScope": "COMPONENT",
+      "componentRef": "1273-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hervartov%2C_ko%C5%9Bci%C3%B3%C5%82_%C5%9Bw._Franciszka_z_Asy%C5%BCu.jpg",
+      "title": "Hervartov, kościół św. Franciszka z Asyżu.jpg",
+      "author": "Henryk Bielamowicz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hervartov, kościół św. Franciszka z Asyżu.jpg — Henryk Bielamowicz, CC BY-SA 4.0",
+      "features": [
+        "flared shingled tower base",
+        "projecting timber belfry with a steep cap",
+        "long lower nave roof behind"
+      ],
+      "representativeComponent": "Hervartov",
+      "componentScope": "COMPONENT",
+      "componentRef": "1273-001"
+    }
+  ]
+}

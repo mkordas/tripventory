@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-732",
+  "placeSha256": "64a358abe63790745071a5621d5332881ebe44d44caaacdaa489b217027bf196",
+  "briefSha256": "8cda04b74568e899bc4126c4abb644e85e3b1d7ddcde4daab8f16fe1e955c117",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "732-001",
+    "rationale": "Kutná Hora historic town centre with St Barbara's Church (732-001) — The three roofs rise like a second skyline above the stonework at Kutná Hora."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Church_of_Saint_Barbara%2C_North_Facade%2C_Kurna_Hora.jpg",
+      "title": "Church of Saint Barbara, North Facade, Kurna Hora.jpg",
+      "author": "Thomas Ledl",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Church of Saint Barbara, North Facade, Kurna Hora.jpg — Thomas Ledl, CC BY-SA 4.0",
+      "features": [
+        "three concave tent roofs with a taller middle peak",
+        "pinnacled flying buttresses",
+        "long flank with pointed windows"
+      ],
+      "representativeComponent": "Kutná Hora historic town centre with St Barbara's Church (732-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "732-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kutn%C3%A1-Hora%2C-Chr%C3%A1m-svat%C3%A9-Barbory.jpg",
+      "title": "Kutná-Hora,-Chrám-svaté-Barbory.jpg",
+      "author": "NoJin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kutná-Hora,-Chrám-svaté-Barbory.jpg — NoJin, CC BY-SA 3.0",
+      "features": [
+        "three concave tent roofs with a taller middle peak",
+        "pinnacled flying buttresses",
+        "long flank with pointed windows"
+      ],
+      "representativeComponent": "Kutná Hora historic town centre with St Barbara's Church (732-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "732-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:St%C5%99echy_Chr%C3%A1mu_sv._Barbory_v_Kutn%C3%A9_Ho%C5%99e.jpg",
+      "title": "Střechy Chrámu sv. Barbory v Kutné Hoře.jpg",
+      "author": "IRISMA MEDIA",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Střechy Chrámu sv. Barbory v Kutné Hoře.jpg — IRISMA MEDIA, CC BY-SA 4.0",
+      "features": [
+        "three concave tent roofs with a taller middle peak",
+        "pinnacled flying buttresses"
+      ],
+      "representativeComponent": "Kutná Hora historic town centre with St Barbara's Church (732-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "732-001"
+    }
+  ]
+}

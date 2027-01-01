@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-398",
+    "svgSha256": "1aaec12f1d8c0b55f179f46ba0af64236dd205d6e7a692cedaf91a8d0ef1b936",
+    "placeSha256": "7f4594529dc206e627b756b6bdd0bebd129c121d2934142b7fbcf85adb6b765d",
+    "briefSha256": "42db2773cb90933d7581ddb33d49344dc935602823566607ae2bebf565cce81d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a74e07b9279573c7961ba86addf51ef1da34fa51670bc5b84912c4124b7564a4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8472222222222222,
+        "nearestArtKey": "unesco-561",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "octagonal Castel del Monte around an open octagonal court",
+            "eight projecting polygonal towers",
+            "sloping grassy crown"
+        ],
+        "notes": "Eight separate polygonal caps surround a dark eight-sided courtyard. Two towers frame the gate above the sloping green hill.",
+        "inputBinding": [
+            "1aaec12f1d8c0b55f179f46ba0af64236dd205d6e7a692cedaf91a8d0ef1b936",
+            "7f4594529dc206e627b756b6bdd0bebd129c121d2934142b7fbcf85adb6b765d",
+            "42db2773cb90933d7581ddb33d49344dc935602823566607ae2bebf565cce81d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a74e07b9279573c7961ba86addf51ef1da34fa51670bc5b84912c4124b7564a4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cilento and Vallo di Diano National Park with the Archeological Sites of Paestum and Velia, and the Certosa di Padula",
+                    "Castel del Monte",
+                    "Via Appia. Regina Viarum",
+                    "The Sassi and the Park of the Rupestrian Churches of Matera",
+                    "The Trulli of Alberobello"
+                ],
+                "selectedCandidate": "Castel del Monte",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Castel del Monte",
+                "inputBinding": [
+                    "1aaec12f1d8c0b55f179f46ba0af64236dd205d6e7a692cedaf91a8d0ef1b936",
+                    "7f4594529dc206e627b756b6bdd0bebd129c121d2934142b7fbcf85adb6b765d",
+                    "42db2773cb90933d7581ddb33d49344dc935602823566607ae2bebf565cce81d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a74e07b9279573c7961ba86addf51ef1da34fa51670bc5b84912c4124b7564a4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "447868ffc45f97cd8fb8964d9995016f03c6f3e93f2393226a5c8ff9bceb7983"
+            }
+        ]
+    }
+}

@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-tatra",
+    "svgSha256": "f06becf8bb93cea2c70c2f288c8affb980abb13f55edab674d2cb3ee2ab9967c",
+    "placeSha256": "6f9583361a61af48125eec9e408f4046c140dd4c022b2756de4aabc0f15f06a4",
+    "briefSha256": "a3df85d3fddb6f40424efc074e22b81f4208de565426a0bf1b027c22ceff0118",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "16e68c6f52f1e746b76088ada9e7f6a0793ca576dfb60440b935d1949904c458",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8414985590778098,
+        "nearestArtKey": "sight-shishapangma",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "granite ridge with sharp subsidiary pinnacle",
+            "single reflective lake",
+            "wooded lower slopes"
+        ],
+        "notes": "A sharp subsidiary pinnacle stands beside the main granite ridge. Wooded lower slopes flank one lake with an inverted ridge reflection.",
+        "inputBinding": [
+            "f06becf8bb93cea2c70c2f288c8affb980abb13f55edab674d2cb3ee2ab9967c",
+            "6f9583361a61af48125eec9e408f4046c140dd4c022b2756de4aabc0f15f06a4",
+            "a3df85d3fddb6f40424efc074e22b81f4208de565426a0bf1b027c22ceff0118",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "16e68c6f52f1e746b76088ada9e7f6a0793ca576dfb60440b935d1949904c458",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Białowieża Forest",
+                    "Tatra National Park",
+                    "Triglav National Park",
+                    "Caves of Aggtelek Karst and Slovak Karst",
+                    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+                ],
+                "selectedCandidate": "Tatra National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Tatra National Park",
+                "inputBinding": [
+                    "6638f5965ba06bb0edbd3592326dff75f7667964792f850e1e88e25550f36c57",
+                    "6f9583361a61af48125eec9e408f4046c140dd4c022b2756de4aabc0f15f06a4",
+                    "a3df85d3fddb6f40424efc074e22b81f4208de565426a0bf1b027c22ceff0118",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "16e68c6f52f1e746b76088ada9e7f6a0793ca576dfb60440b935d1949904c458",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "87e47b06dfa2913beeda8d0f2ac87111d78a16dcab9921135c74bdccf770d85d"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Triglav National Park",
+                    "Białowieża Forest",
+                    "Caves of Aggtelek Karst and Slovak Karst",
+                    "Tatra National Park",
+                    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+                ],
+                "selectedCandidate": "Tatra National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Tatra National Park",
+                "inputBinding": [
+                    "f06becf8bb93cea2c70c2f288c8affb980abb13f55edab674d2cb3ee2ab9967c",
+                    "6f9583361a61af48125eec9e408f4046c140dd4c022b2756de4aabc0f15f06a4",
+                    "a3df85d3fddb6f40424efc074e22b81f4208de565426a0bf1b027c22ceff0118",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "16e68c6f52f1e746b76088ada9e7f6a0793ca576dfb60440b935d1949904c458",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d2ea1dfee79c31fe34cc067b543cf7451e4e7276f5cedf3c3b685f01db10f170"
+            }
+        ]
+    }
+}

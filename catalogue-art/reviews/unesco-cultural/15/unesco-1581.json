@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1581",
+  "placeSha256": "d7ac166574eb33696427d2b533b8da000182cc99b1c66abcd43047ab6aa075e8",
+  "briefSha256": "4564008a67d8015c5540da6fb8d08294a11953ec83474b75fe8ba36e63565ae8",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1581-003",
+    "rationale": "Omaha Beach (1581-003) — The view from the high ground takes in a long uninterrupted landing beach at low tide."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Omaha_Beach_Nowadays.jpg",
+      "title": "Omaha Beach Nowadays.jpg",
+      "author": "Anton Bielousov",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Omaha Beach Nowadays.jpg — Anton Bielousov, CC BY-SA 3.0",
+      "features": [
+        "broad sweep of open sand below a long headland",
+        "shallow tidal channels across wet sand",
+        "low parallel breakers offshore"
+      ],
+      "representativeComponent": "Omaha Beach (1581-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1581-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Omaha_Beach_2008_PD_01.JPG",
+      "title": "Omaha Beach 2008 PD 01.JPG",
+      "author": "Kamel15",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Omaha Beach 2008 PD 01.JPG — Kamel15, CC BY-SA 3.0",
+      "features": [
+        "broad sweep of open sand below a long headland",
+        "shallow tidal channels across wet sand"
+      ],
+      "representativeComponent": "Omaha Beach (1581-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1581-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Omaha_Beach_2008_PD_20.JPG",
+      "title": "Omaha Beach 2008 PD 20.JPG",
+      "author": "Kamel15",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Omaha Beach 2008 PD 20.JPG — Kamel15, CC BY-SA 3.0",
+      "features": [
+        "shallow tidal channels across wet sand",
+        "low parallel breakers offshore"
+      ],
+      "representativeComponent": "Omaha Beach (1581-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1581-003"
+    }
+  ]
+}

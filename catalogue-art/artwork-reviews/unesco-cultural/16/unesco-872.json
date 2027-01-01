@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-872",
+    "svgSha256": "5607a1c4e0dab4f677032fcc2d99afde4c8289b9fac626bdfbe57a5d64bcce2f",
+    "placeSha256": "6b54cf9bc12b72a65ceb2683ede9a6f3e05d84b93f2e367eb4d213b1d22edd55",
+    "briefSha256": "dd997ccf1bbe29a631f0d118370a71bb3b7af7c17f3c9817f94574d41f7072ea",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "12c36087e702bca5b9ec1b4c11ccf1e84d8d1299781bfb6931b81d88a2500199",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.835509138381201,
+        "nearestArtKey": "unesco-1810",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "cluster of narrow basilica towers behind a rounded apse",
+            "wooded hill",
+            "lower quarter of pitched tile roofs"
+        ],
+        "notes": "Narrow towers cluster behind the projecting curved arcade of the apse. A wooded green hill separates the church from pitched red roofs.",
+        "inputBinding": [
+            "5607a1c4e0dab4f677032fcc2d99afde4c8289b9fac626bdfbe57a5d64bcce2f",
+            "6b54cf9bc12b72a65ceb2683ede9a6f3e05d84b93f2e367eb4d213b1d22edd55",
+            "dd997ccf1bbe29a631f0d118370a71bb3b7af7c17f3c9817f94574d41f7072ea",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "12c36087e702bca5b9ec1b4c11ccf1e84d8d1299781bfb6931b81d88a2500199",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "From the Great Saltworks of Salins-les-Bains to the Royal Saltworks of Arc-et-Senans, the Production of Open-pan Salt",
+                    "Roman Theatre and its Surroundings and the \"Triumphal Arch\" of Orange",
+                    "The Climats, terroirs of Burgundy",
+                    "Decorated Cave of Pont d’Arc, known as Grotte Chauvet-Pont d’Arc, Ardèche",
+                    "Historic Site of Lyon"
+                ],
+                "selectedCandidate": "Historic Site of Lyon",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Historic Site of Lyon",
+                "inputBinding": [
+                    "5607a1c4e0dab4f677032fcc2d99afde4c8289b9fac626bdfbe57a5d64bcce2f",
+                    "6b54cf9bc12b72a65ceb2683ede9a6f3e05d84b93f2e367eb4d213b1d22edd55",
+                    "dd997ccf1bbe29a631f0d118370a71bb3b7af7c17f3c9817f94574d41f7072ea",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "12c36087e702bca5b9ec1b4c11ccf1e84d8d1299781bfb6931b81d88a2500199",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "31a4bad69ccaa1625e6b35f1a7b67955938070d7b79337846cbc8b5300b892a7"
+            }
+        ]
+    }
+}

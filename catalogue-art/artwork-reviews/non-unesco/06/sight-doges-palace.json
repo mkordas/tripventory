@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-doges-palace",
+    "svgSha256": "1edb2b5264a0ea0992adf33bb06fee0fd0d5bd526d5e261af2917bc46f1f434d",
+    "placeSha256": "a9e6f90d8baeefe4e958237276d07b0ec1e2e32b33ae18cb0a4b2791e07a0050",
+    "briefSha256": "594255889718ee804bfa272fc35a65c5f7a6b6a635c9615ae8d90011ab2659ad",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e1b00b4b824c2c4276df2927cf5f2cf0dde5a931c85b86710525cddca76e2751",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/italy6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8450292397660819,
+        "nearestArtKey": "sight-taklamakan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "diamond-patterned upper wall",
+            "pointed loggia",
+            "lower arcade"
+        ],
+        "notes": "Six side windows flank the central balcony on the diamond-patterned upper wall. A narrow pointed loggia sits above the wider ground-floor arcade.",
+        "inputBinding": [
+            "1edb2b5264a0ea0992adf33bb06fee0fd0d5bd526d5e261af2917bc46f1f434d",
+            "a9e6f90d8baeefe4e958237276d07b0ec1e2e32b33ae18cb0a4b2791e07a0050",
+            "594255889718ee804bfa272fc35a65c5f7a6b6a635c9615ae8d90011ab2659ad",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e1b00b4b824c2c4276df2927cf5f2cf0dde5a931c85b86710525cddca76e2751",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Botanical Garden (Orto Botanico), Padua",
+                    "City of Vicenza and the Palladian Villas of the Veneto",
+                    "Doge's Palace",
+                    "Padua’s fourteenth-century fresco cycles",
+                    "Venice and its Lagoon"
+                ],
+                "selectedCandidate": "Doge's Palace",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Doge's Palace",
+                "inputBinding": [
+                    "0c227f79e7e2afe5f9ac776a024b845309ee49f44c15699b848e9a5fa57266b9",
+                    "a9e6f90d8baeefe4e958237276d07b0ec1e2e32b33ae18cb0a4b2791e07a0050",
+                    "594255889718ee804bfa272fc35a65c5f7a6b6a635c9615ae8d90011ab2659ad",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e1b00b4b824c2c4276df2927cf5f2cf0dde5a931c85b86710525cddca76e2751",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "167f9d5bf792b0d96f30cfe2b6738b8f388f9b3f751ae0096ee8e4095feab7de"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Botanical Garden (Orto Botanico), Padua",
+                    "Padua’s fourteenth-century fresco cycles",
+                    "City of Vicenza and the Palladian Villas of the Veneto",
+                    "Doge's Palace",
+                    "Venice and its Lagoon"
+                ],
+                "selectedCandidate": "Doge's Palace",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Doge's Palace",
+                "inputBinding": [
+                    "1edb2b5264a0ea0992adf33bb06fee0fd0d5bd526d5e261af2917bc46f1f434d",
+                    "a9e6f90d8baeefe4e958237276d07b0ec1e2e32b33ae18cb0a4b2791e07a0050",
+                    "594255889718ee804bfa272fc35a65c5f7a6b6a635c9615ae8d90011ab2659ad",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e1b00b4b824c2c4276df2927cf5f2cf0dde5a931c85b86710525cddca76e2751",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d53ecbe421331362ea1f09d36139718b5e8dede1bcff01c9e823a92486abb678"
+            }
+        ]
+    }
+}

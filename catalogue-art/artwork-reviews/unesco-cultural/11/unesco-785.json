@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-785",
+    "svgSha256": "e767734489b2ea8ea84d9b6cbfdd28443199ff2d5b61021bb5fa4d755ccb10d8",
+    "placeSha256": "8b91fab7954732c0a372b4907cca8ee101c8e9233f029ecce17623181047a7ca",
+    "briefSha256": "7a98ee4ed03a839cd28879704d8793f449c0875367a7d9bbea7ab44dcb43709d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "98780983af1a6a746e61c4f6bfa858370680f660643a82b9da47aaaa1c9018ea",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7772397094430993,
+        "nearestArtKey": "unesco-1433",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curving railway deck on a long tier of round arches",
+            "shorter lower arcade in the deep span",
+            "wooded valley slopes"
+        ],
+        "notes": "A curved railway deck rises above a long row of round arches. The shorter lower arcade occupies the hollow between wooded slopes.",
+        "inputBinding": [
+            "e767734489b2ea8ea84d9b6cbfdd28443199ff2d5b61021bb5fa4d755ccb10d8",
+            "8b91fab7954732c0a372b4907cca8ee101c8e9233f029ecce17623181047a7ca",
+            "7a98ee4ed03a839cd28879704d8793f449c0875367a7d9bbea7ab44dcb43709d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "98780983af1a6a746e61c4f6bfa858370680f660643a82b9da47aaaa1c9018ea",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single tall Gothic south spire",
+                    "stork nest on a tall village chimney",
+                    "long yellow palace with raised central block",
+                    "curving railway deck on a long tier of round arches",
+                    "two oversized clock faces below a projecting wooden gallery"
+                ],
+                "selectedCandidate": "curving railway deck on a long tier of round arches",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "curving railway deck on a long tier of round arches",
+                "inputBinding": [
+                    "e767734489b2ea8ea84d9b6cbfdd28443199ff2d5b61021bb5fa4d755ccb10d8",
+                    "8b91fab7954732c0a372b4907cca8ee101c8e9233f029ecce17623181047a7ca",
+                    "7a98ee4ed03a839cd28879704d8793f449c0875367a7d9bbea7ab44dcb43709d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "98780983af1a6a746e61c4f6bfa858370680f660643a82b9da47aaaa1c9018ea",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e670d3944ab270a5000d8d11be0edab3c6628d01494ffc34b8acb71d4f64ce7e"
+            }
+        ]
+    }
+}

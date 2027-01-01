@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-451",
+  "placeSha256": "0f3eb8f1ef0833471051f0110d8497f473a59d97ed24608243b1594e7147ec44",
+  "briefSha256": "c2c6a861e9b729cc57bc2d6853323f303680622a2dd5853977e470f888758499",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_old_fortress_in_Galle%2C_Sri_Lanka.jpg",
+      "title": "The old fortress in Galle, Sri Lanka.jpg",
+      "author": "Ulflarsen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "The old fortress in Galle, Sri Lanka.jpg — Ulflarsen, CC BY-SA 3.0",
+      "features": [
+        "tapered white lighthouse with a lantern balcony",
+        "grass-topped stone rampart",
+        "palms above the shoreline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Closeup_View_of_the_light_house_in_Galle_fort_area.JPG",
+      "title": "Closeup View of the light house in Galle fort area.JPG",
+      "author": "Saqib Qayyum",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Closeup View of the light house in Galle fort area.JPG — Saqib Qayyum, CC BY-SA 3.0",
+      "features": [
+        "tapered white lighthouse with a lantern balcony",
+        "palms above the shoreline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Galle-Phare_%282%29.jpg",
+      "title": "Galle-Phare (2).jpg",
+      "author": "Ji-Elle",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Galle-Phare (2).jpg — Ji-Elle, CC BY-SA 3.0",
+      "features": [
+        "grass-topped stone rampart",
+        "palms above the shoreline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

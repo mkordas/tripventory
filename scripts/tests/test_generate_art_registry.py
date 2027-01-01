@@ -445,10 +445,7 @@ class GenerateArtRegistryTest(unittest.TestCase):
     def test_defining_icon_clues_are_primary(self):
         required = {
             "sight-waitomo": ("glowworm",),
-            "sight-postojna": ("train",),
             "sight-skocjan-caves": ("footbridge", "canyon"),
-            "sight-marina-bay-sands": ("boat", "three"),
-            "sight-petronas-towers": ("skybridge", "two"),
             "sight-stonehenge": ("lintels",),
             "sight-statue-of-liberty": ("crown", "torch"),
             "sight-tiger-nest-monastery": ("cliff",),
@@ -465,6 +462,25 @@ class GenerateArtRegistryTest(unittest.TestCase):
             brief = next(row for row in briefs if row["art_key"] == key)
             for clue in clues:
                 self.assertIn(clue, brief["signature_feature"].casefold(), key)
+
+    def test_owner_approved_refinements_preserve_the_signature_and_supporting_clues(self):
+        # Reviewed compositions supersede the draft train and roof metaphors.
+        cases = {
+            "sight-postojna": ("06", "pale bulbous stalagmite", "narrow calcite stem"),
+            "sight-marina-bay-sands": ("04", "three separate pale glazed towers", "long curved roof deck projecting left"),
+            "sight-petronas-towers": ("03", "paired silver towers with stepped crowns", "mid-height skybridge with diagonal supports"),
+        }
+        for key, (number, signature, supporting) in cases.items():
+            with self.subTest(key=key):
+                shard = f"non-unesco/{number}"
+                _, rows = gen.read_tsv(gen.BRIEFS_DIR / gen.shard_filename(shard))
+                brief = next(row for row in rows if row["art_key"] == key)
+                self.assertEqual("READY", brief["brief_review_status"])
+                self.assertEqual(signature, brief["signature_feature"])
+                self.assertEqual([signature, supporting], brief["must_show_features"].split("|")[:2])
+                approval = gen.ROOT / "docs/explore-art/campaign" / number / "approval.json"
+                svg = gen.ROOT / "catalogue-art/places" / shard / f"{key}.svg"
+                self.assertEqual(json.loads(approval.read_text())["svgSha256"][key], hashlib.sha256(svg.read_bytes()).hexdigest())
 
     def test_validate_brief_row_rejects_incomplete_or_invalid_entries(self):
         valid = {
@@ -662,7 +678,8 @@ class GenerateArtRegistryTest(unittest.TestCase):
             cols[4] = "REVIEWED"
             lines[header_idx + 1] = "\t".join(cols)
             reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-            self.assertTrue(any("artwork review binding" in e for e in gen.check_artifacts(tmp_root)))
+            self.assertTrue(any(f"{key}: REVIEWED requires artwork review binding" in e
+                                for e in gen.check_artifacts(tmp_root)))
             # Keep the copied catalogue's real direction: changing it would
             # invalidate every existing REVIEWED artwork, not just this fixture.
             style = tmp_root / "catalogue-art/STYLE.md"
@@ -702,8 +719,31 @@ class GenerateArtRegistryTest(unittest.TestCase):
             svg.unlink()
             self.assertTrue(any("existing SVG" in e for e in gen.check_artifacts(tmp_root)))
             svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
+            featured = tmp_root / "catalogue-art/featured-edition.json"
+            featured_bytes = featured.read_bytes()
             gen.write_artifacts(tmp_root, overwrite_briefs=False)
             self.assertIn(sample_hash, reg_file.read_text(encoding="utf-8"))
+            self.assertEqual(featured_bytes, featured.read_bytes())
+
+            # Regeneration must validate pinned featured policy from the real
+            # staged bytes, never synthesize or rewrite missing or invalid policy.
+            generated_before = reg_file.read_bytes()
+            try:
+                featured.unlink()
+                with self.assertRaisesRegex(ValueError, "Staged registry invalid: Missing catalogue-art/featured-edition.json"):
+                    gen.write_artifacts(tmp_root)
+                self.assertFalse(featured.exists())
+                self.assertEqual(generated_before, reg_file.read_bytes())
+                for invalid in ([], {"schemaVersion": True}, dict(json.loads(featured_bytes), denominator=24.0)):
+                    invalid_bytes = json.dumps(invalid).encode("utf-8")
+                    featured.write_bytes(invalid_bytes)
+                    with self.assertRaisesRegex(ValueError, "Staged registry invalid: catalogue-art/featured-edition.json must list the exact fixed golden 24"):
+                        gen.write_artifacts(tmp_root)
+                    self.assertEqual(invalid_bytes, featured.read_bytes())
+                    self.assertEqual(generated_before, reg_file.read_bytes())
+            finally:
+                featured.write_bytes(featured_bytes)
+            self.assertEqual([], gen.check_artifacts(tmp_root))
 
             brief_file = tmp_root / "catalogue-art/briefs/non-unesco-01.tsv"
             original = brief_file.read_text(encoding="utf-8")

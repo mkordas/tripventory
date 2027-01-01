@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1026",
+  "placeSha256": "7ab8cef2e024e1f02841a2b6136db19f6f19738075528c68e2d5f57bfac832cd",
+  "briefSha256": "0ecf4109b4c93cfb1bcda3699ce718ec0552a8ba6f0ff6dbfa23859963f2bf93",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:I_cipressi_della_Val_D%27Orcia.jpg",
+      "title": "I cipressi della Val D'Orcia.jpg",
+      "author": "Carlo cattaneo fotografie",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "I cipressi della Val D'Orcia.jpg — Carlo cattaneo fotografie, CC BY-SA 4.0",
+      "features": [
+        "rolling fields with a line of slender cypresses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Val_D_Orcia_Sunrise_%28151505625%29.jpeg",
+      "title": "Val D Orcia Sunrise (151505625).jpeg",
+      "author": "Giuseppe Paris",
+      "licence": "CC BY 3.0",
+      "attribution": "Val D Orcia Sunrise (151505625).jpeg — Giuseppe Paris, CC BY 3.0",
+      "features": [
+        "rolling fields with a line of slender cypresses",
+        "small farmhouse on a separate hilltop",
+        "curving track up the slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-288",
+    "svgSha256": "3226a02a3094fc6e701c7fb244b44880b131cee16388190e544248d87e8f4918",
+    "placeSha256": "31ad4a02043076d4ec84eb394ebdf6ca286628fa9538b9156251c57a7b01918b",
+    "briefSha256": "850d2f7f4c4a32ec4c0166a3b1bd8d73793c90a4f7f6ec34ed68c749d3ecb99a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1ac4a315a71713107b47fbcdb4338607a7cf93b0940ecef4bc8311cad63061e4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.835820895522388,
+        "nearestArtKey": "unesco-359",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "yellow Augustusburg palace with dark mansard roof",
+            "pale central projection",
+            "axial reflecting pool and parterre"
+        ],
+        "notes": "The yellow palace has a dark sloped mansard and pale central projection. A dark reflecting basin with pale reflections sits on axis between symmetrical beds.",
+        "inputBinding": [
+            "3226a02a3094fc6e701c7fb244b44880b131cee16388190e544248d87e8f4918",
+            "31ad4a02043076d4ec84eb394ebdf6ca286628fa9538b9156251c57a7b01918b",
+            "850d2f7f4c4a32ec4c0166a3b1bd8d73793c90a4f7f6ec34ed68c749d3ecb99a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1ac4a315a71713107b47fbcdb4338607a7cf93b0940ecef4bc8311cad63061e4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Castles of Augustusburg and Falkenlust at Brühl",
+                    "Zollverein Coal Mine Industrial Complex in Essen",
+                    "Aachen Cathedral",
+                    "Upper Middle Rhine Valley",
+                    "Cologne Cathedral"
+                ],
+                "selectedCandidate": "Castles of Augustusburg and Falkenlust at Brühl",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Castles of Augustusburg and Falkenlust at Brühl",
+                "inputBinding": [
+                    "3226a02a3094fc6e701c7fb244b44880b131cee16388190e544248d87e8f4918",
+                    "31ad4a02043076d4ec84eb394ebdf6ca286628fa9538b9156251c57a7b01918b",
+                    "850d2f7f4c4a32ec4c0166a3b1bd8d73793c90a4f7f6ec34ed68c749d3ecb99a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1ac4a315a71713107b47fbcdb4338607a7cf93b0940ecef4bc8311cad63061e4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f9d85f83faf97850d37d367c1b1ff4022a6f3d10157cb754593f800fca60b5e5"
+            }
+        ]
+    }
+}

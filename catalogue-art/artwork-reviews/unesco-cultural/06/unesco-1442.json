@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1442",
+    "svgSha256": "dd8a33270952dee6d0514893cc87ee349f22364cee93ba9f74d9c2d544c16c7d",
+    "placeSha256": "772896cc3a5e562d8b63799394c9cc96f8092ba3a86138663234f5314cc585dc",
+    "briefSha256": "a3d07a13e603c5fa43d82bb2eed71f200286e2c30a01bd122fc7a8c3057c1917",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ac3369b9ab0b112a7e08a402d76c1674805ce933b1500b8e69cf0fdc210cd512",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8382352941176471,
+        "nearestArtKey": "sight-kangchenjunga",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "battered earthen walls with eroded crest",
+            "small irregular opening",
+            "flat desert floor"
+        ],
+        "notes": "The earthen walls slope inward to a broken uneven crest. A small irregular passage cuts into the near face at the level of the flat desert.",
+        "inputBinding": [
+            "dd8a33270952dee6d0514893cc87ee349f22364cee93ba9f74d9c2d544c16c7d",
+            "772896cc3a5e562d8b63799394c9cc96f8092ba3a86138663234f5314cc585dc",
+            "a3d07a13e603c5fa43d82bb2eed71f200286e2c30a01bd122fc7a8c3057c1917",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ac3369b9ab0b112a7e08a402d76c1674805ce933b1500b8e69cf0fdc210cd512",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "pointed river divider splitting the Min into two channels",
+                    "stepped white palace wings around a high red block",
+                    "broad earthen tomb with a rounded tapering summit",
+                    "red timber pavilion set into a desert cliff",
+                    "battered earthen walls with eroded crest"
+                ],
+                "selectedCandidate": "battered earthen walls with eroded crest",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "battered earthen walls with eroded crest",
+                "inputBinding": [
+                    "dd8a33270952dee6d0514893cc87ee349f22364cee93ba9f74d9c2d544c16c7d",
+                    "772896cc3a5e562d8b63799394c9cc96f8092ba3a86138663234f5314cc585dc",
+                    "a3d07a13e603c5fa43d82bb2eed71f200286e2c30a01bd122fc7a8c3057c1917",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ac3369b9ab0b112a7e08a402d76c1674805ce933b1500b8e69cf0fdc210cd512",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "672961fd03f4fba4a411a63c5be81bf07c65da9ca48812c1fd55b0d0f7ee2cc5"
+            }
+        ]
+    }
+}

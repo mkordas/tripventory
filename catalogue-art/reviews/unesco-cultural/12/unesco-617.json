@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-617",
+  "placeSha256": "f83a43d9731cea5f6f5621e327c0914756653a03dd01b23ff1f18dba14d5fbde",
+  "briefSha256": "bc205838340d327c7e8cc4c2dafe6c84215f800729b3e6cc40b96f7dec7f5c05",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C4%8Cesk%C3%BD_Krumlov_%28Krumau%29_-_Schlossturm_mit_der_%22Kleinen_Burg%22.JPG",
+      "title": "Český Krumlov (Krumau) - Schlossturm mit der \"Kleinen Burg\".JPG",
+      "author": "C.Stadler/Bwag",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Český Krumlov (Krumau) - Schlossturm mit der \"Kleinen Burg\".JPG — C.Stadler/Bwag, CC BY-SA 4.0",
+      "features": [
+        "painted cylindrical castle tower",
+        "open gallery below a stepped lantern roof",
+        "overlapping pitched roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama-of-cesky-krumlov-tower-castle-old-town-and-latran.jpg",
+      "title": "Panorama-of-cesky-krumlov-tower-castle-old-town-and-latran.jpg",
+      "author": "Danijel Mihajlovic",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Panorama-of-cesky-krumlov-tower-castle-old-town-and-latran.jpg — Danijel Mihajlovic, CC BY-SA 4.0",
+      "features": [
+        "painted cylindrical castle tower",
+        "open gallery below a stepped lantern roof",
+        "overlapping pitched roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C4%8Cesk%C3%BD_Krumlov%2C_z%C3%A1mek_cel%C3%BD_z_vyhl%C3%ADdky.jpg",
+      "title": "Český Krumlov, zámek celý z vyhlídky.jpg",
+      "author": "VitVit",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Český Krumlov, zámek celý z vyhlídky.jpg — VitVit, CC BY-SA 4.0",
+      "features": [
+        "painted cylindrical castle tower",
+        "overlapping pitched roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

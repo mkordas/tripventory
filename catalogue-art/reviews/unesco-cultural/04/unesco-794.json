@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-794",
+  "placeSha256": "52423aa5f159ddb43b490105fabab43f2b6c392d28650688b430dc424f36c53b",
+  "briefSha256": "16343f345d08e65187866f792d9f04e1aaa2ddc9ec1dd4f404e7acd1f51c5878",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Capital_Dougga_Tunisia_2006.jpg",
+      "title": "The Capital Dougga Tunisia 2006.jpg",
+      "author": "Eric T Gunther",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "The Capital Dougga Tunisia 2006.jpg — Eric T Gunther, CC BY-SA 3.0",
+      "features": [
+        "four tall front columns beneath a triangular pediment",
+        "flared capitals",
+        "roofless rear wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:TUNISIE_DOUGA_CAPITOLE_001.JPG",
+      "title": "TUNISIE DOUGA CAPITOLE 001.JPG",
+      "author": "GIRAUD Patrick",
+      "licence": "CC BY 3.0",
+      "attribution": "TUNISIE DOUGA CAPITOLE 001.JPG — GIRAUD Patrick, CC BY 3.0",
+      "features": [
+        "flared capitals",
+        "roofless rear wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

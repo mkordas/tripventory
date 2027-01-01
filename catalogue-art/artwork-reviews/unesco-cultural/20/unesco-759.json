@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-759",
+    "svgSha256": "a53e221622b892fa997069cb7199c6d37d3bb9bcb12a3ea549560953015d19ce",
+    "placeSha256": "3b2af0446568aceef1fcd65ff96eff062abd071e1ad903d550f666c7031ece73",
+    "briefSha256": "bfb38f4ca0c5c48a80c55eebb233fd4d58daea7a11bf823c5eb75ce6cac23a20",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3be86506a78c692c87da63c1dec3aed4152778b787618f9cad66879caafb3e71",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8490566037735849,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low turf-covered fort within a bent moat",
+            "small round armoured cap",
+            "trees along the rear bank"
+        ],
+        "notes": "A broad angular moat follows the pointed turf bank. The small circular armoured cap sits in front of trees on the rear bank.",
+        "inputBinding": [
+            "a53e221622b892fa997069cb7199c6d37d3bb9bcb12a3ea549560953015d19ce",
+            "3b2af0446568aceef1fcd65ff96eff062abd071e1ad903d550f666c7031ece73",
+            "bfb38f4ca0c5c48a80c55eebb233fd4d58daea7a11bf823c5eb75ce6cac23a20",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3be86506a78c692c87da63c1dec3aed4152778b787618f9cad66879caafb3e71",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "narrow canal houses with a sculpted neck gable",
+                    "rectangular fields cut by straight ditches",
+                    "receding row of windmills on one canal bank",
+                    "low turf-covered fort within a bent moat",
+                    "interlocking pale wall planes and projecting roof slab"
+                ],
+                "selectedCandidate": "low turf-covered fort within a bent moat",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "low turf-covered fort within a bent moat",
+                "inputBinding": [
+                    "a53e221622b892fa997069cb7199c6d37d3bb9bcb12a3ea549560953015d19ce",
+                    "3b2af0446568aceef1fcd65ff96eff062abd071e1ad903d550f666c7031ece73",
+                    "bfb38f4ca0c5c48a80c55eebb233fd4d58daea7a11bf823c5eb75ce6cac23a20",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3be86506a78c692c87da63c1dec3aed4152778b787618f9cad66879caafb3e71",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0c5c67c65ec907d6a9033f7ef7ec420e6d2d8978c2b5aa333b138540c47ba1e6"
+            }
+        ]
+    }
+}

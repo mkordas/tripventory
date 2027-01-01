@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1692",
+    "svgSha256": "7af16247365140d86e95a1f65fa96e0f5eadde48ee5509fcd78668f557d0eab5",
+    "placeSha256": "46355275adbdc8989aaa4031422a80fe68bc880641566c72195730629680012b",
+    "briefSha256": "4378c9ede50ceb41dfba1c29b9a39dd47975530542be7e6709740161dc69d0b3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f8b57ce228104db10f4bfbe93231c2b4d1b06f67544449f38d450c15ca20a738",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8066465256797583,
+        "nearestArtKey": "sight-son-doong",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall crooked cleft between gypsum walls",
+            "inward leaning block on the right",
+            "vegetation trailing over the mouth"
+        ],
+        "notes": "Trailing leaves frame a crooked black opening. The grey right block leans in toward the opposing wall, constricting the cleft below.",
+        "inputBinding": [
+            "7af16247365140d86e95a1f65fa96e0f5eadde48ee5509fcd78668f557d0eab5",
+            "46355275adbdc8989aaa4031422a80fe68bc880641566c72195730629680012b",
+            "4378c9ede50ceb41dfba1c29b9a39dd47975530542be7e6709740161dc69d0b3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f8b57ce228104db10f4bfbe93231c2b4d1b06f67544449f38d450c15ca20a738",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three sheer towers with the tallest in the middle",
+                    "curved Serpianosaurus skeleton with long neck and tapering tail",
+                    "tall smooth beech trunks rising into leafy crowns",
+                    "tall crooked cleft between gypsum walls",
+                    "twin volcanic cones joined by a deep saddle"
+                ],
+                "selectedCandidate": "tall crooked cleft between gypsum walls",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "tall crooked cleft between gypsum walls",
+                "inputBinding": [
+                    "7af16247365140d86e95a1f65fa96e0f5eadde48ee5509fcd78668f557d0eab5",
+                    "46355275adbdc8989aaa4031422a80fe68bc880641566c72195730629680012b",
+                    "4378c9ede50ceb41dfba1c29b9a39dd47975530542be7e6709740161dc69d0b3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f8b57ce228104db10f4bfbe93231c2b4d1b06f67544449f38d450c15ca20a738",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a06f03c565789b05ea1ae2f76728b4e7dfd8c9da82c53b729e4e492b33f910c1"
+            }
+        ]
+    }
+}

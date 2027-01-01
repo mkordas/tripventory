@@ -79,9 +79,7 @@ tasks.test {
     // Production-only balancing keeps the original debug selectors unchanged.
     val smokeExploreExtra = listOf("ExploreFiltersWebE2ETest", "PlaceExperienceWebE2ETest", "LiveFlightJourneyWebE2ETest")
         .map { "io.tripventory.e2e.$it" }
-    // Keep debug selectors intact. Across four consecutive main runs these two
-    // extra assignments reduce the heaviest shard's summed test time by 7–8%.
-    // Preserve all tests and the existing Wrapped reassignment.
+    // Preserve the individual Explore and Journeys selectors for local diagnostics.
     val smokeExploreReassigned = listOf("WrappedWebE2ETest").map { "io.tripventory.e2e.$it" }
     val smokeJourneysFromExplore = listOf("WorldmarkWebE2ETest").map { "io.tripventory.e2e.$it" }
     val rawSmokeJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }
@@ -94,7 +92,8 @@ tasks.test {
             smokeExplore.intersect(smokeJourneys.toSet()).isEmpty()) {
         "Production smoke shards must not overlap"
     }
-    require(shard == "all" || shard == "catalogue" || shard == "journeys" || shard == "discovery" ||
+    val exploreJourneys = smokeExplore + smokeJourneys
+    require(shard == "explore-journeys" || shard == "all" || shard == "catalogue" || shard == "journeys" || shard == "discovery" ||
             shard == "smoke-explore" || shard in shardGroups) { "Unknown E2E shard: $shard" }
     filter {
         when (shard) {
@@ -102,8 +101,9 @@ tasks.test {
             "catalogue" -> assigned.forEach { excludeTestsMatching(it) }
             "smoke-explore" -> smokeExplore.forEach { includeTestsMatching(it) }
             "journeys" -> smokeJourneys.forEach { includeTestsMatching(it) }
-            // Complement of production Explore and Journeys; future classes still run exactly once.
-            "discovery" -> (smokeExplore + smokeJourneys).forEach { excludeTestsMatching(it) }
+            "explore-journeys" -> exploreJourneys.forEach { includeTestsMatching(it) }
+            // New classes run in Discovery until explicitly assigned.
+            "discovery" -> exploreJourneys.forEach { excludeTestsMatching(it) }
             else -> shardGroups.getValue(shard).forEach { includeTestsMatching(it) }
         }
     }

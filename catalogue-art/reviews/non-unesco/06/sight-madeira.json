@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-madeira",
+  "placeSha256": "4add38618ff6d5767982f4241342bc6fb651aa8d55b6d6c552fade58f624bf09",
+  "briefSha256": "1d5cfd431abe9815bf2c548176df82f9881e098cff9a71c54144e61ef1eacf14",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/peaks6",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Levada_25_Fontes%2C_Madeira%2C_Portugal%2C_June-July_2011_-_panoramio_%2830%29.jpg",
+      "title": "Levada 25 Fontes, Madeira, Portugal, June-July 2011 - panoramio (30).jpg",
+      "author": "anagh",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Levada 25 Fontes, Madeira, Portugal, June-July 2011 - panoramio (30).jpg — anagh, CC BY-SA 3.0",
+      "features": [
+        "narrow masonry water channel",
+        "parallel footpath",
+        "wooded ravine"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Levada_Madeira.jpg",
+      "title": "Levada Madeira.jpg",
+      "author": "Jörg Schmalenberger (= JOEXX)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Levada Madeira.jpg — Jörg Schmalenberger (= JOEXX), CC BY-SA 3.0",
+      "features": [
+        "narrow masonry water channel",
+        "parallel footpath",
+        "wooded ravine"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nogueira_valley_view_from_Balc%C3%B5es%2C_S%C3%A3o_Roque_do_Faial%2C_Santana%2C_Madeira%2C_2023_May.jpg",
+      "title": "Nogueira valley view from Balcões, São Roque do Faial, Santana, Madeira, 2023 May.jpg",
+      "author": "Ximonic (Simo Räsänen)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nogueira valley view from Balcões, São Roque do Faial, Santana, Madeira, 2023 May.jpg — Ximonic (Simo Räsänen), CC BY-SA 4.0",
+      "features": [
+        "wooded ravine"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

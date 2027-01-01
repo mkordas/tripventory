@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1202",
+  "placeSha256": "c4c90cbe2f168f6e07aa712a329360312899617dc96ffabb05d14d28b8ecaf63",
+  "briefSha256": "56f47f9cb0172fc7c94fe397039588ce7c41ecffe3b2d9ae781b26afb112c48e",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cienfuegos_Teatro_Tomas_Terry_-Fassade_1.jpg",
+      "title": "Cienfuegos Teatro Tomas Terry -Fassade 1.jpg",
+      "author": "Wolfgang Sauber",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cienfuegos Teatro Tomas Terry -Fassade 1.jpg — Wolfgang Sauber, CC BY-SA 4.0",
+      "features": [
+        "five round arches of Teatro Tomás Terry",
+        "three arched panels along the attic",
+        "five tall upper openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cienfuegos_-_Teatro_Terry_%282%29.jpg",
+      "title": "Cienfuegos - Teatro Terry (2).jpg",
+      "author": "Unknown author",
+      "licence": "Public Domain",
+      "attribution": "Cienfuegos - Teatro Terry (2).jpg — Unknown author, Public Domain",
+      "features": [
+        "five round arches of Teatro Tomás Terry",
+        "three arched panels along the attic",
+        "five tall upper openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

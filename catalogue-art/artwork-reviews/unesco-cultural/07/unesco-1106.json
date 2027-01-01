@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1106",
+    "svgSha256": "1ce1e2f6aec8bfacaebd3f07320e88b35218e365ee6322d2be354a52e35affe9",
+    "placeSha256": "a8338a5eb98620809ee9f113e9fe4a5354bced65f037219da8b4690a67d3e7a9",
+    "briefSha256": "524bf1a27941bb4741050d05dc2bc559cf5e55f3dac07d6a71595f2b53f96e83",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7a18c4e62b4f8a6923a674db84cbb55c34821fe2de2463694d393b1cbeb057d1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8328267477203647,
+        "nearestArtKey": "unesco-1736",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "small gabled stone chamber on six diminishing stone tiers",
+            "low rectangular doorway",
+            "open plain with distant hills"
+        ],
+        "notes": "A low rectangular door sits below the short gable of the chamber. Six diminishing stone tiers rise from a strip of open plain with hills visible on either side.",
+        "inputBinding": [
+            "1ce1e2f6aec8bfacaebd3f07320e88b35218e365ee6322d2be354a52e35affe9",
+            "a8338a5eb98620809ee9f113e9fe4a5354bced65f037219da8b4690a67d3e7a9",
+            "524bf1a27941bb4741050d05dc2bc559cf5e55f3dac07d6a71595f2b53f96e83",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7a18c4e62b4f8a6923a674db84cbb55c34821fe2de2463694d393b1cbeb057d1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall slender stone columns",
+                    "irregular dark dwelling entrances beneath a continuous rock shelf",
+                    "large stone palace vault and domed chamber silhouette",
+                    "small gabled stone chamber on six diminishing stone tiers",
+                    "rectangular windcatchers with deep vertical air slots"
+                ],
+                "selectedCandidate": "small gabled stone chamber on six diminishing stone tiers",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "small gabled stone chamber on six diminishing stone tiers",
+                "inputBinding": [
+                    "1ce1e2f6aec8bfacaebd3f07320e88b35218e365ee6322d2be354a52e35affe9",
+                    "a8338a5eb98620809ee9f113e9fe4a5354bced65f037219da8b4690a67d3e7a9",
+                    "524bf1a27941bb4741050d05dc2bc559cf5e55f3dac07d6a71595f2b53f96e83",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7a18c4e62b4f8a6923a674db84cbb55c34821fe2de2463694d393b1cbeb057d1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "920a6d2894ae84ce93afd73ab9416aecceab1c533c85d6271dcbadbd74c5e0f2"
+            }
+        ]
+    }
+}

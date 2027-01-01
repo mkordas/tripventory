@@ -1,43 +1,43 @@
 # Living Atlas place-art registry shard unesco-cultural/03 (TV-812; ticket TV-847).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-194	194	unesco-cultural/03	false	BRIEFED		
-unesco-193	193	unesco-cultural/03	false	BRIEFED		
-unesco-90	90	unesco-cultural/03	false	BRIEFED		
-sight-abu-simbel	abu-simbel	unesco-cultural/03	true	BRIEFED		
-unesco-89	89	unesco-cultural/03	false	BRIEFED		
-sight-karnak-luxor	karnak-luxor	unesco-cultural/03	true	BRIEFED		
-sight-pyramids-giza	pyramids-giza	unesco-cultural/03	true	BRIEFED		
-unesco-954	954	unesco-cultural/03	false	BRIEFED		
-unesco-1130	1130	unesco-cultural/03	false	BRIEFED		
-unesco-278	278	unesco-cultural/03	false	BRIEFED		
-unesco-1437	1437	unesco-cultural/03	false	BRIEFED		
-unesco-277	277	unesco-cultural/03	false	BRIEFED		
-unesco-276	276	unesco-cultural/03	false	BRIEFED		
-unesco-1481	1481	unesco-cultural/03	false	BRIEFED		
-sight-western-wall-jerusalem	western-wall-jerusalem	unesco-cultural/03	true	BRIEFED		
-unesco-689	689	unesco-cultural/03	false	BRIEFED		
-unesco-1446	1446	unesco-cultural/03	false	BRIEFED		
+unesco-194	194	unesco-cultural/03	false	REVIEWED	09be390a5307f826bace2da9393f6793a37c955adc22e93bae0bebd7f31ab7da	
+unesco-193	193	unesco-cultural/03	false	REVIEWED	fe46fbfd514e8961f2d0044ddd91ca896d6fcd77117d1c3897c7c74d6c9eeb0c	
+unesco-90	90	unesco-cultural/03	false	REVIEWED	1871f581979517ea5f193ed44fcf119980188d0b4323c5587181f59d7db80dd2	
+sight-abu-simbel	abu-simbel	unesco-cultural/03	true	REVIEWED	a70fe3d63d945932498e4ac5b98f95723b47134863c78e393ffbb33087fd9d53	
+unesco-89	89	unesco-cultural/03	false	REVIEWED	1c8db82d5340b0c82786849a1f4ecc218ca2a71fcb9a2cd0d2ae0eebe7b66a9e	
+sight-karnak-luxor	karnak-luxor	unesco-cultural/03	true	REVIEWED	0ef5291852404a793b94b56546c501454549463db5978fda0ab28057f9fab645	
+sight-pyramids-giza	pyramids-giza	unesco-cultural/03	true	REVIEWED	9197816dbe18787a4b50b97ed9dfc7385bfaae2566399aecea93ad9568cc8776	
+unesco-954	954	unesco-cultural/03	false	REVIEWED	5c8832cfa1c6fea235b5bb7b21289c9b8caf64a2e41a4a2da3ca1892b61cd349	
+unesco-1130	1130	unesco-cultural/03	false	REVIEWED	84782e1334ff50ef1daa3427a9dae0c089ab74316ada87d05a490be70527d67a	
+unesco-278	278	unesco-cultural/03	false	REVIEWED	0b722f0672f84a3ea62fe7be34ec8081c938290a5281eedcd7c333bd548befaa	
+unesco-1437	1437	unesco-cultural/03	false	REVIEWED	4af05065b90d4dde7efe04a278259db9bc33c35d6e8423d7ccf31a57afb79e95	
+unesco-277	277	unesco-cultural/03	false	REVIEWED	e1a7a40ab7943c0331577b5c38b7d50b8ca8f69f4682a01c9217875e60426c0c	
+unesco-276	276	unesco-cultural/03	false	REVIEWED	e4faafa56aea09dc89a0ec1aae05f367ef811dcafbc54f64b882ac00c3c4293f	
+unesco-1481	1481	unesco-cultural/03	false	REVIEWED	1a427f882ff3d91845ead4f3ae7eba55a620302b428549edd2ab974b66e6929c	
+sight-western-wall-jerusalem	western-wall-jerusalem	unesco-cultural/03	true	REVIEWED	f6d329a346a25ea0c568c279f17d7af36bd0c3f550e106bcc1ea87424ec99b18	
+unesco-689	689	unesco-cultural/03	false	REVIEWED	2645c814f5411c68ca8f54d36956db34e14600f7cf712dab6911e4fc2ec48e63	
+unesco-1446	1446	unesco-cultural/03	false	REVIEWED	aa282454633ec17b23672bfd72a50d1ed9cf66bf1faca9e28018e263ef93269e	
 sight-petra	petra	unesco-cultural/03	true	REVIEWED	469c63380f34539a96f9bdaed1765f1113eeeb0bd9f252b465ea4cf02f1c6e29	
-unesco-327	327	unesco-cultural/03	false	BRIEFED		
-unesco-1093	1093	unesco-cultural/03	false	BRIEFED		
-unesco-1721	1721	unesco-cultural/03	false	BRIEFED		
-sight-wadi-rum	wadi-rum	unesco-cultural/03	false	BRIEFED		
-unesco-293	293	unesco-cultural/03	false	BRIEFED		
-unesco-294	294	unesco-cultural/03	false	BRIEFED		
-unesco-295	295	unesco-cultural/03	false	BRIEFED		
-unesco-1810	1810	unesco-cultural/03	false	BRIEFED		
-unesco-850	850	unesco-cultural/03	false	BRIEFED		
-unesco-1702	1702	unesco-cultural/03	false	BRIEFED		
-unesco-299	299	unesco-cultural/03	false	BRIEFED		
-unesco-190	190	unesco-cultural/03	false	BRIEFED		
-unesco-183	183	unesco-cultural/03	false	BRIEFED		
-unesco-184	184	unesco-cultural/03	false	BRIEFED		
-unesco-362	362	unesco-cultural/03	false	BRIEFED		
-unesco-287	287	unesco-cultural/03	false	BRIEFED		
-unesco-836	836	unesco-cultural/03	false	BRIEFED		
-unesco-793	793	unesco-cultural/03	false	BRIEFED		
-sight-jemaa-el-fnaa	jemaa-el-fnaa	unesco-cultural/03	false	BRIEFED		
-unesco-444	444	unesco-cultural/03	false	BRIEFED		
-unesco-753	753	unesco-cultural/03	false	BRIEFED		
-unesco-170	170	unesco-cultural/03	false	BRIEFED		
+unesco-327	327	unesco-cultural/03	false	REVIEWED	8d7cb2449e92346d66562a590b49c456530c0bfa4ed2565ce7c95bec8b467ea6	
+unesco-1093	1093	unesco-cultural/03	false	REVIEWED	7e2aaef754e673a0c981e76a409474bf1ef1891ebc2c95cde479db45c4899541	
+unesco-1721	1721	unesco-cultural/03	false	REVIEWED	1b4914efe3727d760f2017f9bcb6f34a2d478df1113f7dbf93b836888caeac7b	
+sight-wadi-rum	wadi-rum	unesco-cultural/03	false	REVIEWED	22257db12d7000d5ef9888416c04a3ba50decc438214fe4ffcbf95b3cb24badc	
+unesco-293	293	unesco-cultural/03	false	REVIEWED	f4adb8260214f20d281d575536f7677a151ffeeacf02cda401a93db5aae3850c	
+unesco-294	294	unesco-cultural/03	false	REVIEWED	e099b6fceaf987f945ef19ff27553d2c6df2442f27d06ebcf6ab0f10d393e3d2	
+unesco-295	295	unesco-cultural/03	false	REVIEWED	a694ae99c0d62fe3e8331240ce75b41e3bbb48263668c13787258216ef2b24e0	
+unesco-1810	1810	unesco-cultural/03	false	REVIEWED	2a4d8c1a75b9d69c23106d78ab37453008562ab4ee69125f01ad4f07747afa91	
+unesco-850	850	unesco-cultural/03	false	REVIEWED	12fe2b82d49ac564c2e00c74fb0f9ef004c7c691e4f2076176803af4b0ff1d71	
+unesco-1702	1702	unesco-cultural/03	false	REVIEWED	e8a9fca2a4114fad570c5ad0b8a78a5f0c667d779c9c0f5b2e2795b344622b6f	
+unesco-299	299	unesco-cultural/03	false	REVIEWED	275ba26fdc3b29b8d24df0e590a1919f235db52277aeb1a190b7c47a59b4ac8b	
+unesco-190	190	unesco-cultural/03	false	REVIEWED	28c9ff48e19b7ee6d37e9b5f3181ea9c50f0381805d9d4a49416858faada3558	
+unesco-183	183	unesco-cultural/03	false	REVIEWED	be2e19641183f2838d74deb22254599b9ceb9a33666bee883f3678a802666753	
+unesco-184	184	unesco-cultural/03	false	REVIEWED	798f2ade7667bce6519eb0f8b188e6581f43cc6fd385d2a589d7bb3004337415	
+unesco-362	362	unesco-cultural/03	false	REVIEWED	0dde7de71baca9017fb16f26af465175f6e7093b3a50bd7a43f71d5bdba6889d	
+unesco-287	287	unesco-cultural/03	false	REVIEWED	57052ff959fe04df9f55796096f69a4cfa9b0c291bf37895959c88517dc17802	
+unesco-836	836	unesco-cultural/03	false	REVIEWED	75c1a7d37524c20aeb8e4479e8237baca800c9353f73ef7b84d0639d57c49f2f	
+unesco-793	793	unesco-cultural/03	false	REVIEWED	434dfd79811dc528f4a5690312c45dd2a7cc69d4d75f2ba4ee8a8f004f27b389	
+sight-jemaa-el-fnaa	jemaa-el-fnaa	unesco-cultural/03	false	REVIEWED	4482432920aa762776805e3f08bac6c5e0d0f11daaf3ae904ed5a39b796661e9	
+unesco-444	444	unesco-cultural/03	false	REVIEWED	acc876ea31b9fc8930e8f6012ca3b54d7052295b1790276c9495ec887555f798	
+unesco-753	753	unesco-cultural/03	false	REVIEWED	cd39b30d8a87fe674c963b74681c417720ba3fc025dd72a266bb60c261d7829a	
+unesco-170	170	unesco-cultural/03	false	REVIEWED	1c9e5b082090e6016ab6f720620563f80a4f7820db5019428a5c069d2bc232ba	

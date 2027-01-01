@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-677",
+    "svgSha256": "394a9e241e8f2abb4eb5c64a64509f2b165e3ace36586cf5f0045f7326c7f5a6",
+    "placeSha256": "c6f287b46a2d537ebb51c9904eda0f9193162c3f224b0f22138e5989df9b2cfd",
+    "briefSha256": "e4f87759e05189deb0f8384c60724644cbfa566f944e2c31898abe06dff8b882",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "73eb83ccb9f7ed969ac6b96f88eab7ad1e88e4f9299643b57a145de6827d5fbf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7735294117647059,
+        "nearestArtKey": "sight-sossusvlei",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Paoay church with stepped triangular pediment",
+            "detached bell tower on the left",
+            "sweeping side buttresses"
+        ],
+        "notes": "A detached tiered belfry stands clear on the left. The church has a stepped triangular front with pinnacles and large curved buttresses down the right side.",
+        "inputBinding": [
+            "394a9e241e8f2abb4eb5c64a64509f2b165e3ace36586cf5f0045f7326c7f5a6",
+            "c6f287b46a2d537ebb51c9904eda0f9193162c3f224b0f22138e5989df9b2cfd",
+            "e4f87759e05189deb0f8384c60724644cbfa566f944e2c31898abe06dff8b882",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "73eb83ccb9f7ed969ac6b96f88eab7ad1e88e4f9299643b57a145de6827d5fbf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stepped stone façade rising to a triangular pediment",
+                    "Paoay church with stepped triangular pediment",
+                    "domed mansion on a windowed polygonal drum",
+                    "narrow paved lane between two-storey trading houses",
+                    "curving flooded terraces on steep slopes"
+                ],
+                "selectedCandidate": "Paoay church with stepped triangular pediment",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "Paoay church with stepped triangular pediment",
+                "inputBinding": [
+                    "394a9e241e8f2abb4eb5c64a64509f2b165e3ace36586cf5f0045f7326c7f5a6",
+                    "c6f287b46a2d537ebb51c9904eda0f9193162c3f224b0f22138e5989df9b2cfd",
+                    "e4f87759e05189deb0f8384c60724644cbfa566f944e2c31898abe06dff8b882",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "73eb83ccb9f7ed969ac6b96f88eab7ad1e88e4f9299643b57a145de6827d5fbf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f9042e197fdec2ff3ba9ca12f1e9b258f45b5fbe5ca11c6739253246001a9675"
+            }
+        ]
+    }
+}

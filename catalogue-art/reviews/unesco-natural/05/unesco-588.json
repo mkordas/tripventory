@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-588",
+  "placeSha256": "48826b34991b7ab12092034d6deb9f5bb795d9c990abf6cec3b235bfa42672a0",
+  "briefSha256": "75898022e6ddeef1c681d8992340064dedd0a82844e302e8a278235a2f7e3595",
+  "author": "Codex /root/east31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Danube_Delta_pelican_flying.jpg",
+      "title": "Danube Delta pelican flying.jpg",
+      "author": "Diószegi Zoltán",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Danube Delta pelican flying.jpg — Diószegi Zoltán, CC BY-SA 4.0",
+      "features": [
+        "great white pelican with smooth head and long yellow pouch",
+        "black flight feathers on spreading wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:128_Great_white_pelican_in_flight_at_Pelican_point_Photo_by_Giles_Laurent.jpg",
+      "title": "128 Great white pelican in flight at Pelican point Photo by Giles Laurent.jpg",
+      "author": "Giles Laurent",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "128 Great white pelican in flight at Pelican point Photo by Giles Laurent.jpg — Giles Laurent, CC BY-SA 4.0",
+      "features": [
+        "great white pelican with smooth head and long yellow pouch",
+        "black flight feathers on spreading wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Channel_at_Crisan_%2823996760327%29.jpg",
+      "title": "Channel at Crisan (23996760327).jpg",
+      "author": "David Stanley from Nanaimo, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "Channel at Crisan (23996760327).jpg — David Stanley from Nanaimo, Canada, CC BY 2.0",
+      "features": [
+        "branching delta channels among reed beds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Danube_Delta_ESA23450088.jpeg",
+      "title": "Danube Delta ESA23450088.jpeg",
+      "author": "European Space Agency",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Danube Delta ESA23450088.jpeg — European Space Agency, CC BY-SA 3.0 IGO",
+      "features": [
+        "branching delta channels among reed beds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

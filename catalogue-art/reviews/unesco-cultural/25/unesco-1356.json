@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1356",
+  "placeSha256": "492695d00cb7bae851b40960db73837ef5eb3789e1a1c7f6cbe53afc39077d2c",
+  "briefSha256": "4df87e751bbd6100fcecf9f7c6bdf719dde1c0c9939f7fcb9a4dcf8f4a5c8c61",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:JM_Blue_Mountain_Peak_1010_%2878%29_%2817049629637%29.jpg",
+      "title": "JM Blue Mountain Peak 1010 (78) (17049629637).jpg",
+      "author": "Diego Tirira from Quito, Ecuador",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "JM Blue Mountain Peak 1010 (78) (17049629637).jpg — Diego Tirira from Quito, Ecuador, CC BY-SA 2.0",
+      "features": [
+        "rounded forested summit rising behind a nearer ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blue_Mountains%2C_Jamaica.jpg",
+      "title": "Blue Mountains, Jamaica.jpg",
+      "author": "Wolmadrian",
+      "licence": "Public Domain",
+      "attribution": "Blue Mountains, Jamaica.jpg — Wolmadrian, Public domain",
+      "features": [
+        "mist in the wooded valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:JM_Blue_Mountain_Peak_1010_%2880%29_%2817069488830%29.jpg",
+      "title": "JM Blue Mountain Peak 1010 (80) (17069488830).jpg",
+      "author": "Diego Tirira from Quito, Ecuador",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "JM Blue Mountain Peak 1010 (80) (17069488830).jpg — Diego Tirira from Quito, Ecuador, CC BY-SA 2.0",
+      "features": [
+        "epiphyte rosette on a branching trunk"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

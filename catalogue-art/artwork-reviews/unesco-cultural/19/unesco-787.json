@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-787",
+    "svgSha256": "559b8a8dd8a51f4bc86cb091ecc07b5076d9cc1230ef7ae7a59add76ef78bcf9",
+    "placeSha256": "7515fdfbd6138bf365f8087b1492ce32b92082015bc4b45ca0019765885854aa",
+    "briefSha256": "efea8f064aa251bc0cec80cbefcdbd988191694ee94003bdd637c4c48a288067",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8460be4c366043ffb9f14ed656d0d935b356492336259d12b92d4bec1582927c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8258823529411765,
+        "nearestArtKey": "unesco-734",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "overlapping steep conical stone roofs on whitewashed trulli",
+            "rounded white finials",
+            "recessed arched entrance"
+        ],
+        "notes": "Steep overlapping stone cones end in round pale finials. The foremost whitewashed wall contains a deep arched doorway.",
+        "inputBinding": [
+            "559b8a8dd8a51f4bc86cb091ecc07b5076d9cc1230ef7ae7a59add76ef78bcf9",
+            "7515fdfbd6138bf365f8087b1492ce32b92082015bc4b45ca0019765885854aa",
+            "efea8f064aa251bc0cec80cbefcdbd988191694ee94003bdd637c4c48a288067",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8460be4c366043ffb9f14ed656d0d935b356492336259d12b92d4bec1582927c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "densely stepped pale dwellings rising to a pointed bell tower",
+                    "six thick Doric columns across the front of the second Temple of Hera",
+                    "octagonal Castel del Monte around an open octagonal court",
+                    "overlapping steep conical stone roofs on whitewashed trulli",
+                    "ancient irregular basalt road slabs receding into distance"
+                ],
+                "selectedCandidate": "overlapping steep conical stone roofs on whitewashed trulli",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "overlapping steep conical stone roofs on whitewashed trulli",
+                "inputBinding": [
+                    "559b8a8dd8a51f4bc86cb091ecc07b5076d9cc1230ef7ae7a59add76ef78bcf9",
+                    "7515fdfbd6138bf365f8087b1492ce32b92082015bc4b45ca0019765885854aa",
+                    "efea8f064aa251bc0cec80cbefcdbd988191694ee94003bdd637c4c48a288067",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8460be4c366043ffb9f14ed656d0d935b356492336259d12b92d4bec1582927c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d61beb4ef17907506b412edae60bfa42bc464c99473eea3d232ea2d6fb887834"
+            }
+        ]
+    }
+}

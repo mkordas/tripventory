@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1189",
+  "placeSha256": "5b44e571ec9284a935c2aa784a671fd9860d7fa93ac21e5a0b9c265f165980f2",
+  "briefSha256": "50468e9df8d474cd737429925c541718227b74159218f5c606479b6d4187c598",
+  "author": "Codex /root/east9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Harar%2C_casa_tradizionale%2C_porta_intagliata_01.jpg",
+      "title": "Harar, casa tradizionale, porta intagliata 01.jpg",
+      "author": "Sailko",
+      "licence": "CC BY 3.0",
+      "attribution": "Harar, casa tradizionale, porta intagliata 01.jpg — Sailko, CC BY 3.0",
+      "features": [
+        "carved wooden Harari doorway",
+        "white wall with patterned lower band"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Streets_of_Harar_%282091006977%29.jpg",
+      "title": "The Streets of Harar (2091006977).jpg",
+      "author": "A. Davey from Where I Live Now: Pacific Northwest",
+      "licence": "CC BY 2.0",
+      "attribution": "The Streets of Harar (2091006977).jpg — A. Davey from Where I Live Now: Pacific Northwest, CC BY 2.0",
+      "features": [
+        "narrow alley edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Street_in_Harar%2C_Ethiopia_%288112100070%29.jpg",
+      "title": "Street in Harar, Ethiopia (8112100070).jpg",
+      "author": "Rod Waddington from Kergunyah, Australia",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Street in Harar, Ethiopia (8112100070).jpg — Rod Waddington from Kergunyah, Australia, CC BY-SA 2.0",
+      "features": [
+        "narrow alley edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

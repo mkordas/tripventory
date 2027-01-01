@@ -41,7 +41,7 @@
     #startup-code { font: .85rem ui-monospace, monospace; color: #A7B8DA; overflow-wrap: anywhere; }
     #startup-retry { font: inherit; color: #E8EBF5; background: #202C40; border: 1px solid #53627E; border-radius: 999px; padding: .6rem 1.25rem; cursor: pointer; }
     #startup-error { font-size: .95rem; line-height: 1.5; color: #A7B8DA; margin: 0; max-width: 24rem; }
-    #startup-retry[hidden], #startup-error[hidden], .startup-failed .startup-track { display: none; }
+    #startup-retry[hidden], #startup-error[hidden], #startup-public-links[hidden], .startup-failed .startup-track { display: none; }
   </style>
   <meta name="google-signin-client_id" content="">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -56,7 +56,27 @@
     <p id="startup-error" hidden>Could not start Tripventory.</p>
     <code id="startup-code" hidden></code>
     <button id="startup-retry" type="button" hidden>Reload</button>
+    <nav id="startup-public-links" aria-label="Public Tripventory" hidden style="flex-wrap:wrap;gap:.6rem;justify-content:center;font-size:.9rem">
+      <a href="/" style="color:#D9B978">Home</a>
+      <a href="/visited-countries" style="color:#78C9F5">Visited countries</a>
+      <a href="/explore" style="color:#78C9F5">Explore</a>
+      <a href="/places" style="color:#78C9F5">Places</a>
+      <a href="/airports" style="color:#78C9F5">Airports</a>
+    </nav>
   </div>
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:30;display:grid;place-content:center;gap:1rem;padding:2rem;background:#08111F;color:#F8F7F3;font-family:system-ui,sans-serif;text-align:center">
+      <h1 style="margin:0;font-size:1.6rem">Tripventory</h1>
+      <p style="margin:0;color:#B6C2D6;max-width:30rem">The interactive app requires JavaScript and WebGL2. You can browse the complete public atlas without JavaScript.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center">
+        <a href="/" style="color:#D9B978">Public Atlas</a>
+        <a href="/visited-countries" style="color:#78C9F5">Visited Countries</a>
+        <a href="/places" style="color:#78C9F5">Places</a>
+        <a href="/countries" style="color:#78C9F5">Countries</a>
+        <a href="/airports" style="color:#78C9F5">Airports</a>
+      </div>
+    </div>
+  </noscript>
   <script>
     // Tiny dependency-free bootstrap; keep the branded shell visible until Compose draws.
     (() => {
@@ -125,6 +145,24 @@
         // Fixed codes only. Never display exception text, URLs or account data.
         code.textContent = "TV-" + reason + " / " + stage();
         code.hidden = error.hidden = retry.hidden = false;
+        const pubLinks = document.getElementById("startup-public-links");
+        if (pubLinks) {
+          pubLinks.hidden = false;
+          pubLinks.style.display = "flex";
+          try {
+            const rawPending = localStorage.getItem("tripventory.pending_import.v1");
+            const p = rawPending ? JSON.parse(rawPending) : null;
+            const allowed = ["/visited-countries", "/pl/visited-countries", "/fingerprint", "/pl/fingerprint", "/travel-card", "/pl/travel-card"];
+            if (p && p.returnPath && allowed.includes(p.returnPath) && Number.isFinite(p.expiresAt) && p.expiresAt >= Date.now() && !document.getElementById("startup-return-import")) {
+              const a = document.createElement("a");
+              a.id = "startup-return-import";
+              a.href = p.returnPath;
+              a.textContent = p.locale === "pl" ? "Wróć do importu mapy" : "Return to map import";
+              a.style.cssText = "color:#08111F;background:#D9B978;padding:.35rem .8rem;border-radius:999px;font-weight:600;text-decoration:none";
+              pubLinks.prepend(a);
+            }
+          } catch (_) { /* ignore storage errors */ }
+        }
       };
       // A first-frame exception can stop rendering without a context-loss event.
       // WebKit can also report asynchronous WebGL setup failures as rejections.
@@ -228,6 +266,11 @@
         window.removeEventListener("tripventory-startup-failed", onFailure);
         window.removeEventListener("error", onError, true);
         window.removeEventListener("unhandledrejection", onRejection);
+        if (app.querySelector('main[data-connect-consent="true"]')) {
+          app.inert = false;
+          shell.remove();
+          return;
+        }
         const canvas = primaryCanvas();
         if (!canvas) return failed("CANVAS");
         watchCanvas(canvas);

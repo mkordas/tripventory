@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1551",
+  "placeSha256": "11c2313c5478ac97ce3cf9b0cfc9209df875a2fe838066df526cf56604a051d5",
+  "briefSha256": "dd85f02acc870e8f7edc056849caae4afc5327ddc77a4beb4f3a524a5905d73b",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:3gates.JPG",
+      "title": "3gates.JPG",
+      "author": "Iampurav",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "3gates.JPG — Iampurav, CC BY-SA 3.0",
+      "features": [
+        "three pointed passages with a wider centre",
+        "projecting carved piers",
+        "low pierced parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Teen_Darwaza.JPG",
+      "title": "Teen Darwaza.JPG",
+      "author": "Aviral Mediratta",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Teen Darwaza.JPG — Aviral Mediratta, CC BY-SA 3.0",
+      "features": [
+        "three pointed passages with a wider centre",
+        "projecting carved piers",
+        "low pierced parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

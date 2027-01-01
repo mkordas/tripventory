@@ -68,6 +68,7 @@ tripventory:
     hash-key: ${TRIPVENTORY_ABUSE_LIMIT_HASH_KEY:}
   connect:
     enabled: ${TRIPVENTORY_CONNECT_ENABLED:false}
+    chatgpt-redirect-uri: ${TRIPVENTORY_CONNECT_CHATGPT_REDIRECT_URI:}
     issuer-url: ${TRIPVENTORY_CONNECT_ISSUER_URL:https://api.tripventory.app}
     resource-url: ${TRIPVENTORY_CONNECT_RESOURCE_URL:https://api.tripventory.app/mcp}
     web-base-url: ${TRIPVENTORY_CONNECT_WEB_BASE_URL:https://tripventory.app}
@@ -152,6 +153,23 @@ tripventory:
     product-owner:
       user-ids: []
       oidc-identities: []
+  public-web:
+    enabled: ${TRIPVENTORY_PUBLIC_WEB_ENABLED:true}
+    base-url: ${TRIPVENTORY_PUBLIC_WEB_BASE_URL:https://tripventory.app}
+    indexable: ${TRIPVENTORY_PUBLIC_WEB_INDEXABLE:false}
+    legal-contacts-verified: ${TRIPVENTORY_PUBLIC_WEB_LEGAL_CONTACTS_VERIFIED:false}
+    index-now-enabled: ${TRIPVENTORY_PUBLIC_WEB_INDEXNOW_ENABLED:false}
+    correction-channel-url: ${TRIPVENTORY_PUBLIC_WEB_CORRECTION_URL:}
+    android-store-url: ${TRIPVENTORY_PUBLIC_WEB_ANDROID_STORE_URL:}
+    ios-store-url: ${TRIPVENTORY_PUBLIC_WEB_IOS_STORE_URL:}
+    route-family-flags:
+      home: ${TRIPVENTORY_PW_FLAG_HOME:true}
+      geo: ${TRIPVENTORY_PW_FLAG_GEO:true}
+      collections: ${TRIPVENTORY_PW_FLAG_COLLECTIONS:true}
+      aviation: ${TRIPVENTORY_PW_FLAG_AVIATION:true}
+      tools: ${TRIPVENTORY_PW_FLAG_TOOLS:true}
+      product: ${TRIPVENTORY_PW_FLAG_PRODUCT:true}
+      shares: ${TRIPVENTORY_PW_FLAG_SHARES:true}
 
 ---
 spring:

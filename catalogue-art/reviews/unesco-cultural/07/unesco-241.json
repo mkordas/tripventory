@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-241",
+  "placeSha256": "6980d476a1dccfd56e56cd7376423f6626d7897f8b2e6e042182e7c9cffa1821",
+  "briefSha256": "8e8be9766bd27de1f795fe6f7131f05a1adfaa721986999625ca4afd5dad7979",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_elegant_stone_chariot.jpg",
+      "title": "The elegant stone chariot.jpg",
+      "author": "Harshap3001",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The elegant stone chariot.jpg — Harshap3001, CC BY-SA 4.0",
+      "features": [
+        "two exposed stone wheels below a shrine",
+        "flat projecting roof",
+        "low elephant sculpture at the front"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vittala_temple_complex_Rath_MS.jpg",
+      "title": "Vittala temple complex Rath MS.jpg",
+      "author": "Maheshwaran S",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vittala temple complex Rath MS.jpg — Maheshwaran S, CC BY-SA 4.0",
+      "features": [
+        "two exposed stone wheels below a shrine",
+        "flat projecting roof",
+        "low elephant sculpture at the front"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

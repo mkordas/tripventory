@@ -108,7 +108,7 @@ private fun renderGoogleIdentityButton(
 
 private fun disableGoogleAutoSelect(): Unit = js("globalThis.google?.accounts?.id?.disableAutoSelect?.()")
 
-private fun postSessionJsonWithCredentials(
+internal fun postSessionJsonWithCredentials(
     url: String,
     bodyJson: String,
     bearerToken: String,
@@ -123,6 +123,7 @@ private fun postSessionJsonWithCredentials(
     if (bearerToken) headers['Authorization'] = 'Bearer ' + bearerToken;
     fetch(url, {
         method: 'POST',
+        redirect: 'error',
         credentials: 'include',
         headers,
         body: bodyJson
@@ -132,6 +133,28 @@ private fun postSessionJsonWithCredentials(
     }).catch((err) => {
         onError(String(err?.message || err || 'Network error'));
     });
+})()""")
+
+private fun maybeReturnToPendingPublicImport(): Unit = js("""(() => {
+    try {
+        if (document.querySelector('main[data-connect-consent]')) return;
+        const key = 'tripventory.pending_import.v1';
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (!p || !p.opId || !Number.isFinite(p.expiresAt) || p.expiresAt < Date.now()) {
+            localStorage.removeItem(key);
+            return;
+        }
+        const allowed = new Set([
+            '/visited-countries', '/pl/visited-countries',
+            '/fingerprint', '/pl/fingerprint',
+            '/travel-card', '/pl/travel-card'
+        ]);
+        if (!allowed.has(p.returnPath) || p.autoReturnPending === false) return;
+        localStorage.setItem(key, JSON.stringify({ ...p, autoReturnPending: false }));
+        window.location.replace(p.returnPath);
+    } catch (_) { /* ignore storage errors */ }
 })()""")
 
 /**
@@ -148,7 +171,9 @@ private class WasmCookieAuthSessionClient(private val baseUrl: String) : AuthSes
     ): AuthSessionResponseDto {
         val body = json.encodeToString(GoogleSessionExchangeRequestDto(idToken, clientPlatform, deliveryMode))
         val text = post("$baseUrl/api/v1/auth/sessions/google", body, bearerToken = "")
-        return json.decodeFromString(AuthSessionResponseDto.serializer(), text)
+        val dto = json.decodeFromString(AuthSessionResponseDto.serializer(), text)
+        maybeReturnToPendingPublicImport()
+        return dto
     }
 
     override suspend fun refresh(

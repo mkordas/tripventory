@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-624",
+  "placeSha256": "11608f95985eead33e22f680163d555e9ef0e63f98d57407f8731d61defac135",
+  "briefSha256": "cc2ac009252a605eaf050851da6eb1371c43b3dfc9142de63e7e7a9af52900e2",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BambergAltesRathaus.jpg",
+      "title": "BambergAltesRathaus.jpg",
+      "author": "Reinhard Kraasch",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "BambergAltesRathaus.jpg — Reinhard Kraasch, CC BY-SA 3.0",
+      "features": [
+        "tall bridge tower with a bulbous cap"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bamberg_Altes_Rathaus_17RM1565-PSD.jpg",
+      "title": "Bamberg Altes Rathaus 17RM1565-PSD.jpg",
+      "author": "Ermell",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bamberg Altes Rathaus 17RM1565-PSD.jpg — Ermell, CC BY-SA 4.0",
+      "features": [
+        "half timbered gable over the river",
+        "tall bridge tower with a bulbous cap",
+        "stone arches to either side"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

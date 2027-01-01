@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1203",
+  "placeSha256": "53269fe496ef0a9eb6c87a14917eab36b0274b359146208beb96cfd8e7a2a403",
+  "briefSha256": "23d465aa5e5d86b79fc4e0078a83f43905e1ad7ec829dbf729bf060431fd5246",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1203-002",
+    "rationale": "Horton Plains National Park — A stag looks out from grass at the edge of montane forest."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sambar_in_Horton_Plains_National_Park_11.JPG",
+      "title": "Sambar in Horton Plains National Park 11.JPG",
+      "author": "Cherubino",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sambar in Horton Plains National Park 11.JPG — Cherubino, CC BY-SA 3.0",
+      "features": [
+        "sambar stag with large spreading ears",
+        "slender forked antlers and dark shaggy neck",
+        "dense grass tussocks"
+      ],
+      "representativeComponent": "Horton Plains National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "1203-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sri_Lanka%2C_Horton_Plains%2C_Rhododendron_trees.jpg",
+      "title": "Sri Lanka, Horton Plains, Rhododendron trees.jpg",
+      "author": "Vyacheslav Argenberg",
+      "licence": "CC BY 4.0",
+      "attribution": "Sri Lanka, Horton Plains, Rhododendron trees.jpg — Vyacheslav Argenberg, CC BY 4.0",
+      "features": [
+        "misty forest edge"
+      ],
+      "representativeComponent": "Horton Plains National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "1203-002"
+    }
+  ]
+}

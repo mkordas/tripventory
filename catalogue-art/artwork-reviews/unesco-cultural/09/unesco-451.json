@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-451",
+    "svgSha256": "c2a3c5221078e67c97cb3711baf9c1e9ff0b5b76db190764b76c8898e651e481",
+    "placeSha256": "0f3eb8f1ef0833471051f0110d8497f473a59d97ed24608243b1594e7147ec44",
+    "briefSha256": "c2c6a861e9b729cc57bc2d6853323f303680622a2dd5853977e470f888758499",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "72d3002766c66c34b12ad18cc7e5b746d43005c25a8bea09c2bd262448b12df6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6919315403422983,
+        "nearestArtKey": "unesco-450",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tapered white lighthouse with a lantern balcony",
+            "grass-topped stone rampart",
+            "palms above the shoreline"
+        ],
+        "notes": "A gallery projects below the lantern at the narrow end of the white tower. Palms rise from the grassy rampart above the rocky shoreline.",
+        "inputBinding": [
+            "c2a3c5221078e67c97cb3711baf9c1e9ff0b5b76db190764b76c8898e651e481",
+            "0f3eb8f1ef0833471051f0110d8497f473a59d97ed24608243b1594e7147ec44",
+            "c2c6a861e9b729cc57bc2d6853323f303680622a2dd5853977e470f888758499",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "72d3002766c66c34b12ad18cc7e5b746d43005c25a8bea09c2bd262448b12df6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sacred City of Kandy",
+                    "Sigiriya",
+                    "Old Town of Galle and its Fortifications",
+                    "Ancient City of Polonnaruwa",
+                    "Rangiri Dambulla Cave Temple"
+                ],
+                "selectedCandidate": "Old Town of Galle and its Fortifications",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Old Town of Galle and its Fortifications",
+                "inputBinding": [
+                    "c2a3c5221078e67c97cb3711baf9c1e9ff0b5b76db190764b76c8898e651e481",
+                    "0f3eb8f1ef0833471051f0110d8497f473a59d97ed24608243b1594e7147ec44",
+                    "c2c6a861e9b729cc57bc2d6853323f303680622a2dd5853977e470f888758499",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "72d3002766c66c34b12ad18cc7e5b746d43005c25a8bea09c2bd262448b12df6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c70e8205e0ec94f666ef74e4518417bed7fdd2f36de72cbc406755198329df91"
+            }
+        ]
+    }
+}

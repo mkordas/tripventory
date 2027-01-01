@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1519",
+  "placeSha256": "a83b085fc55ab1e8993ecd9d327f863998e30c03474eb66d1a914df015627d18",
+  "briefSha256": "2d30e2e03b13e1cb03f05a070ce6278e11d64e6dba50210947c1b7116795deb2",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1519-001",
+    "rationale": "Archaeological Site of Aphrodisias (1519-001) — The raked seats narrow into the foothills around a strip of grass."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_stadium%2C_Aphrodisias%2C_Turkey_%2816911544529%29.jpg",
+      "title": "The stadium, Aphrodisias, Turkey (16911544529).jpg",
+      "author": "Carole Raddato from FRANKFURT, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "The stadium, Aphrodisias, Turkey (16911544529).jpg — Carole Raddato from FRANKFURT, Germany, CC BY-SA 2.0",
+      "features": [
+        "long grassy arena cupped by curved stone seating",
+        "distant mountain ridge",
+        "arched opening at the far end"
+      ],
+      "representativeComponent": "Archaeological Site of Aphrodisias (1519-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1519-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Temple_of_Aphrodite%2C_built_in_the_Ionic_order_in_stages_during_the_Roman_period_%28from_1st_century_BC_to_2nd_century_AD%29_and_later_converted_into_a_Christian_basilica%2C_Aphrodisias%2C_Caria%2C_Turkey_%2820300922019%29.jpg",
+      "title": "The Temple of Aphrodite, built in the Ionic order in stages during the Roman period (from 1st century BC to 2nd century AD) and later converted into a Christian basilica, Aphrodisias, Caria, Turkey (20300922019).jpg",
+      "author": "Carole Raddato from FRANKFURT, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "The Temple of Aphrodite, built in the Ionic order in stages during the Roman period (from 1st century BC to 2nd century AD) and later converted into a Christian basilica, Aphrodisias, Caria, Turkey (20300922019).jpg — Carole Raddato from FRANKFURT, Germany, CC BY-SA 2.0",
+      "features": [
+        "distant mountain ridge"
+      ],
+      "representativeComponent": "Archaeological Site of Aphrodisias (1519-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1519-001"
+    }
+  ]
+}

@@ -528,7 +528,7 @@ def audit(root, as_of):
     unique(mapping, lambda r: r["unesco_ref"], "UNESCO_MAP_REF")
     record("UNESCO_MAP_TARGET", all(r["slug"] in places and r["unesco_ref"] in refs for r in mapping), "Orphaned UNESCO mapping")
     metrics.update(unesco_sites=len(refs), unesco_components=len(components), unesco_curated_links=len(mapping))
-    record("UNESCO_LICENSE_REVIEW", False, "Document the distribution/ShareAlike decision before release", review=True)
+    record("UNESCO_LICENSE_REVIEW", False, "Verify deployed UNESCO attribution, change notice and ShareAlike for each distribution surface", review=True)
 
     achievements = document(cat / "achievements.json")
     sets = {r["id"]: r for r in achievements["sets"]}

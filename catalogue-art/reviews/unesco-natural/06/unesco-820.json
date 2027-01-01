@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-820",
+  "placeSha256": "9bb1db4c277ab9905e2db0088dce04f48f731bb1183378d15bc1fcfc1b5d1f15",
+  "briefSha256": "1aaf75a3b7b1143859231f434be02af70b016939a11cf56616562aa683acd92e",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A_gorgeous_waterfall_on_isla_del_coco.jpg",
+      "title": "A gorgeous waterfall on isla del coco.jpg",
+      "author": "J RAWLS",
+      "licence": "CC BY 2.0",
+      "attribution": "A gorgeous waterfall on isla del coco.jpg — J RAWLS, CC BY 2.0",
+      "features": [
+        "threadlike waterfall in a deep notch",
+        "steep wooded shoulders above exposed rock",
+        "rough sea at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Isla_del_coco.jpg",
+      "title": "Isla del coco.jpg",
+      "author": "J RAWLS",
+      "licence": "CC BY 2.0",
+      "attribution": "Isla del coco.jpg — J RAWLS, CC BY 2.0",
+      "features": [
+        "rough sea at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Los_Moais_Riscos_en_Isla_del_Coco.JPG",
+      "title": "Los Moais Riscos en Isla del Coco.JPG",
+      "author": "Axxis10",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Los Moais Riscos en Isla del Coco.JPG — Axxis10, CC BY-SA 3.0",
+      "features": [
+        "rough sea at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

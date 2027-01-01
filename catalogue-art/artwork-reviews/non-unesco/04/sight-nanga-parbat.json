@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-nanga-parbat",
+    "svgSha256": "b262bc8067fb1f156869f241df64f1bb1473c80b826320d9508ba4b1d163bb05",
+    "placeSha256": "77c217f07850a87c48e24cbc2b271b249878b1d031eb3ef3b3b6143e278111d1",
+    "briefSha256": "b1b8365265d1b97d8c9c0a749b6c956db12832b90403712f051f767cc43e19cd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "45eac48928e798c7a9ccd311452116d01530db91cc7f8d4fb39ffc4adf3530be",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7472826086956521,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8393351800554016,
+        "nearestArtKey": "sight-lalibela",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "immense continuous snow wall",
+            "dark triangular rock bands below the left summit",
+            "green slopes framing the valley"
+        ],
+        "notes": "The high left summit anchors a continuous snow wall extending right across the Rupal face. Dark triangular rock bands below the summit and green slopes enclosing the valley remain visible at 48 and 128.",
+        "inputBinding": [
+            "b262bc8067fb1f156869f241df64f1bb1473c80b826320d9508ba4b1d163bb05",
+            "77c217f07850a87c48e24cbc2b271b249878b1d031eb3ef3b3b6143e278111d1",
+            "b1b8365265d1b97d8c9c0a749b6c956db12832b90403712f051f767cc43e19cd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "45eac48928e798c7a9ccd311452116d01530db91cc7f8d4fb39ffc4adf3530be",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04ra",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-7cfa75d2b079",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gasherbrum II",
+                    "Gasherbrum I",
+                    "Nanga Parbat",
+                    "Broad Peak",
+                    "K2"
+                ],
+                "selectedCandidate": "Nanga Parbat",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Nanga Parbat",
+                "inputBinding": [
+                    "e36d57ad3e901cc1a0231eef337b1251ddb0860dda170cddb9b4c456beaa1198",
+                    "77c217f07850a87c48e24cbc2b271b249878b1d031eb3ef3b3b6143e278111d1",
+                    "b1b8365265d1b97d8c9c0a749b6c956db12832b90403712f051f767cc43e19cd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "45eac48928e798c7a9ccd311452116d01530db91cc7f8d4fb39ffc4adf3530be",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4fd7c81761506dafabfbc371609343be4422b67d03eee7e46a3e71e8ac0659ba"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gasherbrum II",
+                    "Broad Peak",
+                    "Nanga Parbat",
+                    "K2",
+                    "Gasherbrum I"
+                ],
+                "selectedCandidate": "Nanga Parbat",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04ra",
+                "testId": "g4-7cfa75d2b079",
+                "expectedAnswer": "Nanga Parbat",
+                "inputBinding": [
+                    "b262bc8067fb1f156869f241df64f1bb1473c80b826320d9508ba4b1d163bb05",
+                    "77c217f07850a87c48e24cbc2b271b249878b1d031eb3ef3b3b6143e278111d1",
+                    "b1b8365265d1b97d8c9c0a749b6c956db12832b90403712f051f767cc43e19cd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "45eac48928e798c7a9ccd311452116d01530db91cc7f8d4fb39ffc4adf3530be",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8ffc1de5591bdf557853dd3e0c697e1c6b9e0e88b20081f929e90cc72dd83d0e"
+            }
+        ]
+    }
+}

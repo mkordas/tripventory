@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1590",
+  "placeSha256": "f1d65584920bffa7036254f551b855a72ccf8d278285a71ce78d7b0807369da8",
+  "briefSha256": "368dcea85b812f2b1ade44e4b2e0e564e5c9fea5a5ddfad9a4e2811fed87e815",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stairs_in_Bom_Jesus_from_miradouro_03.jpg",
+      "title": "Stairs in Bom Jesus from miradouro 03.jpg",
+      "author": "Kent Wang",
+      "licence": "CC BY 4.0",
+      "attribution": "Stairs in Bom Jesus from miradouro 03.jpg — Kent Wang, CC BY 4.0",
+      "features": [
+        "paired zigzag flights with white parapets",
+        "stone fountain on the central axis",
+        "twin church towers above trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Theological_virtues_stairs_71.jpg",
+      "title": "Theological virtues stairs 71.jpg",
+      "author": "Kent Wang",
+      "licence": "CC BY 4.0",
+      "attribution": "Theological virtues stairs 71.jpg — Kent Wang, CC BY 4.0",
+      "features": [
+        "paired zigzag flights with white parapets",
+        "stone fountain on the central axis",
+        "twin church towers above trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Main_facade_of_Bas%C3%ADlica_do_Bom_Jesus_do_Monte_%28Braga%29_60.jpg",
+      "title": "Main facade of Basílica do Bom Jesus do Monte (Braga) 60.jpg",
+      "author": "Kent Wang",
+      "licence": "CC BY 4.0",
+      "attribution": "Main facade of Basílica do Bom Jesus do Monte (Braga) 60.jpg — Kent Wang, CC BY 4.0",
+      "features": [
+        "twin church towers above trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

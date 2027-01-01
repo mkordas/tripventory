@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-aconcagua",
+    "svgSha256": "2137ddb46cb646e175c218fdfd3270cb78ceabde8bbdddf9bddd19e491ffa342",
+    "placeSha256": "5f187d6937e5e83644caab592657ab2acfea5b9179f450d4a4264606bc7f715b",
+    "briefSha256": "6e7a51a53a967f88510d9d09de9ba9be5b7cf971eb52c461846577b6f3ad1cf1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1ec83c0c30e3eedacb58876571914a3f56fd44bf47938ef3441d4c40a92a6936",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/andes8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8351648351648352,
+        "nearestArtKey": "sight-mount-st-helens",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad high rocky summit",
+            "steep dry lower slopes",
+            "patches of upper snow"
+        ],
+        "notes": "An uneven double crest spreads across a broad rock face. Patches of snow follow its upper ledges, while steep copper slopes frame a dry V-shaped valley below.",
+        "inputBinding": [
+            "2137ddb46cb646e175c218fdfd3270cb78ceabde8bbdddf9bddd19e491ffa342",
+            "5f187d6937e5e83644caab592657ab2acfea5b9179f450d4a4264606bc7f715b",
+            "6e7a51a53a967f88510d9d09de9ba9be5b7cf971eb52c461846577b6f3ad1cf1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1ec83c0c30e3eedacb58876571914a3f56fd44bf47938ef3441d4c40a92a6936",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sugarloaf Mountain",
+                    "Fitz Roy",
+                    "Huayna Picchu",
+                    "Aconcagua",
+                    "Mount Roraima"
+                ],
+                "selectedCandidate": "Aconcagua",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Aconcagua",
+                "inputBinding": [
+                    "2137ddb46cb646e175c218fdfd3270cb78ceabde8bbdddf9bddd19e491ffa342",
+                    "5f187d6937e5e83644caab592657ab2acfea5b9179f450d4a4264606bc7f715b",
+                    "6e7a51a53a967f88510d9d09de9ba9be5b7cf971eb52c461846577b6f3ad1cf1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1ec83c0c30e3eedacb58876571914a3f56fd44bf47938ef3441d4c40a92a6936",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a79651790c948897b37e4dc237a1dc6f97d2b4e1f200518cb5768407f7bc842b"
+            }
+        ]
+    }
+}

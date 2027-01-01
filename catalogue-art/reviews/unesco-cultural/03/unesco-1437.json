@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1437",
+  "placeSha256": "bd4c39e5f840788fc13362860dc816e63913ba8c184ed1851c736ed2131e2272",
+  "briefSha256": "c7e8c19c8a8b3ac1fb0f8faa0aa1ae2074e2c061352620096da4075b6ad75d81",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Erbil_Citadel_2024.jpg",
+      "title": "Erbil Citadel 2024.jpg",
+      "author": "جيهان شيركو",
+      "licence": "CC BY 4.0",
+      "attribution": "Erbil Citadel 2024.jpg — جيهان شيركو, CC BY 4.0",
+      "features": [
+        "continuous line of brick houses on a high tell",
+        "small windows in the outer faces",
+        "steep sloping apron"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:27._Part_of_the_wall_of_Erbil_Citadel%2C_Hawler%2C_Erbil_Governorate%2C_Iraq.jpg",
+      "title": "27. Part of the wall of Erbil Citadel, Hawler, Erbil Governorate, Iraq.jpg",
+      "author": "Osama Shukir Muhammed Amin FRCP(Glasg)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "27. Part of the wall of Erbil Citadel, Hawler, Erbil Governorate, Iraq.jpg — Osama Shukir Muhammed Amin FRCP(Glasg), CC BY-SA 4.0",
+      "features": [
+        "small windows in the outer faces",
+        "steep sloping apron"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hawler_Castle.jpg",
+      "title": "Hawler Castle.jpg",
+      "author": "jan kurdistani",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Hawler Castle.jpg — jan kurdistani, CC BY-SA 2.0",
+      "features": [
+        "continuous line of brick houses on a high tell",
+        "steep sloping apron"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

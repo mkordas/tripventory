@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-968",
+    "svgSha256": "d4d864d19449fbaf5fa6af1f4bc94ed3686f6149f82d17063b7f1aaa50873a6e",
+    "placeSha256": "cc21e729b7f48462a8b3b0cef8aa35a97d1c6d8f426aa2f9d5d9c1b1afd68a67",
+    "briefSha256": "6085d7a10fd4b261cca84873a8815b51af0816e896f2352db92f151f62300d55",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "27855e93fd7c51163fd77abc6dc5865495fb43d313574c9ac8a32e6d015a4997",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.842809364548495,
+        "nearestArtKey": "unesco-17",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "fissured limestone slabs among low plants",
+            "long dry stone field wall",
+            "open flat grassland"
+        ],
+        "notes": "Deep splits divide pale foreground slabs between low plants. A jointed dry stone wall crosses the flat open grassland behind them.",
+        "inputBinding": [
+            "d4d864d19449fbaf5fa6af1f4bc94ed3686f6149f82d17063b7f1aaa50873a6e",
+            "cc21e729b7f48462a8b3b0cef8aa35a97d1c6d8f426aa2f9d5d9c1b1afd68a67",
+            "6085d7a10fd4b261cca84873a8815b51af0816e896f2352db92f151f62300d55",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "27855e93fd7c51163fd77abc6dc5865495fb43d313574c9ac8a32e6d015a4997",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Agricultural Landscape of Southern Öland",
+                    "Grimeton Radio Station, Varberg",
+                    "Skogskyrkogården",
+                    "Hanseatic Town of Visby",
+                    "Naval Port of Karlskrona"
+                ],
+                "selectedCandidate": "Agricultural Landscape of Southern Öland",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Agricultural Landscape of Southern Öland",
+                "inputBinding": [
+                    "d4d864d19449fbaf5fa6af1f4bc94ed3686f6149f82d17063b7f1aaa50873a6e",
+                    "cc21e729b7f48462a8b3b0cef8aa35a97d1c6d8f426aa2f9d5d9c1b1afd68a67",
+                    "6085d7a10fd4b261cca84873a8815b51af0816e896f2352db92f151f62300d55",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "27855e93fd7c51163fd77abc6dc5865495fb43d313574c9ac8a32e6d015a4997",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e0f0d871d3abe7a454123920c7aeafaa74751eba125207cec1b1b23f70ef2d58"
+            }
+        ]
+    }
+}

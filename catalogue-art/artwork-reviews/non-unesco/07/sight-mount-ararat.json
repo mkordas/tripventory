@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-ararat",
+    "svgSha256": "5b7945337f53abf388f1c3efce2b9153edaa151ed93f245fd946f8e579b3af12",
+    "placeSha256": "b3dd64cc69cdb9f5127d58b91822bec7bd398fc7a6f28327b73ff28a538c7f99",
+    "briefSha256": "f96dc7c0e3463ee82b22b5e2b7463fa854a2b4d54d9b1bcc94667b71c7c16515",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0bf73ca3581851d8e8137fb5d8a1fb6157b0a8d89ff3d70a5bffc58009418764",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8333333333333334,
+        "nearestArtKey": "sight-sossusvlei",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad snow-capped volcanic cone",
+            "smaller Little Ararat cone",
+            "level agricultural plain"
+        ],
+        "notes": "The smaller left cone stands across a saddle from the much broader snow-covered summit. Straight field strips spread across the flat plain below both peaks.",
+        "inputBinding": [
+            "5b7945337f53abf388f1c3efce2b9153edaa151ed93f245fd946f8e579b3af12",
+            "b3dd64cc69cdb9f5127d58b91822bec7bd398fc7a6f28327b73ff28a538c7f99",
+            "f96dc7c0e3463ee82b22b5e2b7463fa854a2b4d54d9b1bcc94667b71c7c16515",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0bf73ca3581851d8e8137fb5d8a1fb6157b0a8d89ff3d70a5bffc58009418764",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Eyjafjallajökull",
+                    "Stromboli",
+                    "Mount Ararat",
+                    "Mount Etna",
+                    "Mount Vesuvius"
+                ],
+                "selectedCandidate": "Mount Ararat",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Mount Ararat",
+                "inputBinding": [
+                    "5b7945337f53abf388f1c3efce2b9153edaa151ed93f245fd946f8e579b3af12",
+                    "b3dd64cc69cdb9f5127d58b91822bec7bd398fc7a6f28327b73ff28a538c7f99",
+                    "f96dc7c0e3463ee82b22b5e2b7463fa854a2b4d54d9b1bcc94667b71c7c16515",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0bf73ca3581851d8e8137fb5d8a1fb6157b0a8d89ff3d70a5bffc58009418764",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "629459866c4e97a066de8ddf8f68c24b135583e2e9340ecd9b7879133c1eb907"
+            }
+        ]
+    }
+}

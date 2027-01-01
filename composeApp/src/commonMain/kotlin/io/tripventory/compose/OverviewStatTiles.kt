@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -103,7 +102,7 @@ internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, mod
     }
 }
 
-/** The figures as modern tiles: the five headline numbers, then everything that can be derived from the flights. */
+/** Distance, time, airlines and everything else derived from the period's flights. */
 @Composable
 internal fun OverviewStatTiles(stats: OverviewStatsDto, modifier: Modifier = Modifier, rarestAirport: AirportSnapshotEntryDto? = null) {
     val strings = LocalUiStrings.current
@@ -138,7 +137,6 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
     val violet = Color(0xFF7C5CDB)
     val gold = Color(0xFFF2A100)
     val tiles = mutableListOf<StatTileSpec>()
-    tiles += StatTileSpec(TripventoryIcons.Flight, strings.text(UiTextWorld.OVERVIEW_STATS_FLIGHTS), strings.integer(stats.flights.toLong()), null, "overview-stats-flights", blue)
     tiles += StatTileSpec(
         StatIcons.Straighten,
         strings.text(UiTextWorld.OVERVIEW_STATS_DISTANCE),
@@ -147,7 +145,6 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
         "overview-stats-distance",
         teal
     )
-    tiles += StatTileSpec(StatIcons.FlightLand, strings.text(UiTextWorld.OVERVIEW_STATS_AIRPORTS), strings.integer(stats.airports.toLong()), null, "overview-stats-airports", orange)
     tiles += StatTileSpec(
         StatIcons.Timer,
         strings.text(UiTextWorld.OVERVIEW_STATS_TIME_IN_AIR),
@@ -217,24 +214,21 @@ private fun OverviewFlightHighlightDto.caption(strings: UiStrings): String =
 
 @Composable
 private fun StatTile(spec: StatTileSpec, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(16.dp)
-    val foregroundAccent = lerp(spec.accent, MaterialTheme.colorScheme.onSurface, 0.45f)
-    Surface(shape = shape, color = Color.Transparent, border = BorderStroke(1.dp, spec.accent.copy(alpha = 0.25f)), modifier = modifier.testTag(spec.tag)) {
+    val accent = lerp(spec.accent, MaterialTheme.colorScheme.onSurface, 0.25f)
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.testTag(spec.tag)) {
         // Everything is centred in the tile, so a short value such as "5" sits in the middle rather than in a corner.
         Column(
-            Modifier.fillMaxSize().background(Brush.linearGradient(listOf(spec.accent.copy(alpha = 0.18f), spec.accent.copy(alpha = 0.04f))))
-                .padding(horizontal = 8.dp, vertical = 10.dp).heightIn(min = 84.dp),
+            Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 10.dp).heightIn(min = 84.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Box(Modifier.size(30.dp).clip(CircleShape).background(spec.accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                androidx.compose.material3.Icon(spec.icon, contentDescription = null, tint = foregroundAccent, modifier = Modifier.size(18.dp))
-            }
+            androidx.compose.material3.Icon(spec.icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
             Spacer(Modifier.height(4.dp))
             Text(spec.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(spec.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             spec.caption?.let {
-                Text(it, style = MaterialTheme.typography.labelSmall, color = foregroundAccent, textAlign = TextAlign.Center)
+                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }
     }

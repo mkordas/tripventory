@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="terracotta,teal">
+  <g id="backdrop">
+    <path d="M4 35L13 28L23 32L34 20L47 28L67 37L80 26L92 32V78H4Z" class="t-light"/>
+    <path d="M5 75L89 69L92 87L33 92L4 88Z" class="t-mid"/>
+  </g>
+  <g id="subject">
+    <path d="M26 73V34L61 32V73Z" class="t-shade"/>
+    <path d="M30 71V36L61 34V71Z" class="t-ink"/>
+    <path d="M23 32L29 29L32 21L36 28L38 23L40 21L40 16L43 13L45 5L47 13L50 16L50 22L54 28L57 19L60 28L65 31V36L23 38Z" class="t-light"/>
+    <path d="M25 30L32 21L35 29L39 22L50 21L55 29L57 19L63 29ZM40 17L45 11L51 16Z" class="t-a2"/>
+    <path d="M24 31L65 30L63 36L25 37ZM33 44C33 35 46 35 46 44C46 53 33 53 33 44Z" class="t-paper"/>
+    <path d="M35 44C35 38 44 38 44 44C44 50 35 50 35 44Z" class="t-shade"/>
+    <path d="M21 77L49 70L75 70L88 82L58 89L11 83Z" class="t-mid"/>
+    <path d="M43 74V55L72 51V72Z" class="t-shade"/>
+    <path d="M45 74V59L71 55V72Z" class="t-ink"/>
+    <path d="M51 74V68C51 58 64 58 64 68V73Z" class="t-paper"/>
+    <path d="M7 39L19 34L34 52V77L7 83ZM69 48L88 32V83L68 76Z" class="t-a1"/>
+    <path d="M9 45L18 40L31 55V77L9 82ZM33 55L41 51V76L33 77Z" class="t-a2"/>
+    <path d="M72 52L80 45L87 48V82L72 77Z" class="t-ink"/>
+  </g>
+  <g id="detail">
+    <path d="M39 40H40V44L43 46L42 47L39 45ZM51 48V41Q54 37 56 41V48ZM33 52H36V59H33ZM39 52H42V58H39ZM45 51H48V55H45ZM51 50H54V54H51ZM57 50H60V53H57Z" class="t-paper"/>
+    <path d="M28 32h2v3h-2ZM33 32h2v3h-2ZM38 32h2v3h-2ZM43 32h2v3h-2ZM48 32h2v3h-2ZM53 32h2v3h-2ZM58 32h2v3h-2ZM63 32h2v3h-2ZM39 19H51V21H39ZM30 25H34V27H30ZM56 24H60V26H56Z" class="t-ink"/>
+    <path d="M12 50L17 48V58L12 60ZM21 51L25 55V62L21 60ZM12 80V70Q17 62 21 70V79ZM76 54L80 52V61L76 62ZM77 78V70Q81 64 84 70V80Z" class="t-paper"/>
+    <path d="M27 82L43 79L49 82L37 85ZM34 79L41 77L44 77L36 79ZM46 85L51 84L57 86L52 87ZM66 76L72 75L79 79L73 80ZM51 78L59 77L64 80L56 81ZM52 84L66 82L72 85L61 87Z" class="t-shade"/>
+  </g>
+  <g id="accent">
+    <path d="M7 41L19 34L34 52L30 55L18 41L7 46ZM69 48L88 32V40L69 54Z" class="t-a1"/>
+  </g>
+</svg>

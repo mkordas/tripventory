@@ -1,5 +1,7 @@
 package io.tripventory.intelligence.infrastructure.gemini
 
+import io.tripventory.story.application.FlightSegmentReconstructor
+import io.tripventory.intelligence.application.StoryIntent
 import io.tripventory.intelligence.application.TravelTextExtractionException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -20,11 +22,58 @@ import tools.jackson.databind.ObjectMapper
 class GeminiStoryParserAdapterTest {
     private val mapper = ObjectMapper()
 
+    private fun airportCodes(place: String): List<String> = when (place.lowercase()) {
+        "oslo" -> listOf("OSL")
+        "berlin" -> listOf("BER")
+        else -> emptyList()
+    }
+
     private fun adapter(): Pair<GeminiStoryParserAdapter, MockRestServiceServer> {
         val builder = RestClient.builder().baseUrl("https://gemini.example")
         val server = MockRestServiceServer.bindTo(builder).build()
-        val adapter = GeminiStoryParserAdapter(builder.build(), "gemini-2.5-flash", mapper, retryDelayMs = 1)
+        val adapter = GeminiStoryParserAdapter(
+            builder.build(), "gemini-2.5-flash", mapper, retryDelayMs = 1
+        )
         return adapter to server
+    }
+
+    @Test
+    fun connectedFlightCommandPreservesEachDirectionWithoutVisitsOrGroundLegs() {
+        val (adapter, server) = adapter()
+        val payload = """
+            {"intent":"FLIGHTS_ONLY","journeys":[{
+                "visits":[{"rawMention":"Berlina"},{"rawMention":"Oslo"},{"rawMention":"Berlina"}],
+                "legs":[{"travelMode":"UNKNOWN"}],
+                "flights":[
+                    {"originIata":"BER","destinationPlace":"Krakow"},
+                    {"originIata":"OSL","destinationIata":"BER","departureDate":"2026-02-06"},
+                    {"originPlace":"Berlin","originIata":"BER","destinationIata":"OSL","departureDate":"2026-01-12"},
+                    {"originPlace":"Krakow","destinationPlace":"Berlin","destinationIata":"BER"}
+                ]
+            }]}
+        """.trimIndent()
+        val envelope = mapper.writeValueAsString(
+            mapOf("candidates" to listOf(mapOf("content" to mapOf("parts" to listOf(mapOf("text" to payload))))))
+        )
+        server.expect(method(HttpMethod.POST)).andRespond(withSuccess(envelope, MediaType.APPLICATION_JSON))
+        val text = "No-daj mój lot z Krakowa do Berlina, który wylot do Oslo 12 stycznia 2018 " +
+                "oraz powrotny z Oslo do Berlina i z Berlina do Krakowa 6 lutego 2018."
+        val raw = adapter.extractStory(text, todayIso = "2026-12-22")
+        assertEquals(StoryIntent.FLIGHTS_ONLY, raw.intent)
+        assertEquals(1, raw.journeys.size)
+        val result = FlightSegmentReconstructor.normalize(text, raw, ::airportCodes)
+        server.verify()
+        assertTrue(result.journeys.isEmpty())
+        assertTrue(result.standaloneVisits.isEmpty())
+        assertTrue(result.unresolvedMentions.isEmpty())
+        assertEquals(
+            listOf("Kraków-BER", "BER-OSL", "OSL-BER", "BER-Kraków"),
+            result.standaloneFlights.map { "${it.originIata ?: it.originPlace}-${it.destinationIata ?: it.destinationPlace}" }
+        )
+        assertEquals(
+            listOf("2018-01-12", "2018-01-12", "2018-02-06", "2018-02-06"),
+            result.standaloneFlights.map { it.departureDate }
+        )
     }
 
     @Test

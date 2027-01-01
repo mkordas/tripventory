@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-gyeongbokgung",
+    "svgSha256": "87bf16502edface60d1213dab61f381c414764f5823dece9104d091580cbdd19",
+    "placeSha256": "90231f493b479b45c432aec2869f0a3c1b33259221e1b02c0cb0dc32cd4ec52d",
+    "briefSha256": "bb6fc3f15b505a93775bedaa4360f2416734c7a9980e962bb7e97cef1900e43c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4909b3bc6408dd346f2508eb2ee08d354f8aad8fad9fdd784f9b55a104dc6be3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/asia3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8305489260143198,
+        "nearestArtKey": "sight-golden-temple-amritsar",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "wide raised Korean throne hall with a prominent double-tier tiled roof",
+            "stone platform and stair",
+            "upturned dark eaves with red timber supports"
+        ],
+        "notes": "Two distinct sweeps of dark tiled eaves turn up above the red columns. The frontal steps and raised pale stone platform follow the Geunjeongjeon courtyard view.",
+        "inputBinding": [
+            "87bf16502edface60d1213dab61f381c414764f5823dece9104d091580cbdd19",
+            "90231f493b479b45c432aec2869f0a3c1b33259221e1b02c0cb0dc32cd4ec52d",
+            "bb6fc3f15b505a93775bedaa4360f2416734c7a9980e962bb7e97cef1900e43c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4909b3bc6408dd346f2508eb2ee08d354f8aad8fad9fdd784f9b55a104dc6be3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gyeongbokgung Palace",
+                    "Namhansanseong",
+                    "Royal Tombs of the Joseon Dynasty",
+                    "Changdeokgung Palace Complex",
+                    "Jongmyo Shrine"
+                ],
+                "selectedCandidate": "Gyeongbokgung Palace",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Gyeongbokgung Palace",
+                "inputBinding": [
+                    "87bf16502edface60d1213dab61f381c414764f5823dece9104d091580cbdd19",
+                    "90231f493b479b45c432aec2869f0a3c1b33259221e1b02c0cb0dc32cd4ec52d",
+                    "bb6fc3f15b505a93775bedaa4360f2416734c7a9980e962bb7e97cef1900e43c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4909b3bc6408dd346f2508eb2ee08d354f8aad8fad9fdd784f9b55a104dc6be3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7c9c89bb3d994f0ef55699e2cf3f3ddd9193ba25bec39e79d48a7f330e2e50ca"
+            }
+        ]
+    }
+}

@@ -49,8 +49,8 @@ WRAPPED_ONLY_PREFIXES = tuple(
 )
 NON_BENCHMARK_PREFIXES = ("composeApp/src/", "androidApp/src/", "e2eTest/src/", "docs/", "scripts/screenshot-views/")
 # Agent instructions, the standalone ticket dispatcher and the local
-# interactive launcher do not feed Gradle or either benchmark. The standalone
-# research workflow also validates its own files without changing product. Keep their
+# interactive launcher do not feed Gradle or either benchmark. The catalogue
+# selector only controls validation in PR checks. Keep their
 # normal workflow/Backlog Doctor checks unchanged.
 NON_BENCHMARK_FILES = frozenset({
     "AGENTS.md",
@@ -58,7 +58,7 @@ NON_BENCHMARK_FILES = frozenset({
     # Screenshot capture and its harness are validated outside the paired Gradle suites.
     ".github/workflows/render-pr-screenshots.yml",
     "scripts/tests/test_pr_screenshot_workflow.py",
-    ".github/workflows/top-1000-research.yml",
+    "scripts/ci-pr-checks.sh",
     "scripts/backlog-item.sh",
     "scripts/test-backlog-item.sh",
     # The release graph test reads documentation/status only, not the measured application.

@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-vinson-massif",
+    "svgSha256": "9539fd3c681f0b53c79960034ec8d96772d440a92b57d430765a45a014693b50",
+    "placeSha256": "c719b4ab6e6e372a16433a7ea89af44fa96424d8ac87f66df620d31a052741f2",
+    "briefSha256": "e182e88cdd34072e0b515fac4ce53775f71941e323a40d5572f4e01f6d3be7a0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "29cbbefc987e9fe37f0071690b59f3e42bce3058cc85c244a9db03dd1eaf1b67",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8219895287958116,
+        "nearestArtKey": "sight-denali-national-park",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad high snow-covered mountain massif",
+            "vast glacier below"
+        ],
+        "notes": "Two blunt snow-covered rock faces form a broad massif. A high saddle between them feeds a wide glacier that curves out across the foreground.",
+        "inputBinding": [
+            "9539fd3c681f0b53c79960034ec8d96772d440a92b57d430765a45a014693b50",
+            "c719b4ab6e6e372a16433a7ea89af44fa96424d8ac87f66df620d31a052741f2",
+            "e182e88cdd34072e0b515fac4ce53775f71941e323a40d5572f4e01f6d3be7a0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "29cbbefc987e9fe37f0071690b59f3e42bce3058cc85c244a9db03dd1eaf1b67",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Aoraki / Mount Cook",
+                    "Fitz Roy",
+                    "Vinson Massif",
+                    "Sugarloaf Mountain",
+                    "Aconcagua"
+                ],
+                "selectedCandidate": "Vinson Massif",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Vinson Massif",
+                "inputBinding": [
+                    "9539fd3c681f0b53c79960034ec8d96772d440a92b57d430765a45a014693b50",
+                    "c719b4ab6e6e372a16433a7ea89af44fa96424d8ac87f66df620d31a052741f2",
+                    "e182e88cdd34072e0b515fac4ce53775f71941e323a40d5572f4e01f6d3be7a0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "29cbbefc987e9fe37f0071690b59f3e42bce3058cc85c244a9db03dd1eaf1b67",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4767d4aecc2590972971a4df8110e5b38e09b53912f87d8fb918720530081d00"
+            }
+        ]
+    }
+}

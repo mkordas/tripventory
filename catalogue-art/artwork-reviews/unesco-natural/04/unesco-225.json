@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-225",
+    "svgSha256": "2ffac2b27e263942364f7555d5bea565158b25714a0d3a26178f0c0572dbb3ed",
+    "placeSha256": "c7e8f112909a32481ad8931cc7a2b154257219d48ae6e8ff99b5d0d6aedb6127",
+    "briefSha256": "12d9d3c5d5625ddc7e2e8c807a1a505f9787cfd0d3a080781390fc80f621397c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0b0f9dfd36d05d443fbc209f271c655b35caacb8434e21e3997da7e79fb157b3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8469945355191257,
+        "nearestArtKey": "unesco-139",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pale marble summit of Vihren",
+            "deep ribs on the tawny face",
+            "dark conifers below"
+        ],
+        "notes": "A pale summit sits left of the broken right shoulder. Deep angular ribs divide the tawny face above pointed green conifers.",
+        "inputBinding": [
+            "2ffac2b27e263942364f7555d5bea565158b25714a0d3a26178f0c0572dbb3ed",
+            "c7e8f112909a32481ad8931cc7a2b154257219d48ae6e8ff99b5d0d6aedb6127",
+            "12d9d3c5d5625ddc7e2e8c807a1a505f9787cfd0d3a080781390fc80f621397c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0b0f9dfd36d05d443fbc209f271c655b35caacb8434e21e3997da7e79fb157b3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Dalmatian pelican with shaggy nape and long pouched bill",
+                    "jagged Durmitor peaks over deep glacial lake",
+                    "pale marble summit of Vihren",
+                    "low dark opening beneath an uneven limestone roof",
+                    "tall smooth beech trunks rising into leafy crowns"
+                ],
+                "selectedCandidate": "pale marble summit of Vihren",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "pale marble summit of Vihren",
+                "inputBinding": [
+                    "2ffac2b27e263942364f7555d5bea565158b25714a0d3a26178f0c0572dbb3ed",
+                    "c7e8f112909a32481ad8931cc7a2b154257219d48ae6e8ff99b5d0d6aedb6127",
+                    "12d9d3c5d5625ddc7e2e8c807a1a505f9787cfd0d3a080781390fc80f621397c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0b0f9dfd36d05d443fbc209f271c655b35caacb8434e21e3997da7e79fb157b3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2ae5ba2ed4194bb4c07d51fa84193fd0af61e3de4a390ecec74521fd18e0dfcc"
+            }
+        ]
+    }
+}

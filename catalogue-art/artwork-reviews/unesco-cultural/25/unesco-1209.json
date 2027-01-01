@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1209",
+    "svgSha256": "209ee3cd3ba101da623527b319dc2e4641d8ea33678cd9cb5d6351fb372b6902",
+    "placeSha256": "d2a7fde0e2f380e68eb71c5b6d50c57639448aee8fb20b3c8b4f423a8002ff65",
+    "briefSha256": "25f637c3388380ce7450aaad7dab745e62a9097ed12d7c615b38bbf25963ad47",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "575d2c5c24adc50f758a59ef1b545292a6252da75bb20c1c9eaa520d89be3184",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8368580060422961,
+        "nearestArtKey": "sight-jeju",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large blue agave rosette of pointed blades",
+            "parallel planting rows crossing a dirt track in perspective",
+            "low distant hill line"
+        ],
+        "notes": "A large blue rosette of stiff pointed blades overlaps planted rows divided by an ochre track leading toward a low ridge.",
+        "inputBinding": [
+            "209ee3cd3ba101da623527b319dc2e4641d8ea33678cd9cb5d6351fb372b6902",
+            "d2a7fde0e2f380e68eb71c5b6d50c57639448aee8fb20b3c8b4f423a8002ff65",
+            "25f637c3388380ce7450aaad7dab745e62a9097ed12d7c615b38bbf25963ad47",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "575d2c5c24adc50f758a59ef1b545292a6252da75bb20c1c9eaa520d89be3184",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "colourful Guanajuato houses packed into steep ravine",
+                    "low stone crossing with repeated pointed arches",
+                    "large blue agave rosette of pointed blades",
+                    "symmetrical stone Hospicio Cabañas facade and central dome",
+                    "pink stone ornate Zacatecas Cathedral facade"
+                ],
+                "selectedCandidate": "large blue agave rosette of pointed blades",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "large blue agave rosette of pointed blades",
+                "inputBinding": [
+                    "209ee3cd3ba101da623527b319dc2e4641d8ea33678cd9cb5d6351fb372b6902",
+                    "d2a7fde0e2f380e68eb71c5b6d50c57639448aee8fb20b3c8b4f423a8002ff65",
+                    "25f637c3388380ce7450aaad7dab745e62a9097ed12d7c615b38bbf25963ad47",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "575d2c5c24adc50f758a59ef1b545292a6252da75bb20c1c9eaa520d89be3184",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0dcc435b09d67f4148212e2e0d45d9d04f73bf165353f39b372c37197133ea03"
+            }
+        ]
+    }
+}

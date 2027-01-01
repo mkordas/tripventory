@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-984",
+    "svgSha256": "a8432a8c2ea947a300c10d698ed2844459e40b62c21bdceb9678cb180d1be443",
+    "placeSha256": "9139bc924356612b4d65d6304506bda18c7a3c5d09f368736a3f10d918211b4d",
+    "briefSha256": "4909d3aa3cdf0772bc491d225774777c37c645d6248af9f0089a1d1683d8fd99",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "871aa53156678fb7acb0da04300115f40117d96c23ed38c209fbcd5c8e408a14",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8317307692307693,
+        "nearestArtKey": "unesco-1450",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped masonry furnace with a deep arched mouth",
+            "adjacent rough block with a squared opening",
+            "grassy slope behind the retaining walls"
+        ],
+        "notes": "The stepped furnace frames a deep nested arch approached by curved rails. The rough block to the right retains a squared opening and grass rises behind the retaining walls. The left chimney is visible in the wider site reference.",
+        "inputBinding": [
+            "a8432a8c2ea947a300c10d698ed2844459e40b62c21bdceb9678cb180d1be443",
+            "9139bc924356612b4d65d6304506bda18c7a3c5d09f368736a3f10d918211b4d",
+            "4909d3aa3cdf0772bc491d225774777c37c645d6248af9f0089a1d1683d8fd99",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "871aa53156678fb7acb0da04300115f40117d96c23ed38c209fbcd5c8e408a14",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e065f472134e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Blenheim Palace",
+                    "Blaenavon Industrial Landscape",
+                    "City of Bath",
+                    "Stonehenge",
+                    "Ironbridge Gorge"
+                ],
+                "selectedCandidate": "Blaenavon Industrial Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Blaenavon Industrial Landscape",
+                "inputBinding": [
+                    "6def741099d1f648e0e5d03494cac1f3d458cb7b3458211a23198cfb92dfdc51",
+                    "9139bc924356612b4d65d6304506bda18c7a3c5d09f368736a3f10d918211b4d",
+                    "4909d3aa3cdf0772bc491d225774777c37c645d6248af9f0089a1d1683d8fd99",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "871aa53156678fb7acb0da04300115f40117d96c23ed38c209fbcd5c8e408a14",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ee9766d18c1928574698059287e1d217ee541c071d4a3385c3d5653a91cd1091"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Stonehenge",
+                    "Blenheim Palace",
+                    "Blaenavon Industrial Landscape",
+                    "City of Bath",
+                    "Ironbridge Gorge"
+                ],
+                "selectedCandidate": "Ironbridge Gorge",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24b",
+                "testId": "g4-c316a89cf877",
+                "expectedAnswer": "Blaenavon Industrial Landscape",
+                "inputBinding": [
+                    "f697aa2e79365336a377351c171701dfd862dd34e7b4cff7675fd1a8d6ac84e3",
+                    "9139bc924356612b4d65d6304506bda18c7a3c5d09f368736a3f10d918211b4d",
+                    "4909d3aa3cdf0772bc491d225774777c37c645d6248af9f0089a1d1683d8fd99",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "871aa53156678fb7acb0da04300115f40117d96c23ed38c209fbcd5c8e408a14",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ee9766d18c1928574698059287e1d217ee541c071d4a3385c3d5653a91cd1091"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Blaenavon Industrial Landscape",
+                    "City of Bath",
+                    "Ironbridge Gorge",
+                    "Blenheim Palace",
+                    "Stonehenge"
+                ],
+                "selectedCandidate": "Blaenavon Industrial Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24c",
+                "testId": "g4-e065f472134e",
+                "expectedAnswer": "Blaenavon Industrial Landscape",
+                "inputBinding": [
+                    "a8432a8c2ea947a300c10d698ed2844459e40b62c21bdceb9678cb180d1be443",
+                    "9139bc924356612b4d65d6304506bda18c7a3c5d09f368736a3f10d918211b4d",
+                    "4909d3aa3cdf0772bc491d225774777c37c645d6248af9f0089a1d1683d8fd99",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "871aa53156678fb7acb0da04300115f40117d96c23ed38c209fbcd5c8e408a14",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9680aabf85f973caf5047a9beaa6884ac765459f557aa640e5abb29144db8858"
+            }
+        ]
+    }
+}

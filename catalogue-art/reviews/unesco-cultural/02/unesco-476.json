@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-476",
+  "placeSha256": "18aef6b7dbf08d7958a7e736c1ce04c1aa36af329f98b47f4819f8c03e10c3e3",
+  "briefSha256": "5b76c8157050ef9f3982935c5603a5fde4bdaec6cb10807e6cc8f9c8f387ce61",
+  "author": "Codex /root/west10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chongoni_Rock-Art_Area-110134.jpg",
+      "title": "Chongoni Rock-Art Area-110134.jpg",
+      "author": "Lazare Eloundou Assomo",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Chongoni Rock-Art Area-110134.jpg — Lazare Eloundou Assomo, CC BY-SA 3.0 IGO",
+      "features": [
+        "red curved pigment bands",
+        "white animal mark",
+        "cracked granite panel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chongoni_Rock-Art_Area-110126.jpg",
+      "title": "Chongoni Rock-Art Area-110126.jpg",
+      "author": "Lazare Eloundou Assomo",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Chongoni Rock-Art Area-110126.jpg — Lazare Eloundou Assomo, CC BY-SA 3.0 IGO",
+      "features": [
+        "white animal mark",
+        "cracked granite panel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chongoni_Rock-Art_Area-110130.jpg",
+      "title": "Chongoni Rock-Art Area-110130.jpg",
+      "author": "Lazare Eloundou Assomo",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Chongoni Rock-Art Area-110130.jpg — Lazare Eloundou Assomo, CC BY-SA 3.0 IGO",
+      "features": [
+        "red curved pigment bands",
+        "cracked granite panel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

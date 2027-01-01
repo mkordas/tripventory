@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1574",
+  "placeSha256": "a51700c1fa0e367524f91773a938dcc6a4e8df4f96b1c9a6ce31abaa87923802",
+  "briefSha256": "0b61fff6b235d2dd7b45b6c0de66ac28c7508bc181ff0c58f738599b9676fba0",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1574-001",
+    "rationale": "Amami-Oshima Island — A small dark rabbit shelters in the subtropical understory."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pentalagus_furnessi_387708672.jpg",
+      "title": "Pentalagus furnessi 387708672.jpg",
+      "author": "Wich’yanan (Jay) Limparungpatthanakij",
+      "licence": "CC BY 4.0",
+      "attribution": "Pentalagus furnessi 387708672.jpg — Wich’yanan (Jay) Limparungpatthanakij, CC BY 4.0",
+      "features": [
+        "compact Amami rabbit with short rounded ears",
+        "deep haunch above tucked feet"
+      ],
+      "representativeComponent": "Amami-Oshima Island",
+      "componentScope": "COMPONENT",
+      "componentRef": "1574-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kinsakubaru_wildwood.jpg",
+      "title": "Kinsakubaru wildwood.jpg",
+      "author": "Navian",
+      "licence": "Public Domain",
+      "attribution": "Kinsakubaru wildwood.jpg — Navian, Public domain",
+      "features": [
+        "broad fern fronds"
+      ],
+      "representativeComponent": "Amami-Oshima Island",
+      "componentScope": "COMPONENT",
+      "componentRef": "1574-001"
+    }
+  ]
+}

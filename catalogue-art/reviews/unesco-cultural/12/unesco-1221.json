@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1221",
+  "placeSha256": "58686b45d280241bdf99dda298d5b9a0f764b2f8205edc2c358ae7eec62d4fcf",
+  "briefSha256": "19874cd01f1bf3e103b301d43fe005dce204652fb45bc6992b30544e33a53aaa",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1221-001",
+    "rationale": "Rideau Canal (1221-001) — The repeated gates make the drop between the canal and Ottawa River visible."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2009_Ottawa_Rideau_locks.jpg",
+      "title": "2009 Ottawa Rideau locks.jpg",
+      "author": "Nicholas Hartmann",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2009 Ottawa Rideau locks.jpg — Nicholas Hartmann, CC BY-SA 4.0",
+      "features": [
+        "descending masonry chambers",
+        "paired mitre gates",
+        "stone building to the left"
+      ],
+      "representativeComponent": "Rideau Canal (1221-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1221-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rideau_Canal_Locks.JPG",
+      "title": "Rideau Canal Locks.JPG",
+      "author": "Snowjam",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rideau Canal Locks.JPG — Snowjam, CC BY-SA 3.0",
+      "features": [
+        "descending masonry chambers",
+        "paired mitre gates",
+        "stone building to the left"
+      ],
+      "representativeComponent": "Rideau Canal (1221-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1221-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bytown_Museum.JPG",
+      "title": "Bytown Museum.JPG",
+      "author": "SimonP at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bytown Museum.JPG — SimonP at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "stone building to the left"
+      ],
+      "representativeComponent": "Rideau Canal (1221-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1221-001"
+    }
+  ]
+}

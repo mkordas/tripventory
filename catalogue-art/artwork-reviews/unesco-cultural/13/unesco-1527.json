@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1527",
+    "svgSha256": "379dfed1594876016fd079d3a9e03640b72d19eac221b796f109a3d8ff9a9ec3",
+    "placeSha256": "3196ed9ceb3d6e015f9f3529ae60c9fa2f9511e97180aba186b71c6683d84f9b",
+    "briefSha256": "199939d6cbe675799b09825e5b5438b2597b2cb3f760250935df3068cb553a58",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "48e58faf4117e5a704736769ed1310706c21456e1ea489c407b55a60dc817238",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8225806451612904,
+        "nearestArtKey": "unesco-886",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "upright ivory figurine with raised feline muzzle",
+            "incised upper arm",
+            "irregular Hohlenstein-Stadel cave opening"
+        ],
+        "notes": "The upright ivory figure has a raised feline profile and transverse cuts on its hanging arm. An uneven rocky arch frames the dark cave mouth behind it.",
+        "inputBinding": [
+            "379dfed1594876016fd079d3a9e03640b72d19eac221b796f109a3d8ff9a9ec3",
+            "3196ed9ceb3d6e015f9f3529ae60c9fa2f9511e97180aba186b71c6683d84f9b",
+            "199939d6cbe675799b09825e5b5438b2597b2cb3f760250935df3068cb553a58",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "48e58faf4117e5a704736769ed1310706c21456e1ea489c407b55a60dc817238",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "deep receding aisle of paired classical columns",
+                    "historic water tower silhouette",
+                    "upright ivory figurine with raised feline muzzle",
+                    "polygonal fountain house with tall pointed windows",
+                    "square crossing tower with a steep pyramidal cap"
+                ],
+                "selectedCandidate": "upright ivory figurine with raised feline muzzle",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "upright ivory figurine with raised feline muzzle",
+                "inputBinding": [
+                    "379dfed1594876016fd079d3a9e03640b72d19eac221b796f109a3d8ff9a9ec3",
+                    "3196ed9ceb3d6e015f9f3529ae60c9fa2f9511e97180aba186b71c6683d84f9b",
+                    "199939d6cbe675799b09825e5b5438b2597b2cb3f760250935df3068cb553a58",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "48e58faf4117e5a704736769ed1310706c21456e1ea489c407b55a60dc817238",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "51ff12c8be0a51b49d3a0d309f77ab1c0f4079e85d2f69055e0e1844722f3ef7"
+            }
+        ]
+    }
+}

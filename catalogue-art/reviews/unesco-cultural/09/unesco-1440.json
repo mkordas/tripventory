@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1440",
+  "placeSha256": "6b2ae59d357c875d0e3cee10b06f725af358687dd8d9dcffc498b9dc2d7996e6",
+  "briefSha256": "d00630d0dc11f80d56e4b34f203da81778548b618d41ad936c015b75e8ba0ac1",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Burkhan_Khaldun_mount2.jpg",
+      "title": "Burkhan Khaldun mount2.jpg",
+      "author": "Ganzorig Gavaa",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Burkhan Khaldun mount2.jpg — Ganzorig Gavaa, CC BY-SA 2.0",
+      "features": [
+        "broad snow-covered crown with a long right shoulder",
+        "dark forested folds",
+        "open snowy valley between bare shrubs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Burkhan_Khaldun_mount3.jpg",
+      "title": "Burkhan Khaldun mount3.jpg",
+      "author": "Ganzorig Gavaa",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Burkhan Khaldun mount3.jpg — Ganzorig Gavaa, CC BY-SA 2.0",
+      "features": [
+        "dark forested folds",
+        "open snowy valley between bare shrubs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
