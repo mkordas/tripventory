@@ -331,7 +331,7 @@ internal fun PulseRotation(
                         .testTag("radar-times").clickable(role = Role.Button) { utc = !utc }.padding(vertical = 8.dp)) {
                         Text(label("scheduled_out") + "  " + stamp(departure), style = type.bodySmall, color = colors.onSurfaceVariant)
                         if (fix != null) Text(label("fix") + "  " + stamp(fix), style = type.bodySmall, color = colors.onSurfaceVariant)
-                        Text(if (utc) "UTC  →  $zone" else "$zone  →\u00a0UTC", style = type.labelMedium, color = colors.primary)
+                        Text(if (utc) "UTC  ·  $zone" else "$zone  ·\u00a0UTC", style = type.labelMedium, color = colors.primary)
                     }
                 }
             }
