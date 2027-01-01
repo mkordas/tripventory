@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextAviation
+import io.tripventory.compose.UiTextCountryProfile
 import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
@@ -36,8 +37,8 @@ internal fun MobileComparison(
     api: TravelDataApi, state: MobileState, key: String, directory: TravellerDirectory, advice: Advice,
 ) {
     val strings = LocalUiStrings.current
-    fun duration(days: Int) = strings.text(
-        if (days == 1) UiTextAviation.FLIGHTD_AGE_DAY_ONE else UiTextAviation.FLIGHTD_AGE_DAY_MANY, days)
+    fun duration(days: Int) = if (days == 1) strings.text(UiTextAviation.FLIGHTD_AGE_DAY_ONE, days)
+        else "${strings.integer(days.toLong())} ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}"
     val focus = LocalFocusManager.current
     val uri = LocalUriHandler.current
     var extra by state.stops
