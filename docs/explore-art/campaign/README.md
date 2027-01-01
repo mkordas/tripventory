@@ -28,7 +28,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 16 | TV-852 | unesco-cultural/08 | 40 | 40 | 40 | 40 | 40 | [Approved](16/approval.json) · [Ticket](../../implementation/status/TV-852.md) |
 | 17 | TV-853 | unesco-cultural/09 | 40 | 40 | 40 | 40 | 7 | [6 new approved, 33 pending](17/approval-G5-01.json) · [Ticket](../../implementation/status/TV-853.md) |
 | 18 | TV-854 | unesco-cultural/10 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-854.md) |
-| 19 | TV-855 | unesco-cultural/11 | 40 | 1 | 1 | 1 | 1 | Pending |
+| 19 | TV-855 | unesco-cultural/11 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-855.md) |
 | 20 | TV-856 | unesco-cultural/12 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 21 | TV-857 | unesco-cultural/13 | 40 | 2 | 2 | 2 | 2 | Pending |
 | 22 | TV-858 | unesco-cultural/14 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -344,3 +344,7 @@ Publication of TV-850 onward is pending. Local evidence remains under the number
 - 73 JVM tests passed. The preview resolves 599 keys and opens 83 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv854-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 The revised Sarazm icon keeps rear partitions visible. The view of Kuk uses a NASA satellite reference for its setting and a schematic study of field drains based on the cited text. At Kaesong the first two reviewers read the pavilion as a double roof. A continuous eave and open timber bays clarified the gate on attempt three. All 40 new illustrations passed G1–G4. JVM map and card previews show Kathmandu Valley, Batad, Ayutthaya and Huế. Revalidated all 17 earlier shards.
+
+## TV-855
+
+Preparing 39 new drawings.
