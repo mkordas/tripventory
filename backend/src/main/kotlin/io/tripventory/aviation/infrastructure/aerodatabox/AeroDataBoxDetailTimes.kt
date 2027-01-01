@@ -102,8 +102,10 @@ internal class AeroDataBoxDetailTimes(
         item: JsonNode, arrival: JsonNode, landing: Instant?, start: Instant, now: Instant,
     ): Instant? {
         if (item.text("status")?.uppercase() !in setOf("ARRIVED", "LANDED")) return null
-        val qualities = arrival.path("quality").takeIf { it.isArray }
-            ?.map { it.asText().uppercase() }.orEmpty()
+        // Jackson 3 JsonNode.map is scalar mapping, not iterable mapping.
+        // Reject malformed elements instead of coercing arrays/objects.
+        val qualities = arrival.path("quality").takeIf { it.isArray && it.all { node -> node.isString } }
+            ?.values()?.map { it.asString().uppercase() }.orEmpty()
         if ("LIVE" !in qualities || "APPROXIMATE" in qualities) return null
         val updated = item.text("lastUpdatedUtc")?.let {
             runCatching { OffsetDateTime.parse(it.trim().replace(' ', 'T')).toInstant() }.getOrNull()

@@ -66,6 +66,9 @@ class AeroDataBoxDetailTimesTest {
             completed.replace("Arrived", "Departed"),
             completed.replace("""["Live"]""", """["Live","Approximate"]"""),
             completed.replace("""["Live"]""", """["Basic"]"""),
+            completed.replace("""["Live"]""", """["Live",{}]"""),
+            completed.replace("""["Live"]""", """[["Live"]]"""),
+            completed.replace("""["Live"]""", """"Live""""),
             completed.replace("03:20Z", "03:09Z"),
             completed.replace(""""runwayTime":{"utc":"2024-01-03T03:10Z"},""", ""),
         )) assertNull(assertNotNull(lookup(unconfirmed)).confirmedRunwayArrivalUtc)
