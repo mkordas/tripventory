@@ -45,7 +45,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 33 | TV-872 | unesco-cultural/19 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-872.md) |
 | 34 | TV-873 | unesco-cultural/20 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-873.md) |
 | 35 | TV-874 | unesco-cultural/21 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-874.md) |
-| 36 | TV-875 | unesco-cultural/22 | 39 | 0 | 0 | 0 | 0 | Pending |
+| 36 | TV-875 | unesco-cultural/22 | 39 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-875.md) |
 | 37 | TV-876 | unesco-cultural/23 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 38 | TV-877 | unesco-cultural/24 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 39 | TV-878 | unesco-cultural/25 | 39 | 0 | 0 | 0 | 0 | Pending |
@@ -539,3 +539,7 @@ Moved the crossing roads forward in Beemster. Changed Malbork’s aerial courtya
 - 73 JVM tests passed. The preview resolves 1273 keys and opens 151 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv874-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Independent comparison led to a blunter isolated rock pillar in the Marquesas and a taller, narrower Bârsana spire with open belfry. The revised shoreline also cleared a cross-shard silhouette collision. Both revised artworks passed repeat factual inspection. All 39 passed blind recognition. The JVM map and detail review covered Toruń, Zamość, Porto and Bom Jesus do Monte. All 34 preceding shards validated.
+
+## TV-875
+
+Preparing 39 new drawings.
