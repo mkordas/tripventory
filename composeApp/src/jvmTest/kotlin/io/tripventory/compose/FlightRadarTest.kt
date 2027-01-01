@@ -64,6 +64,8 @@ class FlightRadarTest {
         val state = PulseStateDto(flight.id, flight.rowVersion, revision = 4,
             preferences = PulsePreferencesDto(enabled = true), reading = data)
         session.applyState(flight, state)
+        session.applyBatchRow(flight, state.copy(reading = null), atRequest = null)
+        assertEquals("SYN-TH", session[flight]?.registration)
         session.record(flight, data.copy(assignmentRevision = 1, registration = "SYN-B", receivedAtUtc = "2030-01-03T17:35:00Z"))
         assertEquals("SYN-TH", session[flight]?.registration)
         session.applyState(flight, state.copy(reading = data.copy(registration = null)))

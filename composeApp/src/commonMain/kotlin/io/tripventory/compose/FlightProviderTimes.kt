@@ -36,10 +36,10 @@ internal fun FlightProviderTimes(
         val scope = rememberCoroutineScope()
         val consent = session?.states?.get(flight.id)?.revision
         var times by remember(consent) { mutableStateOf<FlightDetailTimesDto?>(null) }
-        var waiting by remember(consent) { mutableStateOf(false) }
-        var loading by remember { mutableStateOf(false) }
-        var unavailable by remember { mutableStateOf(false) }
         val reading = session?.get(flight)
+        var waiting by remember(consent, reading?.received) { mutableStateOf(false) }
+        var loading by remember { mutableStateOf(false) }
+        var unavailable by remember(consent, reading?.received) { mutableStateOf(false) }
         val changes = reading?.changes.orEmpty()
         val now = pulseClock()
         val watched = session?.states?.get(flight.id)

@@ -20,6 +20,12 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
     var hydrated by mutableStateOf(false)
     val states = mutableStateMapOf<String, PulseStateDto>()
 
+    fun applyBatchRow(flight: SavedFlightOption, state: PulseStateDto, atRequest: PulseReading?) {
+        // An empty response has no observation clock. Never let it erase a later manual refresh.
+        if (state.preferences.enabled && state.reading == null && get(flight) !== atRequest) return
+        applyState(flight, state)
+    }
+
     fun applyState(flight: SavedFlightOption, state: PulseStateDto) {
         if (state.flightId != flight.id || versions[flight.id] != state.segmentVersion ||
             (states[flight.id]?.revision ?: 0) > state.revision) return
@@ -131,6 +137,7 @@ internal fun rememberPulseSession(account: String, allowed: Boolean, history: Li
             val flights = history.associateBy { it.id }
             while (true) {
                 val revisions = session.states.mapValues { it.value.revision }
+                val before = flights.mapValues { session[it.value] }
                 val batch = try {
                     api?.pulseBatch() ?: return@LaunchedEffect
                 } catch (e: CancellationException) { throw e } catch (_: Exception) { break }
@@ -143,7 +150,7 @@ internal fun rememberPulseSession(account: String, allowed: Boolean, history: Li
                     }
                 }
                 batch.flights.forEach { state ->
-                    flights[state.flightId]?.let { session.applyState(it, state) }
+                    flights[state.flightId]?.let { session.applyBatchRow(it, state, before[it.id]) }
                 }
                 session.hydrated = true
                 if (rows.values.none { it.preferences.enabled && it.monitoringAvailable }) break
