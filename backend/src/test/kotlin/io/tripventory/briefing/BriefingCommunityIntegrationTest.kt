@@ -45,6 +45,7 @@ import java.util.concurrent.TimeUnit
 @Transactional
 class BriefingCommunityIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var catalogue: AirportBriefingCatalogueSource
     @Autowired private lateinit var transactionManager: PlatformTransactionManager
 
     companion object {
@@ -112,21 +113,91 @@ class BriefingCommunityIntegrationTest {
     @Test
     fun `omitted Speedtest platform and explicit default share one atomic result identity`() {
         val user = UUID.randomUUID()
-        val svc = BriefingCommunityService(jdbc, BriefingFeatureFlags(), Clock.systemUTC())
-        val req = WifiSpeedReportRequestDto("KRK", "synthetic", externalProvider = "Speedtest",
+        val svc = BriefingCommunityService(jdbc, BriefingFeatureFlags(), Clock.systemUTC(), catalogue)
+        val req = WifiSpeedReportRequestDto("ALC", "alc-aena-free-wifi", externalProvider = "Speedtest",
             externalResultId = "98765432109876543210")
         svc.submitWifiReport(user, req)
         assertThrows(ConflictException::class.java) { svc.submitWifiReport(user, req) }
         assertThrows(ConflictException::class.java) {
             svc.submitWifiReport(UUID.randomUUID(), req.copy(externalProvider = "speedtest", externalPlatform = "a"))
         }
-        assertEquals(1, svc.getWifiAggregates("KRK").single().reportCount)
+        val suppressed = svc.getWifiAggregates("ALC").single()
+        assertFalse(suppressed.publishable)
+        assertNull(suppressed.reportCount)
+        assertNull(suppressed.uniquePersons)
+        assertNull(suppressed.updatedAt)
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM wifi_speed_reports WHERE external_result_id = ?", Int::class.java, req.externalResultId))
+    }
+
+    @Test
+    fun `community feedback ignores non-flown baggage and reduces wifi repeated submissions to one per person`() {
+        val clock = Clock.fixed(Instant.parse("2027-01-01T12:00:00Z"), ZoneOffset.UTC)
+        val svc = BriefingCommunityService(jdbc, BriefingFeatureFlags(), clock, catalogue)
+        val repeater = UUID.randomUUID()
+        assertThrows(IllegalArgumentException::class.java) {
+            svc.submitWifiReport(repeater, WifiSpeedReportRequestDto("ALC", "alc-aena-free-wifi", packetLossPct = 101.0))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            svc.submitWifiReport(repeater, WifiSpeedReportRequestDto("ALC", "alc-aena-free-wifi", downloadMbps = -1.0))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            svc.submitWifiReport(repeater, WifiSpeedReportRequestDto("ALC", "alc-aena-free-wifi", measuredAt = "2028-01-01T10:00:00Z"))
+        }
+        repeat(10) {
+            svc.submitWifiReport(repeater, WifiSpeedReportRequestDto("ALC", "alc-aena-free-wifi", downloadMbps = 1000.0, latencyDownMs = 123.0))
+        }
+        repeat(4) {
+            svc.submitWifiReport(UUID.randomUUID(), WifiSpeedReportRequestDto("ALC", "alc-aena-free-wifi", downloadMbps = 10.0))
+        }
+        val wifi = svc.getWifiAggregates("ALC").single()
+        assertTrue(wifi.publishable)
+        assertEquals(14, wifi.reportCount)
+        assertEquals(5, wifi.uniquePersons)
+        assertEquals(10.0, wifi.medianDownloadMbps)
+        assertEquals(208.0, wifi.meanDownloadMbps)
+        assertNull(wifi.medianLatencyDownMs) // Only one distinct traveller measured it.
+
+        repeat(4) {
+            svc.upsertBaggageReport(UUID.randomUUID(), BaggageCheckReportRequestDto("RZE", "FR", "2027-01-01", "FR${100 + it}", dimensionChecked = "YES"))
+        }
+        svc.upsertBaggageReport(UUID.randomUUID(), BaggageCheckReportRequestDto("RZE", "FR", "2027-01-01", "FR200", bagType = "NO_HAND_LUGGAGE", dimensionChecked = "YES"))
+        svc.upsertBaggageReport(UUID.randomUUID(), BaggageCheckReportRequestDto("RZE", "FR", "2027-01-01", "FR201", bagType = "DID_NOT_FLY", dimensionChecked = "YES"))
+        assertFalse(svc.getBaggageAggregates("RZE").single().publishable)
+    }
+
+    @Test
+    fun `wifi identifiers are scoped to the evidence backed airport catalogue and legacy private keys never leak`() {
+        val clock = Clock.fixed(Instant.parse("2027-01-01T12:00:00Z"), ZoneOffset.UTC)
+        val owner = UUID.randomUUID()
+        val svc = BriefingCommunityService(jdbc, BriefingFeatureFlags(ownerUserIdsRaw = owner.toString()), clock, catalogue)
+        val privateId = "unknown-private-network-person-example"
+        assertThrows(IllegalArgumentException::class.java) {
+            svc.submitWifiReport(owner, WifiSpeedReportRequestDto("ALC", privateId, downloadMbps = 1.0))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            svc.submitWifiReport(owner, WifiSpeedReportRequestDto("ALC", "mxp-public-free", downloadMbps = 1.0))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            svc.submitWifiReport(owner, WifiSpeedReportRequestDto("KRK", "alc-aena-free-wifi", downloadMbps = 1.0))
+        }
+        // Simulate existing rows from before the guard, including a pinned owner and >=5 reporters.
+        repeat(5) { i ->
+            jdbc.update("""
+                INSERT INTO wifi_speed_reports(id, user_id, airport_iata, network_id, download_mbps,
+                    is_owner_verified, measured_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """.trimIndent(), UUID.randomUUID(), if (i == 0) owner else UUID.randomUUID(), "ALC", privateId,
+                2.0, i == 0, java.sql.Timestamp.from(clock.instant()))
+        }
+        svc.submitWifiReport(owner, WifiSpeedReportRequestDto("ALC", "alc-aena-free-wifi", downloadMbps = 10.0))
+        assertEquals(listOf("alc-aena-free-wifi"), svc.getWifiAggregates("ALC").map { it.networkId })
+        assertNull(svc.getWifiAggregates("ALC").single().reportCount)
+        assertEquals(10.0, svc.getWifiAggregates("ALC").single().ownerPinnedReport?.downloadMbps)
     }
 
     @Test
     fun `concurrent undo removes only one visit and cannot decrement another visit`() {
         val user = UUID.randomUUID()
-        val svc = BriefingCommunityService(jdbc, BriefingFeatureFlags(), Clock.systemUTC())
+        val svc = BriefingCommunityService(jdbc, BriefingFeatureFlags(), Clock.systemUTC(), catalogue)
         val transactions = TransactionTemplate(transactionManager).apply {
             propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
         }
@@ -188,7 +259,7 @@ class BriefingCommunityIntegrationTest {
         val normalUser = UUID.randomUUID()
         val clock = Clock.fixed(Instant.parse("2027-01-01T12:00:00Z"), ZoneOffset.UTC)
         val flags = BriefingFeatureFlags(ownerUserIdsRaw = ownerId.toString())
-        val svc = BriefingCommunityService(jdbc, flags, clock)
+        val svc = BriefingCommunityService(jdbc, flags, clock, catalogue)
 
         // 1. Lounge Access CRUD & visit confirm/undo
         val created = svc.upsertLoungeAccess(normalUser, UserLoungeAccessDto(program = "PRIORITY_PASS", alias = "My PP", visitsLimit = 5))
@@ -212,6 +283,9 @@ class BriefingCommunityIntegrationTest {
         assertEquals(reportId, sameId)
         val under5 = svc.getBaggageAggregates("KRK").single()
         assertFalse(under5.publishable)
+        assertNull(under5.uniquePersons)
+        assertNull(under5.uniqueDepartures)
+        assertNull(under5.uniqueDays)
         assertNull(under5.dimensionYes)
 
         repeat(4) { i ->
@@ -256,6 +330,10 @@ class BriefingCommunityIntegrationTest {
         val wifiAgg = svc.getWifiAggregates("MXP").single()
         assertNotNull(wifiAgg.ownerPinnedReport)
         assertEquals(16.5, wifiAgg.ownerPinnedReport?.downloadMbps)
+        assertNull(wifiAgg.reportCount)
+        assertNull(wifiAgg.uniquePersons)
+        // An old owner pin does not remain verified after that account is removed from configuration.
+        assertNull(BriefingCommunityService(jdbc, BriefingFeatureFlags(), clock, catalogue).getWifiAggregates("MXP").single().ownerPinnedReport)
         assertFalse(wifiAgg.ownerPinnedReport!!.measurementExpired)
 
         // 5. Moderation: non-owner denied, owner succeeds with optimistic locking

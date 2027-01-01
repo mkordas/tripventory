@@ -20,7 +20,7 @@ enum class FlightScope { DOMESTIC, INTERNATIONAL, UNKNOWN }
 enum class BriefingContextKind { CITY_ARRIVAL, OVERNIGHT_ARRIVAL, TRANSIT, DEPARTURE }
 enum class BriefingPhase { OVER_7D, D7_TO_24H, H24_TO_4H, UNDER_4H, AT_AIRPORT, BOARDING, TRANSFER, ARRIVED, POST_FLIGHT }
 enum class DecisionCertainty { CONFIRMED, CONDITIONAL, UNKNOWN, CONFLICT }
-enum class LoungeMatchStatus { ELIGIBLE, EXCLUDED, UNKNOWN_ZONE, PAID_ONLY, NO_ACCESS_CONFIGURED, CLOSED }
+enum class LoungeMatchStatus { ELIGIBLE, EXCLUDED, UNKNOWN_ZONE, PAID_ONLY, NO_ACCESS_CONFIGURED, CONDITIONAL, CLOSED }
 
 data class FlightContext(
     val segmentId: String,
@@ -142,18 +142,21 @@ object LiquidsSecurityResolver {
         if (termMatches.isEmpty()) {
             return LiquidsResolution("UNKNOWN", null, null, null, null, null)
         }
+        fun restrictions(rule: SecurityRuleDto) = listOf(
+            rule.containerLimitMl, rule.totalLimitMl, rule.bagCapacityMl,
+            rule.requiresTransparentBag, rule.removeLiquids, rule.removeElectronics,
+        )
         val queueMatches = if (!queue.isNullOrBlank()) {
             val exactQ = termMatches.filter { it.queue.equals(queue, ignoreCase = true) }
-            if (exactQ.isNotEmpty()) exactQ else termMatches.filter { it.queue == "STANDARD" }
+            if (exactQ.isNotEmpty()) exactQ else termMatches.filter { it.queue.equals("ALL", ignoreCase = true) }
         } else {
-            val distinctLimits = termMatches.map { it.containerLimitMl }.distinct()
-            if (distinctLimits.size > 1) {
+            if (termMatches.map(::restrictions).distinct().size > 1) {
                 return LiquidsResolution("VARIANT_SELECTION_NEEDED", null, null, null, null, null, candidateRuleIds = termMatches.map { it.id }.sorted())
             }
             termMatches
         }
         if (queueMatches.isEmpty()) {
-            return LiquidsResolution("UNKNOWN", null, null, null, null, null)
+            return LiquidsResolution("VARIANT_SELECTION_NEEDED", null, null, null, null, null, candidateRuleIds = termMatches.map { it.id }.sorted())
         }
         val mostSpecific = queueMatches.maxByOrNull { r ->
             (if (!r.terminal.equals("all", true)) 2 else 0) + (if (!r.queue.equals("STANDARD", true)) 1 else 0)
@@ -161,7 +164,7 @@ object LiquidsSecurityResolver {
         val sameSpecificity = queueMatches.filter {
             it.terminal.equals(mostSpecific.terminal, true) && it.queue.equals(mostSpecific.queue, true)
         }
-        if (sameSpecificity.map { it.containerLimitMl }.distinct().size > 1) {
+        if (sameSpecificity.map(::restrictions).distinct().size > 1) {
             return LiquidsResolution("CONFLICT", null, null, null, null, null, candidateRuleIds = sameSpecificity.map { it.id }.sorted())
         }
         return LiquidsResolution(
@@ -232,90 +235,105 @@ object LoungeMatcher {
         visitLocalTime: String? = null,
     ): List<LoungeMatch> {
         val activeCards = userAccess.filter { card ->
-            card.active && (card.validTo?.let { runCatching { LocalDate.parse(it) >= asOfDate }.getOrDefault(false) } ?: true)
+            card.active &&
+                (card.validFrom?.let { runCatching { LocalDate.parse(it) <= asOfDate }.getOrDefault(false) } ?: true) &&
+                (card.validTo?.let { runCatching { LocalDate.parse(it) >= asOfDate }.getOrDefault(false) } ?: true)
         }
         return lounges.sortedBy { it.branchId }.map { lounge ->
-            // Terminal check
-            if (!flightTerminal.isNullOrBlank() && !lounge.terminal.equals(flightTerminal, ignoreCase = true)) {
-                return@map LoungeMatch(lounge.branchId, lounge.name, lounge.terminal, LoungeMatchStatus.EXCLUDED, "WRONG_TERMINAL")
+            fun result(status: LoungeMatchStatus, reason: String) =
+                LoungeMatch(lounge.branchId, lounge.name, lounge.terminal, status, reason)
+
+            val terminal = flightTerminal?.trim()
+            if (terminal.isNullOrEmpty() || lounge.terminal.isBlank() || lounge.terminal.equals("unspecified", true)) {
+                return@map result(LoungeMatchStatus.UNKNOWN_ZONE, "CHECK_TERMINAL")
             }
-            // Zone check (e.g., Pergolesi Classic Lounge non-Schengen)
+            if (!lounge.terminal.equals(terminal, true) && !lounge.terminal.equals("all", true)) {
+                return@map result(LoungeMatchStatus.EXCLUDED, "WRONG_TERMINAL")
+            }
+            if (lounge.zone.uppercase() !in setOf("AIRSIDE", "LANDSIDE", "MIXED") || zone == FlightBorderZone.UNKNOWN) {
+                return@map result(LoungeMatchStatus.UNKNOWN_ZONE, "CHECK_ZONE")
+            }
             when (lounge.borderZone.uppercase()) {
-                "NON_SCHENGEN" -> if (zone == FlightBorderZone.SCHENGEN || zone == FlightBorderZone.DOMESTIC) {
-                    return@map LoungeMatch(lounge.branchId, lounge.name, lounge.terminal, LoungeMatchStatus.EXCLUDED, "WRONG_ZONE_NON_SCHENGEN")
-                } else if (zone == FlightBorderZone.UNKNOWN) {
-                    return@map LoungeMatch(lounge.branchId, lounge.name, lounge.terminal, LoungeMatchStatus.UNKNOWN_ZONE, "CHECK_ZONE")
+                "NON_SCHENGEN" -> {
+                    if (zone == FlightBorderZone.SCHENGEN || zone == FlightBorderZone.DOMESTIC) {
+                        return@map result(LoungeMatchStatus.EXCLUDED, "WRONG_ZONE_NON_SCHENGEN")
+                    }
+                    if (zone != FlightBorderZone.NON_SCHENGEN) return@map result(LoungeMatchStatus.UNKNOWN_ZONE, "CHECK_ZONE")
                 }
-                "SCHENGEN" -> if (zone == FlightBorderZone.NON_SCHENGEN) {
-                    return@map LoungeMatch(lounge.branchId, lounge.name, lounge.terminal, LoungeMatchStatus.EXCLUDED, "WRONG_ZONE_SCHENGEN")
-                } else if (zone == FlightBorderZone.UNKNOWN) {
-                    return@map LoungeMatch(lounge.branchId, lounge.name, lounge.terminal, LoungeMatchStatus.UNKNOWN_ZONE, "CHECK_ZONE")
+                "SCHENGEN" -> {
+                    if (zone == FlightBorderZone.NON_SCHENGEN) return@map result(LoungeMatchStatus.EXCLUDED, "WRONG_ZONE_SCHENGEN")
+                    if (zone !in setOf(FlightBorderZone.SCHENGEN, FlightBorderZone.DOMESTIC)) return@map result(LoungeMatchStatus.UNKNOWN_ZONE, "CHECK_ZONE")
                 }
-            }
-            // Hours check (supports overnight ranges crossing midnight, e.g. 20:00-02:00)
-            if (!visitLocalTime.isNullOrBlank() && !lounge.hoursLocal.isNullOrBlank()) {
-                if (!isOpenAt(lounge.hoursLocal, visitLocalTime)) {
-                    return@map LoungeMatch(lounge.branchId, lounge.name, lounge.terminal, LoungeMatchStatus.CLOSED, "CLOSED_AT_VISIT")
+                "DOMESTIC" -> if (zone != FlightBorderZone.DOMESTIC) return@map result(LoungeMatchStatus.EXCLUDED, "WRONG_ZONE_DOMESTIC")
+                "INTERNATIONAL" -> {
+                    if (zone == FlightBorderZone.DOMESTIC) return@map result(LoungeMatchStatus.EXCLUDED, "WRONG_ZONE_INTERNATIONAL")
+                    if (zone == FlightBorderZone.NOT_APPLICABLE) return@map result(LoungeMatchStatus.UNKNOWN_ZONE, "CHECK_ZONE")
                 }
+                "MIXED", "ALL", "NOT_APPLICABLE" -> Unit
+                else -> return@map result(LoungeMatchStatus.UNKNOWN_ZONE, "CHECK_ZONE")
             }
-            if (activeCards.isEmpty()) {
-                val hasPay = lounge.programs.any { it.program == "PAY_PER_USE" }
-                return@map LoungeMatch(
-                    lounge.branchId,
-                    lounge.name,
-                    lounge.terminal,
-                    if (hasPay) LoungeMatchStatus.PAID_ONLY else LoungeMatchStatus.NO_ACCESS_CONFIGURED,
-                    if (hasPay) "PAY_PER_USE_ONLY" else "NO_ACCESS_CONFIGURED",
-                    estimatedCostAmount = lounge.walkupPriceAmount?.toDoubleOrNull(),
-                    estimatedCostCurrency = lounge.walkupPriceCurrency,
-                )
-            }
-            // Match best eligible card: prefer unlimited or lower cost over consuming limited visits
-            val acceptedPrograms = lounge.programs.map { it.program.uppercase() }.toSet()
-            val usableCards = activeCards.filter { card ->
-                card.program.uppercase() in acceptedPrograms &&
-                    (card.visitsLimit == null || card.visitsLimit < 0 || card.visitsUsed < card.visitsLimit)
-            }
-            if (usableCards.isNotEmpty()) {
-                val best = usableCards.sortedWith(
-                    compareBy<UserLoungeAccessDto> { if (it.visitsLimit != null && it.visitsLimit > 0) 1 else 0 }
-                        .thenBy { it.alias }
-                ).first()
-                return@map LoungeMatch(
-                    lounge.branchId,
-                    lounge.name,
-                    lounge.terminal,
-                    LoungeMatchStatus.ELIGIBLE,
-                    "ELIGIBLE_BY_CARD",
-                    accessId = best.id,
-                    estimatedCostAmount = 0.0,
-                    usesLimitedVisit = best.visitsLimit != null && best.visitsLimit > 0,
-                )
-            }
-            val exhausted = activeCards.any { it.program.uppercase() in acceptedPrograms }
-            if (exhausted) {
-                return@map LoungeMatch(lounge.branchId, lounge.name, lounge.terminal, LoungeMatchStatus.EXCLUDED, "NO_VISITS_LEFT")
-            }
-            val hasPay = lounge.programs.any { it.program == "PAY_PER_USE" }
-            LoungeMatch(
-                lounge.branchId,
-                lounge.name,
-                lounge.terminal,
-                if (hasPay) LoungeMatchStatus.PAID_ONLY else LoungeMatchStatus.EXCLUDED,
-                if (hasPay) "PAY_PER_USE_ONLY" else "PROGRAM_NOT_ACCEPTED",
+
+            val openAtVisit = lounge.hoursLocal?.let { hours -> visitLocalTime?.let { isOpenAt(hours, it) } }
+            if (openAtVisit == false) return@map result(LoungeMatchStatus.CLOSED, "CLOSED_AT_VISIT")
+
+            val paymentOffered = lounge.programs.any { it.program.equals("PAY_PER_USE", true) && !it.linkOnly }
+            fun payOr(status: LoungeMatchStatus, reason: String) = LoungeMatch(
+                lounge.branchId, lounge.name, lounge.terminal,
+                if (paymentOffered) LoungeMatchStatus.PAID_ONLY else status,
+                if (paymentOffered) "PAY_PER_USE_ONLY" else reason,
                 estimatedCostAmount = lounge.walkupPriceAmount?.toDoubleOrNull(),
                 estimatedCostCurrency = lounge.walkupPriceCurrency,
             )
+            if (activeCards.isEmpty()) return@map payOr(LoungeMatchStatus.NO_ACCESS_CONFIGURED, "NO_ACCESS_CONFIGURED")
+
+            // A directory link does not establish acceptance under the traveller's particular membership.
+            fun references(card: UserLoungeAccessDto) = lounge.programs.filter {
+                it.program.equals(card.program, true) && !it.program.equals("PAY_PER_USE", true)
+            }
+            val matched = activeCards.filter { card ->
+                references(card).any { ref -> !ref.linkOnly && (ref.variant == null || ref.variant.equals(card.variant, true)) }
+            }
+            val usable = matched.filter { card ->
+                card.visitsLimit?.let { it == -1 || it > 0 && card.visitsUsed in 0 until it } == true
+            }
+            if (usable.isNotEmpty()) {
+                val best = usable.sortedWith(
+                    compareBy<UserLoungeAccessDto> { if (it.visitsLimit == -1) 0 else 1 }.thenBy { it.alias }
+                ).first()
+                return@map LoungeMatch(
+                    lounge.branchId, lounge.name, lounge.terminal,
+                    if (openAtVisit == true) LoungeMatchStatus.ELIGIBLE else LoungeMatchStatus.CONDITIONAL,
+                    if (openAtVisit == true) "ELIGIBLE_BY_CARD" else "CHECK_OPENING_HOURS",
+                    accessId = best.id,
+                    // A matching membership does not establish a zero cash price or guest entitlement.
+                    usesLimitedVisit = best.visitsLimit != null && best.visitsLimit > 0,
+                )
+            }
+            if (matched.any { it.visitsLimit == null }) return@map result(LoungeMatchStatus.CONDITIONAL, "CHECK_VISIT_ALLOWANCE")
+            if (matched.isNotEmpty()) return@map result(LoungeMatchStatus.EXCLUDED, "NO_VISITS_LEFT")
+            if (activeCards.any { card -> references(card).any { it.linkOnly || (it.variant != null && card.variant.isNullOrBlank()) } }) {
+                return@map result(LoungeMatchStatus.CONDITIONAL, "CHECK_PROGRAM_TERMS")
+            }
+            payOr(LoungeMatchStatus.EXCLUDED, "PROGRAM_NOT_ACCEPTED")
         }
     }
 
-    internal fun isOpenAt(range: String, hhmm: String): Boolean {
-        val m = Regex("""(\d{2}):(\d{2})\s*-\s*(\d{2}):(\d{2})""").find(range) ?: return true
-        val start = m.groupValues[1].toInt() * 60 + m.groupValues[2].toInt()
-        val end = m.groupValues[3].toInt() * 60 + m.groupValues[4].toInt()
-        val tm = Regex("""(\d{2}):(\d{2})""").find(hhmm) ?: return true
-        val cur = tm.groupValues[1].toInt() * 60 + tm.groupValues[2].toInt()
-        return if (start <= end) cur in start..end else (cur >= start || cur <= end)
+    /** Unknown or complex published hours are not proof that a lounge is open. */
+    internal fun isOpenAt(range: String, hhmm: String): Boolean? {
+        if (range.trim().equals("24/7", true)) return true
+        val m = Regex("""(\d{2}):(\d{2})\s*[-–]\s*(\d{2}):(\d{2})""").matchEntire(range.trim()) ?: return null
+        val tm = Regex("""(\d{2}):(\d{2})""").matchEntire(hhmm.trim()) ?: return null
+        fun minutes(hour: String, minute: String): Int? {
+            val h = hour.toInt()
+            val m = minute.toInt()
+            if (h !in 0..23 || m !in 0..59) return null
+            return h * 60 + m
+        }
+        val start = minutes(m.groupValues[1], m.groupValues[2]) ?: return null
+        val end = if (m.groupValues[3] == "24" && m.groupValues[4] == "00") 1440 else minutes(m.groupValues[3], m.groupValues[4]) ?: return null
+        val cur = minutes(tm.groupValues[1], tm.groupValues[2]) ?: return null
+        if (start == end) return null
+        return if (start < end) cur in start until end else (cur >= start || cur < end)
     }
 }
 

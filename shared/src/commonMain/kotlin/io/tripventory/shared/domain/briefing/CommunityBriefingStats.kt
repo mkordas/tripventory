@@ -76,13 +76,10 @@ object BaggageStatsCalculator {
                 airportIata = airportIata,
                 operatingAirline = operatingAirline,
                 windowDays = windowDays,
-                uniquePersons = uniquePersons,
-                uniqueDepartures = uniqueDepartures,
-                uniqueDays = uniqueDays,
                 publishable = false,
                 dimensionLabel = "INSUFFICIENT_DATA",
                 weightLabel = "INSUFFICIENT_DATA",
-                updatedAt = updatedAt,
+                // No exact counts or observation timestamp for a suppressed cohort.
             )
         }
 

@@ -36,6 +36,7 @@ class BriefingCommunityService(
     private val jdbc: JdbcTemplate,
     private val flags: BriefingFeatureFlags,
     private val clock: Clock,
+    private val catalogue: AirportBriefingCatalogueSource,
 ) {
     // --- Private Lounge Access & Visits ---
 
@@ -188,6 +189,18 @@ class BriefingCommunityService(
         return FlightTerminalAlertPrefDto(dto.enabled, lead, buffer)
     }
 
+    /** Only IDs in the packaged, evidence-backed airport catalogue are public grouping keys. */
+    private fun knownPublicWifiIds(iata: String): Set<String> {
+        val physicalAirportId = catalogue.airportIdFor(iata) ?: return emptySet()
+        val briefing = catalogue.briefingFor(iata, physicalAirportId) ?: return emptySet()
+        if (!briefing.iata.equals(iata, ignoreCase = true)) return emptySet()
+        val evidenceIds = briefing.evidence.map { it.id }.toSet()
+        return briefing.wifiNetworks.filter { network ->
+            network.networkId.isNotBlank() && network.evidenceIds.isNotEmpty() &&
+                network.evidenceIds.all { it in evidenceIds }
+        }.map { it.networkId }.toSet()
+    }
+
     // --- Community Baggage Check Reports & Public Aggregates ---
 
     @Transactional
@@ -252,6 +265,8 @@ class BriefingCommunityService(
             FROM baggage_check_reports
             WHERE airport_iata = ? AND local_departure_date >= ?
               AND NOT retracted AND moderation_status = 'APPROVED'
+              AND COALESCE(bag_type, '') NOT IN ('NO_HAND_LUGGAGE', 'DID_NOT_FLY')
+              AND local_departure_date <= ?
             ORDER BY updated_at ASC
             """.trimIndent(),
             { rs, _ ->
@@ -263,7 +278,7 @@ class BriefingCommunityService(
                     weight = runCatching { TriStateCheck.valueOf(rs.getString("weight_checked")) }.getOrDefault(TriStateCheck.UNKNOWN),
                 )
             },
-            iata.uppercase(), Date.valueOf(cutoff),
+            iata.uppercase(), Date.valueOf(cutoff), Date.valueOf(LocalDate.now(clock).plusDays(1)),
         )
         return rows.groupBy { it.first }
             .toSortedMap()
@@ -279,6 +294,10 @@ class BriefingCommunityService(
         val iata = req.airportIata.trim().uppercase()
         require(iata.matches(Regex("[A-Z0-9]{3}"))) { "Invalid airport IATA" }
         // Normalize the same identity for validation, persistence and the unique index.
+        require(req.networkId in knownPublicWifiIds(iata)) { "Unknown airport Wi-Fi network" }
+        val measurements = listOf(req.downloadMbps, req.uploadMbps, req.pingIdleMs, req.latencyDownMs, req.latencyUpMs, req.jitterMs)
+        require(measurements.all { it == null || it.isFinite() && it in 0.0..99_999_999.99 }) { "Invalid Wi-Fi measurement" }
+        require(req.packetLossPct?.let { it.isFinite() && it in 0.0..100.0 } != false) { "Invalid packet loss" }
         val provider = req.externalProvider?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
         val resultId = req.externalResultId?.trim()?.takeIf { it.isNotEmpty() }
         require((provider == null) == (resultId == null)) { "External provider and result ID must be supplied together" }
@@ -289,7 +308,10 @@ class BriefingCommunityService(
         require(resultId == null || resultId.length <= 64) { "External result ID too long" }
         val id = UUID.randomUUID()
         val now = Timestamp.from(clock.instant())
-        val measured = req.measuredAt?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: clock.instant()
+        val measured = req.measuredAt?.let {
+            requireNotNull(runCatching { Instant.parse(it) }.getOrNull()) { "Invalid measurement time" }
+        } ?: clock.instant()
+        require(!measured.isAfter(clock.instant().plusSeconds(300))) { "Measurement time is in the future" }
         val isOwnerVerified = flags.isOwner(userId.toString())
         val inserted = jdbc.update(
             """
@@ -321,6 +343,8 @@ class BriefingCommunityService(
 
     fun getWifiAggregates(iata: String, windowDays: Int = 90): List<WifiQualityAggregateDto> {
         if (!flags.wifiReports) return emptyList()
+        val knownIds = knownPublicWifiIds(iata.trim().uppercase())
+        if (knownIds.isEmpty()) return emptyList()
         val safeWindow = windowDays.takeIf { it in setOf(7, 30, 90) } ?: 90
         val cutoff = clock.instant().minus(safeWindow.toLong(), ChronoUnit.DAYS)
         data class Row(
@@ -337,7 +361,7 @@ class BriefingCommunityService(
             WHERE airport_iata = ? AND measured_at >= ?
               AND NOT retracted AND NOT is_vpn AND NOT is_cellular_excluded
               AND moderation_status = 'APPROVED'
-            ORDER BY measured_at DESC
+            ORDER BY measured_at DESC, id
             """.trimIndent(),
             { rs, _ ->
                 Row(
@@ -357,11 +381,12 @@ class BriefingCommunityService(
                     loginNotes = rs.getString("login_notes"),
                 )
             },
-            iata.uppercase(), Timestamp.from(cutoff),
+            iata.trim().uppercase(), Timestamp.from(cutoff),
         )
         val now = clock.instant()
-        return rows.groupBy { it.networkId }.toSortedMap().map { (netId, list) ->
-            val ownerRow = list.firstOrNull { it.isOwner }
+        // Legacy or malicious rows remain private even when at least five people submitted them.
+        return rows.filter { it.networkId in knownIds }.groupBy { it.networkId }.toSortedMap().map { (netId, list) ->
+            val ownerRow = list.firstOrNull { it.isOwner && flags.isOwner(it.userId.toString()) }
             val pinned = ownerRow?.let {
                 val ageDays = ChronoUnit.DAYS.between(it.measuredAt, now)
                 WifiOwnerPinnedDto(
@@ -380,26 +405,31 @@ class BriefingCommunityService(
                     loginNotes = it.loginNotes.takeIf { ageDays <= 90 },
                 )
             }
-            val uniquePersons = list.map { it.userId }.distinct().size
+            // At most one (most recent eligible measurement) per traveller contributes to
+            // the public metric. Repeated submissions by one traveller cannot dominate it.
+            val contributors = list.distinctBy { it.userId }
+            val uniquePersons = contributors.size
             val publishable = uniquePersons >= 5
+            // A five-person network cohort can still contain only one measured value for a metric.
+            fun eligibleMetric(values: List<Double>) = values.takeIf { it.size >= 5 }.orEmpty()
             WifiQualityAggregateDto(
                 airportIata = iata.uppercase(),
                 networkId = netId,
                 windowDays = safeWindow,
-                reportCount = list.size,
-                uniquePersons = uniquePersons,
+                reportCount = list.size.takeIf { publishable },
+                uniquePersons = uniquePersons.takeIf { publishable },
                 publishable = publishable,
-                medianDownloadMbps = if (publishable) median(list.mapNotNull { it.dl }) else null,
-                meanDownloadMbps = if (publishable) mean(list.mapNotNull { it.dl }) else null,
-                medianUploadMbps = if (publishable) median(list.mapNotNull { it.ul }) else null,
-                meanUploadMbps = if (publishable) mean(list.mapNotNull { it.ul }) else null,
-                medianPingIdleMs = if (publishable) median(list.mapNotNull { it.ping }) else null,
-                medianLatencyDownMs = if (publishable) median(list.mapNotNull { it.lDown }) else null,
-                medianLatencyUpMs = if (publishable) median(list.mapNotNull { it.lUp }) else null,
-                medianJitterMs = if (publishable) median(list.mapNotNull { it.jitter }) else null,
-                medianPacketLossPct = if (publishable) median(list.mapNotNull { it.loss }) else null,
+                medianDownloadMbps = if (publishable) median(eligibleMetric(contributors.mapNotNull { it.dl })) else null,
+                meanDownloadMbps = if (publishable) mean(eligibleMetric(contributors.mapNotNull { it.dl })) else null,
+                medianUploadMbps = if (publishable) median(eligibleMetric(contributors.mapNotNull { it.ul })) else null,
+                meanUploadMbps = if (publishable) mean(eligibleMetric(contributors.mapNotNull { it.ul })) else null,
+                medianPingIdleMs = if (publishable) median(eligibleMetric(contributors.mapNotNull { it.ping })) else null,
+                medianLatencyDownMs = if (publishable) median(eligibleMetric(contributors.mapNotNull { it.lDown })) else null,
+                medianLatencyUpMs = if (publishable) median(eligibleMetric(contributors.mapNotNull { it.lUp })) else null,
+                medianJitterMs = if (publishable) median(eligibleMetric(contributors.mapNotNull { it.jitter })) else null,
+                medianPacketLossPct = if (publishable) median(eligibleMetric(contributors.mapNotNull { it.loss })) else null,
                 ownerPinnedReport = pinned,
-                updatedAt = now.toString(),
+                updatedAt = now.toString().takeIf { publishable },
             )
         }
     }

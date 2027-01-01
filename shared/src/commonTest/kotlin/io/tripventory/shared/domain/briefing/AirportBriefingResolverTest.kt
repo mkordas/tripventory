@@ -43,6 +43,20 @@ class AirportBriefingResolverTest {
     }
 
     @Test
+    fun unknownSecurityQueueAndConflictingBagRequirementsCannotConfirmLiquidsPolicy() {
+        val standard = SecurityRuleDto(id = "standard", terminal = "t1", queue = "STANDARD", containerLimitMl = 2000, removeLiquids = false)
+        val restricted = standard.copy(id = "ct", queue = "CT_LANES", removeLiquids = true)
+        val unknownQueue = LiquidsSecurityResolver.resolve(listOf(standard, restricted), "t1", "FAST_TRACK", "DEPARTURES", d2027)
+        assertEquals("VARIANT_SELECTION_NEEDED", unknownQueue.status)
+        assertNull(unknownQueue.containerLimitMl)
+        val ambiguousQueue = LiquidsSecurityResolver.resolve(listOf(standard, restricted), "t1", null, "DEPARTURES", d2027)
+        assertEquals("VARIANT_SELECTION_NEEDED", ambiguousQueue.status)
+        val conflicting = LiquidsSecurityResolver.resolve(listOf(standard, standard.copy(id = "conflict", totalLimitMl = 1000)), "t1", "STANDARD", "DEPARTURES", d2027)
+        assertEquals("CONFLICT", conflicting.status)
+        assertNull(conflicting.containerLimitMl)
+    }
+
+    @Test
     fun pergolesiNonSchengenLoungeRegression() {
         val lounges = listOf(
             LoungeProfileDto(
@@ -82,6 +96,39 @@ class AirportBriefingResolverTest {
 
         // MXP -> WAW -> LHR: first segment is IT -> PL (Schengen).
         assertEquals(FlightBorderZone.SCHENGEN, FlightZoneResolver.resolve("IT", "PL").borderZone)
+    }
+
+    @Test
+    fun loungeNeverConfirmsUnverifiedTerminalZoneProgramTermsOrCardAllowance() {
+        val generic = LoungeProgramRefDto("PRIORITY_PASS", sourceUrl = "https://example.org", evidenceId = "ev-1")
+        val lounge = LoungeProfileDto(
+            branchId = "branch", terminal = "t1", zone = "AIRSIDE", borderZone = "NON_SCHENGEN",
+            name = "Synthetic lounge", hoursLocal = "06:00-22:00", programs = listOf(generic),
+        )
+        val card = UserLoungeAccessDto(id = "card", program = "PRIORITY_PASS", alias = "Card", visitsLimit = -1)
+        fun status(place: LoungeProfileDto = lounge, access: UserLoungeAccessDto = card, terminal: String? = "t1",
+                   zone: FlightBorderZone = FlightBorderZone.NON_SCHENGEN, time: String? = "10:00") =
+            LoungeMatcher.match(listOf(place), listOf(access), terminal, zone, d2027, time).single().status
+
+        assertEquals(LoungeMatchStatus.UNKNOWN_ZONE, status(terminal = null))
+        assertEquals(LoungeMatchStatus.UNKNOWN_ZONE, status(place = lounge.copy(zone = "UNKNOWN")))
+        assertEquals(LoungeMatchStatus.UNKNOWN_ZONE, status(place = lounge.copy(borderZone = "UNKNOWN")))
+        assertEquals(LoungeMatchStatus.UNKNOWN_ZONE, status(zone = FlightBorderZone.NOT_APPLICABLE))
+        assertEquals(LoungeMatchStatus.UNKNOWN_ZONE, status(place = lounge.copy(borderZone = "INTERNATIONAL"), zone = FlightBorderZone.NOT_APPLICABLE))
+        assertEquals(LoungeMatchStatus.EXCLUDED, status(zone = FlightBorderZone.SCHENGEN))
+        assertEquals(LoungeMatchStatus.NO_ACCESS_CONFIGURED, status(access = card.copy(validFrom = "2028-01-01")))
+        assertEquals(LoungeMatchStatus.NO_ACCESS_CONFIGURED, status(access = card.copy(validFrom = "nonsense")))
+        assertEquals(LoungeMatchStatus.CONDITIONAL, status(access = card.copy(visitsLimit = null)))
+        assertEquals(LoungeMatchStatus.CONDITIONAL, status(place = lounge.copy(programs = listOf(generic.copy(linkOnly = true)))))
+        val restricted = lounge.copy(programs = listOf(generic.copy(variant = "SELECT")))
+        assertEquals(LoungeMatchStatus.CONDITIONAL, status(place = restricted))
+        assertEquals(LoungeMatchStatus.EXCLUDED, status(place = restricted, access = card.copy(variant = "OTHER")))
+        assertEquals(LoungeMatchStatus.ELIGIBLE, status(place = restricted, access = card.copy(variant = "select")))
+        assertEquals(LoungeMatchStatus.CONDITIONAL, status(place = lounge.copy(hoursLocal = "Hours vary")))
+        assertEquals(LoungeMatchStatus.CONDITIONAL, status(time = null))
+        assertEquals(LoungeMatchStatus.CLOSED, status(time = "22:00"))
+        assertEquals(LoungeMatchStatus.ELIGIBLE, status())
+        assertNull(LoungeMatcher.match(listOf(lounge), listOf(card), "t1", FlightBorderZone.NON_SCHENGEN, d2027, "10:00").single().estimatedCostAmount)
     }
 
     @Test
@@ -172,6 +219,9 @@ class AirportBriefingResolverTest {
         // Fewer than 5 unique persons suppresses exact counts.
         val tiny = BaggageStatsCalculator.aggregate("KRK", "FR", 90, reports.take(4))
         assertFalse(tiny.publishable)
+        assertNull(tiny.uniquePersons)
+        assertNull(tiny.uniqueDepartures)
+        assertNull(tiny.uniqueDays)
         assertNull(tiny.dimensionYes)
         assertNull(tiny.dimensionRate)
 
