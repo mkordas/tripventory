@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1681",
+  "placeSha256": "7aeff67b33f387ee4c81b9450ad53ad9cddbc69e265b424e31a926535d9b9124",
+  "briefSha256": "d84cd70fb787f8acc9e8aaaeb83c3e7513c041b74f8fff8be95fe6fe21e97841",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ingreso_Museo_Sitio_de_Memoria_ESMA.jpg",
+      "title": "Ingreso Museo Sitio de Memoria ESMA.jpg",
+      "author": "Celesterrr",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ingreso Museo Sitio de Memoria ESMA.jpg — Celesterrr, CC BY-SA 4.0",
+      "features": [
+        "pale ESMA museum wings with arched ground floor openings",
+        "central brick strips and glass entrance screen",
+        "tree shaded approach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Museo_Sitio_de_Memoria_ESMA%2C_ex_Centro_Clandestino_de_Detenci%C3%B3n%2C_Tortura_y_Exterminio.jpg",
+      "title": "Museo Sitio de Memoria ESMA, ex Centro Clandestino de Detención, Tortura y Exterminio.jpg",
+      "author": "Camilo Del Cerro",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Museo Sitio de Memoria ESMA, ex Centro Clandestino de Detención, Tortura y Exterminio.jpg — Camilo Del Cerro, CC BY-SA 4.0",
+      "features": [
+        "central brick strips and glass entrance screen"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Espacio_Memoria_y_DDHH_-_Ex_Casino_de_Oficiales_1.JPG",
+      "title": "Espacio Memoria y DDHH - Ex Casino de Oficiales 1.JPG",
+      "author": "Espacio Memoria y Derechos Humanos",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Espacio Memoria y DDHH - Ex Casino de Oficiales 1.JPG — Espacio Memoria y Derechos Humanos, CC BY-SA 3.0",
+      "features": [
+        "pale ESMA museum wings with arched ground floor openings",
+        "tree shaded approach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

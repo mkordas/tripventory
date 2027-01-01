@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-907",
+  "placeSha256": "0a73ddade48d15103a0ad7dd53f14a250d79a01ee3461d5a213610809fbb21e7",
+  "briefSha256": "987753b1b2b798b98cb4c9bb3d6330942bdf855aea2a38c17dbd58d0a52a77a7",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hadrian%27s_Villa%2C_Tivoli_%2838088664402%29.jpg",
+      "title": "Hadrian's Villa, Tivoli (38088664402).jpg",
+      "author": "Carole Raddato from FRANKFURT, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Hadrian's Villa, Tivoli (38088664402).jpg — Carole Raddato from FRANKFURT, Germany, CC BY-SA 2.0",
+      "features": [
+        "alternating arched and straight lintels on columns",
+        "curving Canopus basin",
+        "broken shafts by the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Canope_Villa_d%27Hadrien_2023.jpg",
+      "title": "Canope Villa d'Hadrien 2023.jpg",
+      "author": "Pierrette13",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Canope Villa d'Hadrien 2023.jpg — Pierrette13, CC BY-SA 4.0",
+      "features": [
+        "alternating arched and straight lintels on columns",
+        "curving Canopus basin"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

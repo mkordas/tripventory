@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-322",
+    "svgSha256": "9c93c383534f13d599305d5b5345fbc003442d7e2e4fa9b7fcb420c4a36e10ff",
+    "placeSha256": "8deed5ecc84cb4007517d4f696a1a8294cb0acae51d397d646a68c7f2a3157a7",
+    "briefSha256": "a2c9a96c50ba9593d0371261c0cbc6fadb9e9129d54148b9d756dd1d34d8f462",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "604bb4ca509860787d64b780873df50d2d1004ff83c1c0a47b122f61419cc2fa",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7709677419354839,
+        "nearestArtKey": "sight-hekla",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "cruciform brick terraces projecting in three visible directions",
+            "broken central mound",
+            "nested wall returns in the near arm"
+        ],
+        "notes": "The broken mound rises from cross-shaped brick terraces. Two lateral arms flank the near projection, where the walls turn back inside one another.",
+        "inputBinding": [
+            "9c93c383534f13d599305d5b5345fbc003442d7e2e4fa9b7fcb420c4a36e10ff",
+            "8deed5ecc84cb4007517d4f696a1a8294cb0acae51d397d646a68c7f2a3157a7",
+            "a2c9a96c50ba9593d0371261c0cbc6fadb9e9129d54148b9d756dd1d34d8f462",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "604bb4ca509860787d64b780873df50d2d1004ff83c1c0a47b122f61419cc2fa",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Khangchendzonga National Park",
+                    "Historic Mosque City of Bagerhat",
+                    "Tiger's Nest Monastery",
+                    "Santiniketan",
+                    "Ruins of the Buddhist Vihara at Paharpur"
+                ],
+                "selectedCandidate": "Ruins of the Buddhist Vihara at Paharpur",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "Ruins of the Buddhist Vihara at Paharpur",
+                "inputBinding": [
+                    "9c93c383534f13d599305d5b5345fbc003442d7e2e4fa9b7fcb420c4a36e10ff",
+                    "8deed5ecc84cb4007517d4f696a1a8294cb0acae51d397d646a68c7f2a3157a7",
+                    "a2c9a96c50ba9593d0371261c0cbc6fadb9e9129d54148b9d756dd1d34d8f462",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "604bb4ca509860787d64b780873df50d2d1004ff83c1c0a47b122f61419cc2fa",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fbd4324803f368806e48f4629025793d0b0eb157f914840a2a00047224e852cb"
+            }
+        ]
+    }
+}

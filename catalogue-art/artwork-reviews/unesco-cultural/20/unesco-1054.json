@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1054",
+    "svgSha256": "1ee51f603ea50ff6935f93c35a80bb16fc1c6463779e7f1f4b1cda1b91ca547b",
+    "placeSha256": "b73dbd9b336bf6c2f6c2ad5dc0973933b352cb6e99676021951b10c465b27189",
+    "briefSha256": "027448eb58649d20c95ff9eecf3229c37f3b01f1d1c70dccc03dd20b7a3ce3e3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "31e11108fadc86867210209c44abf3cc9da625d97d333d88e5035e2a310b3451",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7359601449275361,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8403141361256544,
+        "nearestArtKey": "unesco-449",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep half-timbered gable meeting a long roof at right angles",
+            "cross-braced pale panels",
+            "low rounded projections and red doors"
+        ],
+        "notes": "A steep timbered front meets the receding wing at a right angle. Dark braces cross pale panels above low rounded projections and red doors.",
+        "inputBinding": [
+            "1ee51f603ea50ff6935f93c35a80bb16fc1c6463779e7f1f4b1cda1b91ca547b",
+            "b73dbd9b336bf6c2f6c2ad5dc0973933b352cb6e99676021951b10c465b27189",
+            "027448eb58649d20c95ff9eecf3229c37f3b01f1d1c70dccc03dd20b7a3ce3e3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "31e11108fadc86867210209c44abf3cc9da625d97d333d88e5035e2a310b3451",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "brick gatehouse with a central rail opening and glazed watch room",
+                    "historic underground stone mine gallery with water channel",
+                    "steep half-timbered gable meeting a long roof at right angles",
+                    "red castle with banded round corner towers and dark bulbous caps",
+                    "low concentric stepped dome with vertical glazing bars"
+                ],
+                "selectedCandidate": "steep half-timbered gable meeting a long roof at right angles",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "steep half-timbered gable meeting a long roof at right angles",
+                "inputBinding": [
+                    "1ee51f603ea50ff6935f93c35a80bb16fc1c6463779e7f1f4b1cda1b91ca547b",
+                    "b73dbd9b336bf6c2f6c2ad5dc0973933b352cb6e99676021951b10c465b27189",
+                    "027448eb58649d20c95ff9eecf3229c37f3b01f1d1c70dccc03dd20b7a3ce3e3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "31e11108fadc86867210209c44abf3cc9da625d97d333d88e5035e2a310b3451",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6053c81fd60687f72483b142894182752b9af5acb75eaa434a3b6d91ef789698"
+            }
+        ]
+    }
+}

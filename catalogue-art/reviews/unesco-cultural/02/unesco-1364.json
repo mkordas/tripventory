@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1364",
+  "placeSha256": "f06513db8073fb299adeb7cc1233ba0481673abd97620b3b533053029a934adc",
+  "briefSha256": "7a8725806c3186428462814ca9de3464320937953714995910a021056c149895",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/south10",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1364-018",
+    "rationale": "Siyadi House (WHC 1364rev-015a, pinned 1364-018) — The merchant house records the prosperity of the pearl trade in Muharraq."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Muharraq_Bayt_Siyadi_1.jpg",
+      "title": "Muharraq Bayt Siyadi 1.jpg",
+      "author": "Zairon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Muharraq Bayt Siyadi 1.jpg — Zairon, CC BY-SA 4.0",
+      "features": [
+        "Siyadi House corner with paired elevations",
+        "tall recessed arched panels",
+        "pale masonry"
+      ],
+      "representativeComponent": "Siyadi House (WHC 1364rev-015a, pinned 1364-018)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1364-018"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mosque_and_Bait_Siyadi%2C_Muharraq%2C_Bahrain.jpg",
+      "title": "Mosque and Bait Siyadi, Muharraq, Bahrain.jpg",
+      "author": "Graeme",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Mosque and Bait Siyadi, Muharraq, Bahrain.jpg — Graeme, CC BY-SA 2.0",
+      "features": [
+        "pale masonry"
+      ],
+      "representativeComponent": "Siyadi House (WHC 1364rev-015a, pinned 1364-018)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1364-018"
+    }
+  ]
+}

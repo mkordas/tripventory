@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-272",
+    "svgSha256": "15ca0f97415994f6626b23016bd3e335fedd9cf3a757f4229150da11a1446e23",
+    "placeSha256": "1caefde4e16d92aa4a74dd98d603e742aae508242e177a16453b42ee4f3c7f25",
+    "briefSha256": "7999cc8deaa651765f15610ce5ee75dc5a72dfa13e54cd60dab5b28c75e1f001",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d481fcbb28c466bcb7ee9247e4dfa359c2822c44c9f4bad1e69ce19b156b7ee8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8486140724946695,
+        "nearestArtKey": "unesco-1513",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Lübeck brick town hall screen with five narrow pinnacles",
+            "paired round openings in each bay",
+            "market arcade"
+        ],
+        "notes": "Five slender pointed turrets divide the brick screen into four bays with paired round openings. A sequence of large arches runs across market level.",
+        "inputBinding": [
+            "15ca0f97415994f6626b23016bd3e335fedd9cf3a757f4229150da11a1446e23",
+            "1caefde4e16d92aa4a74dd98d603e742aae508242e177a16453b42ee4f3c7f25",
+            "7999cc8deaa651765f15610ce5ee75dc5a72dfa13e54cd60dab5b28c75e1f001",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d481fcbb28c466bcb7ee9247e4dfa359c2822c44c9f4bad1e69ce19b156b7ee8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "ornate golden-roofed Schwerin Castle on lake island",
+                    "six peaked brick bays with circular openings on the town hall screen",
+                    "sharp ship-like corner of Chilehaus",
+                    "sweeping grass-covered bank open on the water side",
+                    "Lübeck brick town hall screen with five narrow pinnacles"
+                ],
+                "selectedCandidate": "Lübeck brick town hall screen with five narrow pinnacles",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Lübeck brick town hall screen with five narrow pinnacles",
+                "inputBinding": [
+                    "15ca0f97415994f6626b23016bd3e335fedd9cf3a757f4229150da11a1446e23",
+                    "1caefde4e16d92aa4a74dd98d603e742aae508242e177a16453b42ee4f3c7f25",
+                    "7999cc8deaa651765f15610ce5ee75dc5a72dfa13e54cd60dab5b28c75e1f001",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d481fcbb28c466bcb7ee9247e4dfa359c2822c44c9f4bad1e69ce19b156b7ee8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6e6e78a8412323cf1dbf2f0db680d26bd7ddd69131377e2e25a4e0d44cd32ad7"
+            }
+        ]
+    }
+}

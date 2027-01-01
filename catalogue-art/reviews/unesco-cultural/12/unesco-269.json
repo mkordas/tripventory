@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-269",
+  "placeSha256": "99a8b36127b04c7814308ab24a0f6492797677e8024e841a2fd92392efb5c872",
+  "briefSha256": "17bb71bf6adb7bffe05a197a301fdef9780659e755f0aa23d091f9c24fb9f69e",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Benediktinerkloster_St._Johann.JPG",
+      "title": "Benediktinerkloster St. Johann.JPG",
+      "author": "Wladyslaw",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Benediktinerkloster St. Johann.JPG — Wladyslaw, CC BY-SA 3.0",
+      "features": [
+        "pale square campanile with a broad arched belfry opening",
+        "round apses under the church gable",
+        "low walled enclosure"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Muestair_Kloster.jpg",
+      "title": "Muestair Kloster.jpg",
+      "author": "Roland Zumbühl, Arlesheim",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Muestair Kloster.jpg — Roland Zumbühl, Arlesheim, CC BY-SA 3.0",
+      "features": [
+        "pale square campanile with a broad arched belfry opening",
+        "low walled enclosure"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

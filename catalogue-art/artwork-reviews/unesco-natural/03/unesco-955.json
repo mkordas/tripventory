@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-955",
+    "svgSha256": "45b30a3f42b8d7804a72751d226bf2fa2aee17a09b5d1019fdf01ec991cd0bc3",
+    "placeSha256": "12f9404b882a7cd7c2c0041683405c39016fe126b4aa47ad8570ac77e0ac5904",
+    "briefSha256": "a52916b4ce5ff5af624a056902af7d5a7c8e3d0e16abe20b25e958349b4f3e9a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6af1a955b3f48f46331fa103d79b33e9245a509fd293297b124086ed4c3fe840",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8376068376068376,
+        "nearestArtKey": "unesco-249",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "knife edge of Carstensz Pyramid with a snow cornice",
+            "steep crags breaking through cloud"
+        ],
+        "notes": "The narrow snow lip traces a steep crest above dark teeth of rock. A low rounded cloud crosses the left slope.",
+        "inputBinding": [
+            "45b30a3f42b8d7804a72751d226bf2fa2aee17a09b5d1019fdf01ec991cd0bc3",
+            "12f9404b882a7cd7c2c0041683405c39016fe126b4aa47ad8570ac77e0ac5904",
+            "a52916b4ce5ff5af624a056902af7d5a7c8e3d0e16abe20b25e958349b4f3e9a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6af1a955b3f48f46331fa103d79b33e9245a509fd293297b124086ed4c3fe840",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "curtain of long aerial roots",
+                    "banteng bull with upturned horns and pale rump patch",
+                    "rusty orangutan with long outstretched arms",
+                    "knife edge of Carstensz Pyramid with a snow cornice",
+                    "sandstone gorge and narrow waterfall"
+                ],
+                "selectedCandidate": "knife edge of Carstensz Pyramid with a snow cornice",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "knife edge of Carstensz Pyramid with a snow cornice",
+                "inputBinding": [
+                    "45b30a3f42b8d7804a72751d226bf2fa2aee17a09b5d1019fdf01ec991cd0bc3",
+                    "12f9404b882a7cd7c2c0041683405c39016fe126b4aa47ad8570ac77e0ac5904",
+                    "a52916b4ce5ff5af624a056902af7d5a7c8e3d0e16abe20b25e958349b4f3e9a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6af1a955b3f48f46331fa103d79b33e9245a509fd293297b124086ed4c3fe840",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e2dee9d3261048d6a89b7067b7e47dced8328f23c7eccfc867504683ad9897f5"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-milford-sound",
+    "svgSha256": "386bdf56dd98e817d8309d9e2fefbeec94022aa205c9347171db65798e81da7b",
+    "placeSha256": "ab35e73af02bca1f41a27476604fa669242d28fecc5240084db59ba265d2c1b9",
+    "briefSha256": "9c9b9efba1f8e95cfe333c4ca0509dff9468000114d7e3f00b0e447bed83fcfd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "38d0853388f8617f805e9caf1710edb6b86fac4de4d2ec946aa3401435ee9e8a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/pacific3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8364197530864198,
+        "nearestArtKey": "sight-mauritius",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep triangular Mitre Peak",
+            "descending rock ribs above the fiord",
+            "broken reflection beside a low tidal shore"
+        ],
+        "notes": "A sharp triangular peak has descending dark rock ribs reaching towards the water. Its reflection breaks into horizontal fragments alongside a low projecting shore as in the tidal views.",
+        "inputBinding": [
+            "386bdf56dd98e817d8309d9e2fefbeec94022aa205c9347171db65798e81da7b",
+            "ab35e73af02bca1f41a27476604fa669242d28fecc5240084db59ba265d2c1b9",
+            "9c9b9efba1f8e95cfe333c4ca0509dff9468000114d7e3f00b0e447bed83fcfd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "38d0853388f8617f805e9caf1710edb6b86fac4de4d2ec946aa3401435ee9e8a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hobbiton Movie Set",
+                    "Sydney Opera House",
+                    "Milford Sound",
+                    "Tasmanian Wilderness",
+                    "Sydney Harbour Bridge"
+                ],
+                "selectedCandidate": "Milford Sound",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Milford Sound",
+                "inputBinding": [
+                    "386bdf56dd98e817d8309d9e2fefbeec94022aa205c9347171db65798e81da7b",
+                    "ab35e73af02bca1f41a27476604fa669242d28fecc5240084db59ba265d2c1b9",
+                    "9c9b9efba1f8e95cfe333c4ca0509dff9468000114d7e3f00b0e447bed83fcfd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "38d0853388f8617f805e9caf1710edb6b86fac4de4d2ec946aa3401435ee9e8a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f98a8770cb1472640fbb06ea6de427f336cff3c6739cd9df58419a4d58913ec6"
+            }
+        ]
+    }
+}

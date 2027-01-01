@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-866",
+    "svgSha256": "42ac1e82f23e6f9bfa00fc78d63c6b4e07baaf354efe977b7d96e3512449dae1",
+    "placeSha256": "a97b3508c667c309a9b1daf64bfce8bedd91285759d4514ad8207c3e5fca6a9d",
+    "briefSha256": "dadc87560cd687705fdaa4df30abda6d8bf7bd0586acfd6b3c6ce9242d1403c0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b2cac706f2df60254788eeac3f88ad0442175e75cbb5792789855d0c6670594d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8411910669975186,
+        "nearestArtKey": "unesco-1631",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "right-facing engraved bull profile on a slanting stone face",
+            "swept horns and long muzzle",
+            "weathered fractures"
+        ],
+        "notes": "The engraved head faces right with swept horns and an extended muzzle. Angular fractures cut the tilted slab around the profile.",
+        "inputBinding": [
+            "42ac1e82f23e6f9bfa00fc78d63c6b4e07baaf354efe977b7d96e3512449dae1",
+            "a97b3508c667c309a9b1daf64bfce8bedd91285759d4514ad8207c3e5fca6a9d",
+            "dadc87560cd687705fdaa4df30abda6d8bf7bd0586acfd6b3c6ce9242d1403c0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b2cac706f2df60254788eeac3f88ad0442175e75cbb5792789855d0c6670594d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "twin shallow arched doorways",
+                    "medieval Guimarães stone castle with square towers",
+                    "steep Douro vineyard terraces",
+                    "zigzag Baroque monumental stairway climbing wooded hill",
+                    "right-facing engraved bull profile on a slanting stone face"
+                ],
+                "selectedCandidate": "right-facing engraved bull profile on a slanting stone face",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "right-facing engraved bull profile on a slanting stone face",
+                "inputBinding": [
+                    "42ac1e82f23e6f9bfa00fc78d63c6b4e07baaf354efe977b7d96e3512449dae1",
+                    "a97b3508c667c309a9b1daf64bfce8bedd91285759d4514ad8207c3e5fca6a9d",
+                    "dadc87560cd687705fdaa4df30abda6d8bf7bd0586acfd6b3c6ce9242d1403c0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b2cac706f2df60254788eeac3f88ad0442175e75cbb5792789855d0c6670594d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e09145795a3f9c96df6eb97aaf4cf300fdb9d8ff5e1c6a6286cd5e5033b21484"
+            }
+        ]
+    }
+}

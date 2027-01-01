@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-541",
+  "placeSha256": "4497f4ba77186459ebd1f824e16b9c572627a1c579142489d2afea39b1a2641a",
+  "briefSha256": "488226cb4391f8ba1dff45531e9aec931a292152763fcf4a6def730b24fe3a43",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vilnius_Cathedral_Exterior_2%2C_Vilnius%2C_Lithuania_-_Diliff.jpg",
+      "title": "Vilnius Cathedral Exterior 2, Vilnius, Lithuania - Diliff.jpg",
+      "author": "Diliff",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Vilnius Cathedral Exterior 2, Vilnius, Lithuania - Diliff.jpg — Diliff, CC BY-SA 3.0",
+      "features": [
+        "freestanding tiered Vilnius bell tower on a round base",
+        "cathedral portico with six columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gedimino_kalnas_120.jpg",
+      "title": "Gedimino kalnas 120.jpg",
+      "author": "Gytis Grižas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gedimino kalnas 120.jpg — Gytis Grižas, CC BY-SA 4.0",
+      "features": [
+        "faceted Gediminas Tower on a hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

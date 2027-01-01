@@ -68,6 +68,7 @@ tripventory:
     hash-key: ${TRIPVENTORY_ABUSE_LIMIT_HASH_KEY:}
   connect:
     enabled: ${TRIPVENTORY_CONNECT_ENABLED:false}
+    chatgpt-redirect-uri: ${TRIPVENTORY_CONNECT_CHATGPT_REDIRECT_URI:}
     issuer-url: ${TRIPVENTORY_CONNECT_ISSUER_URL:https://api.tripventory.app}
     resource-url: ${TRIPVENTORY_CONNECT_RESOURCE_URL:https://api.tripventory.app/mcp}
     web-base-url: ${TRIPVENTORY_CONNECT_WEB_BASE_URL:https://tripventory.app}

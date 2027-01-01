@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-duomo-florence",
+  "placeSha256": "e5cec5b29ce0b6ec1546d655ebfdfe5034525afcdd96c55c1525b6bf6cca1d21",
+  "briefSha256": "2fbd6d60a8da0cbed93ff3adf5a744d09bcd871ea6b8445296d84163bfc9ed2f",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg",
+      "title": "Cattedrale di Santa Maria del Fiore – Il Duomo di Firenze.jpg",
+      "author": "Gary Campbell-Hall",
+      "licence": "CC BY 2.0",
+      "attribution": "Cattedrale di Santa Maria del Fiore – Il Duomo di Firenze.jpg — Gary Campbell-Hall, CC BY 2.0",
+      "features": [
+        "tall ribbed octagonal dome of Florence Cathedral",
+        "light marble drum with round openings",
+        "slender square campanile"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Florence_duomo_fc10.jpg",
+      "title": "Florence duomo fc10.jpg",
+      "author": "Fczarnowski",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Florence duomo fc10.jpg — Fczarnowski, CC BY-SA 4.0",
+      "features": [
+        "tall ribbed octagonal dome of Florence Cathedral",
+        "light marble drum with round openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

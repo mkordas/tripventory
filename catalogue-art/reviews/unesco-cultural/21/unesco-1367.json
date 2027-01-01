@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1367",
+  "placeSha256": "6fb37d120ea0f8503113d1002d19f9ceb0747f4038bb26ca9086dce59e3c7fba",
+  "briefSha256": "9b0f6351a16e26109666e5ac283ed2e6853d47821dc1b58bac0aeda9f26323db",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1367-004",
+    "rationale": "Fort of Graça (1367bis-004) — Fort of Graça shows the layered defenses of Elvas from the approach across its ditch."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Portugal-Elvas-Forte_de_Nossa_Senhora_da_Gra%C3%A7aP1170667_%2825893555315%29.jpg",
+      "title": "Portugal-Elvas-Forte de Nossa Senhora da GraçaP1170667 (25893555315).jpg",
+      "author": "mmmmngai@rogers.com",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Portugal-Elvas-Forte de Nossa Senhora da GraçaP1170667 (25893555315).jpg — mmmmngai@rogers.com, CC BY-SA 2.0",
+      "features": [
+        "slanting arched bridge to a narrow gateway",
+        "battered rampart over dry ditch",
+        "pale polygonal upper building with tiled cap"
+      ],
+      "representativeComponent": "Fort of Graça (1367bis-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1367-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:El_foso_y_la_muralla_%2848144428942%29.jpg",
+      "title": "El foso y la muralla (48144428942).jpg",
+      "author": "David Ceballos from Madrid, España",
+      "licence": "CC BY 2.0",
+      "attribution": "El foso y la muralla (48144428942).jpg — David Ceballos from Madrid, España, CC BY 2.0",
+      "features": [
+        "battered rampart over dry ditch"
+      ],
+      "representativeComponent": "Fort of Graça (1367bis-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1367-004"
+    }
+  ]
+}

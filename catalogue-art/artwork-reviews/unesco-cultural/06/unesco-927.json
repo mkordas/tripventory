@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-927",
+    "svgSha256": "fe64cd9c6556ecccfaeabd3f4a458c3bc1f0e680310e6b1fb53a05b35af7e6a5",
+    "placeSha256": "63c5fdc4cb8f11443898219149e18936c5202d5e1cc9bbceeab73cd3b23e05d4",
+    "briefSha256": "4f4d5a1155b2b65280011b4d934e819472d5a9e0964a24cc58034a6ecf5f2b66",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d78da05501983af8dbb8164e2f686717582c77a936df1d4addb1b4484e956a8a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8356164383561644,
+        "nearestArtKey": "unesco-1502",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "blunt brick cylinder over a wider stone base",
+            "carved bands interrupted by niches",
+            "low brick ruins in grass"
+        ],
+        "notes": "The blunt brick cylinder sits on a broader stone drum. Dark niches interrupt the patterned bands below and low brick ruins cross the grass in front.",
+        "inputBinding": [
+            "fe64cd9c6556ecccfaeabd3f4a458c3bc1f0e680310e6b1fb53a05b35af7e6a5",
+            "63c5fdc4cb8f11443898219149e18936c5202d5e1cc9bbceeab73cd3b23e05d4",
+            "4f4d5a1155b2b65280011b4d934e819472d5a9e0964a24cc58034a6ecf5f2b66",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d78da05501983af8dbb8164e2f686717582c77a936df1d4addb1b4484e956a8a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall pyramidal Mahabodhi brick tower",
+                    "massive truncated brick shrine with a long rising stair",
+                    "broad stone stairways to the Ganges",
+                    "clustered curvilinear sandstone shikhara towers of Kandariya Mahadeva",
+                    "blunt brick cylinder over a wider stone base"
+                ],
+                "selectedCandidate": "blunt brick cylinder over a wider stone base",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "blunt brick cylinder over a wider stone base",
+                "inputBinding": [
+                    "fe64cd9c6556ecccfaeabd3f4a458c3bc1f0e680310e6b1fb53a05b35af7e6a5",
+                    "63c5fdc4cb8f11443898219149e18936c5202d5e1cc9bbceeab73cd3b23e05d4",
+                    "4f4d5a1155b2b65280011b4d934e819472d5a9e0964a24cc58034a6ecf5f2b66",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d78da05501983af8dbb8164e2f686717582c77a936df1d4addb1b4484e956a8a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "908f117bb096825f816ca95397940776d9fcdce706dfd57a7a3da4b8981d5939"
+            }
+        ]
+    }
+}

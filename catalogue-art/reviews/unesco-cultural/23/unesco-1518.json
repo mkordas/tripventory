@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1518",
+  "placeSha256": "ea7c2b71c7fd374d033b6cfc7ee6c0c259c45ea4296aaf54af86d66a6c9ad157",
+  "briefSha256": "f85d5d1e50118b1e030cacd39c3e5526d359391f59def0bcf5795a382a1a0383",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ani-Cathedral%2C_Ruine.jpeg",
+      "title": "Ani-Cathedral, Ruine.jpeg",
+      "author": "Hansm",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ani-Cathedral, Ruine.jpeg — Hansm, CC BY-SA 3.0",
+      "features": [
+        "roofless crossing between uneven surviving gables",
+        "tall blind arches on warm masonry",
+        "open grassland and distant uplands"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ani_Harabeleri_2.jpg",
+      "title": "Ani Harabeleri 2.jpg",
+      "author": "Engin Tavlı",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ani Harabeleri 2.jpg — Engin Tavlı, CC BY-SA 4.0",
+      "features": [
+        "open grassland and distant uplands"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

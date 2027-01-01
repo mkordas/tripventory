@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-332",
+    "svgSha256": "a994fa1d3fde0c205164024e7fa1ef262db73a1bf014ffacbfbddb4192cdc9b8",
+    "placeSha256": "d727a0a5c7d27d74d143b8d9dd4947bc4e4fb520390b4e1168f6cf17621e8a11",
+    "briefSha256": "9cd8ebf7b2bbb23bb5f5fabb86162117f316af6600b0c8f7c4b738d7043b93d3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "895d8a3374ab262ba3274c69cce2bdffdcad5dc0d68b13353678557afd8d3111",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8202247191011236,
+        "nearestArtKey": "unesco-850",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pink recessed bathtub with a step in its outline",
+            "low angular room walls"
+        ],
+        "notes": "A clear notch steps into the pink sunken bath. Low squared wall returns mark the adjacent rooms.",
+        "inputBinding": [
+            "a994fa1d3fde0c205164024e7fa1ef262db73a1bf014ffacbfbddb4192cdc9b8",
+            "d727a0a5c7d27d74d143b8d9dd4947bc4e4fb520390b4e1168f6cf17621e8a11",
+            "9cd8ebf7b2bbb23bb5f5fabb86162117f316af6600b0c8f7c4b738d7043b93d3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "895d8a3374ab262ba3274c69cce2bdffdcad5dc0d68b13353678557afd8d3111",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall square minaret with a diamond lattice panel",
+                    "cylindrical watchtower on a square corner",
+                    "pink recessed bathtub with a step in its outline",
+                    "blue arched double door",
+                    "two isolated columns of unequal height"
+                ],
+                "selectedCandidate": "pink recessed bathtub with a step in its outline",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "pink recessed bathtub with a step in its outline",
+                "inputBinding": [
+                    "a994fa1d3fde0c205164024e7fa1ef262db73a1bf014ffacbfbddb4192cdc9b8",
+                    "d727a0a5c7d27d74d143b8d9dd4947bc4e4fb520390b4e1168f6cf17621e8a11",
+                    "9cd8ebf7b2bbb23bb5f5fabb86162117f316af6600b0c8f7c4b738d7043b93d3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "895d8a3374ab262ba3274c69cce2bdffdcad5dc0d68b13353678557afd8d3111",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e29959cf34ec8e77430afa02e1ec79727a6a978722d2080d7d3e22e1ab8720e5"
+            }
+        ]
+    }
+}

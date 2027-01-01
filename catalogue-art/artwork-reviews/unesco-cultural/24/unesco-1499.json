@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1499",
+    "svgSha256": "e343ef3f025b659ab758176b781dde7f4362d8500a313829c5a46e5d7bd45431",
+    "placeSha256": "3d7259557045e897f8e641da34ae5d7b07920f5d67ddb10aaa19377ba7441ecf",
+    "briefSha256": "f313dfc24c7d93e172eeff3c6bb5989b7299d0e136ec1233ff4922fe5f979037",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ed6590d673ef7270ad5c669b880bc9da63d1c41cbf4e20e4db562225cb043982",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7122969837587007,
+        "nearestArtKey": "unesco-1302",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "row of freestanding stone Boat House pillars",
+            "narrow water slip beside a quay",
+            "wooded harbour slope"
+        ],
+        "notes": "Capped freestanding pillars diminish along a stone quay. A narrow water channel opens toward a wooded slope behind the last pier.",
+        "inputBinding": [
+            "e343ef3f025b659ab758176b781dde7f4362d8500a313829c5a46e5d7bd45431",
+            "3d7259557045e897f8e641da34ae5d7b07920f5d67ddb10aaa19377ba7441ecf",
+            "f313dfc24c7d93e172eeff3c6bb5989b7299d0e136ec1233ff4922fe5f979037",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ed6590d673ef7270ad5c669b880bc9da63d1c41cbf4e20e4db562225cb043982",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Bridgetown and its Garrison",
+                    "Antigua Naval Dockyard and Related Archaeological Sites",
+                    "Colonial City of Santo Domingo",
+                    "Ciudad Universitaria de Caracas",
+                    "Brimstone Hill Fortress National Park"
+                ],
+                "selectedCandidate": "Antigua Naval Dockyard and Related Archaeological Sites",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Antigua Naval Dockyard and Related Archaeological Sites",
+                "inputBinding": [
+                    "e343ef3f025b659ab758176b781dde7f4362d8500a313829c5a46e5d7bd45431",
+                    "3d7259557045e897f8e641da34ae5d7b07920f5d67ddb10aaa19377ba7441ecf",
+                    "f313dfc24c7d93e172eeff3c6bb5989b7299d0e136ec1233ff4922fe5f979037",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ed6590d673ef7270ad5c669b880bc9da63d1c41cbf4e20e4db562225cb043982",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f3db48aac9670ed987e26145f75372149226561b7d3f6c73070607fee13c99fe"
+            }
+        ]
+    }
+}

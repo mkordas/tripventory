@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-bagan-temples",
+  "placeSha256": "af4385ec9a8e6bcbe759313eb4ef1afc9ff9e5bdf78d5c2478abd1e7e48b1ad6",
+  "briefSha256": "ad61e1fb33823dd0a120fa6aab016925123c530f44ebbbef7b7014b4ef799333",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1588-001",
+    "rationale": "Dhammayangyi Temple in Component 1 (1588-001) — The massive tiered profile of Dhammayangyi rises directly out of low vegetation."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dhammayangyi_Temple_at_Bagan%2CMyanmar.jpg",
+      "title": "Dhammayangyi Temple at Bagan,Myanmar.jpg",
+      "author": "Justin Vidamo",
+      "licence": "CC BY 2.0",
+      "attribution": "Dhammayangyi Temple at Bagan,Myanmar.jpg — Justin Vidamo, CC BY 2.0",
+      "features": [
+        "stepped brick pyramid with a blunt cap",
+        "pointed projections on the lower terraces",
+        "low scrub across the plain"
+      ],
+      "representativeComponent": "Dhammayangyi Temple in Component 1 (1588-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1588-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dhammayangyi-Bagan-Myanmar-01-gje.jpg",
+      "title": "Dhammayangyi-Bagan-Myanmar-01-gje.jpg",
+      "author": "Gerd Eichmann",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dhammayangyi-Bagan-Myanmar-01-gje.jpg — Gerd Eichmann, CC BY-SA 3.0",
+      "features": [
+        "stepped brick pyramid with a blunt cap",
+        "pointed projections on the lower terraces",
+        "low scrub across the plain"
+      ],
+      "representativeComponent": "Dhammayangyi Temple in Component 1 (1588-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1588-001"
+    }
+  ]
+}

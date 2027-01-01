@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-590",
+    "svgSha256": "6f0d5f0c660915f30568da56d4f39ddf529a15d79275994a8a0844c3f30c2651",
+    "placeSha256": "a8c4492364a4d8ff55298ca6455f4022e4fe351e9e21892377f8442183755ba1",
+    "briefSha256": "574f979d43721a9a4cf25d842baec9e3a9a17222c2da2659dd7333b687b836cb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "aa4a0137c2cc673beab3f069f7e574a86f5d7a3e834ce2f8377482514249f130",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8354430379746836,
+        "nearestArtKey": "unesco-784",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "waterfall descending beside an overhanging rock frame",
+            "split white plunge into a pool",
+            "boulders and dense forest"
+        ],
+        "notes": "A dark overhang frames the upper right of the split white fall. The pool runs between boulders below a wooded slope.",
+        "inputBinding": [
+            "6f0d5f0c660915f30568da56d4f39ddf529a15d79275994a8a0844c3f30c2651",
+            "a8c4492364a4d8ff55298ca6455f4022e4fe351e9e21892377f8442183755ba1",
+            "574f979d43721a9a4cf25d842baec9e3a9a17222c2da2659dd7333b687b836cb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "aa4a0137c2cc673beab3f069f7e574a86f5d7a3e834ce2f8377482514249f130",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low slanting Phong Nha Cave mouth",
+                    "tiger in woodland grass clearing",
+                    "curved segmented Leanchoilia impression",
+                    "large hornbill silhouette with distinctive bill",
+                    "waterfall descending beside an overhanging rock frame"
+                ],
+                "selectedCandidate": "waterfall descending beside an overhanging rock frame",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "waterfall descending beside an overhanging rock frame",
+                "inputBinding": [
+                    "6f0d5f0c660915f30568da56d4f39ddf529a15d79275994a8a0844c3f30c2651",
+                    "a8c4492364a4d8ff55298ca6455f4022e4fe351e9e21892377f8442183755ba1",
+                    "574f979d43721a9a4cf25d842baec9e3a9a17222c2da2659dd7333b687b836cb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "aa4a0137c2cc673beab3f069f7e574a86f5d7a3e834ce2f8377482514249f130",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6d0af33a24995d13882f650101848187ff33eb15e4cf6a4bc894b9a39900f887"
+            }
+        ]
+    }
+}

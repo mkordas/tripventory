@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1490",
+  "placeSha256": "6994b6c6b10109706f41bee4a833c5a9148cd1bf179da1304ea36c78cd319517",
+  "briefSha256": "843b4a6757457435a33ab2a89e6f11a5365ef6db36d01adb3ced2665771db3a7",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1490-002",
+    "rationale": "Aksu-Jabagly State Nature Reserve – main part — Dark juniper clusters thin out below snow-streaked peaks."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aksu_Jabagly_2.JPG",
+      "title": "Aksu Jabagly 2.JPG",
+      "author": "Tomiris",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Aksu Jabagly 2.JPG — Tomiris, CC BY-SA 3.0",
+      "features": [
+        "juniper scrub scattered across a sloping meadow",
+        "snow streaks descending from a high crest",
+        "open mountain valley"
+      ],
+      "representativeComponent": "Aksu-Jabagly State Nature Reserve – main part",
+      "componentScope": "COMPONENT",
+      "componentRef": "1490-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aksu_Jabgly_3.JPG",
+      "title": "Aksu Jabgly 3.JPG",
+      "author": "Tomiris",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Aksu Jabgly 3.JPG — Tomiris, CC BY-SA 3.0",
+      "features": [
+        "open mountain valley"
+      ],
+      "representativeComponent": "Aksu-Jabagly State Nature Reserve – main part",
+      "componentScope": "COMPONENT",
+      "componentRef": "1490-002"
+    }
+  ]
+}

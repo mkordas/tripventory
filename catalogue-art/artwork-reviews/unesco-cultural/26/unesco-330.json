@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-330",
+    "svgSha256": "945167cf11895a11d6b9d5e952b2ddef3bc54b42fb124cfeb6bd7e959066352b",
+    "placeSha256": "1340fb207427e7560bb72e4be733d6c7fd6bad4223294f56bc49c6c994b4f78d",
+    "briefSha256": "b7df1f7516da3ef0cc64e7706cf82ec93538df3796b089ef71b7e1b3e99a8f8d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c26aa374b73d08d389539f11dc3a18e985ff5e94a42257052fa1b9baf9ce446f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8329621380846325,
+        "nearestArtKey": "unesco-44",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "sunken circular stone plaza",
+            "stone terrace behind the plaza",
+            "steep Andean slopes above the complex"
+        ],
+        "notes": "A dark inner wall drops to the circular plaza floor below a block-built terrace. Steep green slopes rise behind both sides.",
+        "inputBinding": [
+            "945167cf11895a11d6b9d5e952b2ddef3bc54b42fb124cfeb6bd7e959066352b",
+            "1340fb207427e7560bb72e4be733d6c7fd6bad4223294f56bc49c6c994b4f78d",
+            "b7df1f7516da3ef0cc64e7706cf82ec93538df3796b089ef71b7e1b3e99a8f8d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c26aa374b73d08d389539f11dc3a18e985ff5e94a42257052fa1b9baf9ce446f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Chan Chan Archaeological Zone",
+                    "Chavin (Archaeological Site)",
+                    "Chankillo Archaeoastronomical Complex",
+                    "Sacred City of Caral-Supe",
+                    "Río Abiseo National Park"
+                ],
+                "selectedCandidate": "Chavin (Archaeological Site)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Chavin (Archaeological Site)",
+                "inputBinding": [
+                    "945167cf11895a11d6b9d5e952b2ddef3bc54b42fb124cfeb6bd7e959066352b",
+                    "1340fb207427e7560bb72e4be733d6c7fd6bad4223294f56bc49c6c994b4f78d",
+                    "b7df1f7516da3ef0cc64e7706cf82ec93538df3796b089ef71b7e1b3e99a8f8d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c26aa374b73d08d389539f11dc3a18e985ff5e94a42257052fa1b9baf9ce446f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bf7c4e30746e44b51035a7fb83cacb1fa92a49548420e49a1a5a4cb0e9034761"
+            }
+        ]
+    }
+}

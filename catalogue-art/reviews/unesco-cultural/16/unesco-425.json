@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-425",
+  "placeSha256": "4bbf33c468c45984c3e2ddb5efaf4ece84297b3b84c2093e3a3b2d6758ffafd1",
+  "briefSha256": "c3db08ffb57c394a81ce7cbe074ccd40dfb7931ae1b98d74033db010ae5af8b8",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blenheim_Palace_facade_October_2016.jpg",
+      "title": "Blenheim Palace facade October 2016.jpg",
+      "author": "DeFacto",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Blenheim Palace facade October 2016.jpg — DeFacto, CC BY-SA 4.0",
+      "features": [
+        "broad raised centre between two square corner pavilions",
+        "giant columns beside tall windows",
+        "open crowns with finials on the end towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blenheim-Palace.jpg",
+      "title": "Blenheim-Palace.jpg",
+      "author": "Dreilly95",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Blenheim-Palace.jpg — Dreilly95, CC BY-SA 4.0",
+      "features": [
+        "broad raised centre between two square corner pavilions",
+        "giant columns beside tall windows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blenheim_Palace_from_the_Water_Terraces_October_2016.jpg",
+      "title": "Blenheim Palace from the Water Terraces October 2016.jpg",
+      "author": "DeFacto",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Blenheim Palace from the Water Terraces October 2016.jpg — DeFacto, CC BY-SA 4.0",
+      "features": [
+        "open crowns with finials on the end towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

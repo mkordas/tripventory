@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-gyeongbokgung",
+  "placeSha256": "90231f493b479b45c432aec2869f0a3c1b33259221e1b02c0cb0dc32cd4ec52d",
+  "briefSha256": "bb6fc3f15b505a93775bedaa4360f2416734c7a9980e962bb7e97cef1900e43c",
+  "author": "Codex /root/asia3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Seoul_architecture_380707.jpg",
+      "title": "Seoul architecture 380707.jpg",
+      "author": "Tranmautritam",
+      "licence": "CC0",
+      "attribution": "Seoul architecture 380707.jpg — Tranmautritam, CC0",
+      "features": [
+        "upturned dark eaves with red timber supports"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2013-03-18_Geunjeongjeon.jpg",
+      "title": "2013-03-18 Geunjeongjeon.jpg",
+      "author": "veroyama",
+      "licence": "CC BY 2.0",
+      "attribution": "2013-03-18 Geunjeongjeon.jpg — veroyama, CC BY 2.0",
+      "features": [
+        "wide raised Korean throne hall with a prominent double-tier tiled roof",
+        "stone platform and stair",
+        "upturned dark eaves with red timber supports"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

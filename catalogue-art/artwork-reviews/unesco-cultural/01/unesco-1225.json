@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1225",
+    "svgSha256": "4202071f7b67f85084518e76ec462fbfe44fb462ba4d5f1ab9c05ac6891b7fb2",
+    "placeSha256": "19b593eda609294ab1897408046b2c2fced8764a50869060391854b968b4c614",
+    "briefSha256": "4a98659b8493ac2ee6d621e3fcacb71a35709f29110a543584ea97c08cdafe57",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f7c36bee6c34f5d764a6f85a275cde7fc75fe1aa900f5445eddd5e878f3461e4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8401937046004843,
+        "nearestArtKey": "sight-sri-lanka",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tall rough dry-stone enclosure walls",
+            "broken wall crest",
+            "low grass and trees within the enclosure"
+        ],
+        "notes": "The tall rough stone return has a broken crest above a grassy floor. Green tree crowns rise above the lower stretch of the enclosure.",
+        "inputBinding": [
+            "4202071f7b67f85084518e76ec462fbfe44fb462ba4d5f1ab9c05ac6891b7fb2",
+            "19b593eda609294ab1897408046b2c2fced8764a50869060391854b968b4c614",
+            "4a98659b8493ac2ee6d621e3fcacb71a35709f29110a543584ea97c08cdafe57",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f7c36bee6c34f5d764a6f85a275cde7fc75fe1aa900f5445eddd5e878f3461e4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Royal Court of Tiébélé",
+                    "Ruins of Loropéni",
+                    "Ancient Ferrous Metallurgy Sites of Burkina Faso",
+                    "Great Mosque of Djenné",
+                    "Sudanese style mosques in northern Côte d’Ivoire"
+                ],
+                "selectedCandidate": "Ruins of Loropéni",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Ruins of Loropéni",
+                "inputBinding": [
+                    "4202071f7b67f85084518e76ec462fbfe44fb462ba4d5f1ab9c05ac6891b7fb2",
+                    "19b593eda609294ab1897408046b2c2fced8764a50869060391854b968b4c614",
+                    "4a98659b8493ac2ee6d621e3fcacb71a35709f29110a543584ea97c08cdafe57",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f7c36bee6c34f5d764a6f85a275cde7fc75fe1aa900f5445eddd5e878f3461e4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ae3f2ea99192a48731d4f3264770413c19108498fc3cfa5b824641bcfc57fde1"
+            }
+        ]
+    }
+}

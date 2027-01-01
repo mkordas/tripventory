@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1305",
+  "placeSha256": "50b39454d7c05ff3817c9751b3b1ae8fda0f1ac09684b42f92d95e3f6e20991f",
+  "briefSha256": "16e9a56cebdbe7dfb900e564d3e8e0519251e14437fa5f7918fac5bc37fd4d66",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1305-004",
+    "rationale": "Songye Temple Pagoda (1305-004) — The long brick base supports a dense taper of narrow tiers at Songyue."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pagoda_of_Songyue_Temple%2C_2015-09-25_20.jpg",
+      "title": "Pagoda of Songyue Temple, 2015-09-25 20.jpg",
+      "author": "Siyuwj",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pagoda of Songyue Temple, 2015-09-25 20.jpg — Siyuwj, CC BY-SA 4.0",
+      "features": [
+        "tapered brick tower with fifteen close eaves",
+        "tall faceted base with arched openings",
+        "small finial"
+      ],
+      "representativeComponent": "Songye Temple Pagoda (1305-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1305-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pagoda_of_Songyue_Temple%2C_2015-09-25_08.jpg",
+      "title": "Pagoda of Songyue Temple, 2015-09-25 08.jpg",
+      "author": "Siyuwj",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pagoda of Songyue Temple, 2015-09-25 08.jpg — Siyuwj, CC BY-SA 4.0",
+      "features": [
+        "tall faceted base with arched openings"
+      ],
+      "representativeComponent": "Songye Temple Pagoda (1305-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1305-004"
+    }
+  ]
+}

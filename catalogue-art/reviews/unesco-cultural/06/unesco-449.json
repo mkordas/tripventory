@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-449",
+  "placeSha256": "96d6f3eae0b1b7375ee958505ee774d7fb7e9c0f08e9ad9de0ab5cc69741fd40",
+  "briefSha256": "8123aae0fd806d41f1a71e86f220a3880ef8123fcf25b9bf0f47300e806b3607",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Upper_Cave%2C_Zhoukoudian.JPG",
+      "title": "Upper Cave, Zhoukoudian.JPG",
+      "author": "Siyuwj",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Upper Cave, Zhoukoudian.JPG — Siyuwj, CC BY-SA 3.0",
+      "features": [
+        "low angular cave mouth under a projecting rock brow",
+        "fractured limestone sloping down to the right",
+        "guard rail across the opening"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zhoukoudian_Upper_Cave.jpg",
+      "title": "Zhoukoudian Upper Cave.jpg",
+      "author": "Mutt",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Zhoukoudian Upper Cave.jpg — Mutt, CC BY-SA 4.0",
+      "features": [
+        "low angular cave mouth under a projecting rock brow",
+        "fractured limestone sloping down to the right",
+        "guard rail across the opening"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

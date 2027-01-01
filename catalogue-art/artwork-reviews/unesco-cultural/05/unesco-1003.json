@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1003",
+    "svgSha256": "30528dc7d825c6d136d84b7e678414ea64f4d38eb4ea1e12ebb3bf10574bcbe8",
+    "placeSha256": "27775d5f16b47bb041f6e82c3ec3ccb4b01c39425fb2c0d2c1d018cad3103aae",
+    "briefSha256": "1fd877f4cca5ad68202ede9534e7bed5005aee1c3facefc97d0c62f548eadbbd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "74a55f46ac63ecec8d1610164dbd0059d83136c7e6c84466b4fd1ea171e1746f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7359601449275361,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7506361323155216,
+        "nearestArtKey": "unesco-287",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "seated Vairocana in a carved cliff recess",
+            "curved folds descending over the chest",
+            "smaller standing attendant beside the shoulder"
+        ],
+        "notes": "Curved robe folds descend across the seated Vairocana in a cliff recess. A much smaller attendant stands at the right shoulder beside the broken stone.",
+        "inputBinding": [
+            "30528dc7d825c6d136d84b7e678414ea64f4d38eb4ea1e12ebb3bf10574bcbe8",
+            "27775d5f16b47bb041f6e82c3ec3ccb4b01c39425fb2c0d2c1d018cad3103aae",
+            "1fd877f4cca5ad68202ede9534e7bed5005aee1c3facefc97d0c62f548eadbbd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "74a55f46ac63ecec8d1610164dbd0059d83136c7e6c84466b4fd1ea171e1746f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two life-sized terracotta soldier silhouettes with distinct head and armour outlines",
+                    "narrow stone stair on a cliff ledge rising under tiled eaves",
+                    "seated Vairocana in a carved cliff recess",
+                    "oracle bone fragment with a few original incised marks",
+                    "tapered brick tower with fifteen close eaves"
+                ],
+                "selectedCandidate": "seated Vairocana in a carved cliff recess",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "seated Vairocana in a carved cliff recess",
+                "inputBinding": [
+                    "30528dc7d825c6d136d84b7e678414ea64f4d38eb4ea1e12ebb3bf10574bcbe8",
+                    "27775d5f16b47bb041f6e82c3ec3ccb4b01c39425fb2c0d2c1d018cad3103aae",
+                    "1fd877f4cca5ad68202ede9534e7bed5005aee1c3facefc97d0c62f548eadbbd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "74a55f46ac63ecec8d1610164dbd0059d83136c7e6c84466b4fd1ea171e1746f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f25c8475f54111b38803447b2731f15de362facbe5fac3c7c1b155d24a7e6d62"
+            }
+        ]
+    }
+}

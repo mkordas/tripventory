@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-kaieteur-falls",
+  "placeSha256": "fa82fae0c1e6cc64fbb79c533476c46f0f15dbaeac76eb74ab5a4c5fdccfe1a3",
+  "briefSha256": "54280e75d5c219e57118e96df5b43718a5ced10511ab17d55c24bfeba28253aa",
+  "author": "Codex /root/pac8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:GuyanaKaieteurFalls2004.jpg",
+      "title": "GuyanaKaieteurFalls2004.jpg",
+      "author": "Sorenriise at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "GuyanaKaieteurFalls2004.jpg — Sorenriise at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "single massive plunge curtain",
+        "flat sandstone lip",
+        "dense rainforest surrounding gorge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kaieteur_Falls_Guyana_%282%29_2007.jpg",
+      "title": "Kaieteur Falls Guyana (2) 2007.jpg",
+      "author": "Bill Cameron",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kaieteur Falls Guyana (2) 2007.jpg — Bill Cameron, CC BY-SA 3.0",
+      "features": [
+        "single massive plunge curtain",
+        "flat sandstone lip",
+        "dense rainforest surrounding gorge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

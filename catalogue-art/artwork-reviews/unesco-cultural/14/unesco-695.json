@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-695",
+    "svgSha256": "74bc464a6ece9e9dd0c5533c846fd7285795971372aed0aeb762b1b4ad9a354f",
+    "placeSha256": "b6f84880a0445b2dc9f7fb629ffc39ab699bf1094ff4b870584cca9da565ae51",
+    "briefSha256": "8afe44de66dc5796fbad2a73d88efdcef6544a43226a7a8d95d266c3841c3345",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "63bc99a7c9756eb7e99c2c9cba6bcf409a5928e63c5de3cd54a59ecbae111075",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8092643051771117,
+        "nearestArtKey": "sight-amber-fort",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired needle spires above red brick towers",
+            "long pitched nave with a smaller fleche",
+            "tall pointed west window"
+        ],
+        "notes": "Twin needle spires crown red towers around a pointed west window. A smaller spire rises over the pitched nave receding left.",
+        "inputBinding": [
+            "74bc464a6ece9e9dd0c5533c846fd7285795971372aed0aeb762b1b4ad9a354f",
+            "b6f84880a0445b2dc9f7fb629ffc39ab699bf1094ff4b870584cca9da565ae51",
+            "8afe44de66dc5796fbad2a73d88efdcef6544a43226a7a8d95d266c3841c3345",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "63bc99a7c9756eb7e99c2c9cba6bcf409a5928e63c5de3cd54a59ecbae111075",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Viking-Age Ring Fortresses",
+                    "Kronborg Castle",
+                    "The par force hunting landscape in North Zealand",
+                    "Roskilde Cathedral",
+                    "Jelling Mounds, Runic Stones and Church"
+                ],
+                "selectedCandidate": "Roskilde Cathedral",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Roskilde Cathedral",
+                "inputBinding": [
+                    "74bc464a6ece9e9dd0c5533c846fd7285795971372aed0aeb762b1b4ad9a354f",
+                    "b6f84880a0445b2dc9f7fb629ffc39ab699bf1094ff4b870584cca9da565ae51",
+                    "8afe44de66dc5796fbad2a73d88efdcef6544a43226a7a8d95d266c3841c3345",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63bc99a7c9756eb7e99c2c9cba6bcf409a5928e63c5de3cd54a59ecbae111075",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d2d54f3c83bcf06e0b3b43a849413e315e744ecd9641285754c84c312ff52fdc"
+            }
+        ]
+    }
+}

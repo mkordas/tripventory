@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-755",
+    "svgSha256": "138a521b7cace986b7a5e2dc7fbe71a8f644e61b8b4bfb1d0a161d40b4bf3343",
+    "placeSha256": "617675538ebdf609a6a6cd3696e39e5ffaa0dee1fadfea90de1cab5875bd2b0f",
+    "briefSha256": "6ab7e8774dac1139b2c8624681138e0d112ddc0bfd0bbada5f5e009cbd5538af",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c916c0e8b7866c0aa0ea4a86f5f46f3a712d4f2bc34804cb7c6cc1f0d2e16d8d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6689814814814815,
+        "nearestArtKey": "unesco-722",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "double-deck Luís I iron arch",
+            "stepped waterfront houses on the Porto bank",
+            "Douro below the suspended deck"
+        ],
+        "notes": "The iron arch spans between an upper road and a low suspended deck over the Douro. Red-roofed houses climb the left bank.",
+        "inputBinding": [
+            "138a521b7cace986b7a5e2dc7fbe71a8f644e61b8b4bfb1d0a161d40b4bf3343",
+            "617675538ebdf609a6a6cd3696e39e5ffaa0dee1fadfea90de1cab5875bd2b0f",
+            "6ab7e8774dac1139b2c8624681138e0d112ddc0bfd0bbada5f5e009cbd5538af",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c916c0e8b7866c0aa0ea4a86f5f46f3a712d4f2bc34804cb7c6cc1f0d2e16d8d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Oporto, Luiz I Bridge and Monastery of Serra do Pilar",
+                    "Historic Centre of Guimarães and Couros Zone",
+                    "University of Coimbra – Alta and Sofia",
+                    "Alto Douro Wine Region",
+                    "Sanctuary of Bom Jesus do Monte in Braga"
+                ],
+                "selectedCandidate": "Historic Centre of Oporto, Luiz I Bridge and Monastery of Serra do Pilar",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Historic Centre of Oporto, Luiz I Bridge and Monastery of Serra do Pilar",
+                "inputBinding": [
+                    "138a521b7cace986b7a5e2dc7fbe71a8f644e61b8b4bfb1d0a161d40b4bf3343",
+                    "617675538ebdf609a6a6cd3696e39e5ffaa0dee1fadfea90de1cab5875bd2b0f",
+                    "6ab7e8774dac1139b2c8624681138e0d112ddc0bfd0bbada5f5e009cbd5538af",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c916c0e8b7866c0aa0ea4a86f5f46f3a712d4f2bc34804cb7c6cc1f0d2e16d8d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d7f9888a6f3ca787de3bf7fd07fe84e89f84991328c3dee3d0f44b349df5e0cf"
+            }
+        ]
+    }
+}

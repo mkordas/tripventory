@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1368",
+    "svgSha256": "140586b34e76916fdebfbc77d9c3b45306e83fd17c906a4c122c912564ce11cc",
+    "placeSha256": "d2972b8b642b160cc34862afc0e7d5f93e44c46cf167678295afe34250d8a50b",
+    "briefSha256": "4a181a0dc78c374436a6d3a6c03bb0e45450b9a5176fdf35388cfdb58401c755",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9976f0b4f01356e08899d0bbc883669aa02cb42e1fbc8f953ebd5142529815c6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7868020304568528,
+        "nearestArtKey": "sight-sahara",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "projecting yellow brick clock entrance beside a glass corner",
+            "brick piers dividing three glazed storeys",
+            "slender factory chimney"
+        ],
+        "notes": "A yellow clock block projects beside the glazed corner. Brick piers divide three levels of glass and a slim chimney rises behind the lower left range.",
+        "inputBinding": [
+            "140586b34e76916fdebfbc77d9c3b45306e83fd17c906a4c122c912564ce11cc",
+            "d2972b8b642b160cc34862afc0e7d5f93e44c46cf167678295afe34250d8a50b",
+            "4a181a0dc78c374436a6d3a6c03bb0e45450b9a5176fdf35388cfdb58401c755",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9976f0b4f01356e08899d0bbc883669aa02cb42e1fbc8f953ebd5142529815c6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mines of Rammelsberg, Historic Town of Goslar and Upper Harz Water Management System",
+                    "Carolingian Westwork and Civitas Corvey",
+                    "St Mary's Cathedral and St Michael's Church at Hildesheim",
+                    "Bergpark Wilhelmshöhe",
+                    "Fagus Factory in Alfeld"
+                ],
+                "selectedCandidate": "Fagus Factory in Alfeld",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Fagus Factory in Alfeld",
+                "inputBinding": [
+                    "140586b34e76916fdebfbc77d9c3b45306e83fd17c906a4c122c912564ce11cc",
+                    "d2972b8b642b160cc34862afc0e7d5f93e44c46cf167678295afe34250d8a50b",
+                    "4a181a0dc78c374436a6d3a6c03bb0e45450b9a5176fdf35388cfdb58401c755",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9976f0b4f01356e08899d0bbc883669aa02cb42e1fbc8f953ebd5142529815c6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "36a83c2563bdc243c5d62e5cc197410eb368c7ea6629fd52d91ca553e7c26d49"
+            }
+        ]
+    }
+}

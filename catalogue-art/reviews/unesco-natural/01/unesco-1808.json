@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1808",
+  "placeSha256": "63607a5a6eabeeef540536b4049c8dcd2c737cf5029ea485435636a4a68d2f06",
+  "briefSha256": "4ffc2f4528af17b30f0dded54997479bd9af6a1009d0aad3af8d104eeb3caf45",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kobus_kob_leucotis_332144529.jpg",
+      "title": "Kobus kob leucotis 332144529.jpg",
+      "author": "Kristof Zyskowski",
+      "licence": "CC BY 4.0",
+      "attribution": "Kobus kob leucotis 332144529.jpg — Kristof Zyskowski, CC BY 4.0",
+      "features": [
+        "white-eared kob with swept horns and pale ears",
+        "slender legs in stride"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kobus_kob_leucotis_332144580.jpg",
+      "title": "Kobus kob leucotis 332144580.jpg",
+      "author": "Kristof Zyskowski",
+      "licence": "CC BY 4.0",
+      "attribution": "Kobus kob leucotis 332144580.jpg — Kristof Zyskowski, CC BY 4.0",
+      "features": [
+        "white-eared kob with swept horns and pale ears",
+        "slender legs in stride",
+        "smaller animals crossing open grass behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kobus_kob_leucotis_332144605.jpg",
+      "title": "Kobus kob leucotis 332144605.jpg",
+      "author": "Kristof Zyskowski",
+      "licence": "CC BY 4.0",
+      "attribution": "Kobus kob leucotis 332144605.jpg — Kristof Zyskowski, CC BY 4.0",
+      "features": [
+        "slender legs in stride",
+        "smaller animals crossing open grass behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

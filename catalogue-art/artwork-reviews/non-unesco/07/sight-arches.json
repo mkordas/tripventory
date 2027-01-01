@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-arches",
+    "svgSha256": "39ac386ed05e8ee3cf54004f87fec1ee7f5cf615e112861096a6db138958b7d9",
+    "placeSha256": "49c5732d2b7c000f9f5c8d4d428b7cb0b05dfc903f9a157731dc19eef1d507b7",
+    "briefSha256": "c46e1eab3114628e1c8098a9756964bec1c74035a0ea5ac8ee6b6e9a462413a8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4fc749b89a61dec367f047b4f8eb39539c79a4351f9f409067211d53df131fb9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7054054054054054,
+        "nearestArtKey": "sight-mount-sinai",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "freestanding red sandstone arch",
+            "curved slickrock bowl",
+            "distant desert skyline"
+        ],
+        "notes": "The opening runs up between a thin kinked left leg and a much heavier right sandstone buttress. A distant ridge shows through the opening above the scooped red rock floor.",
+        "inputBinding": [
+            "39ac386ed05e8ee3cf54004f87fec1ee7f5cf615e112861096a6db138958b7d9",
+            "49c5732d2b7c000f9f5c8d4d428b7cb0b05dfc903f9a157731dc19eef1d507b7",
+            "c46e1eab3114628e1c8098a9756964bec1c74035a0ea5ac8ee6b6e9a462413a8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4fc749b89a61dec367f047b4f8eb39539c79a4351f9f409067211d53df131fb9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "towering red sandstone walls",
+                    "long glacial lake framed by steep Rocky Mountain ridges",
+                    "Old Faithful geyser plume",
+                    "freestanding red sandstone arch",
+                    "distinctive sheared Half Dome granite silhouette"
+                ],
+                "selectedCandidate": "freestanding red sandstone arch",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "freestanding red sandstone arch",
+                "inputBinding": [
+                    "39ac386ed05e8ee3cf54004f87fec1ee7f5cf615e112861096a6db138958b7d9",
+                    "49c5732d2b7c000f9f5c8d4d428b7cb0b05dfc903f9a157731dc19eef1d507b7",
+                    "c46e1eab3114628e1c8098a9756964bec1c74035a0ea5ac8ee6b6e9a462413a8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4fc749b89a61dec367f047b4f8eb39539c79a4351f9f409067211d53df131fb9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5c7af1e2d10c94085b5523bf1339c8ef86d0763b469b917389812e653cfd985e"
+            }
+        ]
+    }
+}

@@ -22,6 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
@@ -100,7 +101,7 @@ internal fun flightHistoryNoticeKey(availability: FlightHistoryAvailability): St
 @Composable
 internal fun FlightHistoryHeader(
     flights: List<SavedFlightOption>,
-    availability: FlightHistoryAvailability,
+    availabilityState: State<FlightHistoryAvailability>,
     editing: Boolean,
     toolsOpen: Boolean,
     strings: UiStrings,
@@ -113,6 +114,13 @@ internal fun FlightHistoryHeader(
     onToolsFocusAttached: (Boolean) -> Unit,
     onPreview: (() -> Unit)? = null,
 ) {
+    // Observe the canonical state inside this lazy item's composition. Do not rely on
+    // an ancestor's captured enum being replaced when the displayed rows are unchanged.
+    val availability by availabilityState
+    DisposableEffect(availability) {
+        if (platformIsDevEnvironment()) println("TV_HISTORY_STAGE UI_HEADER_" + availability.name)
+        onDispose {}
+    }
     val notifyToolsFocus by rememberUpdatedState(onToolsFocusAttached)
     DisposableEffect(toolsFocusRequester) {
         notifyToolsFocus(true)
@@ -317,6 +325,7 @@ internal fun FlightCaptureForm(
     val onOriginChange = controller::onOriginChanged
     val onDestinationChange = controller::onDestinationChanged
     val onDateChange = controller::onDepartureDateChanged
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val originFocus = remember { FocusRequester() }
     var originFocused by remember { mutableStateOf(false) }
     LaunchedEffect(requestFocus, expandedLayout) {
@@ -401,7 +410,10 @@ internal fun FlightCaptureForm(
                 }
             }
             if (!numberMode && state.selectedOrigin != null && state.selectedDestination != null) {
-                ReverseRouteButton(strings, "flight-reverse-route", controller::reverseRoute)
+                ReverseRouteButton(strings, "flight-reverse-route") {
+                    focus.clearFocus(force = true)
+                    controller.reverseRoute()
+                }
             }
             StepDateField(
                 value = state.departureDate, onValueChange = onDateChange, label = strings.text(UiText.DEPARTURE_DATE),

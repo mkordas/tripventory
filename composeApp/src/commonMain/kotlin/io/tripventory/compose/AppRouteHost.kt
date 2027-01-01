@@ -68,6 +68,7 @@ import io.tripventory.shared.domain.SavedFlightFilter
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.ui.platform.UriHandler
 import io.tripventory.compose.explore.ExploreStateStore
 import io.tripventory.compose.explore.ExploreSection
@@ -109,7 +110,7 @@ internal fun AppRouteHost(
     dashboardState: DashboardUiState,
     displayLanguage: UiLanguage,
     exploreStore: ExploreStateStore,
-    flightHistoryAvailability: FlightHistoryAvailability,
+    flightHistoryAvailabilityState: State<FlightHistoryAvailability>,
     funnelTelemetry: FunnelTelemetryController,
     briefingAccessAllowed: Boolean,
     briefingMutations: Set<String>,
@@ -162,6 +163,7 @@ internal fun AppRouteHost(
     showQuickCaptureState: MutableState<Boolean>,
     wrappedStudioOpenState: MutableState<Boolean>
 ) {
+    val flightHistoryAvailability by flightHistoryAvailabilityState
     var captureCheckInEntity by captureCheckInEntityState
     var captureFocus by captureFocusState
     var countryPrefsVersion by countryPrefsVersionState
@@ -496,13 +498,9 @@ internal fun AppRouteHost(
             val overviewAnchorModifier = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             } else Modifier
-            // The browser accessibility scroller keeps its own native scroll offset and
-            // last-applied Compose position. Reusing its node for Overview and a detail
-            // route can reset only the native offset while leaving the restored canvas
-            // unchanged. Give the two surfaces independent composition identities, but
-            // keep their LazyListState and navigation gesture guards outside this boundary.
-            // Retain saveable disclosures and nested lazy-item state on both surfaces;
-            // the holder itself belongs exclusively to this account.
+            // Browser Overview/detail scrollers need separate composition identities:
+            // a reused native offset can disagree with the restored canvas. Keep shared
+            // LazyListState and gestures outside; retain saveable items per account.
             androidx.compose.runtime.key(accountNamespace) {
             val scrollSurfaceState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             val scrollSurface = if (route == AppRoute.Overview || !platformNeedsOverviewSemanticsRebind()) "overview" else "other"
@@ -753,7 +751,7 @@ internal fun AppRouteHost(
                 } else if (flightHistory != null) {
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
-                        FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
+                        FlightHistoryHeader(state.savedFlights, flightHistoryAvailabilityState, showFlightEditor, showFlightTools, strings,
                             onRetry = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
                             onAddOrClose = {
                                 focus.clearFocus(force = true)

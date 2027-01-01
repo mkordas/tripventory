@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-262",
+  "placeSha256": "20e9297e4b5839f78db7f5f6e59961f87252d9c0646f7fe8dee981be466d1032",
+  "briefSha256": "9b8662c7feacf7c9ee4f49b8dd4b85c9b9e85a79f2db5e4f97821a53e6ae8882",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "262-001",
+    "rationale": "Sanganeb Marine National Park (262rev-001) — Schooling barracudas form a living vortex off Sanganeb Reef."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Barracuda_Tornado.jpg",
+      "title": "Barracuda Tornado.jpg",
+      "author": "Robin Hughes",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Barracuda Tornado.jpg — Robin Hughes, CC BY-SA 2.0",
+      "features": [
+        "swirling funnel of schooling barracudas",
+        "long pointed fish with deeply forked tails"
+      ],
+      "representativeComponent": "Sanganeb Marine National Park (262rev-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "262-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gran_barracuda_%28Sphyraena_barracuda%29%2C_Yeda%2C_Arabia_Saudita%2C_2025-05-20%2C_DD_118.jpg",
+      "title": "Gran barracuda (Sphyraena barracuda), Yeda, Arabia Saudita, 2025-05-20, DD 118.jpg",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gran barracuda (Sphyraena barracuda), Yeda, Arabia Saudita, 2025-05-20, DD 118.jpg — Diego Delso, CC BY-SA 4.0",
+      "features": [
+        "long pointed fish with deeply forked tails"
+      ],
+      "representativeComponent": "Sanganeb Marine National Park (262rev-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "262-001"
+    }
+  ]
+}

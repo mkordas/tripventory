@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-211",
+  "placeSha256": "073cb80c2b2f3291b07c2402076207f364540bc716bfa691f483d80602d74d8b",
+  "briefSha256": "8264a2df6202f03d11c5ac685f7c0f44e226976ab83544bfb9fe1afbbdce0b4a",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jam_afghan_architecture_harirud_brick.jpg",
+      "title": "Jam afghan architecture harirud brick.jpg",
+      "author": "david adamec",
+      "licence": "Public Domain",
+      "attribution": "Jam afghan architecture harirud brick.jpg — david adamec, Public domain",
+      "features": [
+        "slender brick shaft narrowing in stages",
+        "steep river gorge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Impressing_from_any_angle%2C_Minaret_of_Jam_-_panoramio.jpg",
+      "title": "Impressing from any angle, Minaret of Jam - panoramio.jpg",
+      "author": "Paul Dober",
+      "licence": "CC BY 3.0",
+      "attribution": "Impressing from any angle, Minaret of Jam - panoramio.jpg — Paul Dober, CC BY 3.0",
+      "features": [
+        "slender brick shaft narrowing in stages",
+        "steep river gorge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jamafghanistangrorharirud.jpg",
+      "title": "Jamafghanistangrorharirud.jpg",
+      "author": "david adamec",
+      "licence": "Public Domain",
+      "attribution": "Jamafghanistangrorharirud.jpg — david adamec, Public domain",
+      "features": [
+        "slender brick shaft narrowing in stages",
+        "blue band below projecting collar"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

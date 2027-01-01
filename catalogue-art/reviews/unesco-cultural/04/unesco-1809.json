@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1809",
+  "placeSha256": "616d21f198dbf2027c6e319e5efa74f37bf72c86e72b2a67324aa739fa4e214a",
+  "briefSha256": "0f7095a4b139e38762bf4b20c6b9e12092397c26f50161affe0592a9b757341b",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2016_WLM_-_OVEDC_-_Roman_columns_by_Seabastia_023.jpg",
+      "title": "2016 WLM - OVEDC - Roman columns by Seabastia 023.jpg",
+      "author": "Ovedc",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2016 WLM - OVEDC - Roman columns by Seabastia 023.jpg — Ovedc, CC BY-SA 4.0",
+      "features": [
+        "diminishing row of freestanding shafts",
+        "moulded column bases",
+        "fallen drums in the road"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2016_WLM_-_OVEDC_-Roman_columns_by_Sebastia_019.jpg",
+      "title": "2016 WLM - OVEDC -Roman columns by Sebastia 019.jpg",
+      "author": "Ovedc",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2016 WLM - OVEDC -Roman columns by Sebastia 019.jpg — Ovedc, CC BY-SA 4.0",
+      "features": [
+        "diminishing row of freestanding shafts",
+        "moulded column bases",
+        "fallen drums in the road"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-948",
+    "svgSha256": "acf3bb1b431cd968904523879ce21ad86973137e65dad17ed4cce174c1ff80b5",
+    "placeSha256": "6a56ae80c79680e57ba43abc919ba176e85a851d9e808884a1f83c94d24c9008",
+    "briefSha256": "eddbba864d09187d47e8576639eac253826e08183ac1acd9fb59c320ea53336f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f7836f86d622012a2081c56443b62dcdc7ee4340f46abcf48b481f4977499a03",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8074074074074075,
+        "nearestArtKey": "sight-reed-flute-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "shallow crowned Japanese bridge with a tiled covered passage",
+            "five openings beneath the deck",
+            "red walls at the ends"
+        ],
+        "notes": "Both sizes show the shallow crown, tiled gallery roof, red end walls and five openings with a wider central span. Ochre channel-side houses frame the plate.",
+        "inputBinding": [
+            "acf3bb1b431cd968904523879ce21ad86973137e65dad17ed4cce174c1ff80b5",
+            "6a56ae80c79680e57ba43abc919ba176e85a851d9e808884a1f83c94d24c9008",
+            "eddbba864d09187d47e8576639eac253826e08183ac1acd9fb59c320ea53336f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f7836f86d622012a2081c56443b62dcdc7ee4340f46abcf48b481f4977499a03",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Citadel of the Ho Dynasty",
+                    "Hoi An Ancient Town",
+                    "My Son Sanctuary",
+                    "Complex of Hué Monuments",
+                    "Trang An Landscape Complex"
+                ],
+                "selectedCandidate": "Hoi An Ancient Town",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Hoi An Ancient Town",
+                "inputBinding": [
+                    "acf3bb1b431cd968904523879ce21ad86973137e65dad17ed4cce174c1ff80b5",
+                    "6a56ae80c79680e57ba43abc919ba176e85a851d9e808884a1f83c94d24c9008",
+                    "eddbba864d09187d47e8576639eac253826e08183ac1acd9fb59c320ea53336f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f7836f86d622012a2081c56443b62dcdc7ee4340f46abcf48b481f4977499a03",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a88594edb2c0d8728365aeb935062e301090c022016ef1e3c42e4956d1e38f9c"
+            }
+        ]
+    }
+}

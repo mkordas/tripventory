@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-auschwitz-birkenau",
+    "svgSha256": "c5c2369d0c03d80ff63c6678539bea76a7054613fc6cb69f91897c2da691c1ef",
+    "placeSha256": "c0087abb6ca1d870a3bf0740ea6b629f0dbed8d86e160115a52acf1806d3b90c",
+    "briefSha256": "5fa016434a0ea0c5b735f8dae1993f7c6093a50e809f0a933a7245223415e363",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "673abab8afa16634c8dda12148e96587a1e17349a015cd2b5a986362a84b4304",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7258064516129032,
+        "nearestArtKey": "unesco-322",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "brick gatehouse with a central rail opening and glazed watch room",
+            "straight converging rails",
+            "low barrack rooflines at the margins"
+        ],
+        "notes": "Straight rails converge on the central passage in a brick gatehouse below a glazed watch room. Low roofs extend beyond the wings at both margins.",
+        "inputBinding": [
+            "c5c2369d0c03d80ff63c6678539bea76a7054613fc6cb69f91897c2da691c1ef",
+            "c0087abb6ca1d870a3bf0740ea6b629f0dbed8d86e160115a52acf1806d3b90c",
+            "5fa016434a0ea0c5b735f8dae1993f7c6093a50e809f0a933a7245223415e363",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "673abab8afa16634c8dda12148e96587a1e17349a015cd2b5a986362a84b4304",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "vaulted rock-salt chamber",
+                    "brick gatehouse with a central rail opening and glazed watch room",
+                    "Baroque pilgrimage chapel and stone stairway",
+                    "hilltop castle and cathedral skyline",
+                    "historic underground stone mine gallery with water channel"
+                ],
+                "selectedCandidate": "brick gatehouse with a central rail opening and glazed watch room",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "brick gatehouse with a central rail opening and glazed watch room",
+                "inputBinding": [
+                    "c5c2369d0c03d80ff63c6678539bea76a7054613fc6cb69f91897c2da691c1ef",
+                    "c0087abb6ca1d870a3bf0740ea6b629f0dbed8d86e160115a52acf1806d3b90c",
+                    "5fa016434a0ea0c5b735f8dae1993f7c6093a50e809f0a933a7245223415e363",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "673abab8afa16634c8dda12148e96587a1e17349a015cd2b5a986362a84b4304",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cc1aa1dd19d43f34fee0768b7cfa6cc211311569c9bd9c8bce0d67ec1476ab16"
+            }
+        ]
+    }
+}

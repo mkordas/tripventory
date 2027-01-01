@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1736",
+  "placeSha256": "e7fd40c2ffd2698ea49380c121f1e03b24db1fd579e4316c23fa0a7be728826f",
+  "briefSha256": "d01eec27a03182a4e1c0fb7ab79be0c2359824d9dc7d6cf2e8d467f15bb40330",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Xi_Xia_Imperial_Tombs_%2854154641924%29.jpg",
+      "title": "Xi Xia Imperial Tombs (54154641924).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "Xi Xia Imperial Tombs (54154641924).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "broad earthen tomb with a rounded tapering summit",
+        "eroded horizontal ledges",
+        "low wall remnants around the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:XiXia_Tomb_3_F.jpg",
+      "title": "XiXia Tomb 3 F.jpg",
+      "author": "BabelStone",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "XiXia Tomb 3 F.jpg — BabelStone, CC BY-SA 3.0",
+      "features": [
+        "broad earthen tomb with a rounded tapering summit",
+        "eroded horizontal ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

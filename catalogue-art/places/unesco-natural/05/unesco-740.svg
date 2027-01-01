@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="olive,ochre">
+  <g id="backdrop">
+    <path class="t-light" d="M5 74Q5 56 16 59Q17 49 25 55L38 65L77 55Q89 51 90 67L82 81L41 88Z"/>
+    <path class="t-foliage" d="M9 67Q5 60 12 56L12 62L18 58L16 67L28 72M65 70Q65 58 77 57L76 64Q80 55 91 58L83 68Z"/>
+    <path class="t-mid" d="M6 79L26 70L48 81L77 74L89 82L58 90L19 87Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-light" d="M8 75L26 68L43 73L58 68L68 69L79 62L88 67L85 78L49 85L16 81Z"/>
+    <path class="t-ink" d="M29 45L17 68L21 71L37 58L36 62L48 66L57 62Q72 55 64 36L68 28Q70 14 57 11Q43 8 38 25Q29 34 29 45Z"/>
+    <path class="t-a1" d="M31 49Q30 36 40 27Q44 8 58 13Q68 16 66 28L62 36Q70 52 54 61Q38 66 31 49"/>
+    <path class="t-light" d="M38 29Q24 35 25 59Q40 56 46 39Q46 28 38 29M32 50L18 68L24 67L36 58Z"/>
+    <path class="t-a2" d="M39 49Q50 56 62 46Q58 64 45 61Z"/>
+    <path class="t-ink" d="M41 60L46 62L43 71L47 76L41 73L35 75L39 71ZM54 59L58 57L57 68L64 71L56 71L51 74L54 68Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-a1" d="M39 33Q30 33 27 55L34 46L33 51Q45 41 39 33"/>
+    <path class="t-shade" d="M44 16Q50 10 60 14L52 14L46 20M38 33L31 40L29 46M61 37Q66 48 59 52L61 47"/>
+    <path class="t-light" d="M43 32L51 40L50 34L57 42L54 45L49 41L48 47M38 49L43 54L40 55L37 52M50 55L49 60L55 55"/>
+    <path class="t-foliage" d="M10 73L22 67L33 68L36 75L27 72L28 77L20 74L14 80M62 71L68 66L73 68L78 61L87 63L88 71L81 69L76 74L69 71"/>
+    <path class="t-a2" d="M14 75L21 69L26 72L21 73M64 69L71 67L69 70M77 68L81 63L86 66"/>
+    <path class="t-ink" d="M44 23L55 19L65 21L64 28L51 29Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-paper" d="M45 24Q52 19 63 22L68 26L61 28L58 35L51 37L54 29L48 28ZM60 22Q70 19 77 30L64 28Z"/>
+    <path class="t-ink" d="M50 24Q51 21 54 23Q54 26 50 24M61 21Q71 18 78 30L70 24L62 23M64 27L77 30L63 31"/>
+    <path class="t-paper" d="M51 23Q53 22 53 24Q51 25 51 23"/>
+    <path class="t-a1" d="M7 74Q10 66 19 68L16 73ZM34 78Q45 73 56 79L46 82L36 82M73 77L82 70L88 73L85 78"/>
+  </g>
+</svg>

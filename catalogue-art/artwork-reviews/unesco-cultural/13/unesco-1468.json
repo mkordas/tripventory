@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1468",
+    "svgSha256": "41a3d77d8c6fc73ea4203de737328086ed99c94e19d57bedc3d8bb76b6de2193",
+    "placeSha256": "16930c9c2247fd0c7bcde560bb58c89b593eefe6c01590f457bdedf4ad0b6f5c",
+    "briefSha256": "cfeff541bc7cc5888545a9ade36542e5d1e2ab6ecfeef7e11c87295c62257c41",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9e64d751d512d5fc1686b0a7114d4d3dc819eaf47a0bb11fe602dfdaaeac74cc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8294117647058824,
+        "nearestArtKey": "sight-uluru",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "slim open roof lantern with a green cap",
+            "broad orange hipped roof with two ranks of dormers",
+            "trees screening the pale hall"
+        ],
+        "notes": "An open lantern with a green cap rises above two ranks of dormers in a broad orange hip roof. Trees partially hide the pale hall on both sides.",
+        "inputBinding": [
+            "41a3d77d8c6fc73ea4203de737328086ed99c94e19d57bedc3d8bb76b6de2193",
+            "16930c9c2247fd0c7bcde560bb58c89b593eefe6c01590f457bdedf4ad0b6f5c",
+            "cfeff541bc7cc5888545a9ade36542e5d1e2ab6ecfeef7e11c87295c62257c41",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9e64d751d512d5fc1686b0a7114d4d3dc819eaf47a0bb11fe602dfdaaeac74cc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "massive polygonal stone castle towers",
+                    "ironworks blast-furnace remains",
+                    "stepped slate quarry terraces cut into mountain",
+                    "Cornish stone engine house with chimney on coastal cliff",
+                    "slim open roof lantern with a green cap"
+                ],
+                "selectedCandidate": "slim open roof lantern with a green cap",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "slim open roof lantern with a green cap",
+                "inputBinding": [
+                    "41a3d77d8c6fc73ea4203de737328086ed99c94e19d57bedc3d8bb76b6de2193",
+                    "16930c9c2247fd0c7bcde560bb58c89b593eefe6c01590f457bdedf4ad0b6f5c",
+                    "cfeff541bc7cc5888545a9ade36542e5d1e2ab6ecfeef7e11c87295c62257c41",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9e64d751d512d5fc1686b0a7114d4d3dc819eaf47a0bb11fe602dfdaaeac74cc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4fdc8ce953f0d14b00af9ac405573b08a9f1890540ad6437c9733a6ad453de28"
+            }
+        ]
+    }
+}

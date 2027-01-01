@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-163",
+    "svgSha256": "839ed55d83ac276c2949d3841a819f0059126be8ea2f2ebe756c94b052832dce",
+    "placeSha256": "4e00ff52a260db9c3e539008fe18c3a39bfa76f1f4af656e2d4d7fe2cb4e02b2",
+    "briefSha256": "8d425cdbd24667a2c22e0bc3c23d335e13e1efa47d7d7dd406dfeedc03164231",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4454700132ea2b8f7bce689ddbaead59b588aae87cf277f9e5e304ba2ac41488",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8362831858407079,
+        "nearestArtKey": "unesco-960",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall Roman stage wall behind a semicircle of seats",
+            "recess over the central doorway",
+            "broad protective roof between projecting ends"
+        ],
+        "notes": "The high stage wall has a round-headed recess above its rectangular doorway. A wide canopy fits between projecting wings opposite the semicircular seating terraces.",
+        "inputBinding": [
+            "839ed55d83ac276c2949d3841a819f0059126be8ea2f2ebe756c94b052832dce",
+            "4e00ff52a260db9c3e539008fe18c3a39bfa76f1f4af656e2d4d7fe2cb4e02b2",
+            "8d425cdbd24667a2c22e0bc3c23d335e13e1efa47d7d7dd406dfeedc03164231",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4454700132ea2b8f7bce689ddbaead59b588aae87cf277f9e5e304ba2ac41488",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c316a89cf877",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "crenellated square tower at the left of a recessed court",
+                    "three stacked tiers of Roman aqueduct arches",
+                    "four overlapping horse heads descending to the right",
+                    "six Corinthian columns under the triangular pediment",
+                    "tall Roman stage wall behind a semicircle of seats"
+                ],
+                "selectedCandidate": "tall Roman stage wall behind a semicircle of seats",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "tall Roman stage wall behind a semicircle of seats",
+                "inputBinding": [
+                    "522b64a12ea767a4c650b1aa8d673a07bcdc5fe133e064d9645da1a823aba5cd",
+                    "4e00ff52a260db9c3e539008fe18c3a39bfa76f1f4af656e2d4d7fe2cb4e02b2",
+                    "8d425cdbd24667a2c22e0bc3c23d335e13e1efa47d7d7dd406dfeedc03164231",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4454700132ea2b8f7bce689ddbaead59b588aae87cf277f9e5e304ba2ac41488",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "540ba66d9d97528da6c63b43aaba9ad732b3767133f3d52a7c72b9f0a15026c6"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall Roman stage wall behind a semicircle of seats",
+                    "six Corinthian columns under the triangular pediment",
+                    "three stacked tiers of Roman aqueduct arches",
+                    "four overlapping horse heads descending to the right",
+                    "crenellated square tower at the left of a recessed court"
+                ],
+                "selectedCandidate": "tall Roman stage wall behind a semicircle of seats",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24b",
+                "testId": "g4-c316a89cf877",
+                "expectedAnswer": "tall Roman stage wall behind a semicircle of seats",
+                "inputBinding": [
+                    "839ed55d83ac276c2949d3841a819f0059126be8ea2f2ebe756c94b052832dce",
+                    "4e00ff52a260db9c3e539008fe18c3a39bfa76f1f4af656e2d4d7fe2cb4e02b2",
+                    "8d425cdbd24667a2c22e0bc3c23d335e13e1efa47d7d7dd406dfeedc03164231",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4454700132ea2b8f7bce689ddbaead59b588aae87cf277f9e5e304ba2ac41488",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "550d372ff29ec723f6d8c04f8e0a514d9ee3944c5e7398d1684460f83b4cc1cc"
+            }
+        ]
+    }
+}

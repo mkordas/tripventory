@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-grand-palace-bangkok",
+    "svgSha256": "f77dc680c46b273cf7edbc775321ca10573b07a64be6d5bd6acf479adb904d0d",
+    "placeSha256": "b9e7ed3cf17e29037048d8fbd549f281da81fb5b7ede71df05daa9473b428d1a",
+    "briefSha256": "bbc5b87fa47030f6dc950cde78d35b8c067e9d3e3c010087edec97871d0accfb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e05db7eed2272b724f8c7120b50ee4f2c2d3f134e37b6b1683617d2b8c0f0059",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/isles4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7874659400544959,
+        "nearestArtKey": "sight-gobi",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pointed gold chedi",
+            "cluster of steep tiered red and green roofs",
+            "white perimeter wall"
+        ],
+        "notes": "The pointed bell on the left has a bright glint against copper, giving a rose-gold effect. Steep overlapping gables now carry rust-red and green tile bands above a white enclosing wall. All three features hold at 48 and 128, with the gilding warmer and redder than in the night view.",
+        "inputBinding": [
+            "f77dc680c46b273cf7edbc775321ca10573b07a64be6d5bd6acf479adb904d0d",
+            "b9e7ed3cf17e29037048d8fbd549f281da81fb5b7ede71df05daa9473b428d1a",
+            "bbc5b87fa47030f6dc950cde78d35b8c067e9d3e3c010087edec97871d0accfb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e05db7eed2272b724f8c7120b50ee4f2c2d3f134e37b6b1683617d2b8c0f0059",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04rb",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-54c6f2cb6330",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wat Arun",
+                    "Grand Palace, Bangkok",
+                    "The Ancient Town of Si Thep and its Associated Dvaravati Monuments",
+                    "Historic Town of Sukhothai and Associated Historic Towns",
+                    "Historic City of Ayutthaya"
+                ],
+                "selectedCandidate": "Grand Palace, Bangkok",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Grand Palace, Bangkok",
+                "inputBinding": [
+                    "2770f381d0e4204a752f10e1576f7b77df7ecaa1b2a1802defdb8052f8e4b491",
+                    "b9e7ed3cf17e29037048d8fbd549f281da81fb5b7ede71df05daa9473b428d1a",
+                    "b21afbb169ca20dfa54d0cffc554f20e4ad141b6e201ff8dac8a4e3d4eae567e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "48c39dd9e1b5b35fc85ee9ba495bbf8c9c9e3789ef64cc7f1e46895ce6cec030",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bc6e59d9b7058207af61d7d0904516065a8bc782233e082697893c818c8b2979"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wat Arun",
+                    "Historic Town of Sukhothai and Associated Historic Towns",
+                    "Grand Palace, Bangkok",
+                    "Historic City of Ayutthaya",
+                    "The Ancient Town of Si Thep and its Associated Dvaravati Monuments"
+                ],
+                "selectedCandidate": "Grand Palace, Bangkok",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04ra",
+                "testId": "g4-7cfa75d2b079",
+                "expectedAnswer": "Grand Palace, Bangkok",
+                "inputBinding": [
+                    "a8910e2c803a8330bf13acb197a3b018f9ce9f1e18ae0de6aa10dec41885b074",
+                    "b9e7ed3cf17e29037048d8fbd549f281da81fb5b7ede71df05daa9473b428d1a",
+                    "b21afbb169ca20dfa54d0cffc554f20e4ad141b6e201ff8dac8a4e3d4eae567e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "48c39dd9e1b5b35fc85ee9ba495bbf8c9c9e3789ef64cc7f1e46895ce6cec030",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "39a48a5535ee52e28f89c0994370b1a0690bff4a806100376535d6c3574f8470"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Grand Palace, Bangkok",
+                    "Historic Town of Sukhothai and Associated Historic Towns",
+                    "Wat Arun",
+                    "The Ancient Town of Si Thep and its Associated Dvaravati Monuments",
+                    "Historic City of Ayutthaya"
+                ],
+                "selectedCandidate": "Grand Palace, Bangkok",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04rb",
+                "testId": "g4-54c6f2cb6330",
+                "expectedAnswer": "Grand Palace, Bangkok",
+                "inputBinding": [
+                    "f77dc680c46b273cf7edbc775321ca10573b07a64be6d5bd6acf479adb904d0d",
+                    "b9e7ed3cf17e29037048d8fbd549f281da81fb5b7ede71df05daa9473b428d1a",
+                    "bbc5b87fa47030f6dc950cde78d35b8c067e9d3e3c010087edec97871d0accfb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e05db7eed2272b724f8c7120b50ee4f2c2d3f134e37b6b1683617d2b8c0f0059",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "88490e3801a4909ff6faaf6280011cadbe9b0978fc83836b12a4a6d85a181445"
+            }
+        ]
+    }
+}
