@@ -405,11 +405,13 @@ Preserved Sagrada Família. Rounded the aqueduct openings in Segovia, added timb
 [Revision 1](https://github.com/mkordas/tripventory/commit/fc8ea70b92a874d82e17ec739f5ca2dacc66bf4a) adds 40 drawings with 99 source citations. Queued for combined G5 review.
 
 - [app](24/app.png) · [comparison-1](24/comparison-1.png) · [comparison-2](24/comparison-2.png) · [comparison-3](24/comparison-3.png) · [dark-1](24/dark-1.png) · [dark-2](24/dark-2.png) · [dark-3](24/dark-3.png) · [detail](24/detail.png) · [map](24/map.png)
-- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/16) cover 47 blind answers. The first reviewer matched 39 of 40 new icons.
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/16) cover 48 blind answers. The first reviewer matched 39 of 40 new icons.
 - The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/16/contact-sheet.png) has SHA-256 `c6a8db671fdc45b8b15b99d9f13495d213ee3734dabf092edeb35a79f19334bd`. The preview uses 60,714 bytes plus a 925-byte index. Protected package unchanged.
 - 73 JVM tests passed. The preview resolves 839 keys and opens 107 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv860-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 The three western portals and unequal towers at Vézelay now occupy more of the drawing. A wider view of Blaenavon includes the brick chimney alongside the furnace. Both passed a new blind review after missed identifications. The final versions of Orange, Nîmes, Westminster and Blaenavon were tested again after refinement during review. All earlier attempts remain in the records. The narrower Westminster spire and reconstructed layout of the drawing of the vineyard rows at Clos de Vougeot were checked against photos. Checked Compose JVM map and detail for Bordeaux, Chartres, Carcassonne and Pont du Gard. Revalidated all 23 earlier shards.
+
+[Brief correction](https://github.com/mkordas/tripventory/commit/0cf66fe4c3b1ef3af9a0cedc4d0f82e94d42edb7) identifies the abbey spire at Mont-Saint-Michel explicitly. Independent G3 and blind G4 were repeated for the updated bindings. Both passed. The SVG and sheet are unchanged.
 
 ## TV-861
 
