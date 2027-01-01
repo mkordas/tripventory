@@ -33,7 +33,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 21 | TV-857 | unesco-cultural/13 | 40 | 40 | 40 | 40 | 2 | [Awaiting owner review](../../implementation/status/TV-857.md) |
 | 22 | TV-858 | unesco-cultural/14 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-858.md) |
 | 23 | TV-859 | unesco-cultural/15 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-859.md) |
-| 24 | TV-860 | unesco-cultural/16 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-860.md) |
+| 24 | TV-860 | unesco-cultural/16 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-860.md) |
 | 25 | TV-861 | unesco-cultural/17 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 26 | TV-862 | unesco-cultural/18 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 27 | TV-863 | unesco-natural/01 | 38 | 0 | 0 | 0 | 0 | Pending |
@@ -402,4 +402,11 @@ Preserved Sagrada Família. Rounded the aqueduct openings in Segovia, added timb
 
 ## TV-860
 
-Preparing 40 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/fc8ea70b92a874d82e17ec739f5ca2dacc66bf4a) adds 40 drawings with 99 source citations. Queued for combined G5 review.
+
+- [app](24/app.png) · [comparison-1](24/comparison-1.png) · [comparison-2](24/comparison-2.png) · [comparison-3](24/comparison-3.png) · [dark-1](24/dark-1.png) · [dark-2](24/dark-2.png) · [dark-3](24/dark-3.png) · [detail](24/detail.png) · [map](24/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/16) cover 47 blind answers. The first reviewer matched 39 of 40 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/16/contact-sheet.png) has SHA-256 `c6a8db671fdc45b8b15b99d9f13495d213ee3734dabf092edeb35a79f19334bd`. The preview uses 60,714 bytes plus a 925-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 839 keys and opens 107 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv860-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+The three western portals and unequal towers at Vézelay now occupy more of the drawing. A wider view of Blaenavon includes the brick chimney alongside the furnace. Both passed a new blind review after missed identifications. The final versions of Orange, Nîmes, Westminster and Blaenavon were tested again after refinement during review. All earlier attempts remain in the records. The narrower Westminster spire and reconstructed layout of the drawing of the vineyard rows at Clos de Vougeot were checked against photos. Checked Compose JVM map and detail for Bordeaux, Chartres, Carcassonne and Pont du Gard. Revalidated all 23 earlier shards.
