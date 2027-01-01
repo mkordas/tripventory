@@ -77,9 +77,10 @@ internal fun MobileComparison(
     var revision by remember { mutableStateOf(0) }
     var now by remember { mutableStateOf(Clock.System.now().epochSeconds) }
 
-    var failed by remember { mutableStateOf(false) }
-    var offers by remember { mutableStateOf<List<MobileOffer>?>(null) }
     val offline by OfflineMode.disconnected.collectAsState()
+    // Never re-enable a rejected action while a new authorisation is still in flight.
+    var failed by remember(api, revision, offline) { mutableStateOf(false) }
+    var offers by remember(api, revision, offline) { mutableStateOf<List<MobileOffer>?>(null) }
     LaunchedEffect(api, revision, offline) {
         if (offline) {
             offers = emptyList()
@@ -129,14 +130,6 @@ internal fun MobileComparison(
     val winner = result.value ?: return
     val variants = listOf(winner) + winner.alternatives
     var option by remember(snapshot) { mutableStateOf(0) }
-    if (variants.size > 1) {
-        Text(strings.text("cp.net.criteria"))
-        FlowRow {
-            variants.forEachIndexed { i, variant ->
-                FilterChip(option == i, { option = i }, label = { Text(variant.currency.orEmpty()) })
-            }
-        }
-    }
     val plan = variants.getOrNull(option) ?: winner
     val purchases = plan.assignments.filterNotNull().distinct().mapNotNull { id ->
         active.find { it.id == id.substringBefore('#') }?.let { id to it }
@@ -219,6 +212,24 @@ internal fun MobileComparison(
             }, enabled = !checking, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("cp-mobile-open-${offer.partner}")) {
                 val destination = if (gaps.isNotEmpty() || route.size > 1) covered.joinToString(" + ") { names[it.key] ?: it.key } else ""
                 Text(listOf(destination, strings.text("cp.net.open") + " " + seller).filter { it.isNotEmpty() }.joinToString(" · "))
+            }
+        }
+    }
+    if (variants.size > 1) {
+        Text(strings.text("cp.net.criteria"))
+        FlowRow {
+            variants.forEachIndexed { i, variant ->
+                val id = variant.assignments.singleOrNull()
+                val product = active.singleOrNull { it.id == id }
+                val price = product?.priceMinor
+                val scale = product?.decimals
+                val unit = product?.currency
+                val label = if (product != null && price != null && scale != null && unit != null) {
+                    val brand = if (product.partner == "AIRALO") "Airalo" else "MobiMatter"
+                    "$brand · " + amount(price, scale, unit, strings.language.code)
+                } else variant.currency.orEmpty()
+                FilterChip(option == i, { option = i }, label = { Text(label) },
+                    modifier = Modifier.testTag("cp-mobile-choice-$i"))
             }
         }
     }

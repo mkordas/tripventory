@@ -34,7 +34,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     private val revoked = java.util.concurrent.atomic.AtomicBoolean()
     private val reads = java.util.concurrent.atomic.AtomicInteger()
 
-    private fun openSabaOffers(seller: String = "AIRALO") {
+    private fun openSabaOffers(seller: String = "AIRALO", compare: Boolean = false) {
         page.clock().setFixedTime("2027-01-01T12:00:00Z")
         page.route("**/api/v1/countries/mobile-offers*") { route ->
             reads.incrementAndGet()
@@ -50,9 +50,27 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
                  "linkUntil":$until,"coverageUntil":$until,"availableUntil":$until}
             """.trimIndent()
             route.fulfill(Route.FulfillOptions().setContentType("application/json")
-                .setBody("[" + offer("BONAIRE", "MOBIMATTER") + "," + offer("SABA", seller) + "]"))
+                .setBody(listOfNotNull(offer("BONAIRE", "MOBIMATTER"), offer("SABA", seller),
+                    if (compare) offer("SABA", "MOBIMATTER").replace("1234,", "1399,") else null)
+                    .joinToString(prefix = "[", postfix = "]")))
         }
         page.navigate("$webBaseUrl/#/country/SABA")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Saba compares two approved sellers in PLN without a second fetch`() = withFailureArtifact {
+        openSabaOffers(compare = true)
+        tapMobile("")
+        tapMobile("-pl")
+        tapMobile("-esim-yes")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).containsText("Airalo")
+        assertThat(page.locator("#cp-mobile-choice-1")).containsText("13.99 PLN")
+        tapMobile("-choice-1")
+        assertThat(page.locator("#cp-mobile-open-MOBIMATTER")).containsText("MobiMatter")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).hasCount(0)
+        check(reads.get() == 1)
     }
 
     @Test

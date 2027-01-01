@@ -66,8 +66,27 @@ fun compareMobilePlans(
         offset = request.endHour ?: (start + request.days * 24L)
         DataStop(request.key, start, offset, request.gb * 1000, covered = request.covered)
     }
-    return selectPlans(stops, offers.mapNotNull { it.asPlan(now) }, now, esim = true,
+    val candidates = offers.mapNotNull { it.asPlan(now) }
+    val best = selectPlans(stops, candidates, now, esim = true,
         requireHotspot = hotspot, preferInstallations = fewest)
+    // Keep an actual choice on single-stop journeys even when both partners quote the same currency.
+    // Reuse the solver's eligibility, ambiguity and hotspot checks. Never compare unrelated currencies.
+    val winner = best.assignments.singleOrNull() ?: return best
+    if (best.totalMinor == null || best.alternatives.isNotEmpty()) return best
+    val unit = best.currency ?: return best
+    if (candidates.singleOrNull { it.sku == winner }?.currency != unit) return best
+    val choices = mutableListOf<Selection>()
+    val remaining = candidates.groupBy { it.sku }.values.mapNotNull { it.singleOrNull() }
+        .filter { it.currency == unit && it.minor != null && it.sku != winner }
+        .toMutableList()
+    repeat(2) {
+        val next = selectPlans(stops, remaining, now, esim = true, requireHotspot = hotspot,
+            preferInstallations = fewest)
+        val sku = next.assignments.singleOrNull() ?: return best.copy(alternatives = choices)
+        choices.add(next)
+        remaining.removeAll { it.sku == sku }
+    }
+    return best.copy(alternatives = choices)
 }
 
 /** Charge one balance in chronological order. Keep protected visits on the original time axis. */

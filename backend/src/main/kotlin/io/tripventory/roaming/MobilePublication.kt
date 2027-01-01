@@ -26,13 +26,13 @@ class MobilePublication(
         val lock = current.resolveSibling(current.fileName.toString() + ".lock")
         java.nio.channels.FileChannel.open(lock, StandardOpenOption.CREATE, StandardOpenOption.WRITE).use { channel ->
             channel.lock().use {
-                // The emergency stop must work even when the mounted file is not decodable.
-                if (action == "stop" && runCatching { read(current) }.isFailure) {
+                val previous = runCatching { read(current) }.getOrElse { failure ->
+                    // Emergency stops must also work for corrupt or oversized manifests.
+                    if (action != "stop") throw failure
                     replace(current, "")
                     catalogue.refresh()
                     return catalogue.status()
                 }
-                val previous = read(current)
                 val candidate = when (action) {
                     "publish" -> csv.also { require(catalogue.preview(it).getValue("stagingBlocked") == 0) }
                     "rollback" -> {
@@ -46,7 +46,7 @@ class MobilePublication(
                 if (candidate != previous) {
                     // An explicit stop is itself a version. Never replace a good backup with invalid input.
                     if (Files.isRegularFile(current) &&
-                        (previous.isEmpty() || runCatching { catalogue.preview(previous) }.isSuccess)) {
+                        (previous.isEmpty() || runCatching { catalogue.preview(previous).getValue("stagingBlocked") == 0 }.getOrDefault(false))) {
                         replace(backup, previous)
                     }
                     replace(current, candidate)

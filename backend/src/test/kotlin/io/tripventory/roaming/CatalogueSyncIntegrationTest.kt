@@ -107,10 +107,15 @@ class CatalogueSyncIntegrationTest {
                 val choice = io.tripventory.shared.connect.compareMobilePlans(
                     listOf(io.tripventory.shared.connect.DataRequest(area, 3, 1)), visible, now.epochSecond, false, false)
                 assertEquals(listOf("$partner/TEST"), choice.assignments)
+                // A verified stop is a valid rollback point even when the mounted SKU is later vetoed.
+                assertEquals("STOPPED", publication.update("stop"))
+                assertEquals("LOADED", publication.update("publish", csv))
                 config.setProperty("$prefix.hints", "TEST=XX")
                 assertTrue(controller.list("WEB", true).body!!.isEmpty())
                 assertThrows(IllegalArgumentException::class.java) { publication.update("publish", csv) }
                 assertEquals("STOPPED", publication.update("stop"))
+                assertEquals("STOPPED", publication.update("rollback"))
+                assertTrue(controller.list("WEB", true).body!!.isEmpty())
             }
             jdbc.update("update mobile_catalogue_sync set next_run = now()")
             Partner.entries.forEach { p ->

@@ -31,6 +31,19 @@ class MobileOffersTest {
         }
     }
 
+    @Test fun singleStopIncludesComparableAlternativesWithoutUnrelatedIslands() {
+        val air = offer.copy(destinations = setOf("SABA"), priceMinor = 1000)
+        val other = air.copy(partner = "MOBIMATTER", priceMinor = 1200)
+        val onlyBonaire = other.copy(sku = "BONAIRE", destinations = setOf("BONAIRE"), priceMinor = 100)
+        val noHotspot = air.copy(sku = "NO-HOTSPOT", hotspot = false, priceMinor = 500)
+        val route = listOf(DataRequest("SABA", 3, 1))
+        val products = listOf(other, onlyBonaire, air, noHotspot)
+        val best = compareMobilePlans(route, products, 0, true, false)
+        assertEquals(air.id, best.assignments.single())
+        assertEquals(other.id, best.alternatives.single().assignments.single())
+        assertEquals(best, compareMobilePlans(route, products.reversed(), 0, true, false))
+    }
+
     @Test fun checkoutRevalidatesProductButNotIndicativeConversion() {
         val shown = offer.copy(estimate = PlnEstimate(5900, "2027-01-01", "TEST", 5))
         assertTrue(shown.confirmedBy(listOf(offer), 6))
