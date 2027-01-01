@@ -34,7 +34,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 22 | TV-858 | unesco-cultural/14 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-858.md) |
 | 23 | TV-859 | unesco-cultural/15 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-859.md) |
 | 24 | TV-860 | unesco-cultural/16 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-860.md) |
-| 25 | TV-861 | unesco-cultural/17 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-861.md) |
+| 25 | TV-861 | unesco-cultural/17 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-861.md) |
 | 26 | TV-862 | unesco-cultural/18 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 27 | TV-863 | unesco-natural/01 | 38 | 0 | 0 | 0 | 0 | Pending |
 | 28 | TV-864 | unesco-natural/02 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -413,4 +413,11 @@ The three western portals and unequal towers at Vézelay now occupy more of the 
 
 ## TV-861
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/5d9a995ef6c3474d93d7fd4c7e754970b58d5498) adds 39 drawings with 94 source citations. Queued for combined G5 review.
+
+- [app](25/app.png) · [comparison-1](25/comparison-1.png) · [comparison-2](25/comparison-2.png) · [comparison-3](25/comparison-3.png) · [dark-1](25/dark-1.png) · [dark-2](25/dark-2.png) · [dark-3](25/dark-3.png) · [detail](25/detail.png) · [map](25/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/17) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/17/contact-sheet.png) has SHA-256 `5489287b15c7c78beed042a2923b45d43772bb6835a9392c7e2cad5d372823fa`. The preview uses 55,819 bytes plus a 928-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 879 keys and opens 111 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv861-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Kept the approved Acropolis. Rechecked the forest canopy at Pontcysyllte, the weir at Saltaire and the stance of the relief lions at Mycenae. Shifted the pillars on Delos away from the animal heads and refined the three red trusses on the Forth. The conical roofs at Gelati and Mtskheta were close calls in independent recognition. All 39 passed on the first attempt. Checked Compose JVM map and detail for Bath, Jodrell Bank, Edinburgh and Delphi. Revalidated all 24 preceding shards.
