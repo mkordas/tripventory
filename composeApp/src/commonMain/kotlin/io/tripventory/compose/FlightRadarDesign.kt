@@ -98,8 +98,8 @@ internal fun RadarProfile(code: String?, model: String?, registration: String?) 
 internal fun RadarMeasure(title: String, value: String, ink: Color, end: Boolean) {
     val align = if (end) TextAlign.End else TextAlign.Start
     Column(horizontalAlignment = if (end) Alignment.End else Alignment.Start) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, color = ink, textAlign = align)
         Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = align)
+        Text(value, style = MaterialTheme.typography.headlineSmall, color = ink, textAlign = align)
     }
 }
 

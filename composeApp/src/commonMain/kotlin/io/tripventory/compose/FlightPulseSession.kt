@@ -26,7 +26,7 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
         val prior = states[flight.id]
         states[flight.id] = state
         if (prior?.preferences?.enabled == true && !state.preferences.enabled) byFlight.remove(flight.id)
-        state.reading?.let { record(flight, it) }
+        if (state.preferences.enabled) state.reading?.let { record(flight, it) }
     }
 
     private val versions = history.associate { it.id to it.rowVersion }
@@ -57,7 +57,8 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
             return
         }
         val prior = get(flight)
-        if (prior != null && received <= prior.received) return
+        if (prior != null && (received <= prior.received ||
+                (prior.detail?.assignmentRevision ?: 0) > data.assignmentRevision)) return
         if (data.departure?.let { it.iata != flight.originIata } == true ||
             data.arrival?.let { it.iata != flight.destinationIata } == true) return
         val before = prior?.gate
@@ -88,6 +89,7 @@ internal data class PulseReading(
 
     fun accepts(data: FlightDetailTimesDto): Boolean {
         val stamp = (data.observedAtUtc ?: data.receivedAtUtc)?.let(::parseInstantMillis) ?: return false
+        if ((detail?.assignmentRevision ?: 0) > data.assignmentRevision) return false
         return stamp > received || stamp == received && gate == data.departure?.gate && registration == data.registration &&
             revisedArrival == data.revisedArrivalUtc?.let(::parseInstantMillis)
     }

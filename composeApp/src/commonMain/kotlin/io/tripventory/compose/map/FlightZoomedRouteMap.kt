@@ -87,7 +87,7 @@ internal fun centreFlightMap(map: FlightRouteMap): Pair<Double, FlightRouteMap> 
 
 /** The route of one flight, zoomed in so both airports and the estimated route fill the card. Offline, like the world map. */
 @Composable
-internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false, countries: Map<String, String> = emptyMap(), focus: Pair<String, String>? = null, openGlobe: (() -> Unit)? = null) {
+internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false, countries: Map<String, String> = emptyMap(), focus: Pair<String, String>? = null, measurement: GeoCoordinate? = null, openGlobe: (() -> Unit)? = null) {
     val (centre, drawing) = remember(map) { centreFlightMap(map) }
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = loadFlightRouteBasemap() }
@@ -139,7 +139,16 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                                 drawPath(it.path, border.copy(alpha = 0.34f), style = Stroke(width = 0.75.dp.toPx() / viewport.zoom))
                             }
                             drawFlightRoutes(drawing, palette, scale = 1f / viewport.zoom, focus = focus)
-                            drawSingleFlightDirection(drawing, palette, 1f / viewport.zoom)
+                            drawSingleFlightDirection(drawing, palette, 1f / viewport.zoom, focus)
+                            measurement?.let { fix ->
+                                val lon = (fix.longitude - centre + 540.0) % 360.0 - 180.0
+                                val (x, y) = WorldMapProjection.project(lon, fix.latitude)
+                                val here = Offset(x * size.width, y * size.height)
+                                val radius = 6.dp.toPx() / viewport.zoom
+                                drawCircle(terrain, radius * 1.5f, here)
+                                drawCircle(palette.airportDot, radius, here)
+                                drawCircle(palette.airportDot, radius * 2, here, style = Stroke(radius / 4))
+                            }
                         }
                     }
                 }
@@ -220,14 +229,16 @@ internal fun flightEndpointLabelPositions(
  * Keep the departure outlined and the arrival solid; use a chevron following the actual projected arc.
  * The overlay changes only the drawing, not airport visit or status semantics.
  */
-private fun DrawScope.drawSingleFlightDirection(map: FlightRouteMap, palette: FlightRoutePalette, scale: Float) {
-    val route = map.routes.singleOrNull() ?: return
+private fun DrawScope.drawSingleFlightDirection(map: FlightRouteMap, palette: FlightRoutePalette, scale: Float, focus: Pair<String, String>?) {
+    val route = if (focus == null) map.routes.singleOrNull() ?: return else map.routes.firstOrNull {
+        focus == (it.originIata to it.destinationIata) || focus == (it.destinationIata to it.originIata)
+    } ?: return
     fun project(point: GeoCoordinate): Offset {
         val (x, y) = WorldMapProjection.project(point.longitude, point.latitude)
         return Offset(x * size.width, y * size.height)
     }
-    val start = map.airports[route.originIata]?.let(::project) ?: return
-    val end = map.airports[route.destinationIata]?.let(::project) ?: return
+    val start = map.airports[focus?.first ?: route.originIata]?.let(::project) ?: return
+    val end = map.airports[focus?.second ?: route.destinationIata]?.let(::project) ?: return
     val distance = (end - start).getDistance()
     if (distance < 24.dp.toPx() * scale) return
     drawCircle(palette.airportDot, radius = 4.5.dp.toPx() * scale, center = start, style = Stroke(width = 1.dp.toPx() * scale))
@@ -239,7 +250,7 @@ private fun DrawScope.drawSingleFlightDirection(map: FlightRouteMap, palette: Fl
     val index = (segment.lastIndex - 1) / 2
     val before = project(segment[index])
     val after = project(segment[index + 1])
-    val tangent = after - before
+    val tangent = if (focus?.first == route.destinationIata) before - after else after - before
     val length = tangent.getDistance()
     if (length <= 0.001f) return
     val direction = tangent / length

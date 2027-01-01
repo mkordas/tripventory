@@ -34,7 +34,9 @@ internal fun FlightProviderTimes(
     val session = LocalPulseSession.current
     androidx.compose.runtime.key(api, flight.id, flight.rowVersion, session) {
         val scope = rememberCoroutineScope()
-        var times by remember { mutableStateOf<FlightDetailTimesDto?>(null) }
+        val consent = session?.states?.get(flight.id)?.revision
+        var times by remember(consent) { mutableStateOf<FlightDetailTimesDto?>(null) }
+        var waiting by remember(consent) { mutableStateOf(false) }
         var loading by remember { mutableStateOf(false) }
         var unavailable by remember { mutableStateOf(false) }
         val reading = session?.get(flight)
@@ -61,6 +63,7 @@ internal fun FlightProviderTimes(
                     style = MaterialTheme.typography.titleLarge)
             }
             val caption = when {
+                waiting && reading?.fresh(now) != true -> strings.text("flight.radar_pending")
                 unavailable || data != null && flight.status == "PLANNED" && age == null -> strings.text(UiTextAviation.PULSE_UNAVAILABLE)
                 reading != null && reading.fresh(now) && data == null ->
                     strings.text(UiTextAviation.PULSE_AGE, (now - reading.received) / 60_000)
@@ -71,12 +74,16 @@ internal fun FlightProviderTimes(
             Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             TextButton(enabled = !loading, modifier = Modifier.testTag("pulse-refresh"), onClick = {
                 if (loading || !canRead()) return@TextButton
+                waiting = false
                 loading = true
                 scope.launch {
                     try {
                         val result = api.refreshDetailTimes(flight.id)
                         ensureActive()
                         if (!canRead()) return@launch
+                        if (session?.states?.get(flight.id)?.revision != consent) return@launch
+                        waiting = result?.radarPending == true
+                        if (waiting) return@launch
                         val version = result?.segmentVersion
                         if (version != null && version != flight.rowVersion) {
                             if (version > flight.rowVersion) {
@@ -98,13 +105,12 @@ internal fun FlightProviderTimes(
                         if (!unavailable) {
                             session?.record(flight, next)
                             times = next
-                        } else session?.record(flight, null)
+                        }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
                         ensureActive()
                         if (!canRead()) return@launch
-                        session?.record(flight, null)
                         unavailable = true
                     } finally {
                         loading = false

@@ -55,27 +55,40 @@ internal fun PulseRotation(
     val data = latest?.detail
     if (data?.operationalStatus in setOf("DEPARTED", "CANCELLED", "DIVERTED", "RETURNED", "ARRIVED")) return
     val now = pulseClock()
-    val radar = data?.radar
+    val radar = data?.radar?.takeIf { now < (it.historyUntil ?: Long.MAX_VALUE) }
     val observed = radar?.observed ?: latest?.received
-    val atStand = radar?.legs?.lastOrNull()?.let { leg ->
-        leg.status == "ARRIVED" && leg.stand?.let { now - it in 0..21600000L } == true && radar.inbound
-    } == true
-    val fresh = latest?.fresh(now) == true && observed != null && (atStand || now - observed in 0 until 300000L) &&
-        data?.assignedAt?.let { now - it in 0 until 300000L } != false
+    val conflict = radar?.reason == "CONFLICT" || (flight.actualAircraftRegistration != null &&
+        data?.registration != null && registrationKey(flight.actualAircraftRegistration) != registrationKey(data.registration))
+    val assignment = data?.assignedAt ?: latest?.received
+    val assigned = !conflict && data?.registration != null && assignment != null &&
+        now - assignment in 0 until 300000L && radar?.reason != "HISTORY"
     val allLegs = radar?.legs.orEmpty().ifEmpty {
-        data?.rotations.orEmpty().map {
+        data?.takeIf { it.radar == null || radar != null }?.rotations.orEmpty().map {
             RadarLegDto(it.number, it.from, it.to, departure = null, scheduledArrival = it.scheduledStand, stand = it.expectedStand)
         }
     }.asReversed()
-    val inbound = allLegs.firstOrNull()?.takeIf { fresh && radar?.inbound != false && it.to == flight.originIata &&
+    val candidate = when (radar?.decisionVersion) {
+        null, 0 -> allLegs.firstOrNull()
+        1 -> radar.predecessor?.let { radar.legs.getOrNull(it) }
+        else -> null
+    }
+    val atStand = candidate?.status == "ARRIVED" && candidate.stand?.let { now - it in 0..21600000L } == true
+    val staleMeasurement = allLegs.any { leg ->
+        leg.status == "DEPARTED" && leg.position?.let { now - it.reportedAt !in 0 until 300000L } == true
+    }
+    val fresh = data?.assignmentChanged != true && assigned && latest?.fresh(now) == true && observed != null &&
+        (atStand || now - observed in 0 until 300000L && candidate?.updated?.let { now - it in 0 until 300000L } != false)
+    val inbound = candidate?.takeIf { fresh && radar?.inbound != false && it.to == flight.originIata &&
         (it.stand ?: it.runway ?: it.scheduledArrival ?: now) >= now - 21600000L }
     val start = flight.scheduledDepartureInstant?.let(::parseInstantMillis)
     val zone = flight.departureZone
     fun city(code: String) = airports[code]?.cityName ?: code
     fun label(key: String) = strings.text("flight.radar_$key")
-    fun time(value: Long) = pulseTime(value, zone).substringAfter(' ')
+    fun time(value: Long) = pulseTime(value, zone).let {
+        if (it.take(10) == pulseTime(start ?: now, zone).take(10)) it.takeLast(5) else it
+    }
     val stand = inbound?.stand
-    val turn = radar?.takeIf { now - it.observed in 0 until 300000L }?.let { r ->
+    val turn = radar?.takeIf { !staleMeasurement && now - it.observed in 0 until 300000L }?.let { r ->
         val low = r.turnLow ?: return@let null
         val high = r.turnHigh ?: return@let null
         val median = r.turnTypical?.takeIf { it in low..high && low > 0 } ?: return@let null
@@ -87,10 +100,13 @@ internal fun PulseRotation(
     } else null
     val range = margin?.range
     val headline = when {
-        !fresh -> label("stale")
+        conflict || data?.radarMatch in setOf("SCHEDULE", "MARKETING") -> label("conflict")
+        data?.radarPending == true -> label("pending")
+        data == null || latest?.fresh(now) != true -> label("stale")
         data?.assignmentChanged == true -> label("swap")
         data?.registration == null -> label("waiting")
-        inbound == null -> label("stale")
+        radar?.reason in setOf("HISTORY", "STALE") || !assigned -> label("stale")
+        inbound == null -> label("unknown")
         inbound.status == "ARRIVED" && stand != null && stand <= now -> label("parked")
         else -> null
     }
@@ -115,17 +131,25 @@ internal fun PulseRotation(
                     Column {
                         if (headline != null) Text(headline, style = type.titleLarge,
                             color = if (data?.assignmentChanged == true) TripventorySemanticColors.warning else colors.onSurface)
-                        else if (inbound != null) RadarEndpoints(inbound.from, inbound.to, ::city)
+                        else if (inbound != null) {
+                            inbound.status?.let { Text(if (it == "DEPARTED") label("airborne") else pulseStatus(it, strings), style = type.labelLarge, color = colors.primary) }
+                            RadarEndpoints(inbound.from, inbound.to, ::city)
+                        }
+                        if (stand == null) inbound?.runway?.let {
+                            RadarMeasure(label("runway"), time(it), colors.onSurface, false)
+                        }
                         if (margin != null && stand != null) {
-                            val uncertain = range != null && range.first <= 0 && range.last >= 0
+                            val uncertain = range != null && range.first <= 0 && range.last >= 0 && range.first != range.last
                             val caption = label(when {
                                 range == null -> "gap"
                                 uncertain -> "uncertain"
+                                range.last < 0 -> "deficit"
                                 else -> "buffer"
                             })
                             val value = when {
                                 range == null -> margin.available.toString()
                                 uncertain -> "${range.first}…+${range.last}"
+                                range.last < 0 -> kotlin.math.abs(requireNotNull(margin.typical)).toString()
                                 else -> (if ((margin.typical ?: 0) > 0) "+" else "") + margin.typical
                             }
                             val ink = when {
@@ -136,10 +160,10 @@ internal fun PulseRotation(
                             Spacer(Modifier.height(16.dp))
                             BoxWithConstraints(Modifier.fillMaxWidth()) {
                                 if (maxWidth < 245.dp * LocalDensity.current.fontScale) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    RadarMeasure(label("stand"), "~" + time(stand), colors.onSurface, false)
+                                    RadarMeasure(label("stand"), (if (atStand) "" else "~") + time(stand), colors.onSurface, false)
                                     RadarMeasure(caption, "$value min", ink, false)
                                 } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Box(Modifier.weight(1f)) { RadarMeasure(label("stand"), "~" + time(stand), colors.onSurface, false) }
+                                    Box(Modifier.weight(1f)) { RadarMeasure(label("stand"), (if (atStand) "" else "~") + time(stand), colors.onSurface, false) }
                                     Box(Modifier.weight(1.2f), contentAlignment = Alignment.TopEnd) {
                                         RadarMeasure(caption, "$value min", ink, true)
                                     }
@@ -166,7 +190,12 @@ internal fun PulseRotation(
                 }
                 if (data != null) {
                     val info = listOfNotNull(data.aircraftModel.takeUnless { expanded && data.registration != null },
-                        data.registration.takeUnless { expanded }, radar?.source, observed?.let { time(it) }).joinToString("  ·  ")
+                        data.registration.takeUnless { expanded },
+                        observed?.let {
+                            val age = (now - it) / 60000L
+                            if (radar?.source == "AERODATABOX" && age in 1..59) strings.text(UiTextAviation.PULSE_AGE, age)
+                            else listOfNotNull(radar?.source, time(it)).joinToString(" · ")
+                        }).joinToString("  ·  ")
                     if (info.isNotEmpty() && !expanded) Text(info, Modifier.padding(top = 12.dp),
                         color = colors.onSurfaceVariant, style = type.bodySmall)
                 }
@@ -188,7 +217,7 @@ internal fun PulseRotation(
                     style = type.bodySmall, color = colors.secondary)
             } else Text(label("missing"), style = type.bodyMedium, color = colors.secondary)
             Spacer(Modifier.height(12.dp))
-            data.forecast?.takeIf { fresh && now - it.issued in 0 until 300000L }?.let {
+            data.forecast?.takeIf { fresh && !staleMeasurement && inbound != null && now - it.issued in 0 until 300000L }?.let {
                 Text(strings.text(UiTextAviation.PULSE_FORECAST) + " · " + pulseTime(it.departure, zone),
                     Modifier.testTag("pulse-forecast"), style = MaterialTheme.typography.titleMedium)
             }
@@ -197,11 +226,13 @@ internal fun PulseRotation(
             val recent = allLegs.filter { it.status == "ARRIVED" }
             val visible = recent.take(limit)
             val legs = allLegs.filter { it !in recent || it in visible }
-            var selectedIndex by remember(session, flight.id, data.assignmentRevision, legs.map { it.number to it.departure }) {
-                mutableStateOf(if (inbound != null) 1 else 0)
+            var selectedIndex by remember(session, flight.id, data.assignmentRevision, legs.map { listOf(it.number, it.departure, it.from, it.to, it.status) }, inbound?.departure) {
+                mutableStateOf(legs.indexOfFirst { it == inbound } + 1)
             }
             val routes = listOf(own) + legs.map { it.from to it.to }
             val focused = routes.getOrNull(selectedIndex) ?: own
+            val chosen = legs.getOrNull(selectedIndex - 1)
+            val drawableSelection = chosen?.status !in setOf("CANCELLED", "DIVERTED", "RETURNED")
             val airspace = RouteAirspace.current
             val map = remember(routes, legs, airports, airspace) {
                 val drawable = listOf(own) + legs.filter { it.status !in setOf("CANCELLED", "DIVERTED", "RETURNED") }
@@ -240,10 +271,16 @@ internal fun PulseRotation(
                 }
             }
             val route: @Composable () -> Unit = {
-                if (map.routes.isNotEmpty()) RadarMap(map, focused, allLegs, flight.aircraftTypeCode,
-                    fresh && data.registration != null && radar?.reason !in setOf("CONFLICT", "STALE", "HISTORY"), now, zone, own, start)
+                if (!drawableSelection || focused.first !in map.airports || focused.second !in map.airports)
+                    Text(label("no_route"), style = type.bodyMedium, color = colors.onSurfaceVariant)
+                else if (map.routes.isNotEmpty()) RadarMap(map, focused, allLegs, flight.aircraftTypeCode,
+                    assigned && !data.assignmentChanged && (radar?.decisionVersion == 0 || radar?.decisionVersion == 1 && radar.active != null),
+                    now, zone, own, start, assignment, inbound != null,
+                    legs.getOrNull(selectedIndex - 1)?.let { leg ->
+                        leg.number + (leg.departure?.let { " · " + pulseTime(it, "UTC") + " UTC" } ?: "")
+                    } ?: flight.flightNumber.orEmpty())
             }
-            val key = registrationKey(flight.actualAircraftRegistration ?: data.registration)
+            val key = registrationKey(data.registration).takeUnless { conflict }
             val history = remember(session, key) {
                 session.history.filter { key != null && it.status == "COMPLETED" &&
                     registrationKey(it.actualAircraftRegistration) == key }.distinctBy { it.id }

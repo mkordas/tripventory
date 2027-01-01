@@ -1,7 +1,6 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
@@ -18,7 +17,7 @@ import io.tripventory.shared.domain.SavedFlightOption
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.*
-import kotlin.time.Clock
+import androidx.compose.foundation.ScrollState
 import kotlin.time.Instant
 
 @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
@@ -58,10 +57,15 @@ class FlightRadarTest {
     }
 
     @Test fun openSelectAndCollapse() {
-        kotlinx.coroutines.runBlocking { GlobeGeography.ensureLoaded() }
+        kotlinx.coroutines.runBlocking { assertTrue(GlobeGeography.ensureLoaded().isNotEmpty()) }
+        val report = System.getenv("TRIPVENTORY_RADAR_STILLS")?.let(::File)
+            ?: File("build/reports/tests/radar").takeIf { System.getenv("CI") == "true" }
+        val gallery = mutableListOf<String>()
         for ((width, locale) in listOf(390 to "pl", 360 to "pl", 412 to "de", 1024 to "en", 320 to "pl")) {
-            val now = Clock.System.now().toEpochMilliseconds()
-            val out = now + 5400000
+            val now = Instant.parse("2030-01-03T17:35:00Z").toEpochMilliseconds()
+            var clock by mutableLongStateOf(now)
+            val scroll = ScrollState(0)
+            val out = now + 3300000
             val flight = SavedFlightOption("test", "ZZ102", "MXP → KRK", "PLANNED",
                 departureZone = "Europe/Rome", arrivalZone = "Europe/Warsaw", originIata = "MXP",
                 destinationIata = "KRK", scheduledDepartureInstant = Instant.fromEpochMilliseconds(out).toString(),
@@ -74,26 +78,26 @@ class FlightRadarTest {
                 RadarLegDto("ZZ${98+i}", from, to, now - (4-i)*7200000L, stand = now - (4-i)*7200000L + 5400000, status = "ARRIVED")
             }
             val active = RadarLegDto("ZZ101", "BIO", "MXP", now - 1200000L, stand = stand, status = "DEPARTED",
-                position = RadarPositionDto(44.75, 2.6, now - 20000L, 78.0))
+                position = RadarPositionDto(44.75, 2.6, now - 8000L, 78.0))
             val data = FlightDetailTimesDto(registration = "SYN-TH", aircraftModel = "A320neo",
-                receivedAtUtc = Instant.fromEpochMilliseconds(now).toString(),
+                assignedAt = now - 60000L, receivedAtUtc = Instant.fromEpochMilliseconds(now - 60000L).toString(),
                 rotations = listOf(PulseRotationDto("ZZ101", "BIO", "MXP", "SYN-TH", stand, stand, stand, stand)),
-                radar = AircraftRadarDto("AERODATABOX", now, legs = older + active, inbound = true, turnLow = 30, turnTypical = 35, turnHigh = 40))
+                radar = AircraftRadarDto("AERODATABOX", now, decisionVersion = 1, predecessor = 3, active = 3, legs = older + active, inbound = true, turnLow = 30, turnTypical = 35, turnHigh = 40))
             session.record(flight, data)
             fun airport(code: String, city: String, lat: Double, lon: Double) = AirportSnapshotEntryDto(
                 code, code, name = city, cityName = city, latitude = lat, longitude = lon,
                 timeZoneId = "Europe/Rome", lifecycleStatus = "ACTIVE")
             val airports = listOf(airport("LIS", "Lisboa", 38.77, -9.13), airport("MAD", "Madrid", 40.47, -3.56),
                 airport("CDG", "Paris", 49.01, 2.55), airport("BIO", "Bilbao", 43.30, -2.91),
-                airport("MXP", "Milano", 45.63, 8.73), airport("KRK", "Kraków", 50.07, 19.78)).associateBy { it.iataCode }
+                airport("MXP", if (width == 320) "Milano Malpensa" else "Milano", 45.63, 8.73), airport("KRK", "Kraków", 50.07, 19.78)).associateBy { it.iataCode }
             val density = Density(1f, if (width == 320) 2f else 1f)
             val strings = UiStrings(UiLanguages.fromTag(locale))
             var expanded by mutableStateOf(false)
-            val scene = ImageComposeScene(width, if (width == 320) 3150 else if (width == 1024) 1100 else 1570, density) {
+            val scene = ImageComposeScene(width, if (width == 320) 940 else if (width == 1024) 1000 else 844, density) {
                 TripventoryTheme {
-                    CompositionLocalProvider(LocalPulseSession provides session, LocalUiStrings provides strings, LocalDensity provides density) {
+                    CompositionLocalProvider(LocalPulseNow provides { clock }, LocalPulseSession provides session, LocalUiStrings provides strings, LocalDensity provides density) {
                         Surface(Modifier.fillMaxSize()) {
-                            Column(Modifier.verticalScroll(rememberScrollState()).padding(8.dp)) {
+                            Column(Modifier.verticalScroll(scroll).padding(8.dp)) {
                                 PulseRotation(flight, airports, strings, expanded, { expanded = it }, null)
                             }
                         }
@@ -104,10 +108,24 @@ class FlightRadarTest {
                 var t = 0L
                 fun render(state: String) {
                     repeat(5) { t += 16666667; scene.render(t).close() }
-                    val dir = System.getenv("TRIPVENTORY_RADAR_STILLS")?.let(::File) ?: return
-                    dir.mkdirs()
+                    val dir = report ?: return
+                    val shots = when (width) {
+                        320 -> setOf("closed", "open", "map", "bottom")
+                        360 -> setOf("flat", "swap", "uncertain", "no-model", "parked")
+                        390 -> setOf("closed", "open", "stale-status", "old", "conflict", "history")
+                        412 -> setOf("open")
+                        else -> setOf("open")
+                    }
+                    if (state !in shots) return
+                    val folder = File(dir, "jvm/${width}dp/dark/$locale/${density.fontScale}x")
+                    folder.mkdirs()
                     scene.render(t).use {
-                        File(dir, "$width-$state.png").writeBytes(checkNotNull(it.encodeToData(EncodedImageFormat.PNG)).bytes)
+                        assertEquals(width, it.width)
+                        assertEquals(when (width) { 320 -> 940; 1024 -> 1000; else -> 844 }, it.height)
+                        val png = File(folder, "$state.png")
+                        png.writeBytes(checkNotNull(it.encodeToData(EncodedImageFormat.PNG)).bytes)
+                        assertTrue(png.length() > 5000)
+                        gallery += png.relativeTo(dir).invariantSeparatorsPath
                     }
                 }
                 fun SemanticsNode.all(): List<SemanticsNode> = listOf(this) + children.flatMap { it.all() }
@@ -118,13 +136,18 @@ class FlightRadarTest {
                 }
                 render("closed")
                 assertTrue(nodes().any { node -> node.config.getOrNull(SemanticsProperties.Text)?.any {
-                    it.text.contains(if (width == 320) "-10 min" else "19 min")
+                    it.text.contains(if (width == 320) "10 min" else "19 min")
                 } == true })
                 click("pulse-rotation")
                 render("open")
                 fun selectedRoutes() = nodes().filter { it.config.getOrNull(SemanticsProperties.Selected) == true }
                     .mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }.filter { it == "radar-own" || it.startsWith("radar-leg-") }
                 assertTrue(selectedRoutes() == listOf("radar-leg-0"))
+                if (width == 320) {
+                    scroll.dispatchRawDelta(900f)
+                    render("map")
+                    scroll.dispatchRawDelta(-10000f)
+                }
                 click("radar-locate")
                 render("locate")
                 click("radar-zoom-fit")
@@ -146,12 +169,47 @@ class FlightRadarTest {
                 render("inbound")
                 assertTrue(nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-map-BIO-MXP" })
                 click("radar-history")
+                scroll.dispatchRawDelta(10000f)
                 render("history")
+                render("bottom")
+                scroll.dispatchRawDelta(-10000f)
                 assertTrue(nodes().any { node -> node.config.getOrNull(SemanticsProperties.Text)?.any {
                     it.text.contains("ZZ102") && it.text.contains("2024-01-02")
                 } == true })
+                if (width == 360) {
+                    val middle = active.copy(stand = out - 35 * 60000L)
+                    val radar = data.radar!!.copy(legs = older + middle, turnLow = 25, turnHigh = 45)
+                    fun sample(result: AircraftRadarDto, seconds: Long) {
+                        session.record(flight, data.copy(radar = result, rotations = emptyList(),
+                            receivedAtUtc = Instant.fromEpochMilliseconds(now - seconds * 1000).toString()))
+                    }
+                    sample(radar, 45)
+                    render("uncertain")
+                    sample(radar.copy(turnTypical = null), 40)
+                    render("no-model")
+                    sample(radar.copy(active = null, legs = older + middle.copy(status = "ARRIVED",
+                        stand = now - 120000, position = null)), 30)
+                    render("parked")
+                }
+                val stale = data.copy(receivedAtUtc = Instant.fromEpochMilliseconds(now - 1000).toString(),
+                    radar = data.radar!!.copy(inbound = false, reason = "STALE", predecessor = null,
+                        legs = older + active.copy(updated = now - 23 * 60000)))
+                session.record(flight, stale)
+                render("stale-status")
+                fun has(tag: String) = nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+                assertTrue(has("radar-locate"))
+                assertFalse(has("pulse-forecast"))
+                clock = now + 292000L
+                render("old")
+                assertFalse(has("radar-locate"))
+                clock = now
+                session.record(flight, data.copy(receivedAtUtc = Instant.fromEpochMilliseconds(now).toString(),
+                    radar = data.radar!!.copy(reason = "CONFLICT", inbound = false, active = null)))
+                render("conflict")
+                assertFalse(has("radar-locate"))
                 click("pulse-rotation")
                 assertFalse(expanded)
+                clock = now + 2
                 session.record(flight, data.copy(registration = "SYN-B", assignmentChanged = true, radar = null,
                     rotations = emptyList(), receivedAtUtc = Instant.fromEpochMilliseconds(now + 1).toString()))
                 render("swap")
@@ -161,6 +219,16 @@ class FlightRadarTest {
                 session.record(flight, null)
                 render("offline")
             } finally { scene.close() }
+        }
+        if (report != null) {
+            assertEquals(17, gallery.distinct().size)
+            File(report, "index.html").writeText(
+                """<!doctype html><meta charset="utf-8"><title>Aircraft Radar · Compose JVM</title>
+                <style>body{background:#121928;color:white;font:16px system-ui}a{color:#ade}img{max-width:100%}</style>
+                <h1>Aircraft Radar · Compose JVM</h1>""" + gallery.joinToString("") {
+                    """<figure><a href="$it">$it<br><img src="$it"></a></figure>"""
+                }
+            )
         }
     }
 }

@@ -49,7 +49,7 @@ internal fun DrawScope.drawFlightRoutes(map: FlightRouteMap, palette: FlightRout
                 val o = point.offset(width, height)
                 if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y)
             }
-            val active = focus == (route.originIata to route.destinationIata)
+            val active = focus == (route.originIata to route.destinationIata) || focus == (route.destinationIata to route.originIata)
             drawPath(path, if (focus == null || active) color else color.copy(alpha = .4f), style = Stroke(width = if (active) line * 2 else line, cap = StrokeCap.Round, pathEffect = effect))
         }
     }

@@ -23,16 +23,21 @@ import io.tripventory.shared.flight.pulseOutcome
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
 
+internal val LocalPulseNow = androidx.compose.runtime.staticCompositionLocalOf<() -> Long> {
+    { Clock.System.now().toEpochMilliseconds() }
+}
+
 @Composable
 internal fun pulseClock(): Long {
-    var now by remember { mutableLongStateOf(Clock.System.now().toEpochMilliseconds()) }
-    LaunchedEffect(Unit) {
+    val clock = LocalPulseNow.current
+    var now by remember { mutableLongStateOf(clock()) }
+    LaunchedEffect(clock) {
         while (true) {
             delay(60_000L - now.mod(60_000L))
-            now = Clock.System.now().toEpochMilliseconds()
+            now = clock()
         }
     }
-    return maxOf(now, Clock.System.now().toEpochMilliseconds())
+    return maxOf(now, clock())
 }
 
 @Composable

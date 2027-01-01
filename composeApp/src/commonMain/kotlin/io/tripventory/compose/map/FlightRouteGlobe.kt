@@ -35,13 +35,13 @@ internal fun FlightMapZoom(
     val strings = LocalUiStrings.current
     Surface(modifier, shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = .94f)) {
         Row {
-            IconButton({ onZoom(1 / 1.4) }, Modifier.size(44.dp).testTag("$tag-out"), enabled = canZoomOut) {
+            IconButton({ onZoom(1 / 1.4) }, Modifier.size(48.dp).testTag("$tag-out"), enabled = canZoomOut) {
                 Icon(TripventoryIcons.Remove, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT))
             }
-            IconButton(reset, Modifier.size(44.dp).testTag("$tag-fit")) {
+            IconButton(reset, Modifier.size(48.dp).testTag("$tag-fit")) {
                 Icon(TripventoryIcons.CenterFocusStrong, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET), Modifier.size(19.dp))
             }
-            IconButton({ onZoom(1.4) }, Modifier.size(44.dp).testTag("$tag-in"), enabled = canZoomIn) {
+            IconButton({ onZoom(1.4) }, Modifier.size(48.dp).testTag("$tag-in"), enabled = canZoomIn) {
                 Icon(Icons.Filled.Add, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN))
             }
         }
