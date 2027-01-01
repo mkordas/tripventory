@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1390",
+  "placeSha256": "9f3e2e9239f691d65f9a8a50b7197cb20dae2d14df2d8c7ccb3906e4e45bf392",
+  "briefSha256": "857c733255befea2aa7bd981764cadfee6381077fa6131f4ae50172fc72c3791",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1390-002",
+    "rationale": "Grinzane Cavour Castle — The castle stands above the vineyard of Grinzane Cavour."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grinzane_cavour_castello.jpg",
+      "title": "Grinzane cavour castello.jpg",
+      "author": "Cloud7",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Grinzane cavour castello.jpg — Cloud7, CC BY-SA 3.0",
+      "features": [
+        "brick castle with broad square end tower",
+        "projecting round corner turret below a higher roof",
+        "rows of trained vines on the slope"
+      ],
+      "representativeComponent": "Grinzane Cavour Castle",
+      "componentScope": "COMPONENT",
+      "componentRef": "1390-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Castle_of_Grinzane_Cavour.jpg",
+      "title": "Castle of Grinzane Cavour.jpg",
+      "author": "Andrea Marchisio & Adriano Quarello",
+      "licence": "CC BY 3.0",
+      "attribution": "Castle of Grinzane Cavour.jpg — Andrea Marchisio & Adriano Quarello, CC BY 3.0",
+      "features": [
+        "brick castle with broad square end tower",
+        "projecting round corner turret below a higher roof"
+      ],
+      "representativeComponent": "Grinzane Cavour Castle",
+      "componentScope": "COMPONENT",
+      "componentRef": "1390-002"
+    }
+  ]
+}

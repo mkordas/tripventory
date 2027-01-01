@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-buda-castle",
+  "placeSha256": "ebf8802a1331bc752898fb88abdea9e5e998b57b27d2156d1fb160c65acf2574",
+  "briefSha256": "a2e06f52f5b8fef1a4bcf5d7601bda14865e14ee0af8da623a70ca29f988ada3",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "400-001",
+    "rationale": "Budapest, the Banks of the Danube and the Buda Castle Quarter (400-001) — Buda’s royal palace surmounts successive retaining walls on Castle Hill."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Budav%C3%A1ri_Palota%2C_ABCDEF_%C3%A9p%C3%BClet.jpg",
+      "title": "Budavári Palota, ABCDEF épület.jpg",
+      "author": "Varius",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Budavári Palota, ABCDEF épület.jpg — Varius, CC BY-SA 3.0",
+      "features": [
+        "green dome on a tall drum",
+        "long palace wings with tiered roofs",
+        "stone terraces among trees"
+      ],
+      "representativeComponent": "Budapest, the Banks of the Danube and the Buda Castle Quarter (400-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "400-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Buda_Castle_Day.JPG",
+      "title": "Buda Castle Day.JPG",
+      "author": "Kitsune Misao",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Buda Castle Day.JPG — Kitsune Misao, CC BY-SA 3.0",
+      "features": [
+        "green dome on a tall drum",
+        "long palace wings with tiered roofs",
+        "stone terraces among trees"
+      ],
+      "representativeComponent": "Budapest, the Banks of the Danube and the Buda Castle Quarter (400-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "400-001"
+    }
+  ]
+}

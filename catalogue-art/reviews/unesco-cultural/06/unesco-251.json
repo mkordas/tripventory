@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-251",
+  "placeSha256": "93033f91fde3c7cd2f4c396e3205c11fa4c570c7fa4e204bfa23655dc0de69e0",
+  "briefSha256": "d7f325ea2b46032fc824c8d1514882bedf2e47e2325d94aa8db15db13678bd13",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Agra_Fort_2.jpg",
+      "title": "Agra Fort 2.jpg",
+      "author": "Argha1812",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Agra Fort 2.jpg — Argha1812, CC BY-SA 3.0",
+      "features": [
+        "rounded bastions above the sandstone walls",
+        "pointed entrance at the end of the bridge",
+        "rows of shaped parapet merlons"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20191204_Czerwony_Fort_w_Agrze_1014_6679_DxO.jpg",
+      "title": "20191204 Czerwony Fort w Agrze 1014 6679 DxO.jpg",
+      "author": "Jakub Hałun",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20191204 Czerwony Fort w Agrze 1014 6679 DxO.jpg — Jakub Hałun, CC BY-SA 4.0",
+      "features": [
+        "rounded bastions above the sandstone walls",
+        "pointed entrance at the end of the bridge",
+        "rows of shaped parapet merlons"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

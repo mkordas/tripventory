@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-830",
+  "placeSha256": "61c1a93f014a97b3187955912c4569ffc2cfce02bf7d5ad04003f0d06380ad31",
+  "briefSha256": "dab0b82924e46ee1ac48700c0ac1f01fcd79b47afeae5749130462d6905648d6",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Amalfi_Coast_from_boat.jpg",
+      "title": "Amalfi Coast from boat.jpg",
+      "author": "DestinationFearFan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Amalfi Coast from boat.jpg — DestinationFearFan, CC BY-SA 4.0",
+      "features": [
+        "Amalfi Coast stacked waterfront houses below a sheer rock face",
+        "domestic terraces behind a small church dome",
+        "curving beach and bay"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Amalfi_Coast%2C_Italy_from_a_tour_boat.jpg",
+      "title": "Amalfi Coast, Italy from a tour boat.jpg",
+      "author": "Peter K Burian",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Amalfi Coast, Italy from a tour boat.jpg — Peter K Burian, CC BY-SA 4.0",
+      "features": [
+        "Amalfi Coast stacked waterfront houses below a sheer rock face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

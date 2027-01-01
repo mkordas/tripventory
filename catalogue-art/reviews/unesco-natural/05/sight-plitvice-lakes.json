@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-plitvice-lakes",
+  "placeSha256": "bb0ac050d0be0bbb6e7663c8a466265a866cffe06b965dbdbe26f91d3486041f",
+  "briefSha256": "c35433b5abd77c1590c8198a72aa39151610c24aaab7f9d09ce8fb8ba280e931",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_the_path_in_the_canyon.jpg",
+      "title": "View of the path in the canyon.jpg",
+      "author": "Zysko serhii",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "View of the path in the canyon.jpg — Zysko serhii, CC BY-SA 4.0",
+      "features": [
+        "curved boardwalk crossing below a wooded lake barrier",
+        "short white cascades through foliage",
+        "turquoise pools at different levels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:View_in_Plitvice_Lakes_National_Park.jpg",
+      "title": "View in Plitvice Lakes National Park.jpg",
+      "author": "Zysko serhii",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "View in Plitvice Lakes National Park.jpg — Zysko serhii, CC BY-SA 4.0",
+      "features": [
+        "short white cascades through foliage",
+        "turquoise pools at different levels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

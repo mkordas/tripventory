@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-860",
+  "placeSha256": "298d89c942e67c7c02ce5c10d5d3e143fdf334a8863a8d373957bbbf79fffeb1",
+  "briefSha256": "8bb9be48d313c53e7b6b2d46a3e33840797d78d18f3331c6343ffccceddf0944",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "860-001",
+    "rationale": "Castle Garden and Castle (860-001) — A formal garden leads to the palace basement arches, with only a small spire tip above the roof."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arcibiskupsk%C3%BD_z%C3%A1mek_a_Arcidiec%C3%A9zn%C3%AD_muzeum_Krom%C4%9B%C5%99%C3%AD%C5%BE.jpg",
+      "title": "Arcibiskupský zámek a Arcidiecézní muzeum Kroměříž.jpg",
+      "author": "Zdeněk Sodoma / Muzeum umění Olomouc",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Arcibiskupský zámek a Arcidiecézní muzeum Kroměříž.jpg — Zdeněk Sodoma / Muzeum umění Olomouc, CC BY-SA 4.0",
+      "features": [
+        "broad regular palace front under a shallow hip roof",
+        "central arched garden loggia",
+        "curling clipped hedges"
+      ],
+      "representativeComponent": "Castle Garden and Castle (860-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "860-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Z%C3%A1mek_Krom%C4%9B%C5%99%C3%AD%C5%BE_letecky.jpg",
+      "title": "Zámek Kroměříž letecky.jpg",
+      "author": "1Dan23",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Zámek Kroměříž letecky.jpg — 1Dan23, CC BY-SA 4.0",
+      "features": [
+        "broad regular palace front under a shallow hip roof"
+      ],
+      "representativeComponent": "Castle Garden and Castle (860-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "860-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Krom%C4%9B%C5%99%C3%AD%C5%BE_z%C3%A1mek_1.jpg",
+      "title": "Kroměříž zámek 1.jpg",
+      "author": "VitVit",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kroměříž zámek 1.jpg — VitVit, CC BY-SA 4.0",
+      "features": [
+        "broad regular palace front under a shallow hip roof"
+      ],
+      "representativeComponent": "Castle Garden and Castle (860-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "860-001"
+    }
+  ]
+}

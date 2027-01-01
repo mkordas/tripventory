@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1167",
+  "placeSha256": "27628f90a77307a7876eedca5b0c2e7f3a067d130c06fbcc6d4718c82adb1908",
+  "briefSha256": "f1e2911d9c56631ed6fc340e33b386d49e3d818ea6d0aa176e6abe28b4515f02",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1167-001",
+    "rationale": "Gunung Leuser National Park (1167-001) — An infant or juvenile orangutan balances in the Gunung Leuser trees."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:OrangutankaZmladicem20130425_1600.jpg",
+      "title": "OrangutankaZmladicem20130425 1600.jpg",
+      "author": "Zslavc",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "OrangutankaZmladicem20130425 1600.jpg — Zslavc, CC BY-SA 4.0",
+      "features": [
+        "rusty orangutan with long outstretched arms",
+        "dark leafy forest canopy"
+      ],
+      "representativeComponent": "Gunung Leuser National Park (1167-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1167-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Young_orang_utan.JPG",
+      "title": "Young orang utan.JPG",
+      "author": "Michaël CATANZARITI",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Young orang utan.JPG — Michaël CATANZARITI, CC BY-SA 3.0",
+      "features": [
+        "rusty orangutan with long outstretched arms"
+      ],
+      "representativeComponent": "Gunung Leuser National Park (1167-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1167-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Taman_Nasional_Gunung_Leuser.jpg",
+      "title": "Taman Nasional Gunung Leuser.jpg",
+      "author": "Junaidi Hanafiah",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Taman Nasional Gunung Leuser.jpg — Junaidi Hanafiah, CC BY-SA 4.0",
+      "features": [
+        "dark leafy forest canopy"
+      ],
+      "representativeComponent": "Gunung Leuser National Park (1167-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1167-001"
+    }
+  ]
+}

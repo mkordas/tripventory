@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1542",
+    "svgSha256": "8b9a2588fb3a097722722b4a613918cb5787d0eac2a76373fc8677b7a53a743a",
+    "placeSha256": "d29a004fc11104e22b8bb5e86c2a9a3be7089cf01fb06e5c301657864048cfb9",
+    "briefSha256": "c1de77edffaa0bd9dff5b908777e62b7e8f082114672d5c123808d830bf33eab",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "83c95f52a510f8b258871e52f41d4859b913d4296df1c33f3e45e72a2548e693",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8270676691729323,
+        "nearestArtKey": "sight-mount-kosciuszko",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "clusters of rounded burial mounds",
+            "low dusty plain"
+        ],
+        "notes": "Overlapping groups of low rounded mounds rise just above the flat dusty foreground.",
+        "inputBinding": [
+            "8b9a2588fb3a097722722b4a613918cb5787d0eac2a76373fc8677b7a53a743a",
+            "d29a004fc11104e22b8bb5e86c2a9a3be7089cf01fb06e5c301657864048cfb9",
+            "c1de77edffaa0bd9dff5b908777e62b7e8f082114672d5c123808d830bf33eab",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "83c95f52a510f8b258871e52f41d4859b913d4296df1c33f3e45e72a2548e693",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "projecting rounded bastion",
+                    "square mud-plastered fort",
+                    "clusters of rounded burial mounds",
+                    "Siyadi House corner with paired elevations",
+                    "dense date-palm canopy with open irrigation channel"
+                ],
+                "selectedCandidate": "clusters of rounded burial mounds",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "clusters of rounded burial mounds",
+                "inputBinding": [
+                    "8b9a2588fb3a097722722b4a613918cb5787d0eac2a76373fc8677b7a53a743a",
+                    "d29a004fc11104e22b8bb5e86c2a9a3be7089cf01fb06e5c301657864048cfb9",
+                    "c1de77edffaa0bd9dff5b908777e62b7e8f082114672d5c123808d830bf33eab",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "83c95f52a510f8b258871e52f41d4859b913d4296df1c33f3e45e72a2548e693",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cbf503b286a9a0372aacd7809fa01c72b315f8c1c8bb896019d029e27c236e8e"
+            }
+        ]
+    }
+}

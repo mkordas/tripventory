@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-440",
+    "svgSha256": "d5c87f617ee848a87ef8cf1dd7e8d1bad3b9c0f5be3767e27275cbddfffdbc2a",
+    "placeSha256": "6cd2bc7130e54bb3df5a4629df19043df2c3d5d058913cc9bd00cdcab6481df4",
+    "briefSha256": "c4fefe2c721ef1798c7735c6d5a70551cddb2ec72c3f521ab78520c68aa740f3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b673c4ce9d662791e20eab7b6194aaa4f22248e51d0111778232e5985b3c38e5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.812206572769953,
+        "nearestArtKey": "sight-trevi-fountain",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "red timber pavilion set into a desert cliff",
+            "seven visible flared rooflines tightening toward the top",
+            "dark cave openings beside the pavilion"
+        ],
+        "notes": "Seven flared rooflines draw closer together as the red pavilion rises. Dark cave mouths puncture the exposed desert cliff to either side.",
+        "inputBinding": [
+            "d5c87f617ee848a87ef8cf1dd7e8d1bad3b9c0f5be3767e27275cbddfffdbc2a",
+            "6cd2bc7130e54bb3df5a4629df19043df2c3d5d058913cc9bd00cdcab6481df4",
+            "c4fefe2c721ef1798c7735c6d5a70551cddb2ec72c3f521ab78520c68aa740f3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b673c4ce9d662791e20eab7b6194aaa4f22248e51d0111778232e5985b3c38e5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Xixia Imperial Tombs",
+                    "Mount Qingcheng and the Dujiangyan Irrigation System",
+                    "Silk Roads: the Routes Network of Chang'an-Tianshan Corridor",
+                    "Potala Palace",
+                    "Mogao Caves"
+                ],
+                "selectedCandidate": "Mogao Caves",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "Mogao Caves",
+                "inputBinding": [
+                    "d5c87f617ee848a87ef8cf1dd7e8d1bad3b9c0f5be3767e27275cbddfffdbc2a",
+                    "6cd2bc7130e54bb3df5a4629df19043df2c3d5d058913cc9bd00cdcab6481df4",
+                    "c4fefe2c721ef1798c7735c6d5a70551cddb2ec72c3f521ab78520c68aa740f3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b673c4ce9d662791e20eab7b6194aaa4f22248e51d0111778232e5985b3c38e5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cb40e97cf478e43b19d2bb44b4ff2cf0e9a52a2fdf41ccffda5bfd88bed07979"
+            }
+        ]
+    }
+}

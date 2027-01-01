@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-362",
+  "placeSha256": "6a65bcc6acf47a7e0d61f96ee6b2b04efb28631fd4a9280e561e851d11d61136",
+  "briefSha256": "e8765fcef07d2efa96374205a858d527bd36ddf2ee13abaef681ea03e495630c",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Libya_Ghadames_Old_Town_Wall_Entrance.JPG",
+      "title": "Libya Ghadames Old Town Wall Entrance.JPG",
+      "author": "Kurt Dundy",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Libya Ghadames Old Town Wall Entrance.JPG — Kurt Dundy, CC BY-SA 3.0",
+      "features": [
+        "whitewashed arched passage",
+        "row of triangular vents"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Ghadames_%285282815851%29.jpg",
+      "title": "Old Ghadames (5282815851).jpg",
+      "author": "David Stanley from Nanaimo, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "Old Ghadames (5282815851).jpg — David Stanley from Nanaimo, Canada, CC BY 2.0",
+      "features": [
+        "row of triangular vents",
+        "palm above earthen walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ghadames_-_Altstadt_mit_Palmenhain.jpg",
+      "title": "Ghadames - Altstadt mit Palmenhain.jpg",
+      "author": "Franzfoto",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ghadames - Altstadt mit Palmenhain.jpg — Franzfoto, CC BY-SA 3.0",
+      "features": [
+        "palm above earthen walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

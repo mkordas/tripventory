@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="amber,olive">
+  <g id="backdrop">
+    <path class="t-light" d="M3 41L18 29L28 33L42 25L75 35L93 20V73L86 81L15 86L3 77Z"/>
+    <path class="t-foliage" d="M3 41Q5 24 20 34Q25 23 37 41L61 43Q66 27 78 35Q93 30 93 48V63H3Z"/>
+    <path class="t-mid" d="M3 72L43 65L93 72V85L63 91L12 87Z"/>
+    <path class="t-shade" d="M9 80L54 75L30 82Z M47 85L84 79L70 85Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" d="M9 41L37 40V26L42 21V15L46 9L51 14V20L56 25V37L82 39V62L8 65Z"/>
+    <path class="t-shade" d="M37 26L44 24V45H37Z M48 24L56 26V43H48Z"/>
+    <path class="t-a1" d="M7 42L14 36L37 37V44Z M41 19H52V21H41Z M35 26L41 20L47 18L53 20L58 27L48 25Z M54 37L78 36L85 42L55 43Z"/>
+    <path class="t-a2" d="M8 49L45 51L63 52L86 49V68L60 67L36 76L7 72Z"/>
+    <path class="t-ink" d="M37 62V40L59 29L78 41V62Z"/>
+    <path class="t-a1" d="M38 41L59 28L79 41V45L59 33L38 45Z M40 45H76V60H40Z"/>
+    <path class="t-paper" d="M52 60V51Q58 42 64 51V60Z"/>
+    <path class="t-shade" d="M41 60L63 57L89 61V79H79Q78 69 70 68Q65 67 65 75L60 73Q59 64 53 65Q49 65 49 71L42 70Z"/>
+    <path class="t-ink" d="M48 61L63 58L89 61V79H84Q82 68 74 66Q65 64 65 75L62 74Q59 61 54 64Q49 66 49 71L47 70Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-paper" d="M45 16Q46 14 47 16V20H45Z M43 29H46V34H43Z M50 28H53V32H50Z M57 36L60 35L62 38L58 40Z M14 44H17V49H14Z M23 44H26V49H23Z M32 44H35V49H32Z"/>
+    <path class="t-mid" d="M36 25L46 23L57 25V28L46 26L36 28Z M38 43H78V46H38Z M38 57L48 56L48 65L37 67Z M62 59L89 62V65L63 62L46 64V61Z"/>
+    <path class="t-ink" d="M44 46H48V57H44Z M68 46H72V57H68Z M41 58H51V60H41Z"/>
+    <path class="t-shade" d="M9 64L34 56L27 61Z M17 72L37 67L37 72Z M64 42L59 38L57 41Z"/>
+    <path class="t-a2" d="M13 76L38 77L31 79Z M66 81L84 84L78 85Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" d="M40 17L46 7L53 17L47 15Z M35 58L49 56L63 56L89 59V62L62 59L45 60L35 61Z"/>
+    <path class="t-mid" d="M13 76L48 73L39 78Z M43 80L85 78L79 83Z"/>
+  </g>
+</svg>

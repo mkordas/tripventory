@@ -1,0 +1,36 @@
+{
+  "approvedBy": "owner",
+  "decision": "Akceptuję, meguj jeśli wszystko zrobione",
+  "reviewedCommit": "4d63afab030ffaede3ef1452d76e6d74d9bc8595",
+  "manifest": "G5-04.tsv",
+  "manifestSha256": "0ea5b7d27622c3e33918e99bc4b9316031f35a47462837b0544ba7a8cb6d23a8",
+  "count": 6,
+  "queue": [
+    {
+      "ticket": "TV-842",
+      "shard": "non-unesco/06",
+      "artworkCommit": "372c85f6a634b6ba620e82df6b836c38dc5f40af",
+      "evidenceCommit": "3348beac8959ca8b4064a542696556a046296c3a",
+      "revision": 3,
+      "newDrawings": 3,
+      "artKeys": [
+        "sight-iceland",
+        "sight-malta",
+        "sight-svalbard"
+      ]
+    },
+    {
+      "ticket": "TV-844",
+      "shard": "non-unesco/08",
+      "artworkCommit": "1e21a5d996a05ea62379aec2c218b67bd7eea433",
+      "evidenceCommit": "3348beac8959ca8b4064a542696556a046296c3a",
+      "revision": 2,
+      "newDrawings": 3,
+      "artKeys": [
+        "sight-cuba",
+        "sight-jamaica",
+        "sight-saint-lucia"
+      ]
+    }
+  ]
+}

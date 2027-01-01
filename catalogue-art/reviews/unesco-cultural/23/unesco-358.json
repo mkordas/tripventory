@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-358",
+  "placeSha256": "95648a9e385142c1ffca6820ec737c99b64933333ee71266d2dc412eff45aab1",
+  "briefSha256": "e9339721ab4b16e1250849c84c08c8ec948cb3c219b8dc06935641fe48f90093",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Divrigi%2CN-P1.jpg",
+      "title": "Divrigi,N-P1.jpg",
+      "author": "Bertramz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Divrigi,N-P1.jpg — Bertramz, CC BY-SA 3.0",
+      "features": [
+        "deep lobed recess above the doorway",
+        "oversized curling stone foliage on both jambs",
+        "plain ashlar flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Divrigi_Mosque_north_portal_DSCF2438_edit.jpg",
+      "title": "Divrigi Mosque north portal DSCF2438 edit.jpg",
+      "author": "R Prazeres",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Divrigi Mosque north portal DSCF2438 edit.jpg — R Prazeres, CC BY-SA 4.0",
+      "features": [
+        "deep lobed recess above the doorway",
+        "oversized curling stone foliage on both jambs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Divrigi%2CN-P2.jpg",
+      "title": "Divrigi,N-P2.jpg",
+      "author": "Bertramz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Divrigi,N-P2.jpg — Bertramz, CC BY-SA 3.0",
+      "features": [
+        "oversized curling stone foliage on both jambs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

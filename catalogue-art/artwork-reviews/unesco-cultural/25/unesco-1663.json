@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1663",
+    "svgSha256": "04533395f9c2794dc9fb815cae9bc22baa4be03e37e7e2d5fdfa520ac853cf31",
+    "placeSha256": "390b8bf2e71a7f857834accd9e1f9c13483faad7f94748aadb134c39e0f5a969",
+    "briefSha256": "0e62fe96b9079dbee068cb25f482620fb6a80521ceadd183e8fc3080e0427fda",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1d8fd805d8e9e14c63237c45b6c4157ff1e645247959d3a703d2fe1948bb8f6b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8048128342245989,
+        "nearestArtKey": "unesco-170",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low grass-topped mound with rounded stone facing",
+            "stacked inset corner steps",
+            "tropical woodland fringe"
+        ],
+        "notes": "A low grassy mound has contrasting stone faces along its battered sides, stepped recesses at the corner and woodland behind.",
+        "inputBinding": [
+            "04533395f9c2794dc9fb815cae9bc22baa4be03e37e7e2d5fdfa520ac853cf31",
+            "390b8bf2e71a7f857834accd9e1f9c13483faad7f94748aadb134c39e0f5a969",
+            "0e62fe96b9079dbee068cb25f482620fb6a80521ceadd183e8fc3080e0427fda",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1d8fd805d8e9e14c63237c45b6c4157ff1e645247959d3a703d2fe1948bb8f6b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tikal",
+                    "Archaeological Park and Ruins of Quirigua",
+                    "Antigua Guatemala",
+                    "Joya de Cerén Archaeological Site",
+                    "National Archaeological Park Tak’alik Ab’aj"
+                ],
+                "selectedCandidate": "National Archaeological Park Tak’alik Ab’aj",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "National Archaeological Park Tak’alik Ab’aj",
+                "inputBinding": [
+                    "04533395f9c2794dc9fb815cae9bc22baa4be03e37e7e2d5fdfa520ac853cf31",
+                    "390b8bf2e71a7f857834accd9e1f9c13483faad7f94748aadb134c39e0f5a969",
+                    "0e62fe96b9079dbee068cb25f482620fb6a80521ceadd183e8fc3080e0427fda",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1d8fd805d8e9e14c63237c45b6c4157ff1e645247959d3a703d2fe1948bb8f6b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f018adb9cc7f2315a6b559140341371a6855b3703fe9a7b0b8ab424ba7109d68"
+            }
+        ]
+    }
+}

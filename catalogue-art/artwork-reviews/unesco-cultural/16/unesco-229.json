@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-229",
+    "svgSha256": "dc44ed6b9eefb680b8b999a25bee8e9defaeca66aa2709081551222de3486446",
+    "placeSha256": "8bf7b53c1acef94ee35938885bd374d39c475fb019c9e91a9a0096553939424d",
+    "briefSha256": "95e2b2d85d0528aa6acdf6b30eb3464a1f880fde48be16a44cc2fb9f36ad696f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "11a37a7c6dadf55543b08341bca85c66b39432eb2f0c2f3c6aef6c1ed938a32f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6141975308641975,
+        "nearestArtKey": "unesco-1444",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "wrought-iron screen with high central arch and lower side arches",
+            "gilded scrolls around a central crest",
+            "stepped fountain basins"
+        ],
+        "notes": "A tall central arch and lower barred side arches form the screen. Gold curls frame the central crest above layered fountain basins.",
+        "inputBinding": [
+            "dc44ed6b9eefb680b8b999a25bee8e9defaeca66aa2709081551222de3486446",
+            "8bf7b53c1acef94ee35938885bd374d39c475fb019c9e91a9a0096553939424d",
+            "95e2b2d85d0528aa6acdf6b30eb3464a1f880fde48be16a44cc2fb9f36ad696f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "11a37a7c6dadf55543b08341bca85c66b39432eb2f0c2f3c6aef6c1ed938a32f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Place Stanislas, Place de la Carrière and Place d'Alliance in Nancy",
+                    "Strasbourg, Grande-Île and Neustadt",
+                    "Cathedral of Notre-Dame, Former Abbey of Saint-Rémi and Palace of Tau, Reims",
+                    "Champagne Hillsides, Houses and Cellars",
+                    "Cistercian Abbey of Fontenay"
+                ],
+                "selectedCandidate": "Place Stanislas, Place de la Carrière and Place d'Alliance in Nancy",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Place Stanislas, Place de la Carrière and Place d'Alliance in Nancy",
+                "inputBinding": [
+                    "dc44ed6b9eefb680b8b999a25bee8e9defaeca66aa2709081551222de3486446",
+                    "8bf7b53c1acef94ee35938885bd374d39c475fb019c9e91a9a0096553939424d",
+                    "95e2b2d85d0528aa6acdf6b30eb3464a1f880fde48be16a44cc2fb9f36ad696f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "11a37a7c6dadf55543b08341bca85c66b39432eb2f0c2f3c6aef6c1ed938a32f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3af60c05dc0b94431cf3b7f022706826ac1267df0a4b3abae7ae11a52e4afc05"
+            }
+        ]
+    }
+}

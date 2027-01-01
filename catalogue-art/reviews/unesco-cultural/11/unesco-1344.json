@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1344",
+  "placeSha256": "e2be11a0d148eae346114a82bf6e57a3e664a46365be51c1d4b64b46cb0a863b",
+  "briefSha256": "8b9f3b1492d7cd67325a197c03d597a4bd4534d798db1fb95fa95a2ed7a39a36",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1344-003",
+    "rationale": "Bois du Cazier (1344-003) — Both winding towers rise from behind brick buildings on the mine yard."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Charbonnage_du_Bois_du_Cazier_01.JPG",
+      "title": "Charbonnage du Bois du Cazier 01.JPG",
+      "author": "Bourgeois.A",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Charbonnage du Bois du Cazier 01.JPG — Bourgeois.A, CC BY-SA 3.0",
+      "features": [
+        "two offset roofed steel headframes",
+        "low brick industrial buildings with arched windows"
+      ],
+      "representativeComponent": "Bois du Cazier (1344-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1344-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Marcinelle_-_Bois_du_Cazier_-_2018-04-22_-_01.jpg",
+      "title": "Marcinelle - Bois du Cazier - 2018-04-22 - 01.jpg",
+      "author": "Jmh2o",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Marcinelle - Bois du Cazier - 2018-04-22 - 01.jpg — Jmh2o, CC BY-SA 4.0",
+      "features": [
+        "two offset roofed steel headframes",
+        "diagonal lattice bracing"
+      ],
+      "representativeComponent": "Bois du Cazier (1344-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1344-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Charbonnage_du_Bois_du_Cazier_02.JPG",
+      "title": "Charbonnage du Bois du Cazier 02.JPG",
+      "author": "Bourgeois.A",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Charbonnage du Bois du Cazier 02.JPG — Bourgeois.A, CC BY-SA 3.0",
+      "features": [
+        "two offset roofed steel headframes",
+        "low brick industrial buildings with arched windows"
+      ],
+      "representativeComponent": "Bois du Cazier (1344-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1344-003"
+    }
+  ]
+}

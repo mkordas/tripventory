@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-500",
+    "svgSha256": "b05041baa5330c018cde7a6b420dc389d3cb308ff0e383f2b0d3c8c8aa720ab5",
+    "placeSha256": "41c0b0786ad4b5496bc36c2bec7cb9c1855387f7122f3db546a56e679ed382dc",
+    "briefSha256": "46f23c2c58d253c1c628b3028bbcb8a14802c700928831b3ea83d51b417070f3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "23b39e08a8d907190040d920443d04d157243734c044a7c47d34e36c2497a244",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8465116279069768,
+        "nearestArtKey": "unesco-1001",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two projecting enclosed wooden balconies of unequal length",
+            "bands of divided wooden panels",
+            "ornate central stone portal"
+        ],
+        "notes": "The left enclosed balcony projects farther across the frontage than the right. Divided bands of wooden panels and dark brackets flank a tall pale stone portal with a sculpted crest.",
+        "inputBinding": [
+            "b05041baa5330c018cde7a6b420dc389d3cb308ff0e383f2b0d3c8c8aa720ab5",
+            "41c0b0786ad4b5496bc36c2bec7cb9c1855387f7122f3db546a56e679ed382dc",
+            "46f23c2c58d253c1c628b3028bbcb8a14802c700928831b3ea83d51b417070f3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "23b39e08a8d907190040d920443d04d157243734c044a7c47d34e36c2497a244",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9ac46a56d8f1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "thirteen separate stone towers in a row",
+                    "long straight hummingbird bill",
+                    "sunken circular stone plaza",
+                    "two projecting enclosed wooden balconies of unequal length",
+                    "broad stepped stone platform"
+                ],
+                "selectedCandidate": "sunken circular stone plaza",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "two projecting enclosed wooden balconies of unequal length",
+                "inputBinding": [
+                    "6283d5db402d8c3493c475bcb88ecc44397a1ddefe0fdcc15aa17d0f9348720d",
+                    "41c0b0786ad4b5496bc36c2bec7cb9c1855387f7122f3db546a56e679ed382dc",
+                    "46f23c2c58d253c1c628b3028bbcb8a14802c700928831b3ea83d51b417070f3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "23b39e08a8d907190040d920443d04d157243734c044a7c47d34e36c2497a244",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f7d1e00f12eb2afea58a40e54178acb69bb06625fa6a221eb77f84314e708259"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "sunken circular stone plaza",
+                    "broad stepped stone platform",
+                    "thirteen separate stone towers in a row",
+                    "long straight hummingbird bill",
+                    "two projecting enclosed wooden balconies of unequal length"
+                ],
+                "selectedCandidate": "two projecting enclosed wooden balconies of unequal length",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40c",
+                "testId": "g4-9ac46a56d8f1",
+                "expectedAnswer": "two projecting enclosed wooden balconies of unequal length",
+                "inputBinding": [
+                    "b05041baa5330c018cde7a6b420dc389d3cb308ff0e383f2b0d3c8c8aa720ab5",
+                    "41c0b0786ad4b5496bc36c2bec7cb9c1855387f7122f3db546a56e679ed382dc",
+                    "46f23c2c58d253c1c628b3028bbcb8a14802c700928831b3ea83d51b417070f3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "23b39e08a8d907190040d920443d04d157243734c044a7c47d34e36c2497a244",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9fd562454bcc2b0474fd8681360d98fe76b97c6675f4f823ee1ab25aac678218"
+            }
+        ]
+    }
+}

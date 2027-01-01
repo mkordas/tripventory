@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-973",
+    "svgSha256": "f646d64dd961c84201b191dfefc9d34249c08663a20c12f83d768599b238aedd",
+    "placeSha256": "8003643e8afe10883c2162b71f808046f6b73a0713dbe000a1b6b16bf6dae318",
+    "briefSha256": "db5ad53aaebfcf2404f859cf5a1dc9df0bdf1b3c46c7513f40977c3dad90c545",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "867474b504d09669a77028a4c6f9da92463f53e27ad95361e68c4fbe2145c0c1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7961783439490446,
+        "nearestArtKey": "unesco-906",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "free-standing hall with a tall triangular end and steep roof",
+            "line of smaller gabled houses",
+            "broad paved market square"
+        ],
+        "notes": "The isolated hall presents its tall triangular end and steep receding roof across open paving, with smaller house gables behind.",
+        "inputBinding": [
+            "f646d64dd961c84201b191dfefc9d34249c08663a20c12f83d768599b238aedd",
+            "8003643e8afe10883c2162b71f808046f6b73a0713dbe000a1b6b16bf6dae318",
+            "db5ad53aaebfcf2404f859cf5a1dc9df0bdf1b3c46c7513f40977c3dad90c545",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "867474b504d09669a77028a4c6f9da92463f53e27ad95361e68c4fbe2145c0c1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Town of Banská Štiavnica and the Technical Monuments in its Vicinity",
+                    "Levoča, Spišský Hrad and the Associated Cultural Monuments",
+                    "Vlkolínec",
+                    "Wooden Churches of the Slovak part of the Carpathian Mountain Area",
+                    "Bardejov Town Conservation Reserve"
+                ],
+                "selectedCandidate": "Bardejov Town Conservation Reserve",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Bardejov Town Conservation Reserve",
+                "inputBinding": [
+                    "f646d64dd961c84201b191dfefc9d34249c08663a20c12f83d768599b238aedd",
+                    "8003643e8afe10883c2162b71f808046f6b73a0713dbe000a1b6b16bf6dae318",
+                    "db5ad53aaebfcf2404f859cf5a1dc9df0bdf1b3c46c7513f40977c3dad90c545",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "867474b504d09669a77028a4c6f9da92463f53e27ad95361e68c4fbe2145c0c1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "39f872dd270c3460729eb9c571192e13012e0fcf2334791ef00d012bbefb0620"
+            }
+        ]
+    }
+}

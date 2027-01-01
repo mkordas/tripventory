@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1405",
+    "svgSha256": "4cec1410d724ea92a90d368e60e75d497fe75d913589db5fda3d803a7d48b615",
+    "placeSha256": "b5dac91dc08afadc389c1b5cdf9da5a9f8d4128181810085b5814753fcf333ec",
+    "briefSha256": "a946ea81c486a7295f93ebd0333a2809873d90219bc1adfd6c6e691563b4be63",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8691ef71d5dbd453a695c51980ad33893967ceceb6abb89a0368bdd5ca011a3b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8457446808510638,
+        "nearestArtKey": "unesco-1111",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "compact adjoining flat mudbrick roofs at different levels",
+            "roof hatch with projecting ladder"
+        ],
+        "notes": "Shared mudbrick walls carry adjoining flat roofs at several heights. A dark ladder projects diagonally out of the near roof opening.",
+        "inputBinding": [
+            "4cec1410d724ea92a90d368e60e75d497fe75d913589db5fda3d803a7d48b615",
+            "b5dac91dc08afadc389c1b5cdf9da5a9f8d4128181810085b5814753fcf333ec",
+            "a946ea81c486a7295f93ebd0333a2809873d90219bc1adfd6c6e691563b4be63",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8691ef71d5dbd453a695c51980ad33893967ceceb6abb89a0368bdd5ca011a3b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Neolithic Site of Çatalhöyük",
+                    "Cappadocia Fairy Chimneys",
+                    "Gordion",
+                    "Hattusha: the Hittite Capital",
+                    "Wooden Hypostyle Mosques of Medieval Anatolia"
+                ],
+                "selectedCandidate": "Neolithic Site of Çatalhöyük",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Neolithic Site of Çatalhöyük",
+                "inputBinding": [
+                    "4cec1410d724ea92a90d368e60e75d497fe75d913589db5fda3d803a7d48b615",
+                    "b5dac91dc08afadc389c1b5cdf9da5a9f8d4128181810085b5814753fcf333ec",
+                    "a946ea81c486a7295f93ebd0333a2809873d90219bc1adfd6c6e691563b4be63",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8691ef71d5dbd453a695c51980ad33893967ceceb6abb89a0368bdd5ca011a3b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9bf127cebf466aa9e5cda1975da9ce6687d027333efabbfbddb8a0a3d5c02b9a"
+            }
+        ]
+    }
+}

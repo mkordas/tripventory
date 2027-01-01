@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-789",
+    "svgSha256": "14b5728fdc050ad8a31add4c732a19b68b3329101c238637942ee54e569e3e6e",
+    "placeSha256": "81955c82c4f4e2b360289a7919fb4e0e789ca86a5713a72f00b25e0b88c15f0e",
+    "briefSha256": "6f4ecf99634d08c93ceacb900d50a352172b6fcddc996cf603953641455a5cdf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7b7eb289777ddcfa2bce40e761948e695a1ad2a5a4bdcd2939c23ea6d311529b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8422174840085288,
+        "nearestArtKey": "unesco-1513",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "triangular cathedral front with three round-headed bays",
+            "oculus above the taller centre door",
+            "pale pavement grid between palace walls"
+        ],
+        "notes": "The gable spans three rounded bays with a dark oculus over the taller middle door. Light paving lines converge between the palace walls.",
+        "inputBinding": [
+            "14b5728fdc050ad8a31add4c732a19b68b3329101c238637942ee54e569e3e6e",
+            "81955c82c4f4e2b360289a7919fb4e0e789ca86a5713a72f00b25e0b88c15f0e",
+            "6f4ecf99634d08c93ceacb900d50a352172b6fcddc996cf603953641455a5cdf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7b7eb289777ddcfa2bce40e761948e695a1ad2a5a4bdcd2939c23ea6d311529b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Assisi, the Basilica of San Francesco and Other Franciscan Sites",
+                    "Historic Centre of the City of Pienza",
+                    "Val d'Orcia",
+                    "Historic Centre of Siena",
+                    "Historic Centre of San Gimignano"
+                ],
+                "selectedCandidate": "Historic Centre of the City of Pienza",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Historic Centre of the City of Pienza",
+                "inputBinding": [
+                    "14b5728fdc050ad8a31add4c732a19b68b3329101c238637942ee54e569e3e6e",
+                    "81955c82c4f4e2b360289a7919fb4e0e789ca86a5713a72f00b25e0b88c15f0e",
+                    "6f4ecf99634d08c93ceacb900d50a352172b6fcddc996cf603953641455a5cdf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7b7eb289777ddcfa2bce40e761948e695a1ad2a5a4bdcd2939c23ea6d311529b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "90d172b8fc829518eaa47f01248cde8d5842b711c93df07b7e8b7a8f48486f31"
+            }
+        ]
+    }
+}

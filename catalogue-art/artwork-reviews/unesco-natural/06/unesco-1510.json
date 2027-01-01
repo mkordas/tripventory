@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1510",
+    "svgSha256": "28985dd7442497c9ffdaf85c851f7740b3b3203a9f46b7eafd6550ca88ccb3c1",
+    "placeSha256": "7bd3f3e0e3c6e70d2fe810f39ff23c521e4ba3d7e384e7cbfaa23214d5b80f2e",
+    "briefSha256": "71c605193c360d4e128968c23039b1f803a08ef93839bb786859e633ce5b1a63",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a2646601b3daaa99d6dc4021c3e8aadf141ae58f1d67513874466e911645086a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5869565217391305,
+        "nearestArtKey": "unesco-1112",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "banking oceanic manta with pointed wings",
+            "paired cephalic fins and trailing whip tail",
+            "low rocky island coast"
+        ],
+        "notes": "A banked manta spreads pointed wings beneath a low island coast. Two pale cephalic fins bracket the head and a thin tail trails down left.",
+        "inputBinding": [
+            "28985dd7442497c9ffdaf85c851f7740b3b3203a9f46b7eafd6550ca88ccb3c1",
+            "7bd3f3e0e3c6e70d2fe810f39ff23c521e4ba3d7e384e7cbfaa23214d5b80f2e",
+            "71c605193c360d4e128968c23039b1f803a08ef93839bb786859e633ce5b1a63",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a2646601b3daaa99d6dc4021c3e8aadf141ae58f1d67513874466e911645086a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single open monarch butterfly",
+                    "wide oval opening of the maar",
+                    "gray whale rising snout first",
+                    "banking oceanic manta with pointed wings",
+                    "California sea lion with raised muzzle"
+                ],
+                "selectedCandidate": "banking oceanic manta with pointed wings",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "banking oceanic manta with pointed wings",
+                "inputBinding": [
+                    "28985dd7442497c9ffdaf85c851f7740b3b3203a9f46b7eafd6550ca88ccb3c1",
+                    "7bd3f3e0e3c6e70d2fe810f39ff23c521e4ba3d7e384e7cbfaa23214d5b80f2e",
+                    "71c605193c360d4e128968c23039b1f803a08ef93839bb786859e633ce5b1a63",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a2646601b3daaa99d6dc4021c3e8aadf141ae58f1d67513874466e911645086a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5cc0ee275d9c4e4b553202cce7f463116a6b3290aa60c9a42b300f2282c667fb"
+            }
+        ]
+    }
+}

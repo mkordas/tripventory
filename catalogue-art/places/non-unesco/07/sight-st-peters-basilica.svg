@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ice,ochre">
+  <g id="backdrop">
+    <path class="t-light" d="M9 62Q9 19 48 19Q87 19 87 62Z"/>
+    <path class="t-mid" d="M10 79L36 61H60L86 79Q48 88 10 79Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a2" d="M47 7H49V10H52V12H49V16H47V12H44V10H47Z"/>
+    <path class="t-ink" d="M44 22V17L48 14L52 17V22Q63 26 65 41H31Q33 26 44 22Z"/>
+    <path class="t-a1" d="M34 39Q36 26 46 22Q40 30 40 39Z M43 39L47 23V39Z M50 23Q55 28 55 39H50Z M52 22Q62 28 63 39H58Z"/>
+    <path class="t-shade" d="M31 39H65V51H31Z"/>
+    <path class="t-ink" d="M18 67V43L23 40L28 43H68L73 40L78 43V67Z"/>
+    <path class="t-a2" d="M18 46H78V50H18Z M18 52H78V65H18Z"/>
+    <path class="t-light" d="M22 65V55H26V65Z M30 65V55H34V65Z M38 65V55H42V65Z M45 65V54H51V65Z M54 65V55H58V65Z M62 65V55H66V65Z M70 65V55H74V65Z"/>
+    <path class="t-ink" d="M27 51H30V65H27Z M35 51H38V65H35Z M42 51H45V65H42Z M51 51H54V65H51Z M58 51H61V65H58Z M66 51H69V65H66Z"/>
+    <path class="t-ink" d="M29 52L48 43L67 52Z"/>
+    <path class="t-shade" d="M20 56Q2 56 7 78L23 82Q12 67 27 61Z M76 56Q94 56 89 78L73 82Q84 67 69 61Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-light" d="M34 38L37 33L37 38Z M59 38V33L62 38Z M46 21V17H50V21Z"/>
+    <path class="t-mid" d="M36 50L48 45L60 50Z M33 44V40H37V44Z M41 44V40H45V44Z M51 44V40H55V44Z M59 44V40H63V44Z M21 44L23 42L25 44L23 46Z M71 44L73 42L75 44L73 46Z"/>
+    <path class="t-light" d="M9 63H12V76H9Z M14 64H17V78H14Z M84 63H87V76H84Z M79 64H82V78H79Z"/>
+    <path class="t-ink" d="M6 62Q9 54 24 55L29 58Q16 59 20 66Z M90 62Q87 54 72 55L67 58Q80 59 76 66Z"/>
+    <path class="t-a2" d="M6 61L21 62V64L6 63Z M90 61L75 62V64L90 63Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-ink" d="M23 68H73L70 70H26Z M29 72H67L65 73H31Z"/>
+    <path class="t-a2" d="M46 78L48 55L50 78H52V80H44V78Z"/>
+    <path class="t-ink" d="M30 44V40H32V44Z M38 44V39H40V44Z M47 44V38H49V44Z M56 44V39H58V44Z M64 44V40H66V44Z"/>
+    <path class="t-shade" d="M29 54H67V55H29Z"/>
+  </g>
+</svg>

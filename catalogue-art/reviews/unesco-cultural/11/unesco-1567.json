@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1567",
+  "placeSha256": "4f2553ac9bd0546c6d9268bc1ee50f6333602af3831c966716cef7384f3c96fc",
+  "briefSha256": "0c01d5957246c3b601b9dcf91eb01c82da30735ed53d223810a74acec175bf55",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1567-024",
+    "rationale": "Tyne Cot Cemetery and Memorial (1567-024) — Quiet repetition leads from the nearest stones to the memorial for the missing."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tyne_Cot_Commonwealth_War_Graves_Cemetery.jpg",
+      "title": "Tyne Cot Commonwealth War Graves Cemetery.jpg",
+      "author": "GaryBlakeley",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tyne Cot Commonwealth War Graves Cemetery.jpg — GaryBlakeley, CC BY-SA 4.0",
+      "features": [
+        "receding ranks of plain pale headstones",
+        "arched domed pavilion in the long memorial wall",
+        "low grass between the rows"
+      ],
+      "representativeComponent": "Tyne Cot Cemetery and Memorial (1567-024)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1567-024"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tyne_Cot_Cemetery_gravestones.jpg",
+      "title": "Tyne Cot Cemetery gravestones.jpg",
+      "author": "Bnustudent (talk)",
+      "licence": "Public Domain",
+      "attribution": "Tyne Cot Cemetery gravestones.jpg — Bnustudent (talk), Public Domain",
+      "features": [
+        "receding ranks of plain pale headstones",
+        "low grass between the rows"
+      ],
+      "representativeComponent": "Tyne Cot Cemetery and Memorial (1567-024)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1567-024"
+    }
+  ]
+}

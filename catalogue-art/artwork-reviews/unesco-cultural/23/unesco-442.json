@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-442",
+    "svgSha256": "f4fd023545ef4d126fc40eb4940748f8a66a937a3267b5b8c0492db276775b36",
+    "placeSha256": "ebd9e8ba82819b40342b8725f742d397ad24b3befed6545d7eb30dc33f395884",
+    "briefSha256": "f67b66c55a2422e8273209287609d1ef08cc127d5af4683e2f85630aa7f243b3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7954041f5fe22d121bcb183e6c94a4f539e4d7dea54736e15a2d76d43f69de32",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8352272727272727,
+        "nearestArtKey": "unesco-801",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low white dome on a windowed drum",
+            "triangular pediment with four pale columns",
+            "low brick wings"
+        ],
+        "notes": "A low pale dome sits on a drum with arched windows above the triangular portico. Four pale columns stand between low brick wings.",
+        "inputBinding": [
+            "f4fd023545ef4d126fc40eb4940748f8a66a937a3267b5b8c0492db276775b36",
+            "ebd9e8ba82819b40342b8725f742d397ad24b3befed6545d7eb30dc33f395884",
+            "f67b66c55a2422e8273209287609d1ef08cc127d5af4683e2f85630aa7f243b3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7954041f5fe22d121bcb183e6c94a4f539e4d7dea54736e15a2d76d43f69de32",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "rectangular Doric temple colonnade",
+                    "white neoclassical residence",
+                    "white clock stage and open lantern under a slender spire",
+                    "octagonal bank joined to a smaller circular bank",
+                    "low white dome on a windowed drum"
+                ],
+                "selectedCandidate": "low white dome on a windowed drum",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "low white dome on a windowed drum",
+                "inputBinding": [
+                    "f4fd023545ef4d126fc40eb4940748f8a66a937a3267b5b8c0492db276775b36",
+                    "ebd9e8ba82819b40342b8725f742d397ad24b3befed6545d7eb30dc33f395884",
+                    "f67b66c55a2422e8273209287609d1ef08cc127d5af4683e2f85630aa7f243b3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7954041f5fe22d121bcb183e6c94a4f539e4d7dea54736e15a2d76d43f69de32",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4d00adaa35e8f9e3ee2dc8304bfd8b5f3635e9e8aff98042f4cde6cc574f5540"
+            }
+        ]
+    }
+}

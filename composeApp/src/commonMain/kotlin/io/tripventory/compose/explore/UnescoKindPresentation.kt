@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextWorld
-import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
 import io.tripventory.shared.explore.UnescoKind
@@ -142,11 +141,10 @@ internal fun UnescoKindFilterBar(
 
 /** Preserve the attraction taxonomy and cross-listed collections next to the official UNESCO label. */
 @Composable
-internal fun UnescoAttractionMetadata(categoryCode: String?, worldSetCodes: List<String>) {
+internal fun UnescoAttractionMetadata(categoryCode: String?, worldSetCodes: List<String>, artKey: String? = null) {
     val strings = LocalUiStrings.current
-    val category = categoryCode?.takeIf { it in setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE") }
     val labels = mutableListOf<String>()
-    category?.let { labels += strings.text(UiTextEntity.CATEGORY_PREFIX + it.lowercase()) }
+    attractionCategoryLabel(categoryCode, artKey, strings)?.let { labels += it }
     for (code in worldSetCodes.filterNot { it == "WORLD_UNESCO" || it == "UNESCO_SITES" }.distinct()) {
         labels += setDisplayName(code)
     }

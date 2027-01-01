@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1397",
+    "svgSha256": "329e2f7cea74487ca0002114d1f69b1f1b6e5b1915187de85c552b09519e9173",
+    "placeSha256": "6e504228c98f277d04e0b84bc4e38f76877fda22d6ba51dd906eadee535aa6e8",
+    "briefSha256": "c8e2b1f30edc4ab0fe1cc18840dfa3c507481fb876dd29d216f195197eee863c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d16c1ceac4b8fc4eaba5ec3e209c047d11a87f76dfcf1054a5689ba567ca7b06",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8201970443349754,
+        "nearestArtKey": "unesco-1131",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "deep pointed iwan with a small roof pavilion",
+            "faceted vault within a tiled rectangular frame",
+            "two levels of smaller arches on either side"
+        ],
+        "notes": "A small pavilion crowns the tall tiled frame. Angular folds recede into its deep pointed vault between two levels of smaller arches on each side.",
+        "inputBinding": [
+            "329e2f7cea74487ca0002114d1f69b1f1b6e5b1915187de85c552b09519e9173",
+            "6e504228c98f277d04e0b84bc4e38f76877fda22d6ba51dd906eadee535aa6e8",
+            "c8e2b1f30edc4ab0fe1cc18840dfa3c507481fb876dd29d216f195197eee863c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d16c1ceac4b8fc4eaba5ec3e209c047d11a87f76dfcf1054a5689ba567ca7b06",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Persian Garden",
+                    "Historic City of Yazd",
+                    "The Persian Caravanserai",
+                    "Masjed-e Jāmé of Isfahan",
+                    "Meidan Emam, Esfahan"
+                ],
+                "selectedCandidate": "Masjed-e Jāmé of Isfahan",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Masjed-e Jāmé of Isfahan",
+                "inputBinding": [
+                    "329e2f7cea74487ca0002114d1f69b1f1b6e5b1915187de85c552b09519e9173",
+                    "6e504228c98f277d04e0b84bc4e38f76877fda22d6ba51dd906eadee535aa6e8",
+                    "c8e2b1f30edc4ab0fe1cc18840dfa3c507481fb876dd29d216f195197eee863c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d16c1ceac4b8fc4eaba5ec3e209c047d11a87f76dfcf1054a5689ba567ca7b06",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ec6db46270e8c616cd11a9471046ca9d7ea09408d9d377608a6f05be8ae920f7"
+            }
+        ]
+    }
+}

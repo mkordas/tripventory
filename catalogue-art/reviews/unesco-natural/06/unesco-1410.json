@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1410",
+  "placeSha256": "24c7e331c75885a75072d64028049257407190cec7e64acdf11542043085999b",
+  "briefSha256": "950dd2e6eb60aeb07cb4d3d924fe0f97267dcd551ea28d96cf626b0bb581a498",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pinacate_volcanic_field.jpg",
+      "title": "Pinacate volcanic field.jpg",
+      "author": "Richard Waitt, U.S. Geological Survey",
+      "licence": "Public Domain",
+      "attribution": "Pinacate volcanic field.jpg — Richard Waitt, U.S. Geological Survey, Public domain",
+      "features": [
+        "wide oval opening of the maar",
+        "low rim with steep banded inner wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20091211_-_Puerto_Penasco_-63.jpg",
+      "title": "20091211 - Puerto Penasco -63.jpg",
+      "author": "Gcorpart (talk)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "20091211 - Puerto Penasco -63.jpg — Gcorpart (talk), CC BY-SA 3.0",
+      "features": [
+        "flowing desert dune crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Reserva_de_la_Bi%C3%B3sfera_%E2%80%9CEl_Pinacate%E2%80%9D.jpg",
+      "title": "Reserva de la Biósfera “El Pinacate”.jpg",
+      "author": "Presidencia de la República Mexicana",
+      "licence": "CC BY 2.0",
+      "attribution": "Reserva de la Biósfera “El Pinacate”.jpg — Presidencia de la República Mexicana, CC BY 2.0",
+      "features": [
+        "wide oval opening of the maar"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

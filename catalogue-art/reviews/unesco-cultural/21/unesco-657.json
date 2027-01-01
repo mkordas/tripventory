@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-657",
+  "placeSha256": "8580ad63fc8881d2d3cb55ac9803a8542c1c493893ff9ee6e76400bd2f1c1741",
+  "briefSha256": "65de8f33ef9e091809ba2808799537d4590ce6bfd5cec4033c0a2bac3c6ea4e2",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sergiev_Posad%2C_Russia%2C_The_Trinity_Lavra%2C_Church.jpg",
+      "title": "Sergiev Posad, Russia, The Trinity Lavra, Church.jpg",
+      "author": "Vyacheslav Argenberg",
+      "licence": "CC BY 4.0",
+      "attribution": "Sergiev Posad, Russia, The Trinity Lavra, Church.jpg — Vyacheslav Argenberg, CC BY 4.0",
+      "features": [
+        "gold central onion dome among starry blue cupolas",
+        "scalloped white cathedral walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%A3%D1%81%D0%BF%D0%B5%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80_%D0%A2%D1%80%D0%BE%D0%B8%D1%86%D0%B5-_%D0%A1%D0%B5%D1%80%D0%B3%D0%B8%D0%B5%D0%B2%D0%BE%D0%B9_%D0%9B%D0%B0%D0%B2%D1%80%D1%8B.jpg",
+      "title": "Успенский собор Троице- Сергиевой Лавры.jpg",
+      "author": "Ksenia gid",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Успенский собор Троице- Сергиевой Лавры.jpg — Ksenia gid, CC BY-SA 4.0",
+      "features": [
+        "gold central onion dome among starry blue cupolas",
+        "scalloped white cathedral walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lavra%2C_aerial_view_4_-_Sergiyev_Posad%2C_Russia_-_panoramio.jpg",
+      "title": "Lavra, aerial view 4 - Sergiyev Posad, Russia - panoramio.jpg",
+      "author": "Sergey Ashmarin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lavra, aerial view 4 - Sergiyev Posad, Russia - panoramio.jpg — Sergey Ashmarin, CC BY-SA 3.0",
+      "features": [
+        "scalloped white cathedral walls",
+        "tiered bell tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

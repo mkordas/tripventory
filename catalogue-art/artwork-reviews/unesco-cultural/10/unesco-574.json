@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-574",
+    "svgSha256": "0870542eb4a0266adc03abfde5ad5b6cccf6ea6884d49de9e0f5a63a6ce56582",
+    "placeSha256": "d82bb6b0fbc04ca2b061c1d269a474e70afb568c57308dbd82339c4368214fe8",
+    "briefSha256": "7e3db945797d0aeb2c21b1a955ac41cc38ba670f7959d94dcc128c2a030a4479",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2324f0924417918712858bf0860bc89e40c3a1ddb5220878b2c1237a26ddc849",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8404907975460123,
+        "nearestArtKey": "unesco-121",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "seated Buddha with hand lowered to the knee",
+            "tall tapering brick chedi behind the image",
+            "truncated columns framing the approach"
+        ],
+        "notes": "The seated Buddha lowers one arm to the knee beside the crossed legs. A tapering brick chedi rises behind the head between truncated approach columns.",
+        "inputBinding": [
+            "0870542eb4a0266adc03abfde5ad5b6cccf6ea6884d49de9e0f5a63a6ce56582",
+            "d82bb6b0fbc04ca2b061c1d269a474e70afb568c57308dbd82339c4368214fe8",
+            "7e3db945797d0aeb2c21b1a955ac41cc38ba670f7959d94dcc128c2a030a4479",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2324f0924417918712858bf0860bc89e40c3a1ddb5220878b2c1237a26ddc849",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "seated Buddha with hand lowered to the knee",
+                    "massive stepped brick platform",
+                    "long tilted sandstone cap",
+                    "pointed gold chedi",
+                    "weathered Buddha head held within tree roots"
+                ],
+                "selectedCandidate": "seated Buddha with hand lowered to the knee",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "seated Buddha with hand lowered to the knee",
+                "inputBinding": [
+                    "0870542eb4a0266adc03abfde5ad5b6cccf6ea6884d49de9e0f5a63a6ce56582",
+                    "d82bb6b0fbc04ca2b061c1d269a474e70afb568c57308dbd82339c4368214fe8",
+                    "7e3db945797d0aeb2c21b1a955ac41cc38ba670f7959d94dcc128c2a030a4479",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2324f0924417918712858bf0860bc89e40c3a1ddb5220878b2c1237a26ddc849",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6b95fbe6fcf85ad2e9ac209a1d3de7e4332c1b5754bdb7b844dcf5835ac3ae1e"
+            }
+        ]
+    }
+}

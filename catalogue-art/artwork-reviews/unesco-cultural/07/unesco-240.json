@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-240",
+    "svgSha256": "4c376907b4766e644e7c00ce7f09b1285af5248ee0c744590f86c9831362e155",
+    "placeSha256": "8c0b08ea965e6486fa65a9d3f4b0b338705b2baae24ff35ebefd68023e126cd5",
+    "briefSha256": "949792be725278d08991f1e10b226357d3aa866b94c70676cf908565d4789d8e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "09156a4b27cf1ab5764a125286289b862604581cbf291cf9e13564c8dc35cc07",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8042328042328042,
+        "nearestArtKey": "sight-easter-island",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curving spire clustered with smaller ascending ribs",
+            "descending porch roofs",
+            "high layered base"
+        ],
+        "notes": "Smaller curved ribs climb the main left spire. The porch roofs descend to the right above a high plinth with distinct horizontal layers.",
+        "inputBinding": [
+            "4c376907b4766e644e7c00ce7f09b1285af5248ee0c744590f86c9831362e155",
+            "8c0b08ea965e6486fa65a9d3f4b0b338705b2baae24ff35ebefd68023e126cd5",
+            "949792be725278d08991f1e10b226357d3aa866b94c70676cf908565d4789d8e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "09156a4b27cf1ab5764a125286289b862604581cbf291cf9e13564c8dc35cc07",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "hemispherical mound with a fenced summit and parasol",
+                    "curving spire clustered with smaller ascending ribs",
+                    "broad stone stairways to the Ganges",
+                    "short steam engine with a tall stack and round boiler face",
+                    "irregular overhanging sandstone ceiling"
+                ],
+                "selectedCandidate": "curving spire clustered with smaller ascending ribs",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "curving spire clustered with smaller ascending ribs",
+                "inputBinding": [
+                    "4c376907b4766e644e7c00ce7f09b1285af5248ee0c744590f86c9831362e155",
+                    "8c0b08ea965e6486fa65a9d3f4b0b338705b2baae24ff35ebefd68023e126cd5",
+                    "949792be725278d08991f1e10b226357d3aa866b94c70676cf908565d4789d8e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "09156a4b27cf1ab5764a125286289b862604581cbf291cf9e13564c8dc35cc07",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "999287b1d5a9f5ae9a78f92bd50d0767263e343383005b5f3c1367628b961f24"
+            }
+        ]
+    }
+}

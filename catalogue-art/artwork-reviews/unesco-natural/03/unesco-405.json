@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-405",
+    "svgSha256": "8eb0c1c33148fcf61695c9a69fe5e9df8b476c5de9144c632a32a67c09e29ca4",
+    "placeSha256": "d088a4fc366bd0d82e7465a93ae937f2aa60f72c090387c963c4de0994ea4eef",
+    "briefSha256": "55b3b5652feb4742d9f10c1151d46d84452fd08e31ffeabba5423d553533fbae",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e3fc16a2f994ac70b7d4ee598f0f592d961bfca195d96a905790445816398f7f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6676646706586826,
+        "nearestArtKey": "unesco-1257",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Sri Lanka blue magpie with long pale-tipped tail",
+            "chestnut hood and wing",
+            "branch among forest leaves"
+        ],
+        "notes": "The chestnut hood and wing contrast with the blue body. A long pale-tipped tail crosses a sloping leafy branch.",
+        "inputBinding": [
+            "8eb0c1c33148fcf61695c9a69fe5e9df8b476c5de9144c632a32a67c09e29ca4",
+            "d088a4fc366bd0d82e7465a93ae937f2aa60f72c090387c963c4de0994ea4eef",
+            "55b3b5652feb4742d9f10c1151d46d84452fd08e31ffeabba5423d553533fbae",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e3fc16a2f994ac70b7d4ee598f0f592d961bfca195d96a905790445816398f7f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sinharaja Forest Reserve",
+                    "Western Ghats",
+                    "Central Highlands of Sri Lanka",
+                    "Sundarbans National Park",
+                    "The Sundarbans"
+                ],
+                "selectedCandidate": "Sinharaja Forest Reserve",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Sinharaja Forest Reserve",
+                "inputBinding": [
+                    "8eb0c1c33148fcf61695c9a69fe5e9df8b476c5de9144c632a32a67c09e29ca4",
+                    "d088a4fc366bd0d82e7465a93ae937f2aa60f72c090387c963c4de0994ea4eef",
+                    "55b3b5652feb4742d9f10c1151d46d84452fd08e31ffeabba5423d553533fbae",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e3fc16a2f994ac70b7d4ee598f0f592d961bfca195d96a905790445816398f7f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2ac19c425754d4b1366b7d61a03f6e35e6fe9068330094b11489229cc2cb7b64"
+            }
+        ]
+    }
+}

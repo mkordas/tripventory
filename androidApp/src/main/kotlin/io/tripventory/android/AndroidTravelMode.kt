@@ -31,6 +31,7 @@ import io.tripventory.compose.autovisit.TravelModeRegion
 import io.tripventory.compose.autovisit.TravelModeStatus
 import io.tripventory.compose.autovisit.TravelModeWakeups
 import io.tripventory.compose.initializeDevelopmentApiBaseUrl
+import io.tripventory.compose.explore.map.initAndroidOfflineMaps
 import io.tripventory.compose.platform.initAndroidOfflineStorage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,6 +84,7 @@ internal object AndroidTravelMode : TravelModePlatform {
         if (::app.isInitialized) return
         app = context.applicationContext
         initAndroidOfflineStorage(app.filesDir)
+        initAndroidOfflineMaps(app)
         initializeDevelopmentApiBaseUrl(BuildConfig.DEBUG_API_BASE_URL)
         foreground = AndroidForegroundLocationSource(app)
         AutoVisitRuntime.foregroundSource = foreground

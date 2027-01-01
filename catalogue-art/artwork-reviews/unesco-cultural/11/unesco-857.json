@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-857",
+    "svgSha256": "2837838ab9d2d85c5b539b912f9083395cb6b267c2d92d602c347e9c0a43f858",
+    "placeSha256": "e172d6db4a5b6ebe11eaa35207bc3bdbe0f965377df2de693c025f7c3ea12467",
+    "briefSha256": "f293fd204ffbf482b1bed3fb04483886ff84aa0ecaba4f4e86de827608bf6d4c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "547183fc9d0bd19c2d83eb5c68e6d8a627658aebd3c4a79f29c466c19cd1d34e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7493734335839599,
+        "nearestArtKey": "unesco-192",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Gothic spire rising from the long Town Hall roof",
+            "ornate guildhouse crowns beside the hall",
+            "open paved square"
+        ],
+        "notes": "The pierced Gothic spire rises over the Town Hall roof, beside gilded guildhouse crowns. Converging strips of paving show the open square below.",
+        "inputBinding": [
+            "2837838ab9d2d85c5b539b912f9083395cb6b267c2d92d602c347e9c0a43f858",
+            "e172d6db4a5b6ebe11eaa35207bc3bdbe0f965377df2de693c025f7c3ea12467",
+            "f293fd204ffbf482b1bed3fb04483886ff84aa0ecaba4f4e86de827608bf6d4c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "547183fc9d0bd19c2d83eb5c68e6d8a627658aebd3c4a79f29c466c19cd1d34e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Plantin-Moretus House-Workshops-Museum Complex",
+                    "Major Town Houses of the Architect Victor Horta (Brussels)",
+                    "Stoclet House",
+                    "Flemish Béguinages",
+                    "La Grand-Place, Brussels"
+                ],
+                "selectedCandidate": "La Grand-Place, Brussels",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "La Grand-Place, Brussels",
+                "inputBinding": [
+                    "2837838ab9d2d85c5b539b912f9083395cb6b267c2d92d602c347e9c0a43f858",
+                    "e172d6db4a5b6ebe11eaa35207bc3bdbe0f965377df2de693c025f7c3ea12467",
+                    "f293fd204ffbf482b1bed3fb04483886ff84aa0ecaba4f4e86de827608bf6d4c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "547183fc9d0bd19c2d83eb5c68e6d8a627658aebd3c4a79f29c466c19cd1d34e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e27526962e59cc701e7913099315dc0fc2184623cae058fcfa2d5e414bbd48d4"
+            }
+        ]
+    }
+}

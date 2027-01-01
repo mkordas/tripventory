@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1411",
+    "svgSha256": "ff1095dcb3b9813a1febfdd63dbba8280e0b9e065051255d95af71975c1f1220",
+    "placeSha256": "b8afe177b09e087b1e3947bf3866695c0c55b10d43bd73a45a0366945b159900",
+    "briefSha256": "5eeb7a00739ea98e7608643261be9295723d7c976147d8e2b74a8f04b03add72",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4d99b2d640087e9af8c4e753bc35cbda181880c8d59051997e9e86132ed63eb4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7138964577656676,
+        "nearestArtKey": "unesco-623",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "receding freestanding basilica columns and broken shafts",
+            "low excavated walls with a rectangular opening",
+            "Black Sea at the right"
+        ],
+        "notes": "Columns diminish leftward from a tall right shaft. Short broken stones and a rectangular gap punctuate the low walls, with blue water visible at right.",
+        "inputBinding": [
+            "ff1095dcb3b9813a1febfdd63dbba8280e0b9e065051255d95af71975c1f1220",
+            "b8afe177b09e087b1e3947bf3866695c0c55b10d43bd73a45a0366945b159900",
+            "5eeb7a00739ea98e7608643261be9295723d7c976147d8e2b74a8f04b03add72",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4d99b2d640087e9af8c4e753bc35cbda181880c8d59051997e9e86132ed63eb4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall central gold cupola among green domes with gold tips",
+                    "receding freestanding basilica columns and broken shafts",
+                    "stepped brick crown above three entrance arches",
+                    "narrow adjoining ochre and pale townhouses",
+                    "broad stone staircase narrowing sharply uphill"
+                ],
+                "selectedCandidate": "receding freestanding basilica columns and broken shafts",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "receding freestanding basilica columns and broken shafts",
+                "inputBinding": [
+                    "ff1095dcb3b9813a1febfdd63dbba8280e0b9e065051255d95af71975c1f1220",
+                    "b8afe177b09e087b1e3947bf3866695c0c55b10d43bd73a45a0366945b159900",
+                    "5eeb7a00739ea98e7608643261be9295723d7c976147d8e2b74a8f04b03add72",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4d99b2d640087e9af8c4e753bc35cbda181880c8d59051997e9e86132ed63eb4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "641828388d465b5243b1e093cc57d1f764943f86ed875906a5c0cc2bc98f8239"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mauna-kea",
+    "svgSha256": "7f74e60695181ebcf77d9c8b78737722c67c65a0ff724eeb5226a81c4359ca81",
+    "placeSha256": "55b0a6257d8e95f3ba58e6d92fc928cd425a6110e8c2a8d2623373f47ebfcd8e",
+    "briefSha256": "f994cbc355ec78637cd927a515ba2d31035d7aded0e7d1bc896c5873a32ad138",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3033cc12e99fc8e944bd4fa950e0becfe2fba7aaafd6a0c0e0f8c9356cfcf9b7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7763496143958869,
+        "nearestArtKey": "sight-detian-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "white telescope domes",
+            "rounded cinder hills",
+            "winding summit road"
+        ],
+        "notes": "Three white slotted telescope domes of different sizes line the ridge. A pale road bends back and forth across rounded rust and ochre cinder hills.",
+        "inputBinding": [
+            "7f74e60695181ebcf77d9c8b78737722c67c65a0ff724eeb5226a81c4359ca81",
+            "55b0a6257d8e95f3ba58e6d92fc928cd425a6110e8c2a8d2623373f47ebfcd8e",
+            "f994cbc355ec78637cd927a515ba2d31035d7aded0e7d1bc896c5873a32ad138",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3033cc12e99fc8e944bd4fa950e0becfe2fba7aaafd6a0c0e0f8c9356cfcf9b7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kīlauea",
+                    "Mauna Kea",
+                    "Eyjafjallajökull",
+                    "Hekla",
+                    "Mount St. Helens"
+                ],
+                "selectedCandidate": "Mauna Kea",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Mauna Kea",
+                "inputBinding": [
+                    "7f74e60695181ebcf77d9c8b78737722c67c65a0ff724eeb5226a81c4359ca81",
+                    "55b0a6257d8e95f3ba58e6d92fc928cd425a6110e8c2a8d2623373f47ebfcd8e",
+                    "f994cbc355ec78637cd927a515ba2d31035d7aded0e7d1bc896c5873a32ad138",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3033cc12e99fc8e944bd4fa950e0becfe2fba7aaafd6a0c0e0f8c9356cfcf9b7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ca48d579eb8a18e964486b50ae967dc91d2a2744f0a872e8197bec3dbc9f41c2"
+            }
+        ]
+    }
+}

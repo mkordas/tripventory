@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1571",
+  "placeSha256": "41597f4c55752f77c4f58535c7c21de7040e3f3d146c3ea927092936bb04af0b",
+  "briefSha256": "54c36aea78d6382d89e98b4c7d9304911b0d4410f8fb00f4b9145eab3224f9b1",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_da_Santo_Stefano_Valdobbiadene.jpg",
+      "title": "Vista da Santo Stefano Valdobbiadene.jpg",
+      "author": "Civvì",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vista da Santo Stefano Valdobbiadene.jpg — Civvì, CC BY-SA 4.0",
+      "features": [
+        "overlapping steep vineyard spurs",
+        "vine rows bending with the contours",
+        "small roofed buildings above the vines"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pentagono_del_Cartizze_01.jpg",
+      "title": "Pentagono del Cartizze 01.jpg",
+      "author": "Civvì",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pentagono del Cartizze 01.jpg — Civvì, CC BY-SA 4.0",
+      "features": [
+        "overlapping steep vineyard spurs",
+        "vine rows bending with the contours",
+        "small roofed buildings above the vines"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

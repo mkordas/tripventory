@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1469",
+  "placeSha256": "2598b3cda11c3307f3c2b06c8eaefb7c5ce1af6df1dbae4bb19ab934c3456cc2",
+  "briefSha256": "ab2793b623137a69722c7c93ce8982eac5ac9695e34ae301b0fd365ab16e1ec2",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1469-001",
+    "rationale": "Store Dyrehave (1469-001) — A central stone marks the heart of a geometric network cut through woodland."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Store_Dyrehave_c._1700.jpg",
+      "title": "Store Dyrehave c. 1700.jpg",
+      "author": "H. H. Scheel",
+      "licence": "Public Domain",
+      "attribution": "Store Dyrehave c. 1700.jpg — H. H. Scheel, Public domain",
+      "features": [
+        "eight straight avenues radiating through Store Dyrehave",
+        "wooded wedges between the avenues"
+      ],
+      "representativeComponent": "Store Dyrehave (1469-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1469-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Store_Dyrehave_-_Stjernen_1.JPG",
+      "title": "Store Dyrehave - Stjernen 1.JPG",
+      "author": "Ramblersen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Store Dyrehave - Stjernen 1.JPG — Ramblersen, CC BY-SA 4.0",
+      "features": [
+        "wooded wedges between the avenues",
+        "small stone centre"
+      ],
+      "representativeComponent": "Store Dyrehave (1469-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1469-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Store_Dyrehave_-_Kongestenen_1.JPG",
+      "title": "Store Dyrehave - Kongestenen 1.JPG",
+      "author": "Ramblersen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Store Dyrehave - Kongestenen 1.JPG — Ramblersen, CC BY-SA 4.0",
+      "features": [
+        "small stone centre"
+      ],
+      "representativeComponent": "Store Dyrehave (1469-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1469-001"
+    }
+  ]
+}

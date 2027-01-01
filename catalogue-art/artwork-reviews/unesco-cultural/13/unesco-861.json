@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-861",
+    "svgSha256": "36c2ce6e11b7dd0cda73f907386a59d5d0a66880b352d5c79eb02f97363f661d",
+    "placeSha256": "a9b1df7702f2a64166abcc95cfdd768153179e5441b18084d3ca6a729a3c2956",
+    "briefSha256": "35ff57e71659d0e0cff29714502260e2038f0c0846474057aeffa0ff3222dbde",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "04f8dbd0ce320777160ac105d8d03599b001c52127e80e1803724f37f60f8ec9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8455882352941176,
+        "nearestArtKey": "sight-sri-lanka",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curving shoulders and round cap of a folk Baroque farm gable",
+            "arched gateway joining the houses",
+            "strip of village green"
+        ],
+        "notes": "The raised, round-capped gable curves down above paired windows. An arched passage links it to the smaller frontage across the strip of green.",
+        "inputBinding": [
+            "36c2ce6e11b7dd0cda73f907386a59d5d0a66880b352d5c79eb02f97363f661d",
+            "a9b1df7702f2a64166abcc95cfdd768153179e5441b18084d3ca6a729a3c2956",
+            "35ff57e71659d0e0cff29714502260e2038f0c0846474057aeffa0ff3222dbde",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "04f8dbd0ce320777160ac105d8d03599b001c52127e80e1803724f37f60f8ec9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Český Krumlov",
+                    "Historic Centre of Telč",
+                    "Jewish Quarter and St Procopius' Basilica in Třebíč",
+                    "Charles Bridge",
+                    "Holašovice Historic Village"
+                ],
+                "selectedCandidate": "Holašovice Historic Village",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Holašovice Historic Village",
+                "inputBinding": [
+                    "36c2ce6e11b7dd0cda73f907386a59d5d0a66880b352d5c79eb02f97363f661d",
+                    "a9b1df7702f2a64166abcc95cfdd768153179e5441b18084d3ca6a729a3c2956",
+                    "35ff57e71659d0e0cff29714502260e2038f0c0846474057aeffa0ff3222dbde",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "04f8dbd0ce320777160ac105d8d03599b001c52127e80e1803724f37f60f8ec9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b37c68064297585c58b3e57e41c55e5ef47c1bfcac19f47e0668e7927494cc9c"
+            }
+        ]
+    }
+}

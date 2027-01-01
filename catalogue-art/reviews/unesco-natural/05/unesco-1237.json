@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1237",
+  "placeSha256": "4c866183327d153f6a73c5c9e249f571782e569b4cc67913116620ad034b47f5",
+  "briefSha256": "b726c40b595eddb661b64d16726aff812096f61c2f0148c1b74dd444f1b2c59f",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1237-005",
+    "rationale": "Tre Cime di Lavaredo, Dolomiti Settentrionali — The three principal Dolomite walls rise abruptly above their joined scree slopes."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tre_cime_di_Lavaredo.jpg",
+      "title": "Tre cime di Lavaredo.jpg",
+      "author": "Daniele Bonaldo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tre cime di Lavaredo.jpg — Daniele Bonaldo, CC BY-SA 4.0",
+      "features": [
+        "three sheer towers with the tallest in the middle",
+        "split narrow left crown",
+        "overlapping scree fans"
+      ],
+      "representativeComponent": "Tre Cime di Lavaredo, Dolomiti Settentrionali",
+      "componentScope": "COMPONENT",
+      "componentRef": "1237-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sonnenuntergang_mit_Blick_auf_die_Drei_Zinnen_%28cropped%29.jpg",
+      "title": "Sonnenuntergang mit Blick auf die Drei Zinnen (cropped).jpg",
+      "author": "Andrea Schieber",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Sonnenuntergang mit Blick auf die Drei Zinnen (cropped).jpg — Andrea Schieber, CC BY-SA 2.0",
+      "features": [
+        "three sheer towers with the tallest in the middle",
+        "split narrow left crown",
+        "overlapping scree fans"
+      ],
+      "representativeComponent": "Tre Cime di Lavaredo, Dolomiti Settentrionali",
+      "componentScope": "COMPONENT",
+      "componentRef": "1237-005"
+    }
+  ]
+}

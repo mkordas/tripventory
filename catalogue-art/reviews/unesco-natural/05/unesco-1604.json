@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1604",
+  "placeSha256": "4c36c8c36a198f6334b39c48c651756b25c649f5a2047b120c0977f14a22dac8",
+  "briefSha256": "a2a5803c4ebcebf041129b265d78343ab3a4faaa8f873c56d743e96e8c84c0e0",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SKF-GO-Morsarjokull.jpg",
+      "title": "SKF-GO-Morsarjokull.jpg",
+      "author": "Gudmundur Ogmundsson",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "SKF-GO-Morsarjokull.jpg — Gudmundur Ogmundsson, CC BY-SA 3.0",
+      "features": [
+        "forked icefall feeding a ribbon of glacier",
+        "dark central rock buttress",
+        "long debris stripe curving down the ice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mors%C3%A1rfoss.jpg",
+      "title": "Morsárfoss.jpg",
+      "author": "Rémih",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Morsárfoss.jpg — Rémih, CC BY-SA 3.0",
+      "features": [
+        "forked icefall feeding a ribbon of glacier",
+        "dark central rock buttress",
+        "long debris stripe curving down the ice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mors%C3%A1rfoss_-_panoramio.jpg",
+      "title": "Morsárfoss - panoramio.jpg",
+      "author": "Denis DespaiR",
+      "licence": "CC BY 3.0",
+      "attribution": "Morsárfoss - panoramio.jpg — Denis DespaiR, CC BY 3.0",
+      "features": [
+        "dark central rock buttress"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

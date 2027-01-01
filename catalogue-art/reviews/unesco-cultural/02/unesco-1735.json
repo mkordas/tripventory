@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1735",
+  "placeSha256": "b80a3dfc86439f24c0e85fd8c1ca530954a0a1a5c10d729201fa549dd6285b7c",
+  "briefSha256": "8f0dd7387e60fb5f6a37deda4ba3e9114b73790566b114c5577489df6163a636",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/south10",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jebel_Faya.jpg",
+      "title": "Jebel Faya.jpg",
+      "author": "Alexandermcnabb",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Jebel Faya.jpg — Alexandermcnabb, CC BY-SA 4.0",
+      "features": [
+        "broken limestone ridge",
+        "open desert foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sun_Setting_over_Jebel_Al_Faya.jpg",
+      "title": "Sun Setting over Jebel Al Faya.jpg",
+      "author": "Krodster",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sun Setting over Jebel Al Faya.jpg — Krodster, CC BY-SA 4.0",
+      "features": [
+        "broken limestone ridge",
+        "steep sunlit rock ribs",
+        "open desert foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -30,8 +30,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -130,6 +130,7 @@ internal fun StoryRecordingScreen(
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val compactControls = maxWidth < 360.dp || LocalDensity.current.fontScale > 1.15f
         val largeText = LocalDensity.current.fontScale > 1.4f
         val shortRec = maxHeight < 660.dp || largeText
         val stopped = recordingState == StoryRecordingState.STOPPED
@@ -203,7 +204,8 @@ internal fun StoryRecordingScreen(
                         // Tabular elapsed clock (no liveRegion so screen readers never announce every second)
                         Text(
                             text = formatElapsedClock(elapsedSeconds),
-                            style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
+                            style = (if (largeText) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displayMedium)
+                                .copy(fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.Light,
                             color = if (isRecordingNow) scheme.onBackground else scheme.onSurfaceVariant,
                             modifier = Modifier.testTag("story-record-clock")
@@ -211,7 +213,7 @@ internal fun StoryRecordingScreen(
 
                         // Real-amplitude waveform visualizer (static calm indicator under reduced motion)
                         Box(
-                            modifier = Modifier.fillMaxWidth().height(if (shortRec) 56.dp else 76.dp).testTag("story-record-waveform"),
+                            modifier = Modifier.fillMaxWidth().height(if (largeText) 32.dp else if (shortRec) 56.dp else 76.dp).testTag("story-record-waveform"),
                             contentAlignment = Alignment.Center
                         ) {
                             if (systemReduced) {
@@ -375,6 +377,19 @@ internal fun StoryRecordingScreen(
                 }
             }
 
+            val stackFinish = compactControls && (isRecordingNow || paused)
+            val finishButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+                Button(
+                    onClick = { focus.clearFocus(force = true); onFinish() },
+                    enabled = !finalizing && (isRecordingNow || paused || stopped) && !hasRecoverableIssues,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = buttonModifier.heightIn(min = 48.dp).testTag("story-record-finish")
+                ) {
+                    Icon(Icons.Filled.ArrowBack, null, Modifier.size(18.dp).rotate(90f))
+                    Text(strings.text(UiTextStory.RECORD_RECOGNIZE), Modifier.padding(start = 8.dp), textAlign = TextAlign.Center)
+                }
+            }
+
             // Keep the controls within reach while a long transcript scrolls independently.
             Column(
                 modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -426,7 +441,7 @@ internal fun StoryRecordingScreen(
                                         }
                                         if (showLabel) Text(label, Modifier.padding(start = 8.dp))
                                     }
-                                } else if (stopped && !largeText) {
+                                } else if (stopped && !compactControls) {
                                     PasteStoryButton(pasteEnabled, onPasteInstead)
                                 }
                             }
@@ -441,17 +456,14 @@ internal fun StoryRecordingScreen(
                                             .semantics { contentDescription = label })
                                 }
                             }
-                            FilledIconButton(
-                                onClick = { focus.clearFocus(force = true); onFinish() },
-                                enabled = !finalizing && (isRecordingNow || paused || stopped) && !hasRecoverableIssues,
-                                modifier = Modifier.size(48.dp).testTag("story-record-finish")
-                            ) {
-                                Icon(Icons.Filled.ArrowBack, strings.text(UiTextStory.RECORD_FINISH), Modifier.rotate(90f))
+                            if (!stackFinish) {
+                                finishButton(if (compactControls) Modifier.fillMaxWidth() else Modifier.widthIn(max = 144.dp))
                             }
                         }
                     }
                 }
-                if (!failedBeforeRecording && (!stopped || largeText)) PasteStoryButton(pasteEnabled, onPasteInstead)
+                if (stackFinish) finishButton(Modifier.padding(top = 8.dp).fillMaxWidth())
+                if (!failedBeforeRecording && (!stopped || compactControls)) PasteStoryButton(pasteEnabled, onPasteInstead)
             }
         }
     }

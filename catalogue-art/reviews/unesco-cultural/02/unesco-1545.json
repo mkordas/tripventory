@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1545",
+  "placeSha256": "30adf1513e21c7ff34a778a538d84ed5c9f7d9088ec4db500e12452d585ca022",
+  "briefSha256": "4b91e57d2d86846563918155c3bdf322c8268030f850044df33105b43b10d132",
+  "author": "Codex /root/south10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dunes_rouges_du_Kgalagadi_kalahari.JPG",
+      "title": "Dunes rouges du Kgalagadi kalahari.JPG",
+      "author": "Bougnat87",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dunes rouges du Kgalagadi kalahari.JPG — Bougnat87, CC BY-SA 3.0",
+      "features": [
+        "low red sand dunes",
+        "scattered desert shrubs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kgalagadi_Transfrontier_Park%2C_South_Africa_%283180445798%29.jpg",
+      "title": "Kgalagadi Transfrontier Park, South Africa (3180445798).jpg",
+      "author": "Joachim Huber from Switzerland",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Kgalagadi Transfrontier Park, South Africa (3180445798).jpg — Joachim Huber from Switzerland, CC BY-SA 2.0",
+      "features": [
+        "low red sand dunes",
+        "scattered desert shrubs",
+        "open sandy track"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

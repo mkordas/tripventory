@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-persepolis",
+  "placeSha256": "5ee6a04cb9d7ce37a302f300f66ec928caccb3b45f9c76fd6aacd2f4b9b5a97b",
+  "briefSha256": "df0a9d870277bedbae0e148cfccad5d8a04528ee3f97ba52ff2bcaf4733ccd85",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gate_of_All_Nations%2C_Persepolis.jpg",
+      "title": "Gate of All Nations, Persepolis.jpg",
+      "author": "Alborzagros",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gate of All Nations, Persepolis.jpg — Alborzagros, CC BY-SA 3.0",
+      "features": [
+        "tall shafts with sculpted capitals",
+        "massive stone doorway with guardian relief",
+        "broken opposite piers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Persepolis_Gate_of_All_Nations_%28cropped%29.jpg",
+      "title": "Persepolis Gate of All Nations (cropped).jpg",
+      "author": "Shahrokhphoto",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Persepolis Gate of All Nations (cropped).jpg — Shahrokhphoto, CC BY-SA 4.0",
+      "features": [
+        "tall shafts with sculpted capitals",
+        "massive stone doorway with guardian relief",
+        "broken opposite piers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20101229_Gates_of_the_nations_Persepolis_Iran.jpg",
+      "title": "20101229 Gates of the nations Persepolis Iran.jpg",
+      "author": "User:Ggia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "20101229 Gates of the nations Persepolis Iran.jpg — User:Ggia, CC BY-SA 3.0",
+      "features": [
+        "tall shafts with sculpted capitals",
+        "massive stone doorway with guardian relief"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

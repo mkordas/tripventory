@@ -87,7 +87,8 @@ class LiveCaptureWebE2ETest : WebE2ESupport() {
             page.locator("#entity-name").waitFor()
             page.locator("#entity-map-country-context").waitFor()
             page.locator("#explore-want-$placeId").waitFor()
-            if (place == "Matterhorn") page.locator("#entity-place-art-ready-ghost").waitFor()
+            // Both Stonehenge and Matterhorn now load artwork before the final hero layout.
+            page.locator("#entity-place-art-ready-ghost, #entity-place-art-ready-inked").waitFor()
             val rarity = page.locator("#entity-rarity-details")
             val visit = page.locator("#entity-mark-visited")
             assertThat(rarity).isEnabled()

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-popocatepetl",
+    "svgSha256": "df24dea728c734ef69d4e1b43bd356f9f35e29a49fa0072be39149d2c82bd90d",
+    "placeSha256": "abf40910b9d93347b7d3addc9a64af21cca13fd04d24083b9d062e24abf65c3f",
+    "briefSha256": "492cf2790eef16ba63a537f412697217c76a043ed228aa5e062c5add74e44419",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ac244f3296349695e1bdd1f0b029f357fbb241636190f2d04685e7de7f7b2451",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peru8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8263888888888888,
+        "nearestArtKey": "sight-mount-damavand",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "large conical volcano",
+            "small summit plume",
+            "highland plain"
+        ],
+        "notes": "A short plume drifts to the right from the top of a broad volcanic cone. Strips of cultivated land spread across the high plain below the snow-streaked slopes.",
+        "inputBinding": [
+            "df24dea728c734ef69d4e1b43bd356f9f35e29a49fa0072be39149d2c82bd90d",
+            "abf40910b9d93347b7d3addc9a64af21cca13fd04d24083b9d062e24abf65c3f",
+            "492cf2790eef16ba63a537f412697217c76a043ed228aa5e062c5add74e44419",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ac244f3296349695e1bdd1f0b029f357fbb241636190f2d04685e7de7f7b2451",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kīlauea",
+                    "Cotopaxi",
+                    "Mount St. Helens",
+                    "Mauna Kea",
+                    "Popocatépetl"
+                ],
+                "selectedCandidate": "Popocatépetl",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Popocatépetl",
+                "inputBinding": [
+                    "df24dea728c734ef69d4e1b43bd356f9f35e29a49fa0072be39149d2c82bd90d",
+                    "abf40910b9d93347b7d3addc9a64af21cca13fd04d24083b9d062e24abf65c3f",
+                    "492cf2790eef16ba63a537f412697217c76a043ed228aa5e062c5add74e44419",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ac244f3296349695e1bdd1f0b029f357fbb241636190f2d04685e7de7f7b2451",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5f71d40d0466764be3d55108e3bd9bdea02bffb967c28b6d83a85a3646f28800"
+            }
+        ]
+    }
+}

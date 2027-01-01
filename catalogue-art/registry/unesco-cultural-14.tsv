@@ -1,43 +1,43 @@
 # Living Atlas place-art registry shard unesco-cultural/14 (TV-812; ticket TV-858).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-sight-neuschwanstein	neuschwanstein	unesco-cultural/14	true	BRIEFED		
-unesco-1155	1155	unesco-cultural/14	false	BRIEFED		
-unesco-532	532	unesco-cultural/14	false	BRIEFED		
-unesco-271	271	unesco-cultural/14	false	BRIEFED		
-unesco-367	367	unesco-cultural/14	false	BRIEFED		
-unesco-1705	1705	unesco-cultural/14	false	BRIEFED		
-unesco-1636	1636	unesco-cultural/14	false	BRIEFED		
-unesco-1467	1467	unesco-cultural/14	false	BRIEFED		
-unesco-168	168	unesco-cultural/14	false	BRIEFED		
-unesco-187	187	unesco-cultural/14	false	BRIEFED		
-unesco-1087	1087	unesco-cultural/14	false	BRIEFED		
-unesco-624	624	unesco-cultural/14	false	BRIEFED		
-unesco-1066	1066	unesco-cultural/14	false	BRIEFED		
-unesco-687	687	unesco-cultural/14	false	BRIEFED		
-unesco-897	897	unesco-cultural/14	false	BRIEFED		
-unesco-1580	1580	unesco-cultural/14	false	BRIEFED		
-unesco-169	169	unesco-cultural/14	false	BRIEFED		
-unesco-975	975	unesco-cultural/14	false	BRIEFED		
-unesco-697	697	unesco-cultural/14	false	BRIEFED		
-unesco-696	696	unesco-cultural/14	false	BRIEFED		
-unesco-695	695	unesco-cultural/14	false	BRIEFED		
-unesco-1469	1469	unesco-cultural/14	false	BRIEFED		
-unesco-1660	1660	unesco-cultural/14	false	BRIEFED		
-sight-alhambra	alhambra	unesco-cultural/14	true	BRIEFED		
-unesco-1501	1501	unesco-cultural/14	false	BRIEFED		
-unesco-1044	1044	unesco-cultural/14	false	BRIEFED		
-unesco-664	664	unesco-cultural/14	false	BRIEFED		
-unesco-875	875	unesco-cultural/14	false	BRIEFED		
-unesco-989	989	unesco-cultural/14	false	BRIEFED		
-unesco-316	316	unesco-cultural/14	false	BRIEFED		
-unesco-1560	1560	unesco-cultural/14	false	BRIEFED		
-unesco-988	988	unesco-cultural/14	false	BRIEFED		
-unesco-383	383	unesco-cultural/14	false	BRIEFED		
-unesco-310	310	unesco-cultural/14	false	BRIEFED		
-unesco-1371	1371	unesco-cultural/14	false	BRIEFED		
-unesco-1313	1313	unesco-cultural/14	false	BRIEFED		
-unesco-379	379	unesco-cultural/14	false	BRIEFED		
-unesco-781	781	unesco-cultural/14	false	BRIEFED		
-unesco-417	417	unesco-cultural/14	false	BRIEFED		
-unesco-782	782	unesco-cultural/14	false	BRIEFED		
+sight-neuschwanstein	neuschwanstein	unesco-cultural/14	true	REVIEWED	c554406371799619335b9452ad85a7b9730bf067fa33fc22fc21df91863bda1e	
+unesco-1155	1155	unesco-cultural/14	false	REVIEWED	7f550a6bb0cdcf1dd810238d25d2987208592d916d7bb928a2fa23bed93b423f	
+unesco-532	532	unesco-cultural/14	false	REVIEWED	275a0aee86b8879f5cc0d21e68eaeafcf1a769e604b4122f40f0fd6e6442758b	
+unesco-271	271	unesco-cultural/14	false	REVIEWED	2dfb6c090d25d9c54e2f1d434a125a9e3a7b7a2f4ae7232bfb612a6c22f10630	
+unesco-367	367	unesco-cultural/14	false	REVIEWED	5abd9a1b3d06248f49ec3a73f971b01e42a5a5c6a3bea89855d7a8dd4d29d231	
+unesco-1705	1705	unesco-cultural/14	false	REVIEWED	27e13016bc8d8499dc581f2f02446f5b5fa162ae42bea227bb823efcebad8518	
+unesco-1636	1636	unesco-cultural/14	false	REVIEWED	f254ea761a7029b76a14074e05ddc5aed425ddc3293dd512c562b3d772fff0f2	
+unesco-1467	1467	unesco-cultural/14	false	REVIEWED	91bd3d2f2a1666d130c724a6a241596b0f9c5e6981049e11b92a31216ce0d99a	
+unesco-168	168	unesco-cultural/14	false	REVIEWED	1c9d884141e92b306f6a3f0841383abba5a73f6ad6bfa4674cd0c12cc1f01a30	
+unesco-187	187	unesco-cultural/14	false	REVIEWED	b9d54588b4a117238a672f3d85eccd6e67c744aacac15fece16cd110413b08c0	
+unesco-1087	1087	unesco-cultural/14	false	REVIEWED	9866d9cc79761f4d9256429652ea5f509f280e7c8cff4a40434d1758ab98e9a3	
+unesco-624	624	unesco-cultural/14	false	REVIEWED	814ea164ed21d4b93b03060fa3a09cd0056bbf676cf0aaa7f68d014fc8b3a497	
+unesco-1066	1066	unesco-cultural/14	false	REVIEWED	dc9f940a9c6b9a3444a176cff494c54e1714daf472ef64bf3ee127a586fa0bdd	
+unesco-687	687	unesco-cultural/14	false	REVIEWED	4d15e963ff2c92c4eb9225e671da82f96154720e5b7f839f6213e9ce4686e26b	
+unesco-897	897	unesco-cultural/14	false	REVIEWED	a327d0b80c39be2c43b31d29bf43db4df980d32dccf9524dfa3bac8d042a5271	
+unesco-1580	1580	unesco-cultural/14	false	REVIEWED	083ea134bdfe85af6d65412858da2fac6e6dea10f59636415411b225899049cf	
+unesco-169	169	unesco-cultural/14	false	REVIEWED	e22e877a3744b7511299c690e01df56d5e4e6e5c879f15dfec90cd7d95930432	
+unesco-975	975	unesco-cultural/14	false	REVIEWED	a1a3675d8682eb3758abcbcc3f645bb0b86b0258557080dd53d8f83be7f4278f	
+unesco-697	697	unesco-cultural/14	false	REVIEWED	c7c7acab321643fc206e7a8702ef80711bfd2dbb35de68a8d9fd58b08f1ebc64	
+unesco-696	696	unesco-cultural/14	false	REVIEWED	df1e9333ad154a5eef4c3a875792db40a1f066fb70d54e21955db61cef1c3477	
+unesco-695	695	unesco-cultural/14	false	REVIEWED	74bc464a6ece9e9dd0c5533c846fd7285795971372aed0aeb762b1b4ad9a354f	
+unesco-1469	1469	unesco-cultural/14	false	REVIEWED	2e017b47d23a89994fd1e2f2cf7185f9f9bb902bb6d2c52507e11ec459a8e4dc	
+unesco-1660	1660	unesco-cultural/14	false	REVIEWED	c196f186e978d73db45bfcb41aa072ad5c3a606edf8dd7c9229945a1082d5c45	
+sight-alhambra	alhambra	unesco-cultural/14	true	REVIEWED	f723de08a6bdc685ac53d3bcf3c2ea23ad72cca8f25723c639a0e1b14e24cfd9	
+unesco-1501	1501	unesco-cultural/14	false	REVIEWED	2bf83ea5c4d3a86791d18d27d220e123b1d0ecf7b271b596e5b98bb05d791142	
+unesco-1044	1044	unesco-cultural/14	false	REVIEWED	88b0b247b9ecdcd0c9283119a3831a0cd538e05e6df0c09965323fe131ca02bb	
+unesco-664	664	unesco-cultural/14	false	REVIEWED	c3c2b34138b28ab84561e12ab96eba1e13e9b0f3d0bdd283d393cb70f39f475e	
+unesco-875	875	unesco-cultural/14	false	REVIEWED	4593af8ad49f9a17e8987dda32aed8e97b0a84395ae30a4204bfaa4f716aa95a	
+unesco-989	989	unesco-cultural/14	false	REVIEWED	e7981159510fcecb79be3298ba556fcf4bc08ce49c2ea2ba5b6a26aee8ef4ff7	
+unesco-316	316	unesco-cultural/14	false	REVIEWED	b9212b19de244cb5a6fe9b53d01870fadbdc66669ecaef664ac741d47794d879	
+unesco-1560	1560	unesco-cultural/14	false	REVIEWED	ddc63b335b419e08f26fcd46c96fe12eea42cca9ad87a5b1959fe77fa3db4ea5	
+unesco-988	988	unesco-cultural/14	false	REVIEWED	c65170f6a5acd39dea06f290380c1f811f75e4f1d5bfcd604ac2add684367ab6	
+unesco-383	383	unesco-cultural/14	false	REVIEWED	664d4f545fd72215dd7acd568d151ec9c0882ab768b17e88eb7c8967b8218e3a	
+unesco-310	310	unesco-cultural/14	false	REVIEWED	586d5f91c0765c1cb03b1ecadcc0eec653adf90d8bd0ee6ab81d5a99801167cb	
+unesco-1371	1371	unesco-cultural/14	false	REVIEWED	6787d7a56d08ff33b0c610528bd7286c14412e691f8d162039583739166e6b34	
+unesco-1313	1313	unesco-cultural/14	false	REVIEWED	3640b480e2fe01b28b341bc07ce843b4247e4c9737593f411634327ec125c7af	
+unesco-379	379	unesco-cultural/14	false	REVIEWED	fe1f220240f83c54c3ed048c0b0b2d6ad1715c6bffa537ad1df664dddb92cca3	
+unesco-781	781	unesco-cultural/14	false	REVIEWED	c3f08d13f0396641b45558ff6495c06dadba3ca4a688a0535dd26b54dd9a6b2e	
+unesco-417	417	unesco-cultural/14	false	REVIEWED	c0250183871a6e302b3b120b3e0e15e53e2f112255a7ce0b217aa26f393ce2d2	
+unesco-782	782	unesco-cultural/14	false	REVIEWED	a002eb320a168625241152420a854721f7230709fa12658e35e4ea287cf0b17b	

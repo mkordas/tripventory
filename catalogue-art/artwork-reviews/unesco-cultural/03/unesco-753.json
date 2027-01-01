@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-753",
+    "svgSha256": "cd39b30d8a87fe674c963b74681c417720ba3fc025dd72a266bb60c261d7829a",
+    "placeSha256": "9fc85e1e4887c06b9bf3c52b889d63323b0b556d7f517bbc5725767944688dbd",
+    "briefSha256": "dfbf61834e297f9be2e5c3ee5447e5210f85b86421b7f654967eb03ad7054791",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "61f39012cad9d448121f8fb0cff04eee7b75116fcbad57a1e92af26dcec61efd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7395209580838323,
+        "nearestArtKey": "sight-hokkaido",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "receding stone parapet",
+            "row of historic cannon",
+            "Atlantic breakers"
+        ],
+        "notes": "Cannon on wheeled carriages diminish along a receding stone parapet. Pale crests mark breaking waves beyond it.",
+        "inputBinding": [
+            "cd39b30d8a87fe674c963b74681c417720ba3fc025dd72a266bb60c261d7829a",
+            "9fc85e1e4887c06b9bf3c52b889d63323b0b556d7f517bbc5725767944688dbd",
+            "dfbf61834e297f9be2e5c3ee5447e5210f85b86421b7f654967eb03ad7054791",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "61f39012cad9d448121f8fb0cff04eee7b75116fcbad57a1e92af26dcec61efd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "cluster of low market awnings",
+                    "tapering earthen corner towers",
+                    "receding stone parapet",
+                    "single tall square minaret",
+                    "star-shaped Portuguese coastal fort walls"
+                ],
+                "selectedCandidate": "receding stone parapet",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "receding stone parapet",
+                "inputBinding": [
+                    "cd39b30d8a87fe674c963b74681c417720ba3fc025dd72a266bb60c261d7829a",
+                    "9fc85e1e4887c06b9bf3c52b889d63323b0b556d7f517bbc5725767944688dbd",
+                    "dfbf61834e297f9be2e5c3ee5447e5210f85b86421b7f654967eb03ad7054791",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "61f39012cad9d448121f8fb0cff04eee7b75116fcbad57a1e92af26dcec61efd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c7d7ce268ac84b3b1c3ad3a04caaad5f9265fec5f5a4b48c950b3f88493689ad"
+            }
+        ]
+    }
+}

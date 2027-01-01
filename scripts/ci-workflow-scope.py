@@ -11,8 +11,7 @@ import sys
 PATH = ".github/workflows/ci.yml"
 SCOPES = {
     "changes": "all",
-    "verify-jvm-profiled": "jvm",
-    "verify-jvm-backend-remaining": "jvm",
+    "verify-jvm": "jvm",
     "validate-place-art": "all",
     "compare-fixture-art": "all",
     "verify-android": "android",
@@ -26,8 +25,7 @@ SCOPES = {
 # (e.g. a web job newly depending on a native job).
 EXPECTED_NEEDS = {
     "changes": set(),
-    "verify-jvm-profiled": {"changes"},
-    "verify-jvm-backend-remaining": {"changes"},
+    "verify-jvm": {"changes"},
     "validate-place-art": {"changes"},
     "compare-fixture-art": {"changes", "validate-place-art"},
     "verify-android": {"changes"},
@@ -37,8 +35,7 @@ EXPECTED_NEEDS = {
 }
 EXPECTED_IF = {
     "changes": "!(\n  github.event_name == 'pull_request' &&\n  github.event.action == 'opened' &&\n  github.event.pull_request.draft == true &&\n  github.event.pull_request.commits == 1 &&\n  github.event.pull_request.changed_files == 1 &&\n  github.event.pull_request.head.repo.full_name == github.repository &&\n  github.event.pull_request.base.ref == 'main' &&\n  startsWith(github.event.pull_request.head.ref, 'tv-') &&\n  startsWith(github.event.pull_request.title, 'chore(workflow): ') &&\n  contains(github.event.pull_request.body, 'Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented.')\n)",
-    "verify-jvm-profiled": "needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'",
-    "verify-jvm-backend-remaining": "needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'",
+    "verify-jvm": "needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'",
     "validate-place-art": "needs.changes.outputs.art_shards != ''",
     "compare-fixture-art": (
         "!cancelled() && github.event_name == 'pull_request' && "

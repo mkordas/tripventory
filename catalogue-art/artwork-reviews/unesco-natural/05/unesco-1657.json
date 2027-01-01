@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1657",
+    "svgSha256": "fd662e883c6b97a5e1c2fe2d29b9f142843d573ab075d4dca0c54792c2dd8dd4",
+    "placeSha256": "c61193c6eb6e81acdbb68ba5e5bdcc75dff97663d0710d12c7c2046f18865fe0",
+    "briefSha256": "12b4f1cf5878bacc3da13da2cebb00f4dd4d9911aab8bb2d4f3199ab62d95839",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "50c738e5c9db073b771e51a18fb654ede8e27312d86f3efc72fbf68acde1945e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7848699763593381,
+        "nearestArtKey": "unesco-1589",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep pointed forest dome beside a rounded summit",
+            "overlapping green spurs",
+            "hanging palm fronds"
+        ],
+        "notes": "A pointed right summit rises beside a rounded lower left dome. Green spurs overlap below the saddle and palm leaflets hang over both peaks.",
+        "inputBinding": [
+            "fd662e883c6b97a5e1c2fe2d29b9f142843d573ab075d4dca0c54792c2dd8dd4",
+            "c61193c6eb6e81acdbb68ba5e5bdcc75dff97663d0710d12c7c2046f18865fe0",
+            "12b4f1cf5878bacc3da13da2cebb00f4dd4d9911aab8bb2d4f3199ab62d95839",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "50c738e5c9db073b771e51a18fb654ede8e27312d86f3efc72fbf68acde1945e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "standing fossil lycopsid trunk embedded in the cliff",
+                    "parallel rounded forest spurs in the Smokies",
+                    "steep pointed forest dome beside a rounded summit",
+                    "swamp cypress with flared base",
+                    "broad blunt alligator snout"
+                ],
+                "selectedCandidate": "steep pointed forest dome beside a rounded summit",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "steep pointed forest dome beside a rounded summit",
+                "inputBinding": [
+                    "fd662e883c6b97a5e1c2fe2d29b9f142843d573ab075d4dca0c54792c2dd8dd4",
+                    "c61193c6eb6e81acdbb68ba5e5bdcc75dff97663d0710d12c7c2046f18865fe0",
+                    "12b4f1cf5878bacc3da13da2cebb00f4dd4d9911aab8bb2d4f3199ab62d95839",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "50c738e5c9db073b771e51a18fb654ede8e27312d86f3efc72fbf68acde1945e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c925f2afd18d6f74ec131272a40eb0740fe1f343c883a0fce8c269e298dccf5b"
+            }
+        ]
+    }
+}

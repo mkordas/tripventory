@@ -156,7 +156,7 @@ A token-based shortlist/UNESCO title comparison generated review candidates; no 
 
 Source corrections: bodh-gaya-mahabodhi-temple, changdeokgung-palace, church-of-peace-swidnica, dinosaur-provincial-park-hoodoos, durham-cathedral, great-himalayan-national-park, huanglong-scenic-area, humayun-s-tomb, kaluts-lut-desert, matera-sassi, seokguram-grotto, suzhou-classical-gardens.
 
-Current snapshot: 3,000 shortlist rows; 2275 editorial-only nominations. The path-filtered Top 1000 research validation workflow runs Python tests and the full structural gate. Previous snapshot `29a87e0` passed that workflow; check the current head separately. Full editorial verification remains incomplete.
+Current snapshot: 3,000 shortlist rows; 2275 editorial-only nominations. The PR checks workflow runs Python tests and the full structural gate for affected pull requests and pushes to `main`. Run `bash docs/research/top-1000/ci.sh` from the repository root to reproduce the checks. Full editorial verification remains incomplete.
 
 ## December 15 full shortlist ID screening
 

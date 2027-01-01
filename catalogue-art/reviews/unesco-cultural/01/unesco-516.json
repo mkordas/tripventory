@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-516",
+  "placeSha256": "22916e8dc00b79917d0d61a91e9142292503e8d0736e3bc2d01fb69fab37f2c5",
+  "briefSha256": "bbdb070b7057d8b75a239e3cc74843d082abc9fe9614cc98366b214743c1b83e",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/coast9",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "516-001",
+    "rationale": "La Falaise de Bandiagara (516-001) — The sandstone wall shelters the cliff settlement."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bandiagara_escarpment_2.jpg",
+      "title": "Bandiagara escarpment 2.jpg",
+      "author": "Ferdinand Reus from Arnhem, Holland",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Bandiagara escarpment 2.jpg — Ferdinand Reus from Arnhem, Holland, CC BY-SA 2.0",
+      "features": [
+        "earthen granaries below sandstone cliffs",
+        "layered rock overhang"
+      ],
+      "representativeComponent": "La Falaise de Bandiagara (516-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "516-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:DogonVillage.jpg",
+      "title": "DogonVillage.jpg",
+      "author": "Dario Menasce at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "DogonVillage.jpg — Dario Menasce at English Wikipedia, Public domain",
+      "features": [
+        "earthen granaries below sandstone cliffs",
+        "conical thatch roofs"
+      ],
+      "representativeComponent": "La Falaise de Bandiagara (516-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "516-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bandiagara_escarpment_1.jpg",
+      "title": "Bandiagara escarpment 1.jpg",
+      "author": "Ferdinand Reus from Arnhem, the Netherlands",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Bandiagara escarpment 1.jpg — Ferdinand Reus from Arnhem, the Netherlands, CC BY-SA 2.0",
+      "features": [
+        "earthen granaries below sandstone cliffs",
+        "layered rock overhang"
+      ],
+      "representativeComponent": "La Falaise de Bandiagara (516-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "516-001"
+    }
+  ]
+}

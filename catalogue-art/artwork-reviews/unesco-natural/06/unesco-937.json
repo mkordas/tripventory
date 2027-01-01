@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-937",
+    "svgSha256": "2934d61ad9cb51e625dfd2bd6bfdf1d6a47b56c3507a5c5034ab0ae4f51ff847",
+    "placeSha256": "21c7c92a74d9ac153588618ff340f1702afef4a853dccb3ec23e9ec14e7e2bae",
+    "briefSha256": "64cb347ea4aa67475b0e3ed42e6f91e49d52d5e21016aca0871402ee79c99090",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "eda9cdbcaaeffe429101ddd2122fce6505c50a515b7d4e7ee1c52291f868ca52",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7398843930635838,
+        "nearestArtKey": "unesco-1638",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "breaching southern right whale with pale head callosities",
+            "broad flipper above a fan of spray",
+            "low coastal bluffs"
+        ],
+        "notes": "A blunt snout tipped with pale patches rises diagonally above the low bluff. A dark broad flipper extends left over white spray.",
+        "inputBinding": [
+            "2934d61ad9cb51e625dfd2bd6bfdf1d6a47b56c3507a5c5034ab0ae4f51ff847",
+            "21c7c92a74d9ac153588618ff340f1702afef4a853dccb3ec23e9ec14e7e2bae",
+            "64cb347ea4aa67475b0e3ed42e6f91e49d52d5e21016aca0871402ee79c99090",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "eda9cdbcaaeffe429101ddd2122fce6505c50a515b7d4e7ee1c52291f868ca52",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "jagged Perito Moreno ice wall",
+                    "horseshoe lip of Devil’s Throat",
+                    "breaching southern right whale with pale head callosities",
+                    "massive alerce trunk with long bark furrows",
+                    "broad sloping capstone of El Hongo"
+                ],
+                "selectedCandidate": "breaching southern right whale with pale head callosities",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "breaching southern right whale with pale head callosities",
+                "inputBinding": [
+                    "2934d61ad9cb51e625dfd2bd6bfdf1d6a47b56c3507a5c5034ab0ae4f51ff847",
+                    "21c7c92a74d9ac153588618ff340f1702afef4a853dccb3ec23e9ec14e7e2bae",
+                    "64cb347ea4aa67475b0e3ed42e6f91e49d52d5e21016aca0871402ee79c99090",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "eda9cdbcaaeffe429101ddd2122fce6505c50a515b7d4e7ee1c52291f868ca52",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "04e66bf1fa2049c6f568c23e404f981f36905087c920b7f33fa310691f35b8d9"
+            }
+        ]
+    }
+}

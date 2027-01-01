@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-517",
+  "placeSha256": "4ee712a53d98f9e09c9559c809de323553ea54006da2ec1874c148e404c7ea6d",
+  "briefSha256": "0bc9d6da784b77927143171c9feee1f6d11c63e2217fe2408cbf5d8e0d10b301",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Krypte_monumental_entrance_at_the_Stadium_in_Olympia%2C_Greece_%2851222344712%29.jpg",
+      "title": "Krypte monumental entrance at the Stadium in Olympia, Greece (51222344712).jpg",
+      "author": "dronepicr",
+      "licence": "CC BY 2.0",
+      "attribution": "Krypte monumental entrance at the Stadium in Olympia, Greece (51222344712).jpg — dronepicr, CC BY 2.0",
+      "features": [
+        "single freestanding arc of wedge stones",
+        "parallel retaining walls receding beneath it",
+        "open track beyond the passage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Toegang_stadion.JPG",
+      "title": "Toegang stadion.JPG",
+      "author": "Napoleon Vier at Dutch Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Toegang stadion.JPG — Napoleon Vier at Dutch Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "single freestanding arc of wedge stones",
+        "parallel retaining walls receding beneath it",
+        "open track beyond the passage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stadium_at_Olympia_2013.JPG",
+      "title": "Stadium at Olympia 2013.JPG",
+      "author": "Lesekreis",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Stadium at Olympia 2013.JPG — Lesekreis, CC BY-SA 3.0",
+      "features": [
+        "open track beyond the passage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

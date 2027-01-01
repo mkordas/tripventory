@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-blue-grotto",
+    "svgSha256": "1bcc12cbf82bb91e0d932e29dcb3f8c58a2a7dfd7a39ce885c70d77fb477c72d",
+    "placeSha256": "caf31fff06a58884d9f0c407dae92353db383e3eb810bee8d6041c317231a2ed",
+    "briefSha256": "a778ad68e07b3e1167c065fb3e58b24177fdbc39edd08ed162ed99a64884b798",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0c8ddabd4a3180729943ee42f32dcaf2bb5efd67eb13b5f676d8bfb13dc6cce4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/italy6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.830952380952381,
+        "nearestArtKey": "sight-niagara-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "small low entrance",
+            "luminous blue water",
+            "dark cave vault"
+        ],
+        "notes": "A small bright entrance sits low on the right beneath a much larger dark vault. The white reflection breaks across luminous blue water.",
+        "inputBinding": [
+            "1bcc12cbf82bb91e0d932e29dcb3f8c58a2a7dfd7a39ce885c70d77fb477c72d",
+            "caf31fff06a58884d9f0c407dae92353db383e3eb810bee8d6041c317231a2ed",
+            "a778ad68e07b3e1167c065fb3e58b24177fdbc39edd08ed162ed99a64884b798",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0c8ddabd4a3180729943ee42f32dcaf2bb5efd67eb13b5f676d8bfb13dc6cce4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Škocjan Caves",
+                    "Postojna Cave",
+                    "Blue Grotto, Capri",
+                    "Dachstein Giant Ice Cave",
+                    "Eisriesenwelt"
+                ],
+                "selectedCandidate": "Blue Grotto, Capri",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Blue Grotto, Capri",
+                "inputBinding": [
+                    "30e2d400e3fe4e6d1f2fe557a7cdec4d9fbc425291e359fe6b6144b12b714226",
+                    "caf31fff06a58884d9f0c407dae92353db383e3eb810bee8d6041c317231a2ed",
+                    "a778ad68e07b3e1167c065fb3e58b24177fdbc39edd08ed162ed99a64884b798",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0c8ddabd4a3180729943ee42f32dcaf2bb5efd67eb13b5f676d8bfb13dc6cce4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3442c91b913c143a594ba5a50caa34b5fad8b5e786e4a0b7e40182bfdca51c60"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Postojna Cave",
+                    "Blue Grotto, Capri",
+                    "Eisriesenwelt",
+                    "Škocjan Caves",
+                    "Dachstein Giant Ice Cave"
+                ],
+                "selectedCandidate": "Blue Grotto, Capri",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Blue Grotto, Capri",
+                "inputBinding": [
+                    "1bcc12cbf82bb91e0d932e29dcb3f8c58a2a7dfd7a39ce885c70d77fb477c72d",
+                    "caf31fff06a58884d9f0c407dae92353db383e3eb810bee8d6041c317231a2ed",
+                    "a778ad68e07b3e1167c065fb3e58b24177fdbc39edd08ed162ed99a64884b798",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0c8ddabd4a3180729943ee42f32dcaf2bb5efd67eb13b5f676d8bfb13dc6cce4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1e68877d5a4189e3c426e1cbc88f2345d7116b53e79b78e8f177b516d16afe96"
+            }
+        ]
+    }
+}

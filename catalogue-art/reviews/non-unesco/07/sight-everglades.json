@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-everglades",
+  "placeSha256": "6b7b712a85a2525e35aa514a1e4045207a2f4faf2b5b6b1b2661cfa8e9e03794",
+  "briefSha256": "02a2d567932d6f957a86caf43f80f35f150bea24dd6a476c21d0a97970b6de94",
+  "author": "Codex /root/south7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Everglades_Natl_Park_Alligator.jpg",
+      "title": "Everglades Natl Park Alligator.jpg",
+      "author": "National Park Service Photo by Rodney Cammauf",
+      "licence": "Public Domain",
+      "attribution": "Everglades Natl Park Alligator.jpg — National Park Service Photo by Rodney Cammauf, Public domain",
+      "features": [
+        "broad blunt alligator snout",
+        "raised eye ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sunset_over_the_River_of_Grass%2C_NPSphoto%2C_G.Gardner_%289255157507%29.jpg",
+      "title": "Sunset over the River of Grass, NPSphoto, G.Gardner (9255157507).jpg",
+      "author": "Everglades NPS from Homestead, Florida, United States",
+      "licence": "Public Domain",
+      "attribution": "Sunset over the River of Grass, NPSphoto, G.Gardner (9255157507).jpg — Everglades NPS from Homestead, Florida, United States, Public domain",
+      "features": [
+        "marsh grasses above shallow water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cypres_dome_with_Alligator%2C_NPSphoto%2C_G.Gardner_%289101883836%29.jpg",
+      "title": "Cypres dome with Alligator, NPSphoto, G.Gardner (9101883836).jpg",
+      "author": "Everglades NPS from Homestead, Florida, United States",
+      "licence": "Public Domain",
+      "attribution": "Cypres dome with Alligator, NPSphoto, G.Gardner (9101883836).jpg — Everglades NPS from Homestead, Florida, United States, Public domain",
+      "features": [
+        "marsh grasses above shallow water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

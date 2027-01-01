@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1139",
+  "placeSha256": "aac6b874fee94c65c42137ccd21c5bdfc9ec95507952c02e75abc1e4c2d4f872",
+  "briefSha256": "29dc483b81b4f2389a8e5ba106fc658e5154820a2f7bbf147632a2273c05a819",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/coast9",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Askia.jpg",
+      "title": "Askia.jpg",
+      "author": "Taguelmoust",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Askia.jpg — Taguelmoust, CC BY-SA 3.0",
+      "features": [
+        "stepped earthen pyramidal tomb",
+        "projecting wooden toron"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tombeau_askia.jpg",
+      "title": "Tombeau askia.jpg",
+      "author": "Gio53",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tombeau askia.jpg — Gio53, CC BY-SA 4.0",
+      "features": [
+        "stepped earthen pyramidal tomb",
+        "projecting wooden toron",
+        "low enclosure wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tombeau_dAskia_in_Gao_by_David_Sessoms.jpg",
+      "title": "Tombeau dAskia in Gao by David Sessoms.jpg",
+      "author": "David Sessoms from Fribourg, Switzerland",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Tombeau dAskia in Gao by David Sessoms.jpg — David Sessoms from Fribourg, Switzerland, CC BY-SA 2.0",
+      "features": [
+        "stepped earthen pyramidal tomb",
+        "projecting wooden toron",
+        "low enclosure wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-302",
+    "svgSha256": "d7145995b81cea53fadcb8ceed62e2986101869855bd2f3b5935b22dfbc05dc1",
+    "placeSha256": "0ec6be8fbe39323b1b79bb173627eb4682eaca80f2f05f1ee91c20165cdbdafd",
+    "briefSha256": "0ac8495a6d1c13c87d759b340d0cada45baaac08f38df7c8187b777759daae5a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "42e566578815995bb8aabe928c3f3ffc0164b560f67345db575fc9a4bfbca693",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6568627450980392,
+        "nearestArtKey": "unesco-1631",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "elephant with trunk stretched up to a leafy branch",
+            "broad water margin under riverside trees"
+        ],
+        "notes": "The extended trunk reaches a leafy canopy above the tusk. The water margin spans the feet, with additional bankside vegetation on the plate.",
+        "inputBinding": [
+            "d7145995b81cea53fadcb8ceed62e2986101869855bd2f3b5935b22dfbc05dc1",
+            "0ec6be8fbe39323b1b79bb173627eb4682eaca80f2f05f1ee91c20165cdbdafd",
+            "0ac8495a6d1c13c87d759b340d0cada45baaac08f38df7c8187b777759daae5a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "42e566578815995bb8aabe928c3f3ffc0164b560f67345db575fc9a4bfbca693",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low grazing rhinoceros head",
+                    "blue zebra mbuna with dark vertical bars",
+                    "forking channels around low floodplain islands",
+                    "kudu bending to drink",
+                    "elephant with trunk stretched up to a leafy branch"
+                ],
+                "selectedCandidate": "elephant with trunk stretched up to a leafy branch",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "elephant with trunk stretched up to a leafy branch",
+                "inputBinding": [
+                    "d7145995b81cea53fadcb8ceed62e2986101869855bd2f3b5935b22dfbc05dc1",
+                    "0ec6be8fbe39323b1b79bb173627eb4682eaca80f2f05f1ee91c20165cdbdafd",
+                    "0ac8495a6d1c13c87d759b340d0cada45baaac08f38df7c8187b777759daae5a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "42e566578815995bb8aabe928c3f3ffc0164b560f67345db575fc9a4bfbca693",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c2687fe4bd38808b42618f41829c71cd5e4b2a650e30a0f59bcadbbebce7be43"
+            }
+        ]
+    }
+}

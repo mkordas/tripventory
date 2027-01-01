@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-postojna",
+    "svgSha256": "f81923924fdfcc523ac770e30bbf34212dd9c412810b2444a3d99b094cbfd383",
+    "placeSha256": "939b410fb0922c4024b8636c3470ae714ea11928a62c4c53da431388d188b0e8",
+    "briefSha256": "30f62486b30748d0ff8e0d4d833188b6e304ec6a0865a62084eb964c6226ceb0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2b404a0865449f80bd0ed585c2740cc75639b91b8c82402d951be16d636bdbb5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7786885245901639,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pale bulbous stalagmite",
+            "narrow calcite stem",
+            "hanging limestone curtains"
+        ],
+        "notes": "The pale formation has lobed tiers above a much narrower calcite stem. Ochre limestone curtains hang from both sides of the chamber.",
+        "inputBinding": [
+            "f81923924fdfcc523ac770e30bbf34212dd9c412810b2444a3d99b094cbfd383",
+            "939b410fb0922c4024b8636c3470ae714ea11928a62c4c53da431388d188b0e8",
+            "30f62486b30748d0ff8e0d4d833188b6e304ec6a0865a62084eb964c6226ceb0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2b404a0865449f80bd0ed585c2740cc75639b91b8c82402d951be16d636bdbb5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dachstein Giant Ice Cave",
+                    "Škocjan Caves",
+                    "Eisriesenwelt",
+                    "Blue Grotto, Capri",
+                    "Postojna Cave"
+                ],
+                "selectedCandidate": "Postojna Cave",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Postojna Cave",
+                "inputBinding": [
+                    "a20d83b05c80daf71211d971be1ff9c7d49b9b04605e4ef9407df755b7d07d42",
+                    "939b410fb0922c4024b8636c3470ae714ea11928a62c4c53da431388d188b0e8",
+                    "30f62486b30748d0ff8e0d4d833188b6e304ec6a0865a62084eb964c6226ceb0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2b404a0865449f80bd0ed585c2740cc75639b91b8c82402d951be16d636bdbb5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2904f6a8244897e7738919b8a7770839caee70cca68cd134998af9cf0b566775"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Škocjan Caves",
+                    "Eisriesenwelt",
+                    "Postojna Cave",
+                    "Blue Grotto, Capri",
+                    "Dachstein Giant Ice Cave"
+                ],
+                "selectedCandidate": "Postojna Cave",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Postojna Cave",
+                "inputBinding": [
+                    "f81923924fdfcc523ac770e30bbf34212dd9c412810b2444a3d99b094cbfd383",
+                    "939b410fb0922c4024b8636c3470ae714ea11928a62c4c53da431388d188b0e8",
+                    "30f62486b30748d0ff8e0d4d833188b6e304ec6a0865a62084eb964c6226ceb0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2b404a0865449f80bd0ed585c2740cc75639b91b8c82402d951be16d636bdbb5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a87e8200b74030d3532913d0e8d79f5bd1a0fbc5ceb62bf87758c74a0eedc550"
+            }
+        ]
+    }
+}
