@@ -82,7 +82,7 @@ internal fun rotation(rows: List<RadarLegDto>, origin: String, start: Instant, f
     if (active.size > 1 || relevant.zipWithNext().any { (a, b) ->
             a.departure == b.departure || a.status == "DEPARTED" && b.status != "SCHEDULED" ||
                 a.status == "ARRIVED" && b.takeoff != null &&
-                (a.stand ?: a.runway ?: Long.MIN_VALUE) in (requireNotNull(b.takeoff) + 1)..fetched
+                listOfNotNull(a.runway, a.stand).any { it > requireNotNull(b.takeoff) && it <= fetched }
         }) conflict = true
     val breakAt = chain.zipWithNext().indexOfLast { (a, b) -> a.to != b.from || a.status in setOf("DIVERTED", "RETURNED") }
     val uncertain = relevant.zipWithNext().any { (a, b) ->

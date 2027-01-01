@@ -120,6 +120,11 @@ class FlightPulseRadarTest {
         assertNull(delayed.predecessor)
         assertEquals("CONFLICT", radar(current.copy(status = "ARRIVED", stand = fetched - 1),
             onward.copy(takeoff = fetched - 1000, status = "DEPARTED")).reason)
+        val overlap = radar(current.copy(status = "ARRIVED", runway = fetched - 100, stand = fetched + 900000),
+            onward.copy(takeoff = fetched - 1000, status = "DEPARTED"))
+        assertEquals("CONFLICT", overlap.reason)
+        assertNull(overlap.active)
+        assertNull(overlap.predecessor)
         val parked = radar(leg(2).copy(status = "ARRIVED", stand = fetched - 600000),
             onward.copy(status = "CANCELLED"))
         assertEquals(0, parked.predecessor)

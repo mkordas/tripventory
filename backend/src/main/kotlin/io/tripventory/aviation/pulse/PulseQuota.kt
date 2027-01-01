@@ -17,7 +17,6 @@ class PulseQuota(
         propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
     }
     private val leg = ThreadLocal<UUID>()
-    private val confirmed = ThreadLocal<String>()
 
     internal fun confirmSchedule(data: io.tripventory.shared.api.FlightDetailTimesDto) {
         val id = leg.get() ?: return
@@ -28,7 +27,6 @@ class PulseQuota(
         jdbc.update("""INSERT INTO pulse_schedule_match(scope,occurrence_id,schedule)
             VALUES(?,?,hashtextextended(?,2)) ON CONFLICT(scope,occurrence_id,schedule)
             DO UPDATE SET matched_at=now()""", config.scope, id, schedule)
-        confirmed.set(schedule)
     }
 
     private val automatic = ThreadLocal<Boolean>()
@@ -43,7 +41,7 @@ class PulseQuota(
         consent.set(stillAllowed)
         leg.set(id)
         automatic.set(background)
-        return try { read() } finally { leg.remove(); confirmed.remove(); consent.remove(); automatic.remove() }
+        return try { read() } finally { leg.remove(); consent.remove(); automatic.remove() }
     }
 
     /** Serialize across replicas for the billing account, committing even when the subsequent request times out. */
@@ -60,7 +58,6 @@ class PulseQuota(
             debit.execute {
                 jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", { _, _ -> true }, config.scope)
                 if (id != null && consent.get()?.invoke() != true) return@execute false
-                val schedule = confirmed.get()
                 // Cohort matching affects admission only. It never joins passengers or provider data.
                 val related = if (id == null) emptyList() else jdbc.query(
                     """SELECT DISTINCT a.occurrence_id FROM pulse_attempt a JOIN pulse_occurrence o ON o.occurrence_id=?
@@ -68,11 +65,12 @@ class PulseQuota(
                        AND a.schedule_group=hashtextextended(split_part(o.leg_key,'|',1)||'|'||
                            split_part(o.leg_key,'|',2)||'|'||split_part(o.leg_key,'|',3),1)
                        AND (EXISTS (SELECT 1 FROM pulse_schedule_match m
-                           WHERE m.scope=a.scope AND m.occurrence_id=a.occurrence_id
-                           AND m.schedule=hashtextextended(?,2) AND m.matched_at>now()-interval '744 hours') OR
+                           JOIN pulse_schedule_match own ON own.scope=m.scope AND own.schedule=m.schedule
+                           WHERE m.scope=a.scope AND m.occurrence_id=a.occurrence_id AND own.occurrence_id=o.occurrence_id
+                           AND own.matched_at>now()-interval '744 hours' AND m.matched_at>now()-interval '744 hours') OR
                        (a.planned_out BETWEEN o.departure_at-interval '10 minutes' AND o.departure_at+interval '10 minutes'
                        AND a.planned_in BETWEEN o.arrival_at-interval '10 minutes' AND o.arrival_at+interval '10 minutes'))""",
-                    { rs, _ -> rs.getObject(1, UUID::class.java) }, id, config.scope, schedule)
+                    { rs, _ -> rs.getObject(1, UUID::class.java) }, id, config.scope)
                 val cohort = (related + listOfNotNull(id)).distinct().joinToString(",")
                 if (radar && jdbc.queryForObject(
                     """SELECT count(*) FILTER(WHERE occurrence_id=ANY(string_to_array(?,',')::uuid[])) < ?

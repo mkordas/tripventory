@@ -618,8 +618,16 @@ class FlightPulseIntegrationTest {
         // The original watch observes the corrected plan without spending another radar unit.
         replica.monitor(occurrence) { replica.confirmSchedule(matched) }
         assertFalse(radarDebit(reimport(8), matched))
-        assertFalse(radarDebit(reimport(16), matched))
-        assertEquals(10, jdbc.queryForObject("SELECT sum(units) FROM pulse_attempt WHERE scope=? AND operation='RADAR'",
+        val at16 = reimport(16)
+        assertFalse(radarDebit(at16, matched))
+        val movedAgain = matched.copy(providerDepartureUtc = start.plusSeconds(960).toString(),
+            scheduledArrival = end.plusSeconds(960).atZone(ZoneId.of("Europe/Berlin")).toLocalDateTime().toString())
+        assertFalse(radarDebit(at16, movedAgain))
+        // With no shared confirmed observation, nearby imports alone cannot propagate the link.
+        val unlinked = matched.copy(providerDepartureUtc = start.plusSeconds(1440).toString(),
+            scheduledArrival = end.plusSeconds(1440).atZone(ZoneId.of("Europe/Berlin")).toLocalDateTime().toString())
+        assertTrue(radarDebit(reimport(24), unlinked))
+        assertEquals(12, jdbc.queryForObject("SELECT sum(units) FROM pulse_attempt WHERE scope=? AND operation='RADAR'",
             Int::class.java, cfg.scope))
         assertTrue(radarDebit(reimport(180), matched.copy(providerDepartureUtc = start.plusSeconds(10800).toString(),
             scheduledArrival = end.plusSeconds(10800).atZone(ZoneId.of("Europe/Berlin")).toLocalDateTime().toString())))
