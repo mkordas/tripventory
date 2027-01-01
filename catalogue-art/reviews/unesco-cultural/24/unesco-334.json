@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-334",
+  "placeSha256": "2959d4a881851ac87decf1fb36231b9385298096b8ffe1c53fd4577421894006",
+  "briefSha256": "fa98ff0c983ac4d8b7ec8fb1b405dd042f4cdc6c6fcaf86d25a939359a4a7648",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sanctuary_of_Bom_Jesus_do_Congonhas.jpg",
+      "title": "Sanctuary of Bom Jesus do Congonhas.jpg",
+      "author": "Alexandre Machado",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Sanctuary of Bom Jesus do Congonhas.jpg — Alexandre Machado, CC BY-SA 2.0",
+      "features": [
+        "twin capped belfries flanking a scrolling central gable",
+        "stair between sweeping white parapets",
+        "stone prophets on pedestals"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Congonhas_sanctuary_of_Bom_Jesus_statues_1.jpg",
+      "title": "Congonhas sanctuary of Bom Jesus statues 1.jpg",
+      "author": "Eric Gaba (Sting - fr:Sting)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Congonhas sanctuary of Bom Jesus statues 1.jpg — Eric Gaba (Sting - fr:Sting), CC BY-SA 4.0",
+      "features": [
+        "stair between sweeping white parapets",
+        "stone prophets on pedestals"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Congonhas_sanctuary_of_Bom_Jesus_statues_2.jpg",
+      "title": "Congonhas sanctuary of Bom Jesus statues 2.jpg",
+      "author": "Eric Gaba (Sting - fr:Sting)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Congonhas sanctuary of Bom Jesus statues 2.jpg — Eric Gaba (Sting - fr:Sting), CC BY-SA 4.0",
+      "features": [
+        "stair between sweeping white parapets",
+        "stone prophets on pedestals"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
