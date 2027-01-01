@@ -37,7 +37,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 25 | TV-861 | unesco-cultural/17 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-861.md) |
 | 26 | TV-862 | unesco-cultural/18 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-862.md) |
 | 27 | TV-863 | unesco-natural/01 | 38 | 38 | 38 | 38 | 0 | [Awaiting owner review](../../implementation/status/TV-863.md) |
-| 28 | TV-864 | unesco-natural/02 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-864.md) |
+| 28 | TV-864 | unesco-natural/02 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-864.md) |
 | 29 | TV-865 | unesco-natural/03 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 30 | TV-866 | unesco-natural/04 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 31 | TV-867 | unesco-natural/05 | 38 | 3 | 3 | 3 | 3 | Pending |
@@ -448,4 +448,11 @@ Clarified the okapi hind legs, giraffe and Mount Nimba grassland. Reworked six f
 
 ## TV-864
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/873a9eb5341b8ef1a6fd3ef75e42481e1fb3f1a7) adds 39 drawings with 90 source citations. Queued for combined G5 review.
+
+- [app](28/app.png) · [comparison-1](28/comparison-1.png) · [comparison-2](28/comparison-2.png) · [comparison-3](28/comparison-3.png) · [dark-1](28/dark-1.png) · [dark-2](28/dark-2.png) · [dark-3](28/dark-3.png) · [detail](28/detail.png) · [map](28/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-natural/02) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-natural/02/contact-sheet.png) has SHA-256 `c574af47cce74f9d1797c2c8806b90f415411c0021daa0a2d28ae65924451589`. The preview uses 50,479 bytes plus a 936-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 997 keys and opens 123 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv864-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Kept the golden Victoria Falls drawing unchanged. Revised the Wadi Wurayah dragonfly, Shennongjia forest trunks and the Hoh Xil plateau. Separated the Yellow Sea cranes and varied the channels in the Three Parallel Rivers relief. All 39 new illustrations matched on their first blind attempt. Verified the previous 27 shards and JVM maps and details for Wadi al-Hitan, Socotra, Purnululu and Wulingyuan.
