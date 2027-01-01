@@ -30,7 +30,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 18 | TV-854 | unesco-cultural/10 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-854.md) |
 | 19 | TV-855 | unesco-cultural/11 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-855.md) |
 | 20 | TV-856 | unesco-cultural/12 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-856.md) |
-| 21 | TV-857 | unesco-cultural/13 | 40 | 2 | 2 | 2 | 2 | [In progress](../../implementation/status/TV-857.md) |
+| 21 | TV-857 | unesco-cultural/13 | 40 | 40 | 40 | 40 | 2 | [Awaiting owner review](../../implementation/status/TV-857.md) |
 | 22 | TV-858 | unesco-cultural/14 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 23 | TV-859 | unesco-cultural/15 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 24 | TV-860 | unesco-cultural/16 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -332,7 +332,7 @@ Preserved the approved Angkor Wat. Independent G4 reviewers identified Namhansan
 
 [Owner decision 01](G5-01.tsv) covers exactly 280 new drawings from TV-846 through TV-853 position 07 inclusive. Golden works are excluded. TV-853 was drawn and technically reviewed as a whole. Its remaining 33 drawings are queued for the next decision. The owner accepted these 280 exact versions at 645db2b039de1cd4f5ef77916252db110c4dd197. The 33 pending drawings start G5-02, leaving 447 new drawings to prepare.
 
-Publication of TV-850 onward is pending. Local evidence remains under the numbered directories in this campaign. No merge or release authorization is implied.
+The owner authorized publication to draft PR #1269 without merging. The first catch-up push through TV-856 was verified at b98d4085. Review evidence is filed under the numbered directories in this campaign. No merge or release authorization is implied.
 
 ## TV-854
 
@@ -369,4 +369,11 @@ Preserved the distinction between the Drina bridge's multiple spans and Mostar�
 
 ## TV-857
 
-Preparing 38 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/be447cc83f835f215bcd8c0fbcbc16d26180d447) adds 38 drawings with 92 source citations. Queued for combined G5 review.
+
+- [app](21/app.png) · [comparison-1](21/comparison-1.png) · [comparison-2](21/comparison-2.png) · [comparison-3](21/comparison-3.png) · [dark-1](21/dark-1.png) · [dark-2](21/dark-2.png) · [dark-3](21/dark-3.png) · [detail](21/detail.png) · [map](21/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/13) cover 39 blind answers. The first reviewer matched 37 of 38 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/13/contact-sheet.png) has SHA-256 `9f5e301e84a5a03894dc42e3dabd98871d7607371f098e124f6c2b1f0de1a8c2`. The preview uses 57,614 bytes plus a 930-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 719 keys and opens 95 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv857-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Kept Prague Castle and Cologne Cathedral intact. Enlarged the flying arches of St Barbara’s Church in Kutná Hora and restored the dark caps and repeated stepped gables of Muskau Castle. A blind reviewer read Aachen's outline as twin Gothic spires. A second reviewer identified the redesigned cupola, lantern and separate west tower. Revalidated 20 earlier shards and inspected Kutná Hora, Aachen, Lübeck and Berlin Museum Island on the JVM preview map and detail screens.
