@@ -31,8 +31,9 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         page.waitForFunction("() => !!navigator.serviceWorker.controller", null,
             com.microsoft.playwright.Page.WaitForFunctionOptions().setTimeout(90_000.0))
         allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
+        val resumeUrl = page.url()
         page.context().setOffline(true)
-        val synced = try {
+        try {
             val shell = requireNotNull(page.reload())
             assertTrue(shell.fromServiceWorker(), "Reload must come from the installed offline shell")
             page.locator("#country-history-error").waitFor()
@@ -43,11 +44,8 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             page.locator("#country-history-confirm").clickComposeInMainList()
             page.locator("#country-history-queued").waitFor()
             assertThat(page.locator("[id^=country-history-proposal-local]")).hasCount(0)
-            // Reconnecting can start the write immediately. Never reload over an in-flight POST.
-            page.waitForResponse(
-                { it.url().endsWith("/api/v1/sync/mutations") && it.request().postData().orEmpty().contains("COUNTRY_MEMORY") },
-                { page.context().setOffline(false) }
-            )
+            // Leave while offline so reconnect cannot start a send just before the cold reload.
+            page.navigate("about:blank")
         } finally {
             page.context().setOffline(false)
         }
@@ -57,10 +55,12 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val expected = failedApiRequests.filter { it.startsWith("GET ") && it.endsWith("net::ERR_INTERNET_DISCONNECTED") }
         assertTrue(expected.any { it.contains("/proposals/country-history") })
         failedApiRequests.removeAll(expected.toSet())
+        val synced = page.waitForResponse(
+            { it.url().endsWith("/api/v1/sync/mutations") && it.request().postData().orEmpty().contains("COUNTRY_MEMORY") },
+            { page.navigate(resumeUrl) }
+        )
         assertTrue(synced.ok(), "Server must accept the reviewed country after reconnect")
         assertTrue(!synced.request().postData().orEmpty().contains("deviceRows"))
-        assertThat(page.locator("#country-history-queued")).hasCount(0)
-        page.reload()
         page.locator("#country-history-input").waitFor()
         assertThat(page.locator("#country-history-queued")).hasCount(0)
     }
