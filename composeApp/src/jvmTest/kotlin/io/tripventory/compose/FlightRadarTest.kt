@@ -25,6 +25,12 @@ class FlightRadarTest {
     @BeforeTest fun start() = registerSkikoComposeImplementation()
     @AfterTest fun stop() = clearSkikoComposeImplementation()
 
+    @Test fun radarClockPreservesMinutesAcrossMidnightAndUnknownZones() {
+        val stamp = Instant.parse("2030-01-03T23:42:00Z").toEpochMilliseconds()
+        assertEquals("2030-01-04 00:42", pulseTime(stamp, "Europe/Warsaw"))
+        assertEquals("23:42 UTC", pulseTime(stamp, "Unknown/Zone").substringAfter(' '))
+    }
+
     @Test fun measuredFixExpiresAndPredictionsRemainSeparate() {
         val now = 2000000L
         val fix = RadarPositionDto(46.0, 3.0, now, 89.0)

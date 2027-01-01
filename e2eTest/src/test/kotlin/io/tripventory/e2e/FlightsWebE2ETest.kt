@@ -224,6 +224,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val globe = page.locator("#radar-globe")
         globe.waitFor()
         assertThat(page.locator("#radar-position")).containsText("ZZ111")
+        val localFix = baseline.plusSeconds(10).atZone(java.time.ZoneId.of("Europe/Warsaw"))
+            .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+        assertThat(page.locator("#radar-position")).containsText(localFix)
         captureResponsiveEvidence("flight-radar-wide", "flight-radar-phone", globe, phoneBottomInset = 100.0)
         if (evidenceRequested("flight-radar-compact")) {
             val viewport = requireNotNull(page.viewportSize())

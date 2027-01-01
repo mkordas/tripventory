@@ -158,9 +158,9 @@ internal fun RadarMap(
     val fix = flying?.position
     fun age(stamp: Long) = if (at - stamp < 60000) strings.text("cp.time.now") else strings.text("flight.radar_age", (at - stamp) / 60000L)
     val position = when {
-        fix != null -> label("fix") + "  " + pulseTime(fix.reportedAt, zone).takeLast(5) + " · " + age(fix.reportedAt) + " · " + flying.number
+        fix != null -> label("fix") + "  " + pulseTime(fix.reportedAt, zone).substringAfter(' ') + " · " + age(fix.reportedAt) + " · " + flying.number
         fixTime != null && fixTime <= at && at - fixTime >= 300000 ->
-            label("old_fix") + "  " + pulseTime(fixTime, zone).takeLast(5) + " · " + age(fixTime)
+            label("old_fix") + "  " + pulseTime(fixTime, zone).substringAfter(' ') + " · " + age(fixTime)
         legs.none { it.status == "DEPARTED" } -> ""
         else -> label("no_fix")
     }

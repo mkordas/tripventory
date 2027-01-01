@@ -28,12 +28,15 @@ import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.parseInstantMillis
 import io.tripventory.shared.flight.*
 import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration.Companion.seconds
 
-internal fun pulseTime(value: Long, zone: String): String = runCatching {
-    Instant.fromEpochMilliseconds(value).toLocalDateTime(TimeZone.of(zone)).toString().take(16).replace('T', ' ')
-}.getOrElse { Instant.fromEpochMilliseconds(value).toString().take(16) + " UTC" }
+internal fun pulseTime(value: Long, zone: String): String {
+    val instant = Instant.fromEpochMilliseconds(value)
+    // The existing airport bridge also resolves named zones in browsers without a bundled tzdb.
+    val offset = airportOffsetAt(instant, zone)
+    val local = instant + (offset?.totalSeconds ?: 0).seconds
+    return local.toString().take(16).replace('T', ' ') + if (offset == null) " UTC" else ""
+}
 
 internal fun pulseStatus(value: String?, strings: UiStrings): String = strings.text(when (value) {
     "CANCELLED" -> UiTextAviation.PULSE_CANCELLED
@@ -95,7 +98,7 @@ internal fun PulseRotation(
     fun city(code: String) = airports[code]?.cityName ?: code
     fun label(key: String) = strings.text("flight.radar_$key")
     fun time(value: Long) = pulseTime(value, zone).let {
-        if (it.take(10) == pulseTime(start ?: now, zone).take(10)) it.takeLast(5) else it
+        if (it.take(10) == pulseTime(start ?: now, zone).take(10)) it.substringAfter(' ') else it
     }
     val stand = inbound?.stand
     val turn = radar?.takeIf { now - it.observed in 0 until 300000L }?.let { r ->
@@ -282,9 +285,9 @@ internal fun PulseRotation(
                             at?.let {
                                 val local = pulseTime(it, where)
                                 val sameDay = start != null && local.take(10) == pulseTime(start, zone).take(10)
-                                kind + " " + if (sameDay) local.takeLast(5) else local
+                                kind + " " + if (sameDay) local.substringAfter(' ') else local
                             },
-                            where.takeIf { at != null && it != zone },
+                            where.takeIf { at != null && it != zone && !pulseTime(at, it).endsWith(" UTC") },
                             delta?.takeIf { it != 0L }?.let { (if (it > 0) "+" else "") + it + " min" })
                         RadarRow("radar-leg-$index", selectedIndex == index + 1, leg.number, leg.from, leg.to,
                             details.joinToString(" · ")) { selectedIndex = index + 1 }
@@ -354,7 +357,7 @@ internal fun PulseRotation(
                     pastFlights()
                 }
             }
-            Text(listOfNotNull(radar?.source, observed?.let { pulseTime(it, zone) + " " + zone }, observed?.takeIf { now - it >= 60000 }?.let { strings.text("flight.radar_age", (now - it) / 60000L) }).joinToString("  ·  "),
+            Text(listOfNotNull(radar?.source, observed?.let { pulseTime(it, zone) }?.let { if (it.endsWith(" UTC")) it else "$it $zone" }, observed?.takeIf { now - it >= 60000 }?.let { strings.text("flight.radar_age", (now - it) / 60000L) }).joinToString("  ·  "),
                 Modifier.padding(top = 8.dp), style = type.bodySmall, color = colors.onSurfaceVariant)
         }
     }
