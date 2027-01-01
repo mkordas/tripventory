@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1366",
+    "svgSha256": "a194b4ccd577561800d1803c1bbb4b88f480abb08394f09863f44583502a9b42",
+    "placeSha256": "1248ece549f3a9c9fdfa6a01cc01d7ce9f4778eadae1defdc6d4c0ad7398ff8e",
+    "briefSha256": "2a0e80f5d75bdbaffe6afb2eaa315cdc6c898ecd0be2cd18a3228f4478d1e996",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "83de62a62d5acfd770b06f6109702a9c825eae69adff321e9eabddfe66e1f854",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7524509803921569,
+        "nearestArtKey": "sight-hagia-sophia",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large central dome with a ring of small turrets",
+            "four needle minarets with stacked balconies",
+            "low courtyard arcade with striped arches"
+        ],
+        "notes": "The large dome rises above a ring of small turret forms simplified to pointed shoulders. Four minarets show stacked balcony projections above the striped courtyard arcade.",
+        "inputBinding": [
+            "a194b4ccd577561800d1803c1bbb4b88f480abb08394f09863f44583502a9b42",
+            "1248ece549f3a9c9fdfa6a01cc01d7ce9f4778eadae1defdc6d4c0ad7398ff8e",
+            "2a0e80f5d75bdbaffe6afb2eaa315cdc6c898ecd0be2cd18a3228f4478d1e996",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "83de62a62d5acfd770b06f6109702a9c825eae69adff321e9eabddfe66e1f854",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "six slender minarets",
+                    "long battered wall of small stone courses",
+                    "coloured timber-framed upper floors projecting above stone bases",
+                    "large central dome with a ring of small turrets",
+                    "shallow ribbed dome above massive buttressed walls"
+                ],
+                "selectedCandidate": "large central dome with a ring of small turrets",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "large central dome with a ring of small turrets",
+                "inputBinding": [
+                    "a194b4ccd577561800d1803c1bbb4b88f480abb08394f09863f44583502a9b42",
+                    "1248ece549f3a9c9fdfa6a01cc01d7ce9f4778eadae1defdc6d4c0ad7398ff8e",
+                    "2a0e80f5d75bdbaffe6afb2eaa315cdc6c898ecd0be2cd18a3228f4478d1e996",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "83de62a62d5acfd770b06f6109702a9c825eae69adff321e9eabddfe66e1f854",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d18468a559b2b8f170fc9fd17600cddc9afd59dce7695d74d60468101921c279"
+            }
+        ]
+    }
+}
