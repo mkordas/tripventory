@@ -2,7 +2,7 @@
 
 ## What works locally
 
-Open `#/country/ISL`, scroll to Mobile data and choose Polish SIM. Switch to an onboard network. Return to the land network and check the arrival view. A counted flight landing today can also show the panel. The selection is in memory and expires with the screen. A country checklist entry uses the existing account endpoint. It records preparation for that country, without verifying a purchase or installation.
+Open `#/country/ISL`, scroll to Mobile data and choose Polish SIM. Switch to an onboard network. Return to the land network and check the arrival view. A counted flight landing today can also show the panel. The SIM country, onboard choice and alternative tariff flag use the account-partitioned local cache. Reset removes the selection. Balances, device answers, dates and manual stops stay in memory. Confirm the network after leaving a ferry or aircraft. A country checklist entry uses the existing account endpoint. It records preparation for that country, without verifying a purchase or installation.
 
 Public English and Polish profiles render neutral guidance. The client stores the last successfully parsed rules under `country_roaming_v1`. Recheck the sources and dates before 2027-03-31. Update `country/roaming.tsv`, the date bounds in `Roaming.kt` and the coverage test together. Revert a bad catalogue in source control and redistribute the corrected bundle. An installed offline copy cannot be remotely revoked.
 
@@ -28,9 +28,36 @@ These are classifications, with 50 membership or territory determinations and 6 
 
 ## Partner controls and costs
 
-Both adapters are unregistered and default to denying reservations. There is no live scheduler, customer link, order call, pixel, attribution or partner secret configuration. Cost for each partner is zero at present. Zero scheduled runs times any pages plus zero retries and zero authorizations gives zero calls. There is no distributed production meter yet. The Airalo HTTP adapter limits requests to 50 pages. MobiMatter only accepts available new eSIM products. Both yield supplier hints for further review. No operator can enable sales by setting a key in this revision.
+The automated HTTP adapters remain unregistered and default to denying reservations. Zero scheduled runs, zero retries and zero authorizations give zero supplier calls and zero supplier cost. There is no distributed production meter. Airalo reads at most 50 pages per adapter invocation. MobiMatter accepts available new eSIM products. Both yield hints only. No order endpoint, attribution pixel or automatic checkout is used.
 
-Before activation, obtain written approval per market and channel for mobile apps, comparison, deep links, allowed parameters and hosts, exact product coverage, retail rights, refresh frequency, quotas, subID, consent, attribution window, refunds and report corrections. Verify a partner-approved test link in a sandbox without generating commission. Require an audited publication path, shared budgets, explicit island proof, emergency suppression and rollback before enabling any link.
+### Publish a manually approved catalogue
+
+The default is disabled. Obtain written authorization separately for mobile apps, comparison, deep links, parameter names, exact coverage, final retail price, refresh window, quotas, consent, attribution, subID, refunds and corrected reports. Only use links approved for a visitor without tracking consent. No identifier is appended. Do not copy API credentials into the catalogue. Confirm legal, store and local advertising requirements before enabling the channel.
+
+Use a read-only private file mounted on the backend. Create a versioned UTF-8 CSV using this exact header. The example uses a reserved domain and synthetic values.
+
+```csv
+partner,sku,market,channel,keys,evidence,url,gb,days,hotspot,minor,currency,priceUntil,linkUntil,coverageUntil,availableUntil
+AIRALO,TEST,PL,WEB,SABA,TEST/SABA/EXAMPLE,https://airalo.example/test?sig=AB%2FC%3D&lang=pl,1,3,true,1234,PLN,2027-01-02T00:00:00Z,2027-01-05T00:00:00Z,2027-01-04T00:00:00Z,2027-01-06T00:00:00Z
+```
+
+Each evidence token refers to an operator-reviewed record for exactly that SKU and map key. Retain the source, explicit product listing, review date and expiry in that record. Separate multiple keys and matching evidence tokens with pipes in the same order. Only approve first-connection plans with one unrestricted shared pool measured in decimal GB and 24-hour days. Exclude KYC-dependent, top-up, daily-limit and uncertain products. Leave GB and days empty together for a verified destination link only. Leave minor, currency and priceUntil empty together for a link without a confirmed price. Deadlines are exclusive ISO instants. Never treat recommended or wholesale prices as checkout prices.
+
+Set Spring properties through backend environment variables. Use comma-separated values without spaces for lists. Replace `AIRALO` with `MOBIMATTER` for the other partner and `WEB` with `ANDROID` or `IOS` only with separate authorization. The only supported sales market is PL.
+
+| Environment variable | Example or meaning |
+| --- | --- |
+| TRIPVENTORY_MOBILE_ENABLED | `false` until the reviewed release |
+| TRIPVENTORY_MOBILE_FILE | `/run/approved/mobile-v1.csv` |
+| TRIPVENTORY_MOBILE_HOSTS | `AIRALO.PL.WEB=airalo.example` |
+| TRIPVENTORY_MOBILE_PARAMETERS | `AIRALO.PL.WEB=sig,AIRALO.PL.WEB=lang` |
+| TRIPVENTORY_MOBILE_DESTINATIONS | `AIRALO.PL.WEB/TEST=<lowercase SHA-256 of exact approved URL bytes>` |
+| TRIPVENTORY_MOBILE_PRICES | `AIRALO.PL.WEB/TEST` only with exact retail rights |
+| TRIPVENTORY_MOBILE_BLOCK | Any of `PL`, `WEB`, `ANDROID`, `IOS`, `AIRALO`, `MOBIMATTER`, `AIRALO/TEST`, `SABA` |
+
+Obtain a pin from the independently approved URL with `printf %s "$APPROVED_URL" | sha256sum`. Do not use a URL from an unverified supplier import. A changed signature requires reapproval. Configure the approval lists first. With catalogue-write scope, send a JSON object with `csvText` to `POST /api/v1/admin/reference/mobile-offers/preview`. Inspect additions, removals, changed entries and price permissions. This operation never publishes a file. Use a staging deployment and check `GET /api/v1/admin/reference/mobile-offers`. Only after approval, switch the file and enable the server configuration. Restart all replicas. A malformed manifest disables the catalogue on that replica. Roll back to the last reviewed file and corresponding approval lists and restart. Block SABA to suppress every affected SKU, including regional products. Configuration is read at startup. Existing open sheets can retain a link for up to 60 seconds after the last response.
+
+On the country card select a Polish SIM, confirm eSIM compatibility and request a comparison. The app asks the existing backend for all approved offers for the channel. Data requirements, line choice, itinerary and dates stay on the device. Filters operate on the in-memory result. Click only an approved sandbox destination during testing. The existing checklist records readiness independently of clicks. Live conversion reporting, automatic publication and persisted revenue are outstanding.
 
 ## Preview a normalized statement
 
@@ -50,9 +77,9 @@ Submit full histories. PENDING and APPROVED set amounts. REJECTED closes a pendi
 
 ```sh
 ./gradlew -Ptripventory.webOnly=true :shared:jvmTest --tests 'io.tripventory.shared.connect.*'
-./gradlew -Ptripventory.webOnly=true :backend:test --tests 'io.tripventory.roaming.PartnerTest'
+./gradlew -Ptripventory.webOnly=true :backend:test --tests 'io.tripventory.roaming.*'
 ./gradlew -Ptripventory.webOnly=true :composeApp:compileKotlinWasmJs
 bash scripts/screenshots.sh --registry country-profile-mobile-isl-phone
 ```
 
-The shared route selector takes prevalidated plans, UTC hour intervals and one data requirement per stop. Each SKU starts on first use and can be purchased once. It has no production offer source or itinerary UI yet. Recheck that expired prices disappear, expired coverage removes the plan and an island with no exact evidence remains a gap. The fixture for Uganda and Rwanda uses synthetic PLN prices. No customer prices are bundled.
+The shared route selector takes prevalidated plans, UTC hour intervals and one data requirement per stop. Each SKU starts on first use and can be purchased once. The manual comparison uses consecutive stops. Automatic itinerary ingestion is outstanding. Recheck that expired prices disappear, expired coverage removes the plan and an island with no exact evidence remains a gap. The fixture for Uganda and Rwanda uses synthetic PLN prices. No customer prices are bundled.
