@@ -77,11 +77,14 @@ class AeroDataBoxClient(
     }
 
     // Wait only for local pacing, never retry a paid attempt or wait for upstream recovery.
+    internal fun observationTime(): Instant = clock.instant()
+
     fun get(
         operation: Operation = Operation.SEARCH,
         validate: (JsonNode?) -> Boolean = { true },
         waitForPacing: Boolean = operation == Operation.BATCH || operation == Operation.SELECTION,
         journeyLegKey: String? = null,
+        onLocalDenial: () -> Unit = {},
         uri: (UriBuilder) -> URI
     ): JsonNode? {
         if (journeyOnly && operation != Operation.LIVE_TRACKING) unavailable("journey_only")
@@ -100,7 +103,10 @@ class AeroDataBoxClient(
             }
             admission = reserveAttempt(operation, journeyLegKey)
         }
-        val attempt = admission.attempt ?: unavailable(checkNotNull(admission.reason))
+        val attempt = admission.attempt ?: run {
+            if (admission.reason == "shared_budget") onLocalDenial()
+            unavailable(checkNotNull(admission.reason))
+        }
         return try {
             metrics.counter("tripventory.flight.provider.attempts", "provider", "AERODATABOX").increment()
             metrics.counter("tripventory.flight.provider.operations", "provider", "AERODATABOX", "operation", operation.name).increment()

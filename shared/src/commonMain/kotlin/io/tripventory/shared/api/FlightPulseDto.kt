@@ -75,7 +75,7 @@ data class RadarLegDto(
     val number: String, val from: String, val to: String, val departure: Long?,
     val scheduledArrival: Long? = null, val stand: Long? = null, val runway: Long? = null,
     val status: String? = null, val updated: Long? = null,
-    val position: RadarPositionDto? = null,
+    val position: RadarPositionDto? = null, val takeoff: Long? = null, val fetchedAt: Long? = null,
 )
 
 @Serializable
@@ -83,4 +83,7 @@ data class AircraftRadarDto(
     val source: String, val observed: Long, val legs: List<RadarLegDto> = emptyList(),
     val inbound: Boolean = false, val reason: String? = null,
     val turnLow: Int? = null, val turnTypical: Int? = null, val turnHigh: Int? = null,
+    // Indices into the original oldest-first list. Version zero readers use the legacy order.
+    val decisionVersion: Int = 0, val predecessor: Int? = null, val active: Int? = null,
+    val historyUntil: Long? = null,
 )

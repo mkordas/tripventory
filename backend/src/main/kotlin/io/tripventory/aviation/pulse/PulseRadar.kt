@@ -26,7 +26,7 @@ class PulseRadar(
             data.rotations.isNotEmpty() || data.radar != null || data.runwayDeparture != null ||
             data.operationalStatus !in setOf(null, "SCHEDULED", "BOARDING") ||
             job.departure <= now || job.departure > now.plusSeconds(21600) ||
-            data.providerDepartureUtc != job.departure.toString() || data.confirmedOperator == null ||
+            data.radarMatch != "MATCH" ||
             data.receivedAtUtc?.let { Instant.parse(it) > now.minusSeconds(300) } != true) return data
         val tail = registrationKey(data.registration) ?: return data.also { count("unknown") }
         val origin = job.origin ?: return data
@@ -51,9 +51,9 @@ class PulseRadar(
         if (!manual && previous != null && previous.source != "PULSE" && job.departure > now.plusSeconds(5400)) return data.copy(radar = previous)
         val current = read(job, client, tail, date) ?: return data
         var result = rotation(current.second, origin, job.departure, current.first)
-        if (result.reason == "EMPTY" && data.scheduledDeparture!!.substring(11, 13).toInt() < 6) {
+        if (result.reason in setOf("EMPTY", "GAP", "STATUS") && data.scheduledDeparture!!.substring(11, 13).toInt() < 6) {
             read(job, client, tail, date.minusDays(1))?.let {
-                result = rotation(it.second + current.second, origin, job.departure, minOf(it.first, current.first))
+                result = rotation(it.second + current.second, origin, job.departure, maxOf(it.first, current.first))
             }
         }
         count(result.reason ?: "matched")
@@ -69,6 +69,14 @@ class PulseRadar(
             lease=excluded.lease,expires_at=excluded.expires_at,movements=NULL,fetched_at=NULL
             WHERE pulse_radar_cache.expires_at<=clock_timestamp()""", key, token)
         if (claimed == 0) {
+            // Wait outside any transaction. Cache and consent are checked again on every pass.
+            for (retry in 1..30) {
+                val waiting = jdbc.queryForObject("""SELECT EXISTS(SELECT 1 FROM pulse_radar_cache
+                    WHERE cache_key=? AND lease IS NOT NULL AND expires_at>now())""", Boolean::class.java, key)
+                if (waiting != true) break
+                if (retry == 30) return null
+                Thread.sleep(100)
+            }
             val hit = jdbc.query("""SELECT fetched_at,movements::text FROM pulse_radar_cache
                 WHERE cache_key=? AND lease IS NULL AND movements IS NOT NULL AND expires_at>now()""",
                 { rs, _ -> rs.getTimestamp(1).time to pulseJson.decodeFromString<List<RadarLegDto>>(rs.getString(2)) },
@@ -76,9 +84,15 @@ class PulseRadar(
             count(if (hit == null) "coalesced_or_backoff" else "hit")
             return hit
         }
+        var denied = false
         val items = try {
-            api.movements(tail, date)
+            api.movements(tail, date) { denied = true }
         } catch (_: ServiceUnavailableException) {
+            if (denied) {
+                jdbc.update("DELETE FROM pulse_radar_cache WHERE cache_key=? AND lease=?", key, token)
+                count("denied")
+                return null
+            }
             jdbc.update("""UPDATE pulse_radar_cache SET expires_at=now()+? * interval '1 second',lease=NULL
                 WHERE cache_key=? AND lease=?""", Random.nextInt(300, 421), key, token)
             count("unavailable")
@@ -111,13 +125,13 @@ class RadarTurn {
 internal fun FlightDetailTimesDto.withRotation(
     result: AircraftRadarDto, start: Instant, origin: String, now: Instant, cohorts: List<RadarTurn>,
 ): FlightDetailTimesDto {
-    val leg = result.legs.lastOrNull()
+    val leg = result.predecessor?.let(result.legs::getOrNull) ?: result.legs.lastOrNull()
     val stand = leg?.stand
     if (!result.inbound || stand == null || registration == null || leg.to != origin ||
         now.toEpochMilli() - result.observed !in 0 until 300000L) return copy(radar = result)
     val cohort = cohorts.singleOrNull {
         it.airport == origin && it.operatorCode == confirmedOperator && it.model == aircraftModel &&
-            it.source.isNotBlank() && it.sample > 0 && it.validUntil > now &&
+            it.source.isNotBlank() && it.sample >= 30 && it.validUntil > now &&
             it.low in 1..it.typical && it.typical <= it.high && it.high <= 1800
     } ?: return copy(radar = result)
     val turn = PulseDuration(cohort.low..cohort.high, cohort.typical)
@@ -143,12 +157,33 @@ internal fun FlightDetailTimesDto.keepFeedHistory(
     val evidence = prior?.radar ?: return this
     if (providerDepartureUtc == null || operationalStatus !in setOf(null, "SCHEDULED", "BOARDING") ||
         runwayDeparture != null || forecast != null || rotations.isNotEmpty() || radar?.legs?.isNotEmpty() == true ||
-        evidence.source != "PULSE" || registrationKey(registration) == null ||
+        registrationKey(registration) == null ||
         registrationKey(registration) != registrationKey(prior.registration) ||
         now.toEpochMilli() - evidence.observed !in 0 until retentionHours * 3600000L) return this
     val history = evidence.legs.ifEmpty {
         prior.rotations.map { RadarLegDto(it.number, it.from, it.to, null, it.scheduledStand, it.expectedStand) }
     }
     if (history.isEmpty()) return this
-    return copy(radar = AircraftRadarDto("PULSE", evidence.observed, history, inbound = false, reason = "HISTORY"))
+    return copy(radar = evidence.copy(legs = history, inbound = false, reason = "HISTORY", turnLow = null, turnTypical = null, turnHigh = null, predecessor = null))
+}
+
+/** Never give a previous client expired operational fields in a freshly stamped reading. */
+internal fun FlightDetailTimesDto.project(now: Long, hours: Int, valid: Boolean): FlightDetailTimesDto? {
+    val evidence = radar?.takeIf { now < (it.historyUntil ?: (it.observed + hours * 3600000L)) &&
+        now - it.observed in 0 until hours * 3600000L }
+    if (!valid) {
+        if (evidence == null || registrationKey(registration) == null) return null
+        val history = evidence.legs.ifEmpty {
+            rotations.map { RadarLegDto(it.number, it.from, it.to, null, it.scheduledStand, it.expectedStand) }
+        }
+        if (history.isEmpty()) return null
+        return FlightDetailTimesDto(registration = registration, aircraftModel = aircraftModel,
+            assignmentRevision = assignmentRevision, assignedAt = assignedAt, segmentVersion = segmentVersion,
+            observedAtUtc = observedAtUtc, receivedAtUtc = receivedAtUtc,
+            radar = evidence.copy(legs = history, inbound = false, reason = "HISTORY", predecessor = null,
+                turnLow = null, turnTypical = null, turnHigh = null))
+    }
+    val recent = evidence == null && radar == null || evidence != null && now - evidence.observed in 0 until 300000L
+    return copy(radar = evidence, rotations = if (recent) rotations else emptyList(),
+        forecast = forecast?.takeIf { recent && now - it.issued in 0 until 300000L })
 }

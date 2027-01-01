@@ -45,14 +45,15 @@ internal fun PulseSignal.merge(
     val stopped = state in setOf("CANCELLED","DIVERTED","RETURNED","ARRIVED")
     fun field(key: String, value: String?, old: String?) = if (stopped || key in clear) null else value ?: old
     val oldStamp = prior?.assignedAt ?: prior?.observedAtUtc?.let { Instant.parse(it).toEpochMilli() }
-    val oldTail = prior?.registration?.takeIf { oldStamp != null && now.toEpochMilli() - oldStamp in 0 until 300000L }
+    val oldTail = prior?.registration?.takeIf { oldStamp != null && oldStamp <= now.toEpochMilli() }
     val tail = field("TAIL", registration, oldTail)
     val assignedAt = if (registration != null) observed else oldStamp
+    val tailFresh = assignedAt != null && now.toEpochMilli() - assignedAt in 0 until 300000L
     val keepRotation = rotations == null && "ROTATION" !in clear && tail != null && registrationKey(oldTail) == registrationKey(tail) &&
         registrationKey(tail) != null && state != "DEPARTED"
-    val legs = (rotations ?: prior?.rotations?.takeIf { keepRotation }).orEmpty().takeIf { !stopped && state != "DEPARTED" && "ROTATION" !in clear && registrationKey(tail) != null && it.size <= 5 && it.all { segment ->
+    val legs = (rotations ?: prior?.rotations?.takeIf { keepRotation }).orEmpty().takeIf { tailFresh && !stopped && state != "DEPARTED" && "ROTATION" !in clear && registrationKey(tail) != null && it.size <= 5 && it.all { segment ->
         registrationKey(segment.registration) == registrationKey(tail) && segment.number.matches(Regex("[A-Z0-9]{3,9}")) &&
-            segment.from.matches(Regex("[A-Z]{3}")) && segment.to.matches(Regex("[A-Z]{3}")) &&
+            segment.from != segment.to && segment.from.matches(Regex("[A-Z]{3}")) && segment.to.matches(Regex("[A-Z]{3}")) &&
             segment.earliestStand <= segment.expectedStand && segment.expectedStand <= segment.latestStand &&
             segment.earliestStand > start.minusSeconds(172800).toEpochMilli() &&
             segment.latestStand < end.plusSeconds(86400).toEpochMilli()
@@ -78,12 +79,13 @@ internal fun PulseSignal.merge(
             PulseForecastDto(it.issued, it.version, it.departure.typical, it.arrival?.typical, it.departure.earliest,
                 it.departure.latest, turn.typical, (start.toEpochMilli() - previous.scheduledStand) / 60000 - turn.typical)
         }
-    } else prior?.forecast?.takeIf { keepRotation && departure == null && "DEPARTURE" !in clear &&
+    } else prior?.forecast?.takeIf { tailFresh && keepRotation && departure == null && "DEPARTURE" !in clear &&
         now.toEpochMilli() - it.issued in 0 until 300000L }
     return FlightDetailTimesDto(scheduledDeparture = local(start, fromZone), scheduledArrival = local(end, toZone),
         departure = FlightStationDto(origin, field("TERMINAL", terminal, prior?.departure?.terminal),
             field("GATE", gate, prior?.departure?.gate)), arrival = FlightStationDto(destination),
         radar = radar, assignedAt = assignedAt?.takeIf { tail != null },
+        aircraftModel = prior?.aircraftModel?.takeIf { registrationKey(tail) == registrationKey(oldTail) },
         registration = tail, revisedDepartureUtc = out?.toString(), revisedArrivalUtc = into?.toString(),
         revisedDeparture = out?.let { local(it, fromZone) }, revisedArrival = into?.let { local(it, toZone) },
         operationalStatus = state, rotations = legs, forecast = forecast, observedAtUtc = Instant.ofEpochMilli(observed).toString(),

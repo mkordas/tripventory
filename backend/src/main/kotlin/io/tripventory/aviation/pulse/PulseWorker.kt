@@ -57,20 +57,32 @@ class PulseWorker(
 
     fun manual(owner: UUID, flight: UUID): FlightDetailTimesDto {
         if (!config.storageAllowed) return times.refresh(owner, flight)
-        val state = jdbc.query("""SELECT o.reading::text, w.segment_version, o.valid_until>now() AS valid
+        fun snapshot() = jdbc.query("""SELECT o.reading::text, w.segment_version, o.valid_until>now() AS valid,
+            o.leased_until>now() AS busy, clock_timestamp() AS db_now
             FROM pulse_occurrence o JOIN pulse_watch w USING(occurrence_id)
             JOIN activity a ON a.id=w.flight_id AND a.user_id=w.user_id
             JOIN flight_activity f ON f.activity_id=a.id
             WHERE w.enabled AND w.user_id=? AND w.flight_id=? AND w.segment_version=a.row_version
             AND a.deleted_at IS NULL AND f.flight_status='PLANNED' AND o.departure_at<=now()+interval '24 hours'
             AND o.arrival_at>now()-interval '30 minutes'""", { rs, _ ->
-            if (rs.getBoolean("valid")) pulseJson.decodeFromString<FlightDetailTimesDto>(rs.getString(1))
-                .copy(segmentVersion = rs.getLong(2)) else FlightDetailTimesDto()
-        }, owner, flight).singleOrNull() ?: return times.refresh(owner, flight)
-        if (state.segmentVersion != null) return state
-        val job = claim(owner, flight) ?: return FlightDetailTimesDto()
+            val value = rs.getString(1)?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) }
+                ?.copy(segmentVersion = rs.getLong(2))
+                ?.project(rs.getTimestamp("db_now").time, config.retentionHours, rs.getBoolean("valid"))
+            Triple(value, rs.getBoolean("valid"), rs.getBoolean("busy"))
+        }, owner, flight).singleOrNull()
+        val state = snapshot() ?: return times.refresh(owner, flight)
+        if (state.second && state.first != null) return requireNotNull(state.first)
+        val job = claim(owner, flight) ?: run {
+            // The owner publishes once. Never wait with a borrowed JDBC connection or call HTTP as a follower.
+            for (attempt in 1..40) {
+                val row = snapshot() ?: return FlightDetailTimesDto()
+                if (row.second || !row.third) return row.first ?: FlightDetailTimesDto()
+                Thread.sleep(100)
+            }
+            return FlightDetailTimesDto(radarPending = true)
+        }
         val data = if (budget.available) refresh(job, true) else times.refresh(owner, flight)
-        return finish(job, data) ?: FlightDetailTimesDto()
+        return finish(job, data) ?: snapshot()?.first ?: FlightDetailTimesDto()
     }
 
     private fun refresh(job: PulseLease, manual: Boolean): FlightDetailTimesDto? =
@@ -121,12 +133,24 @@ class PulseWorker(
             val prior = (row["prior"] as? String)?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) }
             val revision = (row["revision"] as Long) + 1
             val oldKey = registrationKey(prior?.registration)
-            val newKey = registrationKey(data.registration)
+            val patch = if (data.providerDepartureUtc != null && data.registration == null &&
+                data.operationalStatus in setOf(null, "SCHEDULED", "BOARDING") && prior?.assignedAt?.let {
+                    now.toEpochMilli() - it in 0 until config.retentionHours * 3600000L
+                } == true) data.copy(registration = prior.registration, assignedAt = prior.assignedAt, aircraftModel = prior.aircraftModel)
+                else data
+            val newKey = registrationKey(patch.registration)
             val swapped = oldKey != null && newKey != null && oldKey != newKey
-            val accepted = data.keepFeedHistory(prior, now, config.retentionHours).copy(
+            val merged = patch.keepFeedHistory(prior, now, config.retentionHours)
+            val accepted = merged.copy(
+                radar = merged.radar?.let { r ->
+                    val oldest = minOf(r.observed, r.legs.mapNotNull { it.fetchedAt }.minOrNull() ?: r.observed)
+                    r.copy(historyUntil = minOf(r.historyUntil ?: Long.MAX_VALUE, oldest + config.retentionHours * 3600000L))
+                },
+                forecast = merged.forecast.takeUnless { swapped },
+                rotations = if (swapped) emptyList() else merged.rotations,
                 assignmentRevision = if (oldKey != newKey) revision else prior?.assignmentRevision ?: revision,
                 assignmentChanged = swapped,
-                assignedAt = data.assignedAt ?: received.toEpochMilli().takeIf { newKey != null },
+                assignedAt = patch.assignedAt ?: received.toEpochMilli().takeIf { newKey != null },
             )
             val value = accepted.copy(segmentVersion = null, photo = null, filedRoute = null, modeS = null, delays = emptyList())
             jdbc.update("""UPDATE pulse_occurrence SET observed_at=?,valid_until=?,reading=?::jsonb,revision=?,suspended=?
@@ -196,7 +220,7 @@ class PulseWorker(
         jdbc.update("UPDATE pulse_occurrence SET reading=NULL WHERE reading IS NOT NULL AND observed_at<=now()-? * interval '1 hour'", hours)
         // A subsequent status update never extends retention of older movement facts.
         jdbc.update("""UPDATE pulse_occurrence SET reading=reading-'radar'-'rotations'-'forecast'
-            WHERE reading->'radar'->>'observed' IS NOT NULL AND
+            WHERE (reading->'radar'->>'historyUntil')::bigint <= extract(epoch FROM now()) * 1000 OR reading->'radar'->>'observed' IS NOT NULL AND
             (reading->'radar'->>'observed')::bigint <= extract(epoch FROM now()-? * interval '1 hour') * 1000""", hours)
         jdbc.update("""DELETE FROM pulse_occurrence o WHERE arrival_at<=now()-? * interval '1 hour'
             OR NOT EXISTS (SELECT 1 $ACTIVE)""", hours)

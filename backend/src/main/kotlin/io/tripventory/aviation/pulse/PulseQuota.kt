@@ -46,24 +46,38 @@ class PulseQuota(
             debit.execute {
                 jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", { _, _ -> true }, config.scope)
                 if (id != null && consent.get()?.invoke() != true) return@execute false
+                // Cohort matching affects admission only. It never joins passengers or provider data.
+                val related = if (id == null) emptyList() else jdbc.query(
+                    """SELECT DISTINCT a.occurrence_id FROM pulse_attempt a JOIN pulse_occurrence o ON o.occurrence_id=?
+                       WHERE a.scope=? AND a.attempted_at>now()-interval '744 hours'
+                       AND a.schedule_group=hashtextextended(split_part(o.leg_key,'|',1)||'|'||
+                           split_part(o.leg_key,'|',2)||'|'||split_part(o.leg_key,'|',3),1)
+                       AND a.planned_out BETWEEN o.departure_at-interval '10 minutes' AND o.departure_at+interval '10 minutes'
+                       AND a.planned_in BETWEEN o.arrival_at-interval '10 minutes' AND o.arrival_at+interval '10 minutes'""",
+                    { rs, _ -> rs.getObject(1, UUID::class.java) }, id, config.scope)
+                val cohort = (related + listOfNotNull(id)).distinct().joinToString(",")
                 if (radar && jdbc.queryForObject(
-                    """SELECT count(*) FILTER(WHERE occurrence_id=?) < ?
+                    """SELECT count(*) FILTER(WHERE occurrence_id=ANY(string_to_array(?,',')::uuid[])) < ?
                        AND coalesce(sum(units),0)+?<=? FROM pulse_attempt
                        WHERE scope=? AND operation='RADAR' AND attempted_at>now()-interval '744 hours'""",
-                    Boolean::class.java, id, if (automatic.get() == true) minOf(2, config.radarLimit) else config.radarLimit, charge, config.radarBudget, config.scope) != true
+                    Boolean::class.java, cohort, if (automatic.get() == true) minOf(2, config.radarLimit) else config.radarLimit, charge, config.radarBudget, config.scope) != true
                 ) return@execute false
                 val allowed = jdbc.queryForObject(
                     """SELECT coalesce(sum(units),0)+?<=?
                        AND coalesce(sum(units) FILTER(WHERE attempted_at>now()-interval '24 hours'),0)+?<=?
                        AND coalesce(sum(units) FILTER(WHERE operation=?),0)+?<=?
                        AND coalesce(sum(units) FILTER(WHERE occurrence_id IS NOT NULL),0)+?<=?
-                       AND coalesce(sum(units) FILTER(WHERE occurrence_id IS NOT DISTINCT FROM ?::uuid),0)+?<=?
+                       AND coalesce(sum(units) FILTER(WHERE occurrence_id IS NOT DISTINCT FROM ?::uuid
+                           OR occurrence_id=ANY(string_to_array(?,',')::uuid[])),0)+?<=?
                        FROM pulse_attempt WHERE scope=? AND attempted_at>now()-interval '744 hours'""",
                     Boolean::class.java, charge, config.billing, charge, config.daily, operation, charge, config.perEndpoint,
-                    if (id == null) 0 else charge, config.background, id, charge, if (id == null) config.manual else config.perFlight, config.scope)
+                    if (id == null) 0 else charge, config.background, id, cohort, charge, if (id == null) config.manual else config.perFlight, config.scope)
                 if (allowed == true) jdbc.update(
-                    "INSERT INTO pulse_attempt(scope,operation,occurrence_id,units) VALUES(?,?,?,?)",
-                    config.scope, operation, id, charge)
+                    """INSERT INTO pulse_attempt(scope,operation,occurrence_id,units,schedule_group,planned_out,planned_in)
+                       SELECT ?,?,?,?,hashtextextended(split_part(o.leg_key,'|',1)||'|'||
+                           split_part(o.leg_key,'|',2)||'|'||split_part(o.leg_key,'|',3),1),o.departure_at,o.arrival_at
+                       FROM (SELECT 1) dummy LEFT JOIN pulse_occurrence o ON o.occurrence_id=?""",
+                    config.scope, operation, id, charge, id)
                 allowed
             } == true
         } catch (_: org.springframework.dao.DataAccessException) {

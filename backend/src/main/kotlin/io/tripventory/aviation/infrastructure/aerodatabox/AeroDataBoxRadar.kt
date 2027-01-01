@@ -9,14 +9,15 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
-internal fun AeroDataBoxClient.movements(tail: String, date: LocalDate): List<RadarLegDto> {
+internal fun AeroDataBoxClient.movements(tail: String, date: LocalDate, denied: () -> Unit): List<RadarLegDto> {
     require(registrationKey(tail) == tail)
     val result = get(AeroDataBoxClient.Operation.RADAR, validate = { it == null || it.isArray || it.path("items").isArray },
-        waitForPacing = true) { uri ->
+        waitForPacing = true, onLocalDenial = denied) { uri ->
         uri.path("/flights/reg/{registration}/{date}").queryParam("dateLocalRole", "Both")
             .queryParam("withLocation", true).build(tail, date)
     } ?: return emptyList()
-    return (if (result.isArray) result else result.path("items")).mapNotNull { it.movement(tail) }
+    val fetched = observationTime().toEpochMilli()
+    return (if (result.isArray) result else result.path("items")).mapNotNull { it.movement(tail, fetched) }
 }
 
 private fun JsonNode.label(key: String) = path(key).takeIf { it.isString }?.asString()?.uppercase()
@@ -35,7 +36,7 @@ internal fun JsonNode.radarPosition(): RadarPositionDto? {
     return RadarPositionDto(lat, lon, at, heading)
 }
 
-private fun JsonNode.movement(tail: String): RadarLegDto? {
+private fun JsonNode.movement(tail: String, fetched: Long): RadarLegDto? {
     if (registrationKey(path("aircraft").label("reg")) != tail || label("codeshareStatus") == "ISCODESHARED") return null
     val number = label("number")?.replace(" ", "")?.takeIf { it.matches(Regex("[A-Z0-9]{3,9}")) } ?: return null
     fun JsonNode.port() = path("airport").label("iata")?.takeIf { it.matches(Regex("[A-Z]{3}")) }
@@ -57,22 +58,43 @@ private fun JsonNode.movement(tail: String): RadarLegDto? {
     return RadarLegDto(number, dep.port() ?: return null, arr.port() ?: return null, start,
         arr.path("scheduledTime").millis("utc"), stand, runway, status, millis("lastUpdatedUtc"),
         if (status == "DEPARTED") path("location").radarPosition()?.takeIf {
-            Instant.now().toEpochMilli() - it.reportedAt in 0L until 300000L
-        } else null)
+            it.reportedAt in start.minus(3600000L)..fetched
+        } else null, dep.path("runwayTime").millis("utc")?.takeIf { it <= fetched }, fetched)
 }
 
 internal fun rotation(rows: List<RadarLegDto>, origin: String, start: Instant, fetched: Long): AircraftRadarDto {
-    val legs = rows.filter { (it.departure ?: Long.MIN_VALUE) in start.minusSeconds(172800).toEpochMilli() until start.toEpochMilli() }
-        .distinct().sortedBy { it.departure }.takeLast(5)
-    val last = legs.lastOrNull()
+    val window = start.minusSeconds(172800).toEpochMilli() until start.toEpochMilli()
+    var conflict = false
+    val ordered = rows.filter { (it.departure ?: Long.MIN_VALUE) in window }.map {
+        it.copy(number = it.number.uppercase().filterNot(Char::isWhitespace), from = it.from.uppercase(), to = it.to.uppercase())
+    }.groupBy { listOf(it.number, it.from, it.to, it.departure) }.values.map { versions ->
+        val newest = versions.maxBy { it.updated ?: Long.MIN_VALUE }
+        val tied = versions.filter { it.updated == newest.updated }
+        if (tied.map { it.copy(position = null, fetchedAt = null) }.distinct().size > 1) conflict = true
+        val fix = versions.mapNotNull { it.position }.filter { it.reportedAt <= fetched }.maxByOrNull { it.reportedAt }
+        newest.copy(position = fix.takeIf { newest.status == "DEPARTED" })
+    }.sortedBy { it.takeoff ?: it.departure }
+    val chain = ordered.filter { it.status != "CANCELLED" }
+    val last = chain.lastOrNull()
+    val active = chain.filter { it.status == "DEPARTED" }
+    if (active.size > 1 || chain.zipWithNext().any { (a, b) ->
+            a.departure == b.departure || a.status == "DEPARTED" && b.status != "SCHEDULED" ||
+                (a.stand ?: a.runway ?: Long.MIN_VALUE) > requireNotNull(b.takeoff ?: b.departure)
+        }) conflict = true
+    val breakAt = chain.zipWithNext().indexOfLast { (a, b) -> a.to != b.from || a.status in setOf("DIVERTED", "RETURNED") }
+    val broken = breakAt >= 0 && (breakAt == chain.size - 2 || chain.take(breakAt + 1).any { it.status == "DEPARTED" })
+    val stamp = last?.fetchedAt ?: fetched
     val reason = when {
-        last == null -> "EMPTY"
-        last.to != origin || last.from == origin -> "GAP"
+        conflict -> "CONFLICT"
+        last == null -> if (ordered.isEmpty()) "EMPTY" else "STATUS"
+        broken || last.to != origin || last.from == origin -> "GAP"
         last.status !in setOf("DEPARTED", "ARRIVED", "SCHEDULED") -> "STATUS"
-        legs.dropLast(1).any { it.departure == last.departure || (it.stand ?: it.runway ?: it.departure ?: Long.MIN_VALUE) > requireNotNull(last.departure) } -> "CONFLICT"
         last.updated == null || fetched - requireNotNull(last.updated) !in 0L until 300000L -> "STALE"
         (last.stand ?: last.runway ?: last.scheduledArrival ?: requireNotNull(last.departure)) < fetched - 21600000L -> "HISTORY"
         else -> null
     }
-    return AircraftRadarDto("AERODATABOX", fetched, legs, reason == null, reason)
+    val legs = ordered.takeLast(5)
+    return AircraftRadarDto("AERODATABOX", stamp, legs, reason == null && last in legs, reason,
+        decisionVersion = 1, predecessor = legs.indexOfFirst { it == last }.takeIf { it >= 0 && reason == null },
+        active = legs.indexOfFirst { it == active.singleOrNull() }.takeIf { it >= 0 && !conflict })
 }

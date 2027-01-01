@@ -29,7 +29,7 @@ class AeroDataBoxDetailTimesTest {
             "predictedTime":{"utc":"2024-01-03T03:15Z"}}
     }"""
 
-    private fun lookup(rows: String, plan: Boolean = false): FlightDetailTimesDto? {
+    private fun lookup(rows: String, plan: Boolean = false, target: DetailLeg = leg): FlightDetailTimesDto? {
         val builder = RestClient.builder().baseUrl("https://example.test")
         val server = MockRestServiceServer.bindTo(builder).build()
         server.expect(requestTo("https://example.test/flights/number/ZZ123/2024-01-03?dateLocalRole=Departure&withAircraftImage=true&withLocation=false" + if (plan) "&withFlightPlan=true" else ""))
@@ -38,7 +38,19 @@ class AeroDataBoxDetailTimesTest {
             assertEquals(leg.airportIds, it)
             ZoneId.of("Europe/Madrid") to ZoneId.of("Europe/Helsinki")
         }
-        return provider.lookup(leg).also { server.verify() }
+        return provider.lookup(target).also { server.verify() }
+    }
+
+    @Test fun fiveMinuteShiftIsNotProofOfOperator() {
+        val target = leg.copy(expectedDeparture = Instant.parse("2024-01-02T23:10:00Z"),
+            expectedArrival = Instant.parse("2024-01-03T03:05:00Z"))
+        fun source(role: String) = row.replaceFirst("{", """{"codeshareStatus":"$role","airline":{"iata":"ZZ"},""")
+        assertEquals("MATCH", lookup(source("Unknown"), target = target)?.radarMatch)
+        assertNull(lookup(source("Unknown"), target = target)?.confirmedOperator)
+        assertEquals("ZZ", lookup(source("IsOperator"), target = target)?.confirmedOperator)
+        assertEquals("MARKETING", lookup(source("IsCodeshared"), target = target)?.radarMatch)
+        assertNull(lookup("$row,$row", target = target))
+        assertEquals("SCHEDULE", lookup(row, target = target.copy(expectedDeparture = target.expectedDeparture!!.plusSeconds(600)))?.radarMatch)
     }
 
     @Test

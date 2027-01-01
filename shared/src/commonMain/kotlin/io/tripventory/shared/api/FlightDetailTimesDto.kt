@@ -36,6 +36,8 @@ data class FlightDetailTimesDto(
     val assignmentChanged: Boolean = false,
     val providerDepartureUtc: String? = null,
     val confirmedOperator: String? = null,
+    val radarMatch: String? = null,
+    val radarPending: Boolean = false,
 )
 
 @Serializable

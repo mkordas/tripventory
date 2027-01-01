@@ -29,9 +29,10 @@ class FlightDetailTimesTest {
     private val saved = DateOnlyFlight(id, owner, "SYNTH", "zz 123", "ZZ", "BCN", "HEL", date, date, Instant.EPOCH)
     private val calls = AtomicInteger()
     private var expectedArrival: Instant? = null
+    private var expectedDeparture: Instant? = null
     private val expected = FlightDetailTimesDto(scheduledDeparture = "2024-01-03T00:05")
     private val service = FlightDetailTimes(flights, listOf(FlightDetailTimesProvider { leg ->
-        assertEquals(DetailLeg("ZZ123", date, "BCN", "HEL", airports, expectedArrival = expectedArrival), leg)
+        assertEquals(DetailLeg("ZZ123", date, "BCN", "HEL", airports, expectedArrival = expectedArrival, expectedDeparture = expectedDeparture), leg)
         calls.incrementAndGet()
         expected
     }))
@@ -110,6 +111,7 @@ class FlightDetailTimesTest {
             FlightTime.resolve(date.atTime(8, 0), java.time.ZoneOffset.UTC),
             FlightTime.resolve(date.atTime(11, 0), java.time.ZoneOffset.UTC), null, "SYNTH")
         expectedArrival = candidate.scheduledArrival.instant
+        expectedDeparture = candidate.scheduledDeparture.instant
         val before = FlightActivity(id, owner, candidate, FlightStatus.PLANNED, Instant.EPOCH, rowVersion = 3)
         val after = before.copy(rowVersion = 4)
         `when`(flights.scheduledAirportIds(owner, id)).thenReturn(airports)

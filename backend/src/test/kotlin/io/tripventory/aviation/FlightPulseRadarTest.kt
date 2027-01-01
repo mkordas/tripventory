@@ -20,6 +20,23 @@ class FlightPulseRadarTest {
         assertEquals(0.0, fix("""{"lat":0,"lon":11,"reportedAtUtc":"$at"}""")?.latitude)
     }
 
+    @Test fun correctionsAndContinuityBeforeTruncation() {
+        val start = Instant.parse("2030-10-27T01:30:00Z")
+        val fetched = start.minusSeconds(1800).toEpochMilli()
+        val chain = listOf("MXP", "WAW", "MXP", "BIO", "MXP").zipWithNext().mapIndexed { i, (from, to) ->
+            val at = fetched - (4 - i) * 7200000L
+            RadarLegDto("ZZ101", from, to, at, stand = at + 5400000, status = "ARRIVED", updated = fetched)
+        }
+        val newer = chain.last().copy(stand = fetched - 1000)
+        val decision = rotation(chain.dropLast(1) + chain.last().copy(updated = fetched - 500) + newer, "MXP", start, fetched)
+        assertTrue(decision.inbound)
+        assertEquals(chain.dropLast(1) + newer, decision.legs)
+        assertFalse(rotation(chain + newer.copy(number = "ZZ102"), "MXP", start, fetched).inbound)
+        assertFalse(rotation(chain.dropLast(1) + newer.copy(from = "WAW"), "MXP", start, fetched).inbound)
+        assertTrue(rotation(chain.dropLast(1) + newer.copy(status = "DEPARTED", stand = start.plusSeconds(600).toEpochMilli()),
+            "MXP", start, fetched).inbound)
+    }
+
     @Test
     fun observationsSurviveGapsAndExcludeOwnAndFutureFlights() {
         val start = Instant.parse("2030-10-27T01:30:00Z")
@@ -32,7 +49,8 @@ class FlightPulseRadarTest {
         assertEquals(1, radar(leg(1), leg(1)).legs.size)
         val rows = radar(*(1..8).map(::leg).toTypedArray())
         assertEquals((5 downTo 1).map(::leg), rows.legs)
-        assertTrue(rows.inbound)
+        assertFalse(rows.inbound)
+        assertEquals("CONFLICT", rows.reason)
         assertNull(rows.legs.last().stand)
         assertEquals("CONFLICT", radar(leg(1), leg(1).copy(number = "ZZ999")).reason)
         val gap = radar(leg(2), leg(1).copy(to = "FRA"))

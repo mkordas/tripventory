@@ -121,6 +121,32 @@ class FlightPulseIntegrationTest {
     }
 
     @Test
+    fun assignmentSurvivesMissingSnapshotWithoutExtendingItsAge() {
+        val start = Instant.now().plusSeconds(3600)
+        val id = createTimedFlight(user, departureInstant = start, arrivalInstant = start.plusSeconds(5400))
+        store.save(user, id, PulseSaveDto(store.detail(user, id, null).segmentVersion, 0, PulsePreferencesDto(enabled = true)))
+        val first = requireNotNull(worker.claim())
+        fun update(tail: String?, job: PulseLease? = null): FlightDetailTimesDto {
+            if (job == null) jdbc.update("UPDATE pulse_occurrence SET due_at=now(),valid_until=now() WHERE occurrence_id=?", first.occurrence)
+            val lease = job ?: requireNotNull(worker.claim())
+            worker.finish(lease, FlightDetailTimesDto(segmentVersion = lease.version, registration = tail,
+                providerDepartureUtc = start.toString(), receivedAtUtc = Instant.now().toString()))
+            return requireNotNull(store.detail(user, id, null).reading)
+        }
+        val a = update("SYN-A", first)
+        assertFalse(a.assignmentChanged)
+        assertEquals(a.assignedAt, update(null).assignedAt)
+        val b = update("SYN-B")
+        assertTrue(b.assignmentChanged)
+        assertFalse(update("SYNB").assignmentChanged)
+        val again = update("SYN-A")
+        assertTrue(again.assignmentRevision > b.assignmentRevision)
+        assertEquals(again, update("SYN-C", first))
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM pulse_change WHERE occurrence_id=? AND field='TAIL'",
+            Int::class.java, first.occurrence))
+    }
+
+    @Test
     fun sharedReadAndLeaseFencing() {
         val start = Instant.now().plusSeconds(3600)
         fun watch(owner: UUID): UUID {
@@ -255,6 +281,94 @@ class FlightPulseIntegrationTest {
     @Autowired private lateinit var flights: io.tripventory.aviation.application.FlightActivityRepository
 
     @Test
+    fun coldConcurrentWatchersUseOneHttpPair() {
+        val cfg = PulseConfig().apply {
+            monitoring = true
+            sharedUseApproved = true
+            retentionHours = 2
+            entitlement = true
+            scope = "test-" + UUID.randomUUID().toString().take(12)
+            daily = 100
+            billing = 200
+            background = 60
+            perEndpoint = 50
+            perFlight = 20
+            manual = 10
+            radarBudget = 30
+            radarUnits = 2
+            tierTwoUnits = 2
+            radar = true
+        }
+        val env = MockEnvironment().withProperty("tripventory.flight.aerodatabox.enabled", "true")
+        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        val start = now.plusSeconds(7200).truncatedTo(ChronoUnit.MINUTES)
+        val end = start.plusSeconds(5400)
+        val watchers = listOf(user, otherUser).map { owner ->
+            val id = createTimedFlight(owner, departureInstant = start, arrivalInstant = end)
+            val version = store.detail(owner, id, null).segmentVersion
+            store.save(owner, id, PulseSaveDto(version, 0, PulsePreferencesDto(enabled = true)))
+            owner to id
+        }
+        val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+        val number = java.util.concurrent.atomic.AtomicInteger()
+        val registration = java.util.concurrent.atomic.AtomicInteger()
+        server.createContext("/flights/") { exchange ->
+            val body = when {
+                exchange.requestURI.path.startsWith("/flights/number/LH1363/") -> {
+                    number.incrementAndGet()
+                    """[{"number":"LH1363","aircraft":{"reg":"SYN-TH"},"codeshareStatus":"Unknown",
+                        "departure":{"airport":{"iata":"KRK"},"scheduledTime":{"utc":"$start"}},
+                        "arrival":{"airport":{"iata":"FRA"},"scheduledTime":{"utc":"$end"}}}]"""
+                }
+                exchange.requestURI.path.startsWith("/flights/reg/SYNTH/") -> {
+                    registration.incrementAndGet()
+                    Thread.sleep(250)
+                    """[{"number":"ZZ111","aircraft":{"reg":"SYNTH"},"status":"EnRoute",
+                        "location":{"lat":50.1,"lon":12.3,"reportedAtUtc":"${now.minusSeconds(8)}"},
+                        "lastUpdatedUtc":"${now.minusSeconds(1380)}","departure":{"airport":{"iata":"FRA"},"scheduledTime":{"utc":"${now.minusSeconds(2000)}"}},
+                        "arrival":{"airport":{"iata":"KRK"},"scheduledTime":{"utc":"${start.minusSeconds(1800)}"}}}]"""
+                }
+                else -> "[]"
+            }.toByteArray()
+            exchange.responseHeaders.set("Content-Type","application/json")
+            exchange.sendResponseHeaders(200, body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+        }
+        server.start()
+        try {
+            val readers = List(2) {
+                val quota = PulseQuota(cfg, jdbc, transactionManager, env)
+                val api = fakeAeroDataBoxClient(RestClient.builder().baseUrl("http://127.0.0.1:${server.address.port}").build())
+                api.sharedBudget = quota::reserve
+                val provider = AeroDataBoxDetailTimes(api) { ZoneId.of("Europe/Warsaw") to ZoneId.of("Europe/Berlin") }
+                PulseWorker(jdbc, org.springframework.transaction.support.TransactionTemplate(transactionManager), cfg, quota,
+                    io.tripventory.aviation.application.FlightDetailTimes(flights, listOf(provider)),
+                    PulseRadar(jdbc, cfg, io.micrometer.core.instrument.simple.SimpleMeterRegistry(), api))
+            }
+            val barrier = java.util.concurrent.CyclicBarrier(50)
+            val results = Executors.newFixedThreadPool(50).use { pool ->
+                List(50) { index -> pool.submit<FlightDetailTimesDto> {
+                    val (owner, id) = watchers[index % 2]
+                    barrier.await(20, java.util.concurrent.TimeUnit.SECONDS)
+                    readers[index % 2].manual(owner, id)
+                } }.map { it.get(30, java.util.concurrent.TimeUnit.SECONDS) }
+            }
+            assertEquals(1, number.get())
+            assertEquals(1, registration.get())
+            assertEquals(50, results.count { it.radar?.reason == "STALE" && it.forecast == null &&
+                it.radar?.legs?.singleOrNull()?.position?.reportedAt == now.minusSeconds(8).toEpochMilli() })
+            assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM pulse_attempt WHERE scope=?", Int::class.java, cfg.scope))
+            assertEquals(4, jdbc.queryForObject("SELECT sum(units) FROM pulse_attempt WHERE scope=?", Int::class.java, cfg.scope))
+            jdbc.update("UPDATE pulse_occurrence SET valid_until=now()-interval '1 second'")
+            val history = store.batch(otherUser).flights.single().reading
+            assertEquals("HISTORY", history?.radar?.reason)
+            assertEquals(results.first().radar?.observed, history?.radar?.observed)
+            assertNull(history?.forecast)
+            assertNull(history?.departure)
+        } finally { server.stop(0) }
+    }
+
+    @Test
     fun numberToRegistrationToSharedReading() {
         val cfg = PulseConfig().apply {
             monitoring = true
@@ -342,6 +456,12 @@ class FlightPulseIntegrationTest {
             } }
             assertEquals(4, attempts.count { it.get() })
         }
+        val shifted = UUID.randomUUID()
+        jdbc.update("""INSERT INTO pulse_occurrence(occurrence_id,leg_key,departure_at,arrival_at,due_at)
+            SELECT ?,leg_key||'|shift',departure_at+interval '5 minutes',arrival_at+interval '5 minutes',now()
+            FROM pulse_occurrence WHERE occurrence_id=?""", shifted, occurrence)
+        val replica = replicas.first()
+        assertFalse(replica.monitor(shifted) { replica.reserve("RADAR", 1) })
         assertEquals(10, jdbc.queryForObject("SELECT sum(units) FROM pulse_attempt WHERE scope=? AND operation='RADAR'",
             Int::class.java, cfg.scope))
     }
