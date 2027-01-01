@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-pompeii",
+    "svgSha256": "cff01851b66feb796e193b6d0958d74a79e365b53a71d6d3a5ac9e8b4d9c338a",
+    "placeSha256": "75374bee0b912ba41a44c3aeea2f1c49aef9638897018e485d6db00fa915394a",
+    "briefSha256": "742742365f46e4f553a3c4520309f757e92f74b0eb1b78dec7837905ff250d7e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d7d1961f7c5c84e11c4ff6c2a6be62002f38ccada0559dbf30d372c7f383c28d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8443496801705757,
+        "nearestArtKey": "sight-trevi-fountain",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "roofless Roman street framing the broad summit of Vesuvius",
+            "irregular paved roadway between raised kerbs",
+            "broken walls with fluted stone stumps at right"
+        ],
+        "notes": "The roofless street frames the broad summit of Vesuvius. Raised kerbs flank irregular paving and a dark vertical groove divides each pale column stump beside the broken right wall.",
+        "inputBinding": [
+            "cff01851b66feb796e193b6d0958d74a79e365b53a71d6d3a5ac9e8b4d9c338a",
+            "75374bee0b912ba41a44c3aeea2f1c49aef9638897018e485d6db00fa915394a",
+            "742742365f46e4f553a3c4520309f757e92f74b0eb1b78dec7837905ff250d7e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d7d1961f7c5c84e11c4ff6c2a6be62002f38ccada0559dbf30d372c7f383c28d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Amalfi Coast stacked waterfront houses below a sheer rock face",
+                    "roofless Roman street framing the broad summit of Vesuvius",
+                    "ancient irregular basalt road slabs receding into distance",
+                    "stacked pale arches between round towers",
+                    "long descending sequence of rectangular pools"
+                ],
+                "selectedCandidate": "roofless Roman street framing the broad summit of Vesuvius",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "roofless Roman street framing the broad summit of Vesuvius",
+                "inputBinding": [
+                    "cff01851b66feb796e193b6d0958d74a79e365b53a71d6d3a5ac9e8b4d9c338a",
+                    "75374bee0b912ba41a44c3aeea2f1c49aef9638897018e485d6db00fa915394a",
+                    "742742365f46e4f553a3c4520309f757e92f74b0eb1b78dec7837905ff250d7e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d7d1961f7c5c84e11c4ff6c2a6be62002f38ccada0559dbf30d372c7f383c28d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "712e8a7b10d6e6db67a5faf98fd873e1a977dc799792486dfe431b6d3fce22c6"
+            }
+        ]
+    }
+}
