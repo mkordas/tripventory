@@ -44,6 +44,66 @@ class AtlasStoreTest {
     }
 
     @Test
+    fun disconnectedBrowserDoesNotFetchAnyResourceAndReconnectRetries() = runTest {
+        var online = false
+        val reads = mutableListOf<String>()
+        val store = AtlasStore(this, { path -> reads += path; folder.resolve(path).readBytes() }, needsNetwork = true, online = { online })
+        repeat(5) {
+            store.request(listOf(tile))
+            store.loadLabels()
+            store.loadWaters()
+        }
+        testScheduler.advanceUntilIdle()
+        assertTrue(reads.isEmpty(), "Offline must not even request atlas index or optional vectors")
+        online = true
+        store.request(listOf(tile))
+        store.loadLabels()
+        store.loadWaters()
+        waitFor { store.lines(tile) != null }
+        assertTrue(reads.containsAll(listOf("index.txt", tile.path, "vector/labels.bin", "vector/waters.bin")))
+        online = false
+        val previous = reads.toList()
+        store.request(listOf(AtlasKey(AtlasKind.LINES_NEAR, 9, 5)))
+        store.loadLabels()
+        store.loadWaters()
+        testScheduler.advanceUntilIdle()
+        assertEquals(previous, reads)
+        assertNotNull(store.lines(tile), "Previously decoded tile stays available offline")
+        store.close()
+    }
+
+    @Test
+    fun disconnectCancelsQueuedBrowserReadsBeforeTheyReachTheNetwork() = runTest {
+        var online = true
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val reads = mutableListOf<String>()
+        val keys = (8..11).map { AtlasKey(AtlasKind.LINES_NEAR, it, 5) }
+        val store = AtlasStore(this, { path ->
+            reads += path
+            if (path != "index.txt") gate.await()
+            folder.resolve(path).readBytes()
+        }, needsNetwork = true, online = { online })
+        try {
+            store.request(keys)
+            testScheduler.runCurrent()
+            assertEquals(2, reads.count { it != "index.txt" }, "Only the two admitted reads may start")
+            val before = reads.toList()
+            online = false
+            store.request(keys)
+            gate.complete(Unit)
+            testScheduler.advanceUntilIdle()
+            assertEquals(before, reads, "Queued reads must not start after disconnect")
+            assertTrue(keys.none(store::loading))
+            online = true
+            store.request(keys)
+            waitFor { store.lines(tile) != null }
+            assertNotNull(store.lines(tile))
+        } finally {
+            store.close()
+        }
+    }
+
+    @Test
     fun aBrokenTileIsReadOnce() = runTest {
         val asked = mutableListOf<String>()
         val store = AtlasStore(this, { path ->

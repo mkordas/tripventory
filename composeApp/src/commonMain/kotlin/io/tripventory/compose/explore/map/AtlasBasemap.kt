@@ -199,12 +199,14 @@ fun AtlasBasemap(
     DisposableEffect(store) { onDispose { sheet.clear(); store.close() } }
     // A browser fetches the tiles. When the connection returns it asks again for those it missed.
     val disconnected by OfflineMode.disconnected.collectAsState()
+    val overlay = AtlasOverlay(visibleRings, visitedCountryKeys, store.waters, visitedPlaceIds, camera.density)
     if (!labelsOnly) {
-        val overlay = AtlasOverlay(visibleRings, visitedCountryKeys, store.waters, visitedPlaceIds, camera.density)
         LaunchedEffect(sheet, camera) { sheet.followZoom(camera) }
         LaunchedEffect(sheet, camera, overlay, disconnected) { sheet.paint(camera, overlay) }
-        LaunchedEffect(store, disconnected) { retryUntil { store.loadLabels(); store.labels.isNotEmpty() } }
-        LaunchedEffect(store, visitedPlaceIds.isEmpty(), disconnected) { if (visitedPlaceIds.isNotEmpty()) retryUntil { store.loadWaters(); store.waters.isNotEmpty() } }
+        LaunchedEffect(store, disconnected) { if (store.reachable) retryUntil { store.loadLabels(); store.labels.isNotEmpty() } }
+        LaunchedEffect(store, visitedPlaceIds.isEmpty(), disconnected) { if (store.reachable && visitedPlaceIds.isNotEmpty()) retryUntil { store.loadWaters(); store.waters.isNotEmpty() } }
+    } else {
+        LaunchedEffect(store, sheet) { sheet.clear(); store.close() }
     }
 
     Canvas(modifier = modifier) {
@@ -215,10 +217,11 @@ fun AtlasBasemap(
         val painted = !labelsOnly && store.painted
         if (painted) {
             with(sheet) {
-                drawSheet(frame, camera.covered) {
+                drawSheet(frame, camera.covered, overlay) {
                     drawAtlasGround(frame, store, AtlasPlan(AtlasKind.WORLD_2, near = false, lines = null, points = false)) {
                         drawVisitedCountries(frame, geometry, visitedCountryKeys, copies, onLand = false)
                     }
+                    drawVisitedWaters(frame, store.waters, visitedPlaceIds, copies)
                 }
             }
         } else if (!labelsOnly) drawAtlasBasemap(

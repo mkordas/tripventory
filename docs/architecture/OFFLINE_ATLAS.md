@@ -1,6 +1,6 @@
 # Offline atlas
 
-The world map that is always on the device. `AtlasBasemap` draws it in Explore, in the sight map, in flight and below every online map. It needs no network and never asks for one. The owner asked for it on 2027-01-01 with a budget of 15–20 MB and a premium dark look.
+The world map that is always on the device. `AtlasBasemap` draws it in Explore, in the sight map, in flight and below every online map. Its packaged resources need no network on native devices; a browser reads same-origin resources when connected and never requests them while offline. The owner asked for it on 2027-01-01 with a budget of 15–20 MB and a premium dark look.
 
 ## What is in it
 
@@ -43,7 +43,7 @@ A quiet night atlas. First the eye finds the country, its main cities and the tr
 - `AtlasPlan` chooses the tiles. Pictures share the memory budget of all maps (`mapImages`). When live map tiles cover the whole view, `MapCameraState.covered` is set and the atlas keeps only a coarse picture.
 - The map is painted once in square pieces of 192 dp (`AtlasSheet`). While it moves, the pieces only change place; while the zoom changes, they are stretched until it rests. Names are drawn in every frame.
 - All painting runs on one background lane. A Compose `Path` must not be drawn by two threads, even read-only: it can crash the app.
-- The picture of the whole world is always kept and stands in for what is not painted yet. The store asks only for the tiles of unfinished pieces, so large screens stay within the picture budget. The pieces come on top of it: about the size of the view at 4 bytes a pixel and a third, twice that for a moment when the zoom changes. That is 15 to 50 MB on a phone, depending on the size of the map and the density.
+- The picture of the whole world is always kept and stands in for what is not painted yet. The store asks only for the tiles of unfinished pieces, so large screens stay within the picture budget. Painted pieces reserve up to a quarter of the same shared image budget, including the previous zoom and the piece being painted. Large or high-density views sample the pieces more coarsely instead of exceeding that limit. Source bitmaps reserve their maximum dimensions before decoding; a painting snapshot keeps its source reservations until the graphics lane returns, even if a cached tile was evicted meanwhile.
 - Lines are kept in small parts (`AtlasPart`). Only parts in view are drawn, without points closer than about 0.8 dp.
 - In a browser the tiles come over the network. A tile that could not be fetched is asked for again after 15 seconds, when the view changes or when the connection returns. A broken one is read once. Without a connection nothing is asked for; up to 8 MB of files already fetched are kept for that, and places never seen before show the outlines of the countries.
 - Until the atlas is read, or if it cannot be read, the flat drawing of the countries is shown.
