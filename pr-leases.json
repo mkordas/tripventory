@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1287": {
+      "owner": "dot-b0008-esim-single-flight",
+      "expectedHead": "cab99a8a451d996eb64610399e5f2ab9c6700d91",
+      "baseHead": "c5f49848befb9ff6a99161c344826ed3b20f658e",
+      "leaseUntil": "2027-01-01T23:19:53.884Z"
+    }
+  }
 }
