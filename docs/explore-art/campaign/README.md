@@ -41,7 +41,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 29 | TV-865 | unesco-natural/03 | 40 | 40 | 40 | 40 | 16 | [16 approved, 24 pending](29/approval-G5-02.json) · [Ticket](../../implementation/status/TV-865.md) |
 | 30 | TV-866 | unesco-natural/04 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-866.md) |
 | 31 | TV-867 | unesco-natural/05 | 38 | 38 | 38 | 38 | 3 | [Awaiting owner review](../../implementation/status/TV-867.md) |
-| 32 | TV-868 | unesco-natural/06 | 40 | 0 | 0 | 0 | 0 | Pending |
+| 32 | TV-868 | unesco-natural/06 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-868.md) |
 | 33 | TV-872 | unesco-cultural/19 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 34 | TV-873 | unesco-cultural/20 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 35 | TV-874 | unesco-cultural/21 | 39 | 0 | 0 | 0 | 0 | Pending |
@@ -495,3 +495,7 @@ The revised Pariou crater, solid basalt column caps, peat pool edges and Iluliss
 - 73 JVM tests passed. The preview resolves 1115 keys and opens 135 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv867-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Reworked Salina’s broken crest, the dark surface of Black Lake and the mist at 48 dp. Reframed Madeira around an old laurel, restored the branching Danube beneath a pelican and added Etna’s drifting ash column from the documented 2021 eruption. All three passed on the second blind attempt. The earlier 30 shards passed validation. JVM map and detail cases cover Plitvice, Białowieża, Baikal and Redwood.
+
+## TV-868
+
+Preparing 40 new drawings.
