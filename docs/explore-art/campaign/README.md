@@ -40,7 +40,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 28 | TV-864 | unesco-natural/02 | 40 | 40 | 40 | 40 | 40 | [Approved](28/approval.json) · [Ticket](../../implementation/status/TV-864.md) |
 | 29 | TV-865 | unesco-natural/03 | 40 | 40 | 40 | 40 | 16 | [16 approved, 24 pending](29/approval-G5-02.json) · [Ticket](../../implementation/status/TV-865.md) |
 | 30 | TV-866 | unesco-natural/04 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-866.md) |
-| 31 | TV-867 | unesco-natural/05 | 38 | 3 | 3 | 3 | 3 | Pending |
+| 31 | TV-867 | unesco-natural/05 | 38 | 3 | 3 | 3 | 3 | [In progress](../../implementation/status/TV-867.md) |
 | 32 | TV-868 | unesco-natural/06 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 33 | TV-872 | unesco-cultural/19 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 34 | TV-873 | unesco-cultural/20 | 39 | 0 | 0 | 0 | 0 | Pending |
@@ -484,3 +484,7 @@ Review evidence is filed under the numbered directories in this campaign. No mer
 - 73 JVM tests passed. The preview resolves 1077 keys and opens 131 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv866-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 The revised Pariou crater, solid basalt column caps, peat pool edges and Ilulissat shoreline survive reduction. Eleven initial factual misses led to changes including reed beds, shale and fjord shores at ICON size. Teide was mistaken for Etna seven times. The final view pairs the low summit with flowering Echium wildpretii. An independent reviewer identified the plant and chose Teide. Earlier attempts remain in the record. All earlier 29 shards passed validation. JVM map and detail previews cover the Pamir, Dinosaur Provincial Park, Messel and Ilulissat.
+
+## TV-867
+
+Preparing 35 new drawings.
