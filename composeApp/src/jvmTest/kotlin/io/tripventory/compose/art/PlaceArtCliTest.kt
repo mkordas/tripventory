@@ -1,13 +1,20 @@
 package io.tripventory.compose.art
 
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.file.Files
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+@OptIn(InternalComposeUiApi::class)
 class PlaceArtCliTest {
+    /** Without it the result depends on which test class ran before this one. */
+    @BeforeTest fun setup() { registerSkikoComposeImplementation() }
+
     private val lenientJson = Json { ignoreUnknownKeys = true }
 
     @Test
