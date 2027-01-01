@@ -169,6 +169,13 @@ These sources are not named in catalogue headers but are included in the registe
 - **Attribution:** NOAA National Centers for Environmental Information, ETOPO 2022 15 Arc-Second Global Relief Model, doi:10.25921/fd45-gt74
 - **Where shown:** Heights and depths behind the painted relief of the [offline atlas](../architecture/OFFLINE_ATLAS.md) (`files/atlas/relief`).
 
+### `hydroatlas`
+
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the compendium and for the discharge column, per its technical documentation (section 4.1) and the sheet H01 of its catalogue. Read on 2027-01-01. HydroRIVERS itself has another licence with duties towards end users and is not used.
+- **URL:** https://www.hydrosheds.org/hydroatlas
+- **Attribution:** Linke et al. (2019), HydroATLAS v1.0, doi:10.1038/s41597-019-0300-6; river network: Lehner and Grill (2013); discharge: WaterGAP v2.2, Döll et al. (2003)
+- **Where shown:** Widths of all rivers, the finer river network of Poland, the United Kingdom, Italy and Germany, and ten courses of the river collections in the [offline atlas](../architecture/OFFLINE_ATLAS.md) (`files/atlas/vector`). Changed: selected, smoothed, simplified, discharge turned into width.
+
 ### `nasa_earth_observatory`
 
 - **Licence:** [NASA images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/): NASA content, including texture maps for 3D models, is generally not subject to copyright in the United States. Factual use that does not imply endorsement needs no explicit permission; commercial use must not convey NASA's endorsement; NASA is to be credited. NASA does not call its imagery public domain, and its insignia is protected: none is bundled. Read on 2026-12-24; the owner should accept these terms before a commercial release.

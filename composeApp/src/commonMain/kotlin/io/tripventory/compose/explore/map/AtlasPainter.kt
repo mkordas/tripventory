@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -40,8 +43,8 @@ internal object AtlasInk {
     val ice = Color(0x24CFE2F5)
     val reef = Color(0xFF2F8F8C)
     val town = Color(0x38E8B568)
-    val road = Color(0xC4C79355)
-    val roadEdge = Color(0x8C0A1017)
+    val road = Color(0x9EBA8A54)
+    val roadEdge = Color(0x730A1017)
     val rail = Color(0x528FA0B5)
     val border = Color(0xB8B7BACF)
     val borderHalo = Color(0x1F9DA3CC)
@@ -63,9 +66,9 @@ internal object AtlasInk {
 /** Water as it looks from a boat, calmed for the dark map: clear blue, lowland green, alpine emerald, rock flour, silt, loess, blackwater, salt. */
 internal val WaterTone.ink: Color
     get() = when (this) {
-        WaterTone.BLUE -> Color(0xFF4A83A8)
-        WaterTone.GREEN -> Color(0xFF5F9479)
-        WaterTone.EMERALD -> Color(0xFF2FA587)
+        WaterTone.BLUE -> Color(0xFF4F8DB5)
+        WaterTone.GREEN -> Color(0xFF6BA88C)
+        WaterTone.EMERALD -> Color(0xFF35B595)
         WaterTone.MILKY -> Color(0xFF7FB3B5)
         WaterTone.SILT -> Color(0xFFA48A5C)
         WaterTone.OCHRE -> Color(0xFFBF8E3C)
@@ -82,6 +85,9 @@ internal class AtlasFrame(val camera: MapCameraState, val width: Float, val heig
     val zoom: Double = camera.zoom
     private val left = MapCameraState.lonToMercatorX(camera.center.lon) * world - width / 2.0
     private val top = MapCameraState.latToMercatorY(camera.center.lat) * world - height / 2.0
+
+    /** Metres on the ground under one dp in the middle of the view. */
+    fun metresPerDp(density: Float): Double = EQUATOR_M * cos(camera.center.lat * PI / 180) * density / world
 
     fun x(unit: Double, copy: Int): Float = ((unit + copy) * world - left).toFloat()
     fun y(unit: Double): Float = (unit * world - top).toFloat()
@@ -181,8 +187,20 @@ internal fun DrawScope.drawAtlasGround(frame: AtlasFrame, store: AtlasStore, pla
 
 private val SHALLOWS = listOf(18f to 0.05f, 12f to 0.06f, 7f to 0.09f, 3.4f to 0.16f)
 
+private const val EQUATOR_M = 40_075_016.7
+
 /** Lines from the widest view that shows them. The smaller the river, the closer one must look. */
 internal fun showsRiver(rank: Int, zoom: Double): Boolean = rank <= (zoom - 1.0) * 1.6
+
+/**
+ * Width of a river on the screen, in dp. Close by it is the true one. From afar a true river would be thinner than a hair, so a
+ * symbol takes over that still grows with the river: a power of the width, as in the law the width itself comes from.
+ */
+internal fun riverWidth(widthM: Float, zoom: Double, metresPerDp: Double): Float {
+    val symbol = (0.24 + 0.095 * zoom) * (widthM / 30.0).pow(0.38)
+    return hypot(widthM / metresPerDp, symbol).coerceAtLeast(0.35).toFloat()
+}
+
 internal fun showsLake(rank: Int, zoom: Double): Boolean = rank <= (zoom - 0.6) * 1.5
 internal fun showsRoad(rank: Int, zoom: Double): Boolean = zoom >= when (rank) { 0 -> 5.2; 1 -> 6.4; else -> 7.4 }
 
@@ -198,10 +216,9 @@ internal fun DrawScope.drawAtlasLines(frame: AtlasFrame, store: AtlasStore, kind
     }
     val growth = (0.5 + zoom / 9.0).toFloat().coerceAtMost(1.9f)
     if (near) pass(AtlasLayer.REEF) { shape, dp -> drawPath(shape.line, AtlasInk.reef, style = round(0.8f * dp)) }
+    val metres = frame.metresPerDp(density)
     pass(AtlasLayer.RIVER) { shape, dp ->
-        if (showsRiver(shape.rank, zoom)) {
-            drawPath(shape.line, shape.tone.ink, style = round(((2.3f - 0.17f * shape.rank) * growth * 0.8f).coerceAtLeast(0.45f) * dp))
-        }
+        if (showsRiver(shape.rank, zoom)) drawPath(shape.line, shape.tone.ink, style = round(riverWidth(shape.widthM, zoom, metres) * dp))
     }
     pass(AtlasLayer.LAKE) { shape, dp ->
         if (showsLake(shape.rank, zoom)) {
@@ -225,7 +242,8 @@ internal fun DrawScope.drawAtlasLines(frame: AtlasFrame, store: AtlasStore, kind
     }
 }
 
-private val GLOW = listOf(5.5f to 0.14f, 3.6f to 0.24f, 2f to 0.5f)
+/** Dp added to the width, and the strength there. */
+private val GLOW = listOf(7f to 0.12f, 4.2f to 0.20f, 1.8f to 0.42f)
 
 /** Lights up the rivers and lakes the traveller has visited, along their whole course. */
 internal fun DrawScope.drawVisitedWaters(frame: AtlasFrame, waters: List<AtlasWater>, visited: Set<String>, copies: List<Int>) {
@@ -234,7 +252,8 @@ internal fun DrawScope.drawVisitedWaters(frame: AtlasFrame, waters: List<AtlasWa
     if (lit.isEmpty()) return
     val scale = (frame.world / ATLAS_WATER_UNITS).toFloat()
     val unit = density / scale
-    val width = (1.1 + frame.zoom * 0.28).toFloat().coerceAtMost(3.4f)
+    val metres = frame.metresPerDp(density)
+    val shore = (0.7 + frame.zoom * 0.16).toFloat().coerceAtMost(2f)
     for (copy in copies) withTransform({
         translate(frame.x(0.0, copy), frame.y(0.0))
         scale(scale, scale, pivot = Offset.Zero)
@@ -242,13 +261,18 @@ internal fun DrawScope.drawVisitedWaters(frame: AtlasFrame, waters: List<AtlasWa
         for (water in lit) {
             val body = water.tone.ink
             val light = water.tone.lit
-            water.path?.let { path ->
-                if (water.lake) drawPath(path, body, 0.35f)
-                for ((spread, alpha) in GLOW) drawPath(path, body, alpha, round(width * spread * unit))
-                drawPath(path, light, style = round(width * (if (water.lake) 0.6f else 1f) * unit))
+            // All light first: the brighter course on top hides the joints between the widths.
+            for (reach in water.reaches) {
+                val width = if (water.lake) shore else riverWidth(reach.widthM, frame.zoom, metres) * 1.25f + 0.5f
+                if (water.lake) drawPath(reach.path, body, 0.35f)
+                for ((spread, alpha) in GLOW) drawPath(reach.path, body, alpha, Stroke((width + spread) * unit, join = StrokeJoin.Round))
+            }
+            for (reach in water.reaches) {
+                val width = if (water.lake) shore else riverWidth(reach.widthM, frame.zoom, metres) * 1.25f + 0.5f
+                drawPath(reach.path, light, style = round(width * unit))
             }
             for ((x, y) in water.points) {
-                for ((spread, alpha) in GLOW) drawCircle(body, width * spread * unit, Offset(x, y), alpha)
+                for ((spread, alpha) in GLOW) drawCircle(body, (3f + spread) * unit, Offset(x, y), alpha)
                 drawCircle(light, 3f * unit, Offset(x, y))
             }
         }

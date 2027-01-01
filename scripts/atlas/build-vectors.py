@@ -117,15 +117,21 @@ def tones():
     return code
 
 
+def courses():
+    """Rivers of build-rivers.py, cut where their width changes."""
+    with np.load(SRC / "rivers.npz") as z:
+        r = {k: z[k] for k in z.files}
+    return shapely.linestrings(r["points"], indices=np.repeat(np.arange(len(r["rank"])), np.diff(r["starts"]))), r
+
+
 def sources():
     """Every layer as (code, class, geometry in the unit square)."""
     layers, tone = [], tones()
 
-    def coloured(f):
+    def coloured(rank, ids, names, other=0):
         """The class of a water holds its rank in the lower half of the byte and its colour in the upper half."""
-        rank = np.clip(f["scalerank"].astype(float), 0, 12).astype(int)
-        ids = f.get("wikidataid", [""] * len(rank))
-        return rank + 16 * np.array([tone.get(clean(i)) or (0 if clean(i) else tone.get(clean(n), 0)) for i, n in zip(ids, f["name"])])
+        listed = np.array([tone.get(clean(i), 0) or (0 if clean(i) else tone.get(clean(n), 0)) for i, n in zip(ids, names)])
+        return rank + 16 * np.where(listed > 0, listed, np.maximum(other, 0))
 
     def add(code, geometry, classes):
         layers.append((code, np.asarray(classes, dtype=int), project(geometry)))
@@ -134,14 +140,14 @@ def sources():
     add(LAND, land, np.zeros(len(land)))
     for name in ("ne_10m_lakes", "ne_10m_lakes_europe", "ne_10m_lakes_north_america"):
         g, f = read(name)
-        add(LAKE, g, coloured(f))
+        add(LAKE, g, coloured(np.clip(f["scalerank"].astype(float), 0, 12).astype(int), f.get("wikidataid", [""] * len(g)), f["name"]))
     for code, name in ((ICE, "ne_10m_glaciated_areas"), (TOWN, "ne_10m_urban_areas")):
         g, f = read(name)
         add(code, g, np.zeros(len(g)))
-    for name in ("ne_10m_rivers_lake_centerlines", "ne_10m_rivers_europe", "ne_10m_rivers_north_america"):
-        g, f = read(name)
-        keep = ~np.isin(f["featurecla"], ["Lake Centerline"])
-        add(RIVER, g[keep], coloured(f)[keep])
+    geometry, r = courses()
+    keep = r["rank"] < 100  # no river is drawn through a lake
+    # The width goes above the byte of the class and is written after it.
+    add(RIVER, geometry[keep], (coloured(r["rank"], r["identity"], r["name"], r["colour"]) + 256 * r["code"])[keep])
     g, f = read("ne_10m_admin_0_boundary_lines_land")
     agreed = np.array([str(c).startswith("International boundary") for c in f["featurecla"]])
     add(BORDER, g, np.where(agreed, 0, 1))
@@ -192,7 +198,9 @@ def cut(task):
                 shapes.append(q)
             if shapes:
                 groups += 1
-                w.data += bytes([code, int(kind)])
+                w.data += bytes([code, int(kind) % 256])
+                if code == RIVER:
+                    w.data.append(int(kind) // 256)
                 w.number(len(shapes))
                 for q in shapes:
                     w.shape(q)
@@ -320,12 +328,15 @@ def waters():
     places = json.loads(WATER_SETS.read_text())["places"]
     lake_points = {s: shapely.Point(float(p["lon"]), float(p["lat"])) for s, p in places.items() if p["kind"] == "LAKE"}
     geometry, ids = [], []
-    for name, lake in (("ne_10m_rivers_lake_centerlines", 0), ("ne_10m_rivers_europe", 0), ("ne_10m_rivers_north_america", 0),
-                       ("ne_10m_lakes", 1), ("ne_10m_lakes_europe", 1), ("ne_10m_lakes_north_america", 1)):
+    g, r = courses()
+    geometry.append(g)
+    ids += [(0, str(v)) for v in r["identity"]]
+    for name in ("ne_10m_lakes", "ne_10m_lakes_europe", "ne_10m_lakes_north_america"):
         g, f = read(name)
         geometry.append(g)
-        ids += [(lake, clean(v)) for v in f.get("wikidataid", [""] * len(g))]
+        ids += [(1, clean(v)) for v in f.get("wikidataid", [""] * len(g))]
     geometry = np.concatenate(geometry)
+    widths = np.r_[r["code"], np.zeros(len(geometry) - len(r["code"]), int)]
     marine, f = read("ne_10m_geography_marine_polys")
     caspian = marine[f["name"] == "Caspian Sea"]
     w, rows, missing, tone = Writer(), [], [], tones()
@@ -347,12 +358,16 @@ def waters():
             found = shapely.points([(float(place["lon"]), float(place["lat"]))])
         flat = project(found)
         size = 262144
-        if not lake:
-            flat = np.atleast_1d(shapely.line_merge(shapely.union_all(flat)))
-        shapes = [whole(p, size) for p in pieces(shapely.simplify(flat, 1.3 / size))]
-        shapes = [q for q in shapes if len(q) > 1]
+        shapes = []  # width, points
         if slug in missing:
-            shapes = [np.rint(shapely.get_coordinates(flat) * size).astype(np.int64)]
+            shapes.append((0, np.rint(shapely.get_coordinates(flat) * size).astype(np.int64)))
+        elif lake:
+            shapes += [(0, whole(p, size)) for p in pieces(shapely.simplify(flat, 1.3 / size))]
+        else:
+            for code in np.unique(widths[mine]):
+                lines = np.atleast_1d(shapely.line_merge(shapely.union_all(flat[widths[mine] == code])))
+                shapes += [(int(code), whole(p, size)) for p in pieces(shapely.simplify(lines, 1.3 / size))]
+        shapes = [q for q in shapes if slug in missing or len(q[1]) > 1]
         # The backend casts the bare MD5 for curated places, but sets the version bits of a UUID for UNESCO sites.
         keys = [hashlib.md5(f"TRIPVENTORY_SIGHT:{slug}".encode()).digest()]
         if slug in UNESCO_TWINS:
@@ -364,7 +379,9 @@ def waters():
         for key in keys:
             w.data += key
         w.number(len(shapes))
-        for q in shapes:
+        for code, q in shapes:
+            if not look & 1:
+                w.data.append(code)
             w.shape(q)
     print("waters", len(rows), "without a course in the source:", *missing)
     return bytes(w.data)

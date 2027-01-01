@@ -74,17 +74,17 @@ class AtlasTilesTest {
         }
         assertEquals("ad7fa170-0c29-e905-02d1-ac25d5160108", id("danube"))
         val thames = waters.single { id("thames") in it.ids }
-        assertTrue(!thames.lake && thames.path != null)
+        assertTrue(!thames.lake && thames.reaches.isNotEmpty())
         // A database older than the lake albums knows the lake as a UNESCO site of its own.
         val site = UUID.nameUUIDFromBytes("UNESCO_WHC:SITE:754".toByteArray()).toString()
         assertEquals(setOf(baikal, site), waters.single { baikal in it.ids }.ids.toSet())
         // Too small for the source: a point, not an invented shore.
         val bled = waters.single { id("lake-bled") in it.ids }
-        assertEquals(null, bled.path)
+        assertTrue(bled.reaches.isEmpty())
         assertEquals(1, bled.points.size)
         // The source gives Maggiore the identity of Como.
-        val como = waters.single { id("lake-como") in it.ids }.path!!.getBounds()
-        val maggiore = waters.single { id("lake-maggiore") in it.ids }.path!!.getBounds()
+        val como = waters.single { id("lake-como") in it.ids }.reaches.single().path.getBounds()
+        val maggiore = waters.single { id("lake-maggiore") in it.ids }.reaches.single().path.getBounds()
         assertFalse(como.overlaps(maggiore))
     }
 
@@ -102,6 +102,29 @@ class AtlasTilesTest {
         val rivers = decodeAtlasLines(bytes("vector/v16-$x-$y.bin")).filter { it.layer == AtlasLayer.RIVER }
         assertTrue(rivers.map { it.tone }.containsAll(listOf(WaterTone.SILT, WaterTone.TEA, WaterTone.BLUE)))
         assertTrue(rivers.all { it.rank <= 12 })
+    }
+
+    @Test
+    fun aRiverGrowsFromItsSourceToItsMouth() {
+        val waters = decodeAtlasWaters(bytes("vector/waters.bin"))
+        fun widths(slug: String) = waters.single { sightId(slug) in it.ids }.reaches.map { it.widthM }
+        val vistula = widths("vistula")
+        assertTrue(vistula.min() < 50f && vistula.max() in 180f..400f && vistula.size >= 4, "$vistula")
+        assertTrue(widths("amazon").max() > 2000f && widths("amazon").max() > widths("danube").max() && widths("danube").max() > widths("thames").max())
+        // Close by the true width, from afar a symbol that keeps the order and never vanishes.
+        assertEquals(20f, riverWidth(200f, 14.0, 10.0), 1f)
+        assertTrue(riverWidth(3000f, 3.0, 19_000.0) > 2 * riverWidth(200f, 3.0, 19_000.0))
+        assertTrue(riverWidth(5f, 3.0, 19_000.0) >= 0.35f)
+    }
+
+    @Test
+    fun fourCountriesHaveAFineNetwork() {
+        for ((lat, lon) in listOf(51.0 to 20.0, 52.5 to -1.5, 44.5 to 11.0, 50.0 to 10.0)) {
+            val x = (MapCameraState.lonToMercatorX(lon) * 16).toInt()
+            val y = (MapCameraState.latToMercatorY(lat) * 16).toInt()
+            val rivers = decodeAtlasLines(bytes("vector/v16-$x-$y.bin")).filter { it.layer == AtlasLayer.RIVER }
+            assertTrue(rivers.any { it.rank >= 9 } && rivers.map { it.widthM }.toSet().size >= 6, "$lat $lon")
+        }
     }
 
     @Test

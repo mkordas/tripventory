@@ -4,17 +4,17 @@ The world map that is always on the device. `AtlasBasemap` draws it in Explore, 
 
 ## What is in it
 
-`composeApp/src/commonMain/composeResources/files/atlas` holds 18.5 MB in 696 small tiles, none above 512 KB. Only tiles in view are read.
+`composeApp/src/commonMain/composeResources/files/atlas` holds 18.8 MB in 696 small tiles, none above 512 KB. Only tiles in view are read.
 
 | Part | Contents | Size |
 | :--- | :--- | ---: |
 | `relief/m1` `m2` `m4` `m8` | Painted land and sea together, 1,024 to 8,192 px around the world | 4.7 MB |
 | `relief/s4` | Sea floor alone, continued under the land | 1.0 MB |
 | `relief/l16` | Land alone, 16,384 px around the world, continued under the sea | 5.6 MB |
-| `vector/v4`, `v16` | Coasts, lakes, rivers, glaciers, towns, borders, first-level regions, roads, railways, reefs | 4.4 MB |
+| `vector/v4`, `v16` | Coasts, lakes, rivers, glaciers, towns, borders, first-level regions, roads, railways, reefs | 4.6 MB |
 | `vector/p16` | 103,090 cities, 48,102 airports, 17,307 runways, 632 peaks | 2.4 MB |
 | `vector/labels.bin` | Names of seas, ranges, deserts and islands in seven languages | 0.1 MB |
-| `vector/waters.bin` | Courses and shores of the river and lake collections | 0.2 MB |
+| `vector/waters.bin` | Courses and shores of the river and lake collections | 0.3 MB |
 
 ## How it stays small
 
@@ -30,7 +30,9 @@ The world map that is always on the device. `AtlasBasemap` draws it in Explore, 
 - `AtlasPlan` chooses the tiles. Pictures share the memory budget of all maps (`mapImages`). When live map tiles cover the whole view, `MapCameraState.covered` is set and the atlas keeps only a coarse picture.
 - Until the atlas is read, or if it cannot be read, the flat drawing of the countries is shown.
 - Rivers and lakes have the colour people know them by: clear blue, lowland green, alpine emerald, milky rock flour, silt, loess yellow, blackwater brown or the rose of salt lakes. `scripts/data/water-tones.json` lists them. It is a painter's choice after the commonly known look, not a measurement, and waters that are not listed are blue. Borders are cool grey so that no silty river looks like one.
-- Visited rivers and lakes light up along their course in their own colour. 30 small places without a course in the source get a glowing point at their catalogue position, never an invented line.
+- Rivers have a natural width that grows from source to mouth: `w = 7.2 * sqrt(Q)` (Andreadis, Schumann and Pavelsky 2013) with the natural mean discharge of RiverATLAS. It is an estimate, not a survey, and is stored in half octaves of metres. Close by the map draws that width. From afar, where a true river would be thinner than a hair, it draws a power of it (`riverWidth`).
+- Poland, the United Kingdom, Italy and Germany have a finer network from RiverATLAS: 2,114 more rivers that drain at least 150 km². Nobody listed their colours, so a rule of thumb gives them: brown in the Scottish Highlands, emerald out of high mountains, else green.
+- Visited rivers and lakes light up along their course in their own colour. 21 places without a course in the source get a glowing point at their catalogue position, never an invented line.
 - Runways are drawn only where both ends are known in OurAirports: 17,307. Airports without them keep their sign. No direction is guessed from the runway number.
 - Names of landscapes that the source has only in English are left out.
 - Agreed borders are drawn in full, other lines fainter. Both come from Natural Earth and show its view. Country counting does not use them.
@@ -44,15 +46,16 @@ The world map that is always on the device. `AtlasBasemap` draws it in Explore, 
 
 ## File format
 
-Every file starts with `TVA1`. Numbers are unsigned LEB128, steps are zigzag. `v` files hold one byte with the number of groups, then for each group its layer, its class (for rivers and lakes the rank in the lower and the colour in the upper four bits), the number of shapes and the shapes. `p` files have the same groups with points. `AtlasTiles.kt` is the reader and `scripts/atlas/build-vectors.py` the writer.
+Every file starts with `TVA1`. Numbers are unsigned LEB128, steps are zigzag. `v` files hold one byte with the number of groups, then for each group its layer, its class (for rivers and lakes the rank in the lower and the colour in the upper four bits), the number of shapes and the shapes. A group of rivers has its width code after the class. `p` files have the same groups with points. `AtlasTiles.kt` is the reader and `scripts/atlas/build-vectors.py` the writer.
 
 ## Rebuild
 
-Put the originals into one folder. `scripts/atlas/build-relief.py <folder> <out>/relief` and `scripts/atlas/build-vectors.py <folder> <out>/vector` take about four minutes on four cores. Then write the sorted list of files to `index.txt`. They never run in a build or CI. Retrieved 2027-01-01. GeoNames and OurAirports change daily, so a later download gives other checksums.
+Put the originals into one folder. `scripts/atlas/fetch-rivers.py <folder>` reads the discharge from [RiverATLAS](https://ndownloader.figshare.com/files/20087486) and `scripts/atlas/build-rivers.py <folder>` turns it into widths. `scripts/atlas/build-relief.py <folder> <out>/relief` and `scripts/atlas/build-vectors.py <folder> <out>/vector` take about four minutes on four cores. Then write the sorted list of files to `index.txt`. They never run in a build or CI. Retrieved 2027-01-01. GeoNames and OurAirports change daily, so a later download gives other checksums.
 
 | Original | SHA-256 |
 | :--- | :--- |
 | [`cities1000.zip`](https://download.geonames.org/export/dump/cities1000.zip) | `e1227da9eed140b2f44b92a7a800747310866d2f8d2d08a0ee19d25789f64337` |
+| [`ne_10m_admin_0_countries.zip`](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip) | `ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6` |
 | [`ne_10m_admin_0_boundary_lines_land.zip`](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_boundary_lines_land.zip) | `16ead035f539c8b6c23650c5845d86ad3556553e7456bdf9b4730210f26aacbe` |
 | [`ne_10m_admin_1_states_provinces_lines.zip`](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_1_states_provinces_lines.zip) | `86acd56ce6c0e47f5fa79725591533b5766f26d6ed1437b086f2b8d4028fe456` |
 | [`ne_10m_geography_marine_polys.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_geography_marine_polys.zip) | `a2d3395904c41e718e02c3ec5bc988712164c524c236fad32d95d282ca303b2a` |
@@ -77,4 +80,4 @@ Put the originals into one folder. `scripts/atlas/build-relief.py <folder> <out>
 | [`BlackMarble_2016_3km.jpg`](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg) | `230aac448ae68c358be433dd518888cccb3a85ccf66f7b44326441c324ad6725` |
 | [`ETOPO_2022_v1_60s_N90W180_surface.tif`](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif) | `9d27d4b8ea8e76977e2988bca667d7c8fa68b927355feffcddd6b4875a7fd08e` |
 
-Terms are in the [register](../legal/DATA_SOURCES.md): Natural Earth and OurAirports are public domain, ETOPO 2022 is a work of the United States government, GeoNames is CC BY 4.0, NASA asks for credit.
+Terms are in the [register](../legal/DATA_SOURCES.md): Natural Earth and OurAirports are public domain, ETOPO 2022 is a work of the United States government, GeoNames and HydroATLAS are CC BY 4.0, NASA asks for credit.

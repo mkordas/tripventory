@@ -2,6 +2,7 @@ package io.tripventory.compose.explore.map
 
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import kotlin.math.pow
 
 /** Tiles of the bundled world map. Pictures and lines: `scripts/atlas`, format: `docs/architecture/OFFLINE_ATLAS.md`. */
 internal enum class AtlasKind(private val prefix: String, val grid: Int, val picture: Boolean) {
@@ -33,7 +34,16 @@ internal enum class AtlasLayer(val code: Int, val area: Boolean = false) {
 /** Natural look of a river or lake. The order is the code in the files; `scripts/data/water-tones.json` says which water has which. */
 internal enum class WaterTone { BLUE, GREEN, EMERALD, MILKY, SILT, OCHRE, TEA, ROSE }
 
-internal class AtlasShape(val layer: AtlasLayer, val rank: Int, val fill: Path?, val line: Path, val tone: WaterTone = WaterTone.BLUE)
+/** [widthM] is the estimated width of a river in metres, else 0. */
+internal class AtlasShape(
+    val layer: AtlasLayer, val rank: Int, val fill: Path?, val line: Path, val tone: WaterTone = WaterTone.BLUE, val widthM: Float = 0f,
+)
+
+/** Part of a course with one width. */
+internal class AtlasReach(val widthM: Float, val path: Path)
+
+/** Widths are stored in half octaves of metres. */
+private fun widthOf(code: Int): Float = 2.0.pow(code / 2.0).toFloat()
 
 internal class AtlasCity(val x: Float, val y: Float, val weight: Int, val capital: Boolean, val name: AtlasName)
 internal class AtlasAirport(val x: Float, val y: Float, val rank: Int, val code: String)
@@ -53,7 +63,7 @@ internal class AtlasPoints(
 internal class AtlasLabel(val kind: Int, val rank: Int, val size: Float, val x: Float, val y: Float, val name: AtlasName)
 
 /** Course of a river or shore of a lake from the collections; a single point when the source has no course. */
-internal class AtlasWater(val ids: List<String>, val lake: Boolean, val tone: WaterTone, val path: Path?, val points: List<Pair<Float, Float>>)
+internal class AtlasWater(val ids: List<String>, val lake: Boolean, val tone: WaterTone, val reaches: List<AtlasReach>, val points: List<Pair<Float, Float>>)
 
 internal const val ATLAS_WATER_UNITS: Float = 262144f
 private val NAME_LANGUAGES = listOf("de", "en", "es", "fr", "it", "pl", "pt")
@@ -130,6 +140,7 @@ internal fun decodeAtlasLines(bytes: ByteArray): List<AtlasShape> {
         val layer = requireNotNull(AtlasLayer.of(reader.byte())) { "Unknown layer in the offline atlas" }
         val kind = reader.byte()
         val water = layer == AtlasLayer.RIVER || layer == AtlasLayer.LAKE
+        val widthM = if (layer == AtlasLayer.RIVER) widthOf(reader.byte()) else 0f
         val fill = if (layer.area) Path().apply { fillType = PathFillType.EvenOdd } else null
         val line = Path()
         repeat(reader.number()) {
@@ -137,7 +148,7 @@ internal fun decodeAtlasLines(bytes: ByteArray): List<AtlasShape> {
             fill?.trace(p, close = true)
             if (fill == null) line.trace(p, close = false) else line.shore(p)
         }
-        shapes += if (water) AtlasShape(layer, kind and 15, fill, line, WaterTone.entries[kind shr 4]) else AtlasShape(layer, kind, fill, line)
+        shapes += if (water) AtlasShape(layer, kind and 15, fill, line, WaterTone.entries[kind shr 4], widthM) else AtlasShape(layer, kind, fill, line)
     }
     require(reader.finished) { "Unexpected data after the lines of the offline atlas" }
     return shapes
@@ -209,12 +220,16 @@ internal fun decodeAtlasWaters(bytes: ByteArray): List<AtlasWater> {
         val look = reader.byte()
         val lake = look and 1 == 1
         val ids = List(reader.byte()) { reader.uuid() }
-        val shapes = List(reader.number()) { reader.shape() }
-        val points = shapes.filter { it.size == 2 }.map { it[0].toFloat() to it[1].toFloat() }
-        val path = if (points.size == shapes.size) null else Path().apply {
-            fillType = PathFillType.EvenOdd
-            shapes.forEach { if (it.size > 2) trace(it, close = lake) }
+        val shapes = List(reader.number()) { (if (lake) 0 else reader.byte()) to reader.shape() }
+        val points = shapes.filter { it.second.size == 2 }.map { (_, p) -> p[0].toFloat() to p[1].toFloat() }
+        val lines = shapes.filter { it.second.size > 2 }
+        // A lake is one shore with its islands, a river one path for each width.
+        val reaches = lines.groupBy { it.first }.map { (code, group) ->
+            AtlasReach(widthOf(code), Path().apply {
+                fillType = PathFillType.EvenOdd
+                group.forEach { trace(it.second, close = lake) }
+            })
         }
-        AtlasWater(ids, lake, WaterTone.entries[look shr 1], path, points)
+        AtlasWater(ids, lake, WaterTone.entries[look shr 1], reaches, points)
     }.also { require(reader.finished) { "Unexpected data after the waters of the offline atlas" } }
 }

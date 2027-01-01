@@ -220,6 +220,17 @@
       ]
     },
     {
+      "id": "hydroatlas",
+      "name": "HydroATLAS / RiverATLAS v1.0",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://www.hydrosheds.org/hydroatlas",
+      "attribution": "Linke et al. (2019), HydroATLAS v1.0, doi:10.1038/s41597-019-0300-6; river network: Lehner and Grill (2013); discharge: WaterGAP v2.2, Döll et al. (2003). Selected, smoothed and turned into river widths.",
+      "shownIn": [
+        "Offline atlas (docs/architecture/OFFLINE_ATLAS.md)"
+      ]
+    },
+    {
       "id": "nasa_earth_observatory",
       "name": "NASA Blue Marble Next Generation (July 2004) and Black Marble 2016",
       "license": "NASA images and media usage guidelines: generally not subject to copyright in the United States; credit required, no endorsement implied",
