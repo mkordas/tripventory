@@ -1,43 +1,43 @@
 # Living Atlas place-art registry shard unesco-natural/02 (TV-812; ticket TV-864).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-1575	1575	unesco-natural/02	false	BRIEFED		
-unesco-1007	1007	unesco-natural/02	false	BRIEFED		
-unesco-1162	1162	unesco-natural/02	false	BRIEFED		
+unesco-1575	1575	unesco-natural/02	false	REVIEWED	1d04eea6523a4aae3e62ff3e46b9c925470d794a69313315d6e59c9ae1f7f596	
+unesco-1007	1007	unesco-natural/02	false	REVIEWED	fafe5319b9509d7e6de3e894ca7f36cacdff53f4103450d338c8f3aeebe9f919	
+unesco-1162	1162	unesco-natural/02	false	REVIEWED	29eb3a25a6ff62e780b931fa5e47d5f198acde9f438b6789899818d9acdb26b5	
 sight-victoria-falls	victoria-falls	unesco-natural/02	true	REVIEWED	5b41f579ea8b9a736a4123bebb45c599e81cea82f4cff6f8a15e5f689c7711b7	
-unesco-302	302	unesco-natural/02	false	BRIEFED		
-unesco-1724	1724	unesco-natural/02	false	BRIEFED		
-unesco-1186	1186	unesco-natural/02	false	BRIEFED		
-unesco-1742	1742	unesco-natural/02	false	BRIEFED		
-unesco-506	506	unesco-natural/02	false	BRIEFED		
-unesco-1699	1699	unesco-natural/02	false	BRIEFED		
-unesco-262	262	unesco-natural/02	false	BRIEFED		
-unesco-8	8	unesco-natural/02	false	BRIEFED		
-unesco-1263	1263	unesco-natural/02	false	BRIEFED		
-unesco-698	698	unesco-natural/02	false	BRIEFED		
-unesco-368	368	unesco-natural/02	false	BRIEFED		
-sight-great-barrier-reef	great-barrier-reef	unesco-natural/02	true	BRIEFED		
-unesco-917	917	unesco-natural/02	false	BRIEFED		
-unesco-630	630	unesco-natural/02	false	BRIEFED		
-unesco-186	186	unesco-natural/02	false	BRIEFED		
-unesco-629	629	unesco-natural/02	false	BRIEFED		
-unesco-1369	1369	unesco-natural/02	false	BRIEFED		
-unesco-1094	1094	unesco-natural/02	false	BRIEFED		
-unesco-578	578	unesco-natural/02	false	BRIEFED		
-unesco-486	486	unesco-natural/02	false	BRIEFED		
-unesco-798	798	unesco-natural/02	false	BRIEFED		
-unesco-1638	1638	unesco-natural/02	false	BRIEFED		
-unesco-1388	1388	unesco-natural/02	false	BRIEFED		
-unesco-1335	1335	unesco-natural/02	false	BRIEFED		
-unesco-1559	1559	unesco-natural/02	false	BRIEFED		
-unesco-638	638	unesco-natural/02	false	BRIEFED		
-unesco-1509	1509	unesco-natural/02	false	BRIEFED		
-unesco-637	637	unesco-natural/02	false	BRIEFED		
-unesco-1606	1606	unesco-natural/02	false	BRIEFED		
-unesco-1292	1292	unesco-natural/02	false	BRIEFED		
-unesco-1540	1540	unesco-natural/02	false	BRIEFED		
-unesco-1213	1213	unesco-natural/02	false	BRIEFED		
-unesco-1248	1248	unesco-natural/02	false	BRIEFED		
-unesco-1083	1083	unesco-natural/02	false	BRIEFED		
-unesco-640	640	unesco-natural/02	false	BRIEFED		
-unesco-1414	1414	unesco-natural/02	false	BRIEFED		
+unesco-302	302	unesco-natural/02	false	REVIEWED	d7145995b81cea53fadcb8ceed62e2986101869855bd2f3b5935b22dfbc05dc1	
+unesco-1724	1724	unesco-natural/02	false	REVIEWED	fe60d5c4fd56b544c554af65f31c79347a049f831098a6b4240038fdaeb962dd	
+unesco-1186	1186	unesco-natural/02	false	REVIEWED	812a433b9ae3bf0180b56b2e6c31867371d8633d8e3094693e48618fea01de16	
+unesco-1742	1742	unesco-natural/02	false	REVIEWED	e3e99da8f8320ab19789216374079d367e498426f8c3f0705554eff182be50d9	
+unesco-506	506	unesco-natural/02	false	REVIEWED	c2a3915170019f053bdd25b76ec90ce7c8dc363c4f37956e61fbaff229acf446	
+unesco-1699	1699	unesco-natural/02	false	REVIEWED	b57c6a376e489e79fa41955434cc6f9e17b4b10ed55418702a4b49fbaa26d9c9	
+unesco-262	262	unesco-natural/02	false	REVIEWED	e148961fd0632a028849a179bc701f8313108fc61f0e5b3dfb50f5cf4b304856	
+unesco-8	8	unesco-natural/02	false	REVIEWED	c3b49ee9e47ffecc201892742a152a8d6826fe57cc9b6607f8a023a45df48488	
+unesco-1263	1263	unesco-natural/02	false	REVIEWED	460e12cefee0d5974beef81075115ae466e8839700da64832302a650cff6fbe1	
+unesco-698	698	unesco-natural/02	false	REVIEWED	d5cd217f4fd03ba929bba9f0b606fc0e7fec5b1d0196b4753404cb9dde2359d0	
+unesco-368	368	unesco-natural/02	false	REVIEWED	b0d732eb0780d8bc66adad9b5807bd86dd108c080f99f5096636f146ec49da60	
+sight-great-barrier-reef	great-barrier-reef	unesco-natural/02	true	REVIEWED	0cda7765e7d78b6764ed97db4b40e5db0543a10cb08962c71c48c10b736f7506	
+unesco-917	917	unesco-natural/02	false	REVIEWED	c6038f343a3a61e64b91669200293b35eba120a743e5e6cdbf656b0342f0b6c4	
+unesco-630	630	unesco-natural/02	false	REVIEWED	dfdc44672b348d396958748ddf66df4d5acff029eb924ac56933323709ff45f4	
+unesco-186	186	unesco-natural/02	false	REVIEWED	bda78219e61825017af2d96be25a91b4e8df3b2f7fa1924566e8256d8f7ecc72	
+unesco-629	629	unesco-natural/02	false	REVIEWED	d3dec6f91096280e3054fcbab75bfea33a6ad39dd7b6bc4c4ec934707c0c8cad	
+unesco-1369	1369	unesco-natural/02	false	REVIEWED	ef57c7ef8528c5001d4bed9c1a05a562c79a7fd323e0afe97c7624a47d30590e	
+unesco-1094	1094	unesco-natural/02	false	REVIEWED	f640363c8b9ccd0695f633d443b037ba6912a7067d7e428a1965653b2d973f91	
+unesco-578	578	unesco-natural/02	false	REVIEWED	eeae6918d4551b6aa026a49168cf614ad1b206f7acf16b1354aa39aad7971039	
+unesco-486	486	unesco-natural/02	false	REVIEWED	85529f1e999394f00b5096f6d9f027b33222558dd4c9ab259cecddbc9dc7138b	
+unesco-798	798	unesco-natural/02	false	REVIEWED	7b4770082c344192ca1ddf8b55b09f8ff8f9a4dc1f214eb92452fb63264dbb14	
+unesco-1638	1638	unesco-natural/02	false	REVIEWED	8f30d97384a8603b63dbb47f5dbe688d52b2e891268db3cb689b7fdcf0ac4189	
+unesco-1388	1388	unesco-natural/02	false	REVIEWED	0c456085133f520e44e1a8991655784b0126442607f1e895db6ef95b39a01f03	
+unesco-1335	1335	unesco-natural/02	false	REVIEWED	0918c341cdab6cc97a9b55290bac3c61559406d83c6e870b3d27f80bae9af9bb	
+unesco-1559	1559	unesco-natural/02	false	REVIEWED	01b0a796e01c8c59d43b9e38f066661bcb36f26d34ea90bdf7621fce0d609f42	
+unesco-638	638	unesco-natural/02	false	REVIEWED	48fedd0b2b29e4b86245267ab1c682c416e07272b8a84354095f353948bad56c	
+unesco-1509	1509	unesco-natural/02	false	REVIEWED	ddcb67f2a6a3ac8999815ffa42a8acd94a036554312d5f3bf5d7b92a1eb00055	
+unesco-637	637	unesco-natural/02	false	REVIEWED	683d5b1417e30465d5d7c0b718a742bb81f97c4f48db5d65b2ec42b1a20d3706	
+unesco-1606	1606	unesco-natural/02	false	REVIEWED	b29b3be9cbddbb1334e73f65fd74fdad8ea125bc2bfb25f5c6e366bdaaa624c0	
+unesco-1292	1292	unesco-natural/02	false	REVIEWED	19b1c5dc82cdb12e7c8bec4e685b78d0f91f5261da672733334a62f2be807ab0	
+unesco-1540	1540	unesco-natural/02	false	REVIEWED	8a3623da58279b2f66563800b8b6cc13117751cfd8dc9962850d83e2863ebd4e	
+unesco-1213	1213	unesco-natural/02	false	REVIEWED	f7eeea2e137d231168a9526a0faba66d77750db908cb9cfb5d002fa90c4c1663	
+unesco-1248	1248	unesco-natural/02	false	REVIEWED	9952e4c4c1ab1c31f0debb50f1071508ab84e1ba1a6cbc7aac7af0577a2e307d	
+unesco-1083	1083	unesco-natural/02	false	REVIEWED	ba38126d71c6a2386a794f93d70b9a7dcbaea1924b667ff29b2751866152fb40	
+unesco-640	640	unesco-natural/02	false	REVIEWED	73922f1b9fc8e38ace856c86e7fb814a469d9c10d32cda779e7d74857f8464a1	
+unesco-1414	1414	unesco-natural/02	false	REVIEWED	ab9c774ff812eb20c639752cab3ecb131eebe6145fe23f86850f9a06a9f487c7	

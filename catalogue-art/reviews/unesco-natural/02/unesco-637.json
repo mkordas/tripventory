@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-637",
+  "placeSha256": "7b860a06cf655dc06f14807573ebd4513a373519656a2adaead16c82d988dd54",
+  "briefSha256": "5151ea09cc822b1ee23da322195c906aa89a3b12f8ddfb56f93fb43abd9e1b42",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_jiuzhaigou_valley_wu_hua_hai_2011b.jpg",
+      "title": "1 jiuzhaigou valley wu hua hai 2011b.jpg",
+      "author": "Chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 jiuzhaigou valley wu hua hai 2011b.jpg — Chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "submerged branching trunks crossing clear lake water",
+        "continuous turquoise lake",
+        "wooded banks with autumn crowns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%AF%A8%E6%B2%9F%E4%BA%94%E8%8A%B1%E6%B5%B7.jpg",
+      "title": "九寨沟五花海.jpg",
+      "author": "Charlie fong",
+      "licence": "Public Domain",
+      "attribution": "九寨沟五花海.jpg — Charlie fong, Public domain",
+      "features": [
+        "submerged branching trunks crossing clear lake water",
+        "continuous turquoise lake",
+        "wooded banks with autumn crowns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

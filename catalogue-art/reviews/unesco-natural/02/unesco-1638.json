@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1638",
+  "placeSha256": "5b39fc5378d25d787d969e03e6059032a7b944a0c38ac8243c779d52a1252c9d",
+  "briefSha256": "e21d104e174005bcd746818ba1a71c6e7376d1e05697f2acd51914ce610a961c",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bilutu_Peak.JPG",
+      "title": "Bilutu Peak.JPG",
+      "author": "Sjoerd van Oort",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bilutu Peak.JPG — Sjoerd van Oort, CC BY-SA 3.0",
+      "features": [
+        "high curling dune crest",
+        "small enclosed lake below",
+        "overlapping ridges of sand"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Small_Dunes_of_Badain_Jaran_Desert.JPG",
+      "title": "Small Dunes of Badain Jaran Desert.JPG",
+      "author": "Sjoerd van Oort",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Small Dunes of Badain Jaran Desert.JPG — Sjoerd van Oort, CC BY-SA 3.0",
+      "features": [
+        "high curling dune crest",
+        "overlapping ridges of sand"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

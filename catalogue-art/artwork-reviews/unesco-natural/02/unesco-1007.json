@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1007",
+    "svgSha256": "fafe5319b9509d7e6de3e894ca7f36cacdff53f4103450d338c8f3aeebe9f919",
+    "placeSha256": "febe0e00089225c63a2e41a86fe8eac715ac4f66eef580c71b17db1b164fa2cc",
+    "briefSha256": "e0a48d10a28e6b943a567e7cc366172fc878a12f06b2d5bb1d76adda574f0fff",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "48f54cd9b5c87db74d8c872854fb6cf41e820955e4af5044ebc26ac0ed12d7a2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7898550724637681,
+        "nearestArtKey": "unesco-244",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "king protea with a deep cup of pointed bracts",
+            "broad leathery leaves below the flower head"
+        ],
+        "notes": "Overlapping pointed pink bracts cup a pale floret dome above broad spreading leaves.",
+        "inputBinding": [
+            "fafe5319b9509d7e6de3e894ca7f36cacdff53f4103450d338c8f3aeebe9f919",
+            "febe0e00089225c63a2e41a86fe8eac715ac4f66eef580c71b17db1b164fa2cc",
+            "e0a48d10a28e6b943a567e7cc366172fc878a12f06b2d5bb1d76adda574f0fff",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "48f54cd9b5c87db74d8c872854fb6cf41e820955e4af5044ebc26ac0ed12d7a2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low grazing rhinoceros head",
+                    "king protea with a deep cup of pointed bracts",
+                    "broken concentric arc of exposed ridges",
+                    "rust and dark bands of Barberton iron formation",
+                    "surfacing hippopotamus"
+                ],
+                "selectedCandidate": "king protea with a deep cup of pointed bracts",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "king protea with a deep cup of pointed bracts",
+                "inputBinding": [
+                    "fafe5319b9509d7e6de3e894ca7f36cacdff53f4103450d338c8f3aeebe9f919",
+                    "febe0e00089225c63a2e41a86fe8eac715ac4f66eef580c71b17db1b164fa2cc",
+                    "e0a48d10a28e6b943a567e7cc366172fc878a12f06b2d5bb1d76adda574f0fff",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "48f54cd9b5c87db74d8c872854fb6cf41e820955e4af5044ebc26ac0ed12d7a2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d715f64060ebb955e892ad24a3f34220fec23638fb6a1fea9469df3b1429ba6f"
+            }
+        ]
+    }
+}
