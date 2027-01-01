@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:map-publication-input": {
-      "owner": "dot-tv834-map-input-p0",
-      "expectedHead": "6c14da33927b944bf0736cd5522d2b1b520a3092",
-      "baseHead": "6c14da33927b944bf0736cd5522d2b1b520a3092",
-      "leaseUntil": "2027-01-01T10:08:41.335Z"
-    }
-  }
+  "leases": {}
 }
