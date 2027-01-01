@@ -275,7 +275,7 @@ class FounderScreensJvmTest {
     /** What the founder reads before he decides: his own drafts in their real length, in both languages and at large text. */
     @Test
     fun `captures with the shipped drafts`() {
-        for (language in listOf("pl", "en")) {
+        for (language in listOf("en", "pl")) {
             api.real = language
             api.place = io.tripventory.shared.api.FounderPlaceDto("x", language, ShippedDrafts.texts("madonna-della-corona", language),
                 listOf(io.tripventory.shared.api.FounderMarkDto("BEEN_THERE", "2026-12")))
@@ -290,7 +290,8 @@ class FounderScreensJvmTest {
             screen(AppRoute.Founder("collection", "garda-from-above"), height = 1300, language = language).use { it.save("real-collection-phone-$language") }
             screen(AppRoute.Founder("story", "three-hours-in-milan"), height = 1000, language = language).use { it.save("real-story-phone-$language") }
         }
-        Screen(390, 1300, "pl", 2f, null) { Column(Modifier.padding(16.dp)) { FounderPlacePanel("x") } }.use { it.save("real-note-phone-en-200") }
+        scope.pages.clear()
+        Screen(390, 1300, "pl", 2f, null) { Column(Modifier.padding(16.dp)) { FounderPlacePanel("x") } }.use { it.save("real-note-phone-pl-200") }
         screen(AppRoute.Founder(), height = 6400, language = "pl", fontScale = 2f).use { it.save("real-profile-phone-pl-200") }
     }
 

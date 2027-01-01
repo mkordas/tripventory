@@ -72,7 +72,7 @@ internal class FakeFounderApi(var founderAccount: Boolean = false, var published
                 collections = listOf(
                     ShippedDrafts.listing("airports-worth-booking", locale, 9, listOf(FounderPointDto(17.6, -63.2), FounderPointDto(17.9, -62.8), FounderPointDto(27.7, 86.7))),
                     ShippedDrafts.listing("worth-the-detour", locale, 12, listOf(FounderPointDto(64.1, -21.9), FounderPointDto(30.3, 35.4), FounderPointDto(-25.7, -54.4))),
-                    ShippedDrafts.listing("garda-from-above", locale, 5, longStops.mapNotNull { it.point }),
+                    ShippedDrafts.listing("garda-from-above", locale, gardaMembers.size, gardaMembers.mapNotNull { it.point }),
                 ),
                 stories = listOf(ShippedDrafts.listing("three-hours-in-milan", locale, 0), ShippedDrafts.listing("making-room-for-600-mm", locale, 0, topic = "PHOTOGRAPHY")),
             )
@@ -102,12 +102,13 @@ internal class FakeFounderApi(var founderAccount: Boolean = false, var published
         FounderStopDto(6, garda + "3", "ATTRACTION", "Santuario Madonna della Corona", 4, FounderPointDto(45.654, 10.855), categoryCode = "SACRED"),
         FounderStopDto(7, garda + "1", "CITY", "Riva del Garda", 4, FounderPointDto(45.885, 10.843)),
     )
+    private val gardaMembers get() = longStops.distinctBy { it.geoEntityId }.map { it.copy(day = null) }
     var version = "v1"
     override suspend fun guide(section: FounderSection, slug: String) = call("guide") {
         real?.let { locale ->
             val texts = if (section == FounderSection.JOURNEY) emptyList() else ShippedDrafts.texts(slug, locale)
             return@call FounderGuideDto(slug, locale, texts.firstOrNull { it.field == "TITLE" }?.body ?: longTitle(locale), texts.filter { it.field != "TITLE" },
-                when (section) { FounderSection.JOURNEY -> longStops; FounderSection.COLLECTION -> longStops.take(6).map { it.copy(day = null) }; else -> emptyList() }, "2026-12-20", version)
+                when (section) { FounderSection.JOURNEY -> longStops; FounderSection.COLLECTION -> gardaMembers; else -> emptyList() }, "2026-12-20", version)
         }
         FounderGuideDto(slug, "en", "Sample ${section.segment}", listOf(FounderTextDto("INTRO", "Sample introduction."), FounderTextDto("ADVICE", "Sample advice.")),
             if (section == FounderSection.JOURNEY) stops else if (section == FounderSection.COLLECTION) stops.map { it.copy(day = null) } else emptyList(), "2026-09-01", version)
@@ -119,7 +120,7 @@ internal class FakeFounderApi(var founderAccount: Boolean = false, var published
     var preference = FounderViewerPreferenceDto()
     override suspend fun preference() = call("preference") { preference }
     override suspend fun savePreference(value: FounderViewerPreferenceDto) = call("savePreference") { preference = value; value }
-    override suspend fun progress(slug: String) = call("progress") { FounderProgressDto(1, 3) }
+    override suspend fun progress(slug: String) = call("progress") { FounderProgressDto(1, if (real != null) gardaMembers.size else stops.size) }
     var savedVersion: String? = null
     override suspend fun saveAll(slug: String, request: SaveFounderCollectionRequestDto) = call("saveAll") { savedVersion = request.version; FounderSaveAllResultDto(1, 1, 1) }
     val copies = mutableListOf<CopyFounderJourneyRequestDto>()
