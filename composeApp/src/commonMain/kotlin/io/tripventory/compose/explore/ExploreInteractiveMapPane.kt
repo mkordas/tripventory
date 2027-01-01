@@ -55,6 +55,7 @@ import io.tripventory.compose.explore.lens.aroundMeRadiiMeters
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
+import io.tripventory.compose.explore.map.OfflineRegionsEntry
 import io.tripventory.compose.explore.map.hitsSerialComponent
 import io.tripventory.compose.explore.map.rememberEarthLayerSession
 import io.tripventory.shared.api.EntityDetailDto
@@ -466,6 +467,10 @@ internal fun ExploreInteractiveMapPane(
             // appear beneath any in-map corner after a pan, and must keep its hit target.
             MapViewport(Modifier.weight(1f).fillMaxWidth())
             with(earth) { Controls(viewModel.camera.zoom) }
+            if (windowMode == null) {
+                OfflineRegionsEntry(earth.offlineRegions, viewModel.camera, uiState.territoryOptions,
+                    Modifier.align(Alignment.Start).padding(horizontal = 6.dp))
+            }
             if (dockPreview && selectedPlace != null) {
                 PlacePreview(
                     selectedPlace,
