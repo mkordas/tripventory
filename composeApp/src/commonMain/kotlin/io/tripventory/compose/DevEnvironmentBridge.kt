@@ -20,7 +20,7 @@ expect fun platformSubscribeDevEvents(
     onDisconnected: () -> Unit
 ): () -> Unit
 
-/** Local-browser test evidence of real Compose layout, independent of the accessibility mirror.
+/** Local-browser test evidence of real Compose layout for allowlisted Overview and collection actions, independent of the accessibility mirror.
  * No application data is recorded, and other targets are no-ops. A non-positive size clears the tag. */
 internal expect fun platformRecordOverviewDisclosureLayout(
     tag: String, x: Double, y: Double, width: Double, height: Double,

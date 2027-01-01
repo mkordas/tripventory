@@ -605,31 +605,77 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.fillCompose("Add a place", name)
         val option = page.locator("#collection-add-$id")
         assertThat(option).containsText(name)
-        // Both prior failures clicked a stable semantic rectangle over a different
-        // actual painted region. Scroll the real list, require the primary label
-        // ink in the option, then make one physical click and prove the exact write.
-        fun painted() = option.requirePaintedShelfAction(labelColor = 0x879CF3, scrollTowardShelf = 1.0)
-        // The implicit move in mouse.click may flush Canvas/semantics reflow.
-        // Seat the pointer before the mutation and verify geometry again.
-        fun seatPointer(): PaintBounds {
-            repeat(3) {
-                val candidate = painted()
-                val x = candidate.x + candidate.width / 2.0
-                val y = candidate.y + candidate.height / 2.0
-                page.mouse().move(x, y)
-                val hovered = painted()
-                val current = requireNotNull(option.boundingBox())
-                if (kotlin.math.abs(hovered.x + hovered.width / 2.0 - x) < 1.0 &&
-                    kotlin.math.abs(hovered.y + hovered.height / 2.0 - y) < 1.0 &&
-                    kotlin.math.abs(current.x - hovered.x) < 1.0 &&
-                    kotlin.math.abs(current.y - hovered.y) < 1.0 &&
-                    kotlin.math.abs(current.width - hovered.width) < 1.0 &&
-                    kotlin.math.abs(current.height - hovered.height) < 1.0) {
-                    check(option.isEnabled() && option.innerText().contains(name))
-                    return hovered
-                }
+        // The generic primary-ink witness admitted a different shelf row (exact CI
+        // 53185397847 clicked y716 while the real option was at y988). Tie the
+        // candidate to the painted search field immediately above it, rather than
+        // trusting a stable semantic rectangle or any blue text on the page.
+        val search = page.locator("#collection-place-search")
+        fun actualBox(tag: String): PaintBounds? {
+            val values = (page.evaluate("""tag => {
+                const value = window.__tripventoryCollectionActionLayout?.[tag];
+                return location.hash === '#/explore/collections' && value?.route === location.hash ? value.rect : null;
+            }""", tag) as? List<*>)?.map { (it as Number).toDouble() } ?: return null
+            if (values.size != 4 || values.any { !it.isFinite() } || values[2] <= 0 || values[3] <= 0) return null
+            return PaintBounds(values[0], values[1], values[2], values[3])
+        }
+        val optionTag = "collection-add-$id"
+        fun pairedFrame(): PaintBounds? {
+            val field = actualBox("collection-place-search") ?: return null
+            val target = actualBox(optionTag) ?: return null
+            val list = page.locator("#main-scroll-list").boundingBox() ?: return null
+            val viewport = requireNotNull(page.viewportSize())
+            if (target.x < maxOf(0.0, list.x) || target.y < maxOf(0.0, list.y) ||
+                target.x + target.width > minOf(viewport.width.toDouble(), list.x + list.width) ||
+                target.y + target.height > minOf(viewport.height.toDouble(), list.y + list.height)) return null
+            val frame = page.screenshot(Page.ScreenshotOptions()
+                .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0))
+            val image = javax.imageio.ImageIO.read(frame.inputStream()) ?: return null
+            fun crop(box: PaintBounds): java.awt.image.BufferedImage? {
+                val x = box.x.toInt(); val y = box.y.toInt(); val w = box.width.toInt(); val h = box.height.toInt()
+                if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > image.width || y + h > image.height) return null
+                return image.getSubimage(x, y, w, h)
             }
-            error("Collection add moved after pointer seating; refusing to click a different painted control")
+            // Search and its first option share a shelf and have no intervening card.
+            if (kotlin.math.abs(field.x - target.x) > 24 || target.y < field.y + field.height - 2 ||
+                target.y - field.y - field.height > 64 || !CollectionActionPaintWitness.hasField(crop(field) ?: return null) ||
+                !CollectionActionPaintWitness.hasOption(crop(target) ?: return null)) return null
+            val now = actualBox(optionTag) ?: return null
+            val nowField = actualBox("collection-place-search") ?: return null
+            if (listOf(now.x - target.x, now.y - target.y, now.width - target.width, now.height - target.height,
+                    nowField.x - field.x, nowField.y - field.y, nowField.width - field.width, nowField.height - field.height).any { kotlin.math.abs(it) >= 1.0 }) return null
+            java.nio.file.Files.write(artifactsDirectory().resolve(currentTestName).resolve("collection-add-before-$id.png"), frame)
+            return PaintBounds(target.x, target.y, target.width, target.height)
+        }
+        fun seatPointer(): PaintBounds {
+            val deadline = System.nanoTime() + java.time.Duration.ofSeconds(30).toNanos()
+            repeat(8) {
+                if (System.nanoTime() >= deadline) error("Collection add layout did not settle within the input budget")
+                val candidate = pairedFrame()
+                if (candidate != null) {
+                    val x = candidate.x + candidate.width / 2.0; val y = candidate.y + candidate.height / 2.0
+                    page.mouse().move(x, y)
+                    val hovered = pairedFrame()
+                    if (System.nanoTime() < deadline && hovered != null && kotlin.math.abs(hovered.x + hovered.width / 2 - x) < 1.0 &&
+                        kotlin.math.abs(hovered.y + hovered.height / 2 - y) < 1.0) {
+                        check(search.isEnabled() && option.isEnabled() && option.innerText().contains(name))
+                        return hovered
+                    }
+                }
+                val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+                val before = page.screenshot(Page.ScreenshotOptions().setTimeout(2500.0))
+                page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2)
+                val real = actualBox(optionTag)
+                val top = maxOf(0.0, pane.y)
+                val bottom = minOf(requireNotNull(page.viewportSize()).height.toDouble(), pane.y + pane.height)
+                val delta = real?.let { ((it.y + it.height / 2) - (top + bottom) / 2).coerceIn(-pane.height * 0.5, pane.height * 0.5) }
+                    ?: pane.height * 0.3
+                page.mouse().wheel(0.0, if (kotlin.math.abs(delta) >= 20.0) delta else 120.0)
+                val remainingMs = (deadline - System.nanoTime()) / 1_000_000.0
+                check(remainingMs > 0) { "Collection add layout did not settle within the input budget" }
+                page.waitForCondition({ !page.screenshot(Page.ScreenshotOptions().setTimeout(minOf(2500.0, remainingMs))).contentEquals(before) },
+                    Page.WaitForConditionOptions().setTimeout(remainingMs))
+            }
+            error("Collection add paints neither the searched field nor its exact adjacent option; refusing input")
         }
         seatPointer()
         val response = page.waitForResponse(
