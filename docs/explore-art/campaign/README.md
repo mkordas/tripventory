@@ -34,7 +34,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 22 | TV-858 | unesco-cultural/14 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-858.md) |
 | 23 | TV-859 | unesco-cultural/15 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-859.md) |
 | 24 | TV-860 | unesco-cultural/16 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-860.md) |
-| 25 | TV-861 | unesco-cultural/17 | 40 | 1 | 1 | 1 | 1 | Pending |
+| 25 | TV-861 | unesco-cultural/17 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-861.md) |
 | 26 | TV-862 | unesco-cultural/18 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 27 | TV-863 | unesco-natural/01 | 38 | 0 | 0 | 0 | 0 | Pending |
 | 28 | TV-864 | unesco-natural/02 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -410,3 +410,7 @@ Preserved Sagrada Família. Rounded the aqueduct openings in Segovia, added timb
 - 73 JVM tests passed. The preview resolves 839 keys and opens 107 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv860-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 The three western portals and unequal towers at Vézelay now occupy more of the drawing. A wider view of Blaenavon includes the brick chimney alongside the furnace. Both passed a new blind review after missed identifications. The final versions of Orange, Nîmes, Westminster and Blaenavon were tested again after refinement during review. All earlier attempts remain in the records. The narrower Westminster spire and reconstructed layout of the drawing of the vineyard rows at Clos de Vougeot were checked against photos. Checked Compose JVM map and detail for Bordeaux, Chartres, Carcassonne and Pont du Gard. Revalidated all 23 earlier shards.
+
+## TV-861
+
+Preparing 39 new drawings.
