@@ -6,6 +6,10 @@ Open `#/country/ISL`, scroll to Mobile data and choose Polish SIM. Switch to an 
 
 Public English and Polish profiles render neutral guidance. The client stores the last successfully parsed rules under `country_roaming_v1`. Recheck the sources and dates before 2027-03-31. Update `country/roaming.tsv`, the date bounds in `Roaming.kt` and the coverage test together. Revert a bad catalogue in source control and redistribute the corrected bundle. An installed offline copy cannot be remotely revoked.
 
+The day count includes the first day of use. An allowance ending on day three covers three days if the balance recorded today is sufficient. An unknown balance, an old reading or an earlier expiry requires confirmation. A sufficient allowance suppresses the seller comparison. The map manager shows an independent reminder for saved countries of upcoming flights. Map readiness alone proves nothing about connectivity.
+
+Italy keeps the normal country verdict. Near Como the user is prompted to check for a Swiss network and consult [Play’s Swiss roaming terms](https://www.play.pl/roaming/szwajcaria) (checked 2027-01-01). No serving network is inferred from coordinates.
+
 ## Evidence checked 2026-12-31
 
 The denominator is the 270 distinct map keys in `catalogue/country-profile/essentials-core.tsv`. On that day, a Polish SIM on a terrestrial network with no reported exception yields these results.
@@ -55,7 +59,7 @@ Set Spring properties through backend environment variables. Use comma-separated
 | TRIPVENTORY_MOBILE_PRICES | `AIRALO.PL.WEB/TEST` only with exact retail rights |
 | TRIPVENTORY_MOBILE_BLOCK | Any of `PL`, `WEB`, `ANDROID`, `IOS`, `AIRALO`, `MOBIMATTER`, `AIRALO/TEST`, `SABA` |
 
-Obtain a pin from the independently approved URL with `printf %s "$APPROVED_URL" | sha256sum`. Do not use a URL from an unverified supplier import. A changed signature requires reapproval. Configure the approval lists first. With catalogue-write scope, send a JSON object with `csvText` to `POST /api/v1/admin/reference/mobile-offers/preview`. Inspect additions, removals, changed entries and price permissions. This operation never publishes a file. Use a staging deployment and check `GET /api/v1/admin/reference/mobile-offers`. Only after approval, switch the file and enable the server configuration. Restart all replicas. A malformed manifest disables the catalogue on that replica. Roll back to the last reviewed file and corresponding approval lists and restart. Block SABA to suppress every affected SKU, including regional products. Configuration is read at startup. Existing open sheets can retain a link for up to 60 seconds after the last response.
+Obtain a pin from the independently approved URL with `printf %s "$APPROVED_URL" | sha256sum`. Do not use a URL from an unverified supplier import. A changed signature requires reapproval. Configure the approval lists first. With catalogue-write scope, send a JSON object with `csvText` to `POST /api/v1/admin/reference/mobile-offers/preview`. Inspect additions, removals, changed entries and price permissions. This operation never publishes a file. Use a staging deployment and check `GET /api/v1/admin/reference/mobile-offers`. Only after approval, switch the file and enable the server configuration. Restart all replicas for environment changes. For file-only updates, stage a complete file on the same filesystem and atomically rename it over the configured path. The existing Spring scheduler reads at most 1,000,001 bytes on each enabled replica, first at startup and then 60 seconds after each check. It makes no supplier requests. A missing, oversized or malformed file clears the live snapshot on that replica at the next check. Inspect the admin response for INVALID, a missing or stalled lastCheckEpochSeconds when enabled, and unexpected channel counts. Restore the last reviewed file by atomic rename. Restart only if approval lists also changed. Block SABA to suppress every affected SKU, including regional products. Block lists are read at startup. Existing open sheets can retain a link for up to 60 seconds after the last response.
 
 On the country card select a Polish SIM, confirm eSIM compatibility and request a comparison. The app asks the existing backend for all approved offers for the channel. Data requirements, line choice, itinerary and dates stay on the device. Filters operate on the in-memory result. Click only an approved sandbox destination during testing. The existing checklist records readiness independently of clicks. Live conversion reporting, automatic publication and persisted revenue are outstanding.
 
@@ -79,7 +83,8 @@ Submit full histories. PENDING and APPROVED set amounts. REJECTED closes a pendi
 ./gradlew -Ptripventory.webOnly=true :shared:jvmTest --tests 'io.tripventory.shared.connect.*'
 ./gradlew -Ptripventory.webOnly=true :backend:test --tests 'io.tripventory.roaming.*'
 ./gradlew -Ptripventory.webOnly=true :composeApp:compileKotlinWasmJs
-bash scripts/screenshots.sh --registry country-profile-mobile-isl-phone
+TRIPVENTORY_E2E_INCLUDE_TAGS=smoke bash scripts/run-web-e2e.sh --tests '*CountryProfileWebE2ETest.Saba requires*'
+bash scripts/screenshots.sh --registry country-profile-mobile
 ```
 
 The shared route selector takes prevalidated plans, UTC hour intervals and one data requirement per stop. Each SKU starts on first use and can be purchased once. The manual comparison uses consecutive stops. Automatic itinerary ingestion is outstanding. Recheck that expired prices disappear, expired coverage removes the plan and an island with no exact evidence remains a gap. The fixture for Uganda and Rwanda uses synthetic PLN prices. No customer prices are bundled.

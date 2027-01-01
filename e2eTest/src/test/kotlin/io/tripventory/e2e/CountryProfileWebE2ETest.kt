@@ -35,6 +35,9 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         }
         tap("")
         tap("-pl")
+        val details = page.locator("#cp-mobile-details")
+        assertThat(details).containsText("Bonaire alone is insufficient")
+        captureEvidence("country-profile-mobile-risk-phone", stable = true)
         tap("-esim-no")
         assertThat(page.locator("#cp-mobile-compare")).hasCount(0)
         tap("-esim-yes")
@@ -46,7 +49,14 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-mobile-open-MOBIMATTER")).hasCount(0)
         assertThat(page.locator("#cp-mobile-details")).containsText("12.34 PLN")
         check(reads.get() == 1)
-        captureEvidence("country-profile-mobile-saba-phone")
+        cta.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-mobile-saba-phone", stable = true)
+        page.locator("#cp-mobile-add").scrollComposeIntoView(bottomInset = 96.0)
+        page.fillCompose("Add destination", "Japan", testTagOverride = "cp-mobile-add")
+        tap("-add-JPN")
+        assertThat(page.locator("#cp-mobile-gaps")).containsText("Japan")
+        cta.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-mobile-partial-phone", stable = true)
         tap("-gb-5")
         assertThat(cta).hasCount(0)
         check(reads.get() == 1)
@@ -99,7 +109,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val expectedMobile = if (LocalDate.now(ZoneOffset.UTC) > LocalDate.of(2027, 3, 31))
             "Rules need updating" else "Usually included"
         assertThat(page.locator("#cp-mobile-details")).containsText(expectedMobile)
-        captureEvidence("country-profile-mobile-isl-phone")
+        captureEvidence("country-profile-mobile-isl-phone", stable = true)
         page.keyboard().press("Escape")
         assertThat(page.locator("#cp-mobile-details")).hasCount(0)
         assertThat(mobile).containsText(expectedMobile)
@@ -394,6 +404,10 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-fx-input")).hasCount(0)
         fx.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
         captureEvidence("country-profile-offline-currency-phone")
+        val data = page.locator("#cp-mobile")
+        data.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 250L)
+        assertThat(data).containsText("Keep data roaming off")
+        captureEvidence("country-profile-mobile-offline-phone", stable = true)
         check(offlineFxRequests == 0) { "Offline arrival attempted an FX request" }
 
         // These are deliberate failed GETs, not browser regressions. Require
@@ -512,6 +526,18 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-score-value")).isVisible()
         assertThat(page.locator("#cp-fx-card")).containsText("NBP")
         captureEvidence("country-profile-isl-wide")
+        val data = page.locator("#cp-mobile")
+        data.scrollComposeIntoView()
+        data.clickCompose(requireWholeBounds = true)
+        page.locator("#cp-mobile-pl").clickCompose(requireWholeBounds = true)
+        page.locator("#cp-mobile-onboard").clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-mobile-details")).containsText("flight mode")
+        assertThat(page.locator("#cp-mobile-esim-yes")).hasCount(0)
+        captureEvidence("country-profile-mobile-onboard-wide", stable = true)
+        page.locator("#cp-mobile-reset").clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-mobile-details")).containsText("Do you use a Polish SIM?")
+        page.keyboard().press("Escape")
+        assertThat(page.locator("#cp-mobile-details")).hasCount(0)
     }
 
     @Test
