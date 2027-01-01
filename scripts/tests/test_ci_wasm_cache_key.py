@@ -52,8 +52,11 @@ class WasmCacheKeyTest(unittest.TestCase):
                      "scripts/test-ci-changes.sh", "scripts/test-ci-art-shards.sh",
                      "scripts/test-release-plan.sh", "scripts/test-wait-ci.sh",
                      "scripts/place-art.sh",
+                     "scripts/compare-gradle-snapshots.py",
+                     ".github/workflows/gradle-dependency-snapshot.yml",
+                     "scripts/ci-queue-report.py",
                      "scripts/data/coordinate-provenance.json", "scripts/test-store-readiness.py",
-                     ".github/workflows/release-check.yml",
+                     ".github/actions/release-check/action.yml",
                      ".github/workflows/pr-title.yml",
                      ".github/workflows/pr-body.yml", ".github/workflows/backlog-doctor.yml",
                      ".github/workflows/wasm-build-comparison.yml"):

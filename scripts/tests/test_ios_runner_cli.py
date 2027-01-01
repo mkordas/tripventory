@@ -172,6 +172,95 @@ class IosRunnerArgumentsTest(unittest.TestCase):
         self.assertLess(job.index(save_name), job.index("name: Collect CoreSimulator logs"))
         self.assertEqual(2, job.count("path: ~/.konan"))
 
+    def test_native_chrome_evidence_is_passed_only_to_hosted_automatic_simulator_tests(self):
+        # Exercise the actual launcher with an already verified local test framework
+        # and fake Xcode binaries. Do not boot or erase a real simulator.
+        import hashlib
+        import shutil
+        marker_name = "TEST_RUNNER_TRIPVENTORY_NATIVE_CHROME_EVIDENCE"
+        direct_name = "TRIPVENTORY_NATIVE_CHROME_EVIDENCE"
+        cases = [
+            ("hosted", "true", "github-hosted", "true", None, True),
+            ("local", "", "", "", None, False),
+            ("self-hosted", "true", "self-hosted", "true", None, False),
+            ("missing-actions", "", "github-hosted", "true", None, False),
+            ("missing-ci", "true", "github-hosted", "", None, False),
+            ("unknown-runner", "true", "", "true", None, False),
+            ("explicit-device", "true", "github-hosted", "true", "PRIVATE-SIMULATOR", False),
+            ("explicit-empty-override", "true", "github-hosted", "true", "", False),
+        ]
+        for name, actions, runner_env, ci, override, enabled in cases:
+            for xctestrun in ("true", "false"):
+                with self.subTest(case=name, xctestrun=xctestrun), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    scripts = root / "scripts"
+                    scripts.mkdir()
+                    launcher = scripts / SCRIPT.name
+                    launcher.write_bytes(SCRIPT.read_bytes())
+                    package = root / "iosApp/Tripventory.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+                    package.parent.mkdir(parents=True)
+                    package.write_text("fixture", encoding="utf-8")
+                    binary = root / "composeApp/build/xcode-frameworks/Debug/iphonesimulator27.2/ComposeApp.framework/ComposeApp"
+                    binary.parent.mkdir(parents=True)
+                    binary.write_bytes(b"fixture framework")
+                    resource = root / "composeApp/build/compose-resources-cache/resource.txt"
+                    resource.parent.mkdir(parents=True)
+                    resource.write_bytes(b"fixture resource")
+                    marker = root / "composeApp/build/xcode-frameworks/.tripventory-framework-ready"
+                    marker.write_text("".join(sorted(
+                        hashlib.sha256(path.read_bytes()).hexdigest() + "  " + str(path.relative_to(root)) + "\n"
+                        for path in (binary, resource)
+                    )), encoding="utf-8")
+                    bin_dir = root / "bin"
+                    bin_dir.mkdir()
+                    calls = root / "calls"
+                    stubs = {
+                        "xcodebuild": '''if [[ "$*" == "-version" ]]; then echo Xcode 27.2; exit 0; fi
+if [[ "$*" == *"build-for-testing"* ]]; then
+  echo "build|${TEST_RUNNER_TRIPVENTORY_NATIVE_CHROME_EVIDENCE-unset}|${TRIPVENTORY_NATIVE_CHROME_EVIDENCE-unset}" >> "$CALLS"
+  mkdir -p iosApp/build/DerivedData/Build/Products/Debug-iphonesimulator/Tripventory.app
+  if [[ "$XCTESTRUN" == true ]]; then touch iosApp/build/DerivedData/Build/Products/Tripventory.xctestrun; fi
+elif [[ "$*" == *"test-without-building"* ]]; then
+  echo "test|${TEST_RUNNER_TRIPVENTORY_NATIVE_CHROME_EVIDENCE-unset}|${TRIPVENTORY_NATIVE_CHROME_EVIDENCE-unset}" >> "$CALLS"
+else exit 98; fi
+''',
+                        "xcrun": '''if [[ "$*" == "simctl list devices available" ]]; then echo fixture-automatic-selection
+elif [[ "$*" == "simctl boot "* || "$*" == "simctl bootstatus "* ]]; then :
+else exit 99; fi
+''',
+                        # The macOS awk parser is independent of this privacy gate.
+                        # Supply its automatic simulator result portably on Linux.
+                        "awk": '''if [[ "${1:-}" == "-v" && "${2:-}" == target=* ]]; then
+  cat >/dev/null
+  echo "AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE|iOS 27.2|iPhone 17e"
+else exec "$REAL_AWK" "$@"; fi
+''',
+                    }
+                    for stub_name, content in stubs.items():
+                        path = bin_dir / stub_name
+                        path.write_text("#!/usr/bin/env bash\nset -eu\n" + content, encoding="utf-8")
+                        path.chmod(0o755)
+                    env = {
+                        **os.environ,
+                        "GITHUB_ACTIONS": actions, "RUNNER_ENVIRONMENT": runner_env, "CI": ci,
+                        marker_name: "github-hosted-ephemeral-v1", direct_name: "inherited-invalid",
+                        "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "CALLS": str(calls),
+                        "REAL_AWK": shutil.which("awk"), "XCTESTRUN": xctestrun,
+                        "TRIPVENTORY_IOS_PREBUILT_FRAMEWORK": "true",
+                        "TRIPVENTORY_IOS_REQUIRE_PREBUILT_FRAMEWORK": "true",
+                        "TRIPVENTORY_IOS_DERIVED_CACHE_HIT": "false",
+                        "TRIPVENTORY_IOS_SOURCE_PACKAGES_DIR": str(root / "packages"),
+                        "TRIPVENTORY_XCODE_RESULT_BUNDLE": str(root / "result.xcresult"),
+                    }
+                    env.pop("TRIPVENTORY_IOS_SIMULATOR_ID", None)
+                    if override is not None:
+                        env["TRIPVENTORY_IOS_SIMULATOR_ID"] = override
+                    result = subprocess.run(["bash", launcher], capture_output=True, text=True, timeout=5, env=env)
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    expected = "github-hosted-ephemeral-v1" if enabled else "unset"
+                    self.assertEqual(["build|unset|unset", f"test|{expected}|unset"], calls.read_text().splitlines())
+                    self.assertEqual(enabled, "Native chrome evidence enabled" in result.stdout)
+
     def test_default_still_checks_the_exact_xcode_version(self):
         result, calls = self.invoke()
         self.assertEqual(1, result.returncode, result.stderr)

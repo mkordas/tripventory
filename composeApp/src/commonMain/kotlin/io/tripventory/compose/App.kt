@@ -353,6 +353,15 @@ fun App(
     LaunchedEffect(motionExportController, motionAccount, googleAuthRestoring, accountCleanupWarning) {
         if (!googleAuthRestoring && !accountCleanupWarning) motionExportController.syncAccount(motionAccount)
     }
+    LaunchedEffect(motionAccount, loginGeneration, googleAuthRestoring, accountCleanupWarning) {
+        if (!googleAuthRestoring) {
+            cancellableRunCatching {
+                io.tripventory.compose.explore.map.OfflineRegionsRuntime.syncAccount(
+                    motionAccount.takeUnless { accountCleanupWarning }, loginGeneration,
+                )
+            }
+        }
+    }
     if (accountCleanupWarning && googleAuthProvider == null) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
             TripventoryTheme {
@@ -483,6 +492,9 @@ fun App(
     LaunchedEffect(readCache, offlineCopyStatus) {
         readCache.dateOnlyReceipt.collect(offlineCopyStatus::recordDateOnlyReceipt)
     }
+    LaunchedEffect(readCache, offlineCopyStatus) {
+        readCache.overviewUnconfirmed.collect { offlineCopyStatus.recordOverviewUnconfirmed(it.isNotEmpty()) }
+    }
     val activeTravelDataApi = remember(baseTravelDataApi, readCache) { baseTravelDataApi.invalidateRegionalAfterWrites(readCache) }
     val activeFlightApi = remember(baseFlightApi, readCache) { baseFlightApi.invalidateRegionalAfterWrites(readCache) }
     val activeRoadTripApi = remember(baseRoadTripApi, readCache) { baseRoadTripApi.invalidateRegionalAfterWrites(readCache) }
@@ -491,6 +503,7 @@ fun App(
     val storyScope = remember(tokenProvider, loginGeneration, accountNamespace) {
         (tokenProvider as? GoogleAuthProvider)?.let { io.tripventory.compose.story.StoryScope(it, loginGeneration, accountNamespace) }
     }
+    DisposableEffect(storyScope, readCache) { onDispose { readCache.retireOverviewReceipts() } }
     val activeStoryApi = remember(baseStoryApi, readCache, storyScope) {
         (storyScope?.let(baseStoryApi::forStoryScope) ?: baseStoryApi).invalidateRegionalAfterWrites(readCache)
     }
@@ -567,7 +580,7 @@ fun App(
         }
     }
     val state by controller.state.collectAsState()
-    val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
+    val flightHistoryAvailability by controller.flightHistoryAvailability
     val briefingAccessAllowed by controller.briefingAccessAllowed.collectAsState()
     val briefingMutations by controller.briefingMutations.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
@@ -673,6 +686,7 @@ fun App(
         else -> destinationScroll
     }
     val latestMainListState by rememberUpdatedState(mainListState)
+    val backStack = remember(accountNamespace) { RouteBackStack() }
     fun navigateInternal(target: AppRoute, explicitFeature: Boolean) {
         clearCapture()
         if (route !is AppRoute.Settings && target is AppRoute.Settings) {
@@ -687,6 +701,7 @@ fun App(
             mainListState.requestScrollToItem(0)
         }
         logbookMemory.navigating(route, target)
+        backStack.navigating(route, target)
         if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
         funnelTelemetry.featureRouteChanged(route, target, explicitFeature)
         route = target
@@ -695,6 +710,13 @@ fun App(
     fun navigate(target: AppRoute) = navigateInternal(target, explicitFeature = false)
     fun navigateFeature(target: AppRoute) = navigateInternal(target, explicitFeature = true)
     fun navigateTo(destination: AppDestination) = navigateFeature(destination.route())
+    PlatformBackHandler(enabled = route != AppRoute.Overview) { navigate(backStack.target()) }
+    // Composed after the route handler, so an open Flights panel closes first.
+    PlatformBackHandler(enabled = route == AppRoute.Flights && (showFlightEditor || showFlightTools)) {
+        showFlightEditor = false
+        showFlightTools = false
+        captureFocus = null
+    }
     fun openCapture(target: QuickCaptureTarget) {
         showQuickCapture = false
         navigate(target.route)
@@ -729,6 +751,7 @@ fun App(
                     latestMainListState.requestScrollToItem(0)
                 }
                 logbookMemory.navigating(route, current)
+                backStack.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
                 funnelTelemetry.featureRouteChanged(route, current, explicit = false)
                 route = current
@@ -825,11 +848,15 @@ fun App(
     }
     CompositionLocalProvider(
         LocalAutoVisitEngine provides autoVisit,
+        LocalOverviewReceiptScope provides scope,
         LocalOffline provides (disconnected || unreachable),
+        io.tripventory.compose.explore.map.LocalOfflineRegionAccount provides accountNamespace.takeUnless { demoRestricted },
+        io.tripventory.compose.explore.map.LocalOfflineRegionGeneration provides loginGeneration,
         LocalDemoPrivateActionsBlocked provides demoRestricted,
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
         io.tripventory.compose.story.LocalStoryScope provides storyScope,
     ) {
+    io.tripventory.compose.explore.map.OfflineMapsForTrips(state.savedFlights.takeIf { flightHistoryAvailability.hasKnownTotal }, airportCatalogue, airportRevision)
     Column(Modifier.fillMaxSize()) {
     if (googleAccount?.isDemo == true && signOutProvider != null) {
         TripventoryTheme {
@@ -874,7 +901,7 @@ fun App(
         dashboardState = dashboardState,
         displayLanguage = displayLanguage,
         exploreStore = exploreStore,
-        flightHistoryAvailability = flightHistoryAvailability,
+        flightHistoryAvailabilityState = controller.flightHistoryAvailability,
         funnelTelemetry = funnelTelemetry,
         briefingAccessAllowed = briefingAccessAllowed,
         briefingMutations = briefingMutations,

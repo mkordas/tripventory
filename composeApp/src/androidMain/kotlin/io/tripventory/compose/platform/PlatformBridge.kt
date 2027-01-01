@@ -25,7 +25,7 @@ actual fun platformRouteHash(): String = memoryHash
 
 internal actual fun platformNeedsOverviewSemanticsRebind(): Boolean = false
 
-internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean? = false
+internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double, repair: Boolean): Boolean? = false
 
 actual fun platformSetRouteHash(hash: String) {
     memoryHash = hash
@@ -62,7 +62,7 @@ actual fun initializePlatformWebBaseUrl(url: String?) {
 }
 
 /** Each handoff receives a new URI. Reusing the basename must never overwrite a previously granted file. */
-private fun newShareDirectory(cacheDir: File): File {
+internal fun newShareDirectory(cacheDir: File): File {
     val root = File(cacheDir, "shared").apply { mkdirs() }
     // Keep a conservative handoff window; never reuse an old granted URI.
     runCatching {
@@ -247,11 +247,4 @@ internal actual fun platformSupportsMouseTextSelection(): Boolean = false
 internal actual fun platformUsesWheelZoom(): Boolean = false
 
 internal actual fun platformMotionExportBridge(): io.tripventory.compose.motion.export.PlatformMotionExportBridge =
-    io.tripventory.compose.motion.export.PlatformMotionExportBridge(
-        platform = io.tripventory.compose.motion.export.MotionExportPlatformTarget.ANDROID,
-        encoder = io.tripventory.compose.motion.export.UnsupportedLocalMotionEncoder(
-            io.tripventory.compose.motion.export.MotionExportPlatformTarget.ANDROID,
-            io.tripventory.compose.motion.export.MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY,
-        ),
-        deviceId = "android-device",
-    )
+    io.tripventory.compose.motion.export.AndroidMotionHost.bridge()

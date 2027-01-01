@@ -43,6 +43,9 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             val loading = page.getByText("Airport sets appear once the offline catalogue loads.", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
             val empty = page.getByText("Standout airports from your travels will appear here.", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
             page.waitForCondition { pending != null }
+            // Overview's lazy sections only compose near the canvas viewport. Scroll
+            // the outer list gutter, not the interactive atlas or the DOM overlay.
+            revealAirportSetCopy(loading)
             assertThat(loading).isVisible()
             assertThat(empty).hasCount(0)
 
@@ -50,14 +53,30 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             val response = route.fetch()
             assertEquals(200, response.status(), "The real airport fixture must load before testing its empty sets")
             val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
-            // Keep a real, nonpolar active airport, but without traffic, special-approach traits or vaulted status.
+            // The E2E backend intentionally serves a small airport fixture, not the
+            // worldwide catalogue. Keep KRK and model a *synthetic* complete edition
+            // locally so this scenario can verify the settled-empty state without
+            // confusing a partial catalogue with zero visits. No production rows change.
             val krakow = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
                 .single { it.get("iataCode").asString == "KRK" && it.get("lifecycleStatus").asString == "ACTIVE" }
             krakow.remove("annualPassengers")
             krakow.remove("passengersYear")
             krakow.add("aviationTraits", com.google.gson.JsonArray())
             krakow.addProperty("isVaulted", false)
-            snapshot.add("airports", com.google.gson.JsonArray().apply { add(krakow) })
+            val edition = setOf("BRR", "CVU", "DCY", "GIB", "HGL", "IXL", "LDH", "LUA", "LZY", "MAU", "SAB", "SBH", "SVJ", "TEX")
+            val verified = com.google.gson.JsonArray().apply { add(krakow) }
+            for (code in edition) {
+                val entry = com.google.gson.JsonObject().apply {
+                    addProperty("geoEntityId", java.util.UUID.nameUUIDFromBytes("EMPTY-CROWN-FIXTURE:$code".toByteArray()).toString())
+                    addProperty("iataCode", code)
+                    addProperty("name", "Synthetic Crown fixture $code")
+                    addProperty("lifecycleStatus", "ACTIVE")
+                    add("aviationTraits", com.google.gson.JsonArray())
+                }
+                verified.add(entry)
+            }
+            snapshot.add("airports", verified)
+            snapshot.addProperty("publishedScoresAvailable", false)
             snapshot.addProperty("version", "overview-no-sets")
             val headers = response.headers().filterKeys {
                 it.lowercase() !in setOf("etag", "content-length", "content-encoding")
@@ -65,15 +84,15 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(snapshot.toString()))
             pending = null
 
-            empty.waitFor()
+            empty.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
             assertThat(loading).hasCount(0)
-            empty.scrollComposeIntoView()
+            empty.scrollComposeInMainList(minimumStableMillis = 350L)
             captureEvidence("airport-sets-empty-wide")
 
             page.setViewportSize(390, 844)
             // Reserve room for both the fixed Add to history action and the bottom navigation.
             val phoneObstructionInset = 180.0
-            empty.scrollComposeIntoView(bottomInset = phoneObstructionInset)
+            empty.scrollComposeInMainList(browserBottomInset = phoneObstructionInset, minimumStableMillis = 350L)
             assertThat(empty).isVisible()
             val phoneCopy = checkNotNull(empty.boundingBox())
             val phoneViewport = checkNotNull(page.viewportSize())
@@ -84,6 +103,29 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             pending?.resume()
             page.unroute(snapshotPath)
         }
+    }
+
+    private fun revealAirportSetCopy(copy: Locator) {
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        repeat(24) {
+            if (copy.count() > 0) {
+                copy.scrollComposeInMainList(minimumStableMillis = 350L)
+                return
+            }
+            val bounds = checkNotNull(list.boundingBox())
+            page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
+            page.mouse().wheel(0.0, bounds.height * 0.35)
+            try {
+                copy.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(750.0))
+            } catch (_: TimeoutError) {
+                // The next bounded real gesture composes more of the list.
+                return@repeat
+            }
+            copy.scrollComposeInMainList(minimumStableMillis = 350L)
+            return
+        }
+        error("Airport set copy did not mount in the Overview list")
     }
 
     @Test
@@ -160,6 +202,39 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.locator("#flight-history-availability").waitFor(hidden())
         assertEquals("1 flight", page.locator("#flight-history-total").textContent()?.trim())
         page.locator("[id^='flight-item-']").first().waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `mounted wide history settles when the empty date-only source returns unchanged rows`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
+        val datePath = "**/api/v1/flights/date-only"
+        var pending: Route? = null
+        page.route(datePath) { route -> pending = route }
+        try {
+            page.navigate("$webBaseUrl/#/flights")
+            page.waitForCondition { pending != null }
+            val availability = page.locator("#flight-history-availability")
+            val total = page.locator("#flight-history-total")
+            val rows = page.locator("[id^='flight-item-']")
+            assertThat(rows).hasCount(2)
+            assertThat(availability).isVisible()
+            assertThat(total).hasText("—")
+            val request = checkNotNull(pending)
+            val response = page.waitForResponse(
+                { it.url().substringBefore('?').endsWith("/api/v1/flights/date-only") && it.request().method() == "GET" },
+                { request.resume(); pending = null },
+            )
+            assertTrue(response.ok(), "The real date-only source must succeed")
+            assertTrue(JsonParser.parseString(response.text()).asJsonArray.isEmpty)
+            // No reload, navigation, input or new row count may be needed to remove the spinner.
+            page.waitForReadyFlightHistory(Pattern.compile("2 flights"))
+            assertThat(rows).hasCount(2)
+        } finally {
+            pending?.resume()
+            page.unroute(datePath)
+        }
     }
 
     @Test
@@ -693,7 +768,13 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.locator("#flight-route-leg-0-date-today").clickComposeInMainList()
         val review = page.locator("#flight-route-review")
         assertThat(review).isEnabled()
-        page.fillCompose("Flight import", "KRK-FRA", testTagOverride = "flight-route-input")
+        // Replace the selected text atomically using the real keyboard input path.
+        // Backspace can destroy Compose's editable DOM bridge while it has focus.
+        val routeInput = page.locator("#flight-route-input")
+        routeInput.clickComposeInMainList()
+        page.keyboard().press("ControlOrMeta+A")
+        page.keyboard().insertText("KRK-FRA")
+        assertThat(routeInput).hasText("KRK-FRA")
         assertThat(review).hasCount(0)
         assertThat(page.locator("#flight-route-leg-0-date")).hasCount(0)
         page.locator("#flight-route-build").clickComposeInMainList()
@@ -705,7 +786,10 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.route("**/api/v1/imports/flights/csv/preview") { route -> pending = route }
         review.clickComposeInMainList()
         page.waitForCondition { pending != null }
-        page.fillCompose("Flight import", "KRK-HEL", testTagOverride = "flight-route-input")
+        routeInput.clickComposeInMainList()
+        page.keyboard().press("ControlOrMeta+A")
+        page.keyboard().insertText("KRK-HEL")
+        assertThat(routeInput).hasText("KRK-HEL")
         requireNotNull(pending).preview("outdated-built-route")
         page.locator("#flight-csv-loading").waitFor(hidden())
         assertThat(page.locator("#flight-csv-new")).hasCount(0)

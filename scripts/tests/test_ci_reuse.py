@@ -29,22 +29,38 @@ def lanes(**results):
     return {name: value for lane, value in results.items() for name in ci_reuse.LANES[lane]}
 
 
-def find(runs, job_sets):
+def find(runs, job_sets, revision=None):
     def api(endpoint):
         if "/workflows/" in endpoint:
             return {"workflow_runs": runs}
         return job_sets[int(endpoint.split("/runs/")[1].split("/")[0])]
-    return ci_reuse.find(api, "o/r", 7, HEAD, "main", 99)
+    return ci_reuse.find(api, "o/r", 7, HEAD, "main", 99, revision)
 
 
 class ReuseTest(unittest.TestCase):
+    def test_exact_draft_build_is_not_web_test_evidence(self):
+        draft = dict(run(1), run_attempt=1)
+        payload = jobs({"Build web E2E bundle": "success"})
+        self.assertEqual({"backend_run": "1"}, find([draft], {1: payload}, MERGE))
+        self.assertEqual({}, find([draft], {1: payload}, HEAD))
+        self.assertEqual({}, find([dict(draft, run_attempt=2)], {1: payload}, MERGE))
+        self.assertEqual({}, find([draft, run(2)], {1: payload, 2: jobs({})}, MERGE))
+        payload["jobs"][1]["steps"][0]["conclusion"] = "skipped"
+        self.assertEqual({}, find([draft], {1: payload}, MERGE))
+
     def test_reuses_passed_lanes_with_the_merge_actually_tested(self):
         found = find([run(1)], {1: jobs(lanes(jvm="success", web="success", ios="skipped"))})
         self.assertEqual({"jvm": f"run=1 merge={MERGE}", "web": f"run=1 merge={MERGE}"}, found)
 
+    def test_web_reuse_requires_both_chromium_jobs(self):
+        for shard in ("explore-journeys", "discovery"):
+            partial = lanes(web="success")
+            del partial[f"Web E2E (chromium / {shard})"]
+            self.assertEqual({}, find([run(1)], {1: jobs(partial)}))
+
     def test_webkit_recovery_is_a_required_part_of_web_reuse(self):
         full = lanes(web="success")
-        name = "Web E2E (webkit / recovery)"
+        name = "Web E2E (chromium / discovery)"
         self.assertIn(name, full)
         for outcome in ("failure", "cancelled", "skipped", None):
             partial = dict(full, **{name: outcome})
@@ -55,15 +71,31 @@ class ReuseTest(unittest.TestCase):
         self.assertEqual({"web": f"run=1 merge={MERGE}"}, find([run(1)], {1: jobs(full)}))
         newer_failed = dict(full, **{name: "failure"})
         self.assertEqual({}, find([run(1), run(2)], {1: jobs(full), 2: jobs(newer_failed)}))
-        skipped_step = jobs(full)
-        next(job for job in skipped_step["jobs"] if job["name"] == name)["steps"][0]["conclusion"] = "skipped"
-        self.assertEqual({}, find([run(1)], {1: skipped_step}))
+        for outcome in ("failure", "cancelled", "skipped", None):
+            payload = jobs(full)
+            steps = next(job for job in payload["jobs"] if job["name"] == name)["steps"]
+            self.assertEqual(["Run PostGIS-backed web E2E", "Run WebKit recovery"], [s["name"] for s in steps])
+            if outcome is None:
+                steps.pop()
+            else:
+                steps[1]["conclusion"] = outcome
+            self.assertEqual({}, find([run(1)], {1: payload}), outcome)
 
     def test_one_missing_or_cancelled_job_keeps_the_lane_running(self):
         partial = lanes(web="success")
         partial[list(ci_reuse.LANES["web"])[0]] = "cancelled"
-        partial[list(ci_reuse.LANES["jvm"])[0]] = "success"
+        del partial["Web E2E (chromium / discovery)"]
         self.assertEqual({}, find([run(1)], {1: jobs(partial)}))
+
+    def test_legacy_or_incomplete_jvm_job_cannot_replace_combined_verification(self):
+        payload = jobs(lanes(jvm="success"))
+        job = payload["jobs"][1]
+        self.assertEqual("JVM, shared, Compose and backend", job["name"])
+        job["name"] = "JVM, shared, Compose and profiled backend packages"
+        self.assertEqual({}, find([run(1)], {1: payload}))
+        job["name"] = "JVM, shared, Compose and backend"
+        job["steps"][0]["conclusion"] = "skipped"
+        self.assertEqual({}, find([run(1)], {1: payload}))
 
     def test_newer_failure_beats_older_success(self):
         found = find([run(1), run(2)], {1: jobs(lanes(android="success")),

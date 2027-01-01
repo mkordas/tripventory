@@ -180,15 +180,27 @@ internal suspend fun settleOverviewRarityScrollMirror(
     pulsePx: Float,
     move: suspend (Float) -> Float,
     nextFrame: suspend () -> Unit,
+    repairMirror: (OverviewRarityFrame) -> Boolean = { false },
 ): Boolean {
     var aligned = 0
     var pulses = 0
+    var repairAttempted = false
     while (current()) {
         val observed = settledOverviewRarityFrame(current, frame, nextFrame)
         when (observed?.let(mirrorNeedsRefresh)) {
             false -> if (++aligned >= 8) return true
             true -> {
                 aligned = 0
+                // A stale native origin may survive Compose's tiny scroll pulses.
+                // Reconcile it once only while the same real frame is still valid.
+                if (!repairAttempted && observed != null && current() && frame() == observed) {
+                    repairAttempted = true
+                    if (repairMirror(observed)) {
+                        nextFrame()
+                        currentCoroutineContext().ensureActive()
+                        continue
+                    }
+                }
                 if (++pulses > 2) return false
                 refreshOverviewRarityScrollMirror(current, frame, position, mirrorNeedsRefresh, pulsePx, move, nextFrame)
             }
@@ -242,16 +254,46 @@ private enum class RarityLayoutReadiness { WAITING, READY, RETIRED }
 
 /** First real mounted layout, not the detached LazyListState's previous geometry. A live user
  * gesture retires this return, even if its scroll finished before the next layout frame. */
-internal suspend fun awaitOverviewRarityLayout(ready: () -> Boolean, current: () -> Boolean): Boolean =
-    withTimeoutOrNull(4_000L) {
-        snapshotFlow {
+internal suspend fun awaitOverviewRarityLayout(
+    ready: () -> Boolean,
+    current: () -> Boolean,
+    nextFrame: suspend () -> Unit = {},
+): Boolean = withTimeoutOrNull(4_000L) {
+    // The first attached layout can still carry the previous dashboard's
+    // ready flag. Let the returning route publish its loading state before
+    // committing the one-shot restoration to that placement.
+    var confirmed = false
+    while (!confirmed) {
+        val state = snapshotFlow {
             when {
                 !current() -> RarityLayoutReadiness.RETIRED
                 ready() -> RarityLayoutReadiness.READY
                 else -> RarityLayoutReadiness.WAITING
             }
-        }.first { it != RarityLayoutReadiness.WAITING } == RarityLayoutReadiness.READY
-    } == true
+        }.first { it != RarityLayoutReadiness.WAITING }
+        if (state == RarityLayoutReadiness.RETIRED) return@withTimeoutOrNull false
+        repeat(2) {
+            nextFrame()
+            if (!current()) return@withTimeoutOrNull false
+        }
+        confirmed = ready()
+    }
+    true
+} == true
+
+/** A loading predecessor suspends restoration within the caller's existing
+ * deadline. Loss of the anchor or movement by another actor retires it. */
+internal suspend fun awaitOverviewRarityDrift(
+    allowed: () -> Boolean,
+    ready: () -> Boolean,
+    framed: () -> Boolean,
+): Boolean = snapshotFlow {
+    when {
+        !allowed() -> false
+        ready() && !framed() -> true
+        else -> null
+    }
+}.first { it != null } == true && allowed() && ready()
 
 /** Browser Back and the explicit Overview link restore the real trophy item, not an earlier
  * large card whose height may have changed while the detail route was open. */
@@ -259,6 +301,7 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(
     anchor: OverviewRarityAnchor,
     current: () -> Boolean,
     onFramed: suspend () -> Unit = {},
+    ready: () -> Boolean = { true },
 ) {
     fun position() = OverviewRarityScrollPosition(firstVisibleItemIndex, firstVisibleItemScrollOffset)
     // The caller has witnessed the current mounted layout. Only movements AFTER it are
@@ -267,7 +310,7 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(
     fun allowed() = mayRestoreOverviewRarity(current(), isScrollInProgress, expected, position())
     suspend fun move(index: Int, offset: Int = 0): Boolean {
         currentCoroutineContext().ensureActive()
-        if (!allowed()) return false
+        if (!allowed() || !ready()) return false
         scrollToItem(index, offset)
         // Reattachment and our own move can remeasure until the next real frame.
         // Capture the resulting position only then, without mistaking it for user intent.
@@ -275,7 +318,7 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(
         currentCoroutineContext().ensureActive()
         if (!current() || isScrollInProgress) return false
         expected = position()
-        return true
+        return awaitOverviewRarityDrift(::allowed, ready) { false }
     }
     fun shelf() = layoutInfo.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY }
     fun framed(): Boolean {
@@ -317,10 +360,7 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(
     // atlas reflow. Observe clipping only inside the caller's existing budget.
     // A real gesture, ownership loss, or unrelated movement still retires it.
     while (allowed()) {
-        val drifted = snapshotFlow {
-            if (!allowed()) false else if (!framed()) true else null
-        }.first { it != null }
-        if (drifted != true || !allowed()) return
+        if (!awaitOverviewRarityDrift(::allowed, ready, ::framed)) return
         if (!findAndFrame(lastIndex)) return
         acknowledgeFrame()
         lastIndex = shelf()?.index ?: return
@@ -423,14 +463,15 @@ internal fun rememberOverviewRarityNavigation(
             if (awaitOverviewRarityLayout({
                     positioned.value && list.layoutInfo.totalItemsCount > 0 &&
                         !list.isScrollInProgress && canRestore(captured)
-                }, ::active) && current()) {
+                }, ::active, { withFrameNanos { } }) && current()) {
                 withTimeoutOrNull(900L) {
-                    list.restoreOverviewRarityAnchor(captured, ::current)
+                    list.restoreOverviewRarityAnchor(captured, ::currentShelf, ready = { readyNow })
                 }
             }
             // The canvas can be correctly restored even if the native accessibility
             // mirror resets its scroll origin. Observe the actual geometry, then
-            // use Compose scrolling itself (not private DOM mutation) to refresh it.
+            // reconcile the verified stale native scroll origin without moving the real
+            // list, and retain the bounded Compose pulse fallback.
             if (platformNeedsOverviewSemanticsRebind()) withTimeoutOrNull(2_500L) {
                 settleOverviewRarityScrollMirror(
                         current = ::active,
@@ -445,6 +486,13 @@ internal fun rememberOverviewRarityNavigation(
                         pulsePx = 2f * density,
                         move = { if (currentShelf()) list.scrollBy(it) else 0f },
                         nextFrame = { withFrameNanos { } },
+                        repairMirror = {
+                            currentShelf() && platformOverviewMirrorNeedsRefresh(
+                                ((it.offset - it.viewportStart) / density).toDouble(),
+                                (it.size / density).toDouble(),
+                                repair = true,
+                            ) == false
+                        },
                     )
             }
         }

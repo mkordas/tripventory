@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.window.ComposeUIViewController
 import io.tripventory.compose.motion.MobileVectorPlaybackSmokeHost
 import io.tripventory.shared.offline.store.OfflineStorageProvider
@@ -12,11 +14,18 @@ fun MainViewController(): UIViewController {
     runBlocking { OfflineStorageProvider.prepare() }
     initializePlatformWebBaseUrl(NSBundle.mainBundle.objectForInfoDictionaryKey("TRIPVENTORY_WEB_BASE_URL")?.toString())
     return ComposeUIViewController {
+        val locationRecorder = remember { IosDeviceLocationRecorder() }
+        DisposableEffect(locationRecorder) { onDispose { locationRecorder.stop() } }
         App(
             googleAuthProvider = platformGoogleAuthProvider(),
-            locationRecorder = IosDeviceLocationRecorder()
+            locationRecorder = locationRecorder
         )
     }
+}
+
+/** The Swift launcher exposes this only to Debug UI tests. */
+fun OsmBasemapSmokeViewController(): UIViewController = ComposeUIViewController {
+    io.tripventory.compose.explore.map.OsmBasemapSmokeHost()
 }
 
 /** Debug/simulator smoke entry point for TV-541 live v1/v2 vector playback verification. */

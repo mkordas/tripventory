@@ -49,7 +49,7 @@ private val QuietSlateTint = ColorFilter.colorMatrix(
     ),
 )
 
-private const val MAX_FALLBACK_LEVELS = 4
+internal const val MAX_FALLBACK_LEVELS = 4
 
 /**
  * Creates the tile controller for the configured provider, or null when only `ATLAS` is allowed
@@ -59,6 +59,9 @@ private const val MAX_FALLBACK_LEVELS = 4
 internal fun rememberOsmTileController(
     newClient: () -> HttpClient = { HttpClient() },
 ): OsmTileController<ImageBitmap>? {
+    // A native smoke fixture is isolated to its own composition, including after denial.
+    val fixture = LocalSyntheticOsmTiles.current
+    if (fixture != null) return fixture.takeUnless { it.disabled }
     val key = OsmBasemapRuntime.tileKey
     val denied = OsmBasemapRuntime.providerDenied
     val density = LocalDensity.current.density
@@ -110,7 +113,7 @@ internal fun OsmBasemap(
         val alpha = osmCrossFadeAlpha(camera.zoom)
         if (alpha <= 0f) return@Canvas
         clipRect {
-            for (tile in visibleTiles(camera)) drawTile(controller, tile, alpha)
+            for (tile in visibleTiles(camera)) drawTile(tile, alpha, QuietSlateTint, controller::peek)
         }
     }
 }
@@ -124,18 +127,24 @@ internal fun visibleTiles(camera: MapCameraState): List<PlacedTile> = placeVisib
     zoom = camera.zoom,
 )
 
-private fun DrawScope.drawTile(controller: OsmTileController<ImageBitmap>, tile: PlacedTile, alpha: Float) {
-    var image = controller.peek(tile.key)
+/** Draws the tile, or the matching part of its nearest available ancestor. Returns the address it drew. */
+internal fun DrawScope.drawTile(
+    tile: PlacedTile,
+    alpha: Float,
+    tint: ColorFilter?,
+    peek: (TileKey) -> ImageBitmap?,
+): TileKey? {
+    var image = peek(tile.key)
     var levels = 0
     while (image == null && levels < MAX_FALLBACK_LEVELS && tile.key.z - levels > 0) {
         levels++
-        image = controller.peek(tile.key.parent(levels))
+        image = peek(tile.key.parent(levels))
     }
-    val bitmap = image ?: return
+    val bitmap = image ?: return null
     val span = 1 shl levels
     val srcW = bitmap.width / span
     val srcH = bitmap.height / span
-    if (srcW <= 0 || srcH <= 0) return
+    if (srcW <= 0 || srcH <= 0) return null
     val srcX = (tile.key.x - ((tile.key.x shr levels) shl levels)) * srcW
     val srcY = (tile.key.y - ((tile.key.y shr levels) shl levels)) * srcH
     val scale = (tile.sizePx / srcW).toFloat()
@@ -150,24 +159,24 @@ private fun DrawScope.drawTile(controller: OsmTileController<ImageBitmap>, tile:
             dstOffset = IntOffset.Zero,
             dstSize = IntSize(srcW, srcH),
             alpha = alpha,
-            colorFilter = QuietSlateTint,
+            colorFilter = tint,
         )
     }
+    return tile.key.parent(levels)
 }
 
-/** Linked credits in the Explore map card, outside the marker viewport (TV-888, condition 3). */
+/** Linked credits in the map card, outside the marker viewport (TV-888, condition 3). */
 @Composable
-internal fun OsmAttribution(modifier: Modifier) {
+internal fun RasterAttribution(credits: List<TileCredit>, modifier: Modifier) {
+    if (credits.isEmpty()) return
     val link = SpanStyle(color = MaterialTheme.colorScheme.onSurface, textDecoration = TextDecoration.Underline)
-    val text = remember(link) {
+    val text = remember(link, credits) {
         buildAnnotatedString {
-            append("© ")
-            withLink(LinkAnnotation.Url(OsmTileProvider.ATTRIBUTION_OSM_URL)) {
-                withStyle(link) { append("OpenStreetMap contributors") }
-            }
-            append(", © ")
-            withLink(LinkAnnotation.Url(OsmTileProvider.ATTRIBUTION_CARTO_URL)) {
-                withStyle(link) { append("CARTO") }
+            credits.forEachIndexed { index, credit ->
+                append(if (index == 0) "© " else ", © ")
+                withLink(LinkAnnotation.Url(credit.url)) {
+                    withStyle(link) { append(credit.name) }
+                }
             }
         }
     }

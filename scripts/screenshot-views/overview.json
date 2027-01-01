@@ -13,6 +13,18 @@
       "mobile"
     ],
     [
+      "overview-period-sheet-phone",
+      "mobile"
+    ],
+    [
+      "overview-year-phone",
+      "mobile"
+    ],
+    [
+      "overview-range-phone",
+      "mobile"
+    ],
+    [
       "overview-first-atlas-phone",
       "mobile"
     ],
@@ -21,7 +33,10 @@
       "desktop"
     ]
   ],
-  "paths": [],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/PlatformBridge.kt",
+    "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/PlatformBridge.kt"
+  ],
   "rules": [
     {
       "priority": 190,

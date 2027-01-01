@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sahara",
+  "placeSha256": "1215fcf37dcf12a7cdb45806e8d1ad8e6cf255a0a313e53db42be311994a17d8",
+  "briefSha256": "82ff90d7f8edd12767f849de86a348155641a2240c1ab6b37094909f6f1dfeb5",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Merzouga_Dunes_2011.jpg",
+      "title": "Merzouga Dunes 2011.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Merzouga Dunes 2011.jpg — Bjørn Christian Tørrissen, CC BY-SA 3.0",
+      "features": [
+        "long bare convex crest",
+        "overlapping dune slopes",
+        "deep curved shadow at a slip face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Merzouga_Large_Dune_2011.jpg",
+      "title": "Merzouga Large Dune 2011.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Merzouga Large Dune 2011.jpg — Bjørn Christian Tørrissen, CC BY-SA 3.0",
+      "features": [
+        "long bare convex crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

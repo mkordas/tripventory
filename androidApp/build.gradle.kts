@@ -32,6 +32,7 @@ if (hasReleaseSigningInput && releaseKeystore?.let { it.isFile && it.canRead() }
     error("ANDROID_KEYSTORE_FILE does not point to a readable keystore")
 }
 
+val mp4Preview = providers.gradleProperty("tripventory.mp4Preview").orNull == "true"
 val phoneBuild = providers.gradleProperty("phoneBuild").orNull?.toInt()
 if (phoneBuild != null) {
     require(phoneBuild in 1..2_000_000_000)
@@ -42,15 +43,19 @@ if (phoneBuild != null) {
 
 android {
     namespace = "io.tripventory.android"
+    if (mp4Preview) {
+        require(phoneBuild == null && !hasReleaseSigningInput)
+        sourceSets.getByName("main").manifest.srcFile("src/mp4Preview/AndroidManifest.xml")
+    }
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
         applicationId = "io.tripventory.app"
-        minSdk = 24
+        minSdk = if (mp4Preview) 29 else 24
         targetSdk = 36
-        versionCode = phoneBuild ?: 12
+        versionCode = if (mp4Preview) 13 else phoneBuild ?: 12
         versionName = "0.10.2"
         val escapedGoogleClientId = googleWebClientId.replace("\\", "\\\\").replace("\"", "\\\"")
         val escapedWebBaseUrl = webBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")
@@ -73,6 +78,10 @@ android {
 
     buildTypes {
         debug {
+            if (mp4Preview) {
+                applicationIdSuffix = ".mp4preview"
+                versionNameSuffix = "-mp4-test.2"
+            }
             val escapedApiBaseUrl = debugApiBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")
             buildConfigField("String", "DEBUG_API_BASE_URL", "\"$escapedApiBaseUrl\"")
         }
@@ -81,6 +90,10 @@ android {
                 applicationIdSuffix = ".phone"
                 versionNameSuffix = "-test.$phoneBuild"
                 buildConfigField("String", "DEBUG_API_BASE_URL", "\"$webBaseUrl\"")
+            } else if (webBaseUrl == "https://tripventory.app") {
+                // Use the same HTTPS API origin as the production Web client. The
+                // separately signed .phone build above always targets the test project.
+                buildConfigField("String", "DEBUG_API_BASE_URL", "\"https://tripventory.app\"")
             }
             // R8 shrinks and optimizes Kotlin/Compose/Ktor code and drops unused resources.
             // Library consumer rules cover reflection-based code; app-specific keeps live in proguard-rules.pro.
@@ -110,4 +123,8 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+if (mp4Preview) {
+    androidComponents.beforeVariants(androidComponents.selector().withBuildType("release")) { it.enable = false }
 }

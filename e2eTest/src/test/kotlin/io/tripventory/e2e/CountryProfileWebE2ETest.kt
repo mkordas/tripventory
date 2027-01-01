@@ -39,7 +39,9 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-tile-entry")).hasCount(0)
         page.locator("#cp-tab-overview").clickCompose()
         assertThat(page.locator("#cp-fx-card")).isVisible()
-        assertThat(page.locator("#cp-tile-entry")).containsText("Choose citizenship")
+        // en-GB browser: citizenship is assumed until the traveller chooses one.
+        assertThat(page.locator("#cp-tile-entry")).containsText("Assumed GB")
+
         val water = page.locator("#cp-tile-water")
         water.clickCompose(requireWholeBounds = true)
         assertThat(page.locator("#cp-detail")).containsText("Cold mains water")
@@ -238,7 +240,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(home).containsText("Poland")
         val citizenship = page.locator("#ts-field-passport")
         citizenship.scrollComposeIntoView(bottomInset = 32.0)
-        assertThat(citizenship).containsText("Not set")
+        assertThat(citizenship).containsText("GB · default")
         traveller.scrollComposeIntoView(bottomInset = 32.0)
         captureEvidence("country-profile-settings-phone")
         citizenship.clickCompose()
@@ -259,6 +261,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val entry = page.locator("#cp-tile-entry")
         entry.scrollComposeIntoView(bottomInset = 32.0)
         assertThat(entry).containsText("Dhaka")
+        assertThat(entry).containsText("PL")
+        assertThat(entry).not().containsText("Assumed")
         val clockBounds = checkNotNull(page.locator("#cp-tile-clock").boundingBox())
         val visaBounds = checkNotNull(entry.boundingBox())
         check(kotlin.math.abs(clockBounds.height - visaBounds.height) < 1.0)
@@ -362,6 +366,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("touch")
     fun `country opened as a place shows the same premium profile with TP, places and check-in`() = withFailureArtifact {
         enableManualCountryMarking()
         val countries = httpClient.send(
@@ -371,7 +376,18 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val id = com.google.gson.JsonParser.parseString(countries.body()).asJsonObject.getAsJsonArray("countries")
             .map { it.asJsonObject }.single { it["mapKey"].asString == "SABA" }["geoEntityId"].asString
 
-        page.navigate("$webBaseUrl/#/explore/$id?overviewRoot=$id")
+        fun openSaba(key: String, action: () -> Unit) {
+            val response = page.waitForResponse(
+                { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/countries/$key/profile") },
+                { action() },
+            )
+            check(response.ok()) { "Saba profile failed: ${response.status()}" }
+            val profile = JsonParser.parseString(response.text()).asJsonObject
+            check(profile["mapKey"].asString == "SABA" && profile["geoEntityId"].asString == id) {
+                "Both Saba routes must resolve to the same country"
+            }
+        }
+        openSaba(id) { page.navigate("$webBaseUrl/#/explore/$id?overviewRoot=$id") }
         assertThat(page.locator("#country-profile-screen")).isVisible()
         assertThat(page.locator("#cp-name")).hasText("Saba")
         assertThat(page.locator("#cp-back-button")).hasText("Overview")
@@ -400,22 +416,35 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-share-video")).hasCount(1)
         captureEvidence("country-profile-saba-story-phone")
 
+        // Leave the current entity route first so the 250 ms hash poller applies
+        // /country/SABA/my-story before assertions and clicks run.
+        page.navigate("$webBaseUrl/#/overview")
+        assertThat(page.locator("#entity-share-video")).hasCount(0)
         // The keyed address is the same page over the same visits.
-        page.navigate("$webBaseUrl/#/country/SABA/my-story")
+        openSaba("SABA") { page.navigate("$webBaseUrl/#/country/SABA/my-story") }
+        // The entity route also has the same visit and share controls. Wait for the keyed profile.
+        assertThat(page.locator("#cp-back-button")).hasAccessibleName("Back")
+        page.locator("#cp-tab-my-story[aria-selected=true]").waitFor()
         assertThat(page.locator("#entity-tp")).isVisible()
         assertThat(page.locator("#entity-visit")).hasCount(1)
         val share = page.locator("#entity-share-video")
         assertThat(share).hasCount(1)
+        // On the keyed route, the mirror can expose the share action while the actual
+        // phone canvas is still at the profile header. Confirm a real gutter scroll
+        // changed the painted page and the semantic rectangle before admitting the click.
+        share.advancePaintedList(320.0)
+        val target = share.requirePaintedStoryShare()
         val facts = page.waitForResponse(
             { it.request().method() == "GET" && "/api/v1/motion/export-facts?" in it.url() && "ref=$id" in it.url() },
-            { share.clickComposeInMainList() },
+            { page.touchscreen().tap(target.x + target.width / 2.0, target.y + target.height / 2.0) },
         )
         check(facts.ok()) { "Country story facts returned HTTP ${facts.status()}" }
         val selection = com.google.gson.JsonParser.parseString(facts.text()).asJsonObject.getAsJsonObject("snapshot").getAsJsonArray("facts")
         check(selection.size() == 1 && selection[0].asJsonObject["labelKey"].asString == "motion.fact.selectedPlaces" &&
             selection[0].asJsonObject.getAsJsonObject("value")["n"].asInt == 1) { "Story must contain only the selected country" }
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
-        page.locator("#wrapped-back").clickComposeInMainList()
+        page.locator("#motion-play").waitFor()
+        openSaba("SABA") { page.locator("#wrapped-back").tapComposeInMainList(minimumStableMillis = 250L) }
         page.waitForCondition { page.url().endsWith("#/country/SABA/my-story") }
         assertThat(page.locator("#entity-visit")).hasCount(1)
     }
@@ -429,6 +458,124 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-score-value")).isVisible()
         assertThat(page.locator("#cp-fx-card")).containsText("NBP")
         captureEvidence("country-profile-isl-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `water safety shows the Vatican caveat and regional uncertainty on a phone`() = withFailureArtifact {
+        // Pin only the browser's evaluation date inside the reviewed guidance window.
+        // The real source-backed catalogue response remains unmodified.
+        page.clock().setFixedTime("2026-12-31T12:00:00Z")
+        check((page.evaluate("() => navigator.maxTouchPoints") as Number).toInt() > 0) {
+            "The phone water safety scenario must use actual mobile touch emulation"
+        }
+        val vatReviewedAt = openWaterGuidance("VAT", "SAFE_TO_DRINK", "DRINKING_SUPPLY_NOT_FOUNTAINS", VATICAN_WATER_SOURCE)
+        captureEvidence("country-profile-water-vatican-phone", stable = true)
+        openWaterDetail("Safe to drink", "Drinking-water taps only, not decorative fountains.", "vaticanstate.va", vatReviewedAt, touch = true)
+        captureEvidence("country-profile-water-vatican-detail-phone", stable = true)
+        closeWaterDetail("VAT", touch = true)
+
+        val bhsReviewedAt = openWaterGuidance("BHS", "DEPENDS_ON_REGION", "URBAN_AND_REMOTE", BAHAMAS_WATER_SOURCE)
+        captureEvidence("country-profile-water-regional-phone", stable = true)
+        openWaterDetail("Depends on region", "Cities generally safe; check remote areas", "travel.state.gov", bhsReviewedAt, touch = true)
+        captureEvidence("country-profile-water-regional-detail-phone", stable = true)
+        closeWaterDetail("BHS", touch = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `water safety shows the Vatican caveat and regional uncertainty on desktop`() = withFailureArtifact {
+        page.clock().setFixedTime("2026-12-31T12:00:00Z")
+        val vatReviewedAt = openWaterGuidance("VAT", "SAFE_TO_DRINK", "DRINKING_SUPPLY_NOT_FOUNTAINS", VATICAN_WATER_SOURCE)
+        captureEvidence("country-profile-water-vatican-wide", stable = true)
+        openWaterDetail("Safe to drink", "Drinking-water taps only, not decorative fountains.", "vaticanstate.va", vatReviewedAt)
+        captureEvidence("country-profile-water-vatican-detail-wide", stable = true)
+        closeWaterDetail("VAT")
+
+        val bhsReviewedAt = openWaterGuidance("BHS", "DEPENDS_ON_REGION", "URBAN_AND_REMOTE", BAHAMAS_WATER_SOURCE)
+        captureEvidence("country-profile-water-regional-wide", stable = true)
+        openWaterDetail("Depends on region", "Cities generally safe; check remote areas", "travel.state.gov", bhsReviewedAt)
+        captureEvidence("country-profile-water-regional-detail-wide", stable = true)
+        closeWaterDetail("BHS")
+    }
+
+    private fun openWaterGuidance(key: String, verdict: String, scope: String, source: String): String {
+        val response = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/countries/$key/profile") },
+            { page.navigate("$webBaseUrl/#/country/$key") },
+        )
+        check(response.ok()) { "Country profile $key failed: ${response.status()}" }
+        val profile = JsonParser.parseString(response.text()).asJsonObject
+        check(profile["mapKey"].asString == key)
+        val water = profile.getAsJsonObject("essentials").getAsJsonObject("tapWater")
+        check(water["verdict"].asString == verdict && water["scope"].asString == scope)
+        val provenance = water.getAsJsonObject("provenance")
+        check(provenance["sourceUrl"].asString == source && provenance["state"].asString == "VERIFIED")
+        val reviewedAt = provenance["reviewedAt"].asString
+        check(reviewedAt == "2026-12-24" && water["validUntil"].asString == "2027-01-29")
+        assertThat(page.locator("#country-profile-screen")).isVisible()
+        assertThat(page.locator("#cp-name")).hasText(profile["name"].asString)
+        check(page.url().endsWith("#/country/$key"))
+        val tile = page.locator("#cp-tile-water")
+        tile.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 350L)
+        if (key == "VAT") {
+            assertThat(tile).containsText("Safe to drink")
+            assertThat(tile).containsText("Drinking-water taps only, not decorative fountains.")
+        } else {
+            assertThat(tile).containsText("Depends on region")
+        }
+        // Both words of the caveat must be framed by the actual accessible tile,
+        // not hidden beneath fixed bars. The screenshot records the painted result.
+        requireWaterFrame(tile, 32.0)
+        return reviewedAt
+    }
+
+    private fun openWaterDetail(label: String, scope: String, sourceDomain: String, reviewedAt: String, touch: Boolean = false) {
+        val tile = page.locator("#cp-tile-water")
+        if (touch) tile.tapCompose(bottomInset = 32.0, minimumStableMillis = 350L)
+        else tile.clickCompose(bottomInset = 32.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        val detail = page.locator("#cp-detail")
+        assertThat(detail).containsText(label)
+        assertThat(detail).containsText(scope)
+        assertThat(detail).containsText(sourceDomain)
+        val source = detail.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            com.microsoft.playwright.Locator.GetByRoleOptions().setName("$sourceDomain · $reviewedAt").setExact(true))
+        assertThat(source).hasText("$sourceDomain · $reviewedAt")
+        assertThat(source).isEnabled()
+        requireWaterFrame(detail, 8.0)
+        requireWaterFrame(source, 8.0)
+        requireWaterFrame(detail.locator("#cp-detail-close"), 8.0)
+    }
+
+    private fun closeWaterDetail(key: String, touch: Boolean = false) {
+        val close = page.locator("#cp-detail #cp-detail-close")
+        if (touch) close.tapCompose(bottomInset = 8.0, minimumStableMillis = 350L)
+        else close.clickCompose(bottomInset = 8.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(page.locator("#cp-detail")).hasCount(0)
+        check(pageErrors.isEmpty()) { "Country detail close produced a browser error: ${pageErrors.joinToString()}" }
+        check(page.url().endsWith("#/country/$key"))
+        assertThat(page.locator("#cp-tile-water")).isVisible()
+    }
+
+    private fun requireWaterFrame(target: com.microsoft.playwright.Locator, bottomInset: Double) {
+        page.waitForCondition {
+            val rect = target.boundingBox() ?: return@waitForCondition false
+            val viewport = requireNotNull(page.viewportSize())
+            val navigation = page.locator("#main-bottom-navigation")
+            val nav = if (navigation.count() == 1) navigation.boundingBox() else null
+            val bottom = minOf(viewport.height.toDouble() - bottomInset, nav?.y?.minus(8.0) ?: viewport.height.toDouble())
+            rect.width > 0 && rect.height > 0 && rect.x >= 0 && rect.y >= 0 &&
+                rect.x + rect.width <= viewport.width && rect.y + rect.height <= bottom
+        }
+    }
+
+    private companion object {
+        const val VATICAN_WATER_SOURCE =
+            "https://vaticanstate.va/en/component/content/article/caring-for-water-safeguarding-the-vaticans-water-infrastructure.html?Itemid=216&catid=50"
+        const val BAHAMAS_WATER_SOURCE =
+            "https://travel.state.gov/en/international-travel/travel-advisories/the-bahamas.html"
     }
 
     // Refresh only the offline NBP fixture quote date so staleness suppression stays honest in production

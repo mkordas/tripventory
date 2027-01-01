@@ -15,13 +15,11 @@ import subprocess
 import sys
 
 # Per lane: the jobs that must pass, each with the steps that prove tests really ran.
-_JVM_TESTS = {"JVM, shared, Compose and profiled backend packages": ("Run JVM verification",),
-              "JVM backend tests (remaining packages)": ("Run remaining backend tests",)}
-_WEB_SHARDS = {f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E",)
-               for shard in ("explore", "journeys", "discovery")}
-# The focused WebKit recovery check is part of the same required Web lane.
-# A previous Chromium-only success or a failed recovery must never skip it.
-_WEB_SHARDS["Web E2E (webkit / recovery)"] = ("Run PostGIS-backed web E2E",)
+_JVM_TESTS = {"JVM, shared, Compose and backend": ("Run JVM verification",)}
+_WEB_SHARDS = {
+    "Web E2E (chromium / explore-journeys)": ("Run PostGIS-backed web E2E",),
+    "Web E2E (chromium / discovery)": ("Run PostGIS-backed web E2E", "Run WebKit recovery"),
+}
 LANES = {
     "jvm": _JVM_TESTS,
     "web": {"Build web E2E bundle": ("Build backend JAR and production Compose Wasm distribution",),
@@ -78,7 +76,7 @@ def tested_merge(jobs):
     return markers[0][0] if len(markers) == 1 and markers[0][1] == "success" else None
 
 
-def find(api, repo, number, head, base_ref, current_run):
+def find(api, repo, number, head, base_ref, current_run, revision=None):
     runs = api(f"repos/{repo}/actions/workflows/ci.yml/runs?event=pull_request"
                f"&head_sha={head}&per_page=30")["workflow_runs"]
     runs = sorted(
@@ -88,12 +86,17 @@ def find(api, repo, number, head, base_ref, current_run):
                  and link["base"]["ref"] == base_ref for link in run.get("pull_requests") or [])),
         key=lambda run: (run["created_at"], run["id"]), reverse=True)
     decided, reused = set(), {}
-    for run in runs[:10]:
+    for index, run in enumerate(runs[:10]):
         payload = api(f"repos/{repo}/actions/runs/{run['id']}/jobs?filter=latest&per_page=100")
         jobs = payload["jobs"]
         if payload["total_count"] != len(jobs):
             break
         merge = tested_merge(jobs)
+        # A build is not test evidence. Only offer the latest exact merge to
+        # the Ready build, which still runs every selected browser shard.
+        if (index == 0 and revision and merge == revision and run.get("run_attempt") == 1
+                and lane_verdict(jobs, {"Build web E2E bundle": LANES["web"]["Build web E2E bundle"]})):
+            reused["backend_run"] = str(run["id"])
         for lane, required in LANES.items():
             if lane in decided:
                 continue
@@ -110,10 +113,12 @@ def main():
     reused = {}
     try:
         reused = find(gh, os.environ["GITHUB_REPOSITORY"], int(os.environ["PR"]),
-                      os.environ["HEAD_SHA"], os.environ["BASE_REF"], int(os.environ["GITHUB_RUN_ID"]))
+                      os.environ["HEAD_SHA"], os.environ["BASE_REF"], int(os.environ["GITHUB_RUN_ID"]),
+                      os.environ["GITHUB_SHA"])
     except (OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as error:
         print(f"::warning::Cannot verify earlier CI evidence; running every selected job ({type(error).__name__}).",
               file=sys.stderr)
+    print(f"backend_run={reused.get('backend_run', '')}")
     for lane in LANES:
         print(f"reuse_{lane}={'true' if lane in reused else 'false'}")
         print(f"reuse_{lane}_from={reused.get(lane, '')}")

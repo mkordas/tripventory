@@ -2,7 +2,11 @@
 
 This document is the human-readable register for external geographic, aviation, weather, map and catalogue data used by Tripventory. The machine-readable twin lives at `composeApp/src/commonMain/composeResources/files/legal/attributions.json`. Catalogue file headers are mapped to register IDs in `backend/src/main/resources/catalogue/data-source-header-refs.tsv` and validated by `scripts/check-data-sources.py`.
 
-**Release blocker (owner decision pending):** redistribution of the bundled UNESCO World Heritage snapshot under CC BY-SA 4.0 requires an explicit owner decision on ShareAlike compliance before release. See `UNESCO_LICENSE_REVIEW` in `scripts/data-doctor.py` and the `releaseBlockers` entry in `attributions.json`. Owner residual data-rights acceptance (OD-57) is not third-party licence clearance.
+## UNESCO distribution
+
+On 2026-12-31 the owner approved redistribution of the adapted World Heritage dataset under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) subject to verification of the deployed notices. The dataset combines UNESCO World Heritage Centre [whc001](https://data.unesco.org/explore/assets/whc001/) with Unesco.cc enrichment and Wikidata (CC0). Tripventory normalises labels, coordinates and country mappings. This notice covers the adapted dataset. Each independently licensed asset retains its own terms.
+
+Keep `UNESCO_LICENSE_REVIEW` open until deployed credits, source and licence links, the change notice and ShareAlike terms are verified on each distribution surface. Record the revision and evidence before clearing the check. Web checks apply to /about, /pl/about, /methodology and /pl/methodology. Native distribution needs its own evidence.
 
 Approved baseline sources are also listed in OD-06 (Wikidata, UNESCO coordinates/metadata, OurAirports, GeoNames).
 
@@ -29,6 +33,7 @@ These sources are not named in catalogue headers but are included in the registe
 | `ourairports` | Airport CSV import for the world catalogue |
 | `open_meteo` | Airport and flight weather summaries from public coordinates |
 | `carto_osm` | Explore basemap tiles (with on-map attribution when enabled) |
+| `openstreetmap_own_tiles` | Our own map files for countries saved offline |
 
 ## Register entries
 
@@ -67,13 +72,20 @@ These sources are not named in catalogue headers but are included in the registe
 - **Attribution:** © OpenStreetMap contributors, © CARTO
 - **Where shown:** Explore map attribution control (`explore-map-attribution`) when CARTO/OSM tiles are visible; qualified deployment rules in `docs/architecture/EXPLORE_MAP_DECISION.md`.
 
+### `openstreetmap_own_tiles`
+
+- **Licence:** map data © OpenStreetMap contributors under [ODbL 1.0](https://www.openstreetmap.org/copyright); the images are our own
+- **URL:** https://www.openstreetmap.org/copyright, copied from a [Protomaps daily build](https://docs.protomaps.com/basemaps/downloads)
+- **Attribution:** © OpenStreetMap contributors
+- **Where shown:** Explore map attribution control (`explore-map-attribution`) while a saved country is on screen; see `scripts/map-tiles/README.md`.
+
 ### `unesco_datahub`
 
 - **Licence:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (dataset `whc001`)
 - **URL:** https://data.unesco.org/explore/assets/whc001/
 - **Attribution:** UNESCO World Heritage Centre via UNESCO DataHub
 - **Where shown:** Bundled UNESCO catalogue under `catalogue/sets/unesco-*`; property names and categories in Explore and world collections.
-- **Owner decision required:** See release blocker above—ShareAlike obligations for redistributing adapted snapshot data in the shipped app are not cleared by this register row alone.
+- **Distribution:** See [UNESCO distribution](#unesco-distribution).
 
 ### `unesco_cc`
 
@@ -156,3 +168,10 @@ These sources are not named in catalogue headers but are included in the registe
 - **URL:** https://science.nasa.gov/earth/earth-observatory/
 - **Attribution:** NASA Earth Observatory (Blue Marble Next Generation: Reto Stöckli; Black Marble 2016: Joshua Stevens, Suomi NPP VIIRS data from Miguel Román, NASA GSFC)
 - **Where shown:** Settings → About. Used by the optional Satellite and City lights styles of the 3D globe and by the Travel film, bundled as `files/globe/blue-marble.webp`, `files/globe/city-lights.webp` and `files/globe/lights/`. Originals, checksums and the rebuild script are recorded in [the globe engine document](../architecture/GLOBE_RENDERING_ENGINE.md#bundled-imagery).
+
+### `tripventory_vehicle_pictures`
+
+- **Licence:** original work of Tripventory. `scripts/craft/render-craft.py` builds every shape from rounded overall dimensions and renders it with Blender, whose licence does not cover its output. No model, texture, logo or livery of anybody else is used.
+- **URL:** none
+- **Attribution:** none needed
+- **Where shown:** Travel film, delivered by the web server from `server-assets/craft`.

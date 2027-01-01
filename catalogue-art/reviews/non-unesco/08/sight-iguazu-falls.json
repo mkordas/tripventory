@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-iguazu-falls",
+  "placeSha256": "4b573f07e6013bad420b91ecf78db1b26ec6f9bca067d0bf9088f3dd5e61dbac",
+  "briefSha256": "982f492e5c0d85727a085312f9730b89f1fe1eb73231175d16881fbeb0d1d4e7",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-30",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/1245",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "semicircular curtain of multiple stepped cascades",
+    "dark basalt cliff ledges between drops",
+    "rising mist plume in gorge",
+    "lush subtropical rainforest canopy rim"
+  ],
+  "sources": []
+}

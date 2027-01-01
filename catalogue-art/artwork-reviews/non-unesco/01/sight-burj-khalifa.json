@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-burj-khalifa",
+    "svgSha256": "b7e3fd6074c3aec7bd1f7a098330015161eca9539fa002cfcd5f0e29de79822a",
+    "placeSha256": "e68e3c947975bb3f549960088f14045402603f9516aff0c03a0113ac6c929db2",
+    "briefSha256": "934849ecbc64a8757df3d18fc836248edc0e98862d6f475557ab853845c9495c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7046b7ba625220f34eb8a22f1b3fa3370c4820fbf1065ea296c7b985b0ad7bad",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.4970588235294118,
+        "nearestArtKey": "sight-yosemite",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stepped narrowing tower",
+            "needle spire",
+            "lower towers at the base"
+        ],
+        "notes": "Setbacks lead to a needle spire above a much lower skyline.",
+        "inputBinding": [
+            "b7e3fd6074c3aec7bd1f7a098330015161eca9539fa002cfcd5f0e29de79822a",
+            "e68e3c947975bb3f549960088f14045402603f9516aff0c03a0113ac6c929db2",
+            "934849ecbc64a8757df3d18fc836248edc0e98862d6f475557ab853845c9495c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7046b7ba625220f34eb8a22f1b3fa3370c4820fbf1065ea296c7b985b0ad7bad",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-refresh-blind-837",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-68180ed8a978",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Sites of Bat, Al-Khutm and Al-Ayn",
+                    "Cultural Sites of Al Ain (Hafit, Hili, Bidaa Bint Saud and Oases Areas)",
+                    "Faya Palaeolandscape",
+                    "Sheikh Zayed Grand Mosque",
+                    "Burj Khalifa"
+                ],
+                "selectedCandidate": "Burj Khalifa",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "Burj Khalifa",
+                "inputBinding": [
+                    "c1b80b2c922e92e408efa1a9eff1e4e01f8670442fe437864f6248f26f4cd204",
+                    "e68e3c947975bb3f549960088f14045402603f9516aff0c03a0113ac6c929db2",
+                    "934849ecbc64a8757df3d18fc836248edc0e98862d6f475557ab853845c9495c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7046b7ba625220f34eb8a22f1b3fa3370c4820fbf1065ea296c7b985b0ad7bad",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ae54fcb9c82f6fa8b2d04edbb82467c7958e06d4837dd36a3f39a19e39fd3990"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Faya Palaeolandscape",
+                    "Archaeological Sites of Bat, Al-Khutm and Al-Ayn",
+                    "Burj Khalifa",
+                    "Cultural Sites of Al Ain (Hafit, Hili, Bidaa Bint Saud and Oases Areas)",
+                    "Sheikh Zayed Grand Mosque"
+                ],
+                "selectedCandidate": "Burj Khalifa",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex-refresh-blind-837",
+                "testId": "g4-68180ed8a978",
+                "expectedAnswer": "Burj Khalifa",
+                "inputBinding": [
+                    "b7e3fd6074c3aec7bd1f7a098330015161eca9539fa002cfcd5f0e29de79822a",
+                    "e68e3c947975bb3f549960088f14045402603f9516aff0c03a0113ac6c929db2",
+                    "934849ecbc64a8757df3d18fc836248edc0e98862d6f475557ab853845c9495c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7046b7ba625220f34eb8a22f1b3fa3370c4820fbf1065ea296c7b985b0ad7bad",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4b24a4acd1a147e0be75d344635273bc5584af57d647e0e5aa2e14a0449816ec"
+            }
+        ]
+    }
+}

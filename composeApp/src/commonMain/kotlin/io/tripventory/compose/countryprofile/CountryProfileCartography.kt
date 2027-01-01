@@ -316,7 +316,8 @@ internal fun CountryProfileCartography(
         }
 
         // Discreet capital / region caption
-        val caption = listOfNotNull(profile.atlas.capital, profile.atlas.regionName).joinToString(" · ")
+        val caption = listOfNotNull(profile.atlas.capital,
+            profile.atlas.regionName?.let { strings.text("cp.region.${regionSlug(it)}") }).joinToString(" · ")
         if (caption.isNotEmpty() && !showAltList) {
             Text(
                 text = caption,

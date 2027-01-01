@@ -38,6 +38,7 @@ internal data class AuthorizedMotionRevision(
     val catalogueVersion: String,
     val manifestHash: String,
     val format: MotionFormat,
+    val canonicalFacts: String? = null,
 )
 
 internal sealed interface MotionOwnerAccessResult {
@@ -109,6 +110,7 @@ internal fun verifyAuthorizedRevision(dto: MotionProjectRevisionDto): MotionRevi
             catalogueVersion = dto.catalogueVersion,
             manifestHash = manifest,
             format = decoded.format,
+            canonicalFacts = dto.facts,
         ),
     )
 }

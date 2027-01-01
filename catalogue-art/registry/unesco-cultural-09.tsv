@@ -1,7 +1,7 @@
 # Living Atlas place-art registry shard unesco-cultural/09 (TV-812; ticket TV-853).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-sight-angkor-wat	angkor-wat	unesco-cultural/09	true	BRIEFED		
+sight-angkor-wat	angkor-wat	unesco-cultural/09	true	REVIEWED	d46661a5ae8f4ae5caccaa657fca996b6313853b5e0f39fa29dcba3a8840a6fb	
 unesco-1748	1748	unesco-cultural/09	false	BRIEFED		
 unesco-1667	1667	unesco-cultural/09	false	BRIEFED		
 unesco-1224	1224	unesco-cultural/09	false	BRIEFED		

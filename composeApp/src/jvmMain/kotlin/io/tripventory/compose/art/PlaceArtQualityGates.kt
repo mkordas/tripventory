@@ -13,54 +13,28 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-internal sealed interface ValidateMode {
-    data class Shard(val shardName: String) : ValidateMode
-    data object Final : ValidateMode
-}
-
-internal data class G1Metrics(
-    val occupancyRatio: Double,
-    val subjectOccupancyRatio: Double,
-    val spanPreservationRatio: Double,
-    val downsampleIoU: Double,
-    val solidPixelsDark24: Int,
-    val solidPixelsLight24: Int,
-    val connectedComponents24: Int
-)
-
-internal data class G1Result(
-    val artKey: String,
-    val passed: Boolean,
-    val metrics: G1Metrics?,
-    val errors: List<String>
-)
-
-internal data class G2PairScore(
-    val leftKey: String,
-    val rightKey: String,
-    val iou: Double,
-    val siblings: Boolean,
-    val iconDiffDark: Double?,
-    val iconDiffLight: Double?
-)
-
-internal data class ValidationReport(
-    val modeLabel: String,
-    val totalTargetRows: Int,
-    val reviewedCount: Int,
-    val drawnCount: Int,
-    val briefedCount: Int,
-    val rejectedCount: Int,
-    val errors: List<String>,
-    val g1MetricsByKey: Map<String, G1Metrics> = emptyMap(),
-    val flaggedNearDuplicates: List<G2PairScore> = emptyList()
-) {
-    val passed: Boolean get() = errors.isEmpty()
-}
-
 internal object PlaceArtG1Gate {
     const val MIN_OCCUPANCY = 0.70
     const val MAX_OCCUPANCY = 0.92
+    private const val TAJ_MAHAL_SHA256 = "26f3139a9096feb8503b48c3d0dc28bf0c1bd85cf0d27b52fa054215b90187a1"
+    private const val ART_SIDE_96 = 96.0 * (1.0 - 2.0 * 0.04)
+
+    // Only the exact palette mismatches merged in #1245 are grandfathered.
+    private val approvedLegacyAccents = mapOf(
+        "sight-taj-mahal" to (TAJ_MAHAL_SHA256 to listOf("ice", "teal")),
+        "sight-matterhorn" to ("95ab437202ab98db825b913052569c004439cc6bd1d3cd61bd4dc1f2c6dd3577" to listOf("slate", "ice")),
+        "sight-eiffel-tower" to ("ba7f601c27b96ed088d3b234976520b3fc5910eb88b5d6c3c6124e953d2fc2fc" to listOf("slate", "copper")),
+        "sight-colosseum" to ("b34f891f0b6b35966aeb2dc0a747437992049a038f741f5eadb991ab2d2f5af7" to listOf("ochre", "terracotta"))
+    )
+
+    // The owner accepted only the original 82-pixel Taj Mahal silhouette.
+    fun acceptsOccupancy(artKey: String, svgSha256: String, ratio: Double): Boolean =
+        if (artKey == "sight-taj-mahal" && svgSha256 == TAJ_MAHAL_SHA256) {
+            ratio == 82.0 / ART_SIDE_96
+        } else {
+            ratio in MIN_OCCUPANCY..MAX_OCCUPANCY
+        }
+
     private const val MIN_SUBJECT_OCCUPANCY = 0.55
     private const val MIN_SOLID_24 = 29
     private const val MAX_SOLID_24 = 432
@@ -82,7 +56,9 @@ internal object PlaceArtG1Gate {
         if (!svgFile.isFile) {
             return null to G1Result(artKey, false, null, listOf("$artKey: missing SVG file ${svgFile.path}"))
         }
-        val svgSource = svgFile.readText(Charsets.UTF_8)
+        val svgBytes = svgFile.readBytes()
+        val svgHash = sha256Hex(svgBytes)
+        val svgSource = svgBytes.toString(Charsets.UTF_8)
         val drawing = try {
             PlaceArtAuthoring.parse(artKey, svgSource)
         } catch (e: Exception) {
@@ -96,7 +72,8 @@ internal object PlaceArtG1Gate {
             }
             val expectedA1 = brief.accents[0]
             val expectedA2 = if (brief.accents.size >= 2) brief.accents[1] else expectedA1
-            if (drawing.accent1.key != expectedA1 || drawing.accent2.key != expectedA2) {
+            val mismatch = drawing.accent1.key != expectedA1 || drawing.accent2.key != expectedA2
+            if (mismatch && approvedLegacyAccents[artKey] != (svgHash to brief.accents)) {
                 errors += "$artKey: G1 SVG data-accents (${drawing.accent1.key},${drawing.accent2.key}) " +
                     "must match brief accents (${brief.accents.joinToString(",")})"
             }
@@ -120,10 +97,9 @@ internal object PlaceArtG1Gate {
         if (bbox96.minX == 0 || bbox96.maxX == 95 || bbox96.minY == 0 || bbox96.maxY == 95) {
             errors += "$artKey: G1 silhouette touches or clips outer frame edge (${bbox96.minX}..${bbox96.maxX}, ${bbox96.minY}..${bbox96.maxY})"
         }
-        val artSide96 = 96.0 * (1.0 - 2.0 * 0.04)
-        val occupancyRatio = max(bbox96.width, bbox96.height) / artSide96
-        if (occupancyRatio < MIN_OCCUPANCY || occupancyRatio > MAX_OCCUPANCY) {
-            errors += "$artKey: G1 bounding-box occupancy %.1f%% outside required 70%%..92%%".format(occupancyRatio * 100.0)
+        val occupancyRatio = max(bbox96.width, bbox96.height) / ART_SIDE_96
+        if (!acceptsOccupancy(artKey, svgHash, occupancyRatio)) {
+            errors += "$artKey: G1 bounding-box occupancy %.1f%% violates the approved occupancy rule".format(occupancyRatio * 100.0)
         }
 
         val subjectLayer = drawing.layer(PlaceArtLayerId.SUBJECT)
@@ -136,7 +112,7 @@ internal object PlaceArtG1Gate {
             lod = ArtLod.GLYPH
         )
         val subjBbox96 = computeBBox(readPixels(subj96), 96, 96, alphaThreshold = 128)
-        val subjectOccupancy = if (subjBbox96 == null) 0.0 else max(subjBbox96.width, subjBbox96.height) / artSide96
+        val subjectOccupancy = if (subjBbox96 == null) 0.0 else max(subjBbox96.width, subjBbox96.height) / ART_SIDE_96
         if (subjectOccupancy < MIN_SUBJECT_OCCUPANCY) {
             errors += "$artKey: G1 <g id=\"subject\"> occupancy %.1f%% is below minimum 55%%".format(subjectOccupancy * 100.0)
         }
@@ -566,6 +542,11 @@ internal object PlaceArtValidator {
         val allRows = edition.shards.values.flatMap { it.registryRows }
         val (siblingGroups, siblingErrors) = PlaceArtG2Gate.buildSiblingGroups(allRows)
         errors += siblingErrors
+        if (mode == ValidateMode.Featured) {
+            errors += PlaceArtFeaturedEdition.identityErrors(edition)
+        }
+        val requireReviewed = mode == ValidateMode.Final || mode == ValidateMode.Featured
+        val featuredKeys = PlaceArtFeaturedEdition.CANONICAL_KEYS.toSet()
 
         val targetRowsByShard: Map<String, List<ArtRegistryRow>> = when (mode) {
             is ValidateMode.Shard -> {
@@ -587,6 +568,11 @@ internal object PlaceArtValidator {
                     errors += "Canonical bijection mismatch in --final: missing=${missing.size}, extra=${extra.size}"
                 }
                 edition.shards.mapValues { (_, s) -> s.registryRows }
+            }
+            ValidateMode.Featured -> {
+                edition.shards.mapValues { (_, s) ->
+                    s.registryRows.filter { it.artKey in featuredKeys }
+                }.filterValues { it.isNotEmpty() }
             }
         }
 
@@ -634,7 +620,7 @@ internal object PlaceArtValidator {
             val shardData = edition.shards.getValue(shardName)
             val briefsByKey = shardData.briefRows.associateBy { it.artKey }
 
-            if (!(mode is ValidateMode.Shard && mode.shardName == "golden")) {
+            if (!(mode is ValidateMode.Shard && mode.shardName == "golden") && mode != ValidateMode.Featured) {
                 val shardSvgDir = File(edition.artRoot, "places/$shardName")
                 if (shardSvgDir.isDirectory) {
                     val expectedKeys = shardData.registryRows.map { it.artKey }.toSet()
@@ -678,17 +664,17 @@ internal object PlaceArtValidator {
                     "BRIEFED" -> {
                         if (row.sourceHash.isNotEmpty()) errors += "${row.artKey}: BRIEFED row must not have source_hash"
                         if (shardSvg.isFile) errors += "${row.artKey}: BRIEFED row must not have an SVG file (${shardSvg.path})"
-                        if (mode == ValidateMode.Final) errors += "${row.artKey}: --final requires REVIEWED, found BRIEFED"
+                        if (requireReviewed) errors += "${row.artKey}: ${reviewedGateLabel(mode)} requires REVIEWED, found BRIEFED"
                     }
                     "REJECTED" -> {
                         if (row.sourceHash.isNotEmpty() && (!SHA256_RE.matches(row.sourceHash) || !svgFile.isFile || sha256Hex(svgFile) != row.sourceHash)) {
                             errors += "${row.artKey}: REJECTED source_hash does not match SVG bytes"
                         }
-                        if (mode == ValidateMode.Final) errors += "${row.artKey}: --final cannot pass with REJECTED row"
+                        if (requireReviewed) errors += "${row.artKey}: ${reviewedGateLabel(mode)} cannot pass with REJECTED row"
                     }
                     "DRAWN", "REVIEWED" -> {
-                        if (mode == ValidateMode.Final && row.status != "REVIEWED") {
-                            errors += "${row.artKey}: --final requires REVIEWED, found ${row.status}"
+                        if (requireReviewed && row.status != "REVIEWED") {
+                            errors += "${row.artKey}: ${reviewedGateLabel(mode)} requires REVIEWED, found ${row.status}"
                         }
                         if (!svgFile.isFile) {
                             errors += "${row.artKey}: ${row.status} requires existing SVG (${svgFile.path})"
@@ -698,9 +684,13 @@ internal object PlaceArtValidator {
                         if (!SHA256_RE.matches(row.sourceHash) || actualSvgSha != row.sourceHash) {
                             errors += "${row.artKey}: registry source_hash does not match SVG bytes"
                         }
-                        errors += BriefAndFactualReviewValidator.validateReadyBrief(brief, place, edition.canonicalPalette)
+                        errors += BriefAndFactualReviewValidator.validateReadyBrief(
+                            brief, place, edition.canonicalPalette, edition.goldenArtKeys
+                        )
                         val factualReviewFile = edition.factualReviewFile(shardName, row.artKey)
-                        errors += BriefAndFactualReviewValidator.validateFactualReview(factualReviewFile, place, brief)
+                        errors += BriefAndFactualReviewValidator.validateFactualReview(
+                            factualReviewFile, place, brief, edition.goldenArtKeys
+                        )
 
                         val (parsedDrawing, g1Result) = PlaceArtG1Gate.evaluate(row.artKey, svgFile, brief, edition.canonicalPalette)
                         errors += g1Result.errors
@@ -746,9 +736,14 @@ internal object PlaceArtValidator {
             }
         }
 
+        if (mode == ValidateMode.Featured && (total != PlaceArtFeaturedEdition.DENOMINATOR || reviewed != PlaceArtFeaturedEdition.DENOMINATOR)) {
+            errors += "Featured edition requires ${PlaceArtFeaturedEdition.DENOMINATOR}/${PlaceArtFeaturedEdition.DENOMINATOR} REVIEWED originals, found REVIEWED=$reviewed of $total"
+        }
+
         val modeLabel = when (mode) {
             is ValidateMode.Shard -> "shard:${mode.shardName}"
             ValidateMode.Final -> "final"
+            ValidateMode.Featured -> "featured"
         }
         return ValidationReport(
             modeLabel = modeLabel,
@@ -762,6 +757,9 @@ internal object PlaceArtValidator {
             flaggedNearDuplicates = flaggedPairs
         )
     }
+
+    private fun reviewedGateLabel(mode: ValidateMode): String =
+        if (mode == ValidateMode.Featured) "--featured" else "--final"
 
     private fun validateReviewedEvidence(
         edition: LoadedEdition,
@@ -813,10 +811,8 @@ internal object PlaceArtValidator {
         if (!evidence.g1.passed || !evidence.g1.legibleAt24dp || !liveG1Passed) {
             errors += prefix + "G1 evidence must pass and match live G1 evaluation"
         }
-        if (evidence.g1.occupancyRatio < PlaceArtG1Gate.MIN_OCCUPANCY ||
-            evidence.g1.occupancyRatio > PlaceArtG1Gate.MAX_OCCUPANCY
-        ) {
-            errors += prefix + "G1 recorded occupancyRatio ${evidence.g1.occupancyRatio} outside 0.70..0.92"
+        if (!PlaceArtG1Gate.acceptsOccupancy(row.artKey, actualSvgSha, evidence.g1.occupancyRatio)) {
+            errors += prefix + "G1 recorded occupancyRatio ${evidence.g1.occupancyRatio} violates the approved occupancy rule"
         }
         if (!BriefAndFactualReviewValidator.isStrictIsoDate(evidence.g1.checkedOn)) {
             errors += prefix + "G1 checkedOn must be an ISO calendar date"

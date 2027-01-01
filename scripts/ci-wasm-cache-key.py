@@ -31,12 +31,15 @@ EXCLUDED_FILES = frozenset({
     b"scripts/e2e-run-metrics.py",
     # The place-art launcher only invokes the JVM authoring/classpath task.
     b"scripts/place-art.sh",
+    b"scripts/compare-gradle-snapshots.py",
+    b".github/workflows/gradle-dependency-snapshot.yml",
+    b"scripts/ci-queue-report.py",
     # Coordinate evidence changes do not change any packed coordinates. The
     # importer outputs and all actual catalogue inputs remain fingerprinted.
     b"scripts/data/coordinate-provenance.json",
     # Separate store-readiness validation; it neither builds nor changes Wasm.
     b"scripts/test-store-readiness.py",
-    b".github/workflows/release-check.yml",
+    b".github/actions/release-check/action.yml",
     b".github/workflows/pr-title.yml", b".github/workflows/pr-body.yml",
     b".github/workflows/backlog-doctor.yml", b".github/workflows/pr-checks.yml",
     b".github/workflows/wasm-build-comparison.yml",

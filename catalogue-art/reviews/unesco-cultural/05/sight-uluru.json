@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-uluru",
+  "placeSha256": "97018c609388ccc5a0c39c463797b4fee3ff7c74353fdf14cf706f7661510eb3",
+  "briefSha256": "aa5219633d9ea1587ce751c5b6181f72d872d037745a5363c5727a0f18d888ff",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-30",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/1245",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "massive low rounded sandstone monolith rising abruptly from flat plain",
+    "vertical weathered ribs and fissures",
+    "sparse spinifex scrub foreground"
+  ],
+  "sources": []
+}

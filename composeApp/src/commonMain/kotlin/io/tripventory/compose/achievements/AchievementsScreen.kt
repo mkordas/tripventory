@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -220,11 +223,13 @@ private fun AccountAchievementsScreen(
             onWrappedVisibilityChanged(true)
             onDispose { onWrappedVisibilityChanged(false) }
         }
+        val closeStudio = {
+            wrapped = null; pendingJourney = null; pendingWorldmark = false
+            if (pendingStory != null) { pendingStory = null; onStoryClosed() }
+        }
+        io.tripventory.compose.PlatformBackHandler(enabled = true, onBack = closeStudio)
         WrappedStudioScreen(
-            it, api, onBack = {
-                wrapped = null; pendingJourney = null; pendingWorldmark = false
-                if (pendingStory != null) { pendingStory = null; onStoryClosed() }
-            }, initialRange = pendingJourney ?: pendingStory?.let { launch ->
+            it, api, onBack = closeStudio, initialRange = pendingJourney ?: pendingStory?.let { launch ->
                 val from = launch.from; val to = launch.to
                 if (from != null && to != null) io.tripventory.shared.domain.wrapped.WrappedRange.parse(from, to) else null
             },
@@ -594,17 +599,18 @@ private fun TrophyCabinet(
                 ) {
                     shown.chunked(columns).forEach { rowGroups ->
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(gap),
                         ) {
                             rowGroups.forEach { group ->
                                 val familyId = group.primary.family.familyId
                                 key(familyId) {
-                                    Column(Modifier.weight(1f).testTag("trophy-family-$familyId")) {
+                                    Column(Modifier.weight(1f).fillMaxHeight().testTag("trophy-family-$familyId")) {
                                         TrophyCard(
                                             trophy = group.primary,
-                                            modifier = Modifier.fillMaxWidth(),
+                                            modifier = Modifier.fillMaxWidth().weight(1f),
                                             onClick = { onSelectFamily(familyId) },
+                                            fillHeight = true,
                                         )
                                         io.tripventory.compose.wrapped.MotionShareAction(
                                             visible = io.tripventory.shared.domain.motion.MotionShareEligibility.trophy(group.primary.tier.unlocked),

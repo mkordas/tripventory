@@ -152,6 +152,7 @@ internal fun EntityDetailPage(
     val inkInMoment = LocalInkInMoment.current
     val scope = rememberCoroutineScope()
     val openMap = rememberOpenMapPoint()
+    var pointMapOpen by remember(entityId) { mutableStateOf(false) }
     // Buttons that remove themselves (or the form they sit in) release focus first: Compose Web throws 'layouts are not part of the same hierarchy' otherwise.
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var entity by remember(entityId) { mutableStateOf<EntityDetailDto?>(null) }
@@ -677,6 +678,9 @@ internal fun EntityDetailPage(
                                 }
                                 if (latitude != null && longitude != null) {
                                     val canCopy = canCopyCatalogueCoordinate(card.entityType, card.lifecycleStatus)
+                                    // One pin cannot stand for a serial place: the person picks which point to go to.
+                                    val pickPoint = card.entityType == "ATTRACTION" &&
+                                        card.geometry?.let { sightNavigationPoints(it).size > 1 } == true
                                     FlowRow(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -688,7 +692,9 @@ internal fun EntityDetailPage(
                                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(10.dp))
-                                                .clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                                .clickable(role = Role.Button) {
+                                                    if (pickPoint) pointMapOpen = true else openMap(latitude, longitude, card.name)
+                                                }
                                                 .heightIn(min = 48.dp)
                                                 .testTag("entity-location"),
                                         ) {
@@ -704,13 +710,13 @@ internal fun EntityDetailPage(
                                                     tint = MaterialTheme.colorScheme.primary,
                                                 )
                                                 Text(
-                                                    strings.text(UiTextEntity.OPEN_IN_MAPS),
+                                                    strings.text(if (pickPoint) UiTextSightMap.CHOOSE_POINT else UiTextEntity.OPEN_IN_MAPS),
                                                     style = MaterialTheme.typography.labelLarge,
                                                     color = MaterialTheme.colorScheme.primary,
                                                 )
                                             }
                                         }
-                                        if (canCopy) {
+                                        if (canCopy && !pickPoint) {
                                             PlaceCoordinateCopy(card.id, latitude, longitude)
                                         }
                                     }
@@ -739,7 +745,10 @@ internal fun EntityDetailPage(
                                 corner = if (hero) 0.dp else 16.dp,
                             ) }
                             if (card.entityType == "ATTRACTION") {
-                                ExpandableSightMap(card.name, geometry, mapModifier) { overview(Modifier.fillMaxWidth()) }
+                                ExpandableSightMap(
+                                    card.name, geometry, mapModifier, open = pointMapOpen, onOpenChange = { pointMapOpen = it },
+                                    canCopy = canCopyCatalogueCoordinate(card.entityType, card.lifecycleStatus),
+                                ) { overview(Modifier.fillMaxWidth()) }
                             } else {
                                 overview(mapModifier)
                             }

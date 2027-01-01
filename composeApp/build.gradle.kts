@@ -15,6 +15,8 @@ val webOnlyPreserveWebpack = providers.gradleProperty("tripventory.webOnlyPreser
     .map(String::toBoolean).getOrElse(false)
 val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
 val jvmOnly = providers.gradleProperty("tripventory.jvmOnly").map(String::toBoolean).getOrElse(false)
+val motionDeviceTests = providers.gradleProperty("tripventory.motionDeviceTests").map(String::toBoolean).getOrElse(false)
+val mp4Preview = providers.gradleProperty("tripventory.mp4Preview").orNull == "true"
 val enableCoverage = providers.gradleProperty("tripventory.coverage").map(String::toBoolean).getOrElse(false) ||
     gradle.startParameter.taskNames.any { it.contains("kover", ignoreCase = true) }
 if (!webOnly && !iosSimOnly && !jvmOnly) {
@@ -22,6 +24,54 @@ if (!webOnly && !iosSimOnly && !jvmOnly) {
 }
 if (enableCoverage && !webOnly && !iosSimOnly) {
     apply(plugin = libs.plugins.kover.get().pluginId)
+}
+
+// Overview and offline routes need membership even when a Web resource fetch is unavailable.
+val generateAirportCrownJewels = tasks.register("generateAirportCrownJewels") {
+    val edition = layout.projectDirectory.file("src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1.tsv")
+    val sources = layout.buildDirectory.dir("generated/airportCrownJewels")
+    val reasonLocales = listOf("en", "de", "es", "fr", "it", "pl", "pt")
+    val reasonFiles = reasonLocales.associateWith { locale ->
+        layout.projectDirectory.file("src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1-i18n/$locale.properties")
+    }
+    inputs.file(edition).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(reasonFiles.values).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(sources)
+    doLast {
+        val lines = edition.asFile.readLines().filter(String::isNotBlank)
+        require(lines.first() == "iata\treason_kind")
+        val rows = lines.drop(1).map { line ->
+            require(line.matches(Regex("[A-Z]{3}\\t(SETTING|APPROACH|HISTORY)")))
+            line.split('\t')
+        }
+        require(rows.isNotEmpty() && rows.distinctBy { it.first() }.size == rows.size)
+        val output = sources.get().file("AirportCrownJewelEdition.kt").asFile
+        output.parentFile.mkdirs()
+        output.bufferedWriter().use { writer ->
+            writer.appendLine("package io.tripventory.compose")
+            writer.appendLine("internal val airportCrownJewelEdition = listOf(")
+            for ((iata, reason) in rows) writer.appendLine("    AirportCrownJewel(\"$iata\", \"$reason\"),")
+            writer.appendLine(")")
+            // Embed the exact source bytes as Kotlin text. JVM/native and a cold
+            // offline Wasm airport card must resolve the same localized reasons.
+            writer.appendLine("internal val airportCrownJewelReasonProperties = mapOf(")
+            for ((locale, file) in reasonFiles) {
+                val escaped = buildString {
+                    file.asFile.readText(Charsets.UTF_8).forEach { char ->
+                        when (char) {
+                            '"', '\\', '$' -> append('\\').append(char)
+                            '\n' -> append("\\n")
+                            '\r' -> append("\\r")
+                            '\t' -> append("\\t")
+                            else -> if (char.code < 32) append("\\u").append(char.code.toString(16).padStart(4, '0')) else append(char)
+                        }
+                    }
+                }
+                writer.append("    \"").append(locale).append("\" to \"").append(escaped).appendLine("\",")
+            }
+            writer.appendLine(")")
+        }
+    }
 }
 
 // Web painterResource normally fetches each vector on first display, possibly after going offline.
@@ -67,6 +117,9 @@ kotlin {
             }
             minSdk = 24
             androidResources.enable = true
+            if (motionDeviceTests) withDeviceTest {
+                instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+            }
         }
 
         val iosTargets = listOf(iosArm64(), iosSimulatorArm64())
@@ -114,6 +167,11 @@ kotlin {
     }
 
     sourceSets {
+        if (!webOnly && !iosSimOnly) {
+            named("jvmMain") { kotlin.srcDir("src/androidJvm/kotlin") }
+            if (!jvmOnly) named("androidMain") { kotlin.srcDir("src/androidJvm/kotlin") }
+        }
+        commonMain.get().kotlin.srcDir(generateAirportCrownJewels)
         commonMain.dependencies {
             implementation(project(":shared"))
             implementation(libs.compose.runtime)
@@ -131,6 +189,12 @@ kotlin {
             implementation(libs.multiplatform.settings.no.arg)
         }
         if (!webOnly && !iosSimOnly && !jvmOnly) {
+            if (motionDeviceTests) named("androidDeviceTest").dependencies {
+                implementation(libs.androidx.test.ext.junit)
+                implementation(libs.androidx.test.runner)
+            }
+            if (mp4Preview || motionDeviceTests) named(if (mp4Preview) "androidMain" else "androidDeviceTest") { kotlin.srcDir("src/androidMotionFixture/kotlin") }
+            if (mp4Preview) named("androidMain") { kotlin.srcDir("src/mp4Preview/kotlin") }
             named("androidMain").dependencies {
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core)
@@ -250,6 +314,8 @@ if (!iosSimOnly && !jvmOnly) {
                     .filter {
                         it == "index.html" || it == "composeApp.js" || it.endsWith(".wasm") ||
                             it.contains("/files/i18n/") || it.endsWith("/files/country/choices.tsv") ||
+                            it.endsWith("/files/map/world_territories.bin") ||
+                            it.endsWith("/files/map/offline_countries.json") || it.contains("/files/territories/") ||
                             it.contains("/font/inter_") || it.endsWith("/font/atlas_flags.ttf")
                     }.sorted().toList()
                 require("index.html" in assets && "composeApp.js" in assets && assets.any { it.endsWith(".wasm") })

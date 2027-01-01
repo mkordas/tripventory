@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-eiffel-tower",
+  "placeSha256": "4f80f2875f7049b2140115722d610bc9d2a272b752eaa8ffd649ba0610dfadb5",
+  "briefSha256": "8dddea70555fd28e47785e52efe5f1df7c0b89954e505696675fa24e96a6fc93",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "tapering iron lattice silhouette with flared legs and open base arch",
+    "simplified stepped observation platforms",
+    "needle spire at summit"
+  ],
+  "sources": []
+}
