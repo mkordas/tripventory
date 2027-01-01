@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-438",
+    "svgSha256": "7d6c2c4b7f09ee65428292ad0bd5274480c2d2f2a41eee1456bfbdc0badbeab4",
+    "placeSha256": "ff8d4ac8953ff65276377bc0f746d71d5d9b3f3291a589cf5f398837d13008e0",
+    "briefSha256": "2ab43615ac1e6e716f2cc31c27d4729d976288d70b56590b510ca2125bee9325",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fc6b72ff6b0019713ae83f7af9834de43334d662d3dd47ec16d60b3a4a559da7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7927461139896373,
+        "nearestArtKey": "sight-easter-island",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "square crenellated tower on a ridge",
+            "steep wall folding back at a sharp bend",
+            "wooded slopes flanking the walkway"
+        ],
+        "notes": "Pale parapets double back sharply across wooded green slopes toward a square ridge tower. The crenellations break its flat skyline.",
+        "inputBinding": [
+            "7d6c2c4b7f09ee65428292ad0bd5274480c2d2f2a41eee1456bfbdc0badbeab4",
+            "ff8d4ac8953ff65276377bc0f746d71d5d9b3f3291a589cf5f398837d13008e0",
+            "2ab43615ac1e6e716f2cc31c27d4729d976288d70b56590b510ca2125bee9325",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fc6b72ff6b0019713ae83f7af9834de43334d662d3dd47ec16d60b3a4a559da7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square crenellated tower on a ridge",
+                    "battered brick bastions diminishing along the wall",
+                    "low angular cave mouth under a projecting rock brow",
+                    "monumental seated Buddha against an open cliff recess",
+                    "white bell body with rounded shoulders"
+                ],
+                "selectedCandidate": "square crenellated tower on a ridge",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "square crenellated tower on a ridge",
+                "inputBinding": [
+                    "7d6c2c4b7f09ee65428292ad0bd5274480c2d2f2a41eee1456bfbdc0badbeab4",
+                    "ff8d4ac8953ff65276377bc0f746d71d5d9b3f3291a589cf5f398837d13008e0",
+                    "2ab43615ac1e6e716f2cc31c27d4729d976288d70b56590b510ca2125bee9325",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fc6b72ff6b0019713ae83f7af9834de43334d662d3dd47ec16d60b3a4a559da7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f7133e766ffa4151ec29e7f3955471b4d1af836773e788fa56ce715e98ec7a35"
+            }
+        ]
+    }
+}

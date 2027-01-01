@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-100",
+    "svgSha256": "b24e7eaac7e8e39d718ecdbabaea0ae0bcd10f53a3ffdc3f2e5ddb735137797a",
+    "placeSha256": "c8af35647e3ae397aec60fdf06db4eb62c896ecc518e529ef18dad83ff37e490",
+    "briefSha256": "b3e112d1b37cb5845c80ec42cbd52585ae38e1af4977d30de3622432f6020f95",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c1ec1f1749d8f0c8fc56934bbe255a2449e431451f4cb698d630a62de3702f2f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8416289592760181,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "blunt rocky summit above a sloping conifer belt",
+            "thin sunlit bank edging dark water",
+            "grassy shallows in the foreground"
+        ],
+        "notes": "The blunt rocky crown rises above sloping conifers. The thin bright bank now borders dark lake water, with grass extending into the near shallows.",
+        "inputBinding": [
+            "b24e7eaac7e8e39d718ecdbabaea0ae0bcd10f53a3ffdc3f2e5ddb735137797a",
+            "c8af35647e3ae397aec60fdf06db4eb62c896ecc518e529ef18dad83ff37e490",
+            "b3e112d1b37cb5845c80ec42cbd52585ae38e1af4977d30de3622432f6020f95",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c1ec1f1749d8f0c8fc56934bbe255a2449e431451f4cb698d630a62de3702f2f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall smooth beech trunks rising into leafy crowns",
+                    "low dark opening beneath an uneven limestone roof",
+                    "blunt rocky summit above a sloping conifer belt",
+                    "pale marble summit of Vihren",
+                    "curved boardwalk crossing below a wooded lake barrier"
+                ],
+                "selectedCandidate": "blunt rocky summit above a sloping conifer belt",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "blunt rocky summit above a sloping conifer belt",
+                "inputBinding": [
+                    "b24e7eaac7e8e39d718ecdbabaea0ae0bcd10f53a3ffdc3f2e5ddb735137797a",
+                    "c8af35647e3ae397aec60fdf06db4eb62c896ecc518e529ef18dad83ff37e490",
+                    "b3e112d1b37cb5845c80ec42cbd52585ae38e1af4977d30de3622432f6020f95",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c1ec1f1749d8f0c8fc56934bbe255a2449e431451f4cb698d630a62de3702f2f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "30e0575eef76bdcca3a41175b93c3a47ba2e7e6c10f15ec29518d17ca08ddcb9"
+            }
+        ]
+    }
+}

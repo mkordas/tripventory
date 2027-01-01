@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-761",
+  "placeSha256": "9e2b47ec70df8444fe768918474c8b8c5e71b47f5635cd5290c5e3854c0b3a4f",
+  "briefSha256": "ff75369fc7b4f4db9ade08139c629240b5a88200c3851da8e7a7175aac8a024a",
+  "author": "Codex /root/coast9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "761-001",
+    "rationale": "Kunta Kinteh Island — Fort fragments share the narrow island with trees."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:James_Island_near_Juffureh_%284129325186%29.jpg",
+      "title": "James Island near Juffureh (4129325186).jpg",
+      "author": "Leonora (Ellie) Enking from East Preston, United Kingdom",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "James Island near Juffureh (4129325186).jpg — Leonora (Ellie) Enking from East Preston, United Kingdom, CC BY-SA 2.0",
+      "features": [
+        "broken fort walls on a low river island",
+        "baobabs rising above ruins",
+        "broad river"
+      ],
+      "representativeComponent": "Kunta Kinteh Island",
+      "componentScope": "COMPONENT",
+      "componentRef": "761-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:JamesIsland.jpg",
+      "title": "JamesIsland.jpg",
+      "author": "Niels Elgaard Larsen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "JamesIsland.jpg — Niels Elgaard Larsen, CC BY-SA 3.0",
+      "features": [
+        "broken fort walls on a low river island",
+        "baobabs rising above ruins",
+        "broad river"
+      ],
+      "representativeComponent": "Kunta Kinteh Island",
+      "componentScope": "COMPONENT",
+      "componentRef": "761-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:James_Island.jpg",
+      "title": "James Island.jpg",
+      "author": "Ikiwaner",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "James Island.jpg — Ikiwaner, CC BY-SA 3.0",
+      "features": [
+        "baobabs rising above ruins",
+        "broad river"
+      ],
+      "representativeComponent": "Kunta Kinteh Island",
+      "componentScope": "COMPONENT",
+      "componentRef": "761-001"
+    }
+  ]
+}

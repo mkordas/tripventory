@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-841",
+  "placeSha256": "25652706559a67fdb58c5f6455ff06b26b70272a656c30f4175212be6bddfc0d",
+  "briefSha256": "1f612693c1147fa9bd6a615542db9b2bdd3c9f985a8efea09f890517118d031a",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Castillo_del_Morro_by_Glogg_4.jpg",
+      "title": "Castillo del Morro by Glogg 4.jpg",
+      "author": "Glogg, Peter, Switzerland",
+      "licence": "CC BY 2.0",
+      "attribution": "Castillo del Morro by Glogg 4.jpg — Glogg, Peter, Switzerland, CC BY 2.0",
+      "features": [
+        "projecting angular stone bastion on a coastal slope",
+        "domed cylindrical sentry box",
+        "open water beside the walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Castillo_del_Morro_by_Glogg.jpg",
+      "title": "Castillo del Morro by Glogg.jpg",
+      "author": "Glogg, Peter, Switzerland",
+      "licence": "CC BY 2.0",
+      "attribution": "Castillo del Morro by Glogg.jpg — Glogg, Peter, Switzerland, CC BY 2.0",
+      "features": [
+        "domed cylindrical sentry box",
+        "open water beside the walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:San_Pedro_de_la_Roca_Castle%2C_Santiago_de_Cuba-112458.jpg",
+      "title": "San Pedro de la Roca Castle, Santiago de Cuba-112458.jpg",
+      "author": "Ron Van Oers",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "San Pedro de la Roca Castle, Santiago de Cuba-112458.jpg — Ron Van Oers, CC BY-SA 3.0 IGO",
+      "features": [
+        "projecting angular stone bastion on a coastal slope",
+        "open water beside the walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

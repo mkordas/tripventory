@@ -14,6 +14,7 @@ import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.compose.motion.CollectorArtwork
 import io.tripventory.compose.motion.CollectorMark
 import io.tripventory.compose.motion.CollectorPalette
+import io.tripventory.shared.art.PlaceArtAuthoring
 import io.tripventory.shared.art.PlaceArtPack
 import io.tripventory.shared.art.PlaceArtPackIndex
 import io.tripventory.shared.art.PlaceArtSvgSubset
@@ -69,9 +70,12 @@ class PlaceArtRendererTest {
         val indexFile = File(artDir, PlaceArtPackIndex.INDEX_FILE_NAME)
         assertTrue(indexFile.isFile, "Expected compiled pack index at ${indexFile.absolutePath}")
         val index = PlaceArtPackIndex.decode(indexFile.readBytes())
-        assertEquals(productionKeys, index.artKeys())
-        val compiled = PlaceArtPack.write(productionKeys.map { key ->
-            PlaceArtSvgSubset.parse(key, File(locateProductionDir(), "$key.svg").readText(Charsets.UTF_8))
+        val files = productionPlaceArtFiles(locateProductionDir())
+        assertEquals(1474, files.size)
+        assertTrue(index.artKeys().containsAll(productionKeys))
+        assertEquals(files.map { it.nameWithoutExtension }.sorted(), index.artKeys())
+        val compiled = PlaceArtPack.write(files.map { file ->
+            PlaceArtAuthoring.parse(file.nameWithoutExtension, file.readText(Charsets.UTF_8))
         })
         assertTrue(compiled.indexBytes.contentEquals(indexFile.readBytes()), "Bundled index must match source SVGs")
         for (chunk in compiled.chunks) {
@@ -84,7 +88,7 @@ class PlaceArtRendererTest {
             assertTrue(chunkFile.length() < PlaceArtPack.MAX_ALLOWED_CHUNK_BYTES, "Chunk exceeds 512 KB cap")
         }
         val store = PlaceArtStore.default
-        for (key in productionKeys) {
+        for (key in index.artKeys()) {
             assertNotNull(store.getSyncOrNull(key), "Default bundled store should resolve '$key'")
         }
         val taj = assertNotNull(store.getSyncOrNull("unesco-0252"))

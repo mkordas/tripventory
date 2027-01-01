@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-526",
+  "placeSha256": "4d73d61d9795ce3921fd12aa196aa4e5f0efe595cd97b5c4c4419e6bc64ed948",
+  "briefSha256": "eb5baa676efc1fcaf16dd5b8a1073e71af6de92cccb28cf7554a66379880fe3f",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:CCSD_Parque_Colon_RD_02_2017_1903.jpg",
+      "title": "CCSD Parque Colon RD 02 2017 1903.jpg",
+      "author": "Mariordo (Mario Roberto Durán Ortiz)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "CCSD Parque Colon RD 02 2017 1903.jpg — Mariordo (Mario Roberto Durán Ortiz), CC BY-SA 4.0",
+      "features": [
+        "broad stone cathedral portal between narrower arches",
+        "paired upper openings and toothed parapet",
+        "trees edging the plaza"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_Ciudad_Colonial_Santo_Domingo_09_2019_0067.jpg",
+      "title": "Aerial view Ciudad Colonial Santo Domingo 09 2019 0067.jpg",
+      "author": "Mariordo (Mario Durán & German Valverde)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial view Ciudad Colonial Santo Domingo 09 2019 0067.jpg — Mariordo (Mario Durán & German Valverde), CC BY-SA 4.0",
+      "features": [
+        "trees edging the plaza"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

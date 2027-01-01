@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-great-wall",
+  "placeSha256": "9241e9ffeb88a84856d96e3959d4884da8c9865caf4dc7a03b5ea35561b9adca",
+  "briefSha256": "3bd217471ea77bf4ce3422a140e00570325611d888ba593d4d686c7a587bcabf",
+  "author": "Codex /root/east",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Great_Wall_of_China_at_Jinshanling-edit.jpg",
+      "title": "The Great Wall of China at Jinshanling-edit.jpg",
+      "author": "Severin.stalder",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "The Great Wall of China at Jinshanling-edit.jpg — Severin.stalder, CC BY-SA 3.0",
+      "features": [
+        "crenellated wall winding across a ridge",
+        "overlapping green ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20090529_Great_Wall_8185.jpg",
+      "title": "20090529 Great Wall 8185.jpg",
+      "author": "Jakub Hałun",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "20090529 Great Wall 8185.jpg — Jakub Hałun, CC BY-SA 3.0",
+      "features": [
+        "crenellated wall winding across a ridge",
+        "square watchtowers with arched openings",
+        "overlapping green ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

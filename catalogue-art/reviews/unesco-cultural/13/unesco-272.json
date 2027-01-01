@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-272",
+  "placeSha256": "1caefde4e16d92aa4a74dd98d603e742aae508242e177a16453b42ee4f3c7f25",
+  "briefSha256": "7999cc8deaa651765f15610ce5ee75dc5a72dfa13e54cd60dab5b28c75e1f001",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "272-003",
+    "rationale": "Zone 3, Marienkirche, Rathaus, Marktplatz (272bis-003, pinned 272-003) — The ornate market front rises above the row of arches sheltering the square."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck_L%C3%BCbecker_Rathaus_%2850228526292%29.jpg",
+      "title": "Lübeck Lübecker Rathaus (50228526292).jpg",
+      "author": "Jorge Franganillo",
+      "licence": "CC BY 2.0",
+      "attribution": "Lübeck Lübecker Rathaus (50228526292).jpg — Jorge Franganillo, CC BY 2.0",
+      "features": [
+        "Lübeck brick town hall screen with five narrow pinnacles",
+        "paired round openings in each bay",
+        "market arcade"
+      ],
+      "representativeComponent": "Zone 3, Marienkirche, Rathaus, Marktplatz (272bis-003, pinned 272-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "272-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:L%C3%BCbeck_-_Rathaus_01.jpg",
+      "title": "Lübeck - Rathaus 01.jpg",
+      "author": "Architraveller",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lübeck - Rathaus 01.jpg — Architraveller, CC BY-SA 4.0",
+      "features": [
+        "Lübeck brick town hall screen with five narrow pinnacles",
+        "paired round openings in each bay",
+        "market arcade"
+      ],
+      "representativeComponent": "Zone 3, Marienkirche, Rathaus, Marktplatz (272bis-003, pinned 272-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "272-003"
+    }
+  ]
+}

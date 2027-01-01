@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1298",
+    "svgSha256": "5b36fc499a1960c428089577fa14800546d609f11fe6bc8737ba2bff16f30d56",
+    "placeSha256": "1a9984f83efeeb85b4a5b2fc7abe381af9d6510b13dd54f0da0ebadf504734c5",
+    "briefSha256": "c1ed88e3f6e1e52c971af2b6fe7f961a3c9d5eeb1f67536a0d1a95c36b424a0e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ca8ff1738431dc4bccdec0a424c0a26bac753c38007880a15b45b142f1256f9d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7981651376146789,
+        "nearestArtKey": "sight-hungarian-parliament",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pale flat-roofed villa in stepped rectangular volumes",
+            "slim square tower with a sculptural crown",
+            "long narrow gridded window on the tower"
+        ],
+        "notes": "Unequal pale flat-roofed wings step out from a slim square tower. Its tall narrow gridded window and sculptural crown are distinct.",
+        "inputBinding": [
+            "5b36fc499a1960c428089577fa14800546d609f11fe6bc8737ba2bff16f30d56",
+            "1a9984f83efeeb85b4a5b2fc7abe381af9d6510b13dd54f0da0ebadf504734c5",
+            "c1ed88e3f6e1e52c971af2b6fe7f961a3c9d5eeb1f67536a0d1a95c36b424a0e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ca8ff1738431dc4bccdec0a424c0a26bac753c38007880a15b45b142f1256f9d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "La Grand-Place, Brussels",
+                    "Major Mining Sites of Wallonia",
+                    "Flemish Béguinages",
+                    "Stoclet House",
+                    "Major Town Houses of the Architect Victor Horta (Brussels)"
+                ],
+                "selectedCandidate": "Stoclet House",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Stoclet House",
+                "inputBinding": [
+                    "5b36fc499a1960c428089577fa14800546d609f11fe6bc8737ba2bff16f30d56",
+                    "1a9984f83efeeb85b4a5b2fc7abe381af9d6510b13dd54f0da0ebadf504734c5",
+                    "c1ed88e3f6e1e52c971af2b6fe7f961a3c9d5eeb1f67536a0d1a95c36b424a0e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ca8ff1738431dc4bccdec0a424c0a26bac753c38007880a15b45b142f1256f9d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8b7ca31f8b510aab70d8f73a9c3db65d6bac165a4bbea8c426843cff61ddc83a"
+            }
+        ]
+    }
+}

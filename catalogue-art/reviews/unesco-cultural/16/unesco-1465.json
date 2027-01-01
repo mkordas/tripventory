@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1465",
+  "placeSha256": "f0b00c2235c6b3c828c2cedf90f2096b92f9ea512b721a8a6b94a3cb14e6ed91",
+  "briefSha256": "8fde828790e454a7112fa4226ee65dde421c2cbf7a713b9b562c02073ec13796",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1465-001",
+    "rationale": "Coteaux d’Hautvillers (1465-001) — The vineyards run right up to the abbey on the historic Champagne hillsides."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vignoble3.jpg",
+      "title": "Vignoble3.jpg",
+      "author": "ADT Marne",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vignoble3.jpg — ADT Marne, CC BY-SA 4.0",
+      "features": [
+        "vine-covered slope beneath an abbey belfry",
+        "dark bulbous cap above pale tower",
+        "wooded upper slope"
+      ],
+      "representativeComponent": "Coteaux d’Hautvillers (1465-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1465-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vignoble5.jpg",
+      "title": "Vignoble5.jpg",
+      "author": "ADT Marne",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vignoble5.jpg — ADT Marne, CC BY-SA 4.0",
+      "features": [
+        "vine-covered slope beneath an abbey belfry",
+        "dark bulbous cap above pale tower",
+        "wooded upper slope"
+      ],
+      "representativeComponent": "Coteaux d’Hautvillers (1465-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1465-001"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1188",
+  "placeSha256": "813f8201e3afda832f9765a34494dabf514164a1dc428cad7e1a466248e57a0c",
+  "briefSha256": "4d61b143835f05a7b7456e864dd6c647abc2255c52060c268f3eb016e51bbc5f",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1188-001",
+    "rationale": "Soltaniyeh Dome (1188-001) — The dome over Oljaytu’s tomb is framed by the surviving shafts at the corners."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dome_of_Soltaniyeh_jb1.jpg",
+      "title": "Dome of Soltaniyeh jb1.jpg",
+      "author": "Jb-mhr",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dome of Soltaniyeh jb1.jpg — Jb-mhr, CC BY-SA 4.0",
+      "features": [
+        "broad turquoise dome above an octagonal drum",
+        "triple arched galleries",
+        "slender corner towers"
+      ],
+      "representativeComponent": "Soltaniyeh Dome (1188-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1188-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Soltaniyeh_Dome.JPG",
+      "title": "Soltaniyeh Dome.JPG",
+      "author": "Hammu-rapium",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Soltaniyeh Dome.JPG — Hammu-rapium, CC BY-SA 3.0",
+      "features": [
+        "broad turquoise dome above an octagonal drum",
+        "triple arched galleries",
+        "slender corner towers"
+      ],
+      "representativeComponent": "Soltaniyeh Dome (1188-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1188-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Soltanieh_Dome_fall_2014.jpg",
+      "title": "Soltanieh Dome fall 2014.jpg",
+      "author": "Dejarad",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Soltanieh Dome fall 2014.jpg — Dejarad, CC BY-SA 4.0",
+      "features": [
+        "broad turquoise dome above an octagonal drum",
+        "slender corner towers"
+      ],
+      "representativeComponent": "Soltaniyeh Dome (1188-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1188-001"
+    }
+  ]
+}

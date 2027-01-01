@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1358",
+  "placeSha256": "4512ff9c7969faac7f9efe44cdaf13b499556f1f0087e1fef6d72c299d446af5",
+  "briefSha256": "c0a314d3cc0fbdfee56ada68d384efbbbc269b705422cbaa5c384805b91aec7f",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1358-001",
+    "rationale": "Inner Citadel (1358-001) — Large joints show how few courses span the height of the Ho citadel gate."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:C%E1%BB%95ng_Nam.jpg",
+      "title": "Cổng Nam.jpg",
+      "author": "Cổng Nam Thành Nhà Hồ",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cổng Nam.jpg — Cổng Nam Thành Nhà Hồ, CC BY-SA 3.0",
+      "features": [
+        "three round passages under a low flat parapet",
+        "larger middle opening",
+        "massive stone courses"
+      ],
+      "representativeComponent": "Inner Citadel (1358-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1358-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tay_Do_castle_South_gate.JPG",
+      "title": "Tay Do castle South gate.JPG",
+      "author": "vi:Thành viên:Silviculture",
+      "licence": "CC BY 3.0",
+      "attribution": "Tay Do castle South gate.JPG — vi:Thành viên:Silviculture, CC BY 3.0",
+      "features": [
+        "three round passages under a low flat parapet",
+        "massive stone courses"
+      ],
+      "representativeComponent": "Inner Citadel (1358-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1358-001"
+    }
+  ]
+}

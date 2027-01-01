@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1414",
+    "svgSha256": "ab9c774ff812eb20c639752cab3ecb131eebe6145fe23f86850f9a06a9f487c7",
+    "placeSha256": "84e06d2e59a9f5c5b3f1c3619367a774592e46f51d715fe80132f245cb720ece",
+    "briefSha256": "76e05fd5240da9bdac95157d2d03b84468e206eba81b3b53381ec36046b4beff",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1ee189d6a8246c5c9cb71a4bca2aea4d372b88bd36d9c236b6c3fabb41a2ecc6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8496042216358839,
+        "nearestArtKey": "sight-kakadu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broken snow ridge over Tianchi",
+            "dark conifer headlands",
+            "wide alpine lake"
+        ],
+        "notes": "A broken snow ridge dips to a deep saddle above an expansive blue lake, with dark conifers on the projecting right shore.",
+        "inputBinding": [
+            "ab9c774ff812eb20c639752cab3ecb131eebe6145fe23f86850f9a06a9f487c7",
+            "84e06d2e59a9f5c5b3f1c3619367a774592e46f51d715fe80132f245cb720ece",
+            "76e05fd5240da9bdac95157d2d03b84468e206eba81b3b53381ec36046b4beff",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1ee189d6a8246c5c9cb71a4bca2aea4d372b88bd36d9c236b6c3fabb41a2ecc6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high curling dune crest",
+                    "staircase of scalloped travertine rims",
+                    "submerged branching trunks crossing clear lake water",
+                    "Tibetan antelope with long fine upright horns",
+                    "broken snow ridge over Tianchi"
+                ],
+                "selectedCandidate": "broken snow ridge over Tianchi",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "broken snow ridge over Tianchi",
+                "inputBinding": [
+                    "ab9c774ff812eb20c639752cab3ecb131eebe6145fe23f86850f9a06a9f487c7",
+                    "84e06d2e59a9f5c5b3f1c3619367a774592e46f51d715fe80132f245cb720ece",
+                    "76e05fd5240da9bdac95157d2d03b84468e206eba81b3b53381ec36046b4beff",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1ee189d6a8246c5c9cb71a4bca2aea4d372b88bd36d9c236b6c3fabb41a2ecc6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cc3e9bfbd69928d3f565432cfa1ac066a372955ee82d04c4b85aa4f4a513f998"
+            }
+        ]
+    }
+}

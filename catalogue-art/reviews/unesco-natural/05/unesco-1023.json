@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1023",
+  "placeSha256": "5d1c8c9e0dd87428943d4a42a6de822bad13c00534946b1185de65a89ef36424",
+  "briefSha256": "657499267dd86e79bdb98345d135186910d69ab564d5317950b991fa5c61add7",
+  "author": "Codex /root/east31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B5%D0%B6%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%B3%D0%BE%D1%81%D1%82%D0%B8.jpg",
+      "title": "Нежданные гости.jpg",
+      "author": "Анастасия Игоревна Петухова",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Нежданные гости.jpg — Анастасия Игоревна Петухова, CC BY-SA 4.0",
+      "features": [
+        "polar bear with long neck and small ears",
+        "rock shore and low tundra hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Polar_Bear_AdF.jpg",
+      "title": "Polar Bear AdF.jpg",
+      "author": "Arturo de Frias Marques",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Polar Bear AdF.jpg — Arturo de Frias Marques, CC BY-SA 4.0",
+      "features": [
+        "polar bear with long neck and small ears",
+        "broken sea ice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2010-10-07_19-27-34_Wrangel_Boris.jpg",
+      "title": "2010-10-07 19-27-34 Wrangel Boris.jpg",
+      "author": "Boris Solovyev",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2010-10-07 19-27-34 Wrangel Boris.jpg — Boris Solovyev, CC BY-SA 4.0",
+      "features": [
+        "rock shore and low tundra hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wrangelisland.jpg",
+      "title": "Wrangelisland.jpg",
+      "author": "NASA MODIS",
+      "licence": "Public Domain",
+      "attribution": "Wrangelisland.jpg — NASA MODIS, Public Domain",
+      "features": [
+        "broken sea ice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

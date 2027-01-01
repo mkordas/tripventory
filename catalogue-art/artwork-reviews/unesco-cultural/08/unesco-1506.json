@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1506",
+    "svgSha256": "1aff2cb3d4f433916ffa67274c978b6a7a21248ed35f4081ff78337b7115a577",
+    "placeSha256": "5e186ea22ff5ec0a2768d9959549b8a37eddce105d295203cd72d8ed9f513c84",
+    "briefSha256": "fcaab39f9a62c633332376d220753a4e4653e57408e497d26a40df246e4c5536",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3498fad4ff4c56ce080d5edb25e3ef0c2a2ff0cf77b528925e614582e9810d74",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8481675392670157,
+        "nearestArtKey": "unesco-476",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "narrow water channel widening towards the viewer",
+            "rough vaulted passage carved through earth",
+            "dark receding throat"
+        ],
+        "notes": "Uneven facets form the earthen vault over a dark, narrowing passage. The rippled channel widens from the throat to the lower edge.",
+        "inputBinding": [
+            "1aff2cb3d4f433916ffa67274c978b6a7a21248ed35f4081ff78337b7115a577",
+            "5e186ea22ff5ec0a2768d9959549b8a37eddce105d295203cd72d8ed9f513c84",
+            "fcaab39f9a62c633332376d220753a4e4653e57408e497d26a40df246e4c5536",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3498fad4ff4c56ce080d5edb25e3ef0c2a2ff0cf77b528925e614582e9810d74",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "straight fountain channel",
+                    "irregular dark dwelling entrances beneath a continuous rock shelf",
+                    "small gabled stone chamber on six diminishing stone tiers",
+                    "narrow water channel widening towards the viewer",
+                    "rectangular windcatchers with deep vertical air slots"
+                ],
+                "selectedCandidate": "narrow water channel widening towards the viewer",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "narrow water channel widening towards the viewer",
+                "inputBinding": [
+                    "1aff2cb3d4f433916ffa67274c978b6a7a21248ed35f4081ff78337b7115a577",
+                    "5e186ea22ff5ec0a2768d9959549b8a37eddce105d295203cd72d8ed9f513c84",
+                    "fcaab39f9a62c633332376d220753a4e4653e57408e497d26a40df246e4c5536",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3498fad4ff4c56ce080d5edb25e3ef0c2a2ff0cf77b528925e614582e9810d74",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b08544a30a69e06532ba9367d0426a76427b0508a9c19382ac85315ad25832e2"
+            }
+        ]
+    }
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1694",
+  "placeSha256": "f3a7552bbb3843208585b8983e82e6ecfc6d3b90caaff22cdaaa56bde781c29d",
+  "briefSha256": "6dcfc081e973871f255d1dee1087392eca65db0384b5d7aa03c526a2afca43d8",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1694-001",
+    "rationale": "Afyonkarahisar Ulu Mosque — Faceted capitals spread into a dense ceiling of wooden beams."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Afyonkarahisar_Ulu_Cami.jpg",
+      "title": "Afyonkarahisar Ulu Cami.jpg",
+      "author": "User:Fbegemenfb",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Afyonkarahisar Ulu Cami.jpg — User:Fbegemenfb, CC BY-SA 3.0",
+      "features": [
+        "receding rows of round wooden posts",
+        "flared faceted capitals",
+        "flat timber ceiling with parallel joists"
+      ],
+      "representativeComponent": "Afyonkarahisar Ulu Mosque",
+      "componentScope": "COMPONENT",
+      "componentRef": "1694-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Afyonkarahisar_Ulu_Camii_Interior_General_view_1839.jpg",
+      "title": "Afyonkarahisar Ulu Camii Interior General view 1839.jpg",
+      "author": "Dosseman",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Afyonkarahisar Ulu Camii Interior General view 1839.jpg — Dosseman, CC BY-SA 4.0",
+      "features": [
+        "receding rows of round wooden posts",
+        "flared faceted capitals",
+        "flat timber ceiling with parallel joists"
+      ],
+      "representativeComponent": "Afyonkarahisar Ulu Mosque",
+      "componentScope": "COMPONENT",
+      "componentRef": "1694-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Afyonkarahisar_Ulu_Camii_Interior_Ceiling_view_1843.jpg",
+      "title": "Afyonkarahisar Ulu Camii Interior Ceiling view 1843.jpg",
+      "author": "Dosseman",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Afyonkarahisar Ulu Camii Interior Ceiling view 1843.jpg — Dosseman, CC BY-SA 4.0",
+      "features": [
+        "flat timber ceiling with parallel joists"
+      ],
+      "representativeComponent": "Afyonkarahisar Ulu Mosque",
+      "componentScope": "COMPONENT",
+      "componentRef": "1694-001"
+    }
+  ]
+}

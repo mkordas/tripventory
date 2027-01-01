@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1114",
+    "svgSha256": "a3d812cc8f7d7c5b3faa5ff3f4a5c58637b7f2aa83dad15745d7a246c80c887a",
+    "placeSha256": "cb830b81d66435409bf40ce158633e3e1c31c56a578b88f5eea2b05831ae1fcd",
+    "briefSha256": "08eddcad4e1fe61da843ace3764b7e265f1b0db4b88730cb1d314541a308570c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "296754575a67d931e79e73e3cf126ebbb716ac6cb8a294bd1503b1cfe74b6536",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8306451612903226,
+        "nearestArtKey": "sight-south-island-nz",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad oracle shell with projecting sides and a notched lower edge",
+            "central seam and crosswise divisions",
+            "fine patches of incisions"
+        ],
+        "notes": "The broad shell projects laterally and ends in a lower notch. A central seam meets transverse divisions, with short fine incision marks in the panels.",
+        "inputBinding": [
+            "a3d812cc8f7d7c5b3faa5ff3f4a5c58637b7f2aa83dad15745d7a246c80c887a",
+            "cb830b81d66435409bf40ce158633e3e1c31c56a578b88f5eea2b05831ae1fcd",
+            "08eddcad4e1fe61da843ace3764b7e265f1b0db4b88730cb1d314541a308570c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "296754575a67d931e79e73e3cf126ebbb716ac6cb8a294bd1503b1cfe74b6536",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "seated Vairocana in a carved cliff recess",
+                    "wide double yellow roof with upturned corners",
+                    "tapered brick tower with fifteen close eaves",
+                    "broad oracle shell with projecting sides and a notched lower edge",
+                    "battered brick bastions diminishing along the wall"
+                ],
+                "selectedCandidate": "broad oracle shell with projecting sides and a notched lower edge",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "broad oracle shell with projecting sides and a notched lower edge",
+                "inputBinding": [
+                    "a3d812cc8f7d7c5b3faa5ff3f4a5c58637b7f2aa83dad15745d7a246c80c887a",
+                    "cb830b81d66435409bf40ce158633e3e1c31c56a578b88f5eea2b05831ae1fcd",
+                    "08eddcad4e1fe61da843ace3764b7e265f1b0db4b88730cb1d314541a308570c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "296754575a67d931e79e73e3cf126ebbb716ac6cb8a294bd1503b1cfe74b6536",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "88a7c72fb3f5f2d683826d803cbad00fe1f35da5e0d996a73a80cf7df3db7b8e"
+            }
+        ]
+    }
+}

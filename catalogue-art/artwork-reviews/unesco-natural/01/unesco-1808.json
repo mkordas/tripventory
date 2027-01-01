@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1808",
+    "svgSha256": "846439a7d9f9a0488e7654df2d8149cf7eedb3f94cd774445e4b910b7f1c5fa6",
+    "placeSha256": "63607a5a6eabeeef540536b4049c8dcd2c737cf5029ea485435636a4a68d2f06",
+    "briefSha256": "4ffc2f4528af17b30f0dded54997479bd9af6a1009d0aad3af8d104eeb3caf45",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "935a6b9937fac6ab2889f5a93bdf25333862622d8d1d26adb1090d550e901fd1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.49747474747474746,
+        "nearestArtKey": "unesco-227",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "white-eared kob with swept horns and pale ears",
+            "slender legs in stride",
+            "smaller animals crossing open grass behind"
+        ],
+        "notes": "A pale-eared male with swept horns strides ahead of two smaller animals crossing open grass. The pale ear is close to the horn base.",
+        "inputBinding": [
+            "846439a7d9f9a0488e7654df2d8149cf7eedb3f94cd774445e4b910b7f1c5fa6",
+            "63607a5a6eabeeef540536b4049c8dcd2c737cf5029ea485435636a4a68d2f06",
+            "4ffc2f4528af17b30f0dded54997479bd9af6a1009d0aad3af8d104eeb3caf45",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "935a6b9937fac6ab2889f5a93bdf25333862622d8d1d26adb1090d550e901fd1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Okapi Wildlife Reserve",
+                    "Boma–Badingilo Migratory Landscape",
+                    "Bale Mountains National Park",
+                    "Lake Turkana National Parks",
+                    "Garamba National Park"
+                ],
+                "selectedCandidate": "Boma–Badingilo Migratory Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Boma–Badingilo Migratory Landscape",
+                "inputBinding": [
+                    "846439a7d9f9a0488e7654df2d8149cf7eedb3f94cd774445e4b910b7f1c5fa6",
+                    "63607a5a6eabeeef540536b4049c8dcd2c737cf5029ea485435636a4a68d2f06",
+                    "4ffc2f4528af17b30f0dded54997479bd9af6a1009d0aad3af8d104eeb3caf45",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "935a6b9937fac6ab2889f5a93bdf25333862622d8d1d26adb1090d550e901fd1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8b48770aaf32cf7286566babd430c7ed50e5d4def98998c5cebbef6210b6ab95"
+            }
+        ]
+    }
+}

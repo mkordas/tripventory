@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1541",
+    "svgSha256": "c12ca5c11a8d958cec3f0af5c3a94540a33404f4feb4c437d302fd76c9bb8783",
+    "placeSha256": "3758df6697b4af96d000c584c9b281b0a856bb71053f58277b8d07d5f6218216",
+    "briefSha256": "af70bd51f6d51399e35d2461bc9e13c89522db697aa472da55ca2297f3ea5d48",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d25bc39fff608c50d36945d530d2d9de72359f44201734256e653911757c5523",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8464052287581699,
+        "nearestArtKey": "sight-cotopaxi",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "domed mansion on a windowed polygonal drum",
+            "low hipped roofs over open colonnades",
+            "trees across the lower facade"
+        ],
+        "notes": "The red dome stands on a faceted windowed drum above low hipped roofs. Trees overlap the lower edges of the open colonnades.",
+        "inputBinding": [
+            "c12ca5c11a8d958cec3f0af5c3a94540a33404f4feb4c437d302fd76c9bb8783",
+            "3758df6697b4af96d000c584c9b281b0a856bb71053f58277b8d07d5f6218216",
+            "af70bd51f6d51399e35d2461bc9e13c89522db697aa472da55ca2297f3ea5d48",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d25bc39fff608c50d36945d530d2d9de72359f44201734256e653911757c5523",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jingdezhen Handicraft Porcelain Industry Sites",
+                    "Mount Wuyi",
+                    "Quanzhou: Emporium of the World in Song-Yuan China",
+                    "Fujian Tulou",
+                    "Kulangsu, a Historic International Settlement"
+                ],
+                "selectedCandidate": "Kulangsu, a Historic International Settlement",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "Kulangsu, a Historic International Settlement",
+                "inputBinding": [
+                    "c12ca5c11a8d958cec3f0af5c3a94540a33404f4feb4c437d302fd76c9bb8783",
+                    "3758df6697b4af96d000c584c9b281b0a856bb71053f58277b8d07d5f6218216",
+                    "af70bd51f6d51399e35d2461bc9e13c89522db697aa472da55ca2297f3ea5d48",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d25bc39fff608c50d36945d530d2d9de72359f44201734256e653911757c5523",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0145cefff6362ea75b9bba9a5d20d8039f9c4ad32d877cc1be22d231b96a71da"
+            }
+        ]
+    }
+}

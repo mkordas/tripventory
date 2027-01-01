@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mont-saint-michel",
+    "svgSha256": "c706f5ee081f08e9fb88a4ac63da795aa08ef70623b6d0cfbcb5cb5661816993",
+    "placeSha256": "cfffd7f3528526f8c14ca3965f3d191fb58e1b660dc15127cd9868a71f85ac90",
+    "briefSha256": "2e586dcc7c9ba7a32c13612059ee355206b9e5053cf27e6421c5d8e9618e3826",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "29416ccdf1c94eef687e3b7aa603a9635cbb6a82b711c3e3a8ab7cfb02147e59",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8422712933753943,
+        "nearestArtKey": "unesco-1495",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pyramidal island crowned by a slender abbey spire",
+            "stepped ramparts with projecting towers",
+            "shallow tidal channels"
+        ],
+        "notes": "At both 48 and 128 pixels, a single slender abbey spire rises above the central belfry at the apex of the pyramidal island. Projecting towers break the stepped ramparts and shallow tidal channels wind across the foreground.",
+        "inputBinding": [
+            "c706f5ee081f08e9fb88a4ac63da795aa08ef70623b6d0cfbcb5cb5661816993",
+            "cfffd7f3528526f8c14ca3965f3d191fb58e1b660dc15127cd9868a71f85ac90",
+            "2e586dcc7c9ba7a32c13612059ee355206b9e5053cf27e6421c5d8e9618e3826",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "29416ccdf1c94eef687e3b7aa603a9635cbb6a82b711c3e3a8ab7cfb02147e59",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24d",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-4b9e9f30e38e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "pyramidal island crowned by a needle spire",
+                    "tall faceted concrete tower with a stepped lantern",
+                    "crowded roof lanterns and chimneys over a central keep",
+                    "broad sweep of open sand below a long headland",
+                    "parallel files of standing stones receding over grass"
+                ],
+                "selectedCandidate": "pyramidal island crowned by a needle spire",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "pyramidal island crowned by a needle spire",
+                "inputBinding": [
+                    "c706f5ee081f08e9fb88a4ac63da795aa08ef70623b6d0cfbcb5cb5661816993",
+                    "cfffd7f3528526f8c14ca3965f3d191fb58e1b660dc15127cd9868a71f85ac90",
+                    "1f190e2efed0275d32edde2684ec95761e100ca4ca1854309f205b3099c78d20",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e2f985a402acdbf6dd5d61698caabee6df2b7a0a9606078067a09320fe3f88f2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bb7d34d42ce8495869ae414fb3c543943041ae5bba30bdd2abdc98f4af8e194b"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad sweep of open sand below a long headland",
+                    "pyramidal island crowned by a slender abbey spire",
+                    "tall faceted concrete tower with a stepped lantern",
+                    "crowded roof lanterns and chimneys over a central keep",
+                    "parallel files of standing stones receding over grass"
+                ],
+                "selectedCandidate": "pyramidal island crowned by a slender abbey spire",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24d",
+                "testId": "g4-4b9e9f30e38e",
+                "expectedAnswer": "pyramidal island crowned by a slender abbey spire",
+                "inputBinding": [
+                    "c706f5ee081f08e9fb88a4ac63da795aa08ef70623b6d0cfbcb5cb5661816993",
+                    "cfffd7f3528526f8c14ca3965f3d191fb58e1b660dc15127cd9868a71f85ac90",
+                    "2e586dcc7c9ba7a32c13612059ee355206b9e5053cf27e6421c5d8e9618e3826",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "29416ccdf1c94eef687e3b7aa603a9635cbb6a82b711c3e3a8ab7cfb02147e59",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bb7d34d42ce8495869ae414fb3c543943041ae5bba30bdd2abdc98f4af8e194b"
+            }
+        ]
+    }
+}

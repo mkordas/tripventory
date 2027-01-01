@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-131",
+  "placeSha256": "e91e369710f5ceb6987e37c29f3b245ffef8af8046d2ad87892ccc1fbdbc50ce",
+  "briefSha256": "5261992ec6c54d14aa1dd6f4c7d8d260a4588c081654a61dadeb0fde7550be2b",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:St_Sebastian_Curtain_%28cropped%29.jpg",
+      "title": "St Sebastian Curtain (cropped).jpg",
+      "author": "Mandyy88",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "St Sebastian Curtain (cropped).jpg — Mandyy88, CC BY-SA 4.0",
+      "features": [
+        "ribbed Carmelite dome with lantern",
+        "slender spire of St Paul’s",
+        "limestone ramparts above water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Malta_-_Valletta_-_Our_Lady_of_Mount_Carmel%2BSt_Paul%27s_Pro-Cathedral_%28Ix-Xatt_Ta%27_Xbiex%29_01_ies.jpg",
+      "title": "Malta - Valletta - Our Lady of Mount Carmel+St Paul's Pro-Cathedral (Ix-Xatt Ta' Xbiex) 01 ies.jpg",
+      "author": "Frank Vincentz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Malta - Valletta - Our Lady of Mount Carmel+St Paul's Pro-Cathedral (Ix-Xatt Ta' Xbiex) 01 ies.jpg — Frank Vincentz, CC BY-SA 3.0",
+      "features": [
+        "ribbed Carmelite dome with lantern",
+        "slender spire of St Paul’s"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-762",
+    "svgSha256": "20447b963abf780583608ae3f0570ea37822c1955a6871e1f37eba9ad301d7bd",
+    "placeSha256": "699c22de6303a2803a76c1f1258d90f587f6817b1c7595db7ca3f5ba41af766a",
+    "briefSha256": "c62469a39217fac726f184b3a09a7e5c61b609958c4edfb36122ca4b96f06331",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fa1d6aceb25c318e564d54521be8e0a67a9d0526b86799dca3c10d3fc2a5722f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.84,
+        "nearestArtKey": "sight-k2",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "white tiered bell tower with a pointed cap",
+            "red wooden church cottages with white trim",
+            "tapering lane between gables"
+        ],
+        "notes": "The stepped white belfry with a pointed cap rises at the end of a narrowing lane between red cottage gables with white trim.",
+        "inputBinding": [
+            "20447b963abf780583608ae3f0570ea37822c1955a6871e1f37eba9ad301d7bd",
+            "699c22de6303a2803a76c1f1258d90f587f6817b1c7595db7ca3f5ba41af766a",
+            "c62469a39217fac726f184b3a09a7e5c61b609958c4edfb36122ca4b96f06331",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fa1d6aceb25c318e564d54521be8e0a67a9d0526b86799dca3c10d3fc2a5722f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Laponian Area",
+                    "Mining Area of the Great Copper Mountain in Falun",
+                    "Engelsberg Ironworks",
+                    "Church Town of Gammelstad, Luleå",
+                    "Decorated Farmhouses of Hälsingland"
+                ],
+                "selectedCandidate": "Church Town of Gammelstad, Luleå",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Church Town of Gammelstad, Luleå",
+                "inputBinding": [
+                    "20447b963abf780583608ae3f0570ea37822c1955a6871e1f37eba9ad301d7bd",
+                    "699c22de6303a2803a76c1f1258d90f587f6817b1c7595db7ca3f5ba41af766a",
+                    "c62469a39217fac726f184b3a09a7e5c61b609958c4edfb36122ca4b96f06331",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fa1d6aceb25c318e564d54521be8e0a67a9d0526b86799dca3c10d3fc2a5722f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ff1966f2c3fb1a5e37a99322062cdb468a4bff72236d7a63de04d67d41e2449d"
+            }
+        ]
+    }
+}

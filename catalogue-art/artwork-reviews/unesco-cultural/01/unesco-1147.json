@@ -1,0 +1,101 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1147",
+    "svgSha256": "3f23c81a6b642498555b9dfe77cda1ce068361c1babfade8e57bd07670615bca",
+    "placeSha256": "1199961e22763c3c977cf59407b972deed97568c6106c393219b0f5f656cde99",
+    "briefSha256": "74278d5da82ad8a89f08e7787249894c181a23885c52c04a6c53affafdf9b426",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "29f37b252c7e3659832daf6ebd61b581a027c0c03565480e0baa88d3f9abcefc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/coast9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8163265306122449,
+        "nearestArtKey": "sight-mount-rushmore",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curving forest margins",
+            "rounded savanna hills"
+        ],
+        "notes": "Rounded ochre savanna slopes fill an opening between curving, scalloped forest margins. The taller crown on the left overlaps the more distant hill.",
+        "inputBinding": [
+            "3f23c81a6b642498555b9dfe77cda1ce068361c1babfade8e57bd07670615bca",
+            "1199961e22763c3c977cf59407b972deed97568c6106c393219b0f5f656cde99",
+            "74278d5da82ad8a89f08e7787249894c181a23885c52c04a6c53affafdf9b426",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "29f37b252c7e3659832daf6ebd61b581a027c0c03565480e0baa88d3f9abcefc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-3eda5de71073",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "curving forest margins",
+                    "weathered gabled ruin",
+                    "coffee branch with berries beside a simplified plantation estate building",
+                    "terraced hilltop landscape",
+                    "dense riverside sacred forest with a small documented shrine cue"
+                ],
+                "selectedCandidate": "terraced hilltop landscape",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "curving forest margins",
+                "inputBinding": [
+                    "855ee09e58d9d52f6465aa9f53e287a621d77e0893393c243acff38051a42926",
+                    "1199961e22763c3c977cf59407b972deed97568c6106c393219b0f5f656cde99",
+                    "74278d5da82ad8a89f08e7787249894c181a23885c52c04a6c53affafdf9b426",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "29f37b252c7e3659832daf6ebd61b581a027c0c03565480e0baa88d3f9abcefc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a666b5b4f519fd9a9cb80c7531b78fc676dc27d9110e75435b53ee5bc0205499"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "terraced hilltop landscape",
+                    "curving forest margins",
+                    "dense riverside sacred forest with a small documented shrine cue",
+                    "weathered gabled ruin",
+                    "coffee branch with berries beside a simplified plantation estate building"
+                ],
+                "selectedCandidate": "curving forest margins",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09c",
+                "testId": "g4-3eda5de71073",
+                "expectedAnswer": "curving forest margins",
+                "inputBinding": [
+                    "3f23c81a6b642498555b9dfe77cda1ce068361c1babfade8e57bd07670615bca",
+                    "1199961e22763c3c977cf59407b972deed97568c6106c393219b0f5f656cde99",
+                    "74278d5da82ad8a89f08e7787249894c181a23885c52c04a6c53affafdf9b426",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "29f37b252c7e3659832daf6ebd61b581a027c0c03565480e0baa88d3f9abcefc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "677e7cdc397b3fdbe29cb43c89fc0b96cc8123c6ff3a3c6b6fdea8cd66ebf0f3"
+            }
+        ]
+    }
+}

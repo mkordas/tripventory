@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1475",
+    "svgSha256": "24e8450818372b202bb87cd53904b53e85b8447e53619032a1d5466a652f13f8",
+    "placeSha256": "5b570bce4e1a3f98a6616c07dd336d5123fcd4ddf3ba87756d6c4a421af8140b",
+    "briefSha256": "d7499d5fcf544fd9c8170a78d03b668309111b7cc0f31a781590910bb788d78a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "293ee57312d50ab58fee8079931d772a7a9d0bc4d5698343c96560de374ac315",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7384937238493724,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "high irregular sandstone arch",
+            "steep right buttress",
+            "flat sandy floor"
+        ],
+        "notes": "The irregular high opening narrows at its crown against a steep sandstone buttress on the right. A level sandy floor crosses the base.",
+        "inputBinding": [
+            "24e8450818372b202bb87cd53904b53e85b8447e53619032a1d5466a652f13f8",
+            "5b570bce4e1a3f98a6616c07dd336d5123fcd4ddf3ba87756d6c4a421af8140b",
+            "d7499d5fcf544fd9c8170a78d03b668309111b7cc0f31a781590910bb788d78a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "293ee57312d50ab58fee8079931d772a7a9d0bc4d5698343c96560de374ac315",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall tapering earthen minaret",
+                    "square stone mass of Fasilides Castle",
+                    "curving dry-stone enclosure walls",
+                    "high irregular sandstone arch",
+                    "hilltop thatched compound"
+                ],
+                "selectedCandidate": "high irregular sandstone arch",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "high irregular sandstone arch",
+                "inputBinding": [
+                    "24e8450818372b202bb87cd53904b53e85b8447e53619032a1d5466a652f13f8",
+                    "5b570bce4e1a3f98a6616c07dd336d5123fcd4ddf3ba87756d6c4a421af8140b",
+                    "d7499d5fcf544fd9c8170a78d03b668309111b7cc0f31a781590910bb788d78a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "293ee57312d50ab58fee8079931d772a7a9d0bc4d5698343c96560de374ac315",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b78e657ad6f73bf4cfa2a6c1de0f2b823394e57f95acc02706321755b8022b7e"
+            }
+        ]
+    }
+}

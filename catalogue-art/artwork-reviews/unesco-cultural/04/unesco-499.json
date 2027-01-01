@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-499",
+    "svgSha256": "72af3b847fc8bda161af59e72dc65a1fc121ba839a8671ef87c83997ac398e23",
+    "placeSha256": "6d34a167216fe455380a75a86fa91d63daf01691de94b1bf66e5cf6cf5f438a5",
+    "briefSha256": "5f344c5c9d719e6b02fee78db71614b5aee26ffab9df42c422d4263ad5c116c7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d32ac73570c24116f305393972c83439f875df41fb378fcd9b88788dae5eb199",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7469512195121951,
+        "nearestArtKey": "sight-yellowstone",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three receding square stages of the minaret",
+            "arched upper recesses beneath a small dome",
+            "low courtyard arcades"
+        ],
+        "notes": "Three narrowing square stages rise between low courtyard arcades. Small arched recesses sit below a shallow dome.",
+        "inputBinding": [
+            "72af3b847fc8bda161af59e72dc65a1fc121ba839a8671ef87c83997ac398e23",
+            "6d34a167216fe455380a75a86fa91d63daf01691de94b1bf66e5cf6cf5f438a5",
+            "5f344c5c9d719e6b02fee78db71614b5aee26ffab9df42c422d4263ad5c116c7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d32ac73570c24116f305393972c83439f875df41fb378fcd9b88788dae5eb199",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall square minaret with a diamond lattice panel",
+                    "three receding square stages of the minaret",
+                    "four tall front columns beneath a triangular pediment",
+                    "cylindrical watchtower on a square corner",
+                    "elliptical amphitheatre with a broad breach"
+                ],
+                "selectedCandidate": "three receding square stages of the minaret",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "three receding square stages of the minaret",
+                "inputBinding": [
+                    "72af3b847fc8bda161af59e72dc65a1fc121ba839a8671ef87c83997ac398e23",
+                    "6d34a167216fe455380a75a86fa91d63daf01691de94b1bf66e5cf6cf5f438a5",
+                    "5f344c5c9d719e6b02fee78db71614b5aee26ffab9df42c422d4263ad5c116c7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d32ac73570c24116f305393972c83439f875df41fb378fcd9b88788dae5eb199",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5ef7f5a7c8aa1d83ef5076ae96e75af4e16770c8bdafa7522929a0441978fa8a"
+            }
+        ]
+    }
+}

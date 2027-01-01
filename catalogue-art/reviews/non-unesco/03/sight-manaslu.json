@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-manaslu",
+  "placeSha256": "45aaebced3ea04fd16545c5194394bdc582727e571115f22071a8fb5bbeec069",
+  "briefSha256": "ccea80e602daa21683b5b1162b82728d4ac29378487e30378cf87055c2556855",
+  "author": "Codex /root/himal3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Manaslu_%288%2C163m%29.jpg",
+      "title": "Manaslu (8,163m).jpg",
+      "author": "Samdesherpa",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Manaslu (8,163m).jpg — Samdesherpa, CC BY-SA 4.0",
+      "features": [
+        "paired upper points with the right one higher",
+        "short notch between the summits",
+        "warm morning light over a dark foreground ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Manaslu%2C_from_base_camp_trip.jpg",
+      "title": "Manaslu, from base camp trip.jpg",
+      "author": "Ben Tubby",
+      "licence": "CC BY 2.0",
+      "attribution": "Manaslu, from base camp trip.jpg — Ben Tubby, CC BY 2.0",
+      "features": [
+        "paired upper points with the right one higher",
+        "short notch between the summits"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1692",
+  "placeSha256": "46355275adbdc8989aaa4031422a80fe68bc880641566c72195730629680012b",
+  "briefSha256": "4378c9ede50ceb41dfba1c29b9a39dd47975530542be7e6709740161dc69d0b3",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1692-004",
+    "rationale": "Gessi Bolognesi, Buco del Calzolaio — The old Spipola opening hides between fractured gypsum and low woodland in the Gessi Bolognesi."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Buco_del_Calzolaio_-_parco_dei_gessi_abc2.jpg",
+      "title": "Buco del Calzolaio - parco dei gessi abc2.jpg",
+      "author": "Patafisik",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Buco del Calzolaio - parco dei gessi abc2.jpg — Patafisik, CC BY-SA 4.0",
+      "features": [
+        "tall crooked cleft between gypsum walls",
+        "inward leaning block on the right",
+        "vegetation trailing over the mouth"
+      ],
+      "representativeComponent": "Gessi Bolognesi, Buco del Calzolaio",
+      "componentScope": "COMPONENT",
+      "componentRef": "1692-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Buco_del_Calzolaio_-_parco_dei_gessi_abc1.jpg",
+      "title": "Buco del Calzolaio - parco dei gessi abc1.jpg",
+      "author": "Patafisik",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Buco del Calzolaio - parco dei gessi abc1.jpg — Patafisik, CC BY-SA 4.0",
+      "features": [
+        "tall crooked cleft between gypsum walls",
+        "inward leaning block on the right",
+        "vegetation trailing over the mouth"
+      ],
+      "representativeComponent": "Gessi Bolognesi, Buco del Calzolaio",
+      "componentScope": "COMPONENT",
+      "componentRef": "1692-004"
+    }
+  ]
+}

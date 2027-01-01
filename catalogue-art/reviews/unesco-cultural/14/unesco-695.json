@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-695",
+  "placeSha256": "b6f84880a0445b2dc9f7fb629ffc39ab699bf1094ff4b870584cca9da565ae51",
+  "briefSha256": "8afe44de66dc5796fbad2a73d88efdcef6544a43226a7a8d95d266c3841c3345",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roskilde_Cathedral_aerial_crop.jpg",
+      "title": "Roskilde Cathedral aerial crop.jpg",
+      "author": "CucombreLibre from New York, NY, USA",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Roskilde Cathedral aerial crop.jpg — CucombreLibre from New York, NY, USA, CC BY-SA 4.0",
+      "features": [
+        "paired needle spires above red brick towers",
+        "long pitched nave with a smaller fleche",
+        "tall pointed west window"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roskilde_Cathedral_-_panoramio_%288%29.jpg",
+      "title": "Roskilde Cathedral - panoramio (8).jpg",
+      "author": "Tanya Dedyukhina",
+      "licence": "CC BY 3.0",
+      "attribution": "Roskilde Cathedral - panoramio (8).jpg — Tanya Dedyukhina, CC BY 3.0",
+      "features": [
+        "paired needle spires above red brick towers",
+        "long pitched nave with a smaller fleche",
+        "tall pointed west window"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Roskilde_Domkirke_from_Bishop%27s_house.jpg",
+      "title": "View of Roskilde Domkirke from Bishop's house.jpg",
+      "author": "Jami430",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "View of Roskilde Domkirke from Bishop's house.jpg — Jami430, CC BY-SA 4.0",
+      "features": [
+        "long pitched nave with a smaller fleche"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

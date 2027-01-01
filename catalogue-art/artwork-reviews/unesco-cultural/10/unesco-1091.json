@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1091",
+    "svgSha256": "563cd928b7dbccb01378ba2d2d77e6e953ea1a086a678e58c7e3bc0720fed64e",
+    "placeSha256": "72c83115551376a40f5ec422acbcf6fde64f077438e6095c3815996ce3a86395",
+    "briefSha256": "9ad7e964862830e5a24d9115100c0b51b4ea097e3c33acd9aa0411b7a25e9322",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0b75a75e1e635311dd6b4e9029bf72f715f636638d4c2b4985b7c59018aa5b11",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8405063291139241,
+        "nearestArtKey": "unesco-870",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "grassy domed mound on a stone plinth",
+            "broad frontal steps",
+            "paired ranks of stone guardians"
+        ],
+        "notes": "A grassy dome rests on a pale stone base above a wide frontal stair. Matching lines of pale guardian figures flank the approach.",
+        "inputBinding": [
+            "563cd928b7dbccb01378ba2d2d77e6e953ea1a086a678e58c7e3bc0720fed64e",
+            "72c83115551376a40f5ec422acbcf6fde64f077438e6095c3815996ce3a86395",
+            "9ad7e964862830e5a24d9115100c0b51b4ea097e3c33acd9aa0411b7a25e9322",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0b75a75e1e635311dd6b4e9029bf72f715f636638d4c2b4985b7c59018aa5b11",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wide curved tiled roof over open timber bays",
+                    "wide raised Korean throne hall with a prominent double-tier tiled roof",
+                    "grassy domed mound on a stone plinth",
+                    "two tiers of flared tiled eaves",
+                    "jagged pale granite spires above wooded slopes"
+                ],
+                "selectedCandidate": "grassy domed mound on a stone plinth",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "grassy domed mound on a stone plinth",
+                "inputBinding": [
+                    "563cd928b7dbccb01378ba2d2d77e6e953ea1a086a678e58c7e3bc0720fed64e",
+                    "72c83115551376a40f5ec422acbcf6fde64f077438e6095c3815996ce3a86395",
+                    "9ad7e964862830e5a24d9115100c0b51b4ea097e3c33acd9aa0411b7a25e9322",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0b75a75e1e635311dd6b4e9029bf72f715f636638d4c2b4985b7c59018aa5b11",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9cf6e952c5b505a21656f11f0d5ade71fd7c38ea2b43d5c634c18c62d8ee0ea6"
+            }
+        ]
+    }
+}

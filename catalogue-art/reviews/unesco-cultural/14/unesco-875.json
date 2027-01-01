@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-875",
+  "placeSha256": "0488bb7f18ef53f5c3713b0542e0437b36afe40bc2b37f8b7906df9c9bfb65e9",
+  "briefSha256": "14ac37c63a2b089d32f84818a87d6bc93ffcac1adc4575380636a2877204dd4c",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "875-007",
+    "rationale": "The Amphitheatre, basilica, and Romanesque church (875-007) — Later masonry interrupts the Roman seating bowl above the coast."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:FP_Tarragona_Cathedral_2026_-_Amphitheatre.jpg",
+      "title": "FP Tarragona Cathedral 2026 - Amphitheatre.jpg",
+      "author": "Fernando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "FP Tarragona Cathedral 2026 - Amphitheatre.jpg — Fernando, CC BY-SA 4.0",
+      "features": [
+        "low elliptical banks of seats with a straight central trench",
+        "ruined church walls on the arena floor",
+        "Mediterranean shore at right"
+      ],
+      "representativeComponent": "The Amphitheatre, basilica, and Romanesque church (875-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "875-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Amphitheatre_of_Tarragona_02.jpg",
+      "title": "Amphitheatre of Tarragona 02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Amphitheatre of Tarragona 02.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "low elliptical banks of seats with a straight central trench",
+        "ruined church walls on the arena floor",
+        "Mediterranean shore at right"
+      ],
+      "representativeComponent": "The Amphitheatre, basilica, and Romanesque church (875-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "875-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tarragona_-_Amfiteatre_06_2016-08-31.jpg",
+      "title": "Tarragona - Amfiteatre 06 2016-08-31.jpg",
+      "author": "Rafa Esteve",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tarragona - Amfiteatre 06 2016-08-31.jpg — Rafa Esteve, CC BY-SA 4.0",
+      "features": [
+        "Mediterranean shore at right"
+      ],
+      "representativeComponent": "The Amphitheatre, basilica, and Romanesque church (875-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "875-007"
+    }
+  ]
+}

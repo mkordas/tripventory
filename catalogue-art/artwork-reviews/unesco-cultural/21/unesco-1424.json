@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1424",
+    "svgSha256": "9e7bb202298e567b78c23867b3e8c3641960c9da2256ffcb782db7139741c450",
+    "placeSha256": "76f2dcdba09bc177b582338a82ab7f7c08ed9ab555e5ee2d98e2b5ff1538da89",
+    "briefSha256": "6392b9130301e2ad3749ece1642ab14e74fddd0020ae78895c1789ddc32ac941",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "711d203846a0faa310c361549d69cac52be5c5c7d036cbac4c5c5b79dc892683",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8355437665782494,
+        "nearestArtKey": "unesco-1131",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square central timber volume with stepped pyramidal cap",
+            "lower gabled end",
+            "deep wraparound eaves on posts"
+        ],
+        "notes": "A stepped pyramidal roof crowns the square timber centre. The lower gable rises just above a broad skirt supported by posts around the corner.",
+        "inputBinding": [
+            "9e7bb202298e567b78c23867b3e8c3641960c9da2256ffcb782db7139741c450",
+            "76f2dcdba09bc177b582338a82ab7f7c08ed9ab555e5ee2d98e2b5ff1538da89",
+            "6392b9130301e2ad3749ece1642ab14e74fddd0020ae78895c1789ddc32ac941",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "711d203846a0faa310c361549d69cac52be5c5c7d036cbac4c5c5b79dc892683",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "row of narrow colourful Lviv Market Square facades",
+                    "tapering shingled tower with overhanging belfry",
+                    "square central timber volume with stepped pyramidal cap",
+                    "Zamość Town Hall with curved double stair",
+                    "elongated dark flint nodule with nested pale bands"
+                ],
+                "selectedCandidate": "square central timber volume with stepped pyramidal cap",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "square central timber volume with stepped pyramidal cap",
+                "inputBinding": [
+                    "9e7bb202298e567b78c23867b3e8c3641960c9da2256ffcb782db7139741c450",
+                    "76f2dcdba09bc177b582338a82ab7f7c08ed9ab555e5ee2d98e2b5ff1538da89",
+                    "6392b9130301e2ad3749ece1642ab14e74fddd0020ae78895c1789ddc32ac941",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "711d203846a0faa310c361549d69cac52be5c5c7d036cbac4c5c5b79dc892683",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ab56900efa6c0f8ccebfaf971d0333fd031d1105de5490dbecd980c8f8344c43"
+            }
+        ]
+    }
+}

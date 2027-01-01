@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1186",
+    "svgSha256": "812a433b9ae3bf0180b56b2e6c31867371d8633d8e3094693e48618fea01de16",
+    "placeSha256": "8e67a3dc0c6eb47d3c54af870ff06fff16a3c22083ba85d7750671cecf402ebf",
+    "briefSha256": "ea923ad55ac4fc8c8e764de62daf64ac54c8d0a5e7bcca498d689fcbe4c357c6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "37ef16ca6946eae196a2aaafb8c356c890f4d9eb4f3d51cce8a0e9300fd6763f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5481283422459893,
+        "nearestArtKey": "unesco-866",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "elongated fossil whale skull with long paired jaws",
+            "curving train of vertebrae with ribs on sand"
+        ],
+        "notes": "Two long jaws point left below the skull, with ribs and a bent row of distinct vertebrae over ochre sand.",
+        "inputBinding": [
+            "812a433b9ae3bf0180b56b2e6c31867371d8633d8e3094693e48618fea01de16",
+            "8e67a3dc0c6eb47d3c54af870ff06fff16a3c22083ba85d7750671cecf402ebf",
+            "ea923ad55ac4fc8c8e764de62daf64ac54c8d0a5e7bcca498d689fcbe4c357c6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "37ef16ca6946eae196a2aaafb8c356c890f4d9eb4f3d51cce8a0e9300fd6763f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ichkeul National Park",
+                    "Wadi Al-Hitan (Whale Valley)",
+                    "Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park",
+                    "Aqaba Marine Reserve",
+                    "‘Uruq Bani Ma’arid"
+                ],
+                "selectedCandidate": "Wadi Al-Hitan (Whale Valley)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Wadi Al-Hitan (Whale Valley)",
+                "inputBinding": [
+                    "812a433b9ae3bf0180b56b2e6c31867371d8633d8e3094693e48618fea01de16",
+                    "8e67a3dc0c6eb47d3c54af870ff06fff16a3c22083ba85d7750671cecf402ebf",
+                    "ea923ad55ac4fc8c8e764de62daf64ac54c8d0a5e7bcca498d689fcbe4c357c6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "37ef16ca6946eae196a2aaafb8c356c890f4d9eb4f3d51cce8a0e9300fd6763f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0c0e3202fafd7f9f4ccfd209b7b4361084626a78134387209731e865be7cbaa9"
+            }
+        ]
+    }
+}

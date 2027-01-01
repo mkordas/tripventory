@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1302",
+  "placeSha256": "d338ffdc67be0f8891cb322822bbbf07f31b51182b362eaf36343e1727ecfd34",
+  "briefSha256": "c69517d2f314186ebd58a0c76c91abf94147faca15e27bf450a552b1326a4af1",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1302-001",
+    "rationale": "La Chaux-de-Fonds (1302-001) — The deep perspective shows the regular street plan of the watchmaking town in its valley."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:La_chaux_de_fond1-ag.jpg",
+      "title": "La chaux de fond1-ag.jpg",
+      "author": "Arnaud Gaillard (arnaud () amarys.com)",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "La chaux de fond1-ag.jpg — Arnaud Gaillard (arnaud () amarys.com), CC BY-SA 2.0",
+      "features": [
+        "long straight street between ordered blocks",
+        "regular ranks of windows under pitched roofs",
+        "slender rectangular high-rise on the left"
+      ],
+      "representativeComponent": "La Chaux-de-Fonds (1302-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1302-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:La_Chaux_de_Fonds.jpg",
+      "title": "La Chaux de Fonds.jpg",
+      "author": "MadGeographer",
+      "licence": "Public Domain",
+      "attribution": "La Chaux de Fonds.jpg — MadGeographer, Public Domain",
+      "features": [
+        "regular ranks of windows under pitched roofs"
+      ],
+      "representativeComponent": "La Chaux-de-Fonds (1302-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1302-001"
+    }
+  ]
+}

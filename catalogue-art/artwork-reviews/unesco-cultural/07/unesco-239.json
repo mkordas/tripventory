@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-239",
+    "svgSha256": "1a661e4bef154ade37c1685eea57f0c49ac31606c004ee812046d7bd5f14f4f9",
+    "placeSha256": "fd450d8b4b34ebc3dcd21d0fdd97f1a9981c734c7ac010506e453cf66c8c2f5a",
+    "briefSha256": "a7615abde207b4742d451fb36503b6c857fddbf5dfa6c393fc750bdcb5b20139",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e60091d9c3cc2572b06251e76192079a49b8b419e5ea82f7aacaa1c243701f23",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7505938242280285,
+        "nearestArtKey": "unesco-231",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "ribbed curving tower beside a stepped pyramid",
+            "separate low sandstone bases",
+            "grass verge"
+        ],
+        "notes": "The ribbed curved tower and stepped pyramid stand on separate low blocks. A green verge now runs across the foreground at both scales.",
+        "inputBinding": [
+            "1a661e4bef154ade37c1685eea57f0c49ac31606c004ee812046d7bd5f14f4f9",
+            "fd450d8b4b34ebc3dcd21d0fdd97f1a9981c734c7ac010506e453cf66c8c2f5a",
+            "a7615abde207b4742d451fb36503b6c857fddbf5dfa6c393fc750bdcb5b20139",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e60091d9c3cc2572b06251e76192079a49b8b419e5ea82f7aacaa1c243701f23",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two exposed stone wheels below a shrine",
+                    "low temple wall folding into repeated projecting bays",
+                    "three-bay laterite facade divided by pilasters",
+                    "ribbed curving tower beside a stepped pyramid",
+                    "two unequal polygonal stone towers with broken open crowns"
+                ],
+                "selectedCandidate": "ribbed curving tower beside a stepped pyramid",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "ribbed curving tower beside a stepped pyramid",
+                "inputBinding": [
+                    "1a661e4bef154ade37c1685eea57f0c49ac31606c004ee812046d7bd5f14f4f9",
+                    "fd450d8b4b34ebc3dcd21d0fdd97f1a9981c734c7ac010506e453cf66c8c2f5a",
+                    "a7615abde207b4742d451fb36503b6c857fddbf5dfa6c393fc750bdcb5b20139",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e60091d9c3cc2572b06251e76192079a49b8b419e5ea82f7aacaa1c243701f23",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a1b9efd8e6d27592d26ccb59f08a5f2749bc85b20a90f6d096a044b902ba0fdd"
+            }
+        ]
+    }
+}

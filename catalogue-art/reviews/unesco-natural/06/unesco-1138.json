@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1138",
+  "placeSha256": "84e329105acaaef7384e9011c7fecbb4924d44e18b2a5e8e08fd7fd565d3760f",
+  "briefSha256": "2d6f165c471a7e0fe7d15b17f5d85c70d167413656f5a1a01369341884015f60",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pocillopora_meandrina_y_Dascyllus.jpg",
+      "title": "Pocillopora meandrina y Dascyllus.jpg",
+      "author": "National Park of American Samoa",
+      "licence": "Public Domain",
+      "attribution": "Pocillopora meandrina y Dascyllus.jpg — National Park of American Samoa, Public domain",
+      "features": [
+        "thick blunt branches of cauliflower coral",
+        "small reef fish above the colony"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pocillopora_meandrina_with_a_resident_fish.jpg",
+      "title": "Pocillopora meandrina with a resident fish.jpg",
+      "author": "Brocken Inaglory",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pocillopora meandrina with a resident fish.jpg — Brocken Inaglory, CC BY-SA 4.0",
+      "features": [
+        "thick blunt branches of cauliflower coral"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Coiba.JPG",
+      "title": "Coiba.JPG",
+      "author": "Seibert",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Coiba.JPG — Seibert, CC BY-SA 4.0",
+      "features": [
+        "tree-covered islet at the waterline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

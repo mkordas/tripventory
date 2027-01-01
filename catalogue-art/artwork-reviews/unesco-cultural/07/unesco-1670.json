@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1670",
+    "svgSha256": "ededd93a9cd5621469a726837638c3858fca6cfd8170ff38abe5bfb95aa3c846",
+    "placeSha256": "66473e7261505099e05d4e0ab4deda40ea707fb6e8870fec8f4d68c450f74b5d",
+    "briefSha256": "87a6c4ab8c50ac42c7de808a99cae4e3d73a2db5d6dfc7ac09c06ad582b8e5c1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "44cdd64a913b299ae42e0f61a58a54b17a8d192ebb76467519841784e49037ed",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8043478260869565,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low temple wall folding into repeated projecting bays",
+            "deep overhanging cornice",
+            "layered carved base"
+        ],
+        "notes": "The low temple wall turns repeatedly in projecting bays. A deep overhanging cornice and patterned layers of the plinth follow the same changes of direction.",
+        "inputBinding": [
+            "ededd93a9cd5621469a726837638c3858fca6cfd8170ff38abe5bfb95aa3c846",
+            "66473e7261505099e05d4e0ab4deda40ea707fb6e8870fec8f4d68c450f74b5d",
+            "87a6c4ab8c50ac42c7de808a99cae4e3d73a2db5d6dfc7ac09c06ad582b8e5c1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "44cdd64a913b299ae42e0f61a58a54b17a8d192ebb76467519841784e49037ed",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep straight-sided pyramid of receding tiers",
+                    "low temple wall folding into repeated projecting bays",
+                    "three-bay laterite facade divided by pilasters",
+                    "ribbed curving tower beside a stepped pyramid",
+                    "two exposed stone wheels below a shrine"
+                ],
+                "selectedCandidate": "low temple wall folding into repeated projecting bays",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "low temple wall folding into repeated projecting bays",
+                "inputBinding": [
+                    "ededd93a9cd5621469a726837638c3858fca6cfd8170ff38abe5bfb95aa3c846",
+                    "66473e7261505099e05d4e0ab4deda40ea707fb6e8870fec8f4d68c450f74b5d",
+                    "87a6c4ab8c50ac42c7de808a99cae4e3d73a2db5d6dfc7ac09c06ad582b8e5c1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "44cdd64a913b299ae42e0f61a58a54b17a8d192ebb76467519841784e49037ed",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b196363501520cc51a829bab01f99c5de58d906c028e953e23ec6230db327461"
+            }
+        ]
+    }
+}

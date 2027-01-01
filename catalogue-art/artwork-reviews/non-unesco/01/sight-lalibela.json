@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-lalibela",
-    "svgSha256": "3bfbd8c7626682e92e43e04e689007072ceff253f1474d14387e9acd3fa49899",
+    "svgSha256": "46ba3b17d238e86f7457be54034a076fa4844544275ae1f509dc4e039d209df8",
     "placeSha256": "1ab524247378509188576cf4e0d5f8624305e19975b9e0d3a54a381815b5523f",
     "briefSha256": "9854e77f3ae4292ff5e8ec784f9765c915ea00883e95ba3ef3bc2043ff0cbc90",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -10,28 +10,28 @@
     "author": "Codex TV-837",
     "g1": {
         "passed": true,
-        "occupancyRatio": 0.8605072463768115,
+        "occupancyRatio": 0.8491847826086956,
         "legibleAt24dp": true,
         "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.8359788359788359,
+        "maxIoU": 0.7941176470588235,
         "nearestArtKey": "sight-blue-nile-falls",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
-        "reviewer": "Codex factual_review",
+        "reviewer": "Codex /root/fidelity4",
         "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "cross-shaped rock roof",
             "deep cut surrounding the church",
             "recessed doors and windows"
         ],
-        "notes": "The cross roof and recessed openings sit below the rim of the cut.",
+        "notes": "The four roof arms and nested cross stand out against the dark rock cut even at 48 px. The oblique view exposes the recessed entry beneath the near arm and smaller window openings above, matching the two views of Bete Giyorgis.",
         "inputBinding": [
-            "3bfbd8c7626682e92e43e04e689007072ceff253f1474d14387e9acd3fa49899",
+            "46ba3b17d238e86f7457be54034a076fa4844544275ae1f509dc4e039d209df8",
             "1ab524247378509188576cf4e0d5f8624305e19975b9e0d3a54a381815b5523f",
             "9854e77f3ae4292ff5e8ec784f9765c915ea00883e95ba3ef3bc2043ff0cbc90",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-refresh-blind-837",
+        "reviewer": "Codex /root/recognition4",
         "reviewedOn": "2026-12-31",
-        "testId": "g4-68180ed8a978",
+        "testId": "g4-00be7cbe7bb8",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -96,6 +96,58 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "9d75152e4dd4b2bdaea5fce6daccb1223aee9ed1b8dcb4793fd4c2f59cee318f"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia",
+                    "Aksum",
+                    "Lower Valley of the Awash",
+                    "Fasil Ghebbi, Gondar Region",
+                    "Lalibela Rock Churches"
+                ],
+                "selectedCandidate": "Lalibela Rock Churches",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind_r2",
+                "testId": "g4-d0b0603b57d7",
+                "expectedAnswer": "Lalibela Rock Churches",
+                "inputBinding": [
+                    "4c8acc3a89a3a7cec2940d870b00e1ff107773f0fccbcac0c9660c94719c0311",
+                    "1ab524247378509188576cf4e0d5f8624305e19975b9e0d3a54a381815b5523f",
+                    "9854e77f3ae4292ff5e8ec784f9765c915ea00883e95ba3ef3bc2043ff0cbc90",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1719ec4b2d18758a36c04091af340d3174c2545a9a3bb4434c6c18b87b342728",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7fb9edbbb352ec922599428ba9f4e389ac4eb5df3977b9f8b159c17067ab6e18"
+            },
+            {
+                "attemptNumber": 4,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Aksum",
+                    "Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia",
+                    "Fasil Ghebbi, Gondar Region",
+                    "Lalibela Rock Churches",
+                    "Lower Valley of the Awash"
+                ],
+                "selectedCandidate": "Lalibela Rock Churches",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/recognition4",
+                "testId": "g4-00be7cbe7bb8",
+                "expectedAnswer": "Lalibela Rock Churches",
+                "inputBinding": [
+                    "46ba3b17d238e86f7457be54034a076fa4844544275ae1f509dc4e039d209df8",
+                    "1ab524247378509188576cf4e0d5f8624305e19975b9e0d3a54a381815b5523f",
+                    "9854e77f3ae4292ff5e8ec784f9765c915ea00883e95ba3ef3bc2043ff0cbc90",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1719ec4b2d18758a36c04091af340d3174c2545a9a3bb4434c6c18b87b342728",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6b1b1759bf136215a017c141c775e988a765115ad8e7943facae8e92388af38b"
             }
         ]
     }

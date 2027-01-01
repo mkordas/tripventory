@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1750",
+  "placeSha256": "d76da67cf9050f426c9bd20280bf783303b6e20c49d249aae927c6ef85a344a0",
+  "briefSha256": "b76039d17cf5bd3b87bf1929ce3781be3bb0cccb3ce903d3c1873f0b908792b9",
+  "author": "Codex /root/east10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1750-001",
+    "rationale": "Monte Café — The working buildings of Monte Café retain the raised bay between two long rooflines."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Infrastructures_de_l%27ancienne_ro%C3%A7a_de_Monte_Caf%C3%A9_%28S%C3%A3o_Tom%C3%A9%29_%281%29.jpg",
+      "title": "Infrastructures de l'ancienne roça de Monte Café (São Tomé) (1).jpg",
+      "author": "Ji-Elle",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Infrastructures de l'ancienne roça de Monte Café (São Tomé) (1).jpg — Ji-Elle, CC BY-SA 4.0",
+      "features": [
+        "triple gable with elevated central bay",
+        "pale estate walls",
+        "long roof over vertical slats"
+      ],
+      "representativeComponent": "Monte Café",
+      "componentScope": "COMPONENT",
+      "componentRef": "1750-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Coop%C3%A9rative_de_Monte_Caf%C3%A9_%28S%C3%A3o_Tom%C3%A9%29.jpg",
+      "title": "Coopérative de Monte Café (São Tomé).jpg",
+      "author": "Ji-Elle",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Coopérative de Monte Café (São Tomé).jpg — Ji-Elle, CC BY-SA 4.0",
+      "features": [
+        "pale estate walls"
+      ],
+      "representativeComponent": "Monte Café",
+      "componentScope": "COMPONENT",
+      "componentRef": "1750-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Infrastructures_de_l%27ancienne_ro%C3%A7a_de_Monte_Caf%C3%A9_%28S%C3%A3o_Tom%C3%A9%29_%287%29.jpg",
+      "title": "Infrastructures de l'ancienne roça de Monte Café (São Tomé) (7).jpg",
+      "author": "Ji-Elle",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Infrastructures de l'ancienne roça de Monte Café (São Tomé) (7).jpg — Ji-Elle, CC BY-SA 4.0",
+      "features": [
+        "pale estate walls"
+      ],
+      "representativeComponent": "Monte Café",
+      "componentScope": "COMPONENT",
+      "componentRef": "1750-001"
+    }
+  ]
+}

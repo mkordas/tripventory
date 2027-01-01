@@ -1,43 +1,43 @@
 # Living Atlas place-art registry shard unesco-cultural/06 (TV-812; ticket TV-850).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-437	437	unesco-cultural/06	false	BRIEFED		
-unesco-1279	1279	unesco-cultural/06	false	BRIEFED		
-unesco-911	911	unesco-cultural/06	false	BRIEFED		
-unesco-703	703	unesco-cultural/06	false	BRIEFED		
-unesco-811	811	unesco-cultural/06	false	BRIEFED		
-unesco-449	449	unesco-cultural/06	false	BRIEFED		
-sight-potala-palace	potala-palace	unesco-cultural/06	true	BRIEFED		
-unesco-1561	1561	unesco-cultural/06	false	BRIEFED		
-unesco-1442	1442	unesco-cultural/06	false	BRIEFED		
-unesco-1389	1389	unesco-cultural/06	false	BRIEFED		
-unesco-880	880	unesco-cultural/06	false	BRIEFED		
-unesco-704	704	unesco-cultural/06	false	BRIEFED		
-unesco-881	881	unesco-cultural/06	false	BRIEFED		
-sight-terracotta-army	terracotta-army	unesco-cultural/06	true	BRIEFED		
-unesco-1443	1443	unesco-cultural/06	false	BRIEFED		
-unesco-438	438	unesco-cultural/06	false	BRIEFED		
-unesco-1474	1474	unesco-cultural/06	false	BRIEFED		
-unesco-1334	1334	unesco-cultural/06	false	BRIEFED		
-unesco-1736	1736	unesco-cultural/06	false	BRIEFED		
-unesco-1114	1114	unesco-cultural/06	false	BRIEFED		
-unesco-1039	1039	unesco-cultural/06	false	BRIEFED		
-unesco-1508	1508	unesco-cultural/06	false	BRIEFED		
-unesco-1399	1399	unesco-cultural/06	false	BRIEFED		
-unesco-1503	1503	unesco-cultural/06	false	BRIEFED		
-sight-borobudur	borobudur	unesco-cultural/06	true	BRIEFED		
+unesco-437	437	unesco-cultural/06	false	REVIEWED	f06936006b87220e13ca2949494093770f656be4fa8dc5edaaff44dd98e71ecb	
+unesco-1279	1279	unesco-cultural/06	false	REVIEWED	6c96d729714d781c71d6cda7bea13f32d7afb5396c2846506e201baa94e4b575	
+unesco-911	911	unesco-cultural/06	false	REVIEWED	bf526ad224b610a8e744a24b13a9fef1bf27a87f847fcc304fd959232a0bbf81	
+unesco-703	703	unesco-cultural/06	false	REVIEWED	f6d25110482f5dc3d398f1163580139b37d1dcb7bbbec5496f148064f336afe6	
+unesco-811	811	unesco-cultural/06	false	REVIEWED	f8ddca4b808b68bb36d1663a6362e823fae2c2b344b822d9cebea26ca0a74096	
+unesco-449	449	unesco-cultural/06	false	REVIEWED	4d63440a6e4361681eac093fd58ac55c31be3a957abb36095cecacb5bce37ab3	
+sight-potala-palace	potala-palace	unesco-cultural/06	true	REVIEWED	ce124a9cb1d7f781d31fa3953f35d1f5ccabb6119a8cc8c88a884c3c1ec5edab	
+unesco-1561	1561	unesco-cultural/06	false	REVIEWED	317b014ac8da745865e2b61f0fcae9655dd72288257ebfae16ebdb86d058c3c2	
+unesco-1442	1442	unesco-cultural/06	false	REVIEWED	dd8a33270952dee6d0514893cc87ee349f22364cee93ba9f74d9c2d544c16c7d	
+unesco-1389	1389	unesco-cultural/06	false	REVIEWED	41b75d59bf0e497183944616c59a295d23d4a887e154a4f561421bdb424a2167	
+unesco-880	880	unesco-cultural/06	false	REVIEWED	86662ddb17062cf4828d5cd27b857f7a0226a0a6cb9f5b527190bbe3fb5938d4	
+unesco-704	704	unesco-cultural/06	false	REVIEWED	48bbe06e6a4140869eae58c5bb00058db476e7908c33653f47924608e1d52177	
+unesco-881	881	unesco-cultural/06	false	REVIEWED	2cf62bdc98f7fd5ca1f5aecf439c7016f292fe7512cb6bf1d1f762a7b67b1daa	
+sight-terracotta-army	terracotta-army	unesco-cultural/06	true	REVIEWED	0e12391d3331b2cd7db9fa4cf64073d2e64d79263e733efa3271f0b9f063914e	
+unesco-1443	1443	unesco-cultural/06	false	REVIEWED	619b17c57b148c94ce647523e3b65224551cf25b25b2c7113bb20c5d6ee4e16b	
+unesco-438	438	unesco-cultural/06	false	REVIEWED	7d6c2c4b7f09ee65428292ad0bd5274480c2d2f2a41eee1456bfbdc0badbeab4	
+unesco-1474	1474	unesco-cultural/06	false	REVIEWED	2397c52b16c221cbc1a9f6c4290d6da11bd4d59a4bc4eb9d9f70f88577fb748d	
+unesco-1334	1334	unesco-cultural/06	false	REVIEWED	4b9ad207560b3c61c4d397a7493877add6e054f0aadd97429aae361122201705	
+unesco-1736	1736	unesco-cultural/06	false	REVIEWED	1435a8f92fef2c982dc2a990d5b6fd23184abce3ad052d85347352e30651bf69	
+unesco-1114	1114	unesco-cultural/06	false	REVIEWED	a3d812cc8f7d7c5b3faa5ff3f4a5c58637b7f2aa83dad15745d7a246c80c887a	
+unesco-1039	1039	unesco-cultural/06	false	REVIEWED	7344d4ef9522595969874507cb9d2c722941c482dc34b548fbe00f5bd4f2b976	
+unesco-1508	1508	unesco-cultural/06	false	REVIEWED	47f7bbec24fce24b5e19392ac712cff731f6f156ca50002c1ee79a1688edbc0a	
+unesco-1399	1399	unesco-cultural/06	false	REVIEWED	95c3c8d1fb560e42a0b0e43f6f9ddcea0fecda01f60081d8897c3674f5a11971	
+unesco-1503	1503	unesco-cultural/06	false	REVIEWED	7625c14963f3235fedd45e2d4be470cc8e72c4f23a1397cb9f3917a810f5217c	
+sight-borobudur	borobudur	unesco-cultural/06	true	REVIEWED	3843b7204b903d2fb43a9384d8013c2c215d91e2aa3cf55a4ca5eefb5be99b39	
 unesco-1194	1194	unesco-cultural/06	true	REVIEWED	81a6eaa905f0f02812a2a6760694e2875762c4c83ec7f5656249058e3710b37c	
-unesco-1610	1610	unesco-cultural/06	false	BRIEFED		
-sight-prambanan	prambanan	unesco-cultural/06	true	BRIEFED		
-unesco-593	593	unesco-cultural/06	false	BRIEFED		
-unesco-1671	1671	unesco-cultural/06	false	BRIEFED		
-unesco-251	251	unesco-cultural/06	false	BRIEFED		
-sight-ajanta-caves	ajanta-caves	unesco-cultural/06	false	BRIEFED		
-sight-amber-fort	amber-fort	unesco-cultural/06	false	BRIEFED		
-unesco-927	927	unesco-cultural/06	false	BRIEFED		
-unesco-1502	1502	unesco-cultural/06	false	BRIEFED		
-unesco-524	524	unesco-cultural/06	false	BRIEFED		
-unesco-1101	1101	unesco-cultural/06	false	BRIEFED		
-unesco-945	945	unesco-cultural/06	false	BRIEFED		
-unesco-234	234	unesco-cultural/06	false	BRIEFED		
-unesco-1645	1645	unesco-cultural/06	false	BRIEFED		
+unesco-1610	1610	unesco-cultural/06	false	REVIEWED	c88575e04a9967c963cd19e5aa90a6e332acf633bce0f70033456f0322403a48	
+sight-prambanan	prambanan	unesco-cultural/06	true	REVIEWED	d2cc1546bcf8a5dd9e48de0f7cb930e85767531630062208e58a54358eb6c2a4	
+unesco-593	593	unesco-cultural/06	false	REVIEWED	015975900081257e2bb422ea02dfa3efc2a97cf04c27a1e243960d2937265eb9	
+unesco-1671	1671	unesco-cultural/06	false	REVIEWED	05d3c2bfce5ef0ce283edb3c074278737d65e89bdf8d5a8aa6a8152dbf20868f	
+unesco-251	251	unesco-cultural/06	false	REVIEWED	f64391dbafa340535f622e892af7db537c6b8f71be27229d46b7e13d3653d915	
+sight-ajanta-caves	ajanta-caves	unesco-cultural/06	false	REVIEWED	338e8041c7d7dea4648f9941c944b5f09f8d1a764ebbd29ec3e42b50f6b2b515	
+sight-amber-fort	amber-fort	unesco-cultural/06	false	REVIEWED	e0927e23a75a94a2f09cb4a0f9431a98a689224635776d08167056f5b6b243b2	
+unesco-927	927	unesco-cultural/06	false	REVIEWED	fe64cd9c6556ecccfaeabd3f4a458c3bc1f0e680310e6b1fb53a05b35af7e6a5	
+unesco-1502	1502	unesco-cultural/06	false	REVIEWED	185b652c22184632a342f1a177cd2ec70b9bb423a4748e955200d890fcc504bd	
+unesco-524	524	unesco-cultural/06	false	REVIEWED	a3d880f5f414f44721d62b5dbfd3d2c1e8cf224c8e630faf150067344164827e	
+unesco-1101	1101	unesco-cultural/06	false	REVIEWED	09ffd835906109b2a4ecdeab41979535ea6c6f0ebf524e443b63c570bbb8d51d	
+unesco-945	945	unesco-cultural/06	false	REVIEWED	e098b13b74f7e4635566fdb8fad2e44ecb161f5422e6b0b47bb477397088a6cf	
+unesco-234	234	unesco-cultural/06	false	REVIEWED	979c30b9ca179a64a59e5f5cb93a9d939450bab5e63dc763564c76c587ce6a36	
+unesco-1645	1645	unesco-cultural/06	false	REVIEWED	7bd5bae06968397579f3c8b9f2d18599f1d6f05a70ea693564a01e2e33cc199c	

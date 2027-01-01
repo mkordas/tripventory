@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1497",
+    "svgSha256": "775bbfd9efbb6fbdd8262f4d1fd6d3eabb305bc0284ec0d532d2229e551955ad",
+    "placeSha256": "834c5485b2dc85a999da73eeace64847715db0238f2fbf8b8e6f5bed2365dc25",
+    "briefSha256": "546e13bab891cca20c50c7bfb31ca333615f0a591185e6b0a112d9cd87f81269",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2458f9d4da28e7fabce0b9a27af41eea8dc0bee0f9f2d65a81833f4d5cddaf0a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8484848484848485,
+        "nearestArtKey": "unesco-1758",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "spindle-shaped rangeomorph impression",
+            "two ranks of branching ridges",
+            "fine fractures around the fossil"
+        ],
+        "notes": "The diagonal spindle tapers around paired ranks of branching ridges. Fine dark fractures cut the surrounding stone, clearest along the right margin.",
+        "inputBinding": [
+            "775bbfd9efbb6fbdd8262f4d1fd6d3eabb305bc0284ec0d532d2229e551955ad",
+            "834c5485b2dc85a999da73eeace64847715db0238f2fbf8b8e6f5bed2365dc25",
+            "546e13bab891cca20c50c7bfb31ca333615f0a591185e6b0a112d9cd87f81269",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2458f9d4da28e7fabce0b9a27af41eea8dc0bee0f9f2d65a81833f4d5cddaf0a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gros Morne National Park",
+                    "Mistaken Point",
+                    "Miguasha National Park",
+                    "Anticosti",
+                    "Joggins Fossil Cliffs"
+                ],
+                "selectedCandidate": "Mistaken Point",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Mistaken Point",
+                "inputBinding": [
+                    "775bbfd9efbb6fbdd8262f4d1fd6d3eabb305bc0284ec0d532d2229e551955ad",
+                    "834c5485b2dc85a999da73eeace64847715db0238f2fbf8b8e6f5bed2365dc25",
+                    "546e13bab891cca20c50c7bfb31ca333615f0a591185e6b0a112d9cd87f81269",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2458f9d4da28e7fabce0b9a27af41eea8dc0bee0f9f2d65a81833f4d5cddaf0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1c61030feb7859b8d9df591e3ee1c7aaa916101748a489e4305d01f187661b16"
+            }
+        ]
+    }
+}

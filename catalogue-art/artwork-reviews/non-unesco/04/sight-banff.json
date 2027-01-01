@@ -1,0 +1,258 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-banff",
+    "svgSha256": "a8d125a09cc44f70bea5894a983c25c9f6c8c1e6af578cf84f1d07040868f6e3",
+    "placeSha256": "ac5d0e3a741267337b995c798c1e600fcd45cf66465ecee78c612cd3ec3c9d8b",
+    "briefSha256": "c609ab40aa32d9db31d5183262906ae06829c4c90e5784213a92229f7508fc47",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "63b18a52d68962f98b82c8940df93adccbbc88a440a2c42b6970c0d96d61da0a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8275,
+        "nearestArtKey": "sight-hobbiton",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long serrated skyline with snowy gullies",
+            "turquoise glacial lake",
+            "conifers on a steep right bank"
+        ],
+        "notes": "The irregular line of separate rocky peaks is cut by steep white snow gullies. A steep conifer-covered right bank descends to the turquoise lake at both sizes. The tiny canoe is clearest on the plate.",
+        "inputBinding": [
+            "a8d125a09cc44f70bea5894a983c25c9f6c8c1e6af578cf84f1d07040868f6e3",
+            "ac5d0e3a741267337b995c798c1e600fcd45cf66465ecee78c612cd3ec3c9d8b",
+            "c609ab40aa32d9db31d5183262906ae06829c4c90e5784213a92229f7508fc47",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "63b18a52d68962f98b82c8940df93adccbbc88a440a2c42b6970c0d96d61da0a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04rb",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-54c6f2cb6330",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "emerald lake beneath steep Rocky Mountain peaks",
+                    "wood bison herd on broad grassy wetland",
+                    "eroded Alberta badland hoodoos",
+                    "long serrated skyline with snowy gullies",
+                    "small wooded point on a low spit"
+                ],
+                "selectedCandidate": "emerald lake beneath steep Rocky Mountain peaks",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "long serrated skyline with snowy gullies",
+                "inputBinding": [
+                    "5583c6252aa4bee97c8b54927e196b107601993f7cf2a168de596be26649030a",
+                    "ac5d0e3a741267337b995c798c1e600fcd45cf66465ecee78c612cd3ec3c9d8b",
+                    "c609ab40aa32d9db31d5183262906ae06829c4c90e5784213a92229f7508fc47",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63b18a52d68962f98b82c8940df93adccbbc88a440a2c42b6970c0d96d61da0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "966a26404b6847b44cd817cdadf4db98936540cd7856c5070812a133cfe834bf"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wood bison herd on broad grassy wetland",
+                    "emerald lake beneath steep Rocky Mountain peaks",
+                    "small wooded point on a low spit",
+                    "eroded Alberta badland hoodoos",
+                    "long serrated skyline with snowy gullies"
+                ],
+                "selectedCandidate": "small wooded point on a low spit",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04b",
+                "testId": "g4-c9091c82aaad",
+                "expectedAnswer": "long serrated skyline with snowy gullies",
+                "inputBinding": [
+                    "3f436d123951cd551b9f124bc5b91df509f510908a099afd13f73dd3cb5c4106",
+                    "ac5d0e3a741267337b995c798c1e600fcd45cf66465ecee78c612cd3ec3c9d8b",
+                    "c609ab40aa32d9db31d5183262906ae06829c4c90e5784213a92229f7508fc47",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63b18a52d68962f98b82c8940df93adccbbc88a440a2c42b6970c0d96d61da0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "be0775e403f1f1a61a1c5cb1e13c87a98af629960880543f52855010a1f5dfec"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long serrated skyline with snowy gullies",
+                    "emerald lake beneath steep Rocky Mountain peaks",
+                    "eroded Alberta badland hoodoos",
+                    "wood bison herd on broad grassy wetland",
+                    "small wooded point on a low spit"
+                ],
+                "selectedCandidate": "emerald lake beneath steep Rocky Mountain peaks",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04c",
+                "testId": "g4-a9d532698447",
+                "expectedAnswer": "long serrated skyline with snowy gullies",
+                "inputBinding": [
+                    "fc0e39d9591ee830bfed210db9663f68db36a7c71de197bd4d4b632b9518d8a9",
+                    "ac5d0e3a741267337b995c798c1e600fcd45cf66465ecee78c612cd3ec3c9d8b",
+                    "c609ab40aa32d9db31d5183262906ae06829c4c90e5784213a92229f7508fc47",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63b18a52d68962f98b82c8940df93adccbbc88a440a2c42b6970c0d96d61da0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4cc959ecc6cfecba076eafc65c52882e4d818f3a8e14c4dca8ea73fb3146f218"
+            },
+            {
+                "attemptNumber": 4,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wood bison herd on broad grassy wetland",
+                    "small wooded point on a low spit",
+                    "eroded Alberta badland hoodoos",
+                    "long serrated skyline with snowy gullies",
+                    "emerald lake beneath steep Rocky Mountain peaks"
+                ],
+                "selectedCandidate": "emerald lake beneath steep Rocky Mountain peaks",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04d",
+                "testId": "g4-233494c59667",
+                "expectedAnswer": "long serrated skyline with snowy gullies",
+                "inputBinding": [
+                    "d7b455c3fae97454745acfed0c21e17fdaa3f1c24b8ae929b3ab01ad349005cb",
+                    "ac5d0e3a741267337b995c798c1e600fcd45cf66465ecee78c612cd3ec3c9d8b",
+                    "c609ab40aa32d9db31d5183262906ae06829c4c90e5784213a92229f7508fc47",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63b18a52d68962f98b82c8940df93adccbbc88a440a2c42b6970c0d96d61da0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8c113e8242b04eb9209a0e0590fd62ebcbdacba474f9a50848dfc6b0edc71b55"
+            },
+            {
+                "attemptNumber": 5,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "eroded Alberta badland hoodoos",
+                    "emerald lake beneath steep Rocky Mountain peaks",
+                    "long serrated skyline with snowy gullies",
+                    "small wooded point on a low spit",
+                    "wood bison herd on broad grassy wetland"
+                ],
+                "selectedCandidate": "long serrated skyline with snowy gullies",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04e",
+                "testId": "g4-4d30134f3216",
+                "expectedAnswer": "long serrated skyline with snowy gullies",
+                "inputBinding": [
+                    "06ff191a3617d61e8cfc08c4f812407c8bbdef701a310f8c111630f2a0bc02f4",
+                    "ac5d0e3a741267337b995c798c1e600fcd45cf66465ecee78c612cd3ec3c9d8b",
+                    "c609ab40aa32d9db31d5183262906ae06829c4c90e5784213a92229f7508fc47",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63b18a52d68962f98b82c8940df93adccbbc88a440a2c42b6970c0d96d61da0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "84ba96c30b9af1c221e3a25d830e948f8217af4e4b99f4546ceda33093d429b4"
+            },
+            {
+                "attemptNumber": 6,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long serrated skyline with snowy gullies",
+                    "eroded Alberta badland hoodoos",
+                    "wood bison herd on broad grassy wetland",
+                    "emerald lake beneath steep Rocky Mountain peaks",
+                    "small wooded point on a low spit"
+                ],
+                "selectedCandidate": "long serrated skyline with snowy gullies",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04f",
+                "testId": "g4-6b3f1d022bcf",
+                "expectedAnswer": "long serrated skyline with snowy gullies",
+                "inputBinding": [
+                    "72b92ed03f4328e576b328252450f46be60fd2dc361c53e037d27d7e11af2a84",
+                    "ac5d0e3a741267337b995c798c1e600fcd45cf66465ecee78c612cd3ec3c9d8b",
+                    "c609ab40aa32d9db31d5183262906ae06829c4c90e5784213a92229f7508fc47",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63b18a52d68962f98b82c8940df93adccbbc88a440a2c42b6970c0d96d61da0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "515e71fe62ec539f034436298d69d005ce0d2d1d90a8147a648a517365855bfa"
+            },
+            {
+                "attemptNumber": 7,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long serrated skyline with snowy gullies",
+                    "emerald lake beneath steep Rocky Mountain peaks",
+                    "eroded Alberta badland hoodoos",
+                    "small wooded point on a low spit",
+                    "wood bison herd on broad grassy wetland"
+                ],
+                "selectedCandidate": "emerald lake beneath steep Rocky Mountain peaks",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04ra",
+                "testId": "g4-7cfa75d2b079",
+                "expectedAnswer": "long serrated skyline with snowy gullies",
+                "inputBinding": [
+                    "d89c2e9c53765ac1f23a69cd8db4ba6d9d9855f16dd0228b6311315d27d5a304",
+                    "ac5d0e3a741267337b995c798c1e600fcd45cf66465ecee78c612cd3ec3c9d8b",
+                    "c609ab40aa32d9db31d5183262906ae06829c4c90e5784213a92229f7508fc47",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63b18a52d68962f98b82c8940df93adccbbc88a440a2c42b6970c0d96d61da0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6316bb8a995bbe3cb37aef6d215a7b54d61f8d2312d1d3c51163207d46c9eaa8"
+            },
+            {
+                "attemptNumber": 8,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long serrated skyline with snowy gullies",
+                    "eroded Alberta badland hoodoos",
+                    "emerald lake beneath steep Rocky Mountain peaks",
+                    "small wooded point on a low spit",
+                    "wood bison herd on broad grassy wetland"
+                ],
+                "selectedCandidate": "long serrated skyline with snowy gullies",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04rb",
+                "testId": "g4-54c6f2cb6330",
+                "expectedAnswer": "long serrated skyline with snowy gullies",
+                "inputBinding": [
+                    "a8d125a09cc44f70bea5894a983c25c9f6c8c1e6af578cf84f1d07040868f6e3",
+                    "ac5d0e3a741267337b995c798c1e600fcd45cf66465ecee78c612cd3ec3c9d8b",
+                    "c609ab40aa32d9db31d5183262906ae06829c4c90e5784213a92229f7508fc47",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63b18a52d68962f98b82c8940df93adccbbc88a440a2c42b6970c0d96d61da0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "732a0af261e3364c0768ac3106a62d96604d385f1869e4d0c21872402f5df904"
+            }
+        ]
+    }
+}

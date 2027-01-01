@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-883",
+  "placeSha256": "bc09dc28c18ac51f00302d4c97ae9cc357c4ae8ea69bc6adc2357c4744ccb681",
+  "briefSha256": "6dc2adbcef3619927cf0350d9426ce50eaa08bcbc9c01abece61f28030e86383",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Fort_Samaipata_Rock.jpg",
+      "title": "View of Fort Samaipata Rock.jpg",
+      "author": "Dpasten",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "View of Fort Samaipata Rock.jpg — Dpasten, CC BY-SA 4.0",
+      "features": [
+        "broad rounded carved sandstone outcrop",
+        "parallel channels above a cut ledge",
+        "green folds of the valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Elfuerte2.jpg",
+      "title": "Elfuerte2.jpg",
+      "author": "Haroldarmitage",
+      "licence": "Public Domain",
+      "attribution": "Elfuerte2.jpg — Haroldarmitage, Public Domain",
+      "features": [
+        "broad rounded carved sandstone outcrop",
+        "parallel channels above a cut ledge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Scenery_at_the_UNESCO%2C_El_Fuerte_de_Samaipata_site%2C_including_La_Muela%2C_the_tabletop_mountain_in_the_center_of_the_horizon.jpg",
+      "title": "Scenery at the UNESCO, El Fuerte de Samaipata site, including La Muela, the tabletop mountain in the center of the horizon.jpg",
+      "author": "Madereugeneandrew",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Scenery at the UNESCO, El Fuerte de Samaipata site, including La Muela, the tabletop mountain in the center of the horizon.jpg — Madereugeneandrew, CC BY-SA 4.0",
+      "features": [
+        "green folds of the valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

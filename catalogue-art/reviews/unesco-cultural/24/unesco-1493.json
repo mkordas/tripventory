@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1493",
+  "placeSha256": "e79b310b843941ac5fa519d9ae94302539a45b0de341d0436f23d10500f0462a",
+  "briefSha256": "45b9582031f187fbc0d090fece8858be168040588657a2b066dabb3d982e9044",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Igreja_S%C3%A3o_Francisco_de_Assis_-_Belo_Horizonte_-_20250409133904.jpg",
+      "title": "Igreja São Francisco de Assis - Belo Horizonte - 20250409133904.jpg",
+      "author": "Donatas Dabravolskas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Igreja São Francisco de Assis - Belo Horizonte - 20250409133904.jpg — Donatas Dabravolskas, CC BY-SA 4.0",
+      "features": [
+        "parabolic church shell with glazed front",
+        "detached tapering bell tower and thin canopy",
+        "curved lakeshore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Olhar_sobre_a_Lagoa_da_Pampulha.jpg",
+      "title": "Olhar sobre a Lagoa da Pampulha.jpg",
+      "author": "Daniel Raposo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Olhar sobre a Lagoa da Pampulha.jpg — Daniel Raposo, CC BY-SA 4.0",
+      "features": [
+        "parabolic church shell with glazed front",
+        "detached tapering bell tower and thin canopy",
+        "curved lakeshore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

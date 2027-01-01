@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1456",
+  "placeSha256": "ce616d31bf4d2a3073c335916f6dabb9293486f9cc66f09ada0f6b1f1304b84b",
+  "briefSha256": "a003cc4f9d0dfa7a87f54f565fffc83abdf107578796761e0da36261758b39fd",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:C20R1002.jpg",
+      "title": "C20R1002.jpg",
+      "author": "Amirkhan33",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "C20R1002.jpg — Amirkhan33, CC BY-SA 4.0",
+      "features": [
+        "low rounded mudbrick partitions",
+        "deep angular room hollows",
+        "flat arid ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D9%86%D8%B7%D9%82%D9%87_%D8%B4%D8%B1%D9%82%DB%8C_%D9%85%D8%B3%DA%A9%D9%88%D9%86%DB%8C_%D8%B4%D9%87%D8%B1_%D8%B3%D9%88%D8%AE%D8%AA%D9%87.jpg",
+      "title": "منطقه شرقی مسکونی شهر سوخته.jpg",
+      "author": "Saeedrahdari (سعید راهداری)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "منطقه شرقی مسکونی شهر سوخته.jpg — Saeedrahdari (سعید راهداری), CC BY-SA 4.0",
+      "features": [
+        "low rounded mudbrick partitions",
+        "deep angular room hollows",
+        "flat arid ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

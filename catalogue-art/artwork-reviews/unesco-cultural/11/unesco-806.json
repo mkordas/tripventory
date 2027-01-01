@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-806",
+    "svgSha256": "3f3757d94a714bd41bcd395832353342143af555d7df7e846b07368644433c26",
+    "placeSha256": "e3122ca556f30cf47507439b1c349efbe2e9a7aee3b8bd4dda0990ce673d5c89",
+    "briefSha256": "391972e5bee3f74c83d5ca1509a24beed6818a30d00e7f65eeaa97547970da94",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "25a56e9316c13a76e069687ea0596bd0cfe2c628cbd6a6cbf0572c5a1d94378e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8101851851851852,
+        "nearestArtKey": "unesco-1474",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "slender church spire beside the water",
+            "stepped gabled houses on the right",
+            "steep mountains reflected in the lake"
+        ],
+        "notes": "The slender spire stands at the water beside stepped right-hand gables. Steep mountains rise behind them, with dark triangular reflections below.",
+        "inputBinding": [
+            "3f3757d94a714bd41bcd395832353342143af555d7df7e846b07368644433c26",
+            "e3122ca556f30cf47507439b1c349efbe2e9a7aee3b8bd4dda0990ce673d5c89",
+            "391972e5bee3f74c83d5ca1509a24beed6818a30d00e7f65eeaa97547970da94",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "25a56e9316c13a76e069687ea0596bd0cfe2c628cbd6a6cbf0572c5a1d94378e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of the City of Salzburg",
+                    "Frontiers of the Roman Empire – The Danube Limes (Western Segment)",
+                    "Hallstatt-Dachstein / Salzkammergut Cultural Landscape",
+                    "Wachau Cultural Landscape",
+                    "City of Graz – Historic Centre and Schloss Eggenberg"
+                ],
+                "selectedCandidate": "Hallstatt-Dachstein / Salzkammergut Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Hallstatt-Dachstein / Salzkammergut Cultural Landscape",
+                "inputBinding": [
+                    "3f3757d94a714bd41bcd395832353342143af555d7df7e846b07368644433c26",
+                    "e3122ca556f30cf47507439b1c349efbe2e9a7aee3b8bd4dda0990ce673d5c89",
+                    "391972e5bee3f74c83d5ca1509a24beed6818a30d00e7f65eeaa97547970da94",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "25a56e9316c13a76e069687ea0596bd0cfe2c628cbd6a6cbf0572c5a1d94378e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c1f41904f96875861f82bff1f06c3ffb233859c9768e33a73ec1964161e9cbb2"
+            }
+        ]
+    }
+}

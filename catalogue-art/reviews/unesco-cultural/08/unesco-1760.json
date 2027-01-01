@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1760",
+  "placeSha256": "7fe2284b14c4f2337f0f751a0c2fb3c7034a541a185272342b20b9382d814eda",
+  "briefSha256": "1928e9963a5beb8c292083c6b009d3a7aef76c2aa891e6c40e7ddd7577e331ed",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1760-004",
+    "rationale": "Shakpak-Ata (1760-004) — At Shakpak-Ata the masonry on the rim stands above a second opening cut into the cliff."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Shakpak-Ata.jpg",
+      "title": "Shakpak-Ata.jpg",
+      "author": "Yakov Fedorov",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Shakpak-Ata.jpg — Yakov Fedorov, CC BY-SA 4.0",
+      "features": [
+        "rock-cut portal beneath an eroded ledge",
+        "small square structure on the rim",
+        "stepped approach"
+      ],
+      "representativeComponent": "Shakpak-Ata (1760-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1760-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Shakpak-Ata_entrance.jpg",
+      "title": "Shakpak-Ata entrance.jpg",
+      "author": "Ananari",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Shakpak-Ata entrance.jpg — Ananari, CC BY-SA 4.0",
+      "features": [
+        "rock-cut portal beneath an eroded ledge",
+        "stepped approach"
+      ],
+      "representativeComponent": "Shakpak-Ata (1760-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1760-004"
+    }
+  ]
+}

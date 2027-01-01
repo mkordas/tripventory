@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1424",
+  "placeSha256": "76f2dcdba09bc177b582338a82ab7f7c08ed9ab555e5ee2d98e2b5ff1538da89",
+  "briefSha256": "6392b9130301e2ad3749ece1642ab14e74fddd0020ae78895c1789ddc32ac941",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1424-010",
+    "rationale": "Radruż Tserkva of Saint Paraskeva (1424-010) — At Radruż a covered gallery shelters the base of the wooden tserkva."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Radru%C5%BC%2C_cerkiew_%C5%9Bw._Paraskewy_%28HB7%29.jpg",
+      "title": "Radruż, cerkiew św. Paraskewy (HB7).jpg",
+      "author": "Henryk Bielamowicz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Radruż, cerkiew św. Paraskewy (HB7).jpg — Henryk Bielamowicz, CC BY-SA 4.0",
+      "features": [
+        "square central timber volume with stepped pyramidal cap",
+        "lower gabled end",
+        "deep wraparound eaves on posts"
+      ],
+      "representativeComponent": "Radruż Tserkva of Saint Paraskeva (1424-010)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1424-010"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cerkiew_%C5%9Bw._Paraskewy_w_Radru%C5%BCu_1.jpg",
+      "title": "Cerkiew św. Paraskewy w Radrużu 1.jpg",
+      "author": "Vandaniel89",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cerkiew św. Paraskewy w Radrużu 1.jpg — Vandaniel89, CC BY-SA 4.0",
+      "features": [
+        "square central timber volume with stepped pyramidal cap",
+        "lower gabled end",
+        "deep wraparound eaves on posts"
+      ],
+      "representativeComponent": "Radruż Tserkva of Saint Paraskeva (1424-010)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1424-010"
+    }
+  ]
+}
