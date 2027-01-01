@@ -1,9 +1,12 @@
 package io.tripventory.android
 
+import android.app.KeyguardManager
 import android.graphics.Bitmap
+import android.os.PowerManager
 import android.view.KeyEvent
 import android.view.WindowInsets
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
@@ -132,13 +135,27 @@ class AndroidBackAndInsetsSmokeTest {
             // Compose semantics being displayed does not establish that the real
             // Activity owns Android input. Wait only for native foreground/focus;
             // a missing enabled application callback is itself a regression.
-            rule.waitUntil(timeoutMillis = 5_000) {
-                var focused = false
-                instrumentation.runOnMainSync {
-                    focused = activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
-                        activity.hasWindowFocus() && !activity.isFinishing && !activity.isDestroyed
+            var lastNativeState = "not sampled"
+            try {
+                rule.waitUntil(timeoutMillis = 5_000) {
+                    var focused = false
+                    instrumentation.runOnMainSync {
+                        val lifecycle = activity.lifecycle.currentState
+                        val windowFocus = activity.hasWindowFocus()
+                        val finishing = activity.isFinishing
+                        val destroyed = activity.isDestroyed
+                        val keyguard = activity.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked
+                        val interactive = activity.getSystemService(PowerManager::class.java)?.isInteractive
+                        lastNativeState = "lifecycle=$lifecycle, windowFocus=$windowFocus, finishing=$finishing, " +
+                            "destroyed=$destroyed, keyguardLocked=$keyguard, interactive=$interactive"
+                        focused = lifecycle.isAtLeast(Lifecycle.State.RESUMED) && windowFocus && !finishing && !destroyed
+                    }
+                    focused
                 }
-                focused
+            } catch (failure: ComposeTimeoutException) {
+                // No input is injected without real window ownership. Report only
+                // lifecycle and system booleans, never screen contents or account data.
+                throw AssertionError("Native System Back input precondition failed: $lastNativeState", failure)
             }
         }
         rule.runOnIdle {

@@ -210,7 +210,9 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
             }
             page.waitForCondition { entry.isEnabled() }
             assertEquals(listOf(200), responses, "A successful real lifetime response is ready before opening the atlas")
-            withSettledCopy { captureEvidence("mappa-entry-wide") }
+            // Do not keep the real date-only request blocked during screenshot
+            // receipt settling: its production source timeout is 15 seconds.
+            // Capture the settled Overview entry after the handoff assertions.
             assertEquals(1, reads.size, "The existing Overview footprint is still the sole read: $reads")
             phase = "handoff"
             entry.clickComposeInMainList(browserBottomInset = 96.0)
@@ -404,6 +406,10 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         withSettledCopy { captureEvidence("mappa-globe-wide") }
         assertEquals(1, reads.size, "The atlas hands off its existing footprint; actual GET queries: $reads")
         assertEquals(listOf(200), responses, "The handoff does not need another backend response")
+        page.locator("#mappa-back").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        visible("overview-mappa", 96.0)
+        withSettledCopy { captureEvidence("mappa-entry-wide") }
     }
 
     private fun frames() {

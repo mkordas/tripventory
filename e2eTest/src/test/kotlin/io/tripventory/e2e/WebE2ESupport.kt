@@ -87,10 +87,15 @@ internal fun hasPaintedFlightListCard(image: java.awt.image.BufferedImage): Bool
     }
     val xs = (w * 15 / 100 until w * 85 / 100 step maxOf(1, w / 100)).toList()
     val ys = (h / 5 until h * 4 / 5 step maxOf(1, h / 60)).toList()
-    fun rim(y: Int) = xs.count { x -> near(image.getRGB(x, y), 0x343D52) } * 100 >= xs.size * 70
-    val fill = ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), 0x171E2D) } }
-    return (0..h / 10).any(::rim) && (h - h / 10 - 1 until h).any(::rim) &&
-        fill * 100 >= xs.size * ys.size * 65
+    // A real clickable card can retain its hover/focus state layer while the
+    // pointer is parked inside it. The paired colors are the base theme and
+    // the actual dark-theme state-layer composite, not a generic variance gate.
+    return listOf(0x171E2D to 0x343D52, 0x272E3C to 0x424A5F).any { (surface, outline) ->
+        fun rim(y: Int) = xs.count { x -> near(image.getRGB(x, y), outline) } * 100 >= xs.size * 70
+        val fill = ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), surface) } }
+        (0..h / 10).any(::rim) && (h - h / 10 - 1 until h).any(::rim) &&
+            fill * 100 >= xs.size * ys.size * 65
+    }
 }
 
 /** Identify the actual five ascending English-practicality bars, not a stale semantic tile.
@@ -2157,10 +2162,19 @@ abstract class WebE2ESupport {
             .filter(Locator.FilterOptions().setHasText(matchingText))
         rows.first().waitFor()
         val pattern = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-        return rows.all().first { row ->
-            val placeId = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-")
-            pattern.matches(placeId)
+        // The list can recompose between reading an nth locator and using it.
+        // Pin the UUID validated in the snapshot; never return a mutable nth()
+        // locator that can resolve to its art-ready ghost or an editorial row.
+        var resolvedId: String? = null
+        waitForCondition {
+            val ids = rows.evaluateAll("elements => elements.map(element => element.id)") as List<*>
+            resolvedId = ids.filterIsInstance<String>().firstOrNull {
+                pattern.matches(it.removePrefix("explore-result-"))
+            }
+            resolvedId != null
         }
+        val id = checkNotNull(resolvedId)
+        return locator("""#explore-place-list [id="$id"]""").filter(Locator.FilterOptions().setHasText(matchingText))
     }
 
     companion object {

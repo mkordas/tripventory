@@ -22,6 +22,14 @@ class PaintedInteractionWitnessTest {
             g.color = Color(0x343D52); g.fillRect(12, 0, 326, 2); g.fillRect(12, 148, 326, 2)
         }
         assertTrue(hasPaintedFlightListCard(card))
+        val hovered = image(1050, 454, 0x272E3C)
+        hovered.createGraphics().useGraphics { g ->
+            g.color = Color(0x424A5F); g.fillRect(36, 0, 978, 3); g.fillRect(36, 451, 978, 3)
+        }
+        assertTrue(hasPaintedFlightListCard(hovered))
+        val hoverStale = image(1050, 454, 0x101522)
+        hoverStale.createGraphics().useGraphics { g -> g.drawImage(hovered, 0, -240, null) }
+        assertFalse(hasPaintedFlightListCard(hoverStale))
         val stale = image(350, 150, 0x101522)
         stale.createGraphics().useGraphics { g -> g.drawImage(card, 0, -80, null) }
         assertFalse(hasPaintedFlightListCard(stale))
