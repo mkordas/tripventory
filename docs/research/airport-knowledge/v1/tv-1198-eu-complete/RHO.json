@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "46587747-1c97-3c9c-9352-530a89b94220",
+  "iata": "RHO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Rhodes International Airport \"Diagoras\" passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-rho-official",
+      "url": "https://www.rho-airport.gr/el/",
+      "publisher": "Rhodes International Airport \"Diagoras\"",
+      "locator": "Official RHO airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

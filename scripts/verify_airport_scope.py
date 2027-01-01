@@ -15,6 +15,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PASSENGERS_TSV = REPO_ROOT / "backend/src/main/resources/catalogue/airport-passengers.tsv"
 IDENTITIES_TSV = REPO_ROOT / "backend/src/main/resources/catalogue/airport-knowledge-identities.tsv"
+DETAIL_ONLY_IDENTITIES_TSV = REPO_ROOT / "docs/research/airport-knowledge/detail-only-identities.tsv"
 WITHHELD_TSV = REPO_ROOT / "docs/research/airport-knowledge/withheld-identities.tsv"
 RESEARCH_DIR = REPO_ROOT / "docs/research/airport-knowledge/v1"
 DEFAULT_MANIFEST = RESEARCH_DIR / "scope-manifest.json"
@@ -164,6 +165,7 @@ def compute_global_top200(passengers_path: Path = PASSENGERS_TSV) -> tuple[list[
 def build_manifest(as_of: str | None = None) -> dict[str, Any]:
     audit_date = as_of or dt.datetime.now(dt.timezone.utc).date().isoformat()
     identities = load_tsv_map(IDENTITIES_TSV)
+    detail_only = load_tsv_map(DETAIL_ONLY_IDENTITIES_TSV) if DETAIL_ONLY_IDENTITIES_TSV.exists() else {}
     withheld = load_tsv_map(WITHHELD_TSV)
     g_list, exclusions = compute_global_top200()
     g_set = {e["iata"] for e in g_list}
@@ -182,8 +184,8 @@ def build_manifest(as_of: str | None = None) -> dict[str, Any]:
     # Readable/usable runtime records (excluding withheld BLOCKED-only records)
     p_usable = published_records - set(withheld.keys())
 
-    # Physical duplicate check across identities + withheld
-    all_uuids: list[str] = list(identities.values()) + list(withheld.values())
+    # Physical duplicate check across runtime + detail-only + withheld registries
+    all_uuids: list[str] = list(identities.values()) + list(detail_only.values()) + list(withheld.values())
     duplicate_uuids = len(all_uuids) - len(set(all_uuids))
 
     airports_entries: list[dict[str, Any]] = []
@@ -196,7 +198,7 @@ def build_manifest(as_of: str | None = None) -> dict[str, Any]:
             note = None
         entry: dict[str, Any] = {
             "iata": iata,
-            "airportId": identities.get(iata) or withheld.get(iata) or (ourairports_uuid(POLAND_AIRPORTS[iata]) if iata in POLAND_AIRPORTS else None),
+            "airportId": identities.get(iata) or detail_only.get(iata) or withheld.get(iata) or (ourairports_uuid(POLAND_AIRPORTS[iata]) if iata in POLAND_AIRPORTS else None),
             "sets": sorted(
                 ([ "G" ] if iata in g_set else [])
                 + ([ "E" ] if iata in e_set else [])

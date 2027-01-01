@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9f201116-81b1-33cd-8f44-3f714fd9c24b",
+  "iata": "LUX",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Luxembourg-Findel International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lux-official",
+      "url": "https://www.lux-airport.lu/en/",
+      "publisher": "Luxembourg-Findel International Airport",
+      "locator": "Official LUX airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

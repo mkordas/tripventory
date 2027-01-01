@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1",
+  "airportId": "a2e327d4-f274-33bf-a564-878c26c54015",
+  "iata": "GRO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Girona-Costa Brava Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-gro-official",
+      "url": "https://www.aena.es/en/girona-costa-brava/airport-services/wifi.html",
+      "publisher": "Aena",
+      "locator": "Official GRO Wi-Fi services page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-gro-bus",
+      "url": "https://www.aena.es/en/girona-costa-brava/getting-there/bus.html",
+      "publisher": "Aena",
+      "locator": "Official GRO bus connections page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official Aena Wi-Fi and bus pages registered; exact fares, SSID and water refill extraction pending."
+    }
+  ]
+}

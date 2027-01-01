@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "4ca84d50-98b2-3abb-a8b6-6f2d3dcb934f",
+  "iata": "OSR",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Leoš Janáček Airport Ostrava passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-osr-official",
+      "url": "https://www.airport-ostrava.cz/p/letiste-leose-janacka-ostrava-opet-prekonalo-historicke-maximum-poctu-cestujicich",
+      "publisher": "Leoš Janáček Airport Ostrava",
+      "locator": "Official 2025 passenger statistics reference for OSR/LKMT (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

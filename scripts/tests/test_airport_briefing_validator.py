@@ -208,6 +208,11 @@ class AirportBriefingValidatorTest(unittest.TestCase):
         self.assertEqual(manifest["counts"]["G"], 200)
         self.assertEqual(manifest["counts"]["duplicate_physical_uuids"], 0)
         self.assertEqual(manifest["missing"]["PL_minus_P"], [])
+        self.assertEqual(manifest["missing"]["W_minus_P"], [])
+        self.assertEqual(manifest["missing"]["R_minus_P"], [])
+        self.assertEqual(manifest["missing"]["E_minus_P"], ["KBP"])
+        self.assertEqual(manifest["missing"]["G_minus_P"], ["KBP"])
+        self.assertTrue(all(a["airportId"] for a in manifest["airports"]))
 
         imp_spec = importlib.util.spec_from_file_location("import_lounge_catalogue", str(vab.REPO_ROOT / "scripts/import_lounge_catalogue.py"))
         assert imp_spec and imp_spec.loader

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8f35a271-1aa2-3ca0-bd01-d432199102da",
+  "iata": "BOD",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Bordeaux–Mérignac Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bod-official",
+      "url": "https://www.bordeaux.aeroport.fr/",
+      "publisher": "Bordeaux–Mérignac Airport",
+      "locator": "Official BOD airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

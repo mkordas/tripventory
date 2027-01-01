@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "cd952560-06b0-3386-af52-cb8c5ea32758",
+  "iata": "OMR",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Oradea International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-omr-official",
+      "url": "https://www.aeroportoradea.ro/",
+      "publisher": "Oradea International Airport",
+      "locator": "Official OMR airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

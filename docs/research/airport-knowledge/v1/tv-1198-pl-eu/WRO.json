@@ -9,23 +9,66 @@
       "active": true
     }
   ],
-  "places": [],
+  "places": [
+    {
+      "id": "p-wro-bus-stop",
+      "airportId": "fbd135d1-7d85-345b-9e3d-4c8aebf45d73",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport bus stop outside terminal (WRO Airport Express and city bus)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
   "services": [],
-  "journeys": [],
+  "journeys": [
+    {
+      "id": "jrn-wro-city-bus",
+      "origin": "p-wro-bus-stop",
+      "destination": "Wrocław Dworzec Główny / city centre (~10 km)",
+      "modes": [
+        "BUS"
+      ],
+      "instructionKey": "wro.transit.bus"
+    }
+  ],
   "offers": [],
   "evidence": [
     {
       "id": "ev-wro-official",
       "url": "https://airport.wroclaw.pl/",
       "publisher": "Wrocław Airport",
-      "locator": "Official WRO airport portal (TV-1198 Wave 1 scope registration)",
+      "locator": "Official WRO airport portal",
       "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-wro-city",
+      "url": "https://airport.wroclaw.pl/en/passenger/arrival/how-%20to-get-to-the-city/",
+      "publisher": "Wrocław Airport",
+      "locator": "Official How to get to the city page",
+      "sourceLanguage": "en",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
     }
   ],
-  "claims": [],
-  "copyEn": {},
+  "claims": [
+    {
+      "subjectId": "jrn-wro-city-bus",
+      "fields": [
+        "origin",
+        "destination",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-wro-city"
+      ]
+    }
+  ],
+  "copyEn": {
+    "wro.transit.bus": "Wrocław Copernicus Airport lies about 10 km southwest of the city centre; WRO Airport Express, public buses and taxis serve Dworzec Główny."
+  },
   "coverage": [
     {
       "terminals": [
@@ -42,8 +85,8 @@
         "LOUNGE",
         "CITY_TRANSIT"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+      "status": "PARTIAL",
+      "notes": "Official city bus/express access recorded; lounge hours/fees, Wi-Fi SSID and water refill extraction pending."
     }
   ]
 }

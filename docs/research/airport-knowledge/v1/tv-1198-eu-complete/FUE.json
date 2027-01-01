@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d5209fbc-929a-39e2-bef7-7752c0db2cc7",
+  "iata": "FUE",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Fuerteventura Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-fue-official",
+      "url": "https://www.aena.es/en/fuerteventura.html",
+      "publisher": "Fuerteventura Airport",
+      "locator": "Official FUE airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

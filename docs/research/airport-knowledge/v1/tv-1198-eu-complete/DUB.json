@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "58e62ce9-d947-3260-ae57-aeb992503eab",
+  "iata": "DUB",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Dublin Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dub-official",
+      "url": "https://www.dublinairport.com/",
+      "publisher": "daa (Dublin Airport)",
+      "locator": "Official Dublin Airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

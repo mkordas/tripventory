@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "7bdfb733-d160-3699-bded-7c4a3683eb3c",
+  "iata": "TZL",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Tuzla International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tzl-official",
+      "url": "https://tuzla-airport.ba/en/naslovna-english/",
+      "publisher": "Tuzla International Airport",
+      "locator": "Official TZL airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

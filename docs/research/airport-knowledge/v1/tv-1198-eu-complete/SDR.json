@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d54ad014-d0dc-37fa-822d-eef584c90e92",
+  "iata": "SDR",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Seve Ballesteros-Santander Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-sdr-official",
+      "url": "https://www.aena.es/en/seve-ballesteros-santander.html",
+      "publisher": "Seve Ballesteros-Santander Airport",
+      "locator": "Official SDR airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

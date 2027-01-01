@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "7a0c458c-668a-38ec-93e0-92536fa61355",
+  "iata": "IEV",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Igor Sikorsky Kyiv International Airport (Zhuliany) passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-iev-official",
+      "url": "https://iev.aero/",
+      "publisher": "Igor Sikorsky Kyiv International Airport (Zhuliany)",
+      "locator": "Official IEV airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "edb3c193-11bc-3d6e-8539-bf00b94acac6",
+  "iata": "PIK",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Glasgow Prestwick Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-pik-official",
+      "url": "https://www.glasgowprestwick.com/",
+      "publisher": "Glasgow Prestwick Airport",
+      "locator": "Official PIK airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

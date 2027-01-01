@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1",
+  "airportId": "3b24fbec-06eb-31ba-8419-229d76a879ce",
+  "iata": "HHN",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Frankfurt-Hahn Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-hhn-official",
+      "url": "https://www.hahn-airport.de/en/passengers-visitiors/getting-there/by-bus",
+      "publisher": "Frankfurt-Hahn Airport",
+      "locator": "Official HHN bus access page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-hhn-term",
+      "url": "https://www.hahn-airport.de/en/passengers-visitiors/airport-and-surrounding/passengerterminal",
+      "publisher": "Frankfurt-Hahn Airport",
+      "locator": "Official HHN passenger terminal page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official bus access and terminal pages registered; exact fares, Wi-Fi and water refill pending."
+    }
+  ]
+}

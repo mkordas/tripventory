@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "a963c225-a565-3437-9f31-cf9027b42ef8",
+  "iata": "GOT",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Göteborg Landvetter Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-got-official",
+      "url": "https://www.swedavia.com/landvetter/",
+      "publisher": "Göteborg Landvetter Airport",
+      "locator": "Official GOT airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "28a4270f-92f3-344c-a0b7-bd87d387a6af",
+  "iata": "CND",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Mihail Kogălniceanu International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cnd-official",
+      "url": "https://kohesio.ec.europa.eu/en/projects/Q4610830",
+      "publisher": "European Commission Kohesio",
+      "locator": "Mihail Kogalniceanu International Airport Constanta (CND/LRCK) EU project record",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

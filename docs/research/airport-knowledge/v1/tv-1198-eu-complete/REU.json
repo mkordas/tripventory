@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0a797b7f-d159-3716-ad55-9c6e6e877941",
+  "iata": "REU",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Reus Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-reu-official",
+      "url": "https://www.aena.es/en/reus/airport-services/wi-fi.html",
+      "publisher": "Aena",
+      "locator": "Official REU Wi-Fi services page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-reu-bus",
+      "url": "https://www.aena.es/en/reus/getting-there/bus.html",
+      "publisher": "Aena",
+      "locator": "Official REU bus connections page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official Aena Wi-Fi and bus pages registered; exact fares, SSID and water refill extraction pending."
+    }
+  ]
+}

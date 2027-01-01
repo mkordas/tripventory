@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "7d66cf8a-4df1-3376-a21e-8ad4a45ab872",
+  "iata": "INV",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Inverness Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-inv-official",
+      "url": "https://www.hial.co.uk/downloads/file/1096/hial-annual-report-and-accounts-2024-2025#page=9",
+      "publisher": "Inverness Airport",
+      "locator": "Official 2025 passenger statistics reference for INV/EGPE (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

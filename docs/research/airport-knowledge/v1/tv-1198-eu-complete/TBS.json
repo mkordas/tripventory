@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "267378fb-2f92-3e31-a5e9-583425d95f1b",
+  "iata": "TBS",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Tbilisi International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tbs-official",
+      "url": "https://gcaa.ge/%E1%83%92%E1%83%90%E1%83%93%E1%83%90%E1%83%A7%E1%83%95%E1%83%90%E1%83%9C%E1%83%98%E1%83%9A-%E1%83%9B%E1%83%92%E1%83%96%E1%83%90%E1%83%95%E1%83%A0%E1%83%97%E1%83%90-%E1%83%A0%E1%83%90%E1%83%9D%E1%83%93//",
+      "publisher": "Tbilisi International Airport",
+      "locator": "Official 2025 passenger statistics reference for TBS/UGTB (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

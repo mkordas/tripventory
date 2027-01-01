@@ -9,8 +9,44 @@
       "active": true
     }
   ],
-  "places": [],
-  "services": [],
+  "places": [
+    {
+      "id": "p-ktw-rail",
+      "airportId": "88cca1e4-49a9-3dfe-b780-3eb345cbbf00",
+      "terminal": "t1",
+      "gateOrLandmark": "Pyrzowice Lotnisko railway station (adjacent to airport)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ktw-car-rental",
+      "airportId": "88cca1e4-49a9-3dfe-b780-3eb345cbbf00",
+      "terminal": "t1",
+      "gateOrLandmark": "Terminal C car rental desks",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ktw-fast-track",
+      "airportId": "88cca1e4-49a9-3dfe-b780-3eb345cbbf00",
+      "terminal": "t1",
+      "gateOrLandmark": "Terminal B security Fast Track",
+      "flow": "DEPARTURES",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ktw-fast-track",
+      "placeId": "p-ktw-fast-track",
+      "category": "FAST_TRACK",
+      "operator": "Katowice Airport (GTL SA)",
+      "instructionKey": "ktw.fasttrack.tb"
+    }
+  ],
   "journeys": [],
   "offers": [],
   "evidence": [
@@ -18,14 +54,72 @@
       "id": "ev-ktw-official",
       "url": "https://www.katowice-airport.com/",
       "publisher": "Katowice Airport",
-      "locator": "Official KTW airport portal (TV-1198 Wave 1 scope registration)",
+      "locator": "Official KTW airport portal",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ktw-news-182",
+      "url": "https://www.katowice-airport.com/en/our-airport/news/182",
+      "publisher": "Katowice Airport (GTL SA)",
+      "locator": "Investment Program 2024-2028 confirming Pyrzowice Lotnisko railway station",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ktw-rentacar",
+      "url": "https://www.katowice-airport.com/en/for-passengers/directions/rent-a-car",
+      "publisher": "Katowice Airport",
+      "locator": "Car rental desks in Terminal C",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ktw-term-b",
+      "url": "https://blog.katowice-airport.com/terminal-pasazerski-b-2019-06-26/",
+      "publisher": "Katowice Airport",
+      "locator": "Terminal B redevelopment and Fast Track lane note",
       "sourceLanguage": "pl",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
     }
   ],
-  "claims": [],
-  "copyEn": {},
+  "claims": [
+    {
+      "subjectId": "p-ktw-rail",
+      "fields": [
+        "gateOrLandmark"
+      ],
+      "evidenceIds": [
+        "ev-ktw-news-182"
+      ]
+    },
+    {
+      "subjectId": "p-ktw-car-rental",
+      "fields": [
+        "gateOrLandmark"
+      ],
+      "evidenceIds": [
+        "ev-ktw-rentacar"
+      ]
+    },
+    {
+      "subjectId": "svc-ktw-fast-track",
+      "fields": [
+        "placeId",
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ktw-term-b"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ktw.fasttrack.tb": "Fast Track security screening is provided in Terminal B; check current eligibility and fees on katowice-airport.com."
+  },
   "coverage": [
     {
       "terminals": [
@@ -42,8 +136,8 @@
         "LOUNGE",
         "CITY_TRANSIT"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+      "status": "PARTIAL",
+      "notes": "Terminal B Fast Track, Terminal C car rental and Pyrzowice Lotnisko station recorded; water refill, Wi-Fi SSID and lounge fee extraction pending."
     }
   ]
 }

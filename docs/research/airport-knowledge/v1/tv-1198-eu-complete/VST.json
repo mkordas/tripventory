@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d4e43d33-af1f-3654-9de3-fe8e4f3e081a",
+  "iata": "VST",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Stockholm Västerås Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-vst-official",
+      "url": "https://data.riksdagen.se/dokument/HEB360",
+      "publisher": "Stockholm Västerås Airport",
+      "locator": "Official 2025 passenger statistics reference for VST/ESOW (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}
