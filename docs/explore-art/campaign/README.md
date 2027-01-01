@@ -42,7 +42,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 30 | TV-866 | unesco-natural/04 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-866.md) |
 | 31 | TV-867 | unesco-natural/05 | 38 | 38 | 38 | 38 | 3 | [Awaiting owner review](../../implementation/status/TV-867.md) |
 | 32 | TV-868 | unesco-natural/06 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-868.md) |
-| 33 | TV-872 | unesco-cultural/19 | 40 | 1 | 1 | 1 | 1 | Pending |
+| 33 | TV-872 | unesco-cultural/19 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-872.md) |
 | 34 | TV-873 | unesco-cultural/20 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 35 | TV-874 | unesco-cultural/21 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 36 | TV-875 | unesco-cultural/22 | 39 | 0 | 0 | 0 | 0 | Pending |
@@ -506,3 +506,7 @@ Reworked Salina’s broken crest, the dark surface of Black Lake and the mist at
 - 73 JVM tests passed. The preview resolves 1155 keys and opens 139 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv868-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 The Argentine and Brazilian falls use different viewpoints, a cataract overlook and a coati before a cascade panorama. Los Katíos follows the Atrato’s sandbars. Reworked the termite mound and capuchin crown after factual review. The first Cuban mangrove scene was mistaken for Sian Ka’an. The replacement Cuban tody passed independent factual and blind review. Earlier 31 shards passed. JVM scenes cover Valdés, Lençóis Maranhenses, Galápagos and Canaima. The January screenshot test from main compiled with :e2eTest:compileTestKotlin.
+
+## TV-872
+
+Preparing 39 new drawings.
