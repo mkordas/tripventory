@@ -11,6 +11,7 @@ import java.time.ZoneOffset
 /** End-to-end Web verification for the interactive Country Profile (`#/country/<key>`). */
 class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun `Saba requires explicit product evidence and a compatible device`() = withFailureArtifact {
         val reads = java.util.concurrent.atomic.AtomicInteger()
