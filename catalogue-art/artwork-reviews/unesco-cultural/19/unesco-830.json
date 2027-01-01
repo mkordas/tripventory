@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-830",
+    "svgSha256": "990eef2556cde8cac5f29477455fef62f73c74e86f0a3bf6a77f36a25de041da",
+    "placeSha256": "61c1a93f014a97b3187955912c4569ffc2cfce02bf7d5ad04003f0d06380ad31",
+    "briefSha256": "dab0b82924e46ee1ac48700c0ac1f01fcd79b47afeae5749130462d6905648d6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "03741d2ed4d1342f9ff6cb4954d17958dd811041653cd2f1f2b6127f0b8c91f9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8450413223140496,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Amalfi Coast stacked waterfront houses below a sheer rock face",
+            "domestic terraces behind a small church dome",
+            "curving beach and bay"
+        ],
+        "notes": "A small domed church stands in front of stepped waterfront homes. The cliff rises directly behind them and a pale beach follows the blue bay.",
+        "inputBinding": [
+            "990eef2556cde8cac5f29477455fef62f73c74e86f0a3bf6a77f36a25de041da",
+            "61c1a93f014a97b3187955912c4569ffc2cfce02bf7d5ad04003f0d06380ad31",
+            "dab0b82924e46ee1ac48700c0ac1f01fcd79b47afeae5749130462d6905648d6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "03741d2ed4d1342f9ff6cb4954d17958dd811041653cd2f1f2b6127f0b8c91f9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Via Appia. Regina Viarum",
+                    "Costiera Amalfitana",
+                    "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+                    "Historic Centre of Naples",
+                    "Pompeii"
+                ],
+                "selectedCandidate": "Costiera Amalfitana",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Costiera Amalfitana",
+                "inputBinding": [
+                    "990eef2556cde8cac5f29477455fef62f73c74e86f0a3bf6a77f36a25de041da",
+                    "61c1a93f014a97b3187955912c4569ffc2cfce02bf7d5ad04003f0d06380ad31",
+                    "dab0b82924e46ee1ac48700c0ac1f01fcd79b47afeae5749130462d6905648d6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "03741d2ed4d1342f9ff6cb4954d17958dd811041653cd2f1f2b6127f0b8c91f9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "be0a384235ffea3cb0d0cab85e215789d459342a8de68e881f753e7b55941fa7"
+            }
+        ]
+    }
+}

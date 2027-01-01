@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1749",
+  "placeSha256": "a38e02a56115a623d276d88e12d97de81a9328f5e7aa13c7a98229ad5e3fc435",
+  "briefSha256": "f97495aa05145fb70a5efbcf193f36c4f5cb175c660ba555972c096527cb8005",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:GAZA003.jpg",
+      "title": "GAZA003.jpg",
+      "author": "RIZEK ABDELJAWAD",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "GAZA003.jpg — RIZEK ABDELJAWAD, CC BY-SA 4.0",
+      "features": [
+        "low walls around a pale mosaic pavement",
+        "fallen column shaft beyond"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:GAZA002.jpg",
+      "title": "GAZA002.jpg",
+      "author": "RIZEK ABDELJAWAD",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "GAZA002.jpg — RIZEK ABDELJAWAD, CC BY-SA 4.0",
+      "features": [
+        "low walls around a pale mosaic pavement",
+        "fallen column shaft beyond"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:GAZA004.jpg",
+      "title": "GAZA004.jpg",
+      "author": "RIZEK ABDELJAWAD",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "GAZA004.jpg — RIZEK ABDELJAWAD, CC BY-SA 4.0",
+      "features": [
+        "circular mosaic medallion and scattered diamond groups"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

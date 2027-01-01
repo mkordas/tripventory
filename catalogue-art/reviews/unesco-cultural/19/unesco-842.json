@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-842",
+  "placeSha256": "8cfe70779dc71e209699e2fae94c27c2fbe31ae587b6850765f217b929717691",
+  "briefSha256": "46e02216c7b549f1177314e374e2de73ec6123aaa7b68fa78635518587a1d0cf",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "842-001",
+    "rationale": "Paestum, second Temple of Hera — A standing pediment crowns the southern sanctuary’s stocky columns."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Veduta_di_Paestum_2010.jpg",
+      "title": "Veduta di Paestum 2010.jpg",
+      "author": "Oliver-Bonjoch",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Veduta di Paestum 2010.jpg — Oliver-Bonjoch, CC BY-SA 3.0",
+      "features": [
+        "six thick Doric columns across the front of the second Temple of Hera",
+        "battered triangular pediment over a deep side colonnade",
+        "stepped stone base on grass"
+      ],
+      "representativeComponent": "Paestum, second Temple of Hera",
+      "componentScope": "COMPONENT",
+      "componentRef": "842-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hera_temple_II_-_Paestum_-_Poseidonia_-_July_13th_2013_-_04.jpg",
+      "title": "Hera temple II - Paestum - Poseidonia - July 13th 2013 - 04.jpg",
+      "author": "Norbert Nagel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hera temple II - Paestum - Poseidonia - July 13th 2013 - 04.jpg — Norbert Nagel, CC BY-SA 3.0",
+      "features": [
+        "six thick Doric columns across the front of the second Temple of Hera",
+        "battered triangular pediment over a deep side colonnade",
+        "stepped stone base on grass"
+      ],
+      "representativeComponent": "Paestum, second Temple of Hera",
+      "componentScope": "COMPONENT",
+      "componentRef": "842-001"
+    }
+  ]
+}

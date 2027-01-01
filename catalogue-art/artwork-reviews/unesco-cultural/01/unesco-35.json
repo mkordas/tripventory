@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-35",
+    "svgSha256": "360e2a0a79e9dd5979cf9284b81da647936ec21534455ac5a93c768ec4a01ea0",
+    "placeSha256": "0c5eefd16360c82b4fbed40e57c3e51aeec255e55edc82f5e3e3f7d0033d0ce1",
+    "briefSha256": "2b2d2b7c795cdedc7a988c23abf2af42f90b2186ce9d6d6d9b22af9f8b712c7f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2d030ea9eba3b425f4ed513627d2a8bafd8adbc1220baa0a86f2109e366d3f8e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/coast9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8230958230958231,
+        "nearestArtKey": "sight-niagara-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep thatched eaves",
+            "white earthen walls over red relief base",
+            "courtyard posts"
+        ],
+        "notes": "The steep overhanging thatch shades white walls above a red relief band. Two narrow posts on decorated bases frame the recessed courtyard entrance.",
+        "inputBinding": [
+            "360e2a0a79e9dd5979cf9284b81da647936ec21534455ac5a93c768ec4a01ea0",
+            "0c5eefd16360c82b4fbed40e57c3e51aeec255e55edc82f5e3e3f7d0033d0ce1",
+            "2b2d2b7c795cdedc7a988c23abf2af42f90b2186ce9d6d6d9b22af9f8b712c7f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2d030ea9eba3b425f4ed513627d2a8bafd8adbc1220baa0a86f2109e366d3f8e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Town of Grand-Bassam",
+                    "Forts and Castles, Volta, Greater Accra, Central and Western Regions",
+                    "Royal Palaces of Abomey",
+                    "Ruins of Loropéni",
+                    "Asante Traditional Buildings"
+                ],
+                "selectedCandidate": "Asante Traditional Buildings",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Asante Traditional Buildings",
+                "inputBinding": [
+                    "360e2a0a79e9dd5979cf9284b81da647936ec21534455ac5a93c768ec4a01ea0",
+                    "0c5eefd16360c82b4fbed40e57c3e51aeec255e55edc82f5e3e3f7d0033d0ce1",
+                    "2b2d2b7c795cdedc7a988c23abf2af42f90b2186ce9d6d6d9b22af9f8b712c7f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2d030ea9eba3b425f4ed513627d2a8bafd8adbc1220baa0a86f2109e366d3f8e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f6425fee5a3f489b6f26611b5e9374204d97a1e24e34f862cec919aa120c0624"
+            }
+        ]
+    }
+}

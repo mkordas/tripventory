@@ -421,7 +421,7 @@ candy-cane-mountains-khizi	Candy Cane Mountains Khizi	AZE	NATURAL_SITE	40.877340
 canelobre-cave	Canelobre Cave	ESP	NATURAL_SITE	38.51050000	-0.41179000		Cuevas del Canelobre
 cango-caves	Cango Caves	ZAF	CAVE	-33.39277778	22.21472222		
 cannon-beach-haystack-rock	Cannon Beach Haystack Rock	USA	NATURAL_SITE	45.88444400	-123.96805600		
-cano-cristales	Caño Cristales	COL	NATURAL_SITE	2.26416700	-73.79444400		
+cano-cristales	Caño Cristales	COL	NATURAL_SITE	2.26420000	-73.79440000	curated:cano-cristales	
 canon-san-cristobal	Cañón San Cristóbal	PRI	CANYON	18.17000000	-66.29000000		
 canterbury-cathedral	Canterbury Cathedral	GBR	LANDMARK	51.28000000	1.08322000		
 canton-tower	Canton Tower	CHN	LANDMARK	23.10888889	113.31888889		
@@ -1153,7 +1153,7 @@ indian-river-dominica	Indian River Dominica	DMA	NATURAL_SITE	15.58551000	-61.466
 indio-maiz-biological-reserve	Indio Maíz Biological Reserve	NIC	NATURAL_SITE	11.08250000	-84.09500000		
 inhotim	Inhotim	BRA	LANDMARK	-20.12412800	-44.21878500		
 inishmore-wormhole	Inishmore Wormhole	IRL	NATURAL_SITE	53.12161500	-9.75479900		
-inle-lake	Inle Lake	MMR	NATURAL_SITE	20.55000000	96.91666667		
+inle-lake	Inle Lake	MMR	NATURAL_SITE	20.55000000	96.91670000	curated:inle-lake	
 international-mountain-museum	International Mountain Museum	NPL	LANDMARK	28.18931000	83.98106000		
 intramuros-manila	Intramuros Manila	PHL	LANDMARK	14.59147000	120.97356000		
 iona-national-park	Iona National Park	AGO	PARK	-16.67000000	12.33000000		
@@ -1362,7 +1362,7 @@ komodo-island-dragon-habitat	Loh Liang, Komodo Dragon Viewing	IDN	NATURAL_SITE	-
 komodo-pink-beach	Pink Beach, Komodo Island	IDN	NATURAL_SITE	-8.47277780	119.51266670		
 konark-sun-temple	Konark Sun Temple	IND	LANDMARK	19.88750000	86.09472000		
 kong-lor-cave	Kong Lor Cave	LAO	CAVE	17.95640000	104.76110000		
-konigssee	Königssee	DEU	NATURAL_SITE	47.55000000	12.96666667		
+konigssee	Königssee	DEU	NATURAL_SITE	47.55000000	12.97500000	curated:konigssee	
 konigstein-fortress	Königstein Fortress	DEU	LANDMARK	50.91888889	14.05666667		
 kornati-islands	Kornati Islands	HRV	NATURAL_SITE	43.78333333	15.33333333		
 korouoma-canyon	Korouoma Canyon	FIN	CANYON	66.15277778	27.52500000		
@@ -1430,7 +1430,7 @@ laguna-69	Laguna 69	PER	NATURAL_SITE	-9.01043056	-77.61200000
 laguna-brava-yolnabaj	Laguna Brava Yolnabaj	GTM	NATURAL_SITE	16.05000000	-91.56666700		
 laguna-cejar	Laguna Cejar	CHL	NATURAL_SITE	-23.05611100	-68.21666700		
 laguna-chaxa	Laguna Chaxa	CHL	NATURAL_SITE	-23.32793000	-68.16752000		
-laguna-colorada	Laguna Colorada	BOL	NATURAL_SITE	-22.19861111	-67.78111111		
+laguna-colorada	Laguna Colorada	BOL	NATURAL_SITE	-22.19860000	-67.78110000	curated:laguna-colorada	
 laguna-de-apoyo	Laguna de Apoyo	NIC	NATURAL_SITE	11.92200000	-86.02900000		
 laguna-esmeralda-ushuaia	Laguna Esmeralda Ushuaia	ARG	NATURAL_SITE	-54.69030000	-68.12980000		
 laguna-gri-gri	Laguna Gri-Gri	DOM	NATURAL_SITE	19.64714000	-70.07790000		
@@ -1442,32 +1442,32 @@ lahij-copper-craft-quarter	Lahij Copper Craft Quarter	AZE	LANDMARK	40.84638600	4
 lahore-fort	Lahore Fort	PAK	LANDMARK	31.58838000	74.31540000		
 lake-abbe	Lake Abbe	DJI|ETH	NATURAL_SITE	11.16666667	41.78333333		
 lake-assal	Lake Assal	DJI	NATURAL_SITE	11.65000000	42.41666667		
-lake-atitlan	Lake Atitlán	GTM	NATURAL_SITE	14.70000000	-91.20000000		
-lake-bled	Lake Bled	SVN	NATURAL_SITE	46.36444444	14.09472222		Blejsko jezero
+lake-atitlan	Lake Atitlán	GTM	NATURAL_SITE	14.70000000	-91.20000000	curated:lake-atitlan	
+lake-bled	Lake Bled	SVN	NATURAL_SITE	46.36440000	14.09470000	curated:lake-bled	Blejsko jezero
 lake-bogoria	Lake Bogoria	KEN	NATURAL_SITE	0.25833000	36.08556000		
-lake-bohinj	Lake Bohinj	SVN	NATURAL_SITE	46.28230833	13.85822222		
+lake-bohinj	Lake Bohinj	SVN	NATURAL_SITE	46.28340000	13.85890000	curated:lake-bohinj	
 lake-bosomtwe	Lake Bosomtwe	GHA	NATURAL_SITE	6.50555556	-1.40916667		
 lake-bunyonyi	Lake Bunyonyi	UGA	NATURAL_SITE	-1.28333333	29.91666667		
 lake-coatepeque	Lake Coatepeque	SLV	NATURAL_SITE	13.87000000	-89.55000000		
-lake-hillier	Lake Hillier	AUS	NATURAL_SITE	-34.09583333	123.20277778		
+lake-hillier	Lake Hillier	AUS	NATURAL_SITE	-34.09580000	123.20280000	curated:lake-hillier	
 lake-kawaguchiko	Lake Kawaguchiko	JPN	NATURAL_SITE	35.51500000	138.75666667		
-lake-kivu	Lake Kivu	COD|RWA	NATURAL_SITE	-1.93810000	29.19180000		
-lake-louise	Lake Louise	CAN	NATURAL_SITE	51.42530000	-116.18060000		
+lake-kivu	Lake Kivu	COD|RWA	NATURAL_SITE	-1.85310000	29.13530000	curated:lake-kivu	
+lake-louise	Lake Louise	CAN	NATURAL_SITE	51.41170000	-116.22810000	curated:lake-louise	
 lake-manyara-national-park	Lake Manyara National Park	TZA	PARK	-3.50000000	36.00000000		
 lake-matheson	Lake Matheson	NZL	NATURAL_SITE	-43.43805556	169.96305556		
 lake-naivasha	Lake Naivasha	KEN	NATURAL_SITE	-0.76852778	36.35064444		
 lake-nakuru	Lake Nakuru	KEN	NATURAL_SITE	-0.35889000	36.08556000		
-lake-natron	Lake Natron	KEN|TZA	NATURAL_SITE	-2.41666667	36.00000000		
+lake-natron	Lake Natron	KEN|TZA	NATURAL_SITE	-2.41670000	36.00000000	curated:lake-natron	
 lake-o-hara	Lake O'Hara	CAN	NATURAL_SITE	51.35590278	-116.33044444		
-lake-pukaki	Lake Pukaki	NZL	NATURAL_SITE	-44.11666667	170.16666667		
-lake-retba	Lake Retba	SEN	NATURAL_SITE	14.83833889	-17.24482222		
+lake-pukaki	Lake Pukaki	NZL	NATURAL_SITE	-44.11670000	170.16670000	curated:lake-pukaki	
+lake-retba	Lake Retba	SEN	NATURAL_SITE	14.83890000	-17.23440000	curated:lake-retba	
 lake-saimaa	Lake Saimaa	FIN	NATURAL_SITE	61.25000000	28.25000000		
-lake-sevan	Lake Sevan	ARM	NATURAL_SITE	40.31666667	45.35000000		
+lake-sevan	Lake Sevan	ARM	NATURAL_SITE	40.31060000	45.34920000	curated:lake-sevan	
 lake-tahoe-emerald-bay	Emerald Bay, Lake Tahoe	USA	NATURAL_SITE	38.95361111	-120.09388889		
 lake-tana-monasteries	Lake Tana Monasteries	ETH	NATURAL_SITE	11.69497200	37.34122500		
-lake-tekapo	Lake Tekapo	NZL	NATURAL_SITE	-43.88333333	170.51666667		
+lake-tekapo	Lake Tekapo	NZL	NATURAL_SITE	-43.90000000	170.52500000	curated:lake-tekapo	
 lake-titicaca	Lake Titicaca	BOL|PER	LANDMARK	-15.84020000	-69.30000000	curated:lake-titicaca	
-lake-toba	Lake Toba	IDN	NATURAL_SITE	2.68000000	98.88000000		
+lake-toba	Lake Toba	IDN	NATURAL_SITE	2.67000000	98.88750000	curated:lake-toba	
 lake-tuz	Lake Tuz	TUR	NATURAL_SITE	38.73333333	33.38333333		
 lakes-of-covadonga	Lakes of Covadonga	ESP	NATURAL_SITE	43.27527778	-4.98527778		Lagos de Covadonga
 lalbagh-fort	Lalbagh Fort	BGD	LANDMARK	23.71903300	90.38805800		
@@ -1530,7 +1530,7 @@ liwa-oasis-moreeb-dune	Liwa Oasis Moreeb Dune	ARE	NATURAL_SITE	22.97966667	53.78
 liwonde-national-park	Liwonde National Park	MWI	PARK	-14.83333333	35.33333333		
 llanos-de-cortes-waterfall	Llanos de Cortés Waterfall	CRI	WATERFALL	10.52430000	-85.29860000		
 loango-national-park	Loango National Park	GAB	PARK	-2.16666667	9.56666667		
-loch-ness	Loch Ness	GBR	NATURAL_SITE	57.30000000	-4.45000000		
+loch-ness	Loch Ness	GBR	NATURAL_SITE	57.30000000	-4.45000000	curated:loch-ness	
 lofoten-reine	Lofoten Reine	NOR	NATURAL_SITE	67.93240000	13.08870000		
 lofotr-viking-museum	Lofotr Viking Museum	NOR	LANDMARK	68.24399000	13.75686000		
 lokobe-national-park	Lokobe National Park	MDG	PARK	-13.39916667	48.31833333		
@@ -1752,7 +1752,7 @@ montserrat-monastery	Montserrat Monastery	ESP	LANDMARK	41.59320556	1.83713889
 monument-rocks-kansas	Monument Rocks	USA	NATURAL_SITE	38.79612400	-100.76458800		Chalk Pyramids
 monument-valley	Monument Valley	USA	NATURAL_SITE	37.00414000	-110.09889000		
 moorea-belvedere	Moorea Belvedere	PYF	NATURAL_SITE	-17.54038000	-149.82682000		
-moraine-lake	Moraine Lake	CAN	NATURAL_SITE	51.32170000	-116.18600000		
+moraine-lake	Moraine Lake	CAN	NATURAL_SITE	51.32250000	-116.18560000	curated:moraine-lake	
 moray-terraces	Moray Terraces	PER	LANDMARK	-13.32916667	-72.19555556		
 moremi-game-reserve	Moremi Game Reserve	BWA	PARK	-19.16666667	23.16666667		
 morne-seychellois-national-park	Morne Seychellois National Park	SYC	PARK	-4.64717000	55.45279000		
@@ -2026,7 +2026,7 @@ pamir-highway-ak-baital	Pamir Highway Ak Baital	TJK	NATURAL_SITE	38.56094444	73.
 panama-canal-miraflores-locks	Panama Canal Miraflores Locks	PAN	LANDMARK	8.99707611	-79.59186944		Miraflores Locks
 panama-viejo	Panamá Viejo	PAN	LANDMARK	9.00666000	-79.48527000		
 pancake-rocks-punakaiki	Pancake Rocks Punakaiki	NZL	NATURAL_SITE	-42.11389000	171.32611000		Pancake Rocks and Blowholes|Dolomite Point
-pangong-tso	Pangong Tso	CHN|IND	NATURAL_SITE	33.71794167	78.89680000		
+pangong-tso	Pangong Tso	CHN|IND	NATURAL_SITE	33.70470000	78.75000000	curated:pangong-tso	
 panjshir-valley	Panjshir Valley	AFG	NATURAL_SITE	35.26666667	69.46666667		
 panmunjom-joint-security-area	Panmunjom Joint Security Area	KOR|PRK	LANDMARK	37.89204300	126.74479300		
 panorama-1326-bursa	Panorama 1326 Bursa	TUR	LANDMARK	40.18638000	29.07509000		Panorama 1326 Bursa Conquest Museum

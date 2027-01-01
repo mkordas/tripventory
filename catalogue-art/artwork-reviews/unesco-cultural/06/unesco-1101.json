@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1101",
+    "svgSha256": "09ffd835906109b2a4ecdeab41979535ea6c6f0ebf524e443b63c570bbb8d51d",
+    "placeSha256": "337feb12dc73e516cd9cecd3eaec7249f8c9396a03d69b46e9ee2ed12f401806",
+    "briefSha256": "ab439419a5e17a439c2130030db41744a751e3f9b92bf918a8eb7207cda1523b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e08dbc34b1dd4147786b3ec5f55e9866fc0f82b94beeaec868a57a86104307dc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7514792899408284,
+        "nearestArtKey": "sight-carthage",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "twin slender minarets flanking a tall pointed arch",
+            "projecting galleries and capped shafts",
+            "small carved panel at the minaret base"
+        ],
+        "notes": "Slender minarets with projecting galleries and pointed caps frame the tall pointed entrance. Small patterned panels mark the bases of the shafts.",
+        "inputBinding": [
+            "09ffd835906109b2a4ecdeab41979535ea6c6f0ebf524e443b63c570bbb8d51d",
+            "337feb12dc73e516cd9cecd3eaec7249f8c9396a03d69b46e9ee2ed12f401806",
+            "ab439419a5e17a439c2130030db41744a751e3f9b92bf918a8eb7207cda1523b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e08dbc34b1dd4147786b3ec5f55e9866fc0f82b94beeaec868a57a86104307dc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "deep stepped well with symmetrical descending terraces",
+                    "arc of dark cave entrances",
+                    "twin slender minarets flanking a tall pointed arch",
+                    "monolithic Kailasa Temple carved from rock",
+                    "narrow historic pol street framed by carved timber house front"
+                ],
+                "selectedCandidate": "twin slender minarets flanking a tall pointed arch",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "twin slender minarets flanking a tall pointed arch",
+                "inputBinding": [
+                    "09ffd835906109b2a4ecdeab41979535ea6c6f0ebf524e443b63c570bbb8d51d",
+                    "337feb12dc73e516cd9cecd3eaec7249f8c9396a03d69b46e9ee2ed12f401806",
+                    "ab439419a5e17a439c2130030db41744a751e3f9b92bf918a8eb7207cda1523b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e08dbc34b1dd4147786b3ec5f55e9866fc0f82b94beeaec868a57a86104307dc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "278baa89ae8d97504ca51a1056be89de3e60a81030d6d4220bc8abed51ebae5b"
+            }
+        ]
+    }
+}

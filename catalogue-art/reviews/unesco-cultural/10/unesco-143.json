@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-143",
+  "placeSha256": "6934d5b69e0ac2e817d7f46de071eff233a7ee8661271efd658b46e54146dcd9",
+  "briefSha256": "7efae0eda747281d73154c529555587da9a595721d87f2095fe911685b69464e",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jam_Mubarak_Khan_.jpg",
+      "title": "Jam Mubarak Khan .jpg",
+      "author": "IqrarAlikarachi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Jam Mubarak Khan .jpg — IqrarAlikarachi, CC BY-SA 4.0",
+      "features": [
+        "raised rectangular carved portal in a lower stone enclosure",
+        "scalloped parapet",
+        "broad projecting stair"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Makli_hills_thatta_sindh_-_UNESCO_World_Heritage_Site.jpg",
+      "title": "Makli hills thatta sindh - UNESCO World Heritage Site.jpg",
+      "author": "Yasir Dora",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Makli hills thatta sindh - UNESCO World Heritage Site.jpg — Yasir Dora, CC BY-SA 4.0",
+      "features": [
+        "raised rectangular carved portal in a lower stone enclosure",
+        "scalloped parapet",
+        "broad projecting stair"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1135",
+    "svgSha256": "e292190763dafa6fb99e020ade97b93d7525e54f55b1a72baa31f43da07cb9a0",
+    "placeSha256": "d094dfc21e860f4745f3321abac94fadbc266290f82e804c6467c543115757df",
+    "briefSha256": "fedc1eb68cd8b1d5f5f632b014aa7e735af28fe07aae604cbfbfb033ef8dfd2e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e707e2660d4b5453fb7b7f4ef2d81efb20fc22af16b029b1632f4cb9677053cf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8230088495575221,
+        "nearestArtKey": "sight-broad-peak",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long table mountain with a steep exposed cliff band",
+            "uneven notched crest and forested lower slopes",
+            "water at the foot"
+        ],
+        "notes": "The exposed rock band drops from a long notched summit. Forested slopes spread below the cliffs to the water.",
+        "inputBinding": [
+            "e292190763dafa6fb99e020ade97b93d7525e54f55b1a72baa31f43da07cb9a0",
+            "d094dfc21e860f4745f3321abac94fadbc266290f82e804c6467c543115757df",
+            "fedc1eb68cd8b1d5f5f632b014aa7e735af28fe07aae604cbfbfb033ef8dfd2e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e707e2660d4b5453fb7b7f4ef2d81efb20fc22af16b029b1632f4cb9677053cf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long table mountain with a steep exposed cliff band",
+                    "crenellated wall winding across a ridge",
+                    "low rectangular palace foundations within earthen enclosure",
+                    "central double yellow roof above a broad red gate wall",
+                    "red terraced Putuo Zongcheng Temple complex"
+                ],
+                "selectedCandidate": "long table mountain with a steep exposed cliff band",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "long table mountain with a steep exposed cliff band",
+                "inputBinding": [
+                    "e292190763dafa6fb99e020ade97b93d7525e54f55b1a72baa31f43da07cb9a0",
+                    "d094dfc21e860f4745f3321abac94fadbc266290f82e804c6467c543115757df",
+                    "fedc1eb68cd8b1d5f5f632b014aa7e735af28fe07aae604cbfbfb033ef8dfd2e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e707e2660d4b5453fb7b7f4ef2d81efb20fc22af16b029b1632f4cb9677053cf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "035ab9cc39a60e5df017172bdaff6a3aa14bdfc2bfe9c2a5d67f70784ce94d30"
+            }
+        ]
+    }
+}

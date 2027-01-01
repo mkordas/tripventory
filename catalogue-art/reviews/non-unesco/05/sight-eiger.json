@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-eiger",
+  "placeSha256": "83dbf5247be1b4866de94dde13ec3deb6a637e61b99abc04e52dc6056d945ed5",
+  "briefSha256": "3486a70de0d6a4fbb7ebe1858f49ac5b13490d93067697e41a943c8a51d9271a",
+  "author": "Codex /root/alps5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:North_face.jpg",
+      "title": "North face.jpg",
+      "author": "Terra3",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "North face.jpg — Terra3, CC BY-SA 3.0",
+      "features": [
+        "dark near-vertical north wall",
+        "sharp summit ridge",
+        "horizontal snow ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Eiger_cloudy.jpg",
+      "title": "Mount Eiger cloudy.jpg",
+      "author": "Q57320342",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mount Eiger cloudy.jpg — Q57320342, CC BY-SA 4.0",
+      "features": [
+        "dark near-vertical north wall",
+        "sharp summit ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

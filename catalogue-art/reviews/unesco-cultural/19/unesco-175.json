@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-175",
+  "placeSha256": "7f1cb2c3c0f5e16176e51b9702c2abaaed7070aa3c630026e27fea5df2f9a25d",
+  "briefSha256": "dec41691cf3d817c3edbc1ece140a5053645eea65700570b9edf4f4dce8a5987",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "175-007",
+    "rationale": "Villa de la Petraia (175-007) — The garden stair leads past the fountain to the Medici villa."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Villa_La_Petraia_2.JPG",
+      "title": "Villa La Petraia 2.JPG",
+      "author": "Sailko",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Villa La Petraia 2.JPG — Sailko, CC BY-SA 3.0",
+      "features": [
+        "wide villa with square belvedere under projecting eaves",
+        "clipped hedges flanking the garden steps"
+      ],
+      "representativeComponent": "Villa de la Petraia (175-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "175-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:La_petraia%2C_veduta_02.JPG",
+      "title": "La petraia, veduta 02.JPG",
+      "author": "Sailko",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "La petraia, veduta 02.JPG — Sailko, CC BY-SA 3.0",
+      "features": [
+        "wide villa with square belvedere under projecting eaves",
+        "tiered fountain",
+        "clipped hedges flanking the garden steps"
+      ],
+      "representativeComponent": "Villa de la Petraia (175-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "175-007"
+    }
+  ]
+}

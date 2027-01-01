@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-great-barrier-reef",
+    "svgSha256": "0cda7765e7d78b6764ed97db4b40e5db0543a10cb08962c71c48c10b736f7506",
+    "placeSha256": "baf189993798edb1bb0c15f2a53a6d4a15c7dc216f09baa2b5ab2e1750501aac",
+    "briefSha256": "5034c30533aa1ededf147dc2997b121a098dbd08728d120c04bad817a87dcb02",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "da527ca938a431d8b5eadea9ea2be9ef3b2e45f6dbb1ee7bb3fa9856ee8f2a74",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6802721088435374,
+        "nearestArtKey": "sight-trevi-fountain",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "striped surgeonfish with a deeply curved tail",
+            "sweeping flank stripes",
+            "overlapping plates of coral"
+        ],
+        "notes": "Arched stripes span the flank to a deeply concave tail above overlapping scalloped coral shelves.",
+        "inputBinding": [
+            "0cda7765e7d78b6764ed97db4b40e5db0543a10cb08962c71c48c10b736f7506",
+            "baf189993798edb1bb0c15f2a53a6d4a15c7dc216f09baa2b5ab2e1750501aac",
+            "5034c30533aa1ededf147dc2997b121a098dbd08728d120c04bad817a87dcb02",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "da527ca938a431d8b5eadea9ea2be9ef3b2e45f6dbb1ee7bb3fa9856ee8f2a74",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Willandra Lakes Region",
+                    "Great Barrier Reef",
+                    "Sydney Opera House",
+                    "Uluru",
+                    "Sydney Harbour Bridge"
+                ],
+                "selectedCandidate": "Great Barrier Reef",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Great Barrier Reef",
+                "inputBinding": [
+                    "0cda7765e7d78b6764ed97db4b40e5db0543a10cb08962c71c48c10b736f7506",
+                    "baf189993798edb1bb0c15f2a53a6d4a15c7dc216f09baa2b5ab2e1750501aac",
+                    "5034c30533aa1ededf147dc2997b121a098dbd08728d120c04bad817a87dcb02",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "da527ca938a431d8b5eadea9ea2be9ef3b2e45f6dbb1ee7bb3fa9856ee8f2a74",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9e53a9343151a92f3af3dae1944d9537e4ef158ff8ac744ca0860f8ea9573870"
+            }
+        ]
+    }
+}

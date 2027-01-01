@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1548",
+  "placeSha256": "c3d0e28d1595f20fbc17b90174debc3b5156ee74370c3b490416857c1f70682f",
+  "briefSha256": "58fb96d0bbe6d4b06e728b6f99db553e665efd82b99a977ddd1ace8573d04f99",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cais_do_Valongo_e_da_Imperatriz.jpg",
+      "title": "Cais do Valongo e da Imperatriz.jpg",
+      "author": "Halley Pacheco de Oliveira",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cais do Valongo e da Imperatriz.jpg — Halley Pacheco de Oliveira, CC BY-SA 3.0",
+      "features": [
+        "stepped courses of exposed wharf paving",
+        "uneven broken slab edges beside a lower recess",
+        "long arcaded street façade beyond the cut"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Valonga_wharf3.jpg",
+      "title": "Valonga wharf3.jpg",
+      "author": "Brooks patty",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Valonga wharf3.jpg — Brooks patty, CC BY-SA 4.0",
+      "features": [
+        "stepped courses of exposed wharf paving",
+        "uneven broken slab edges beside a lower recess",
+        "long arcaded street façade beyond the cut"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-great-mosque-djenne",
+    "svgSha256": "3f6e573fbf4524beb8f0efef6f187c64d1ae1531395c0229a24cd9035a0fefa8",
+    "placeSha256": "84e97cf09cf105e2606ad3f67b7629e2433463813c07d5e61bf09bb366064ef7",
+    "briefSha256": "a3316dbc4ed22d80b19eb302c9aaf821d1cec2c14229245181dc35d476d1ad5c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "36aaf2ad914028c296464871e393aa12d169d50d990c62140b94b93478216f38",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8294573643410853,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three tapering earthen facade towers",
+            "rows of projecting toron beams",
+            "ribbed buttresses"
+        ],
+        "notes": "Three tapering earthen towers dominate the facade, the middle one tallest. Rows of dark projecting toron cross the towers between narrower vertical buttresses.",
+        "inputBinding": [
+            "3f6e573fbf4524beb8f0efef6f187c64d1ae1531395c0229a24cd9035a0fefa8",
+            "84e97cf09cf105e2606ad3f67b7629e2433463813c07d5e61bf09bb366064ef7",
+            "a3316dbc4ed22d80b19eb302c9aaf821d1cec2c14229245181dc35d476d1ad5c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "36aaf2ad914028c296464871e393aa12d169d50d990c62140b94b93478216f38",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three tapering earthen facade towers",
+                    "stepped earthen pyramidal tomb",
+                    "standing natural-draught furnace",
+                    "low earthen prayer hall",
+                    "earthen granaries below sandstone cliffs"
+                ],
+                "selectedCandidate": "three tapering earthen facade towers",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "three tapering earthen facade towers",
+                "inputBinding": [
+                    "3f6e573fbf4524beb8f0efef6f187c64d1ae1531395c0229a24cd9035a0fefa8",
+                    "84e97cf09cf105e2606ad3f67b7629e2433463813c07d5e61bf09bb366064ef7",
+                    "a3316dbc4ed22d80b19eb302c9aaf821d1cec2c14229245181dc35d476d1ad5c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "36aaf2ad914028c296464871e393aa12d169d50d990c62140b94b93478216f38",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5659d5047fda3ac1da7624f04cee617891216bf113c8509880cd56c604c3735d"
+            }
+        ]
+    }
+}

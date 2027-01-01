@@ -445,10 +445,7 @@ class GenerateArtRegistryTest(unittest.TestCase):
     def test_defining_icon_clues_are_primary(self):
         required = {
             "sight-waitomo": ("glowworm",),
-            "sight-postojna": ("train",),
             "sight-skocjan-caves": ("footbridge", "canyon"),
-            "sight-marina-bay-sands": ("boat", "three"),
-            "sight-petronas-towers": ("skybridge", "two"),
             "sight-stonehenge": ("lintels",),
             "sight-statue-of-liberty": ("crown", "torch"),
             "sight-tiger-nest-monastery": ("cliff",),
@@ -465,6 +462,25 @@ class GenerateArtRegistryTest(unittest.TestCase):
             brief = next(row for row in briefs if row["art_key"] == key)
             for clue in clues:
                 self.assertIn(clue, brief["signature_feature"].casefold(), key)
+
+    def test_owner_approved_refinements_preserve_the_signature_and_supporting_clues(self):
+        # Reviewed compositions supersede the draft train and roof metaphors.
+        cases = {
+            "sight-postojna": ("06", "pale bulbous stalagmite", "narrow calcite stem"),
+            "sight-marina-bay-sands": ("04", "three separate pale glazed towers", "long curved roof deck projecting left"),
+            "sight-petronas-towers": ("03", "paired silver towers with stepped crowns", "mid-height skybridge with diagonal supports"),
+        }
+        for key, (number, signature, supporting) in cases.items():
+            with self.subTest(key=key):
+                shard = f"non-unesco/{number}"
+                _, rows = gen.read_tsv(gen.BRIEFS_DIR / gen.shard_filename(shard))
+                brief = next(row for row in rows if row["art_key"] == key)
+                self.assertEqual("READY", brief["brief_review_status"])
+                self.assertEqual(signature, brief["signature_feature"])
+                self.assertEqual([signature, supporting], brief["must_show_features"].split("|")[:2])
+                approval = gen.ROOT / "docs/explore-art/campaign" / number / "approval.json"
+                svg = gen.ROOT / "catalogue-art/places" / shard / f"{key}.svg"
+                self.assertEqual(json.loads(approval.read_text())["svgSha256"][key], hashlib.sha256(svg.read_bytes()).hexdigest())
 
     def test_validate_brief_row_rejects_incomplete_or_invalid_entries(self):
         valid = {

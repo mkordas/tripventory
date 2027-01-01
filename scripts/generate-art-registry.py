@@ -956,6 +956,10 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
             raise ValueError(f"Unknown UNESCO region for {ref}")
         group = "unesco-natural" if ucat == "Natural" else "unesco-cultural"
         mapped_slug = ref_to_slug.get(ref)
+        if mapped_slug is not None and curated[mapped_slug]["illustration_key"] == f"unesco-{ref}":
+            # Its drawing was approved for the UNESCO record before the place joined a set.
+            # The set points at that key, and the reviewed record stays as it was.
+            mapped_slug = None
         if mapped_slug is not None:
             c = curated[mapped_slug]
             art_key = c["illustration_key"] or f"sight-{mapped_slug}"
@@ -1009,7 +1013,9 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
             )
         )
 
-    return places, existing_illustration_keys, slug_to_ref
+    # A place that kept its UNESCO key needs no alias.
+    aliased = {slug: ref for slug, ref in slug_to_ref.items() if existing_illustration_keys.get(slug) != f"unesco-{ref}"}
+    return places, existing_illustration_keys, aliased
 
 
 # Exact, owner-reviewed pre-release catalogue identity corrections. The

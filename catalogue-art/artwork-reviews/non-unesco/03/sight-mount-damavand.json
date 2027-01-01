@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-damavand",
+    "svgSha256": "5c7e2707df65a505db2045862c3d2eaa7e6568aeedefe7fed94bb04ca13404c3",
+    "placeSha256": "99d2a904893056cfe6a32c4d6ff238d69865579b7eebe97fa59ad42d8eed0c5e",
+    "briefSha256": "e0163649a3abcf74cb0627f87cff0cc5fe0b2606efb51c9f4354e214f02e5a82",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6aad3be6bf1135cb1e92826e91331829381162a02d704ecfd4dd1b032577e39a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/asia3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7813504823151125,
+        "nearestArtKey": "sight-mauritius",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "isolated snow-clad volcanic cone",
+            "radial gullies cut into the flank",
+            "small summit fumarole"
+        ],
+        "notes": "The solitary white cone has long channels radiating down both flanks as in the southern winter view. A small wisp leaves its rounded crest, consistent with the smoke hole close-up.",
+        "inputBinding": [
+            "5c7e2707df65a505db2045862c3d2eaa7e6568aeedefe7fed94bb04ca13404c3",
+            "99d2a904893056cfe6a32c4d6ff238d69865579b7eebe97fa59ad42d8eed0c5e",
+            "e0163649a3abcf74cb0627f87cff0cc5fe0b2606efb51c9f4354e214f02e5a82",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6aad3be6bf1135cb1e92826e91331829381162a02d704ecfd4dd1b032577e39a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Fuji",
+                    "Mount Damavand",
+                    "Mount Ararat",
+                    "Mount Bromo",
+                    "Krakatoa"
+                ],
+                "selectedCandidate": "Mount Damavand",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Mount Damavand",
+                "inputBinding": [
+                    "5c7e2707df65a505db2045862c3d2eaa7e6568aeedefe7fed94bb04ca13404c3",
+                    "99d2a904893056cfe6a32c4d6ff238d69865579b7eebe97fa59ad42d8eed0c5e",
+                    "e0163649a3abcf74cb0627f87cff0cc5fe0b2606efb51c9f4354e214f02e5a82",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6aad3be6bf1135cb1e92826e91331829381162a02d704ecfd4dd1b032577e39a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "070f5435f73e767b58f397613c6bd89a257a17e0adf10d9c1ec16b8feee3c95d"
+            }
+        ]
+    }
+}

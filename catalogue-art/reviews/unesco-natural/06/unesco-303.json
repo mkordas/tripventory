@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-303",
+  "placeSha256": "a1e977d6352edd6b276163ca7625db382d036f724fe255a9c2ebf1ac473c5790",
+  "briefSha256": "cbcd902fbcef736473c0ff3b1168b1e5d0025bc2de23515f9361b67c3736145e",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:CATARATAS_DEL_IGUAZU._GARGANTA_DEL_DIABLO.jpg",
+      "title": "CATARATAS DEL IGUAZU. GARGANTA DEL DIABLO.jpg",
+      "author": "Nataliaeconomia2008",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "CATARATAS DEL IGUAZU. GARGANTA DEL DIABLO.jpg — Nataliaeconomia2008, CC BY-SA 4.0",
+      "features": [
+        "horseshoe lip of Devil’s Throat",
+        "angular overlook railing at the brink",
+        "torrents converging in rising spray"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iguazu_Falls_aerial_view_December_25_2026.jpg",
+      "title": "Iguazu Falls aerial view December 25 2026.jpg",
+      "author": "Dongmin03",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Iguazu Falls aerial view December 25 2026.jpg — Dongmin03, CC BY-SA 4.0",
+      "features": [
+        "horseshoe lip of Devil’s Throat",
+        "torrents converging in rising spray"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

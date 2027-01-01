@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1430",
+  "placeSha256": "f570a1e9308d91249a081a759ae90d0648e023d719705fba910363d515da1672",
+  "briefSha256": "73d6bd4dd6fbd8cf6fef996619170fc3555fc922c58028e5c3f471f192c0a037",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dead_Vlei%2C_Sossusvlei%2C_Namibia%2C_2018-08-06%2C_DD_086.jpg",
+      "title": "Dead Vlei, Sossusvlei, Namibia, 2018-08-06, DD 086.jpg",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dead Vlei, Sossusvlei, Namibia, 2018-08-06, DD 086.jpg — Diego Delso, CC BY-SA 4.0",
+      "features": [
+        "bare forked camel thorn",
+        "sweeping orange dune",
+        "pale dry pan"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Deadvlei_in_the_morning.JPG",
+      "title": "Deadvlei in the morning.JPG",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Deadvlei in the morning.JPG — Bjørn Christian Tørrissen, CC BY-SA 4.0",
+      "features": [
+        "sweeping orange dune",
+        "pale dry pan"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dead_Vlei_4.jpg",
+      "title": "Dead Vlei 4.jpg",
+      "author": "Olga Ernst & Hp.Baumeler",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dead Vlei 4.jpg — Olga Ernst & Hp.Baumeler, CC BY-SA 4.0",
+      "features": [
+        "sweeping orange dune",
+        "pale dry pan"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

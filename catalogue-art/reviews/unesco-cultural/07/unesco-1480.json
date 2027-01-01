@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1480",
+  "placeSha256": "003a010d513f602349a8cf8daac2df87487b06471eacc668d510397ed85dea3c",
+  "briefSha256": "110c1a7c064a204e064c06af7d9ecb39623be642d756963ea36981651ad3f7f3",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eros_Cinema_and_Cambatta_Building%2C_Mumbai.jpg",
+      "title": "Eros Cinema and Cambatta Building, Mumbai.jpg",
+      "author": "DesiBoy101",
+      "licence": "CC BY 4.0",
+      "attribution": "Eros Cinema and Cambatta Building, Mumbai.jpg — DesiBoy101, CC BY 4.0",
+      "features": [
+        "stepped Art Deco corner tower with a rounded ribbed crown",
+        "projecting entrance canopy",
+        "curving horizontal window bands on the wing"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Side_view_of_Eros_Cinema.jpg",
+      "title": "Side view of Eros Cinema.jpg",
+      "author": "DesiBoy101",
+      "licence": "CC BY 4.0",
+      "attribution": "Side view of Eros Cinema.jpg — DesiBoy101, CC BY 4.0",
+      "features": [
+        "stepped Art Deco corner tower with a rounded ribbed crown",
+        "projecting entrance canopy",
+        "curving horizontal window bands on the wing"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Eros_Cinema%2C_Churchgate%2C_Mumbai.jpg",
+      "title": "The Eros Cinema, Churchgate, Mumbai.jpg",
+      "author": "Harshil s mehta",
+      "licence": "CC BY 4.0",
+      "attribution": "The Eros Cinema, Churchgate, Mumbai.jpg — Harshil s mehta, CC BY 4.0",
+      "features": [
+        "stepped Art Deco corner tower with a rounded ribbed crown",
+        "projecting entrance canopy"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

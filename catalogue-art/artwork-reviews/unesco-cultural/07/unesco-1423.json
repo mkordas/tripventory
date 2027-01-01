@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1423",
+    "svgSha256": "6fe639b19ab8667559d3319d35f2ad25ed69b642c3aeb5608e9c6add0445c79d",
+    "placeSha256": "ea11e36c760b8f4638451c21ae917580b7d6dda66de0a3c360ef5aaec1a755e1",
+    "briefSha256": "96fd7ca59337f30bc76a349e88761e1515df7c84e92aa97e3e4bd8ec64a187f7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7ea56a267d56a90b0d383a9f0246e864aba3d984264e12ee5b725c648ef0b03a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8341836734693877,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "irregular dark dwelling entrances beneath a continuous rock shelf",
+            "eroded flutes between openings",
+            "low fieldstone walls"
+        ],
+        "notes": "Uneven dark entrances recede beneath one continuous shelf. Eroded flutes divide the openings behind broken low stone walls.",
+        "inputBinding": [
+            "6fe639b19ab8667559d3319d35f2ad25ed69b642c3aeb5608e9c6add0445c79d",
+            "ea11e36c760b8f4638451c21ae917580b7d6dda66de0a3c360ef5aaec1a755e1",
+            "96fd7ca59337f30bc76a349e88761e1515df7c84e92aa97e3e4bd8ec64a187f7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7ea56a267d56a90b0d383a9f0246e864aba3d984264e12ee5b725c648ef0b03a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic City of Yazd",
+                    "Pasargadae",
+                    "Cultural Landscape of Maymand",
+                    "The Persian Qanat",
+                    "Persepolis"
+                ],
+                "selectedCandidate": "Cultural Landscape of Maymand",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Cultural Landscape of Maymand",
+                "inputBinding": [
+                    "6fe639b19ab8667559d3319d35f2ad25ed69b642c3aeb5608e9c6add0445c79d",
+                    "ea11e36c760b8f4638451c21ae917580b7d6dda66de0a3c360ef5aaec1a755e1",
+                    "96fd7ca59337f30bc76a349e88761e1515df7c84e92aa97e3e4bd8ec64a187f7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7ea56a267d56a90b0d383a9f0246e864aba3d984264e12ee5b725c648ef0b03a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "454291aeab09ec3861a0b95d5b7819bf453900f09d83ed8e3896173efcc9284c"
+            }
+        ]
+    }
+}

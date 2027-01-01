@@ -154,7 +154,7 @@ sugarloaf-mountain|PEAK|BRA|-22.9486|-43.1566|396|Sugarloaf Mountain|Granite pea
 easter-island-moai|LANDMARK|CHL|-27.1258|-109.2869||Easter Island Moai|Monolithic statues of the Rapa Nui people.|pl=Moai z Wyspy Wielkanocnej;de=Moai der Osterinsel;es=Moáis de Isla de Pascua;fr=Moaï de l'île de Pâques;it=Moai dell'isola di Pasqua;pt=Moais da Ilha de Páscoa
 salar-de-uyuni|LANDMARK|BOL|-20.1338|-67.4891||Salar de Uyuni|Earth's largest salt flat, a mirror in the wet season.|pl=Salar de Uyuni;de=Salar de Uyuni;es=Salar de Uyuni;fr=Salar d'Uyuni;it=Salar de Uyuni;pt=Salar de Uyuni
 nazca-lines|LANDMARK|PER|-14.739|-75.13||Nazca Lines|Giant geoglyphs etched into the Peruvian desert.|pl=Linie z Nazca;de=Nazca-Linien;es=Líneas de Nazca;fr=Lignes de Nazca;it=Linee di Nazca;pt=Linhas de Nazca
-lake-titicaca|LAKE|PER,BOL|-15.8402|-69.3|3812|Lake Titicaca|High-altitude lake shared by Peru and Bolivia.|pl=Jezioro Titicaca;de=Titicacasee;es=Lago Titicaca;fr=Lac Titicaca;it=Lago Titicaca;pt=Lago Titicaca
+lake-titicaca|LANDMARK|PER,BOL|-15.8402|-69.3|3812|Lake Titicaca|High-altitude lake shared by Peru and Bolivia.|pl=Jezioro Titicaca;de=Titicacasee;es=Lago Titicaca;fr=Lac Titicaca;it=Lago Titicaca;pt=Lago Titicaca
 cartagena-old-town|LANDMARK|COL|10.4236|-75.5513||Cartagena Walled City|Colourful colonial port behind massive stone ramparts.|pl=Stare Miasto w Cartagenie;de=Altstadt von Cartagena;es=Ciudad amurallada de Cartagena;fr=Ville fortifiée de Carthagène;it=Città murata di Cartagena;pt=Cidade Murada de Cartagena
 pyramids-of-meroe|LANDMARK|SDN|16.9386|33.7486||Pyramids of Meroë|Steep Nubian pyramids of the Kushite kings.|pl=Piramidy w Meroe;de=Pyramiden von Meroe;es=Pirámides de Meroe;fr=Pyramides de Méroé;it=Piramidi di Meroe;pt=Pirâmides de Méroe
 lalibela|LANDMARK|ETH|12.0319|39.0472||Lalibela Rock Churches|Medieval churches hewn from solid volcanic rock.|pl=Kościoły skalne w Lalibeli;de=Felsenkirchen von Lalibela;es=Iglesias de Lalibela;fr=Églises de Lalibela;it=Chiese di Lalibela;pt=Igrejas de Lalibela
@@ -540,6 +540,8 @@ SET_DESCRIPTIONS = {
 }
 
 # Preserve historical illustration identities and explicitly bind newly authored curated assets.
+# These had an approved drawing under their UNESCO key before they joined a set, and keep that key.
+UNESCO_ILLUSTRATED = {"lake-baikal": "unesco-754", "west-lake": "unesco-1334"}
 LEGACY_ILLUSTRATED = {"machu-picchu", "petra", "taj-mahal", "angkor-wat", "colosseum", "iguazu-falls", "victoria-falls",
                       "grand-canyon", "great-wall", "sagrada-familia", "acropolis", "pyramids-giza", "matterhorn",
                       "torres-del-paine", "ha-long-bay", "eiffel-tower"}
@@ -784,7 +786,8 @@ def main():
                 places[r["slug"]] = r
             lines.append("\t".join([r["slug"], str(rank), r["cat"], r["countries"].replace(",", "|"),
                                     r["lat"], r["lon"], r["elev"],
-                                    f"sight-{r['slug']}" if r["slug"] in LEGACY_ILLUSTRATED else ""]))
+                                    UNESCO_ILLUSTRATED.get(r["slug"]) or (
+                                        f"sight-{r['slug']}" if r["slug"] in LEGACY_ILLUSTRATED else "")]))
         (sets_dir / f"{stem}.tsv").write_text("\n".join(lines) + "\n", encoding="utf8")
         manifest.append({
             "code": code,

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-kilauea",
+  "placeSha256": "4f27728c2673f565c0a121be8c6ba0b4d93c6592176cbff9c10522a11635f005",
+  "briefSha256": "b5840736fda877a2a6beb6e116c7491440cee9dc5ef99fa6f5f88b5edf7d404d",
+  "author": "Codex /root/south31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "409-001",
+    "rationale": "Mauna Loa and Kilauea Volcanoes — The two vents sit deep in the summit depression of Kīlauea."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Episode_4_of_Kilauea%27s_December_2024_eruption_2025-01-16.jpg",
+      "title": "Episode 4 of Kilauea's December 2024 eruption 2025-01-16.jpg",
+      "author": "USGS/K. Lynn",
+      "licence": "Public Domain",
+      "attribution": "Episode 4 of Kilauea's December 2024 eruption 2025-01-16.jpg — USGS/K. Lynn, Public Domain",
+      "features": [
+        "paired lava fountains on the floor of Halemaʻumaʻu",
+        "low broad caldera wall",
+        "dark crust crossed by a narrow glowing flow"
+      ],
+      "representativeComponent": "Mauna Loa and Kilauea Volcanoes",
+      "componentScope": "COMPONENT",
+      "componentRef": "409-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rainbow_and_eruption_of_Halema%60uma%60u_vent_at_Kilauea.jpg",
+      "title": "Rainbow and eruption of Halema`uma`u vent at Kilauea.jpg",
+      "author": "Brocken Inaglory",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Rainbow and eruption of Halema`uma`u vent at Kilauea.jpg — Brocken Inaglory, CC BY-SA 4.0",
+      "features": [
+        "low broad caldera wall"
+      ],
+      "representativeComponent": "Mauna Loa and Kilauea Volcanoes",
+      "componentScope": "COMPONENT",
+      "componentRef": "409-001"
+    }
+  ]
+}

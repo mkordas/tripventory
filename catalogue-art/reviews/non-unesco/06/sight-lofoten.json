@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-lofoten",
+  "placeSha256": "e0b80da8fafbe23326332fde184eb460a4341ad8e9e2c7c956e42e4f3eefd34d",
+  "briefSha256": "7599eeba757fbe13822577517fc27d098bf6ecc8158430d6c2dd043a8778bb22",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/peaks6",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hamn%C3%B8y_Reine_Moskenes_Lofoten_norway_tunliweb_02.jpg",
+      "title": "Hamnøy Reine Moskenes Lofoten norway tunliweb 02.jpg",
+      "author": "Svein-Magne Tunli - tunliweb.no",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hamnøy Reine Moskenes Lofoten norway tunliweb 02.jpg — Svein-Magne Tunli - tunliweb.no, CC BY-SA 4.0",
+      "features": [
+        "red gabled fishing cabins",
+        "steep twin rock shoulders",
+        "fjord waterline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hamn%C3%B8y%2C_Moskenes%C3%B8ya_-_Lofoten_Islands%2C_Norway.jpg",
+      "title": "Hamnøy, Moskenesøya - Lofoten Islands, Norway.jpg",
+      "author": "Stch2022",
+      "licence": "CC0",
+      "attribution": "Hamnøy, Moskenesøya - Lofoten Islands, Norway.jpg — Stch2022, CC0",
+      "features": [
+        "red gabled fishing cabins",
+        "steep twin rock shoulders",
+        "fjord waterline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hamnoey2016.jpg",
+      "title": "Hamnoey2016.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hamnoey2016.jpg — Bjørn Christian Tørrissen, CC BY-SA 4.0",
+      "features": [
+        "red gabled fishing cabins",
+        "fjord waterline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1314",
+  "placeSha256": "d472f0a8453b8c82a34234f1af346c6d909594679c8fdf8a3ee8af9ff82b19c2",
+  "briefSha256": "4eb6ae85c19ec7bf99428bd8c8e8bbe567367799c85f406cabaf643e8a80c208",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1314-001",
+    "rationale": "Key Planning Decision (PKB) Wadden Sea, part I — A harbour seal rests on sand exposed at low tide off Terschelling."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Phoca_vitulina_Terschelling.jpg",
+      "title": "Phoca vitulina Terschelling.jpg",
+      "author": "Mhaesen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Phoca vitulina Terschelling.jpg — Mhaesen, CC BY-SA 3.0",
+      "features": [
+        "harbour seal resting on a low sandbank",
+        "rounded head and folded foreflipper",
+        "shallow tidal water beside the bank"
+      ],
+      "representativeComponent": "Key Planning Decision (PKB) Wadden Sea, part I",
+      "componentScope": "COMPONENT",
+      "componentRef": "1314-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Common_seal_%28Phoca_vitulina%29_2.jpg",
+      "title": "Common seal (Phoca vitulina) 2.jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Common seal (Phoca vitulina) 2.jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "rounded head and folded foreflipper"
+      ],
+      "representativeComponent": "Key Planning Decision (PKB) Wadden Sea, part I",
+      "componentScope": "COMPONENT",
+      "componentRef": "1314-001"
+    }
+  ]
+}

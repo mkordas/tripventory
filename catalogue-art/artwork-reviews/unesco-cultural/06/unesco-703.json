@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-703",
+    "svgSha256": "f6d25110482f5dc3d398f1163580139b37d1dcb7bbbec5496f148064f336afe6",
+    "placeSha256": "76a7d217be2e5eeac93f5e45795c81128bb95e08f7bead05a349c65b4872e3c3",
+    "briefSha256": "568500f9356a63d46a076638aaa18782e4152de2dc87405773d48c530ccd42cc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "47dc1dabf36f64a9aa3900e85b2bdfbfcee5c854bd58a29a8e15179dda0e7d40",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8364928909952607,
+        "nearestArtKey": "unesco-1259",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rectangular red facade above white terraces",
+            "two small roof silhouettes",
+            "central vertical decorative band"
+        ],
+        "notes": "Two small upturned roofs crown the rectangular red block above the white terraces. A gold vertical band separates the two groups of windows at centre.",
+        "inputBinding": [
+            "f6d25110482f5dc3d398f1163580139b37d1dcb7bbbec5496f148064f336afe6",
+            "76a7d217be2e5eeac93f5e45795c81128bb95e08f7bead05a349c65b4872e3c3",
+            "568500f9356a63d46a076638aaa18782e4152de2dc87405773d48c530ccd42cc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "47dc1dabf36f64a9aa3900e85b2bdfbfcee5c854bd58a29a8e15179dda0e7d40",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-47a2b90b15a8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Forbidden City",
+                    "Temple of Heaven: an Imperial Sacrificial Altar in Beijing",
+                    "Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital",
+                    "Mountain Resort and its Outlying Temples, Chengde",
+                    "Great Wall of China"
+                ],
+                "selectedCandidate": "Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Mountain Resort and its Outlying Temples, Chengde",
+                "inputBinding": [
+                    "b605472d0ef57cc05ce12c7468075b1496ae46329ffbec432543c7ebc793fd76",
+                    "76a7d217be2e5eeac93f5e45795c81128bb95e08f7bead05a349c65b4872e3c3",
+                    "568500f9356a63d46a076638aaa18782e4152de2dc87405773d48c530ccd42cc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "47dc1dabf36f64a9aa3900e85b2bdfbfcee5c854bd58a29a8e15179dda0e7d40",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4d35beb091bde5ae1ac4e8419e243844a025d74d6127ff9ee7cebf829ce76b63"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Forbidden City",
+                    "Mountain Resort and its Outlying Temples, Chengde",
+                    "Great Wall of China",
+                    "Temple of Heaven: an Imperial Sacrificial Altar in Beijing",
+                    "Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital"
+                ],
+                "selectedCandidate": "Mountain Resort and its Outlying Temples, Chengde",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14b",
+                "testId": "g4-47a2b90b15a8",
+                "expectedAnswer": "Mountain Resort and its Outlying Temples, Chengde",
+                "inputBinding": [
+                    "f6d25110482f5dc3d398f1163580139b37d1dcb7bbbec5496f148064f336afe6",
+                    "76a7d217be2e5eeac93f5e45795c81128bb95e08f7bead05a349c65b4872e3c3",
+                    "568500f9356a63d46a076638aaa18782e4152de2dc87405773d48c530ccd42cc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "47dc1dabf36f64a9aa3900e85b2bdfbfcee5c854bd58a29a8e15179dda0e7d40",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e346ccb7acb654af1389f105d613a670b7d887f5d56af303ef281eab69d2a1dd"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-433",
+    "svgSha256": "f37d72ef51c877abd1ef2e6339ded5f2d47f171cad7a979a64088fb692116119",
+    "placeSha256": "ca4d5ba04e115438260c62710f4b6488f15f3ab331ec29cf0bb97bfc4ad248df",
+    "briefSha256": "1c96874e7dd91e8e0af029dd90a9cf66c40d628af3b15200a4df82610d3bf8cc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "403617a1f5d9d17475107030857d1419864cc447e2159326ab1b688b04abc760",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8009950248756219,
+        "nearestArtKey": "sight-sahara",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tall tapering round tower beside high earthen curtain",
+            "lower banded round tower",
+            "stepped outer walls"
+        ],
+        "notes": "The tall round tower narrows above the high curtain on the left. A shorter banded drum stands to the right behind descending outer walls.",
+        "inputBinding": [
+            "f37d72ef51c877abd1ef2e6339ded5f2d47f171cad7a979a64088fb692116119",
+            "ca4d5ba04e115438260c62710f4b6488f15f3ab331ec29cf0bb97bfc4ad248df",
+            "1c96874e7dd91e8e0af029dd90a9cf66c40d628af3b15200a4df82610d3bf8cc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "403617a1f5d9d17475107030857d1419864cc447e2159326ab1b688b04abc760",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient City of Qalhat",
+                    "Land of Frankincense",
+                    "Archaeological Sites of Bat, Al-Khutm and Al-Ayn",
+                    "Aflaj Irrigation Systems of Oman",
+                    "Bahla Fort"
+                ],
+                "selectedCandidate": "Bahla Fort",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Bahla Fort",
+                "inputBinding": [
+                    "f37d72ef51c877abd1ef2e6339ded5f2d47f171cad7a979a64088fb692116119",
+                    "ca4d5ba04e115438260c62710f4b6488f15f3ab331ec29cf0bb97bfc4ad248df",
+                    "1c96874e7dd91e8e0af029dd90a9cf66c40d628af3b15200a4df82610d3bf8cc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "403617a1f5d9d17475107030857d1419864cc447e2159326ab1b688b04abc760",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fa87bf23539ef7bc34dcc2ac88ec50bb50ed89f9ab69479700895e56071a91e0"
+            }
+        ]
+    }
+}

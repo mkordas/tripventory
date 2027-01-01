@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1256",
+  "placeSha256": "d145eaa2326c256f209a984cbab13d2813e32fbe49c465370fd045a9a4526f41",
+  "briefSha256": "fa4b13c39ec1c59bef679cb75316003e85f78d7a4e8ed36d6d68704b97834457",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bordeaux_place_de_la_bourse_with_tram.JPG",
+      "title": "Bordeaux place de la bourse with tram.JPG",
+      "author": "Phillip Maiwald (Nikopol)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bordeaux place de la bourse with tram.JPG — Phillip Maiwald (Nikopol), CC BY-SA 3.0",
+      "features": [
+        "curved roofline ending in a pedimented pavilion",
+        "cupola above the pavilion",
+        "inverted facade in the water mirror"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bordeaux_100_74.jpg",
+      "title": "Bordeaux 100 74.jpg",
+      "author": "FrDr",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bordeaux 100 74.jpg — FrDr, CC BY-SA 4.0",
+      "features": [
+        "curved roofline ending in a pedimented pavilion",
+        "cupola above the pavilion"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

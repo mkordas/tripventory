@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-498",
+  "placeSha256": "ad79781befe1895989b0a832f2fb942495e81f9f08bb27320f59d14197cdacd0",
+  "briefSha256": "e69a0b1d23e83954275248ca6632294a11ab5142a8b0f3516491a8f13d5c915c",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Angle_at_the_ribat_of_Sousse.jpg",
+      "title": "Angle at the ribat of Sousse.jpg",
+      "author": "David Stanley from Nanaimo, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "Angle at the ribat of Sousse.jpg — David Stanley from Nanaimo, Canada, CC BY 2.0",
+      "features": [
+        "cylindrical watchtower on a square corner",
+        "round crenellated bastion",
+        "projecting arched gateway"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ribat_of_Sousse_01.jpg",
+      "title": "Ribat of Sousse 01.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ribat of Sousse 01.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "cylindrical watchtower on a square corner"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-372",
+  "placeSha256": "c628174e42c1bcba821f8459f7eb0221a6d25bd3a28233d1d6ef1bf58c1b4c4a",
+  "briefSha256": "5bb778eaf38db185893d57ece642a5eb012c80556ab76e2f4c5c13bca08e59c0",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "372-001",
+    "rationale": "Studley Royal Park including the Ruins of Fountains Abbey (372bis-001; pinned 372-001) — The exposed arches and tall tower mark the abbey ruins within Studley Royal."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fountains_Abbey_view02_2005-08-27.jpg",
+      "title": "Fountains Abbey view02 2005-08-27.jpg",
+      "author": "User:Klaus with K",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fountains Abbey view02 2005-08-27.jpg — User:Klaus with K, CC BY-SA 3.0",
+      "features": [
+        "roofless church with an empty arched west window",
+        "square crenellated tower",
+        "low arcade"
+      ],
+      "representativeComponent": "Studley Royal Park including the Ruins of Fountains Abbey (372bis-001; pinned 372-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "372-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Studley_Royal_Park_-_Fountains_Abbey_-_02.jpg",
+      "title": "Studley Royal Park - Fountains Abbey - 02.jpg",
+      "author": "Benjamin Smith",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Studley Royal Park - Fountains Abbey - 02.jpg — Benjamin Smith, CC BY-SA 4.0",
+      "features": [
+        "square crenellated tower"
+      ],
+      "representativeComponent": "Studley Royal Park including the Ruins of Fountains Abbey (372bis-001; pinned 372-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "372-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fountains_Abbey_view_crop1_2005-08-27.jpg",
+      "title": "Fountains Abbey view crop1 2005-08-27.jpg",
+      "author": "Klaus with K",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fountains Abbey view crop1 2005-08-27.jpg — Klaus with K, CC BY-SA 3.0",
+      "features": [
+        "roofless church with an empty arched west window",
+        "low arcade"
+      ],
+      "representativeComponent": "Studley Royal Park including the Ruins of Fountains Abbey (372bis-001; pinned 372-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "372-001"
+    }
+  ]
+}

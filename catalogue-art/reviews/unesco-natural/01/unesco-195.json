@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-195",
+  "placeSha256": "7713068c96952d99e1c4fd0a31ae07461c41c26fad86e038de6704e8c7dc870b",
+  "briefSha256": "f4780e41ca621d4be642a36b0543f31cbc734d1ebb666d330c0ecbb67ecbc576",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hexaprotodon_liberiensis_in_Edinburgh_Zoo.JPG",
+      "title": "Hexaprotodon liberiensis in Edinburgh Zoo.JPG",
+      "author": "Bardrock",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hexaprotodon liberiensis in Edinburgh Zoo.JPG — Bardrock, CC BY-SA 3.0",
+      "features": [
+        "compact barrel body beneath a high rounded back",
+        "small ear above a lowered blunt muzzle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hexaprotodon_liberiensis_Lagos_Zoo_Portugal_%283%29.jpg",
+      "title": "Hexaprotodon liberiensis Lagos Zoo Portugal (3).jpg",
+      "author": "William Warby",
+      "licence": "CC BY 2.0",
+      "attribution": "Hexaprotodon liberiensis Lagos Zoo Portugal (3).jpg — William Warby, CC BY 2.0",
+      "features": [
+        "small ear above a lowered blunt muzzle",
+        "water lapping at the belly"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ZooPygmyHippo.jpg",
+      "title": "ZooPygmyHippo.jpg",
+      "author": "Ltshears",
+      "licence": "Public Domain",
+      "attribution": "ZooPygmyHippo.jpg — Ltshears, Public domain",
+      "features": [
+        "small ear above a lowered blunt muzzle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

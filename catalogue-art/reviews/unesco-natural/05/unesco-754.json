@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-754",
+  "placeSha256": "a9e2ca49f7740e44d783945f1a1240aff5cd1f380c6e20a08f3bde3b178815e8",
+  "briefSha256": "a07eaa8154e0e7bc89688ca33f7b1c0f2371951f1ae841abe6230ff1ca43b975",
+  "author": "Codex /root/east31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lake_Baikal_in_winter.jpg",
+      "title": "Lake Baikal in winter.jpg",
+      "author": "Sergey Pesterev",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lake Baikal in winter.jpg — Sergey Pesterev, CC BY-SA 4.0",
+      "features": [
+        "blue lake ice with intersecting fissures",
+        "rocky headland",
+        "rounded ridge behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%9B%D1%91%D0%B4_%D0%91%D0%B0%D0%B9%D0%BA%D0%B0%D0%BB%D0%B0.jpg",
+      "title": "Лёд Байкала.jpg",
+      "author": "Дмитрий Шипуля",
+      "licence": "Public Domain",
+      "attribution": "Лёд Байкала.jpg — Дмитрий Шипуля, Public Domain",
+      "features": [
+        "blue lake ice with intersecting fissures"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

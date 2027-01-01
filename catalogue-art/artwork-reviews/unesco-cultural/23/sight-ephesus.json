@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-ephesus",
+    "svgSha256": "fbf9047b04a0bd721bbbce3e9fdf6b4319078161d64284662f93c55b9e009b69",
+    "placeSha256": "70afb2ce852332f224a18ac6b7fafa11493da6c2d40c05fb0d1f102fe474827d",
+    "briefSha256": "447b7baa43bebbd530dd62eda585ed31ccde01672513a9a7038bbfeed004e598",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bbe327c5cc4a296eb810b9c81c5c6549ce03a87107f0e3bf29fed2b3c63f238f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.768141592920354,
+        "nearestArtKey": "unesco-359",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two tiers of paired columns",
+            "three broken pediment crowns above open windows",
+            "broad flight of steps"
+        ],
+        "notes": "Four lower column pairs support the upper paired order around three open bays. Three uneven pediment crowns and a wide stepped base preserve the facade rhythm.",
+        "inputBinding": [
+            "fbf9047b04a0bd721bbbce3e9fdf6b4319078161d64284662f93c55b9e009b69",
+            "70afb2ce852332f224a18ac6b7fafa11493da6c2d40c05fb0d1f102fe474827d",
+            "447b7baa43bebbd530dd62eda585ed31ccde01672513a9a7038bbfeed004e598",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bbe327c5cc4a296eb810b9c81c5c6549ce03a87107f0e3bf29fed2b3c63f238f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep curved banks of stone seating descending to the right",
+                    "two tiers of paired columns",
+                    "scalloped travertine shelves holding blue pools",
+                    "two complete Ionic columns with scroll capitals",
+                    "long grassy arena cupped by curved stone seating"
+                ],
+                "selectedCandidate": "two tiers of paired columns",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "two tiers of paired columns",
+                "inputBinding": [
+                    "fbf9047b04a0bd721bbbce3e9fdf6b4319078161d64284662f93c55b9e009b69",
+                    "70afb2ce852332f224a18ac6b7fafa11493da6c2d40c05fb0d1f102fe474827d",
+                    "447b7baa43bebbd530dd62eda585ed31ccde01672513a9a7038bbfeed004e598",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bbe327c5cc4a296eb810b9c81c5c6549ce03a87107f0e3bf29fed2b3c63f238f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "350e9a4d4c4ae27106920760cde495ac2282ff584516779633ea1fe76201becf"
+            }
+        ]
+    }
+}

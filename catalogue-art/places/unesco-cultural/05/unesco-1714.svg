@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="crimson,teal">
+  <g id="backdrop">
+    <path class="t-light" d="M3 48L15 43L23 46L37 39L54 45L73 40L79 46L92 41V70L79 85H18L3 72Z"/>
+    <path class="t-mid" d="M5 56L16 50L23 56L44 57L75 53L81 47L93 52V67H6Z"/>
+    <path class="t-shade" d="M4 55L15 48L24 54L16 53L6 58ZM73 53L82 46L91 50L82 49Z"/>
+    <path class="t-foliage" d="M4 70Q2 54 11 55Q10 46 23 48L41 72L13 79ZM56 72L75 45Q89 43 87 55Q97 59 89 70L85 78Z"/>
+    <path class="t-ink" d="M24 82L37 69L19 79L12 85ZM72 84L59 69L78 81L85 86Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a1" d="M24 56V36H72V56ZM27 35V20H69V35Z"/>
+    <path class="t-mid" d="M27 21H69V32H27Z"/>
+    <path class="t-ink" d="M21 18Q33 21 32 9H64Q63 21 75 18L70 23H26ZM18 29Q30 32 30 25H66Q66 32 78 29L72 34H24ZM17 39Q27 40 27 35H69Q69 40 79 39L74 43H22Z"/>
+    <path class="t-light" d="M43 56V51Q48 43 53 51V56ZM29 56V52Q32 47 35 52V56ZM61 56V52Q64 47 67 52V56Z"/>
+    <path class="t-ink" d="M30 54H66V58H30Z"/>
+    <path class="t-a1" d="M33 58H63V67H33Z"/>
+    <path class="t-paper" d="M36 67V64Q38 60 41 64V67ZM45 67V63Q48 58 51 63V67ZM55 67V64Q58 60 60 64V67Z"/>
+    <path class="t-shade" d="M34 67H62L73 87H22Z"/>
+    <path class="t-foliage" d="M10 76Q7 64 14 64Q8 55 18 55Q18 47 26 50Q31 51 30 59Q37 60 33 68ZM63 68Q60 57 67 56Q65 49 73 48Q82 48 80 57Q89 55 85 65Q91 69 84 78Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-paper" d="M31 24h2v4h-2ZM36 24h2v4h-2ZM41 24h2v4h-2ZM46 24h2v4h-2ZM51 24h2v4h-2ZM56 24h2v4h-2ZM61 24h2v4h-2ZM66 24h2v4h-2Z"/>
+    <path class="t-ink" d="M35 23H37V29H35ZM46 23H49V29H46ZM59 23H61V29H59Z"/>
+    <path class="t-mid" d="M22 53L23 62L31 59L22 69L19 68ZM76 52L72 65L79 60L77 68L69 66Z"/>
+    <path class="t-light" d="M34 77L39 69L42 69L45 67L36 84L25 84ZM62 77L57 69L54 69L51 67L60 84H71Z"/>
+    <path class="t-shade" d="M33 12H63L68 17H28ZM29 35H34V39H29ZM38 35H43V39H38ZM52 35H57V39H52ZM62 35H67V39H62Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a2" d="M23 20H73L70 23H26ZM19 30L25 32H71L77 30L73 35H23ZM20 41H76L74 44H22ZM27 55L32 53H64L69 55L65 59H31Z"/>
+  </g>
+</svg>

@@ -767,7 +767,8 @@ internal fun EntityDetailPage(
                                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
                                                     Text(
-                                                        entityKindLabel(card, strings), style = MaterialTheme.typography.labelMedium,
+                                                        entityKindLabel(card.entityType, card.categoryCode, strings, heroKey),
+                                                        style = MaterialTheme.typography.labelMedium,
                                                         color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                                                     )
                                                 }
@@ -966,15 +967,18 @@ private fun VisitEpisodeDto.asTimelineEntry(placeName: String) = VisitTimelineEn
     startsOn = startsOn, endsOn = endsOn, precision = precision, source = source, confidence = "CONFIRMED", notes = notes
 )
 
-private val KNOWN_CATEGORIES = setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE", "RIVER", "LAKE")
-
 /** Attractions show their subcategory (Mountain, Waterfall, ...); everything else keeps its canonical type name. */
 internal fun entityKindLabel(card: EntityDetailDto, strings: io.tripventory.compose.UiStrings): String =
-    entityKindLabel(card.entityType, card.categoryCode, strings)
+    entityKindLabel(card.entityType, card.categoryCode, strings, card.artKey)
 
-internal fun entityKindLabel(entityType: String, categoryCode: String?, strings: io.tripventory.compose.UiStrings): String {
-    val category = categoryCode?.takeIf { entityType == "ATTRACTION" && it in KNOWN_CATEGORIES }
-    return strings.text(category?.let { UiTextEntity.CATEGORY_PREFIX + it.lowercase() } ?: entityTypeKey(entityType))
+internal fun entityKindLabel(
+    entityType: String,
+    categoryCode: String?,
+    strings: io.tripventory.compose.UiStrings,
+    artKey: String? = null,
+): String {
+    if (entityType == "ATTRACTION") attractionCategoryLabel(categoryCode, artKey, strings)?.let { return it }
+    return strings.text(entityTypeKey(entityType))
 }
 
 private fun insideKey(type: String) = when (type) {

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-135",
+    "svgSha256": "3f366b8d38c394effb27b2d55286b298a7ea655a60dc8e94f29e1235cbcd11d1",
+    "placeSha256": "c515f1b2e88250ac39b16b5e500e39e0b68973f1b0f1701a02979c7c09bdb8c9",
+    "briefSha256": "eda6fde64add50804f9ee45178d7a115eb3f659cf07f3a69db84d4f0a34b1607",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5a39576481a25a24a5c0f173fe4cbea9a140ccbd5c991b59ce046b15d2ce847b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8315789473684211,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low waterfront parapet with projecting cannon barrels",
+            "small domed sentry box",
+            "wooded hill behind the battery"
+        ],
+        "notes": "Green tree crowns now trace the hill across the water. Two projecting cannon barrels line the low parapet beside a small domed sentry box.",
+        "inputBinding": [
+            "3f366b8d38c394effb27b2d55286b298a7ea655a60dc8e94f29e1235cbcd11d1",
+            "c515f1b2e88250ac39b16b5e500e39e0b68973f1b0f1701a02979c7c09bdb8c9",
+            "eda6fde64add50804f9ee45178d7a115eb3f659cf07f3a69db84d4f0a34b1607",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5a39576481a25a24a5c0f173fe4cbea9a140ccbd5c991b59ce046b15d2ce847b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Santa Bárbara tower with projecting covered balcony",
+                    "large weathered stone sphere",
+                    "low waterfront parapet with projecting cannon barrels",
+                    "tapering yellow clock tower with a pointed cap",
+                    "tall square roofless cathedral tower"
+                ],
+                "selectedCandidate": "low waterfront parapet with projecting cannon barrels",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "low waterfront parapet with projecting cannon barrels",
+                "inputBinding": [
+                    "3f366b8d38c394effb27b2d55286b298a7ea655a60dc8e94f29e1235cbcd11d1",
+                    "c515f1b2e88250ac39b16b5e500e39e0b68973f1b0f1701a02979c7c09bdb8c9",
+                    "eda6fde64add50804f9ee45178d7a115eb3f659cf07f3a69db84d4f0a34b1607",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5a39576481a25a24a5c0f173fe4cbea9a140ccbd5c991b59ce046b15d2ce847b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4e65611abde657d23e7eb256c5b32d0899340be3697a2f36bceb69417ab3310e"
+            }
+        ]
+    }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1497",
+  "placeSha256": "834c5485b2dc85a999da73eeace64847715db0238f2fbf8b8e6f5bed2365dc25",
+  "briefSha256": "546e13bab891cca20c50c7bfb31ca333615f0a591185e6b0a112d9cd87f81269",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ediacaran_fossils_Mistaken_Point_Newfoundland.jpg",
+      "title": "Ediacaran fossils Mistaken Point Newfoundland.jpg",
+      "author": "Alicejmichel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ediacaran fossils Mistaken Point Newfoundland.jpg — Alicejmichel, CC BY-SA 4.0",
+      "features": [
+        "spindle-shaped rangeomorph impression",
+        "two ranks of branching ridges",
+        "fine fractures around the fossil"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Spindle.jpg",
+      "title": "Spindle.jpg",
+      "author": "Mistakenpoint",
+      "licence": "CC BY 3.0",
+      "attribution": "Spindle.jpg — Mistakenpoint, CC BY 3.0",
+      "features": [
+        "spindle-shaped rangeomorph impression",
+        "two ranks of branching ridges",
+        "fine fractures around the fossil"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

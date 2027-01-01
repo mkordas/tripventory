@@ -5,7 +5,7 @@ lake-victoria	3	LAKE	TZA|UGA|KEN	-1.0000	33.0000
 lake-huron	4	LAKE	CAN|USA	44.5926	-82.7563		
 lake-michigan	5	LAKE	USA	44.0079	-86.7565		
 lake-tanganyika	6	LAKE	TZA|COD|BDI|ZMB	-6.1000	29.5000		
-lake-baikal	7	LAKE	RUS	53.3028	108.0047		
+lake-baikal	7	LAKE	RUS	53.3028	108.0047		unesco-754
 great-bear-lake	8	LAKE	CAN	66.0000	-121.0000		
 lake-malawi	9	LAKE	MWI|MOZ|TZA	-12.1833	34.3667		
 great-slave-lake	10	LAKE	CAN	61.6667	-114.0000		
@@ -17,7 +17,7 @@ lake-balkhash	15	LAKE	KAZ	46.5408	74.8789
 lake-onega	16	LAKE	RUS	61.6906	35.6556		
 lake-eyre	17	LAKE	AUS	-28.6667	137.1667		
 lake-volta	18	LAKE	GHA	7.4000	0.2000		
-lake-titicaca	19	LAKE	PER|BOL	-15.8402	-69.3	3812	
+lake-titicaca	19	LANDMARK	PER|BOL	-15.8402	-69.3	3812	
 lake-nicaragua	20	LAKE	NIC	11.5742	-85.3563		
 lake-athabasca	21	LAKE	CAN	59.2667	-109.4500		
 reindeer-lake	22	LAKE	CAN	57.2500	-102.2503		
@@ -61,7 +61,7 @@ lake-tana	59	LAKE	ETH	12.0000	37.2500
 volgograd-reservoir	60	LAKE	RUS	50.2671	45.7614		
 amadjuak-lake	61	LAKE	CAN	64.9833	-71.1833		
 lake-bangweulu	62	LAKE	ZMB	-11.0833	29.7500		
-aydar-lake	63	LAKE	UZB|KAZ	40.9167	66.7500		
+aydar-lake	63	LAKE	UZB	40.9167	66.7500		
 tucurui	64	LAKE	BRA	-4.2000	-49.6000		
 dongting-lake	65	LAKE	CHN	28.9203	112.2173		
 robert-bourassa	66	LAKE	CAN	53.7500	-77.0000		

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1090",
+  "placeSha256": "581e56e752928f302c5eea64d209d455ad29df538822fc88731b0293967fa4ba",
+  "briefSha256": "c211c57f07cc531267630e9cea303b0431a1c7f6f6aafa341ebd1912a32319bf",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pachypleurosauridae_-_Serpianosaurus_mirigiolensis.JPG",
+      "title": "Pachypleurosauridae - Serpianosaurus mirigiolensis.JPG",
+      "author": "Hectonichus",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pachypleurosauridae - Serpianosaurus mirigiolensis.JPG — Hectonichus, CC BY-SA 3.0",
+      "features": [
+        "curved Serpianosaurus skeleton with long neck and tapering tail",
+        "four splayed limbs beside rib cage",
+        "rock matrix around the bones"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Serpianosaurus_mirigiolensis_-_Besano_Formation_-_Museo_Civico_di_Storia_Naturale_di_Milano.jpg",
+      "title": "Serpianosaurus mirigiolensis - Besano Formation - Museo Civico di Storia Naturale di Milano.jpg",
+      "author": "DagdaMor",
+      "licence": "CC BY 4.0",
+      "attribution": "Serpianosaurus mirigiolensis - Besano Formation - Museo Civico di Storia Naturale di Milano.jpg — DagdaMor, CC BY 4.0",
+      "features": [
+        "curved Serpianosaurus skeleton with long neck and tapering tail",
+        "four splayed limbs beside rib cage",
+        "rock matrix around the bones"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

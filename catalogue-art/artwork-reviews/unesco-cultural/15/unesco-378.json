@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-378",
+    "svgSha256": "7dc6e15074438a2b5f5dc12d70e3b5640b2f645075076e4a903c75378b7e66cb",
+    "placeSha256": "21fa0c323062a513b0e7e3f69d1b74d145d8ac8db61493513262e2194059416d",
+    "briefSha256": "4537e6a994e1ffbdf1791c63aee095fd87bba5ea841ab459b36148e0842949a3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "123ac150f70e8995cb00091a44d31f3f3d8833e34c1e2a49ac18f71d12842165",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8463302752293578,
+        "nearestArtKey": "unesco-26",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square brick tower with paired double bell openings",
+            "bands of geometric tilework and interlacing arches",
+            "crenellated rim"
+        ],
+        "notes": "The square brick shaft carries two pairs of bell arches under a crenellated parapet. Diamond tiles and an interlaced arch band span the front.",
+        "inputBinding": [
+            "7dc6e15074438a2b5f5dc12d70e3b5640b2f645075076e4a903c75378b7e66cb",
+            "21fa0c323062a513b0e7e3f69d1b74d145d8ac8db61493513262e2194059416d",
+            "4537e6a994e1ffbdf1791c63aee095fd87bba5ea841ab459b36148e0842949a3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "123ac150f70e8995cb00091a44d31f3f3d8833e34c1e2a49ac18f71d12842165",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stacked projecting wooden balconies on a tall house",
+                    "scooped granite shelter beneath a projecting brow",
+                    "square brick tower with paired double bell openings",
+                    "pair of broad projecting towers with overhanging crowns",
+                    "helical stone shafts branching directly into vault ribs"
+                ],
+                "selectedCandidate": "square brick tower with paired double bell openings",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "square brick tower with paired double bell openings",
+                "inputBinding": [
+                    "7dc6e15074438a2b5f5dc12d70e3b5640b2f645075076e4a903c75378b7e66cb",
+                    "21fa0c323062a513b0e7e3f69d1b74d145d8ac8db61493513262e2194059416d",
+                    "4537e6a994e1ffbdf1791c63aee095fd87bba5ea841ab459b36148e0842949a3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "123ac150f70e8995cb00091a44d31f3f3d8833e34c1e2a49ac18f71d12842165",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b3a4e8cb8264163ac23d86b60f0b8d7398c3bc1d4e44f2872ba31a0304813ef4"
+            }
+        ]
+    }
+}

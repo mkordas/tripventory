@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1591",
+  "placeSha256": "8734aa5df47ae00a7abc7f1ba1b15414326454f72fb670bc0abda3a7a80b237f",
+  "briefSha256": "39766b54bb28a91bcdc4bd01760a99bf9b93d8d6c745616ed1fa7d243fb432c8",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Migratory shorebird habitat across Getbol — The spoon-shaped bill evokes the role of Getbol in shorebird migration."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eurynorhynchus_pygmeus_2_-_Pak_Thale.jpg",
+      "title": "Eurynorhynchus pygmeus 2 - Pak Thale.jpg",
+      "author": "JJ Harrison (https://www.jjharrison.com.au/)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Eurynorhynchus pygmeus 2 - Pak Thale.jpg — JJ Harrison (https://www.jjharrison.com.au/), CC BY-SA 3.0",
+      "features": [
+        "spoon-billed sandpiper with flattened expanded bill tip",
+        "short legs and mottled back"
+      ],
+      "representativeComponent": "Migratory shorebird habitat across Getbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eurynorhynchus_pygmeusIbis1869P012AA.jpg",
+      "title": "Eurynorhynchus pygmeusIbis1869P012AA.jpg",
+      "author": "John Gerrard Keulemans",
+      "licence": "Public Domain",
+      "attribution": "Eurynorhynchus pygmeusIbis1869P012AA.jpg — John Gerrard Keulemans, Public domain",
+      "features": [
+        "spoon-billed sandpiper with flattened expanded bill tip",
+        "short legs and mottled back"
+      ],
+      "representativeComponent": "Migratory shorebird habitat across Getbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%EA%B3%A0%EC%B0%BD%EA%B0%AF%EB%B2%8C.jpg",
+      "title": "고창갯벌.jpg",
+      "author": "Seungh",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "고창갯벌.jpg — Seungh, CC BY-SA 3.0",
+      "features": [
+        "shallow runnels across tidal mud"
+      ],
+      "representativeComponent": "Migratory shorebird habitat across Getbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

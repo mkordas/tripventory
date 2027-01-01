@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-484",
+    "svgSha256": "e775cf04810aa7c1e5f1a0a65bda53050e503dfb640dd87ea11f374e766dcfbd",
+    "placeSha256": "4999132cb696523b18eb6620d1dd2ade04249ed932efbc2fa529cf688369d57c",
+    "briefSha256": "b608591225b8257c48429285207998498156abafcedf7c80b6ea58b1873d1022",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "67b7a66d3f156145ea382fa7635af43dece801f463e5749b7478cbd1622f2e29",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8480176211453745,
+        "nearestArtKey": "unesco-958",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall square pillar tomb with broad flat cap and block base",
+            "shorter vaulted sarcophagus on a pedestal",
+            "stepped stone seating"
+        ],
+        "notes": "The square pillar on the right carries a broad flat cap above a block footing. A lower vaulted tomb stands left beside curving seat tiers.",
+        "inputBinding": [
+            "e775cf04810aa7c1e5f1a0a65bda53050e503dfb640dd87ea11f374e766dcfbd",
+            "4999132cb696523b18eb6620d1dd2ade04249ed932efbc2fa529cf688369d57c",
+            "b608591225b8257c48429285207998498156abafcedf7c80b6ea58b1873d1022",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "67b7a66d3f156145ea382fa7635af43dece801f463e5749b7478cbd1622f2e29",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall square pillar tomb with broad flat cap and block base",
+                    "scalloped travertine shelves holding blue pools",
+                    "two complete Ionic columns with scroll capitals",
+                    "long grassy arena cupped by curved stone seating",
+                    "two tiers of paired columns"
+                ],
+                "selectedCandidate": "tall square pillar tomb with broad flat cap and block base",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "tall square pillar tomb with broad flat cap and block base",
+                "inputBinding": [
+                    "e775cf04810aa7c1e5f1a0a65bda53050e503dfb640dd87ea11f374e766dcfbd",
+                    "4999132cb696523b18eb6620d1dd2ade04249ed932efbc2fa529cf688369d57c",
+                    "b608591225b8257c48429285207998498156abafcedf7c80b6ea58b1873d1022",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "67b7a66d3f156145ea382fa7635af43dece801f463e5749b7478cbd1622f2e29",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e0dd0396e042746d9d6044959175d821c0cd17983e72d96da015a6bd84184cb3"
+            }
+        ]
+    }
+}

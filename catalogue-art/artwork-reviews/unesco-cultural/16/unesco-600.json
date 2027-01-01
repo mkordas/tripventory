@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-600",
+    "svgSha256": "df36f26d6d773098d3079ce5be43d0c6fb51f53c14a51b38f7b4c2d51d97aac2",
+    "placeSha256": "604c7e3844e8e947af3ef37b0d865fcee5785ad5f65a13963d463ad4fce2a434",
+    "briefSha256": "02ee870b19b6c2524014c02598f6fcb966c695815a8b8a9b62b8571b80cb4c9f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cf40cc7cb38980c683df256e837bdd9664013d5ef5a24f7fa5a57be37aea6f20",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6437908496732027,
+        "nearestArtKey": "sight-great-victoria-desert",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "five broad stone arches over the Seine",
+            "rounded balconies above projecting piers",
+            "masonry quay"
+        ],
+        "notes": "Five broad arches cross the river. Four rounded balcony projections cap the projecting piers and a short masonry quay overlaps the left end.",
+        "inputBinding": [
+            "df36f26d6d773098d3079ce5be43d0c6fb51f53c14a51b38f7b4c2d51d97aac2",
+            "604c7e3844e8e947af3ef37b0d865fcee5785ad5f65a13963d463ad4fce2a434",
+            "02ee870b19b6c2524014c02598f6fcb966c695815a8b8a9b62b8571b80cb4c9f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cf40cc7cb38980c683df256e837bdd9664013d5ef5a24f7fa5a57be37aea6f20",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Palace of Versailles",
+                    "Louvre Museum",
+                    "Eiffel Tower",
+                    "Notre-Dame de Paris",
+                    "Paris, Banks of the Seine"
+                ],
+                "selectedCandidate": "Paris, Banks of the Seine",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Paris, Banks of the Seine",
+                "inputBinding": [
+                    "df36f26d6d773098d3079ce5be43d0c6fb51f53c14a51b38f7b4c2d51d97aac2",
+                    "604c7e3844e8e947af3ef37b0d865fcee5785ad5f65a13963d463ad4fce2a434",
+                    "02ee870b19b6c2524014c02598f6fcb966c695815a8b8a9b62b8571b80cb4c9f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cf40cc7cb38980c683df256e837bdd9664013d5ef5a24f7fa5a57be37aea6f20",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3bc5301eb989b2276b80534d115d1cfcbcc9f5fbd4f05b2adc4d76264458010c"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-38",
+    "svgSha256": "63f57859aaa85d8f9265aebd9b3671fbb2b5f44f00e0163c93bda29d4fe851eb",
+    "placeSha256": "577b7181d411ff085665c479cbfbe20bab4ef9039af9f419d17e85d02a3d7d6c",
+    "briefSha256": "97ae2f59e74a7412b275c8c2e2b58255232143ba52976e13e37ba2685ab7842f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "598004c962215d3dd2f28045caa29902a014ff85af0748677bdf7516a73b4685",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.839572192513369,
+        "nearestArtKey": "unesco-1255",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "elliptical amphitheatre with a broad breach",
+            "three tiers of arches",
+            "exposed arena floor"
+        ],
+        "notes": "Three curved ranks of arches follow the far side of the ellipse. A broad gap in the near wall reveals the long arena floor.",
+        "inputBinding": [
+            "63f57859aaa85d8f9265aebd9b3671fbb2b5f44f00e0163c93bda29d4fe851eb",
+            "577b7181d411ff085665c479cbfbe20bab4ef9039af9f419d17e85d02a3d7d6c",
+            "97ae2f59e74a7412b275c8c2e2b58255232143ba52976e13e37ba2685ab7842f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "598004c962215d3dd2f28045caa29902a014ff85af0748677bdf7516a73b4685",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kairouan",
+                    "Amphitheatre of El Jem",
+                    "Medina of Tunis",
+                    "Medina of Sousse",
+                    "Djerba: Testimony to a settlement pattern in an island territory"
+                ],
+                "selectedCandidate": "Amphitheatre of El Jem",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Amphitheatre of El Jem",
+                "inputBinding": [
+                    "63f57859aaa85d8f9265aebd9b3671fbb2b5f44f00e0163c93bda29d4fe851eb",
+                    "577b7181d411ff085665c479cbfbe20bab4ef9039af9f419d17e85d02a3d7d6c",
+                    "97ae2f59e74a7412b275c8c2e2b58255232143ba52976e13e37ba2685ab7842f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "598004c962215d3dd2f28045caa29902a014ff85af0748677bdf7516a73b4685",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "002e799187a74097d364e4a5e532c5bab3656265388d172705b2110a7a86d567"
+            }
+        ]
+    }
+}

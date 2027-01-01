@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-347",
+  "placeSha256": "4f348e617b3aeda786dedb0d9ee868e61e0f65cdfe9ff06d5c496ec48bab62ea",
+  "briefSha256": "139dd64c5e3aba860271ab794840435314ee1f8d9e317943a32e3cc9e9d9a357",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "347-001",
+    "rationale": "Historic Centre of Santiago de Compostela (347-001), Obradoiro façade — Two richly staged towers frame a luminous window above the stair landing."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Santiago_cathedral_2021.jpg",
+      "title": "Santiago cathedral 2021.jpg",
+      "author": "Fernando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Santiago cathedral 2021.jpg — Fernando, CC BY-SA 4.0",
+      "features": [
+        "twin stepped Baroque towers with narrow lanterns",
+        "high arched central window beneath a curved crest",
+        "broad double stair"
+      ],
+      "representativeComponent": "Historic Centre of Santiago de Compostela (347-001), Obradoiro façade",
+      "componentScope": "COMPONENT",
+      "componentRef": "347-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Santiago_Compostela_Cathedral_2023_-_Obradoiro_at_Dusk.jpg",
+      "title": "Santiago Compostela Cathedral 2023 - Obradoiro at Dusk.jpg",
+      "author": "Fernando Pascullo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Santiago Compostela Cathedral 2023 - Obradoiro at Dusk.jpg — Fernando Pascullo, CC BY-SA 4.0",
+      "features": [
+        "twin stepped Baroque towers with narrow lanterns",
+        "high arched central window beneath a curved crest",
+        "broad double stair"
+      ],
+      "representativeComponent": "Historic Centre of Santiago de Compostela (347-001), Obradoiro façade",
+      "componentScope": "COMPONENT",
+      "componentRef": "347-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Santiago-Cathedral-St-James.jpg",
+      "title": "Santiago-Cathedral-St-James.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Santiago-Cathedral-St-James.jpg — Bjørn Christian Tørrissen, CC BY-SA 4.0",
+      "features": [
+        "high arched central window beneath a curved crest"
+      ],
+      "representativeComponent": "Historic Centre of Santiago de Compostela (347-001), Obradoiro façade",
+      "componentScope": "COMPONENT",
+      "componentRef": "347-001"
+    }
+  ]
+}

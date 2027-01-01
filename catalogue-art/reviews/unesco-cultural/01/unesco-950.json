@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-950",
+  "placeSha256": "4c96b687cd2c72e645cb70b15d37f00b41d89bc0bd5411c95546bf60ec9dc82a",
+  "briefSha256": "ee136b8ab603cec4e1a9029ea803782647364b5919e1a1e56568b144bab729a9",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/coast9",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Madagascar_Rova_ambohimanga_house_of_andrianampoinimerina.JPG",
+      "title": "Madagascar Rova ambohimanga house of andrianampoinimerina.JPG",
+      "author": "Lemurbaby",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Madagascar Rova ambohimanga house of andrianampoinimerina.JPG — Lemurbaby, CC BY-SA 3.0",
+      "features": [
+        "dark timber royal house",
+        "steep thatched roof with crossed finials",
+        "stone courtyard under a large tree"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Madagascar_Rova_ambohimanga_queen_summer_palace_and_Andrianampoinimerina_house.JPG",
+      "title": "Madagascar Rova ambohimanga queen summer palace and Andrianampoinimerina house.JPG",
+      "author": "Lemurbaby",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Madagascar Rova ambohimanga queen summer palace and Andrianampoinimerina house.JPG — Lemurbaby, CC BY-SA 3.0",
+      "features": [
+        "dark timber royal house",
+        "steep thatched roof with crossed finials"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ambohimanga_18.jpg",
+      "title": "Ambohimanga 18.jpg",
+      "author": "Olivier Lejade",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Ambohimanga 18.jpg — Olivier Lejade, CC BY-SA 2.0",
+      "features": [
+        "stone courtyard under a large tree"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
