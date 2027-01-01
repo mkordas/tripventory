@@ -965,23 +965,13 @@ abstract class WebE2ESupport {
     }
 
     /** Material's 48dp accessible target can surround a shorter outlined button.
-     * Require the actual continuous rim even when the touch target adds vertical padding. */
+     * Require the actual continuous rim, with bounded reframing if the page shifts after scrolling. */
     protected fun Locator.requirePaintedStoryShare(): PaintBounds {
         scrollComposeInMainList(minimumStableMillis = 350L)
         check(isEnabled()) { "Story share action is disabled: $this" }
-        return requireStablePaintedBounds(paintReady = { image ->
-            (0..image.height / 6).any { inset ->
-                hasStoryShareOutline(image.getSubimage(0, inset, image.width, image.height - 2 * inset))
-            }
-        })
-    }
-
-    /** A 48dp accessible target can surround a shorter outlined button. */
-    protected fun Locator.requirePaintedStoryShare(): PaintBounds {
-        check(isEnabled()) { "Story share action is disabled: $this" }
         return requireStablePaintedBounds(reframeOnShift = true, paintReady = { image ->
             (0..image.height / 6).any { inset ->
-                hasOverviewDisclosureOutline(image.getSubimage(0, inset, image.width, image.height - 2 * inset))
+                hasStoryShareOutline(image.getSubimage(0, inset, image.width, image.height - 2 * inset))
             }
         })
     }
