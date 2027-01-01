@@ -13,6 +13,9 @@ Base path `/api/v1/public/web/founder`. Query `lang=en|pl`. Responses are `no-ca
 | `GET /places/{id}` | Live texts, labels and valid facts for one place. Empty when there are none |
 | `GET /collections/{slug}`, `/journeys/{slug}`, `/stories/{slug}` | Live edition, or 404 |
 
+Stops carry an optional `point`, `artKey` and `categoryCode`, and profile listings carry up to 24 `cover` points. They are
+catalogue positions of public places, never positions recorded by a device.
+
 ## Signed-in traveller
 
 Responses are `private, no-store`.

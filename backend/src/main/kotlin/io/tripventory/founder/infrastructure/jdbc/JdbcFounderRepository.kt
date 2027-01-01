@@ -1,8 +1,10 @@
 package io.tripventory.founder.infrastructure.jdbc
 
 import io.tripventory.common.ConflictException
+import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.shared.api.FounderFactDto
 import io.tripventory.shared.api.FounderMarkKind
+import io.tripventory.shared.api.FounderPointDto
 import io.tripventory.shared.api.FounderSubjectKind
 import io.tripventory.shared.api.FounderTextDto
 import io.tripventory.shared.api.FounderTextField
@@ -30,6 +32,7 @@ data class FounderStop(val position: Int, val geoEntityId: UUID, val day: Int?)
 data class FounderMark(val geoEntityId: UUID, val kind: FounderMarkKind, val month: LocalDate?)
 data class FounderFact(val id: UUID, val geoEntityId: UUID, val fact: FounderFactDto)
 data class FounderEntity(val id: UUID, val entityType: String, val active: Boolean)
+data class FounderLook(val point: FounderPointDto?, val artKey: String?, val categoryCode: String?)
 data class StoredPlan(val id: UUID, val title: String, val startsOn: LocalDate, val digest: String)
 
 @Repository
@@ -217,6 +220,20 @@ class JdbcFounderRepository(private val jdbc: JdbcTemplate) {
         "SELECT id, entity_type, lifecycle_status FROM geo_entity WHERE id = ANY(?)",
         { rs, _ -> FounderEntity(rs.getObject(1, UUID::class.java), rs.getString(2), rs.getString(3) == "ACTIVE") }, ids.toTypedArray(),
     ).associateBy { it.id }
+
+    /** How each place looks on a page: its catalogue position, artwork and category. */
+    fun looks(ids: Collection<UUID>): Map<UUID, FounderLook> = if (ids.isEmpty()) emptyMap() else jdbc.query(
+        """SELECT e.id, ST_Y(g.point) AS latitude, ST_X(g.point) AS longitude, pd.category_code, ${placeArtKeySql("e.id", "pd.unesco_ref")} AS art_key
+             FROM geo_entity e
+             LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
+             LEFT JOIN LATERAL (SELECT ST_PointOnSurface(geom) AS point FROM geo_entity_geometry
+                 WHERE geo_entity_id = e.id AND geometry_role = 'PRIMARY' ORDER BY created_at LIMIT 1) g ON TRUE
+            WHERE e.id = ANY(?)""",
+        { rs, _ ->
+            val point = (rs.getObject("latitude") as? Number)?.let { FounderPointDto(it.toDouble(), rs.getDouble("longitude")) }
+            rs.getObject("id", UUID::class.java) to FounderLook(point, rs.getString("art_key"), rs.getString("category_code"))
+        }, ids.toTypedArray(),
+    ).toMap()
 
     /** Among [ids], attractions without a canonical Tripventory score. */
     fun unrated(ids: Collection<UUID>): List<UUID> = if (ids.isEmpty()) emptyList() else jdbc.queryForList(

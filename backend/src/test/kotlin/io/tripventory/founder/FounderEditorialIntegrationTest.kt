@@ -236,6 +236,13 @@ class FounderEditorialIntegrationTest {
         visit(viewer, places[0])
         val compared = public.compare(viewer, "en")
         assertTrue(compared.shared.isNotEmpty() && compared.onlyYours.isEmpty() && compared.onlyFounders.isEmpty())
+
+        // Antarctica is a special area, not one of the countries the default settings count.
+        visit(FOUNDER, jdbc.queryForObject("SELECT id FROM geo_entity WHERE canonical_name = 'Antarctica'", UUID::class.java)!!)
+        val again = public.profile("en")!!
+        assertEquals(again.stats.countries, again.countries.size, "the map shows exactly the countries in the total")
+        assertEquals(stats.countries to stats.continents, again.stats.countries to again.stats.continents)
+        assertEquals(compared, public.compare(viewer, "en"))
         studio.setMetric(SetFounderMetricRequestDto("COUNTRIES", false))
         assertNull(public.profile("en")!!.stats.countries)
     }
@@ -259,6 +266,12 @@ class FounderEditorialIntegrationTest {
         studio.saveStops(id(subject), SaveFounderStopsRequestDto(listOf(1, 1, 2, 4).mapIndexed { i, day -> FounderStopInputDto(places[i].toString(), day) }))
         publish(studio.saveDraft(id(subject), draft("en", "TITLE" to "Synthetic Alps")))
         assertFalse("2026-05" in get("/api/v1/public/web/founder/journeys/synthetic-alps").body(), "the real travel dates stay private")
+        val stops = public.guide(FounderSubjectKind.JOURNEY, "synthetic-alps", "en").stops
+        assertTrue(stops.all { it.point != null && it.categoryCode != null }, "the map and the artwork use catalogue data")
+        val guidePage = get("/michal/journeys/synthetic-alps").body()
+        assertEquals(4, "class=\"stop\"".toRegex().findAll(guidePage).count())
+        assertTrue("class=\"route\"" in guidePage)
+        assertFalse("has yet to visit" in guidePage, "a finished journey is not a selection of unseen places")
         val visits = count("visit_episode", viewer)
         // 28 March 2027 is the start of daylight saving time in most of Europe.
         val request = CopyFounderJourneyRequestDto(UUID.randomUUID().toString(), "2027-03-27", listOf(2, 3, 4))

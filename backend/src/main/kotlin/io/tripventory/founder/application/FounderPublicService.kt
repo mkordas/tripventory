@@ -84,7 +84,7 @@ class FounderPublicService(
         val bio = all.firstOrNull { it.kind == FounderSubjectKind.PROFILE }?.let { texts[it.id] } ?: return null
         val metrics = repository.metrics(founder)
         val progress = if (metrics.any { it != "AIRPORTS" }) countries.progress(founder, locale) else null
-        val visited = progress?.visited().orEmpty()
+        val visited = progress?.let { it.counted(it.rules()) }.orEmpty()
         val listed = listings(all.filter { it.kind != FounderSubjectKind.PROFILE }, texts)
         return FounderProfileDto(
             locale = bio.locale,
@@ -135,8 +135,10 @@ class FounderPublicService(
     fun compare(viewer: UUID, locale: String): FounderCompareDto {
         val founder = access.founderId?.takeIf { "COUNTRY_MAP" in repository.metrics(it) && profile(locale) != null }
             ?: throw NotFoundException("Michał's public map is not available.")
-        val theirs = visitedCountries(founder, locale).associateBy { it.mapKey }
-        val yours = visitedCountries(viewer, locale).associateBy { it.mapKey }
+        // His profile decides which areas count, for both sides. Otherwise a difference in settings would look like a journey.
+        val his = countries.progress(founder, locale)
+        val theirs = his.counted(his.rules()).associateBy { it.mapKey }
+        val yours = countries.progress(viewer, locale).counted(his.rules()).associateBy { it.mapKey }
         val picks = picks()
         val shared = footprint.presentAmong(viewer, picks)
         return FounderCompareDto(
@@ -149,8 +151,12 @@ class FounderPublicService(
 
     internal fun describe(stops: List<FounderStop>, locale: String): List<FounderStopDto> {
         val names = entities.describeEntities(stops.mapTo(linkedSetOf()) { it.geoEntityId.toString() }, locale)
+        val looks = repository.looks(stops.mapTo(linkedSetOf()) { it.geoEntityId })
         return stops.mapNotNull { stop ->
-            names[stop.geoEntityId.toString()]?.let { FounderStopDto(stop.position, it.entityId, it.entityType, it.name, stop.day) }
+            val look = looks[stop.geoEntityId]
+            names[stop.geoEntityId.toString()]?.let {
+                FounderStopDto(stop.position, it.entityId, it.entityType, it.name, stop.day, look?.point, look?.artKey, look?.categoryCode)
+            }
         }
     }
 
@@ -175,11 +181,14 @@ class FounderPublicService(
 
     private fun listings(subjects: List<FounderSubject>, texts: Map<UUID, FounderRevision>): Map<FounderSubjectKind, List<FounderListingDto>> {
         val stops = publicStops(subjects)
+        val covers = stops.mapValues { (_, rows) -> rows.map { it.geoEntityId }.take(COVER_PLACES) }
+        val looks = repository.looks(covers.values.flatten().toSet())
         return subjects.mapNotNull { subject ->
             val text = texts[subject.id] ?: return@mapNotNull null
             val places = stops[subject.id].orEmpty().map { it.geoEntityId }.distinct().size
             if (subject.kind != FounderSubjectKind.STORY && places == 0) return@mapNotNull null
-            subject.kind to FounderListingDto(subject.slug!!, text.locale, text.title(), text.body(FounderTextField.INTRO), places, text.publishedOn?.toString())
+            subject.kind to FounderListingDto(subject.slug!!, text.locale, text.title(), text.body(FounderTextField.INTRO), places, text.publishedOn?.toString(),
+                covers[subject.id].orEmpty().mapNotNull { looks[it]?.point })
         }.groupBy({ it.first }, { it.second })
     }
 
@@ -189,11 +198,15 @@ class FounderPublicService(
         return stops.mapValues { (_, rows) -> rows.filter { it.geoEntityId in active } }
     }
 
-    private fun visitedCountries(user: UUID, locale: String): List<FounderCountryDto> =
-        countries.progress(user, locale).visited()
+    private fun CountryProgress.rules(): Set<String> = categoryProgress.filter { it.included }.mapTo(hashSetOf()) { it.code }
 
-    private fun CountryProgress.visited() = countries.filter { it.visited }.map { FounderCountryDto(it.mapKey, it.name, it.flagEmoji) }
+    private fun CountryProgress.counted(rules: Set<String>): List<FounderCountryDto> =
+        countries.filter { it.visited && it.counts(rules) }.map { FounderCountryDto(it.mapKey, it.name, it.flagEmoji) }
 
     private fun FounderRevision.body(field: FounderTextField): String? = texts.firstOrNull { it.field == field.name }?.body
     private fun FounderRevision.title(): String = body(FounderTextField.TITLE).orEmpty()
+
+    private companion object {
+        const val COVER_PLACES = 24
+    }
 }

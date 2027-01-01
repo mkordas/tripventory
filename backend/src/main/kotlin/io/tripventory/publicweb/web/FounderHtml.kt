@@ -9,6 +9,7 @@ import io.tripventory.shared.api.FounderFactDto
 import io.tripventory.shared.api.FounderIdentity
 import io.tripventory.shared.api.FounderMarkDto
 import io.tripventory.shared.api.FounderPlaceDto
+import io.tripventory.shared.api.FounderPointDto
 import io.tripventory.shared.api.FounderProfileDto
 import io.tripventory.shared.api.FounderStopDto
 import io.tripventory.shared.api.FounderTextDto
@@ -16,6 +17,7 @@ import io.tripventory.shared.api.FounderTextField
 import org.springframework.http.CacheControl
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import java.util.Locale
 import java.util.UUID
 
 /** Founder parts of the public pages. Draft content never reaches this class. */
@@ -43,7 +45,7 @@ class FounderHtml(
         val rest = content.texts.map { it.field }.filter { it !in lead }
         return """
         <section class="founder-take" aria-labelledby="founder-take-title"${lang(content.locale, loc)}>
-          <h2 id="founder-take-title" lang="${loc.code}">${t(loc, "founder.take.title")}</h2>
+          <header>${monogram()}<div lang="${loc.code}"><h2 id="founder-take-title">${t(loc, "founder.take.title")}</h2><p class="small muted">${t(loc, "founder.role")}</p></div></header>
           ${marks(content.marks, loc)}
           ${lead.joinToString("") { text(it, texts.getValue(it), loc, hideLabel = it == FounderTextField.VERDICT.name) }}
           ${if (rest.isEmpty()) "" else """<details><summary lang="${loc.code}">${t(loc, "founder.take.more")}</summary>${rest.joinToString("") { text(it, texts.getValue(it), loc) }}</details>"""}
@@ -75,7 +77,7 @@ class FounderHtml(
     fun marks(marks: List<FounderMarkDto>, loc: PublicLocale): String = if (marks.isEmpty()) "" else
         """<ul class="founder-marks" lang="${loc.code}">""" + marks.joinToString("") { mark ->
             val month = mark.month?.let { " · " + it.takeLast(2) + "/" + it.take(4) }.orEmpty()
-            """<li>${t(loc, "founder.mark.${mark.kind.lowercase()}")}<span class="tnum">$month</span></li>"""
+            """<li class="mark-${mark.kind.lowercase()}">${t(loc, "founder.mark.${mark.kind.lowercase()}")}<span class="tnum">$month</span></li>"""
         } + "</ul>"
 
     private fun facts(facts: List<FounderFactDto>, loc: PublicLocale): String = if (facts.isEmpty()) "" else
@@ -95,9 +97,36 @@ class FounderHtml(
 
     fun body(texts: List<FounderTextDto>, field: FounderTextField): String? = texts.firstOrNull { it.field == field.name }?.body
 
-    /** Link to a place page when the public atlas has one. */
-    fun stopLink(stop: FounderStopDto, loc: PublicLocale): String =
-        placeSlugs[stop.geoEntityId]?.let { """<a href="${loc.pathPrefix}/places/$it">${esc(stop.name)}</a>""" } ?: esc(stop.name)
+    /** A place on a list: the catalogue drawing, a link to its page and a quiet arrow. Plain when the public atlas has no page for it. */
+    fun stopRow(stop: FounderStopDto, loc: PublicLocale): String {
+        val place = placeSlugs[stop.geoEntityId]?.let(catalogue.placesBySlug::get)
+            ?: return """<span class="founder-stop"><span class="founder-stop-art" aria-hidden="true"></span><strong>${esc(stop.name)}</strong></span>"""
+        return """<a class="founder-stop" href="${loc.pathPrefix}/places/${place.slug}"><span class="founder-stop-art" aria-hidden="true">${destinationArt(place)}</span><strong>${esc(stop.name)}</strong></a>"""
+    }
+
+    /** A still map of the page's places: a route when [connected], points otherwise. The list beside it carries the same content. */
+    fun atlas(points: List<FounderPointDto>, connected: Boolean): String {
+        if (points.isEmpty()) return ""
+        val at = points.map { catalogue.mapGeometry.projectLonLat(it.longitude, it.latitude) }
+        val middleX = (at.minOf { it.first } + at.maxOf { it.first }) / 2
+        val middleY = (at.minOf { it.second } + at.maxOf { it.second }) / 2
+        val width = maxOf((at.maxOf { it.first } - at.minOf { it.first }) * 1.5, (at.maxOf { it.second } - at.minOf { it.second }) * 1.5 * ATLAS_RATIO, 46.0)
+        val height = width / ATLAS_RATIO
+        val left = middleX - width / 2
+        val top = middleY - height / 2
+        val land = catalogue.mapGeometry.payload.let { map ->
+            map.paths.filterKeys { key ->
+                map.bboxes[key]?.let { it[2] >= left && it[0] <= left + width && it[3] >= top && it[1] <= top + height } ?: false
+            }.values.joinToString("") { """<path class="map-land-static" d="$it"/>""" }
+        }
+        val line = if (connected && at.size > 1) """<path class="route" d="M${at.joinToString("L") { num(it.first) + "," + num(it.second) }}"/>""" else ""
+        val dots = at.joinToString("") { (x, y) ->
+            """<circle class="halo" cx="${num(x)}" cy="${num(y)}" r="${num(width * 0.014)}"/><circle class="stop" cx="${num(x)}" cy="${num(y)}" r="${num(width * 0.0065)}"/>"""
+        }
+        return """<svg class="founder-atlas" viewBox="${num(left)} ${num(top)} ${num(width)} ${num(height)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">$land$line$dots</svg>"""
+    }
+
+    private fun num(value: Double): String = "%.2f".format(Locale.ROOT, value)
 
     /** Marks a text shown in its other language, so a screen reader pronounces it correctly. */
     fun lang(actual: String?, page: PublicLocale): String = if (actual == null || actual == page.code) "" else """ lang="$actual""""
@@ -106,6 +135,8 @@ class FounderHtml(
     fun esc(text: String): String = layout.escapeHtml(text)
 
     companion object {
+        private const val ATLAS_RATIO = 2.4
+
         /** Authorship of the one Tripventory score. Shown for unvisited places too, so it says nothing about a visit. */
         fun byline(layout: PublicHtmlLayout, i18n: PublicWebI18n, loc: PublicLocale): String =
             """<p class="score-byline"><a href="${loc.pathPrefix}/methodology#author">${layout.escapeHtml(i18n.get(loc, "founder.byline", FounderIdentity.NAME))}</a></p>"""

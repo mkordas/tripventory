@@ -80,10 +80,32 @@ data class FounderCountryDto(val mapKey: String, val name: String, val flagEmoji
 data class FounderStatsDto(val countries: Int? = null, val continents: Int? = null, val airports: Int? = null)
 
 @Serializable
-data class FounderListingDto(val slug: String, val locale: String, val title: String, val intro: String? = null, val placeCount: Int = 0, val updatedOn: String? = null)
+data class FounderListingDto(
+    val slug: String,
+    val locale: String,
+    val title: String,
+    val intro: String? = null,
+    val placeCount: Int = 0,
+    val updatedOn: String? = null,
+    /** Catalogue positions of the first places, in order, for the cover map. */
+    val cover: List<FounderPointDto> = emptyList(),
+)
+
+/** A catalogue position of a public place. Never a position recorded by a device. */
+@Serializable
+data class FounderPointDto(val latitude: Double, val longitude: Double)
 
 @Serializable
-data class FounderStopDto(val position: Int, val geoEntityId: String, val entityType: String, val name: String, val day: Int? = null)
+data class FounderStopDto(
+    val position: Int,
+    val geoEntityId: String,
+    val entityType: String,
+    val name: String,
+    val day: Int? = null,
+    val point: FounderPointDto? = null,
+    val artKey: String? = null,
+    val categoryCode: String? = null,
+)
 
 @Serializable
 data class FounderGuideDto(
