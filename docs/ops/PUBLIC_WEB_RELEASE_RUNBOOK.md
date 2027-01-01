@@ -17,6 +17,7 @@ Configure via environment variables without rebuilding:
 | `TRIPVENTORY_PW_FLAG_AVIATION` | `true` | Include `/airports`, `/airlines`, `/aircraft` |
 | `TRIPVENTORY_PW_FLAG_TOOLS` | `true` | Include `/visited-countries`, `/fingerprint`, `/compare`, tools |
 | `TRIPVENTORY_PW_FLAG_PRODUCT` | `true` | Include `/features`, `/methodology`, `/about`, `/help`, `/download`, `/changelog` |
+| `TRIPVENTORY_FOUNDER_ENABLED` | `true` | Founder pages, place notes and Studio. Nothing shows until one account is bound and a text is published, see [the owner guide](../operations/FOUNDER_STUDIO_PL.md) |
 | `TRIPVENTORY_PW_FLAG_SHARES` | `true` | Share wrapper pages (always `noindex, no-store, no-referrer`) |
 
 ## 2. Pre-Launch Verification Commands

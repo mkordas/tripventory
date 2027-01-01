@@ -5861,6 +5861,31 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** Test disabled, invalid, throttled, expired, revoked and successful sessions, logout, full create-edit-delete-restore flows with persistence after re-login, cross-account API denial and Google/demo isolation in both directions. Verify phone and desktop entry, error, history and return to Google at 200% text and reduced motion. Document Cloud Run setup, rotation and rollback. Production activation and private import follow merge under owner control.
 - **Verify:** Backend integration tests, import replay and overlap tests, Wasm browser sign-in tests and registered phone/desktop visual review.
 
+### TV-1300 - Name the author of the score and open the founder's editorial pages
+**IMPLEMENTED** · High · XL · P1 · Depends: none · Lanes: backend/founder, publicweb/founder, compose-ui/founder
+- **Run:** secure · Needs: vision · Why: public content, founder-only writes and one shared score.
+- **Contract:** [FOUNDER_EDITORIAL.md](../architecture/FOUNDER_EDITORIAL.md), OD-66.
+- **Scope:** Byline inside the existing score, founder profile, place notes, journeys, collections, stories, checked facts, private comparison, copied plans and Studio on shared backend, public web, Android, iOS and Wasm.
+- **Non-goals:** A second rating, score editing in the app, public profiles for travellers, photo uploads, voice notes, new achievements or Travel Points.
+- **Accept:** One score with one byline. Drafts never public. Withdrawal effective on the next read. Visit claims only while the visit exists. Copying and saving are repeatable without duplicates.
+- **Verify:** `FounderEditorialIntegrationTest`, `FounderScreensJvmTest`, `FounderRouteTest`, `FounderWebE2ETest`, `io.tripventory.publicweb.*`.
+
+### TV-1301 - Add founder photos with rights and privacy checks
+**PLANNED** · High · L · P2 · Depends: TV-1300 · Lanes: backend/founder-media, compose-ui/founder-gallery
+- **Run:** secure · Needs: vision · Why: needs a storage and media-processing choice with a cost.
+- **Spec:** Private upload, EXIF and GPS removal, generated sizes, alt text in EN and PL, rights confirmation, place links and a lightbox. Public only after approval. No Instagram copies.
+- **Gate:** Owner picks the storage and accepts its monthly cost first.
+- **Accept:** No original or location metadata reachable publicly. Withdrawal removes every size. No layout shift.
+- **Verify:** Media integration tests, public HTML tests and registered phone and desktop captures.
+
+### TV-1302 - Add founder challenges to the trophy cabinet
+**BLOCKED** · Med · M · P2 · Depends: TV-1300 · Lanes: achievements/founder
+- **Run:** code · Why: AGENTS.md reserves new trophies and Travel Points for the owner.
+- **Spec:** Evaluate approved founder collections with the existing achievement engine. Show progress from existing visits. No new evidence type.
+- **Gate:** Owner approves each criterion, name and point value.
+- **Accept:** No award without canonical visits. No duplicate reward for a place already rewarded by another trophy.
+- **Verify:** Achievement engine tests and a registered cabinet capture.
+
 ### TV-1155 - Copy only the dates of a saved trip
 **IMPLEMENTED** · Med · S · P2 · Lanes: compose-ui/trips/date-copy
 - **Run:** code · Why: pinned shared UI and platform clipboard; vision review of phone and desktop is a separate gate.

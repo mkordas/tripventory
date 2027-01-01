@@ -1,0 +1,5 @@
+{
+  "checkpoints": [["founder-score-wide", "desktop"], ["founder-profile-wide", "desktop"], ["founder-note-phone", "mobile"], ["founder-journey-phone", "mobile"]],
+  "paths": ["composeApp/src/**/founder/**", "e2eTest/src/**/FounderWebE2ETest.kt"],
+  "rules": [{"priority": 150, "order": 1, "patterns": ["*founder*"]}]
+}

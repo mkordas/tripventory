@@ -256,3 +256,7 @@ Approved by the product owner on 2026-12-22 for the Travel Story initiative (`TV
 ## Travel film (2026-12-26)
 
 - **OD-65 - Routes and access.** The personal Travel film in Wrapped Studio may show the places and routes of one chosen year. This is the only exception to TV-1194's "no individual personal route"; the Wrapped snapshot and share links stay without routes. For now everyone, not only the owner, may save the film file. This changes the owner-only motion rule of 2026-12-24 for this film only. The picture carries no technical remarks; missing data is reported beside the player. The highlight films of the same year follow this rule too; their files add the month or day of the story. Every film file holds airport codes and the chosen look, and an Instagram name only if the person typed one (confirmed by the owner on 2026-12-27). TV-514 and TV-547 stay open. See [Local export](MOTION_LOCAL_EXPORT.md).
+
+## Founder editorial layer (2026-12-31)
+
+- **OD-66 - One score, one author.** The existing Tripventory score is Michał Kordas's rating for attractions and airports. Show his name with it and add no second rating. He may publish one editorial profile with place notes, journeys, collections and stories. Every public text needs his approval in the product. OD-34 still postpones public profiles for other travellers. Contract: [FOUNDER_EDITORIAL.md](FOUNDER_EDITORIAL.md).
