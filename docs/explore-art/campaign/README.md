@@ -36,7 +36,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 24 | TV-860 | unesco-cultural/16 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-860.md) |
 | 25 | TV-861 | unesco-cultural/17 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-861.md) |
 | 26 | TV-862 | unesco-cultural/18 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-862.md) |
-| 27 | TV-863 | unesco-natural/01 | 38 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-863.md) |
+| 27 | TV-863 | unesco-natural/01 | 38 | 38 | 38 | 38 | 0 | [Awaiting owner review](../../implementation/status/TV-863.md) |
 | 28 | TV-864 | unesco-natural/02 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 29 | TV-865 | unesco-natural/03 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 30 | TV-866 | unesco-natural/04 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -437,4 +437,11 @@ Lengthened the shafts of the Split peristyle and clarified the Aquileia snail mo
 
 ## TV-863
 
-Preparing 38 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/f8fa6bf7f3ec3c7cfe409733074e5d2582c5be58) adds 38 drawings with 89 source citations. Queued for combined G5 review.
+
+- [app](27/app.png) · [comparison-1](27/comparison-1.png) · [comparison-2](27/comparison-2.png) · [dark-1](27/dark-1.png) · [dark-2](27/dark-2.png) · [dark-3](27/dark-3.png) · [detail](27/detail.png) · [map](27/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-natural/01) cover 39 blind answers. The first reviewer matched 37 of 38 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-natural/01/contact-sheet.png) has SHA-256 `abaa853e53844a8ca3dcb8f0505eb23b62482779a17a5681eafa973886653205`. The preview uses 44,588 bytes plus a 881-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 957 keys and opens 119 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv863-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Clarified the okapi hind legs, giraffe and Mount Nimba grassland. Reworked six factual details including the Bijagós sandbank and Kilimanjaro cloud. On the first blind pass the Selous elephants were confused with Amboseli. Reframed the herd to reveal the Rufiji sandbars and wooded bank. Retained both G4 attempts. Revalidated 26 prior shards and captured JVM maps and details for Okapi, Simien, Namib and Aldabra.
