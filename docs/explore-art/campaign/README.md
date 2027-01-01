@@ -37,7 +37,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 25 | TV-861 | unesco-cultural/17 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-861.md) |
 | 26 | TV-862 | unesco-cultural/18 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-862.md) |
 | 27 | TV-863 | unesco-natural/01 | 38 | 38 | 38 | 38 | 0 | [Awaiting owner review](../../implementation/status/TV-863.md) |
-| 28 | TV-864 | unesco-natural/02 | 40 | 1 | 1 | 1 | 1 | Pending |
+| 28 | TV-864 | unesco-natural/02 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-864.md) |
 | 29 | TV-865 | unesco-natural/03 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 30 | TV-866 | unesco-natural/04 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 31 | TV-867 | unesco-natural/05 | 38 | 3 | 3 | 3 | 3 | Pending |
@@ -445,3 +445,7 @@ Lengthened the shafts of the Split peristyle and clarified the Aquileia snail mo
 - 73 JVM tests passed. The preview resolves 957 keys and opens 119 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv863-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Clarified the okapi hind legs, giraffe and Mount Nimba grassland. Reworked six factual details including the Bijagós sandbank and Kilimanjaro cloud. On the first blind pass the Selous elephants were confused with Amboseli. Reframed the herd to reveal the Rufiji sandbars and wooded bank. Retained both G4 attempts. Revalidated 26 prior shards and captured JVM maps and details for Okapi, Simien, Namib and Aldabra.
+
+## TV-864
+
+Preparing 39 new drawings.
