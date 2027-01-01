@@ -20,6 +20,7 @@ import io.tripventory.shared.api.WantUndoContextDto
 import io.tripventory.shared.api.WantEpisodeDto
 import io.tripventory.shared.domain.footprint.Because
 import io.tripventory.shared.domain.footprint.BecauseKind
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
@@ -94,7 +95,8 @@ class ExploreService(
             } else null
             return WantMutationResultDto(it.resultRevision, undo, applied, closed)
         }
-        val requestedId = placeId.toString()
+        // A wish that waited offline, or comes from an old link, may hold a replaced id. Its receipt keeps the id that was sent.
+        val requestedId = CuratedSightCatalogLoader.currentId(placeId).toString()
         val projection = project(userId, requestedId)
         val canonical = projection.canonicalId(requestedId)
         val canonicalId = UUID.fromString(canonical)

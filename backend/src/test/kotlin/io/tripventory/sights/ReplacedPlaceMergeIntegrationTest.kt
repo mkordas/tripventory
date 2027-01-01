@@ -1,15 +1,22 @@
 package io.tripventory.sights
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.collections.application.CollectionService
+import io.tripventory.explore.application.ExploreService
 import io.tripventory.geography.api.EntityDetailController
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.geography.unesco.UnescoCatalogImporter
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.geography.unesco.UnescoWorldSetSync
+import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantMutationDto
 import io.tripventory.sights.application.AttractionAchievementCatalogSyncService
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogSyncService
 import io.tripventory.sights.application.SightCatalogRepository
+import io.tripventory.sync.application.SyncMutationCommand
+import io.tripventory.sync.application.SyncMutationService
+import io.tripventory.sync.application.SyncWantMutationPayload
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
@@ -39,6 +46,9 @@ class ReplacedPlaceMergeIntegrationTest {
     @Autowired private lateinit var importer: UnescoCatalogImporter
     @Autowired private lateinit var achievementSync: AttractionAchievementCatalogSyncService
     @Autowired private lateinit var setSync: UnescoWorldSetSync
+    @Autowired private lateinit var explore: ExploreService
+    @Autowired private lateinit var sync: SyncMutationService
+    @Autowired private lateinit var collections: CollectionService
     @Autowired private lateinit var pages: EntityDetailController
     @Autowired private lateinit var sights: SightCatalogRepository
 
@@ -156,7 +166,34 @@ class ReplacedPlaceMergeIntegrationTest {
     fun `a page opened with the old id is answered with the id it asked for`() {
         val page = pages.get(old, "en")
         assertEquals(old.toString(), page.id)
+        assertEquals(kept.toString(), page.replacedBy)
         assertEquals("Great Wall of China", page.name)
+    }
+
+    @Test
+    @Transactional
+    fun `a wish with the old id is kept, directly and from the offline queue`() {
+        val direct = user()
+        val wish = WantMutationDto(UUID.randomUUID().toString(), "0", WantAction.SET)
+        val first = explore.mutate(direct, old, wish)
+        assertEquals(first.intentRevision, explore.mutate(direct, old, wish).intentRevision, "a retry changes nothing")
+        val queued = user()
+        sync.apply(queued, SyncMutationCommand(UUID.randomUUID(), "WANT_MUTATE", wantMutation = SyncWantMutationPayload(old, "0", WantAction.SET, null, null, "2026-12-30T10:00:00Z")))
+        for (who in listOf(direct, queued)) {
+            assertEquals(1, count("SELECT count(*)::int FROM place_want_episode WHERE user_id = ? AND geo_entity_id = ? AND closed_at IS NULL", who, kept))
+        }
+    }
+
+    @Test
+    @Transactional
+    fun `an own collection accepts and releases a place by its old id`() {
+        val who = user()
+        val album = UUID.randomUUID()
+        jdbc.update("INSERT INTO collection(id, owner_user_id, name, collection_kind) VALUES (?, ?, 'Synthetic', 'USER_COLLECTION')", album, who)
+        collections.addMember(who, album, old)
+        assertEquals(1, count("SELECT count(*)::int FROM collection_member WHERE collection_id = ? AND geo_entity_id = ? AND removed_at IS NULL", album, kept))
+        collections.removeMember(who, album, old)
+        assertEquals(0, count("SELECT count(*)::int FROM collection_member WHERE collection_id = ? AND removed_at IS NULL", album))
     }
 
     @Test

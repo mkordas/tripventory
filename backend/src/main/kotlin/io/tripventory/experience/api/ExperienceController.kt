@@ -36,6 +36,7 @@ class ExperienceController(
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
     ): ResponseEntity<ExperienceGuideDto> {
         val dto = reader.guide(CuratedSightCatalogLoader.currentId(id), LanguagePreferences.fromAcceptLanguage(acceptLanguage), LocalDate.now(clock))
+            ?.copy(attractionId = id.toString())
         return if (dto != null) {
             ResponseEntity.ok().varyBy(HttpHeaders.ACCEPT_LANGUAGE).body(dto)
         } else {

@@ -136,6 +136,8 @@ internal fun EntityDetailPage(
     refreshOfflineQueue: suspend () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     airportCollector: AirportCollectorSources? = null,
+    /** The place now has another id. The page shows it under that one, so wishes, visits and the guide belong to it. */
+    onReplaced: (String) -> Unit = {},
     compactDetail: Boolean = false,
     focusBackOnArrival: Boolean = false,
     focusChecklist: Boolean = false,
@@ -242,6 +244,7 @@ internal fun EntityDetailPage(
             }
             if (attempt != null && readCache?.resolvePrivateRead(privateScope, attempt, true, privateAirportHistoryKeys) != true) return@LaunchedEffect
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            loaded.replacedBy?.let { return@LaunchedEffect onReplaced(it) }
             entity = loaded; missing = false
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled

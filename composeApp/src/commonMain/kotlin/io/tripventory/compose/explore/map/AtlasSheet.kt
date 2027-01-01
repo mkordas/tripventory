@@ -151,6 +151,8 @@ internal class AtlasSheet(private val store: AtlasStore) {
             }
             store.request(wanted)
             if (todo.isEmpty()) {
+                // The zoom may have changed meanwhile. Then [before] is this very level, and the new one still needs it.
+                if (level !== this.level) return view
                 before?.let(::releaseLevel)
                 before = null
                 return view
@@ -171,12 +173,11 @@ internal class AtlasSheet(private val store: AtlasStore) {
             val bytes = 4L * level.samples * level.samples
             releasePiece(level, spot)
             if (heldBytes + bytes > store.sheetLimit) {
-                before?.let(::releaseLevel)
-                before = null
                 for (old in level.pieces.keys.toList()) {
                     if (heldBytes + bytes <= store.sheetLimit) break
                     if (old !in view.spots) releasePiece(level, old)
                 }
+                makeRoom(bytes, level, spot, camera, overlay)
             }
             if (heldBytes + bytes > store.sheetLimit) return view
             val held = store.reserveSheet(bytes) ?: return view
@@ -240,6 +241,36 @@ internal class AtlasSheet(private val store: AtlasStore) {
             piece.held.release()
             heldBytes -= piece.held.bytes
             version++
+        }
+    }
+
+    /**
+     * Gives up pieces of the old zoom one by one, so the map does not turn coarse at once: first those nobody sees, then those under
+     * the piece that is painted next, then those farthest from the middle, which are replaced last.
+     */
+    private fun makeRoom(bytes: Long, now: Level, next: Spot, camera: MapCameraState, overlay: AtlasOverlay) {
+        val old = before ?: return
+        val frame = AtlasFrame(camera)
+        val left = frame.left / frame.world
+        val top = frame.top / frame.world
+        val right = left + frame.width / frame.world
+        val bottom = top + frame.height / frame.world
+        fun hidden(spot: Spot): Boolean {
+            val unit = old.side / old.world
+            val l = maxOf(left, spot.column * unit)
+            val t = maxOf(top, spot.row * unit)
+            val r = minOf(right, (spot.column + 1) * unit)
+            val b = minOf(bottom, (spot.row + 1) * unit)
+            return old.pieces[spot]?.overlay != overlay || l >= r || t >= b || spotsIn(now, l, t, r - l, b - t).all { now.pieces[it]?.overlay == overlay }
+        }
+        val unit = now.side / now.world
+        val under = spotsIn(old, next.column * unit, next.row * unit, unit, unit).toSet()
+        val x = (left + right) / 2 * old.world / old.side - 0.5
+        val y = (top + bottom) / 2 * old.world / old.side - 0.5
+        val order = old.pieces.keys.sortedWith(compareBy({ if (hidden(it)) 0 else if (it in under) 1 else 2 }, { -abs(it.column - x) - abs(it.row - y) }))
+        for (spot in order) {
+            if (heldBytes + bytes <= store.sheetLimit) return
+            releasePiece(old, spot)
         }
     }
 

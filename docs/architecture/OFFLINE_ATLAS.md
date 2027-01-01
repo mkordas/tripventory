@@ -41,7 +41,7 @@ A quiet night atlas. First the eye finds the country, its main cities and the tr
 ## Rules
 
 - `AtlasPlan` chooses the tiles. Pictures share the memory budget of all maps (`mapImages`). When live map tiles cover the whole view, `MapCameraState.covered` is set and the atlas keeps only a coarse picture.
-- The map is painted once in square pieces of 192 dp (`AtlasSheet`). While it moves, the pieces only change place; while the zoom changes, they are stretched until it rests. Names are drawn in every frame.
+- The map is painted once in square pieces of 192 dp (`AtlasSheet`). While it moves, the pieces only change place; while the zoom changes, they are stretched until new ones cover them. When both do not fit into the budget, the old ones go one by one: unseen ones first, then those under the next new piece. Names are drawn in every frame.
 - All painting runs on one background lane. A Compose `Path` must not be drawn by two threads, even read-only: it can crash the app.
 - The picture of the whole world is always kept and stands in for what is not painted yet. The store asks only for the tiles of unfinished pieces, so large screens stay within the picture budget. Painted pieces reserve up to a quarter of the same shared image budget, including the previous zoom and the piece being painted. Large or high-density views sample the pieces more coarsely instead of exceeding that limit. Source bitmaps reserve their maximum dimensions before decoding; a painting snapshot keeps its source reservations until the graphics lane returns, even if a cached tile was evicted meanwhile.
 - Lines are kept in small parts (`AtlasPart`). Only parts in view are drawn, without points closer than about 0.8 dp.

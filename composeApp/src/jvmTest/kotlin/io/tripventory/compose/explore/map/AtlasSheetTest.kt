@@ -29,6 +29,14 @@ class AtlasSheetTest {
     private class Map(val thread: OneThread, val camera: MapCameraState, val scene: ImageComposeScene, val sheet: () -> AtlasSheet, val store: () -> AtlasStore) {
         private var time = 0L
 
+        /** How much of the view shows only what lies under the sheet. */
+        fun uncovered(): Double = scene.render(time++ * 16_000_000L).use { image ->
+            val bitmap = image.toComposeImageBitmap()
+            val out = IntArray(bitmap.width * bitmap.height)
+            bitmap.readPixels(out)
+            out.count { it == 0xffff00ff.toInt() }.toDouble() / out.size
+        }
+
         fun centerPixel(): Int = scene.render(time++ * 16_000_000L).use { image ->
             val bitmap = image.toComposeImageBitmap()
             val out = IntArray(1)
@@ -119,6 +127,28 @@ class AtlasSheetTest {
                 assertTrue(centerPixel() != 0xffff00ff.toInt())
                 camera.covered = true
                 assertTrue(run { sheet().retainedPixelBytes == 0L })
+            }
+        }
+    }
+
+    /** The old zoom stays below the new one, piece by piece, although both do not fit into the memory of the sheet. */
+    @Test
+    fun aZoomKeepsTheOldPiecesUntilNewOnesCoverThem() {
+        for ((width, height, density) in listOf(Triple(1080, 1320, 2.625f), Triple(1080, 2400, 2.625f), Triple(1440, 1000, 1f))) {
+            map(6.0, width, height, ImageBudget(48L * 1024 * 1024), { folder.resolve(it).readBytes() }, density) {
+                assertTrue(run { sheet().rests(camera) })
+                assertEquals(0.0, uncovered())
+                // Zooming out, the old pieces can cover only the middle quarter.
+                for ((factor, bare) in listOf(2.0 to 0.1, 0.5 to 0.8)) {
+                    camera.zoomBy(factor)
+                    var worst = 0.0
+                    assertTrue(run {
+                        worst = maxOf(worst, uncovered())
+                        assertTrue(sheet().retainedPixelBytes <= store().sheetLimit)
+                        sheet().rests(camera)
+                    })
+                    assertTrue(worst < bare, "$width x $height by $factor: $worst of the view was bare")
+                }
             }
         }
     }
