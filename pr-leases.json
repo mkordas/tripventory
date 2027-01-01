@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1271": {
+      "owner": "dot-tv834-collection-01010205",
+      "expectedHead": "8b9789cb0fdef8b7132ddc92f34b42dfab5d44e7",
+      "baseHead": "b6372a5d83e356b379b500b58cfa2ac6f013a92d",
+      "leaseUntil": "2027-01-01T01:20:18.839Z"
+    }
+  }
 }
