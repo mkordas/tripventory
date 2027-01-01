@@ -92,8 +92,8 @@ class WorldSetCatalogTest {
             "WORLD_RIVERS_LONGEST_100" to "RIVER", "WORLD_RIVERS_BEAUTIFUL" to "RIVER",
             "WORLD_LAKES_LARGEST_100" to "LAKE", "WORLD_LAKES_BEAUTIFUL" to "LAKE",
         ).forEach { (code, category) ->
-            // The Dead Sea keeps its reviewed LANDMARK record; set membership is an additional facet.
-            assertEquals(setOf(category), set(code).filter { it.slug != "dead-sea" }.map { it.categoryCode }.toSet(), code)
+            // Two lakes keep their reviewed LANDMARK record; set membership is an additional facet.
+            assertEquals(setOf(category), set(code).filter { it.slug !in setOf("dead-sea", "lake-titicaca") }.map { it.categoryCode }.toSet(), code)
         }
         assertEquals(45, listOf("WORLD_WATERFALLS", "WORLD_CAVES", "WORLD_DESERTS").sumOf { set(it).size })
         assertEquals(100, set("WORLD_RIVERS_LONGEST_100").size)
