@@ -885,6 +885,7 @@ private fun SettingsGroupDetail(
             }
 
             SettingsGroup.PERSONAL_FIT -> {
+                io.tripventory.compose.explore.PersonalAvailability(api)
                 PersonalFitSettingsSection(
                     strings = strings,
                     interests = personalInterests,

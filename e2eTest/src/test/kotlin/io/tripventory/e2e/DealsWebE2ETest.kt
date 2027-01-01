@@ -48,7 +48,7 @@ class DealsWebE2ETest : WebE2ESupport() {
         captureEvidence("deals-details-wide")
         page.navigate("$webBaseUrl/#/explore/map")
         page.reload()
-        if (requireNotNull(page.viewportSize()).width >= 800) page.locator("#explore-map-zoom-in").first().waitFor()
+        page.locator("#explore-map-zoom-in").first().waitFor()
         page.locator("#explore-deals").waitFor()
         page.locator("#explore-deals").clickCompose(minimumStableMillis=200)
         assertThat(page.getByText("204.28 PLN · WDC")).isVisible()
@@ -92,7 +92,7 @@ class DealsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun mobileRadar() = withFailureArtifact {
         openRadar()
-        val reason = page.getByText("NO_ADAPTER")
+        val reason = page.getByText("No verified inventory connection")
         page.mouse().move(200.0,500.0)
         page.mouse().wheel(0.0,165.0)
         page.waitForCondition { reason.boundingBox()?.let { it.y > 95 && it.y + it.height < 830 } == true }
@@ -118,7 +118,30 @@ class DealsWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/settings/account")
         page.locator("#deals-admin").clickCompose(minimumStableMillis=350)
         assertThat(page.locator("#deals-radar-page")).isVisible()
-        assertThat(page.getByText("NO_ADAPTER")).isVisible()
+        assertThat(page.getByText("No verified inventory connection")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun calendarInvitation() = withFailureArtifact {
+        openOffers()
+        page.locator("#deals-google").clickCompose()
+        assertThat(page.getByText("Connection unavailable. No calendar access granted.")).isVisible()
+        captureEvidence("deals-consent-wide")
+        page.locator("#deals-manual").clickCompose()
+        assertThat(page.locator("#deals-fortnight")).isVisible()
+        captureEvidence("deals-manual-wide")
+    }
+
+    @Test
+    @Tag("mobile")
+    fun phoneManualAvailability() = withFailureArtifact {
+        openOffers()
+        aboveNavigation("#deals-manual")
+        page.locator("#deals-manual").clickCompose()
+        assertThat(page.locator("#deals-fortnight")).isVisible()
+        aboveNavigation("#deals-fortnight")
+        captureEvidence("deals-manual-phone")
     }
 
     private fun openOffers() {
@@ -136,7 +159,7 @@ class DealsWebE2ETest : WebE2ESupport() {
             "destinationCity":"Tenerife","country":"ES","region":"CANARIES_MADEIRA","island":true,
             "regular":31900,"checked":"2026-12-31T12:00:00Z","expires":"2030-01-16T09:00:00Z"}]}""")
         page.navigate("$webBaseUrl/#/explore/map")
-        if (requireNotNull(page.viewportSize()).width >= 800) page.locator("#explore-map-zoom-in").first().waitFor()
+        page.locator("#explore-map-zoom-in").first().waitFor()
         page.locator("#explore-deals").waitFor()
         page.locator("#explore-deals").clickCompose(minimumStableMillis=200)
         saveAction("#deals-origin-BOTH")
@@ -183,7 +206,7 @@ class DealsWebE2ETest : WebE2ESupport() {
 
     private fun openFilters() {
         page.navigate("$webBaseUrl/#/explore/map")
-        if (requireNotNull(page.viewportSize()).width >= 800) page.locator("#explore-map-zoom-in").first().waitFor()
+        page.locator("#explore-map-zoom-in").first().waitFor()
         page.locator("#explore-deals").waitFor()
         page.locator("#explore-deals").clickCompose(minimumStableMillis=200)
         assertThat(page.locator("#deals-no-origin")).isVisible()

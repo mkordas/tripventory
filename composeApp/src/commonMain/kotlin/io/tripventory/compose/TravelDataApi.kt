@@ -721,6 +721,47 @@ class KtorTravelDataApi(
         res["saved"] ?: saved
     }
 
+    override suspend fun calendarStatus(): io.tripventory.shared.deals.CalendarStatus = call { token ->
+        http.get("$baseUrl/api/v1/settings/calendar") { auth(token) }.body()
+    }
+
+    override suspend fun calendarBegin(list: Boolean,shared: Boolean): String = call { token ->
+        http.post("$baseUrl/api/v1/settings/calendar/begin") {
+            auth(token)
+            parameter("list",list)
+            parameter("shared",shared)
+        }.body<Map<String,String>>().getValue("url")
+    }
+
+    override suspend fun calendarFinish(state: String,code: String) = call { token ->
+        http.post("$baseUrl/api/v1/settings/calendar/finish") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("state" to state,"code" to code))
+        }.body<Unit>()
+    }
+
+    override suspend fun calendars(): Map<String,Map<String,String>> = call { token ->
+        http.post("$baseUrl/api/v1/settings/calendar/list") { auth(token) }.body()
+    }
+
+    override suspend fun selectCalendars(modes: Map<String,String>,version: String) = call { token ->
+        http.put("$baseUrl/api/v1/settings/calendar/selection") {
+            parameter("version",version)
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(modes)
+        }.body<Unit>()
+    }
+
+    override suspend fun calendarRefresh() = call { token ->
+        http.post("$baseUrl/api/v1/settings/calendar/refresh") { auth(token) }.body<Unit>()
+    }
+
+    override suspend fun calendarDisconnect() = call { token ->
+        http.delete("$baseUrl/api/v1/settings/calendar") { auth(token) }.body<Unit>()
+    }
+
     override suspend fun saveDeals(settings: DealPreferences): DealPreferences = call { token ->
         http.put("$baseUrl/api/v1/settings/deals") {
             auth(token)

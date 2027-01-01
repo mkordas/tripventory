@@ -63,10 +63,24 @@
     [
       "deals-radar-phone",
       "mobile"
+    ],
+    [
+      "deals-consent-wide",
+      "desktop"
+    ],
+    [
+      "deals-manual-wide",
+      "desktop"
+    ],
+    [
+      "deals-manual-phone",
+      "mobile"
     ]
   ],
   "paths": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/DealsScreen.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/settings/DealRadarSection.kt"
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/settings/DealRadarSection.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/AvailabilityEditor.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/CalendarConsent.kt"
   ]
 }

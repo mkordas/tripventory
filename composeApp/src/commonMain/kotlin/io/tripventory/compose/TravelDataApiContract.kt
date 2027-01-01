@@ -85,6 +85,13 @@ import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.places.PlaceSnapshotFetch
 
 interface TravelDataApi {
+    suspend fun calendarStatus() = io.tripventory.shared.deals.CalendarStatus()
+    suspend fun calendarBegin(list: Boolean,shared: Boolean): String = error("Calendar disabled")
+    suspend fun calendarFinish(state: String,code: String): Unit = error("Calendar disabled")
+    suspend fun calendars(): Map<String,Map<String,String>> = emptyMap()
+    suspend fun selectCalendars(modes: Map<String,String>,version: String): Unit = error("Calendar disabled")
+    suspend fun calendarRefresh(): Unit = error("Calendar disabled")
+    suspend fun calendarDisconnect(): Unit = error("Calendar disabled")
     suspend fun saveDeals(settings: DealPreferences): DealPreferences = error("Deals unavailable")
     suspend fun radarAccess(): Boolean = false
     suspend fun radar(command: RadarCommand): RadarPage = error("Radar unavailable")

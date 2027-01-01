@@ -147,7 +147,7 @@ internal fun DealRadarSection(api: TravelDataApi) {
                 Text("${row.origin} – ${row.destination} · ${strings.date(row.date)}",style=MaterialTheme.typography.titleMedium)
                 Text("${DealFx.PLN.format(row.minor,strings.language.code != "en")} · ${row.fare} · ${row.state}")
                 Text(strings.text(if (row.match) "deals.meets" else "deals.above"))
-                if (row.reason.isNotBlank()) Text(row.reason,style=MaterialTheme.typography.bodySmall)
+                if (row.reason.isNotBlank()) Text(if (row.reason=="NO_ADAPTER") strings.text("deals.noAdapter") else row.reason,style=MaterialTheme.typography.bodySmall)
                 row.history.forEach { Text(it,style=MaterialTheme.typography.bodySmall) }
                 Text("${row.source} · ${strings.dateTime(row.observed)} UTC")
                 FlowRow {

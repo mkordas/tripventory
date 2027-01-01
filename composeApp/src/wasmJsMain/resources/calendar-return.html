@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>Tripventory</title>
+<script>
+const query = new URLSearchParams(location.search);
+history.replaceState(null, "", location.pathname);
+const state = query.get("state");
+if (/^[a-zA-Z0-9_-]{43}$/.test(state || "") && query.getAll("state").length === 1) {
+    const channel = new BroadcastChannel("tripventory-calendar-" + state);
+    channel.postMessage(query.getAll("code").length === 1 && !query.has("error") ? query.get("code") : "");
+    channel.close();
+    window.close();
+}
+</script>
