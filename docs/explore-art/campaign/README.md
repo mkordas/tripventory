@@ -33,7 +33,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 21 | TV-857 | unesco-cultural/13 | 40 | 40 | 40 | 40 | 2 | [Awaiting owner review](../../implementation/status/TV-857.md) |
 | 22 | TV-858 | unesco-cultural/14 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-858.md) |
 | 23 | TV-859 | unesco-cultural/15 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-859.md) |
-| 24 | TV-860 | unesco-cultural/16 | 40 | 0 | 0 | 0 | 0 | Pending |
+| 24 | TV-860 | unesco-cultural/16 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-860.md) |
 | 25 | TV-861 | unesco-cultural/17 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 26 | TV-862 | unesco-cultural/18 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 27 | TV-863 | unesco-natural/01 | 38 | 0 | 0 | 0 | 0 | Pending |
@@ -399,3 +399,7 @@ Clarified Neuschwanstein’s palace wing, square tower and woodland. Separated t
 - 73 JVM tests passed. The preview resolves 799 keys and opens 103 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv859-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Preserved Sagrada Família. Rounded the aqueduct openings in Segovia, added timber panels at Córdoba and separated the carved panel from the arch at Úbeda. A blind reviewer chose Aranjuez for Alcalá de Henares. A second reviewer identified the redesigned university facade with the central crest, two five-bay galleries and pinnacles. Revalidated 22 previous shards and inspected Las Médulas, Segovia, Tallinn and Suomenlinna on the JVM preview map and detail screens.
+
+## TV-860
+
+Preparing 40 new drawings.
