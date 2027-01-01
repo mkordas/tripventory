@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1277": {
+      "owner": "dot-1277-arrival-fix",
+      "expectedHead": "329df8d3a58afe5f3063d3adcb7ffd801899c8ef",
+      "baseHead": "a4a3b4e228f865ee1b767c8a3148b64473145812",
+      "leaseUntil": "2027-01-01T15:48:41.423Z"
+    }
+  }
 }
