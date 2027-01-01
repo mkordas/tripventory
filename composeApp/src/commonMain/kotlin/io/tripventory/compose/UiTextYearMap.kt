@@ -24,6 +24,7 @@ object UiTextYearMap {
     const val ONCE = "yearMap.repeat.once"
     const val REPEATS = "yearMap.repeat.all"
     const val NOTE_REPEATS = "yearMap.note.repeats"
+    const val NOTE_REPEAT_LIMIT = "yearMap.note.repeatLimit"
     const val NOTE_NO_REPEATS = "yearMap.note.noRepeats"
     const val GROUP_SHOW = "yearMap.show"
     const val SHOW_EARLIER = "yearMap.show.earlier"

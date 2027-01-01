@@ -44,7 +44,15 @@ class YearMapWebE2ETest : WebE2ESupport() {
         assertThat(preview).hasAccessibleName(java.util.regex.Pattern.compile("My year on the map, 2025.*Germany.*France.*May, new.*"), LocatorAssertions.HasAccessibleNameOptions().setTimeout(60_000.0))
         assertEquals(0, page.locator("#year-map-save-video").count(), "The browser has no cleared encoder, so it offers no video")
         assertEquals(0, page.locator("#year-map-pause").count(), "The film must not start by itself")
-        preview.scrollComposeIntoView()
+        // The entire stage must fit above the real navigation, not merely the overlay viewport.
+        val play = page.locator("#year-map-play")
+        val stageInset = inset + 16 // navigation icons are inset from the bar's painted top
+        play.scrollComposeIntoView(bottomInset = stageInset, minimumStableMillis = 180)
+        val bounds = requireNotNull(play.boundingBox())
+        val picture = requireNotNull(preview.boundingBox())
+        val visibleBottom = requireNotNull(page.viewportSize()).height - stageInset
+        assertTrue(bounds.y + bounds.height <= visibleBottom, "Playback button is above navigation: $bounds")
+        assertTrue(picture.y >= 0 && picture.y + picture.height <= visibleBottom, "Full poster fits: $picture")
         capture()
         // Hiding the places takes them out of the spoken film at once.
         tap("year-map-figures")

@@ -192,15 +192,28 @@ internal fun YearMapPanel(
                 if (state.history.undated > 0) StudioNote(strings.text(UiTextYearMap.NOTE_UNDATED, state.history.undated), "year-map-note-undated", warning = true)
             }
             state is YearMapLoad.Ready && named && rings.isNotEmpty() -> {
-                val film = remember(state.history, privacy) { state.history.film(privacy) }
-                val script = remember(film, rings) { YearMapScript(film, rings) }
+                val repeatScript = remember(state.history, privacy.showEarlier, privacy.showTotal, rings) {
+                    state.history.repeatCandidate(privacy)?.let { YearMapScript(it, rings) }
+                        ?.takeIf { it.timeline.hasReadableRepeatNames() }
+                }
+                // No invalid repeat selection can reach preview/export, even before an effect runs
+                // after switching years or loading fresher history.
+                val effectivePrivacy = if (repeatScript == null) privacy.copy(showRepeats = false) else privacy
+                LaunchedEffect(repeatScript, privacy.showRepeats) {
+                    if (repeatScript == null && privacy.showRepeats) privacy = privacy.copy(showRepeats = false)
+                }
+                val film = remember(state.history, effectivePrivacy) { state.history.film(effectivePrivacy) }
+                val script = remember(film, rings, repeatScript) {
+                    if (effectivePrivacy.showRepeats && !effectivePrivacy.figuresOnly && repeatScript != null) repeatScript
+                    else YearMapScript(film, rings)
+                }
                 if (state.kept) {
                     StudioNote(strings.text(UiTextYearMap.KEPT), "year-map-kept", warning = true)
                     TextButton(onClick = { attempt++ }, modifier = Modifier.testTag("year-map-retry")) { Text(strings.text(UiText.STATE_RETRY)) }
                 }
                 // Another choice is another film: no frame, message or cover of the previous one can stay.
                 key(script, ready) {
-                    YearMapPlayer(script, rings, mark, YearMapWords(ready), state.history, privacy, { privacy = it }, locale, { locale = it }, periods, saveFile)
+                    YearMapPlayer(script, rings, mark, YearMapWords(ready), state.history, effectivePrivacy, repeatScript != null, { privacy = it }, locale, { locale = it }, periods, saveFile)
                 }
             }
             else -> {
@@ -216,7 +229,7 @@ internal fun YearMapPanel(
 
 @Composable
 private fun YearMapPlayer(
-    script: YearMapScript, rings: List<WorldMapRing>, mark: ImageBitmap?, words: YearMapWords, history: YearMapHistory, privacy: YearMapPrivacy, onPrivacy: (YearMapPrivacy) -> Unit,
+    script: YearMapScript, rings: List<WorldMapRing>, mark: ImageBitmap?, words: YearMapWords, history: YearMapHistory, privacy: YearMapPrivacy, repeatAvailable: Boolean, onPrivacy: (YearMapPrivacy) -> Unit,
     locale: String, onLocale: (String) -> Unit, periods: @Composable () -> Unit, saveFile: (String, String, ByteArray, Boolean) -> Boolean,
 ) {
     val strings = LocalUiStrings.current
@@ -279,7 +292,7 @@ private fun YearMapPlayer(
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val wide = maxWidth >= 760.dp
-        val room = if (windowHeight > 0.dp) (windowHeight - (if (wide) 360.dp else 352.dp)).coerceAtLeast(if (wide) 480.dp else 300.dp) else 540.dp
+        val room = if (windowHeight > 0.dp) (windowHeight - (if (wide) 416.dp else 400.dp)).coerceAtLeast(if (wide) 480.dp else 300.dp) else 540.dp
         val width = minOf(if (wide) 420.dp else 340.dp, room * 9f / 16f, if (wide) maxWidth * 0.42f else maxWidth)
 
         @Composable
@@ -345,11 +358,11 @@ private fun YearMapPlayer(
             WrappedFilterCard {
                 periods()
                 WrappedFilterGroup(strings.text(UiTextYearMap.GROUP_COUNTRIES)) {
-                    val able = history.repeats.isNotEmpty() && !privacy.figuresOnly
+                    val able = repeatAvailable && !privacy.figuresOnly
                     WrappedChip(strings.text(UiTextYearMap.ONCE), null, !(able && privacy.showRepeats), "year-map-once", enabled = !privacy.figuresOnly) { onPrivacy(privacy.copy(showRepeats = false)) }
                     WrappedChip(strings.text(UiTextYearMap.REPEATS), null, able && privacy.showRepeats, "year-map-repeats", enabled = able) { onPrivacy(privacy.copy(showRepeats = true)) }
                 }
-                if (!privacy.figuresOnly) StudioNote(strings.text(if (history.repeats.isEmpty()) UiTextYearMap.NOTE_NO_REPEATS else UiTextYearMap.NOTE_REPEATS), "year-map-note-repeats")
+                if (!privacy.figuresOnly) StudioNote(strings.text(when { history.repeats.isEmpty() -> UiTextYearMap.NOTE_NO_REPEATS; !repeatAvailable -> UiTextYearMap.NOTE_REPEAT_LIMIT; else -> UiTextYearMap.NOTE_REPEATS }), "year-map-note-repeats")
                 WrappedFilterGroup(strings.text(UiTextYearMap.GROUP_SHOW)) {
                     WrappedChip(strings.text(UiTextYearMap.SHOW_EARLIER), null, privacy.showEarlier && !privacy.figuresOnly, "year-map-earlier", enabled = !privacy.figuresOnly) { onPrivacy(privacy.copy(showEarlier = !privacy.showEarlier)) }
                     WrappedChip(strings.text(UiTextYearMap.SHOW_TOTAL), null, privacy.showTotal, "year-map-total") { onPrivacy(privacy.copy(showTotal = !privacy.showTotal)) }
@@ -478,8 +491,12 @@ private fun YearMapExport(
         if (exporter == null) Profile()
         OutlinedButton(
             onClick = {
-                val bytes = YearMapFilmFile.encode(YearMapFilmFile(locale = locale, film = film, output = output)).encodeToByteArray()
-                result = if (saveFile("tripventory-${film.slug}.json", "application/json", bytes, false)) UiTextYearMap.PROJECT_SAVED else UiTextTravelFilm.EXPORT_FAILED
+                result = try {
+                    val bytes = YearMapFilmFile.encode(YearMapFilmFile(locale = locale, film = film, output = output)).encodeToByteArray()
+                    if (saveFile("tripventory-${film.slug}.json", "application/json", bytes, false)) UiTextYearMap.PROJECT_SAVED else UiTextTravelFilm.EXPORT_FAILED
+                } catch (_: IllegalArgumentException) {
+                    UiTextTravelFilm.EXPORT_FAILED
+                }
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("year-map-save-file"),
         ) { Text(strings.text(UiTextYearMap.SAVE_PROJECT)) }

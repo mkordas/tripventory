@@ -105,6 +105,14 @@ data class YearMapHistory(
 ) {
     val hasFilm: Boolean get() = countries.any { it.status.inYear }
 
+    /** Avoid building an unbounded camera script for a repeat mode that cannot fit a readable minute.
+     * The concrete camera timeline must also qualify the candidate before offering it to the traveller. */
+    fun repeatCandidate(privacy: YearMapPrivacy): YearMapFilmData? {
+        if (repeats.isEmpty() || repeats.size > YearMapFilmFile.MAX_COUNTRIES ||
+            countries.count { it.status.inYear } + repeats.size > YearMapTimeline.MAX_REPEAT_STEPS) return null
+        return film(privacy.copy(figuresOnly = false, showRepeats = true))
+    }
+
     /** The only way to a film. Everything hidden is removed here, before anything is drawn, described or saved. */
     fun film(privacy: YearMapPrivacy): YearMapFilmData {
         val visited = countries.filter { it.status.inYear }

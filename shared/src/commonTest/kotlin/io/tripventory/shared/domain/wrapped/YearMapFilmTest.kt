@@ -238,6 +238,35 @@ class YearMapFilmTest {
         assertNotNull(YearMapFilmFile.decode(YearMapFilmFile.encode(file.copy(film = twice.film(open))).replace(",\"repeats\":[]", "")))
     }
 
+    @Test fun denseRepeatHistoryDoesNotOfferAnUnencodableFilm() {
+        // Three countries every odd day, one on every even day. Each stretch is a genuine
+        // separate visit when another country is on record between the stays.
+        val days = (1..365).map { LocalDate.fromEpochDays(LocalDate(2026, 1, 1).toEpochDays() + it - 1).toString() }
+        val odd = days.filterIndexed { i, _ -> i % 2 == 0 }
+        val even = days.filterIndexed { i, _ -> i % 2 == 1 }
+        val dense = YearMapPlanner.plan(2026, listOf("ESP", "BRA", "PER", "CHL").mapIndexed { i, key ->
+            val visits = if (i < 3) odd else even
+            row(key, visits.first(), last = visits.last(), stays = visits.size).copy(visits = visits)
+        }, before)
+        assertEquals(727, dense.repeats.size)
+        assertNull(dense.repeatCandidate(open))
+        val once = dense.film(open)
+        assertEquals(4, once.inYear)
+        assertEquals(4, once.steps.size)
+        assertEquals(once, YearMapFilmFile.decode(YearMapFilmFile.encode(YearMapFilmFile(locale = "pl", film = once)))?.film)
+        assertTrue(dense.film(YearMapPrivacy(figuresOnly = true, showRepeats = true)).repeats.isEmpty())
+    }
+
+    @Test fun repeatModeMustQualifyTheActualCameraTimelineAtBothFrameRates() {
+        val small = assertNotNull(twice.repeatCandidate(open))
+        assertTrue(YearMapTimeline(small).hasReadableRepeatNames())
+        val dense = small.copy(repeats = List(80) { YearMapRepeat("ESP", 12, small.inYear) })
+        // Long, separate camera flights consume the reading window even below the early count limit.
+        val timeline = YearMapTimeline(dense) { countries -> countries.map { YearMapPart(listOf(it), 1_500_000L) } }
+        assertFalse(timeline.hasReadableRepeatNames())
+        assertEquals(dense.steps.size, timeline.moments.size)
+    }
+
     /** A country that stays longer without a reason looks like a film that hangs. */
     @Test fun aLongRowHasAnEvenRhythmAndStopsOnlyAtAMilestone() {
         fun stays(t: YearMapTimeline) = t.moments.map { it.endMicros - it.settledMicros }

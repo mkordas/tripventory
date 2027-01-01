@@ -122,6 +122,22 @@ class YearMapTimeline(
             .filterValues { it < finaleMicros - 300_000L }
     }
 
+    /** At both export frame rates every repeated-mode name must remain in the active moment,
+     * after settling and before its fade or the next camera move. Six frames at 30 fps (or
+     * twelve at 60 fps) are a deliberately conservative minimum, not a promise of reading speed. */
+    fun hasReadableRepeatNames(): Boolean = moments.isNotEmpty() && listOf(30, 60).all { fps ->
+        moments.withIndex().all { (i, m) ->
+            val nextStart = moments.getOrNull(i + 1)?.startMicros ?: m.endMicros
+            val shownFrom = m.settledMicros + if (brisk) 60_000L else 300_000L
+            val shownUntil = minOf(nextStart, m.endMicros - if (brisk) 140_000L else 40_000L)
+            if (shownUntil <= shownFrom) false else {
+                val first = (shownFrom * fps + 999_999L) / 1_000_000L
+                val lastExclusive = (shownUntil * fps + 999_999L) / 1_000_000L
+                lastExclusive - first >= fps / 5
+            }
+        }
+    }
+
     fun momentAt(micros: Long): YearMapMoment? = moments.lastOrNull { micros >= it.startMicros && micros < it.endMicros }
 
     /** How much of [key] is filled, 0 to 1. Linear; the painter shapes it. */
@@ -137,6 +153,9 @@ class YearMapTimeline(
 
     companion object {
         const val FPS = 60
+        // 52 seconds for names and movements within a sixty-second film. Keeping an
+        // early bound also prevents excessive camera grouping for dense daily histories.
+        const val MAX_REPEAT_STEPS = 150
         /** Travel of the camera to a stop. */
         const val CAMERA = 850_000L
         /** The colour runs in from the coast. */

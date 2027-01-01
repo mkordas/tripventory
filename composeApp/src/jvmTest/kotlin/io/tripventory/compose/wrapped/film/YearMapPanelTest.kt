@@ -77,16 +77,24 @@ class YearMapPanelTest {
 
     private var online = true
     private var twice = false
+    private var dense = false
     private val saved = mutableListOf<Pair<String, ByteArray>>()
 
     private fun screen(encoder: FilmVideoExporter?, width: Int = 390, check: Screen.() -> Unit) {
         val api = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(TravelDataApi::class.java)) { self, method, args ->
             fun row(key: String, status: String, day: String) = TravelAnalyticsItemDto("COUNTRY", status, entityId = key, stays = 1, staysAtLeast = false, firstDay = day, lastDay = day)
+            fun repeatedRow(key: String, parity: Int): TravelAnalyticsItemDto {
+                val start = kotlinx.datetime.LocalDate(2026, 1, 1).toEpochDays()
+                val visits = (0 until 365).filter { it % 2 == parity }.map { day ->
+                    kotlinx.datetime.LocalDate.fromEpochDays(start + day).toString().let { TravelAnalyticsRangeDto(it, it) }
+                }
+                return row(key, "NEW", visits.first().from).copy(stays = visits.size, lastDay = visits.last().to, visits = visits)
+            }
             when (method.name) {
                 "equals" -> self === args[0]
                 "hashCode" -> System.identityHashCode(self)
                 "countriesProgress" -> if (!online) throw java.io.IOException("offline") else CountryProgressDto(0, emptyList(), listOf("JPN", "ITA").map { CountryItemDto(it, it, mapKey = it) })
-                "travelAnalyticsItems" -> TravelAnalyticsItemsDto(if ((args[0] as TravelAnalyticsPeriodRequest).year != null) listOf(row("JPN", "NEW", "2026-03-04").let { if (twice) it.copy(stays = 2, lastDay = "2026-11-20", visits = listOf("2026-03-04", "2026-11-20").map { d -> TravelAnalyticsRangeDto(d, d) }) else it }, row("ITA", "REVISITED", "2026-05-02")) else listOf(row("ITA", "NEW", "2019-03-04")))
+                "travelAnalyticsItems" -> TravelAnalyticsItemsDto(if ((args[0] as TravelAnalyticsPeriodRequest).year != null) if (dense) listOf(repeatedRow("JPN", 0), repeatedRow("ITA", 1)) else listOf(row("JPN", "NEW", "2026-03-04").let { if (twice) it.copy(stays = 2, lastDay = "2026-11-20", visits = listOf("2026-03-04", "2026-11-20").map { d -> TravelAnalyticsRangeDto(d, d) }) else it }, row("ITA", "REVISITED", "2026-05-02")) else listOf(row("ITA", "NEW", "2019-03-04")))
                 else -> throw UnsupportedOperationException(method.name)
             }
         } as TravelDataApi
@@ -161,6 +169,19 @@ class YearMapPanelTest {
             assertEquals(listOf("JPN" to 11), assertNotNull(YearMapFilmFile.decode(saved.last().second.decodeToString())).film.repeats.map { it.key to it.month })
             click("year-map-once"); until("year-map-preview")
             assertFalse("Listopad" in spoken())
+        }
+    }
+
+    @Test fun denseHistoryKeepsTheOnceProjectAvailable() {
+        dense = true
+        screen(null) {
+            until("year-map-preview")
+            assertFalse(enabled("year-map-repeats"))
+            assertTrue("Za dużo ponownych wizyt" in text("year-map-note-repeats"))
+            click("year-map-computer"); click("year-map-save-file")
+            val file = assertNotNull(YearMapFilmFile.decode(saved.last().second.decodeToString()))
+            assertEquals(2, file.film.inYear)
+            assertTrue(file.film.repeats.isEmpty())
         }
     }
 
