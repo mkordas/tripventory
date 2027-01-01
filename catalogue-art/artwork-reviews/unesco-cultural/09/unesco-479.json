@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-479",
+    "svgSha256": "6cde9e97692e500cb7f4a375d9b27a5e3806420d8c85f4b34a7a52dfd09fa8ce",
+    "placeSha256": "ffc78ba67f04dd8ed4d48ba18560901cd2b4bf37752d823afb9c3728c2d094e9",
+    "briefSha256": "6ea57a4f6af321b52e54c8ccfecfe4e18e57aab02bfc6cecee3eb3f0d547f41c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b0d3048e2d6eafae2b15c6a2ec607776839e5f03a4986a5fb98e86666688ea08",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8354755784061697,
+        "nearestArtKey": "unesco-1721",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep overlapping roof sweeps descending nearly to earth",
+            "gilded gable over an open porch",
+            "upturned roof finials"
+        ],
+        "notes": "Overlapping red roof sweeps fall almost to ground level on the left. Gold finials turn up at the peaks above a gilded gable and an open porch.",
+        "inputBinding": [
+            "6cde9e97692e500cb7f4a375d9b27a5e3806420d8c85f4b34a7a52dfd09fa8ce",
+            "ffc78ba67f04dd8ed4d48ba18560901cd2b4bf37752d823afb9c3728c2d094e9",
+            "6ea57a4f6af321b52e54c8ccfecfe4e18e57aab02bfc6cecee3eb3f0d547f41c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b0d3048e2d6eafae2b15c6a2ec607776839e5f03a4986a5fb98e86666688ea08",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ban Chiang Archaeological Site",
+                    "Phu Phrabat, a testimony to the Sīma stone tradition of the Dvaravati period",
+                    "Town of Luang Prabang",
+                    "Megalithic Jar Sites in Xiengkhuang – Plain of Jars",
+                    "Vat Phou and Associated Ancient Settlements within the Champasak Cultural Landscape"
+                ],
+                "selectedCandidate": "Town of Luang Prabang",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Town of Luang Prabang",
+                "inputBinding": [
+                    "6cde9e97692e500cb7f4a375d9b27a5e3806420d8c85f4b34a7a52dfd09fa8ce",
+                    "ffc78ba67f04dd8ed4d48ba18560901cd2b4bf37752d823afb9c3728c2d094e9",
+                    "6ea57a4f6af321b52e54c8ccfecfe4e18e57aab02bfc6cecee3eb3f0d547f41c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b0d3048e2d6eafae2b15c6a2ec607776839e5f03a4986a5fb98e86666688ea08",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1a9f0bbac9f7be97b67296ca9632329c1fd25df5be23675bb7caa5958e68c7fe"
+            }
+        ]
+    }
+}

@@ -77,7 +77,13 @@ class ScreenshotSelectionTest(unittest.TestCase):
         records = [name for name, _ in screens.VIEWS["personal-records"]]
         self.assertEqual(len(records), 18)
         self.assertTrue(all(name in names for name in records))
-        self.assertEqual(len(names), 25)
+        # Current main also includes the three additional Overview period/atlas/emblem views.
+        expected = [name for group in ("flights", "personal-records", "overview")
+                    for name, _ in screens.VIEWS[group]]
+        self.assertEqual(len(expected), len(set(expected)))
+        self.assertEqual(names, expected)
+        self.assertTrue({"overview-range-phone", "overview-first-atlas-phone",
+                         "overview-collected-emblem-wide-dark"}.issubset(names))
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
         owners = screens.scenario_owners(root)
         for group in (

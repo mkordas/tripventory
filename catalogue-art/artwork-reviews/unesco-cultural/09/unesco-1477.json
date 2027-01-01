@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1477",
+    "svgSha256": "175bb8a66c52e78e30ee38e4d41e563fbdaa752abb2e6b4dfe4070f295be9637",
+    "placeSha256": "41b11c092bedfa9c474cbbbf7b366a6aad280f9efd661825ff2472e8b968246e",
+    "briefSha256": "97227dc93976e516395cc71ccb7340f01ebad47135f84e83c677140bdb186d43",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "28bfb3ae10449574bd497dc434c5ce0c8a04719eddbd979f381e024bfc692a48",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7894736842105263,
+        "nearestArtKey": "unesco-1324",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low grassy burial mound",
+            "recessed rectangular entrance between stepped stone cheeks",
+            "curved approach"
+        ],
+        "notes": "A curved path reaches a rectangular recess cut low into the grassy mound. Stepped stone sides frame the dark entrance.",
+        "inputBinding": [
+            "175bb8a66c52e78e30ee38e4d41e563fbdaa752abb2e6b4dfe4070f295be9637",
+            "41b11c092bedfa9c474cbbbf7b366a6aad280f9efd661825ff2472e8b968246e",
+            "97227dc93976e516395cc71ccb7340f01ebad47135f84e83c677140bdb186d43",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "28bfb3ae10449574bd497dc434c5ce0c8a04719eddbd979f381e024bfc692a48",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "asymmetric roof with an off-centre triangular gable",
+                    "low grassy burial mound",
+                    "three deep rows of upright printing blocks",
+                    "broad sloping capstone with a fractured left end",
+                    "open veranda turning a corner"
+                ],
+                "selectedCandidate": "low grassy burial mound",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "low grassy burial mound",
+                "inputBinding": [
+                    "175bb8a66c52e78e30ee38e4d41e563fbdaa752abb2e6b4dfe4070f295be9637",
+                    "41b11c092bedfa9c474cbbbf7b366a6aad280f9efd661825ff2472e8b968246e",
+                    "97227dc93976e516395cc71ccb7340f01ebad47135f84e83c677140bdb186d43",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "28bfb3ae10449574bd497dc434c5ce0c8a04719eddbd979f381e024bfc692a48",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "81bcc0ffc5dfd28718fa2b9953ae7d043c7fa26654b44f43d5fe93acd9d94b00"
+            }
+        ]
+    }
+}

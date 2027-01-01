@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-621",
+    "svgSha256": "89b244f98b00c14760dbc968fa13fb8df45185b804a1b738493a05a0b1510245",
+    "placeSha256": "81bf9178250d133482d24cfc5918d19fb46f75411084392871ff209c07c76034",
+    "briefSha256": "e34bcc1cca1b28324802c7c37cb8ac35f3331f379deb5091b78ec4e7719c487d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "007f5f8925919c567e511726a779cdad2d890f1215c92a881ca64c70d788d809",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8290816326530612,
+        "nearestArtKey": "sight-fiji-viti-levu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "varied sculpted gables over a continuous arcade",
+            "broad pedimented house beside a narrow curved front",
+            "receding paved square"
+        ],
+        "notes": "A broad triangular pediment stands beside a narrow curving gable. The continuous arcade diminishes toward the right above a tapering strip of paving.",
+        "inputBinding": [
+            "89b244f98b00c14760dbc968fa13fb8df45185b804a1b738493a05a0b1510245",
+            "81bf9178250d133482d24cfc5918d19fb46f75411084392871ff209c07c76034",
+            "e34bcc1cca1b28324802c7c37cb8ac35f3331f379deb5091b78ec4e7719c487d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "007f5f8925919c567e511726a779cdad2d890f1215c92a881ca64c70d788d809",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jewish Quarter and St Procopius' Basilica in Třebíč",
+                    "Tugendhat Villa in Brno",
+                    "Kutná Hora: Historical Town Centre with the Church of St Barbara and the Cathedral of Our Lady at Sedlec",
+                    "Pilgrimage Church of St John of Nepomuk at Zelená Hora",
+                    "Historic Centre of Telč"
+                ],
+                "selectedCandidate": "Historic Centre of Telč",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Historic Centre of Telč",
+                "inputBinding": [
+                    "89b244f98b00c14760dbc968fa13fb8df45185b804a1b738493a05a0b1510245",
+                    "81bf9178250d133482d24cfc5918d19fb46f75411084392871ff209c07c76034",
+                    "e34bcc1cca1b28324802c7c37cb8ac35f3331f379deb5091b78ec4e7719c487d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "007f5f8925919c567e511726a779cdad2d890f1215c92a881ca64c70d788d809",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b6e724405d832b77b3744c2309f9509565395609c52dddd2ff88170da9ce8367"
+            }
+        ]
+    }
+}

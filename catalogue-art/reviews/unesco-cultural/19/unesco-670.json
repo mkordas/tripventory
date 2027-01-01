@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-670",
+  "placeSha256": "23bd2df3947d25fb6492e8e2567ca6ed59be5852a5d96a6fc6dd4420d399d8a3",
+  "briefSha256": "1c85e7646ffa23a2061883334c9d03540f99601a2fcac465a75feddccf350251",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basilicata_Matera1_tango7174.jpg",
+      "title": "Basilicata Matera1 tango7174.jpg",
+      "author": "Tango7174",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Basilicata Matera1 tango7174.jpg — Tango7174, CC BY-SA 4.0",
+      "features": [
+        "densely stepped pale dwellings rising to a pointed bell tower",
+        "dark arched recesses among exposed rock faces",
+        "terraces formed by interlocking roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sassi_innevati.jpg",
+      "title": "Sassi innevati.jpg",
+      "author": "Matheola",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sassi innevati.jpg — Matheola, CC BY-SA 3.0",
+      "features": [
+        "densely stepped pale dwellings rising to a pointed bell tower",
+        "terraces formed by interlocking roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

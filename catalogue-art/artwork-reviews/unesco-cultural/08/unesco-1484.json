@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1484",
+    "svgSha256": "723c4b5dad581b5770d6bcd76c4468606df183301b392599ac818a400978ec2c",
+    "placeSha256": "5faf63dd1c539ad395f8741c51a40f6fd9d9da96d879cbb0306cca823a07b22a",
+    "briefSha256": "26edd7c4d39a1a4217c36fb3d8cc78883c2803b787f89f79db0b5658940d5ed4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9cf2f9d99a4310d5ddc4b3b017449ffbd744acdeceff8c0a378e51828331cf79",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8477366255144033,
+        "nearestArtKey": "unesco-193",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stepped skyline of abandoned concrete apartment blocks",
+            "continuous low seawall",
+            "open sea"
+        ],
+        "notes": "A stepped cluster of concrete blocks with rows of empty windows drops to lower buildings at right. A continuous seawall separates the island from open water.",
+        "inputBinding": [
+            "723c4b5dad581b5770d6bcd76c4468606df183301b392599ac818a400978ec2c",
+            "5faf63dd1c539ad395f8741c51a40f6fd9d9da96d879cbb0306cca823a07b22a",
+            "26edd7c4d39a1a4217c36fb3d8cc78883c2803b787f89f79db0b5658940d5ed4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9cf2f9d99a4310d5ddc4b3b017449ffbd744acdeceff8c0a378e51828331cf79",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wooded island rising gradually to an off-centre crest",
+                    "narrow pointed steeple above a pale stepped facade",
+                    "stepped skyline of abandoned concrete apartment blocks",
+                    "broad upturned cap over vermilion uprights",
+                    "exposed iron dome ribs above the drum"
+                ],
+                "selectedCandidate": "stepped skyline of abandoned concrete apartment blocks",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "stepped skyline of abandoned concrete apartment blocks",
+                "inputBinding": [
+                    "723c4b5dad581b5770d6bcd76c4468606df183301b392599ac818a400978ec2c",
+                    "5faf63dd1c539ad395f8741c51a40f6fd9d9da96d879cbb0306cca823a07b22a",
+                    "26edd7c4d39a1a4217c36fb3d8cc78883c2803b787f89f79db0b5658940d5ed4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9cf2f9d99a4310d5ddc4b3b017449ffbd744acdeceff8c0a378e51828331cf79",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "49c13dde90328ec4962d0efcdb6e8f84553a74eee57e35092f860204b5b95a3c"
+            }
+        ]
+    }
+}

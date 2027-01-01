@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-krakatoa",
+  "placeSha256": "e9a3d33d4134e9396242c4a78705748f9fcdf516df6535090277c0d8b017ffc2",
+  "briefSha256": "a16527b5f371b02e48861967a9d8f755facdaf76b72d71708e112c6ea78af505",
+  "author": "Codex /root/south",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Anak_Krakatau-2.JPG",
+      "title": "Anak Krakatau-2.JPG",
+      "author": "Lord Mountbatten",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Anak Krakatau-2.JPG — Lord Mountbatten, CC BY-SA 3.0",
+      "features": [
+        "dark shoreline isolated by the sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Anak_krakatau_sebelum_tsunami.jpg",
+      "title": "Anak krakatau sebelum tsunami.jpg",
+      "author": "Adhari Arief",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Anak krakatau sebelum tsunami.jpg — Adhari Arief, CC BY-SA 4.0",
+      "features": [
+        "erupting island cone with a low shoulder at right",
+        "dark shoreline isolated by the sea",
+        "glow reflected on the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

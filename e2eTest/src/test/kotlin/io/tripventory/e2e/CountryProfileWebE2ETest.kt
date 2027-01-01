@@ -429,8 +429,10 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-visit")).hasCount(1)
         val share = page.locator("#entity-share-video")
         assertThat(share).hasCount(1)
-        // The keyed response is canonical. Preserve an actual painted target and
-        // scroll only if needed before the real touchscreen event.
+        // On the keyed route, the mirror can expose the share action while the actual
+        // phone canvas is still at the profile header. Confirm a real gutter scroll
+        // changed the painted page and the semantic rectangle before admitting the click.
+        share.advancePaintedList(320.0)
         val target = share.requirePaintedStoryShare()
         val facts = page.waitForResponse(
             { it.request().method() == "GET" && "/api/v1/motion/export-facts?" in it.url() && "ref=$id" in it.url() },

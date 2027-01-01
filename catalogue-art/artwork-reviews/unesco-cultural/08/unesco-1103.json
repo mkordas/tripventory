@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1103",
+    "svgSha256": "ae88c3ad35d3245a79138072489dd174b863d2184cd5a2dab10a8e1b0bf3029d",
+    "placeSha256": "ad6471bf868bf28c611ead4b92c58b404e8769d497ccea26ac1dd6c77899b476",
+    "briefSha256": "eb3a0b5f2ba1f20e60d78b95df524f4e7c282e2579c496a3da2ed939756d11d1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c2ac8f3c24dd3705676d923a3c217dc95ccc9fc18fd14e20399c754003fd4494",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8464912280701754,
+        "nearestArtKey": "sight-masai-mara",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "deep pointed portal between thick round towers",
+            "turquoise dome over a long tiled flank",
+            "smaller ribbed dome behind"
+        ],
+        "notes": "Round towers flank a deep pointed recess in the plain entrance front. A turquoise dome and a smaller ribbed dome rise above the patterned side wall.",
+        "inputBinding": [
+            "ae88c3ad35d3245a79138072489dd174b863d2184cd5a2dab10a8e1b0bf3029d",
+            "ad6471bf868bf28c611ead4b92c58b404e8769d497ccea26ac1dd6c77899b476",
+            "eb3a0b5f2ba1f20e60d78b95df524f4e7c282e2579c496a3da2ed939756d11d1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c2ac8f3c24dd3705676d923a3c217dc95ccc9fc18fd14e20399c754003fd4494",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Petroglyphs of the Archaeological Landscape of Tanbaly",
+                    "Tashkent Modernist Architecture. Modernity and Tradition in Central Asia",
+                    "Mausoleum of Khoja Ahmed Yasawi",
+                    "Rock Mosques and Associated Sacred Sites of Mangystau",
+                    "Silk Roads: the Routes Network of Chang'an-Tianshan Corridor"
+                ],
+                "selectedCandidate": "Mausoleum of Khoja Ahmed Yasawi",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "Mausoleum of Khoja Ahmed Yasawi",
+                "inputBinding": [
+                    "ae88c3ad35d3245a79138072489dd174b863d2184cd5a2dab10a8e1b0bf3029d",
+                    "ad6471bf868bf28c611ead4b92c58b404e8769d497ccea26ac1dd6c77899b476",
+                    "eb3a0b5f2ba1f20e60d78b95df524f4e7c282e2579c496a3da2ed939756d11d1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c2ac8f3c24dd3705676d923a3c217dc95ccc9fc18fd14e20399c754003fd4494",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b4593ff6e982a7f6ce357f74c136c31fe44b2fdcdd9f952b3a8d8db79a2ee901"
+            }
+        ]
+    }
+}

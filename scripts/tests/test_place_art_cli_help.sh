@@ -15,6 +15,7 @@ usage
 usage --help
 usage pack --help
 usage validate --shard golden -h
+usage validate --featured -h
 usage sheet --shard golden --out /tmp/ignored.svg --help
 usage recognize prepare --shard golden --help
 usage recognize record --key answer.json -h

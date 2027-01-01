@@ -150,7 +150,9 @@ internal fun MultimodalTransportStages(
                                 color = if (mode == TravelMode.UNKNOWN) TripventorySemanticColors.warning else Color(badgeBg.red, badgeBg.green, badgeBg.blue, 0.92f)
                             )
                             Text(
-                                text = localizedTravelMode(strings, mode),
+                                text = if (mode == TravelMode.UNKNOWN || mode == TravelMode.OTHER) {
+                                    strings.text(UiTextStory.LEG_UNSPECIFIED)
+                                } else localizedTravelMode(strings, mode),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = scheme.onSurface

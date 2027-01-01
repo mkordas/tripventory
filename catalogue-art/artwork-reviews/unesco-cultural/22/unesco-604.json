@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-604",
+    "svgSha256": "ec51858696092056d1b973a841244d29dc220f0115cfda5565d1f6266b1018d8",
+    "placeSha256": "b0ba1d0686114e2106af84b5f4a19efc07669abc2e096665b21a0b178920fc7e",
+    "briefSha256": "b27d93c6be20d434119bbf5f8cbd931b59a236be97c5a4dd5e318de25794c8d0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "120263b9028a147055a27db4a8e00169dfa22c5f8f92fcee9e2bd1954fbbb60e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8394736842105263,
+        "nearestArtKey": "unesco-1237",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Saint Sophia Cathedral with clustered helmet domes and a gold centre",
+            "rounded roof gables and tall narrow windows",
+            "low brick Kremlin wall"
+        ],
+        "notes": "The broad side helmet and taller gold central dome rise over rounded gables and narrow windows behind a low red crenellated wall.",
+        "inputBinding": [
+            "ec51858696092056d1b973a841244d29dc220f0115cfda5565d1f6266b1018d8",
+            "b0ba1d0686114e2106af84b5f4a19efc07669abc2e096665b21a0b178920fc7e",
+            "b27d93c6be20d434119bbf5f8cbd931b59a236be97c5a4dd5e318de25794c8d0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "120263b9028a147055a27db4a8e00169dfa22c5f8f92fcee9e2bd1954fbbb60e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "large globe on a projecting square capital",
+                    "broad white belfry wall with four arched bays",
+                    "three arched passages under the central pediment",
+                    "three rounded apses below shallow blind arches",
+                    "Saint Sophia Cathedral with clustered helmet domes and a gold centre"
+                ],
+                "selectedCandidate": "Saint Sophia Cathedral with clustered helmet domes and a gold centre",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Saint Sophia Cathedral with clustered helmet domes and a gold centre",
+                "inputBinding": [
+                    "ec51858696092056d1b973a841244d29dc220f0115cfda5565d1f6266b1018d8",
+                    "b0ba1d0686114e2106af84b5f4a19efc07669abc2e096665b21a0b178920fc7e",
+                    "b27d93c6be20d434119bbf5f8cbd931b59a236be97c5a4dd5e318de25794c8d0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "120263b9028a147055a27db4a8e00169dfa22c5f8f92fcee9e2bd1954fbbb60e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5a0254a5c8e194450a214eccce1e6da678759cb88b3ef0c7351b06cd6d2ca4fd"
+            }
+        ]
+    }
+}

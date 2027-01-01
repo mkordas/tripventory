@@ -272,7 +272,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     fun `first recorded attraction shows the ink-in moment at both viewport sizes`() = withFailureArtifact {
         page.setViewportSize(1440, 1000)
         // Use the canonical curated fixture with a shipped, owner-approved SVG;
-        // the Colosseum scenarios below still cover the fallback emblem.
+        // the Colosseum scenarios below exercise the bundled illustration.
         val matterhornId = "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"
         page.navigate("$webBaseUrl/#/explore/$matterhornId")
         assertThat(page.locator("#entity-name")).hasText("Matterhorn")
@@ -1426,7 +1426,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.navigate("$webBaseUrl/#/explore")
             page.waitForCondition { page.url().endsWith("#/explore") }
             page.locator("#explore-omni-search").waitFor()
-            val oldRow = page.locator("[id='explore-result-sight:machu-picchu']")
+            val oldRow = page.locator(CURATED_MACHU_PICCHU_RESULT)
             page.fillCompose("Search countries, cities, sights or airports", "Machu Picchu")
             assertThat(oldRow).isVisible()
             // Change the query in place so the new result must replace an already visible row.

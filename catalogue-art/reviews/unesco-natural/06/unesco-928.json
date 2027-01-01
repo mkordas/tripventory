@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-928",
+  "placeSha256": "265566751a0f1e2de3c2443e7c9d1fbf5002cce05493d2a4acaefb48b1fa1e67",
+  "briefSha256": "1ba6ab7d5c331359ac0222afcc86a92aaeb318be6f705ffd1facf5537de363df",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Flickr_-_ggallice_-_White_fronted_capuchin.jpg",
+      "title": "Flickr - ggallice - White fronted capuchin.jpg",
+      "author": "Geoff Gallice from Gainesville, FL, USA",
+      "licence": "CC BY 2.0",
+      "attribution": "Flickr - ggallice - White fronted capuchin.jpg — Geoff Gallice from Gainesville, FL, USA, CC BY 2.0",
+      "features": [
+        "white-faced capuchin with dark crown and limbs",
+        "pale shoulder mantle",
+        "forked spreading tree limb"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Flickr_-_ggallice_-_Bosque_seco.jpg",
+      "title": "Flickr - ggallice - Bosque seco.jpg",
+      "author": "Geoff Gallice from Gainesville, FL, USA",
+      "licence": "CC BY 2.0",
+      "attribution": "Flickr - ggallice - Bosque seco.jpg — Geoff Gallice from Gainesville, FL, USA, CC BY 2.0",
+      "features": [
+        "forked spreading tree limb"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

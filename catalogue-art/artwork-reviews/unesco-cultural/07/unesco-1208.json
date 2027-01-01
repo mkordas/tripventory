@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1208",
+    "svgSha256": "35db350ec7846c10f701b07ad693e86184783d01fea19a18615668a454f2c79f",
+    "placeSha256": "4757de35a81c849e0c0a6229dde5bd4f89d2b1e0844b784c4d454b529a5df2ae",
+    "briefSha256": "6911249a7507d3b574f6ab768dc8468fb3571310eb64f7b1ef2f2c5e16f4f79f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8fad9b8108228823a349c34c191f75fa77119797010e0fd7c42b8ca5ae350b93",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8225352112676056,
+        "nearestArtKey": "sight-broad-peak",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "ascending earthen rampart between rounded bastions",
+            "narrow square tower above the upper walls",
+            "low weathered ruins at the foot"
+        ],
+        "notes": "The rampart climbs from a broad round bastion on the left to a smaller rounded end. A narrow square tower rises above the upper walls and fragments of low ruins fill the foreground.",
+        "inputBinding": [
+            "35db350ec7846c10f701b07ad693e86184783d01fea19a18615668a454f2c79f",
+            "4757de35a81c849e0c0a6229dde5bd4f89d2b1e0844b784c4d454b529a5df2ae",
+            "6911249a7507d3b574f6ab768dc8468fb3571310eb64f7b1ef2f2c5e16f4f79f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8fad9b8108228823a349c34c191f75fa77119797010e0fd7c42b8ca5ae350b93",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cultural Landscape of Maymand",
+                    "Bam and its Cultural Landscape",
+                    "The Persian Qanat",
+                    "Historic City of Yazd",
+                    "Shahr-i Sokhta"
+                ],
+                "selectedCandidate": "Bam and its Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Bam and its Cultural Landscape",
+                "inputBinding": [
+                    "35db350ec7846c10f701b07ad693e86184783d01fea19a18615668a454f2c79f",
+                    "4757de35a81c849e0c0a6229dde5bd4f89d2b1e0844b784c4d454b529a5df2ae",
+                    "6911249a7507d3b574f6ab768dc8468fb3571310eb64f7b1ef2f2c5e16f4f79f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8fad9b8108228823a349c34c191f75fa77119797010e0fd7c42b8ca5ae350b93",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "98682a24786552cdf10bdbf4072ebec8da670072ef1a211e7cc83c199d871bcb"
+            }
+        ]
+    }
+}

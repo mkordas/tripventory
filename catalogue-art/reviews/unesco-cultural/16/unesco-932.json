@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-932",
+  "placeSha256": "8dc690d7c07dfb9f10aadda5f7d1f0af1fc781ab8d8250a6f079ef6bcb88df5f",
+  "briefSha256": "2a9e9892df792db2b0714929a5ae2f7b82a9b76f1326ef1566dbb901ef3a256e",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_de_Saint_Emilion_De_la_tour_du_roi_2_-_Gironde.jpg",
+      "title": "Panorama de Saint Emilion De la tour du roi 2 - Gironde.jpg",
+      "author": "Didier Descouens",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Panorama de Saint Emilion De la tour du roi 2 - Gironde.jpg — Didier Descouens, CC BY-SA 4.0",
+      "features": [
+        "tapering spire above a square open belfry",
+        "limestone buildings under a patchwork of low roofs",
+        "green horizon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_saint-emilion_pano_2016.jpg",
+      "title": "1 saint-emilion pano 2016.jpg",
+      "author": "Chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 saint-emilion pano 2016.jpg — Chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "tapering spire above a square open belfry",
+        "limestone buildings under a patchwork of low roofs",
+        "green horizon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

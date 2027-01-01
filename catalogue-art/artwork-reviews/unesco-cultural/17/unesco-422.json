@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-422",
+    "svgSha256": "f0665dccd0c7d68a521b22515915b9bb270609bd26690a89107d43850a80ccc0",
+    "placeSha256": "73972db2322b1a607f4cf8f8e3eba584ba0944d1af5480f464f5183306aacc64",
+    "briefSha256": "903d232ad8eb2011e3a84a710908843594bdbecf306583b14ebd27ebd4026aec",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "677df6187a2ec183572ac56981a102870f6d8a92248bf1732fdc322ea48fbec8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8291925465838509,
+        "nearestArtKey": "unesco-327",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two uneven summits along the Cat Bells ridge",
+            "wooded promontory at right",
+            "reflection in the lake"
+        ],
+        "notes": "Two unequal peaks and the intervening saddle reflect in the lake. A pair of trees marks the right-hand promontory.",
+        "inputBinding": [
+            "f0665dccd0c7d68a521b22515915b9bb270609bd26690a89107d43850a80ccc0",
+            "73972db2322b1a607f4cf8f8e3eba584ba0944d1af5480f464f5183306aacc64",
+            "903d232ad8eb2011e3a84a710908843594bdbecf306583b14ebd27ebd4026aec",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "677df6187a2ec183572ac56981a102870f6d8a92248bf1732fdc322ea48fbec8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The English Lake District",
+                    "New Lanark",
+                    "Durham Castle and Cathedral",
+                    "Studley Royal Park including the Ruins of Fountains Abbey",
+                    "Saltaire"
+                ],
+                "selectedCandidate": "The English Lake District",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "The English Lake District",
+                "inputBinding": [
+                    "f0665dccd0c7d68a521b22515915b9bb270609bd26690a89107d43850a80ccc0",
+                    "73972db2322b1a607f4cf8f8e3eba584ba0944d1af5480f464f5183306aacc64",
+                    "903d232ad8eb2011e3a84a710908843594bdbecf306583b14ebd27ebd4026aec",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "677df6187a2ec183572ac56981a102870f6d8a92248bf1732fdc322ea48fbec8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "635917f4281fc500105a4289ee1424ae0dc5b876e3b8715de8fe113cab50b8d5"
+            }
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1252",
+  "placeSha256": "d1363b8c901a1f704f241020f99af92c9bcfec4ba1a12676f0cb5a1c6abf2d45",
+  "briefSha256": "3d9a892488846a2b627d1d0f3034f800825ce22510c20300739e489cfb3a4663",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pik_Kommunizma.jpg",
+      "title": "Pik Kommunizma.jpg",
+      "author": "Eric Gilbertson",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pik Kommunizma.jpg — Eric Gilbertson, CC BY-SA 4.0",
+      "features": [
+        "blunt summit block of Ismoil Somoni Peak",
+        "steep banded rock face adjoining a wide snow shoulder",
+        "dark outcrops breaking through snow"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mountaineers_in_Communism_Peak_in_1985.jpg",
+      "title": "Mountaineers in Communism Peak in 1985.jpg",
+      "author": "Jaan Künnap",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mountaineers in Communism Peak in 1985.jpg — Jaan Künnap, CC BY-SA 4.0",
+      "features": [
+        "dark outcrops breaking through snow"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

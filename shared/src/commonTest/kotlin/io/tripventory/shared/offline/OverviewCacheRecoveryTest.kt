@@ -62,9 +62,18 @@ class OverviewCacheRecoveryTest {
     private val c = "overview_stats_v3_through_2022"
     private val orphan = "overview_stats_v3_1999"
     private val fresh = OverviewStatsDto(year = 2020, flights = 7)
+    private fun identity(key: String) = OverviewReadIdentity.Stats(when {
+        key.endsWith("_all") -> io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime
+        "_through_" in key -> io.tripventory.shared.domain.analytics.AnalyticsPeriod.Through(key.substringAfterLast('_').toInt())
+        else -> io.tripventory.shared.domain.analytics.AnalyticsPeriod.Year(key.substringAfterLast('_').toInt())
+    })
     private suspend fun grant(cache: OfflineReadCache, key: String = a, dto: OverviewStatsDto = fresh,
-        current: () -> Boolean = { true }) = cache.grantOverviewRead(key,
-        cache.beginPrivateRead(OVERVIEW_READ_SCOPE), cache.beginPrivateRead(key), dto, current)
+        current: () -> Boolean = { true }) = cache.grantOverviewStats(cache.beginOverviewRead(identity(key)), dto, current)
+
+    private suspend fun kotlinx.coroutines.test.TestScope.saveOwned(cache: OfflineReadCache, key: String, value: OverviewStatsDto,
+        owner: () -> Boolean = { true }) = cache.persistOwnedOverview(cache.beginOverviewRead(identity(key)), value, owner) { observe ->
+        backgroundScope.launch { observe() }
+    }
 
     @Test
     fun `ordinary unindexed period waits for exact tombstone legacy and index but not a later unrelated queue`() = runTest {
@@ -107,7 +116,7 @@ class OverviewCacheRecoveryTest {
         assertEquals(LocalWriteResult.Stored, ChunkedLocalStore(primary, root).write(Json.encodeToString(codec, stale)))
         fallback.putString(single, Json.encodeToString(codec, stale))
         val cache = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
-        val pending = async { cache.saveOverviewPeriod(period, codec, fresh) }
+        val pending = async { saveOwned(cache, period, fresh) }
         primary.entered.await()
         assertFalse(pending.isCompleted)
         assertNull(cache.load(period, codec))
@@ -126,12 +135,12 @@ class OverviewCacheRecoveryTest {
         // Receipt completion without the actual legacy tombstone is not proof
         // of retirement: a failed async write can have left old physical bytes.
         primary.dropSingle = true
-        assertTrue(cache.saveOverviewPeriod(b, codec, OverviewStatsDto(year = 2021)) is LocalWriteResult.Failed)
+        assertTrue(saveOwned(cache, b, OverviewStatsDto(year = 2021)) is LocalWriteResult.Failed)
         assertTrue(b !in cache.overviewPeriodKeys())
         assertNull(cache.load(b, codec))
         primary.dropSingle = false
         primary.rejectIndex = true
-        assertEquals(LocalWriteResult.Failed("period-index"), cache.saveOverviewPeriod(b, codec, OverviewStatsDto(year = 2021)))
+        assertEquals(LocalWriteResult.Failed("period-index-receipt"), saveOwned(cache, b, OverviewStatsDto(year = 2021)))
         assertNull(cache.load(b, codec), "An unconfirmed index may not publish a fresh payload")
         assertFalse(primary.fullQueueWaited)
     }
@@ -291,7 +300,7 @@ class OverviewCacheRecoveryTest {
         primary.refuseWritesFor = orphan
         primary.refuseDeletesFor = orphan
         val newOrphan = OverviewStatsDto(year = 1999, flights = 9)
-        assertTrue(reopened.saveOverviewPeriod(orphan, codec, newOrphan) is LocalWriteResult.Failed)
+        assertTrue(saveOwned(reopened, orphan, newOrphan) is LocalWriteResult.Failed)
         primary.hideManifestFor = null
         val failedCold = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
         assertTrue(orphan !in failedCold.overviewPeriodKeys())
@@ -300,7 +309,7 @@ class OverviewCacheRecoveryTest {
             Json.decodeFromString(codec, checkNotNull(orphanStore.read())))
         primary.refuseWritesFor = null
         primary.refuseDeletesFor = null
-        assertEquals(LocalWriteResult.Stored, failedCold.saveOverviewPeriod(orphan, codec, newOrphan))
+        assertEquals(LocalWriteResult.Stored, saveOwned(failedCold, orphan, newOrphan))
         val freshCold = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
         assertTrue(orphan in freshCold.overviewPeriodKeys())
         assertEquals(newOrphan, freshCold.load(orphan, codec))
@@ -356,7 +365,7 @@ class OverviewCacheRecoveryTest {
         val cache = OfflineReadCache(MigratingStorage(primary, Storage()), "late-retirement",
             onSave = { key, result -> if (key == a) events += result })
         primary.holdNextPayloadFor = a
-        val publish = async { cache.saveOverviewPeriod(a, codec, fresh) { true } }
+        val publish = async { saveOwned(cache, a, fresh) }
         primary.entered.await()
         advanceTimeBy(2_100)
         runCurrent()
@@ -395,16 +404,16 @@ class OverviewCacheRecoveryTest {
             val cache = OfflineReadCache(MigratingStorage(primary, Storage()), namespace,
                 onSave = { key, result -> if (key == a) events += result })
             var owner = true
-            val publish = async { cache.saveOverviewPeriod(a, codec, fresh,
-                launchLateReceipt = { observe -> backgroundScope.launch { observe() } }, stillCurrent = { owner }) }
+            val publish = async { cache.persistOwnedOverview(cache.beginOverviewRead(identity(a)), fresh, { owner }) { observe -> backgroundScope.launch { observe() } } }
             entered.await()
             val physical = ChunkedLocalStore(primary, root)
             assertEquals("null", physical.read())
             val manifest = primary.getStringOrNull("$root.manifest")
             advanceTimeBy(4_000)
             runCurrent()
-            assertEquals(LocalWriteResult.Failed("period-retirement-unconfirmed"), publish.await())
-            assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("period-retirement-unconfirmed")), events)
+            assertEquals(LocalWriteResult.Failed("period-receipt-unconfirmed"), publish.await())
+            assertTrue(events.isEmpty(), "Pending receipt must not be reported as a durable failure")
+            assertTrue(cache.overviewUnconfirmed.value.isNotEmpty())
             assertNull(cache.load(a, codec))
             assertTrue(a !in cache.overviewPeriodKeys())
             assertEquals(manifest, primary.getStringOrNull("$root.manifest"))
@@ -435,7 +444,7 @@ class OverviewCacheRecoveryTest {
             val cache = OfflineReadCache(storage, namespace)
             primary.holdNextPayloadFor = a
             val start = testScheduler.currentTime
-            val publish = async { cache.saveOverviewPeriod(a, codec, fresh) { true } }
+            val publish = async { saveOwned(cache, a, fresh) }
             primary.entered.await()
             val newer = fresh.copy(flights = 42)
             when (scenario) {
@@ -445,7 +454,7 @@ class OverviewCacheRecoveryTest {
                     cache.resolvePrivateRead(OVERVIEW_READ_SCOPE, cache.beginPrivateRead(OVERVIEW_READ_SCOPE), false, emptyList())
                     assertEquals(OverviewReadGrant.Recovered, grant(cache, b, OverviewStatsDto(year = 2021)))
                 }
-                "replacement" -> assertEquals(LocalWriteResult.Stored, cache.saveOverviewPeriod(a, codec, newer))
+                "replacement" -> assertEquals(LocalWriteResult.Stored, saveOwned(cache, a, newer))
             }
             if (scenario != "stall") primary.release.complete(Unit)
             assertTrue(publish.await() is LocalWriteResult.Failed, scenario)
@@ -467,7 +476,7 @@ class OverviewCacheRecoveryTest {
         var current = true
         val dto = OverviewStatsDto(year = 1999, flights = 1)
         storage.holdNextPayloadFor = orphan
-        val pending = async { cache.saveOverviewPeriod(orphan, codec, dto) { current } }
+        val pending = async { saveOwned(cache, orphan, dto) { current } }
         storage.entered.await()
         current = false
         storage.release.complete(Unit)
@@ -478,7 +487,7 @@ class OverviewCacheRecoveryTest {
         assertEquals("null", physical.read())
         assertFalse(events.any { it.first == orphan && it.second == LocalWriteResult.Stored },
             "Retiring an orphan is not a saved fresh overview copy")
-        assertEquals(LocalWriteResult.Stored, reopened.saveOverviewPeriod(orphan, codec, dto))
+        assertEquals(LocalWriteResult.Stored, saveOwned(reopened, orphan, dto))
         assertEquals(dto, OfflineReadCache(storage, namespace).load(orphan, codec))
     }
 }

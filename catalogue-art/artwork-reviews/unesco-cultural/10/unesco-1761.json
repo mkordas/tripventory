@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1761",
+    "svgSha256": "457e00a345d640a892c927e2937573c05efcaba6dbf011ca337676e2961da519",
+    "placeSha256": "a5027bf1b1761ea91513d56d940c27f28e150bb12581ad0ea58e6535f2f96722",
+    "briefSha256": "3a1add9957003613f50d8a651f192b60641fe5cd012a54d6f1cb36d258055ce1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "73968f31dc86c2b137787bae8b984f3085f74df680e41b5405d1974f7d94bd82",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.735593220338983,
+        "nearestArtKey": "sight-shwedagon-pagoda",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "white bell beneath a long gold tipped spire",
+            "square collar below the spire",
+            "smaller stupas beside low tiled roofs"
+        ],
+        "notes": "A large white bell rises to a square collar and long narrowing spire with a gold tip. Smaller stupas flank the low red and gold roofs.",
+        "inputBinding": [
+            "457e00a345d640a892c927e2937573c05efcaba6dbf011ca337676e2961da519",
+            "a5027bf1b1761ea91513d56d940c27f28e150bb12581ad0ea58e6535f2f96722",
+            "3a1add9957003613f50d8a651f192b60641fe5cd012a54d6f1cb36d258055ce1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "73968f31dc86c2b137787bae8b984f3085f74df680e41b5405d1974f7d94bd82",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wat Arun",
+                    "The Ancient Town of Si Thep and its Associated Dvaravati Monuments",
+                    "Grand Palace, Bangkok",
+                    "Historic City of Ayutthaya",
+                    "Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat"
+                ],
+                "selectedCandidate": "Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat",
+                "inputBinding": [
+                    "457e00a345d640a892c927e2937573c05efcaba6dbf011ca337676e2961da519",
+                    "a5027bf1b1761ea91513d56d940c27f28e150bb12581ad0ea58e6535f2f96722",
+                    "3a1add9957003613f50d8a651f192b60641fe5cd012a54d6f1cb36d258055ce1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "73968f31dc86c2b137787bae8b984f3085f74df680e41b5405d1974f7d94bd82",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dad920f948e8539738a5e2419f48ef58e1565b7b69af700c3ab112b9f58e4ab6"
+            }
+        ]
+    }
+}

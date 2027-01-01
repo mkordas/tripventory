@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-548",
+    "svgSha256": "7c5278f94cc41d5298927be6cbf5d93e10f4aa6232b69a7542b6954949601f9b",
+    "placeSha256": "851f29ccdc2d391a13874f311c42dc43009460782b0c46023b3ff85e88c94e2c",
+    "briefSha256": "834e1becd1bb2036d07c386f8fb55302b0b9feeb29758b29623a8ca46531c6db",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e82e18a1d0b8aea0f546384fc0d2e626bd21f8045c11e86c6f75a53dfc471854",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8368983957219251,
+        "nearestArtKey": "unesco-1592",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rounded masonry front",
+            "broad flight of steps on the right",
+            "projecting stone courses under leafy growth"
+        ],
+        "notes": "A broad right-hand stair meets the rounded masonry face. Projecting courses wrap around the front beneath dense leaves.",
+        "inputBinding": [
+            "7c5278f94cc41d5298927be6cbf5d93e10f4aa6232b69a7542b6954949601f9b",
+            "851f29ccdc2d391a13874f311c42dc43009460782b0c46023b3ff85e88c94e2c",
+            "834e1becd1bb2036d07c386f8fb55302b0b9feeb29758b29623a8ca46531c6db",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e82e18a1d0b8aea0f546384fc0d2e626bd21f8045c11e86c6f75a53dfc471854",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Chankillo Archaeoastronomical Complex",
+                    "Chavin (Archaeological Site)",
+                    "Río Abiseo National Park",
+                    "Chan Chan Archaeological Zone",
+                    "Sacred City of Caral-Supe"
+                ],
+                "selectedCandidate": "Río Abiseo National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Río Abiseo National Park",
+                "inputBinding": [
+                    "7c5278f94cc41d5298927be6cbf5d93e10f4aa6232b69a7542b6954949601f9b",
+                    "851f29ccdc2d391a13874f311c42dc43009460782b0c46023b3ff85e88c94e2c",
+                    "834e1becd1bb2036d07c386f8fb55302b0b9feeb29758b29623a8ca46531c6db",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e82e18a1d0b8aea0f546384fc0d2e626bd21f8045c11e86c6f75a53dfc471854",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b2a3115f11656e4b2e40c2b883afc5835d643b0fcb10d6712c61b63f7c6a5e5b"
+            }
+        ]
+    }
+}

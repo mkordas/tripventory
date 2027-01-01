@@ -53,6 +53,8 @@ internal class OfflineCopyStatus(
     }
     private val failures = mutableStateMapOf<String, LocalWriteResult>()
     private var dateOnlyReceipt by mutableStateOf(DateOnlyReceiptState())
+    private var overviewUnconfirmed by mutableStateOf(false)
+    fun recordOverviewUnconfirmed(value: Boolean) { overviewUnconfirmed = value }
     fun recordDateOnlyReceipt(receipt: DateOnlyReceiptState) {
         if (dateOnlyReceipt.status != receipt.status) diagnostic?.invoke("scope=date-only outcome=receipt-${receipt.status.name}")
         dateOnlyReceipt = receipt
@@ -71,7 +73,7 @@ internal class OfflineCopyStatus(
             LocalWriteResult.QuotaExceeded in failures.values -> UiText.OFFLINE_COPY_STORAGE_FULL
             failures.values.any { !unconfirmedOverview(it) } ||
                 dateOnlyReceipt.status == DateOnlyReceiptStatus.Failed -> UiText.OFFLINE_COPY_FAILED
-            failures.values.any(::unconfirmedOverview) ||
+            overviewUnconfirmed || failures.values.any(::unconfirmedOverview) ||
                 dateOnlyReceipt.status == DateOnlyReceiptStatus.Unconfirmed -> UiText.OFFLINE_COPY_UNCONFIRMED
             dateOnlyReceipt.status == DateOnlyReceiptStatus.Pending -> UiText.OFFLINE_COPY_PENDING
             else -> null
@@ -102,6 +104,7 @@ internal class OfflineCopyStatus(
 
     fun dismiss() {
         failures.clear()
+        overviewUnconfirmed = false
         dateOnlyReceipt = dateOnlyReceipt.copy(status = DateOnlyReceiptStatus.None)
     }
 }

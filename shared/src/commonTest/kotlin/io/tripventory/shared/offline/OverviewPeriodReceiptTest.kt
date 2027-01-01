@@ -90,28 +90,25 @@ class OverviewPeriodReceiptTest {
     fun `account observer confirms a slow original index without writing a new generation`() = runTest {
         val gate = CompletableDeferred<Boolean>()
         val storage = object : OfflineCacheStorage by InMemoryCacheStorage() {
-            override suspend fun awaitPersistenceFor(keys: Set<String>) = gate.await()
+            override suspend fun awaitPersistenceFor(keys: Set<String>) = if (keys.any { "overview_period_keys" in it }) gate.await() else true
         }
         val events = mutableListOf<Pair<String, LocalWriteResult>>()
         val cache = OfflineReadCache(storage, namespace = "A", onSave = { key, result -> events += key to result })
         val key = "overview_stats_v3_all"
-        val payload = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
-        val codec = TopSightsProgressDto.serializer()
-        val attempt = cache.beginPrivateRead(key)
+        val payload = io.tripventory.shared.api.OverviewStatsDto(flights = 1)
+        val codec = io.tripventory.shared.api.OverviewStatsDto.serializer()
+        val attempt = cache.beginOverviewRead(OverviewReadIdentity.Stats(io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime))
         val saving = async {
-            cache.saveOverviewPeriod(key, codec, payload,
-                launchLateReceipt = { observe -> backgroundScope.launch { observe() } }) {
-                cache.currentPrivateRead(key, attempt)
-            }
+            cache.persistOwnedOverview(attempt, payload, { true }) { observe -> backgroundScope.launch { observe() } }
         }
         advanceTimeBy(4_000)
         runCurrent()
-        assertEquals(LocalWriteResult.Failed("period-index-unconfirmed"), saving.await())
+        assertEquals(LocalWriteResult.Failed("period-receipt-unconfirmed"), saving.await())
         assertNull(cache.load(key, codec))
         val root = "tripventory.store.cache.A.overview_period_keys.manifest"
         val generation = requireNotNull(storage.getStringOrNull(root))
-        assertEquals(LocalWriteResult.Failed("period-index-unconfirmed"),
-            events.last { it.first == OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS }.second)
+        assertTrue(cache.overviewUnconfirmed.value.isNotEmpty())
+        assertTrue(events.none { it.second is LocalWriteResult.Failed }, "Pending receipt does not fabricate a failure")
         gate.complete(true)
         runCurrent()
         assertEquals(generation, storage.getStringOrNull(root))
@@ -125,29 +122,26 @@ class OverviewPeriodReceiptTest {
         for (scenario in listOf("owner", "newer", "account", "cancel", "failed", "replaced")) {
             val gate = CompletableDeferred<Boolean>()
             val storage = object : OfflineCacheStorage by InMemoryCacheStorage() {
-                override suspend fun awaitPersistenceFor(keys: Set<String>) = gate.await()
+                override suspend fun awaitPersistenceFor(keys: Set<String>) = if (keys.any { "overview_period_keys" in it }) gate.await() else true
             }
             val events = mutableListOf<Pair<String, LocalWriteResult>>()
             val cache = OfflineReadCache(storage, namespace = "A", onSave = { key, result -> events += key to result })
             val key = "overview_stats_v3_all"
-            val payload = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
-            val codec = TopSightsProgressDto.serializer()
-            val attempt = cache.beginPrivateRead(key)
+            val payload = io.tripventory.shared.api.OverviewStatsDto(flights = 1)
+            val codec = io.tripventory.shared.api.OverviewStatsDto.serializer()
+            val attempt = cache.beginOverviewRead(OverviewReadIdentity.Stats(io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime))
             var owner = true
             var late: kotlinx.coroutines.Job? = null
             val saving = async {
-                cache.saveOverviewPeriod(key, codec, payload,
-                    launchLateReceipt = { observe -> backgroundScope.launch { observe() }.also { late = it } }) {
-                    owner && cache.currentPrivateRead(key, attempt)
-                }
+                cache.persistOwnedOverview(attempt, payload, { owner }) { observe -> backgroundScope.launch { observe() }.also { if (late == null) late = it } }
             }
             advanceTimeBy(4_000)
             runCurrent()
-            assertEquals(LocalWriteResult.Failed("period-index-unconfirmed"), saving.await(), scenario)
+            assertEquals(LocalWriteResult.Failed("period-receipt-unconfirmed"), saving.await(), scenario)
             assertNull(cache.load(key, codec), scenario)
             when (scenario) {
                 "owner" -> owner = false
-                "newer" -> cache.beginPrivateRead(key)
+                "newer" -> cache.beginOverviewRead(OverviewReadIdentity.Stats(io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime))
                 "account" -> cache.clearAll()
                 "cancel" -> requireNotNull(late).cancel()
                 "replaced" -> cache.save(OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS,
@@ -155,7 +149,9 @@ class OverviewPeriodReceiptTest {
             }
             gate.complete(scenario != "failed")
             runCurrent()
-            assertNull(cache.load(key, codec), scenario)
+            if (scenario == "replaced") {
+                assertEquals(payload, cache.load(key, codec), "A newer exact index retaining the key is a valid witness")
+            } else assertNull(cache.load(key, codec), scenario)
             if (scenario == "failed") assertEquals(LocalWriteResult.Failed("period-index-receipt"),
                 events.last { it.first == OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS }.second)
         }

@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-skogafoss",
+    "svgSha256": "f87ab7ad0a144e5b067bada3ba16af255ab3d363b851fdf58f77556dc7fdf808",
+    "placeSha256": "9d43d2096f8beee36590772f55fedb48e72db046b058d39e9c0dee8385cfc4be",
+    "briefSha256": "fcacbaf40d1009679e1cf74baa5d535076be109eb4873d801182bc20add875dd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "904b1240ed0146a67b15abda5b5ddd6afef0d6ab63f35134ab52ce85dc3edc1e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/ice6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8021108179419525,
+        "nearestArtKey": "sight-dachstein-ice-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rectangular waterfall",
+            "straight lip between dark cliffs",
+            "mist at the base"
+        ],
+        "notes": "The level lip joins two dark grass-topped cliffs. A single rectangular sheet drops into a bank of mist above the riverbed.",
+        "inputBinding": [
+            "f87ab7ad0a144e5b067bada3ba16af255ab3d363b851fdf58f77556dc7fdf808",
+            "9d43d2096f8beee36590772f55fedb48e72db046b058d39e9c0dee8385cfc4be",
+            "fcacbaf40d1009679e1cf74baa5d535076be109eb4873d801182bc20add875dd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "904b1240ed0146a67b15abda5b5ddd6afef0d6ab63f35134ab52ce85dc3edc1e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gullfoss",
+                    "Skógafoss",
+                    "Krka Waterfalls",
+                    "Rhine Falls",
+                    "Niagara Falls"
+                ],
+                "selectedCandidate": "Skógafoss",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Skógafoss",
+                "inputBinding": [
+                    "c800939de70a445bf81b85d1c2385f4739f83014765acb888f508ada28b42adf",
+                    "9d43d2096f8beee36590772f55fedb48e72db046b058d39e9c0dee8385cfc4be",
+                    "fcacbaf40d1009679e1cf74baa5d535076be109eb4873d801182bc20add875dd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "904b1240ed0146a67b15abda5b5ddd6afef0d6ab63f35134ab52ce85dc3edc1e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "39c32bbe1d9fe9eef15af0c68fb3ae8ff0df6c9e37fd1f597a5a17d0fc483f1f"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rhine Falls",
+                    "Krka Waterfalls",
+                    "Skógafoss",
+                    "Niagara Falls",
+                    "Gullfoss"
+                ],
+                "selectedCandidate": "Skógafoss",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Skógafoss",
+                "inputBinding": [
+                    "f87ab7ad0a144e5b067bada3ba16af255ab3d363b851fdf58f77556dc7fdf808",
+                    "9d43d2096f8beee36590772f55fedb48e72db046b058d39e9c0dee8385cfc4be",
+                    "fcacbaf40d1009679e1cf74baa5d535076be109eb4873d801182bc20add875dd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "904b1240ed0146a67b15abda5b5ddd6afef0d6ab63f35134ab52ce85dc3edc1e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ba858431f8ea3743b607378e26535e64ea4cba421b00e7b84df380ebdabf3a8c"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1182",
+    "svgSha256": "38e502d56aef7a6a616be7419e76ad4a5bdd0da7baac0ad97c794667d2a3c961",
+    "placeSha256": "b2dabb2b292e462b84e73da0cb112deb12a7d78ded153837fbc2f63acc7a3706",
+    "briefSha256": "b6bafbda688dc3ecd594e7b8dbba973c39805a68a1dfcbc998d13dfc4d92212d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1c1bc208a35d93a57f331111ffdd83fb679e9ebae8969355b1221556f3f7ae25",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7820895522388059,
+        "nearestArtKey": "unesco-554",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "California sea lion with raised muzzle",
+            "large front flipper on rock",
+            "arid headland over sheltered water"
+        ],
+        "notes": "The sea lion arches its neck and lifts the muzzle above a long foreflipper braced on rock. A bare cape shelters the water behind.",
+        "inputBinding": [
+            "38e502d56aef7a6a616be7419e76ad4a5bdd0da7baac0ad97c794667d2a3c961",
+            "b2dabb2b292e462b84e73da0cb112deb12a7d78ded153837fbc2f63acc7a3706",
+            "b6bafbda688dc3ecd594e7b8dbba973c39805a68a1dfcbc998d13dfc4d92212d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1c1bc208a35d93a57f331111ffdd83fb679e9ebae8969355b1221556f3f7ae25",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wide oval opening of the maar",
+                    "gray whale rising snout first",
+                    "California sea lion with raised muzzle",
+                    "banking oceanic manta with pointed wings",
+                    "single open monarch butterfly"
+                ],
+                "selectedCandidate": "California sea lion with raised muzzle",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "California sea lion with raised muzzle",
+                "inputBinding": [
+                    "38e502d56aef7a6a616be7419e76ad4a5bdd0da7baac0ad97c794667d2a3c961",
+                    "b2dabb2b292e462b84e73da0cb112deb12a7d78ded153837fbc2f63acc7a3706",
+                    "b6bafbda688dc3ecd594e7b8dbba973c39805a68a1dfcbc998d13dfc4d92212d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1c1bc208a35d93a57f331111ffdd83fb679e9ebae8969355b1221556f3f7ae25",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0220f2a408e943c92b298c52b3eb5a9cf0a52600c149dc42d8758164e42649b8"
+            }
+        ]
+    }
+}

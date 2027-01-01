@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1686",
+    "svgSha256": "8221ac88d75ada9f38afa16772532517a0c7b9644b9ab56f16b47f347ffe292f",
+    "placeSha256": "4f8e2719691eacea9d7f812a33215782a002dcfe9c66b8b713b8ed886ba33e6e",
+    "briefSha256": "17db452dbe125198aee53186c36f8102ead5aa206a24d89b606eb93f8e0305ae",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "374654ac223a3c9d2388b3a8ac4bc8d6bd68c504ccfe44c2b8ba0e564a02f9dc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8354114713216958,
+        "nearestArtKey": "unesco-449",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curved fan of fossil ribs in broken stone",
+            "flat topped coastal rock wall"
+        ],
+        "notes": "A curved fan of fossil ribs fills a broken stone fragment. Behind its right edge a flat-topped scarp rises straight from the sea.",
+        "inputBinding": [
+            "8221ac88d75ada9f38afa16772532517a0c7b9644b9ab56f16b47f347ffe292f",
+            "4f8e2719691eacea9d7f812a33215782a002dcfe9c66b8b713b8ed886ba33e6e",
+            "17db452dbe125198aee53186c36f8102ead5aa206a24d89b606eb93f8e0305ae",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "374654ac223a3c9d2388b3a8ac4bc8d6bd68c504ccfe44c2b8ba0e564a02f9dc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gros Morne National Park",
+                    "Mistaken Point",
+                    "Anticosti",
+                    "Joggins Fossil Cliffs",
+                    "Miguasha National Park"
+                ],
+                "selectedCandidate": "Anticosti",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Anticosti",
+                "inputBinding": [
+                    "8221ac88d75ada9f38afa16772532517a0c7b9644b9ab56f16b47f347ffe292f",
+                    "4f8e2719691eacea9d7f812a33215782a002dcfe9c66b8b713b8ed886ba33e6e",
+                    "17db452dbe125198aee53186c36f8102ead5aa206a24d89b606eb93f8e0305ae",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "374654ac223a3c9d2388b3a8ac4bc8d6bd68c504ccfe44c2b8ba0e564a02f9dc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "eea13438456f4a1a2861c35c461f6214ba377aff275a89f15ba8ab61361c8513"
+            }
+        ]
+    }
+}

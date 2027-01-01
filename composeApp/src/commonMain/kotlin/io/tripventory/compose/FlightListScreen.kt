@@ -23,6 +23,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -87,7 +89,7 @@ internal fun flightHistoryNoticeKey(availability: FlightHistoryAvailability): St
 @Composable
 internal fun FlightHistoryHeader(
     flights: List<SavedFlightOption>,
-    availability: FlightHistoryAvailability,
+    availabilityState: State<FlightHistoryAvailability>,
     editing: Boolean,
     toolsOpen: Boolean,
     strings: UiStrings,
@@ -97,6 +99,13 @@ internal fun FlightHistoryHeader(
     onTools: () -> Unit,
     onPreview: (() -> Unit)? = null,
 ) {
+    // Observe the canonical state inside this lazy item's composition. Do not rely on
+    // an ancestor's captured enum being replaced when the displayed rows are unchanged.
+    val availability by availabilityState
+    DisposableEffect(availability) {
+        if (platformIsDevEnvironment()) println("TV_HISTORY_STAGE UI_HEADER_" + availability.name)
+        onDispose {}
+    }
     val airports = remember(flights) { SavedFlightFilter.airports(flights).count { it.isNotBlank() } }
     Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val summary: @Composable (Modifier) -> Unit = { modifier ->
@@ -127,8 +136,12 @@ internal fun FlightHistoryHeader(
                 TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
                     Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
                 }
-                TextButton(onClick = onTools, modifier = Modifier.testTag("flight-airport-tools")) {
-                    Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.AIRPORT_QUERY))
+                var toolsFocused by remember { mutableStateOf(false) }
+                Box(Modifier.testTag("flight-airport-tools")) {
+                    TextButton(onClick = onTools, modifier = Modifier.onFocusChanged { toolsFocused = it.isFocused }
+                        .testTag(if (toolsFocused) "flight-airport-tools-focused" else "flight-airport-tools-action")) {
+                        Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.AIRPORT_QUERY))
+                    }
                 }
             }
         }

@@ -8,11 +8,11 @@ import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.RoadTripDto
+import io.tripventory.shared.api.FlightStatisticsDto
+import io.tripventory.shared.api.DashboardSummaryDto
 import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.api.RarestFindsCacheDto
-import io.tripventory.shared.api.DashboardSummaryDto
-import io.tripventory.shared.api.FlightStatisticsDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.GenerationReceiptOutcome
@@ -72,6 +72,9 @@ class OfflineReadCache(
     val privateReadDenials = _privateReadDenials.asStateFlow()
     private val _privateReadRevocations = MutableStateFlow(PrivateReadRevocations())
     val privateReadRevocations = _privateReadRevocations.asStateFlow()
+    private val overviewPending = OverviewReceiptTracker()
+    val overviewUnconfirmed = overviewPending.state
+    fun retireOverviewReceipts() = overviewPending.reset()
     // Recorded-track retirement is independent of private-history and film source markers.
     data class FlightPackReadState(val generation: Long = 0, val allowed: Boolean = true)
     private val flightPackPersistence = FlightPackPersistence(storage, namespace)
@@ -80,8 +83,6 @@ class OfflineReadCache(
     val travelFilmHistoryRevision = filmSource.travelFilmHistoryRevision
     val travelFilmHistoryWritesCurrent: Boolean get() = filmSource.travelFilmHistoryWritesCurrent
 
-    // Internal period tombstones/index receipts must not overwrite a newer
-    // storage failure with an optimistic or late generic success/failure notice.
     private val overviewWriteFailureRevisions = mutableMapOf<String, Long>()
     private fun overviewFailureRevision(key: String) = overviewWriteFailureRevisions[key] ?: 0L
     private fun recordOverviewWriteFailure(key: String, result: LocalWriteResult) {
@@ -108,6 +109,10 @@ class OfflineReadCache(
     private var readSequence = 0L
     private var cacheEpoch = 0L
     private var dateOnlyWriteRevision = 0L
+    // A platform receipt may take time to unwind after cancellation. Admit only
+    // one physical ordinary observation per cache; a superseded waiting job is
+    // cancellable and the newest generation can wait without holding history UI.
+    private val ordinaryDateOnlyReceiptFence = Mutex()
     private var dateOnlyReceiptSequence = 0L
     private val _dateOnlyReceipt = MutableStateFlow(DateOnlyReceiptState())
     val dateOnlyReceipt = _dateOnlyReceipt.asStateFlow()
@@ -168,22 +173,6 @@ class OfflineReadCache(
         if (!resolvePrivateReadInternal(scope, attempt, true, listOf(scope), null, fresh, grantCurrent = stillCurrent)) return false
         currentCoroutineContext().ensureActive()
         return stillCurrent() && cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
-    }
-
-    suspend fun grantOverviewRead(periodKey: String, overviewAttempt: Long, periodAttempt: Long,
-        fresh: io.tripventory.shared.api.OverviewStatsDto, stillCurrent: () -> Boolean): OverviewReadGrant {
-        val epoch = cacheEpoch
-        fun current() = stillCurrent() && cacheEpoch == epoch && currentPrivateRead(OVERVIEW_READ_SCOPE, overviewAttempt) &&
-            currentPrivateRead(periodKey, periodAttempt)
-        currentCoroutineContext().ensureActive()
-        if (overviewPeriodKey(fresh) != periodKey || !current()) return OverviewReadGrant.Rejected
-        if (!overviewPayloadDenied(periodKey)) return OverviewReadGrant.Ordinary
-        val encoded = runCatching { json.encodeToString(io.tripventory.shared.api.OverviewStatsDto.serializer(), fresh) }
-            .getOrNull() ?: return OverviewReadGrant.Rejected
-        val granted = resolvePrivateReadInternal(OVERVIEW_READ_SCOPE, overviewAttempt, true,
-            overviewPeriodKeys().toList() + periodKey, null, countryProgress = null, grantCurrent = ::current,
-            overviewRecovery = OverviewRecovery(periodKey, periodAttempt, encoded))
-        return if (granted && current() && !overviewPayloadDenied(periodKey)) OverviewReadGrant.Recovered else OverviewReadGrant.Rejected
     }
 
     /** A timeline refusal also guards the superseded legacy visit episode cache. */
@@ -300,27 +289,31 @@ class OfflineReadCache(
         flightRecovery: FlightRecovery? = null,
         visitTimelineRecovery: String? = null,
         recordRecovery: String? = null,
-        grantCurrent: () -> Boolean = { true },
         overviewRecovery: OverviewRecovery? = null,
+        grantCurrent: () -> Boolean = { true },
     ): Boolean {
         require(!allowed || relatedDenial == null)
         if (allowed && !grantCurrent()) return false
         if (!currentPrivateRead(scope, attempt) || relatedDenial?.let { !currentPrivateRead(it.first, it.second) } == true) return false
         val epoch = cacheEpoch
-        fun recoveryCurrent() = (!allowed || grantCurrent()) && (flightRecovery?.sourceAttempts?.all { (key, generation) ->
+        fun recoveryCurrent() = (!allowed || grantCurrent()) && overviewRecovery?.let {
+            currentPrivateRead(it.periodKey, it.periodAttempt)
+        } != false && flightRecovery?.sourceAttempts?.all { (key, generation) ->
             currentPrivateRead(key, generation) && !privateReadDenied(key)
-        } != false)
+        } != false
         if (!recoveryCurrent()) return false
         // Revoke in memory before the first suspension. The outbox is never evicted.
         if (!allowed) {
-            // Revoke the route pair and endpoint together.
+            // Revoke route and endpoint atomically.
             _privateReadDenials.value = _privateReadDenials.value + scope + listOfNotNull(relatedDenial?.first)
             _privateReadRevocations.update { it.copy(scopes = it.scopes + (scope to attempt) + listOfNotNull(relatedDenial)) }
+            overviewPending.revoke(scope); relatedDenial?.first?.let(overviewPending::revoke)
+            // Direct denied cache domains are removed immediately, but denial of one entity
+            // must not erase unrelated account-wide flight/visit history on a working store.
             if (scope == KEY_DATE_ONLY_FLIGHTS || scope == KEY_FLIGHT_BRIEFING_HISTORY_SCOPE ||
                 relatedDenial?.first == KEY_FLIGHT_BRIEFING_HISTORY_SCOPE) {
                 _dateOnlyReceipt.value = DateOnlyReceiptState(++dateOnlyReceiptSequence)
             }
-            // Evict only the denied domains, not unrelated account history.
             if (scope in evictOnFailure) remove(scope)
             if (scope == KEY_VISIT_TIMELINE) remove(KEY_VISITS)
             if (scope == "overview-stats" || relatedDenial != null) evictOnFailure.forEach(::remove)
@@ -329,15 +322,12 @@ class OfflineReadCache(
             denialPersistence.withLock {
                 if (cacheEpoch != epoch || !recoveryCurrent()) return@withLock false
                 val current = currentPrivateRead(scope, attempt)
-                // A paired refusal was installed before suspension; persist live markers only.
-                if (!current && (allowed || relatedDenial == null)) return@withLock false
+                // An installed refusal stays durable while a successor read waits for a new grant.
+                val liveRecordDenial = privateReadDenied(scope) && (scope in RECORD_RECOVERY_SCOPES ||
+                    scope == KEY_COUNTRIES_PROGRESS || scope == KEY_VISIT_TIMELINE || overviewReadScope(scope))
+                if (!current && (allowed || relatedDenial == null && !liveRecordDenial)) return@withLock false
                 if (allowed && overviewReadScope(scope) && overviewRecovery == null &&
                     (privateReadDenied(scope) || privateReadDenied(OVERVIEW_READ_SCOPE))) return@withLock false
-                if (allowed && privateReadDenied(scope) &&
-                    ((scope == KEY_COUNTRIES_PROGRESS && countryProgress == null) ||
-                        (scope == KEY_VISIT_TIMELINE && visitTimelineRecovery == null) ||
-                        (scope in RECORD_RECOVERY_SCOPES && recordRecovery == null) ||
-                        (scope in FLIGHT_RECOVERY_SCOPES && flightRecovery == null))) return@withLock false
                 // Confirm primary refusal before clearing fallback.
                 val typedDenied = listOfNotNull(scope, overviewRecovery?.periodKey).filter(::privateReadDenied)
                 if (allowed && typedDenied.isNotEmpty() &&
@@ -360,14 +350,19 @@ class OfflineReadCache(
                         withTimeoutOrNull(2_000L) {
                             recoverOverviewPeriods(storage, namespace, overviewRecovery, _privateReadDenials.value,
                                 { cacheEpoch == epoch && currentPrivateRead(scope, attempt) && recoveryCurrent() },
-                                { key, encoded -> persistFlightRecovery(FlightRecovery(key, encoded)) }, ::clearLegacyDenial)
+                                { key, encoded -> prepareRecovery(FlightRecovery(key, encoded), false)?.invoke() == true }, ::clearLegacyDenial)
                         } == true
                     } catch (cancelled: CancellationException) { throw cancelled }
                     catch (_: Throwable) { false }
                     currentCoroutineContext().ensureActive()
                     if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || !recoveryCurrent()) return@withLock false
                 }
-                // Retire old derived Worldmark facts before regrant.
+                if (allowed && privateReadDenied(scope) &&
+                    ((scope == KEY_COUNTRIES_PROGRESS && countryProgress == null) ||
+                        (scope == KEY_VISIT_TIMELINE && visitTimelineRecovery == null) ||
+                        (scope in RECORD_RECOVERY_SCOPES && recordRecovery == null) ||
+                        (scope in FLIGHT_RECOVERY_SCOPES && flightRecovery == null))) return@withLock false
+                // Retire derived Worldmark facts before reauthorization.
                 if (allowed && privateReadDenied(scope) && scope in WORLDMARK_EVIDENCE_SCOPES) {
                     val retired = try {
                         withTimeoutOrNull(2_000L) {
@@ -379,7 +374,7 @@ class OfflineReadCache(
                     currentCoroutineContext().ensureActive()
                     if (!retired || cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || !recoveryCurrent()) return@withLock false
                 }
-                // Keep the refusal until a current typed replacement is durable.
+                // Keep the denial until the typed replacement is durable.
                 if (allowed && scope == KEY_COUNTRIES_PROGRESS && privateReadDenied(scope)) {
                     val fresh = countryProgress ?: return@withLock false
                     val serializer = CountryProgressDto.serializer()
@@ -387,7 +382,7 @@ class OfflineReadCache(
                         saveInternal(scope, serializer, fresh) == LocalWriteResult.Stored &&
                             withTimeoutOrNull(2_000L) {
                                 confirmsPersisted(scope, serializer, fresh) &&
-                                    recoveryCurrent() && currentPrivateRead(scope, attempt) && cacheEpoch == epoch &&
+                                    currentPrivateRead(scope, attempt) && cacheEpoch == epoch &&
                                     clearLegacyDenial(KEY_COUNTRIES_PROGRESS)
                             } == true
                     } catch (cancelled: CancellationException) {
@@ -396,16 +391,16 @@ class OfflineReadCache(
                         false
                     }
                     currentCoroutineContext().ensureActive()
-                    if (!replacementConfirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return@withLock false
+                    if (!replacementConfirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || !recoveryCurrent()) return@withLock false
                 }
-                // Timeline recovery retires legacy visits before regrant.
+                // Retire legacy visits before clearing a timeline denial.
                 if (allowed && scope == KEY_VISIT_TIMELINE && privateReadDenied(scope)) {
                     val encoded = visitTimelineRecovery ?: return@withLock false
                     val confirmed = try {
                         withTimeoutOrNull(2_000L) {
                             persistFlightRecovery(FlightRecovery(KEY_VISITS, "null")) &&
                                 persistFlightRecovery(FlightRecovery(scope, encoded)) &&
-                                recoveryCurrent() && currentPrivateRead(scope, attempt) && cacheEpoch == epoch && clearLegacyDenial(scope)
+                                currentPrivateRead(scope, attempt) && cacheEpoch == epoch && recoveryCurrent() && clearLegacyDenial(scope) && recoveryCurrent()
                         } == true
                     } catch (cancelled: CancellationException) {
                         throw cancelled
@@ -413,21 +408,21 @@ class OfflineReadCache(
                         false
                     }
                     currentCoroutineContext().ensureActive()
-                    if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return@withLock false
+                    if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || !recoveryCurrent()) return@withLock false
                 }
-                // Record recovery replaces bytes before clearing a marker.
+                // Only typed recovery can reopen record sources.
                 if (allowed && scope in RECORD_RECOVERY_SCOPES && privateReadDenied(scope)) {
                     val encoded = recordRecovery ?: return@withLock false
                     val confirmed = try {
                         withTimeoutOrNull(2_000L) {
                             persistFlightRecovery(FlightRecovery(scope, encoded)) &&
-                                recoveryCurrent() && currentPrivateRead(scope, attempt) && cacheEpoch == epoch && clearLegacyDenial(scope)
+                                currentPrivateRead(scope, attempt) && cacheEpoch == epoch && recoveryCurrent() && clearLegacyDenial(scope) && recoveryCurrent()
                         } == true
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Throwable) { false }
                     currentCoroutineContext().ensureActive()
-                    if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return@withLock false
+                    if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || !recoveryCurrent()) return@withLock false
                 }
                 // A denied pair needs proof of both fresh sources.
                 if (allowed && scope in FLIGHT_RECOVERY_SCOPES &&
@@ -448,16 +443,14 @@ class OfflineReadCache(
                     if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt) ||
                         !recoveryCurrent()) return@withLock false
                 }
-                // Another scope can be revoked while the country write is flushing. Read
-                // the live marker set only now, so that its denial is not dropped.
-                if (!recoveryCurrent()) return@withLock false
+                // Re-read concurrent denials after suspension.
+                if (allowed && !grantCurrent()) return@withLock false
                 val old = _privateReadDenials.value
-                val next = if (allowed) old - listOfNotNull(scope, overviewRecovery?.periodKey)
-                    else if (current) old + scope + listOfNotNull(relatedDenial?.first) else old
+                val next = if (allowed) old - listOfNotNull(scope, overviewRecovery?.periodKey) else if (current) old + scope + listOfNotNull(relatedDenial?.first) else old
                 if (allowed && old == next && persistedDenials?.let { scope !in it && it == next } == true) return@withLock true
                 if (!allowed && persistedDenials == next) return@withLock current
                 suspend fun restoreDenialMarker() {
-                    // Repair a retired grant's optimistic marker under the same lock.
+                    // Repair stale optimistic grants under lock or evict the payload.
                     if (cacheEpoch != epoch) return
                     val desired = _privateReadDenials.value
                     persistedDenials = null
@@ -473,8 +466,7 @@ class OfflineReadCache(
                         return
                     }
                     if (repaired) persistedDenials = desired
-                    else if (privateReadDenied(scope) || overviewRecovery?.periodKey?.let(::privateReadDenied) == true)
-                        evictOnFailure.forEach(::remove)
+                    else if (privateReadDenied(scope) || overviewRecovery?.periodKey?.let(::privateReadDenied) == true) evictOnFailure.forEach(::remove)
                 }
                 // A failed confirmation or cancelled write can have changed disk already.
                 persistedDenials = null
@@ -494,15 +486,14 @@ class OfflineReadCache(
                 }
                 if (!currentPrivateRead(scope, attempt) || !recoveryCurrent() || (allowed && !grantCurrent())) {
                     if (allowed) restoreDenialMarker()
-                    else if (relatedDenial != null) {
+                    else if (relatedDenial != null || liveRecordDenial) {
                         if (persisted) persistedDenials = next
-                        else if (privateReadDenied(scope) || privateReadDenied(relatedDenial.first)) evictOnFailure.forEach(::remove)
+                        else if (privateReadDenied(scope) || relatedDenial?.let { privateReadDenied(it.first) } == true) evictOnFailure.forEach(::remove)
                     }
                     return@withLock false
                 }
                 if (persisted) persistedDenials = next
-                // Clear only the same successfully persisted authoritative grant, preserving concurrent
-                // denials for other scopes (whose serialized marker write follows this operation).
+                // Clear only this confirmed grant.
                 if (allowed && persisted) _privateReadDenials.value = _privateReadDenials.value - listOfNotNull(scope, overviewRecovery?.periodKey)
                 else if (allowed) restoreDenialMarker()
                 if (!allowed && !persisted) evictOnFailure.forEach(::remove)
@@ -510,7 +501,7 @@ class OfflineReadCache(
             }
         } catch (cancelled: CancellationException) {
             if (!allowed && cacheEpoch == epoch && (privateReadDenied(scope) || relatedDenial?.let { privateReadDenied(it.first) } == true)) {
-                // Persist a received refusal after route disposal; evict on failed repair.
+                // Persist even on disposal or evict conservatively.
                 val repaired = withContext(NonCancellable) {
                     try {
                         withTimeoutOrNull(2_000L) {
@@ -534,80 +525,81 @@ class OfflineReadCache(
         }
     }
 
-    /** Retire an orphan, persist index, then save the period. */
-    suspend fun <T> saveOverviewPeriod(key: String, serializer: KSerializer<T>, value: T,
-        launchLateReceipt: ((suspend () -> Unit) -> Job)? = null,
-        stillCurrent: (() -> Boolean)? = null): LocalWriteResult {
-        require(key.startsWith("overview_stats_v3_"))
-        val epoch = cacheEpoch
+    fun beginOverviewRead(identity: OverviewReadIdentity): OverviewReadAttempt =
+        OverviewReadAttempt(identity, beginPrivateRead(identity.key), privateReadRevocations.value)
+            .also { overviewPending.begin(identity.key) }
+
+    fun currentOverviewRead(attempt: OverviewReadAttempt): Boolean =
+        currentPrivateRead(attempt.identity.key, attempt.generation) &&
+            attempt.revocations.overviewCurrentFor(privateReadRevocations.value, attempt.identity.key)
+
+    suspend fun denyOverviewRead(attempt: OverviewReadAttempt, ownerCurrent: () -> Boolean): Boolean {
+        if (!ownerCurrent() || !currentOverviewRead(attempt)) return false
+        val key = attempt.identity.key
+        return if (attempt.identity is OverviewReadIdentity.Stats) {
+            val rootAttempt = beginPrivateRead(OVERVIEW_READ_SCOPE)
+            resolvePrivateRead(OVERVIEW_READ_SCOPE, rootAttempt, false, overviewPeriodKeys().toList() + key,
+                relatedDenial = key to attempt.generation)
+        } else resolvePrivateRead(key, attempt.generation, false, listOf(key))
+    }
+
+    internal suspend fun <T> grantOverview(attempt: OverviewReadAttempt, serializer: KSerializer<T>, value: T,
+        ownerCurrent: () -> Boolean): OverviewReadGrant {
+        fun current() = ownerCurrent() && currentOverviewRead(attempt)
+        currentCoroutineContext().ensureActive()
+        if (!current()) return OverviewReadGrant.Rejected
+        val key = attempt.identity.key
+        if (!overviewPayloadDenied(key)) return OverviewReadGrant.Ordinary
+        // Analytics may never clear an account-wide Overview refusal.
+        val root = attempt.identity is OverviewReadIdentity.Stats
+        if (!root && privateReadDenied(OVERVIEW_READ_SCOPE)) return OverviewReadGrant.Rejected
+        val scope = if (root) OVERVIEW_READ_SCOPE else key
+        val scopeAttempt = if (root) beginPrivateRead(scope) else attempt.generation
+        val encoded = runCatching { json.encodeToString(serializer, value) }.getOrNull()
+            ?: return OverviewReadGrant.Rejected
+        val granted = resolvePrivateReadInternal(scope, scopeAttempt, true, overviewPeriodKeys().toList() + key,
+            null, countryProgress = null, overviewRecovery = OverviewRecovery(key, attempt.generation, encoded),
+            grantCurrent = ::current)
+        if (!granted || !current() || overviewPayloadDenied(key)) return OverviewReadGrant.Rejected
+        onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, LocalWriteResult.Stored)
+        onSave?.invoke(key, LocalWriteResult.Stored)
+        return OverviewReadGrant.Recovered
+    }
+
+    private val overviewReceipt by lazy {
+        OverviewOwnedReceipt(storage, namespace, denialPersistence, ::overviewPeriodKeys,
+            retire = { key -> prepareRecovery(FlightRecovery(key, "null"), false, true) },
+            writeIndex = { keys -> saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, false) },
+            writePayload = { key, encoded -> store(key).write(encoded).also { result ->
+                if (result != LocalWriteResult.Stored) { recordOverviewWriteFailure(key, result); onSave?.invoke(key, result) }
+            } },
+            failureRevision = ::overviewFailureRevision,
+            report = { key, result -> recordOverviewWriteFailure(key, result); onSave?.invoke(key, result) })
+    }
+
+    internal suspend fun <T> persistOwnedOverviewInternal(attempt: OverviewReadAttempt, serializer: KSerializer<T>, value: T,
+        ownerCurrent: () -> Boolean, launch: (suspend () -> Unit) -> Job): LocalWriteResult {
+        val key = attempt.identity.key
+        val encoded = runCatching { json.encodeToString(serializer, value) }.getOrNull() ?: return LocalWriteResult.Failed("encode")
+        return overviewReceipt.publish(key, encoded,
+            { ownerCurrent() && currentOverviewRead(attempt) && !overviewPayloadDenied(key) }, launch,
+            { overviewPending.mark(attempt) }, { overviewPending.settled(attempt) })
+    }
+
+    /** Foreground-only compatibility entrypoint. UI uses typed owner-bound publication. */
+    internal suspend fun <T> saveOverviewPeriod(
+        key: String, serializer: KSerializer<T>, value: T, stillCurrent: (() -> Boolean)? = null,
+    ): LocalWriteResult {
+        require(overviewPeriodStorageKey(key))
         val stamp = privateReadRevocations.value
-        fun current() = cacheEpoch == epoch && stillCurrent?.invoke() != false && !overviewPayloadDenied(key) &&
-            stamp.overviewCurrentFor(privateReadRevocations.value, key)
-        val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
-        val root = "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS"
-        val index = ChunkedLocalStore(primary, root)
-        val payload = "tripventory.store.cache.$namespace.$key.manifest"
-        val retirement = denialPersistence.withLock {
-            if (cacheEpoch != epoch || stillCurrent?.invoke() == false) return LocalWriteResult.Failed("account-reset")
-            if (!current()) return LocalWriteResult.Failed("denied")
-            if (unavailablePrivatePayload(key)) return LocalWriteResult.Failed("platform-storage-unavailable")
-                .also { onSave?.invoke(key, it) }
-            if (key in overviewPeriodKeys()) null else {
-                val revision = overviewFailureRevision(key)
-                val receipt = preparePeriodRetirement(storage, namespace, key, ::current) {
-                    prepareRecovery(FlightRecovery(key, "null"), reportStored = false, exactOrdinaryTombstone = true)
-                }
-                PeriodRetirement(revision, primary.getStringOrNull(payload), receipt)
-            }
-        }
-        // The exact receipt is awaited outside the denial lock.
-        suspend fun publish(retired: Boolean?): LocalWriteResult {
-            val snapshotRevision = overviewFailureRevision(key)
-            val witness = denialPersistence.withLock {
-                currentCoroutineContext().ensureActive()
-                if (!current()) return LocalWriteResult.Failed("retired-owner")
-                val known = overviewPeriodKeys()
-                if (retirement != null) {
-                    if (key in known || primary.getStringOrNull(payload) != retirement.manifest)
-                        return LocalWriteResult.Failed("period-retirement-superseded")
-                    if (retired != true) {
-                        val reason = if (retired == null) "period-retirement-unconfirmed" else "period-retirement"
-                        if (overviewFailureRevision(key) == retirement.failureRevision)
-                            onSave?.invoke(key, LocalWriteResult.Failed(if (retired == null) reason else "period-retirement-receipt"))
-                        return LocalWriteResult.Failed(reason)
-                    }
-                } else if (key !in known) return LocalWriteResult.Failed("period-index-retired")
-                val keys = known + key
-                periodIndexWitness(primary, root, index, json.encodeToString(denialSerializer, keys),
-                    overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS)) {
-                    val result = saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false)
-                    if (result != LocalWriteResult.Stored) return result.also {
-                        recordOverviewWriteFailure(key, it); onSave?.invoke(key, it)
-                    }
-                    result
-                } ?: return LocalWriteResult.Failed("period-index")
-            }
-            return awaitOverviewIndexReceipt(witness.receipt, { stillCurrent != null && current() }, launchLateReceipt) { outcome, unconfirmed ->
-                denialPersistence.withLock {
-                    currentCoroutineContext().ensureActive()
-                    if (!current()) return@withLock LocalWriteResult.Failed("denied")
-                    if (primary.getStringOrNull("$root.manifest") != witness.manifest || index.read() != witness.encoded)
-                        return@withLock LocalWriteResult.Failed("period-index-superseded")
-                    val confirmed = outcome == GenerationReceiptOutcome.Confirmed
-                    val reason = if (unconfirmed) "period-index-unconfirmed" else "period-index-receipt"
-                    val indexCurrent = outcome != GenerationReceiptOutcome.Superseded &&
-                        overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) == witness.failureRevision
-                    if (indexCurrent) onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, if (confirmed) LocalWriteResult.Stored else LocalWriteResult.Failed(reason))
-                    if (!confirmed) return@withLock LocalWriteResult.Failed(if (unconfirmed) reason else "period-index").also {
-                        if (!unconfirmed && indexCurrent && snapshotRevision == overviewFailureRevision(key)) {
-                            recordOverviewWriteFailure(key, it); onSave?.invoke(key, it)
-                        }
-                    }
-                    save(key, serializer, value)
-                }
-            }
-        }
-        return finishOverviewRetirement(retirement, { stillCurrent != null && current() }, launchLateReceipt, ::publish)
+        return saveForegroundOverview(storage, namespace, key, denialPersistence,
+            current = { stillCurrent?.invoke() != false && !overviewPayloadDenied(key) &&
+                stamp.overviewCurrentFor(privateReadRevocations.value, key) },
+            allowSecondWindow = stillCurrent != null, keys = ::overviewPeriodKeys,
+            writeIndex = { saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, it, false) },
+            writePayload = { save(key, serializer, value) },
+            failureRevision = { overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) },
+            report = { scope, result -> onSave?.invoke(scope, result) })
     }
 
     fun overviewPeriodKeys(): Set<String> = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty()
@@ -619,7 +611,7 @@ class OfflineReadCache(
     private fun store(key: String) = ChunkedLocalStore(
         when {
             key == KEY_COUNTRIES_PROGRESS -> countryStorage
-            overviewPeriodStorageKey(key) && storage is MigratingStorage -> storage.withoutLegacyReads()
+            (overviewPeriodStorageKey(key) || key == KEY_OVERVIEW_PERIOD_KEYS) && storage is MigratingStorage -> storage.withoutLegacyReads()
             key == KEY_PRIVATE_READ_DENIALS && storage is MigratingStorage -> storage.primaryPrivateMarkerStorage()
             else -> storage
         },
@@ -629,27 +621,34 @@ class OfflineReadCache(
     /** The pre-chunking single-entry key, read once for migration and then deleted. */
     private fun legacyStorageKey(key: String): String = "tripventory.cache.$namespace.$key"
 
-    private fun legacySensitiveDenials(): Set<String> {
-        val legacy = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: return emptySet()
-        val sensitive = FLIGHT_RECOVERY_SCOPES + KEY_COUNTRIES_PROGRESS + KEY_VISIT_TIMELINE + RECORD_RECOVERY_SCOPES
-        return runCatching { readLegacyCountryMarkers(legacy, namespace, json, denialSerializer).scopes.filterTo(mutableSetOf()) {
-            it in sensitive || overviewReadScope(it) || it.startsWith(FLIGHT_JOURNEY_SCOPE_PREFIX)
-        } }.getOrDefault(sensitive + OVERVIEW_READ_SCOPE + KEY_FLIGHT_JOURNEY_MARKER_UNCERTAIN)
-    }
+    private fun legacySensitiveDenials(): Set<String> = readLegacySensitiveDenials(
+        storage, namespace, FLIGHT_RECOVERY_SCOPES + KEY_COUNTRIES_PROGRESS + KEY_VISIT_TIMELINE + RECORD_RECOVERY_SCOPES + OVERVIEW_READ_SCOPE,
+        FLIGHT_JOURNEY_SCOPE_PREFIX, KEY_FLIGHT_JOURNEY_MARKER_UNCERTAIN, json, denialSerializer,
+    )
 
-    private suspend fun clearLegacyDenial(scope: String): Boolean =
-        clearLegacyDenialMarker(storage, namespace, scope, json, denialSerializer)
+    /** Under the denial mutex, only after the exact replacement is independently durable. */
+    private suspend fun clearLegacyDenial(scope: String): Boolean = clearLegacyDenialMarker(
+        storage, namespace, scope, json, denialSerializer,
+    )
 
     /** An absent aggregate need not produce a new write. Retain the old physical bytes while
      * denied (load/save are guarded), then retire any surviving readable representation before granting. */
     private suspend fun retireWorldmarkAggregate(): Boolean {
         if (storage is PlatformUnavailableStorage) return false
+        val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+        val fallback = (storage as? MigratingStorage)?.countryFallbackMarkerStorage()
         val key = KEY_WRAPPED_ACHIEVEMENTS
-        if (!hasPhysicalCopy(storage, namespace, key)) return true
+        val manifest = "tripventory.store.cache.$namespace.$key.manifest"
+        fun hasCopy(target: OfflineCacheStorage) = target.getStringOrNull(manifest) != null ||
+            target.getStringOrNull(legacyStorageKey(key)) != null
+        if (!hasCopy(primary) && (fallback == null || !hasCopy(fallback))) return true
         return persistFlightRecovery(FlightRecovery(key, "null"))
     }
 
-    /** Confirm exact primary/fallback bytes and tombstones; null is unavailable, not empty history. */
+    /** Verify the real current store, never a read assembled from primary and Settings chunks.
+     * Retire any previously readable old payload by a confirmed tombstone, not a best-effort delete.
+     * A source tombstone is JSON null (unavailable, not empty history); briefing tombstones are empty lists.
+     */
     private suspend fun persistFlightRecovery(replacement: FlightRecovery): Boolean =
         prepareRecovery(replacement)?.invoke() == true
 
@@ -742,15 +741,13 @@ class OfflineReadCache(
         (key in RECORD_RECOVERY_SCOPES && privateReadDenied(key)) ||
             (key == KEY_WRAPPED_ACHIEVEMENTS && WORLDMARK_EVIDENCE_SCOPES.any(::privateReadDenied))
 
-    // If the current platform store is inaccessible its unseen private marker
-    // may contain a newer refusal. Neither loading nor claiming a saved copy
-    // from the old Settings fallback can establish durable authorization.
-    private fun overviewPayloadDenied(key: String) = overviewPeriodStorageKey(key) &&
-        (privateReadDenied(OVERVIEW_READ_SCOPE) || privateReadDenied(key))
+    // An inaccessible primary can hide a newer refusal.
     private fun unavailablePrivatePayload(key: String): Boolean =
         !privateFlightHistoryStorageAvailable && (key == KEY_COUNTRIES_PROGRESS || key in FLIGHT_SOURCE_KEYS ||
-            key == KEY_FLIGHT_BRIEFINGS || key == KEY_VISIT_TIMELINE || key == KEY_VISITS ||
-            key in RECORD_RECOVERY_SCOPES || overviewPeriodStorageKey(key))
+            key == KEY_FLIGHT_BRIEFINGS || key == KEY_VISIT_TIMELINE || key == KEY_VISITS || key in RECORD_RECOVERY_SCOPES || overviewPeriodStorageKey(key))
+
+    private fun overviewPayloadDenied(key: String) = overviewPeriodStorageKey(key) &&
+        (privateReadDenied(OVERVIEW_READ_SCOPE) || privateReadDenied(key))
 
     fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult =
         saveChecked(key, serializer, value, reportStored = true)
@@ -766,13 +763,15 @@ class OfflineReadCache(
         val key = KEY_DATE_ONLY_FLIGHTS
         val stored = saveChecked(key, ListSerializer(DateOnlyFlightDto.serializer()), flights, reportStored = false)
         if (stored == LocalWriteResult.Stored) {
-            confirmHistory(flights, ownerCurrent, launchLateReceipt) { onSave?.invoke(key, LocalWriteResult.Stored) }
+            confirmHistory(flights, ownerCurrent, launchLateReceipt, ordinaryDateOnlyReceiptFence) {
+                onSave?.invoke(key, LocalWriteResult.Stored)
+            }
         }
     }
 
     private fun <T> saveChecked(key: String, serializer: KSerializer<T>, value: T, reportStored: Boolean): LocalWriteResult {
-        if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key) || visitPayloadDenied(key) ||
-            recordPayloadDenied(key) || overviewPayloadDenied(key)) return LocalWriteResult.Failed("denied")
+        if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key) || visitPayloadDenied(key) || recordPayloadDenied(key) || overviewPayloadDenied(key))
+            return LocalWriteResult.Failed("denied")
         if (overviewPeriodStorageKey(key) && key !in overviewPeriodKeys()) return LocalWriteResult.Failed("period-index")
         if (unavailablePrivatePayload(key)) {
             val result = LocalWriteResult.Failed("platform-storage-unavailable")
@@ -849,6 +848,7 @@ class OfflineReadCache(
         value: List<DateOnlyFlightDto>,
         ownerCurrent: () -> Boolean,
         launchLateReceipt: ((suspend () -> Unit) -> Job)?,
+        receiptFence: Mutex? = null,
         onConfirmed: () -> Unit,
     ): Boolean {
         val key = KEY_DATE_ONLY_FLIGHTS
@@ -868,7 +868,7 @@ class OfflineReadCache(
             if (current()) _dateOnlyReceipt.value = DateOnlyReceiptState(receiptSequence, status)
         }
         fun retirePending() {
-            // A retired owner may only retire its own still-pending receipt.
+            // Retire only this pending receipt if its observer stops.
             if (receiptIdentityCurrent() &&
                 _dateOnlyReceipt.value == DateOnlyReceiptState(receiptSequence, DateOnlyReceiptStatus.Pending)) {
                 _dateOnlyReceipt.value = DateOnlyReceiptState(receiptSequence, DateOnlyReceiptStatus.Unconfirmed)
@@ -892,23 +892,22 @@ class OfflineReadCache(
             }
             return outcome == GenerationReceiptOutcome.Confirmed
         }
-        if (receipt == null) return finish(GenerationReceiptOutcome.Failed)
-        return coordinateDateOnlyReceipt(receipt, launchLateReceipt, ::current, ::finish, ::publish, ::retirePending)
+        return awaitDateOnlyGenerationReceipt(receipt, launchLateReceipt, receiptFence,
+            current = ::current, finish = ::finish, retirePending = ::retirePending,
+            publishPending = { publish(DateOnlyReceiptStatus.Pending) })
     }
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {
         if (key == KEY_FLIGHT_PACKS && (!privateFlightHistoryStorageAvailable || flightPackPersistence.flightPacksRetired() || !flightPackAccess.value.allowed ||
                 privateReadDenied(KEY_FLIGHT_JOURNEY_MARKER_UNCERTAIN))) return null
-        if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key) || visitPayloadDenied(key) ||
-            recordPayloadDenied(key) || overviewPayloadDenied(key)) return null
+        if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key) || visitPayloadDenied(key) || recordPayloadDenied(key) || overviewPayloadDenied(key)) return null
         if (overviewPeriodStorageKey(key) && key !in overviewPeriodKeys()) return null
-        // Genuine current online responses remain usable in memory, but not as
-        // an authorization to recover a possibly revoked older offline copy.
+        // Fresh online bytes do not authorize older offline copies.
         if (unavailablePrivatePayload(key)) return null
         val raw = store(key).read()
             ?: (if (key == KEY_PRIVATE_READ_DENIALS && storage is MigratingStorage)
                 fallbackMarkerStore(storage.countryFallbackMarkerStorage(), namespace).read() else null)
-            ?: return if (key == KEY_COUNTRIES_PROGRESS || overviewPeriodStorageKey(key)) null else migrateLegacy(key, serializer)
+            ?: return if (key == KEY_COUNTRIES_PROGRESS || overviewPeriodStorageKey(key) || key == KEY_OVERVIEW_PERIOD_KEYS) null else migrateLegacy(key, serializer)
         return decode(serializer, raw)
     }
 
@@ -974,6 +973,7 @@ class OfflineReadCache(
     fun clearAll() {
         cacheEpoch++
         _privateReadRevocations.value = PrivateReadRevocations(accountEpoch = cacheEpoch)
+        overviewPending.reset()
         overviewPeriodKeys().forEach(::remove)
         ALL_KEYS.forEach(::remove)
         _privateReadDenials.value = emptySet()
@@ -1032,8 +1032,7 @@ class OfflineReadCache(
 
         const val KEY_OBSERVED_ELEVATIONS = "records.observed-elevations"
 
-        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS, KEY_RAREST_FINDS,
-            KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS)
+        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS, KEY_RAREST_FINDS, KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS)
         private val WORLDMARK_EVIDENCE_SCOPES = FLIGHT_RECOVERY_SCOPES + setOf(KEY_VISITS, KEY_VISIT_TIMELINE,
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_ROAD_TRIPS)
 

@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-227",
+    "svgSha256": "0d5c49d282ca146518470adc56fa03de97672736960ac85c8c2058f0b3e3cbd1",
+    "placeSha256": "d63f1b4d71503b54de12b76ac7f955f108eba3dbcf32e2720a3522883b847dac",
+    "briefSha256": "5a4a48b604f71418201a644daec5c1212f4358d4dfc50a09b7027955c7cc63b3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f32e74bf666612f26c05419a951d7497a1f609f3cc75b6fbec1b4456d44091d1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8358974358974359,
+        "nearestArtKey": "unesco-1748",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad Comoé river tapering into gallery forest",
+            "low outcrop of flat rocks in the current"
+        ],
+        "notes": "The broad river narrows between wooded banks behind a low group of flat-topped rocks.",
+        "inputBinding": [
+            "0d5c49d282ca146518470adc56fa03de97672736960ac85c8c2058f0b3e3cbd1",
+            "d63f1b4d71503b54de12b76ac7f955f108eba3dbcf32e2720a3522883b847dac",
+            "5a4a48b604f71418201a644daec5c1212f4358d4dfc50a09b7027955c7cc63b3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f32e74bf666612f26c05419a951d7497a1f609f3cc75b6fbec1b4456d44091d1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gola-Tiwai Complex",
+                    "Mount Nimba Strict Nature Reserve",
+                    "W-Arly-Pendjari Complex",
+                    "Comoé National Park",
+                    "Taï National Park"
+                ],
+                "selectedCandidate": "Comoé National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Comoé National Park",
+                "inputBinding": [
+                    "0d5c49d282ca146518470adc56fa03de97672736960ac85c8c2058f0b3e3cbd1",
+                    "d63f1b4d71503b54de12b76ac7f955f108eba3dbcf32e2720a3522883b847dac",
+                    "5a4a48b604f71418201a644daec5c1212f4358d4dfc50a09b7027955c7cc63b3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f32e74bf666612f26c05419a951d7497a1f609f3cc75b6fbec1b4456d44091d1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fec7c3384bdef3d8ee9e0c7ebdc2adbf649ebfc7a80b4bf2397f136fa503d329"
+            }
+        ]
+    }
+}

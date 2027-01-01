@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-701",
+  "placeSha256": "253081ce60912816da9030ee349685b726f308de1c00e100825d2a6aca09f255",
+  "briefSha256": "f5dd92738708e921118c32665139d85019139a9d3b93e4e0bf1c46cf9af21df4",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Salto_Angel_-_Ca%C3%B1on_del_Diablo.JPG",
+      "title": "Salto Angel - Cañon del Diablo.JPG",
+      "author": "Heribert Dezeo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Salto Angel - Cañon del Diablo.JPG — Heribert Dezeo, CC BY-SA 3.0",
+      "features": [
+        "tabular summit of Auyán-tepui",
+        "narrow Angel Falls plume in a vertical cleft",
+        "forested valley below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Salto_del_Angel-Canaima-Venezuela08.JPG",
+      "title": "Salto del Angel-Canaima-Venezuela08.JPG",
+      "author": "Diego Delso",
+      "licence": "CC BY 3.0",
+      "attribution": "Salto del Angel-Canaima-Venezuela08.JPG — Diego Delso, CC BY 3.0",
+      "features": [
+        "narrow Angel Falls plume in a vertical cleft",
+        "forested valley below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

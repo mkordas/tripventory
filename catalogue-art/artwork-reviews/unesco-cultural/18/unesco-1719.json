@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1719",
+    "svgSha256": "90b09d67b18689acc693be5cd0361bc42d0c0d7394918cd68cf03dfac1265a34",
+    "placeSha256": "ae7785636da8e2f2804bb571f43100ef2ccf314e19a1c48e98a87daeba0c9b2a",
+    "briefSha256": "70e384df3ed551197516b8bb8532a15136a8c9f33e480192cf0af1749e41e1ce",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9f68b9f2448e123b6a91645b331e087cc1b31f6f1abafe6f55ea43d45a84dbc2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8176943699731903,
+        "nearestArtKey": "unesco-1063",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "notched rocky crest with a narrow tooth beside a broader cliff",
+            "deep fluted rock faces",
+            "pale sloping scree"
+        ],
+        "notes": "A notch divides the narrow left tooth from the wider fluted rock wall. Pale scree runs down to the left.",
+        "inputBinding": [
+            "90b09d67b18689acc693be5cd0361bc42d0c0d7394918cd68cf03dfac1265a34",
+            "ae7785636da8e2f2804bb571f43100ef2ccf314e19a1c48e98a87daeba0c9b2a",
+            "70e384df3ed551197516b8bb8532a15136a8c9f33e480192cf0af1749e41e1ce",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9f68b9f2448e123b6a91645b331e087cc1b31f6f1abafe6f55ea43d45a84dbc2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad cylindrical brick mass with a low roof",
+                    "notched rocky crest with a narrow tooth beside a broader cliff",
+                    "single high humpback stone arch",
+                    "broad grass mound over a rectangular entrance",
+                    "tiled monastic roofs perched on a narrow rock summit"
+                ],
+                "selectedCandidate": "notched rocky crest with a narrow tooth beside a broader cliff",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "notched rocky crest with a narrow tooth beside a broader cliff",
+                "inputBinding": [
+                    "90b09d67b18689acc693be5cd0361bc42d0c0d7394918cd68cf03dfac1265a34",
+                    "ae7785636da8e2f2804bb571f43100ef2ccf314e19a1c48e98a87daeba0c9b2a",
+                    "70e384df3ed551197516b8bb8532a15136a8c9f33e480192cf0af1749e41e1ce",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9f68b9f2448e123b6a91645b331e087cc1b31f6f1abafe6f55ea43d45a84dbc2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6fe5666c9b3703ac35b83eb2472179ed525b947eb548902ed63b51aa3da6b74d"
+            }
+        ]
+    }
+}

@@ -5,6 +5,11 @@ import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.test.runTest
+import io.tripventory.shared.offline.grantOverviewStats
+import io.tripventory.shared.offline.persistOwnedOverview
+import io.tripventory.shared.offline.OverviewReadIdentity
+import io.tripventory.shared.domain.analytics.AnalyticsPeriod
+import kotlinx.coroutines.launch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -55,12 +60,12 @@ class OverviewRecordOwnerTest {
         val broad = "overview-stats"
         val dto = io.tripventory.shared.api.OverviewStatsDto(year = 2020, flights = 1)
         assertEquals(io.tripventory.shared.offline.store.LocalWriteResult.Stored,
-            cache.saveOverviewPeriod(key, io.tripventory.shared.api.OverviewStatsDto.serializer(), dto))
+            cache.persistOwnedOverview(cache.beginOverviewRead(OverviewReadIdentity.Stats(AnalyticsPeriod.Year(2020))), dto, { true }) { launch { it() } })
         val old = cache.privateReadRevocations.value
         assertTrue(overviewRecordProjectionCurrent(cache, old, key) { true })
         assertTrue(cache.resolvePrivateRead(broad, cache.beginPrivateRead(broad), false, listOf(key)))
         assertEquals(io.tripventory.shared.offline.OverviewReadGrant.Recovered,
-            cache.grantOverviewRead(key, cache.beginPrivateRead(broad), cache.beginPrivateRead(key),
+            cache.grantOverviewStats(cache.beginOverviewRead(OverviewReadIdentity.Stats(AnalyticsPeriod.Year(2020))),
                 dto.copy(flights = 2)) { true })
         kotlin.test.assertFalse(overviewRecordProjectionCurrent(cache, old, key) { true })
         kotlin.test.assertFalse(overviewRecordProjectionCurrent(cache, old, null) { true })

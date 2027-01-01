@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-271",
+  "placeSha256": "0686f2199ae51db5f440fc5f6c66678b9f8ae66a27a95885085cfde493bfb2d1",
+  "briefSha256": "1380b052e4c67c55cbfb504b48a2f2082b649da4381653bb17ffa7f4dfcf1d3c",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wieskirche_in_front_of_the_Alps.jpg",
+      "title": "Wieskirche in front of the Alps.jpg",
+      "author": "Hanno Rathmann",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Wieskirche in front of the Alps.jpg — Hanno Rathmann, CC BY-SA 4.0",
+      "features": [
+        "narrow onion capped bell tower",
+        "broad nave with high hipped roof",
+        "tall round headed windows above meadow grass"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Steingaden%2C_Wieskirche-HB-1.jpg",
+      "title": "Steingaden, Wieskirche-HB-1.jpg",
+      "author": "Boschfoto",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Steingaden, Wieskirche-HB-1.jpg — Boschfoto, CC BY-SA 3.0",
+      "features": [
+        "narrow onion capped bell tower",
+        "broad nave with high hipped roof",
+        "tall round headed windows above meadow grass"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

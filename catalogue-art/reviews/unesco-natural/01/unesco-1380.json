@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1380",
+  "placeSha256": "85fd5b47e443d6738695fdd9271ef64ab2bf2b19fec6b3d6438615efe9e2ffe4",
+  "briefSha256": "694cd0ab5e9e9771dd753c6077891214c15b7f0e9241f44aed4b64fda8b1bed4",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1380-003",
+    "rationale": "Parc National de Dzanga-Ndoki, Dzanga Bai (1380-003) — The open surface of Dzanga Bai exposes the whole profile of a forest elephant."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:African_forest_elephants_and_African_buffalo_at_Dzanga_Bai.jpg",
+      "title": "African forest elephants and African buffalo at Dzanga Bai.jpg",
+      "author": "JosepMGracia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "African forest elephants and African buffalo at Dzanga Bai.jpg — JosepMGracia, CC BY-SA 4.0",
+      "features": [
+        "rounded ear and sloping tusks of a forest elephant",
+        "low trunk reaching the wet clearing",
+        "open mud and shallow water"
+      ],
+      "representativeComponent": "Parc National de Dzanga-Ndoki, Dzanga Bai (1380-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1380-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Loxodonta_cyclotis_3970045.jpg",
+      "title": "Loxodonta cyclotis 3970045.jpg",
+      "author": "Matt Muir",
+      "licence": "CC BY 4.0",
+      "attribution": "Loxodonta cyclotis 3970045.jpg — Matt Muir, CC BY 4.0",
+      "features": [
+        "rounded ear and sloping tusks of a forest elephant",
+        "low trunk reaching the wet clearing"
+      ],
+      "representativeComponent": "Parc National de Dzanga-Ndoki, Dzanga Bai (1380-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1380-003"
+    }
+  ]
+}

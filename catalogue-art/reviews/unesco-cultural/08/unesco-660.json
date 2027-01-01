@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-660",
+  "placeSha256": "0ef09a56bf9b6f68bdbe6881b8f5477092800cd6ebc5bfe39269c07dbdbaf055",
+  "briefSha256": "4f9fc9cd22ef5a0b089a2da3f329a8db170db316bee37b61cc619d7aff18e864",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "660-001",
+    "rationale": "Horyu-ji Area (660-001) — The two buildings share a court but differ sharply in height and roof rhythm."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Horyu-ji06s3200.jpg",
+      "title": "Horyu-ji06s3200.jpg",
+      "author": "663highland",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Horyu-ji06s3200.jpg — 663highland, CC BY-SA 3.0",
+      "features": [
+        "five flared pagoda roofs tapering to a slim finial",
+        "lower veranda skirt"
+      ],
+      "representativeComponent": "Horyu-ji Area (660-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "660-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Horyu-ji11s3200.jpg",
+      "title": "Horyu-ji11s3200.jpg",
+      "author": "663highland",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Horyu-ji11s3200.jpg — 663highland, CC BY-SA 4.0",
+      "features": [
+        "five flared pagoda roofs tapering to a slim finial",
+        "adjacent double-roofed Golden Hall"
+      ],
+      "representativeComponent": "Horyu-ji Area (660-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "660-001"
+    }
+  ]
+}

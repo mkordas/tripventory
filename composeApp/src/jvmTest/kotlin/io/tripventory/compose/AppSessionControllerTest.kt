@@ -98,6 +98,8 @@ class AppSessionControllerTest {
         var dashboardResponse: (suspend (Int?) -> DashboardSummaryDto)? = null
         var flightsGate: CompletableDeferred<Unit>? = null
         var dateOnlyGate: CompletableDeferred<Unit>? = null
+        var dateOnlyNonCooperative: CompletableDeferred<Unit>? = null
+        var dateOnlyCalls = 0
         val airportGates = mutableMapOf<String, CompletableDeferred<List<AirportDto>>>()
 
         fun airportGate(query: String) = airportGates.getOrPut(query) { CompletableDeferred() }
@@ -117,6 +119,13 @@ class AppSessionControllerTest {
             return flights
         }
         override suspend fun myDateOnlyFlights(): List<DateOnlyFlightDto> {
+            dateOnlyCalls++
+            // Snapshot an old result before the non-cooperative platform callback.
+            dateOnlyNonCooperative?.let { gate ->
+                val old = dateOnlyFlights
+                withContext(NonCancellable) { gate.await() }
+                return old
+            }
             dateOnlyGate?.await()
             dateOnlyError?.let { throw it }
             if (dateOnlyFailure) throw kotlinx.io.IOException("offline")
@@ -455,33 +464,177 @@ class AppSessionControllerTest {
     }
 
     @Test
-    fun `only the fresh timed lane is visible before the relevant date-only receipt in migrating storage`() = runTest {
+    fun `fresh timed rows do not grant historical access before the relevant primary receipt in migrating storage`() = runTest {
         val gate = CompletableDeferred<Boolean>()
         val entered = CompletableDeferred<Unit>()
         val root = "tripventory.store.cache.acct-a.${OfflineReadCache.KEY_DATE_ONLY_FLIGHTS}."
         val primary = object : OfflineCacheStorage by MapStorage() {
             override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
                 if (keys.any { it.startsWith(root) }) {
+                    assertTrue(keys.all { it.startsWith(root) })
+                    assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
                     entered.complete(Unit)
                     return gate.await()
                 }
                 return true
             }
         }
-        val s = setup(storage = MigratingStorage(primary, MapStorage()))
+        val events = mutableListOf<LocalWriteResult>()
+        val s = setup(storage = MigratingStorage(primary, MapStorage()), onSave = { key, result ->
+            if (key == OfflineReadCache.KEY_DATE_ONLY_FLIGHTS) events += result
+        })
         s.api.flights = listOf(flight("timed"))
         s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
         val loading = launch { s.controller.loadMyFlights() }
         entered.await()
         assertFalse(loading.isCompleted)
         assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
-        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        val onlineRows = s.controller.state.value.savedFlights
+        assertEquals(listOf("timed"), onlineRows.map { it.id },
+            "Only the independently authorized online timed row may precede the historical storage receipt")
+        assertTrue(onlineRows.none { it.dateOnly })
         assertFalse(s.controller.briefingAccessAllowed.value)
+        assertFalse(s.controller.flightHistoryExportGuard(onlineRows)())
+        assertTrue(events.isEmpty(), "A visible online row does not acknowledge the primary historical write")
         gate.complete(true)
         advanceUntilIdle()
         assertTrue(loading.isCompleted)
         assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
         assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), events)
+        assertEquals(DateOnlyReceiptStatus.None, s.cache.dateOnlyReceipt.value.status)
+        s.controller.close()
+    }
+
+    @Test
+    fun `a stalled historical GET settles to partial without fabricating a total or retrying`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyGate = CompletableDeferred()
+        val load = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        advanceTimeBy(FLIGHT_HISTORY_SOURCE_TIMEOUT_MS - 1); runCurrent()
+        assertFalse(load.isCompleted)
+        advanceTimeBy(1); runCurrent()
+        assertTrue(load.isCompleted)
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertFalse(s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)())
+        assertEquals(listOf("myFlights"), s.api.calls)
+        assertEquals(1, s.api.dateOnlyCalls)
+        // Explicit retry reads both sources, including the genuinely empty date lane.
+        s.api.dateOnlyGate!!.complete(Unit)
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(listOf("myFlights", "myFlights"), s.api.calls)
+        assertEquals(2, s.api.dateOnlyCalls)
+        s.controller.close()
+    }
+
+    @Test
+    fun `noncooperative history body cannot block UI or cause another same-source GET`() = runTest {
+        val s = setup()
+        val late = CompletableDeferred<Unit>()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "old"))
+        s.api.dateOnlyNonCooperative = late
+        try {
+            val load = launch { s.controller.loadMyFlights() }
+            runCurrent()
+            assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+            assertEquals(1, s.api.dateOnlyCalls)
+            advanceTimeBy(FLIGHT_HISTORY_SOURCE_TIMEOUT_MS); runCurrent()
+            assertTrue(load.isCompleted, "Foreground may not join a noncooperative transport callback")
+            assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+            assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+            assertFalse(s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)())
+
+            s.controller.loadMyFlights()
+            assertEquals(1, s.api.dateOnlyCalls, "Do not duplicate a still-retiring GET")
+            late.complete(Unit); runCurrent()
+            assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+            assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+
+            s.api.dateOnlyNonCooperative = null
+            s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "fresh"))
+            s.controller.loadMyFlights()
+            assertEquals(2, s.api.dateOnlyCalls)
+            assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+            assertEquals(setOf("timed", "fresh"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        } finally {
+            late.complete(Unit)
+            s.controller.close()
+        }
+    }
+
+    @Test
+    fun `closing a session retires its stalled history before a new session can load`() = runTest {
+        val s = setup()
+        val late = CompletableDeferred<Unit>()
+        s.api.flights = listOf(flight("old-timed"))
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "old-date"))
+        s.api.dateOnlyNonCooperative = late
+        try {
+            val old = launch { s.controller.loadMyFlights() }
+            runCurrent()
+            assertEquals(1, s.api.dateOnlyCalls)
+            s.controller.close()
+            runCurrent()
+            assertTrue(old.isCompleted, "Closing a session releases the old foreground wait")
+
+            s.api.dateOnlyNonCooperative = null
+            s.api.flights = listOf(flight("new-timed"))
+            s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "new-date"))
+            s.controller.start()
+            assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+            assertEquals(setOf("new-timed", "new-date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+            late.complete(Unit); runCurrent()
+            assertEquals(setOf("new-timed", "new-date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        } finally {
+            late.complete(Unit)
+            s.controller.close()
+        }
+    }
+
+    @Test
+    fun `cancelled current history read releases loading without authorizing dated rows or total`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
+        s.api.dateOnlyGate = CompletableDeferred()
+        val load = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        load.cancel(); runCurrent()
+        assertTrue(load.isCancelled)
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertFalse(s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)())
+        s.api.dateOnlyGate!!.complete(Unit)
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        s.controller.close()
+    }
+
+    @Test
+    fun `stalled timed GET does not block the independent dated GET or invent an empty history`() = runTest {
+        val s = setup()
+        s.api.flightsGate = CompletableDeferred()
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
+        val load = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        advanceTimeBy(FLIGHT_HISTORY_SOURCE_TIMEOUT_MS); runCurrent()
+        assertTrue(load.isCompleted)
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("date"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
         s.controller.close()
     }
 
@@ -693,17 +846,102 @@ class AppSessionControllerTest {
     }
 
     @Test
-    fun `a non-cooperative primary receipt never holds authorized online history past its foreground deadline`() = runTest {
-        val entered = CompletableDeferred<Unit>()
-        val held = CompletableDeferred<Boolean>()
+    fun `noncooperative history receipt cannot hold online history or accumulate physical observers`() = runTest {
+        val firstGate = CompletableDeferred<Boolean>()
+        val skippedGate = CompletableDeferred<Boolean>()
+        val latestGate = CompletableDeferred<Boolean>()
+        var gate = firstGate
+        var activeReceipts = 0
+        var observations = 0
         val storage = object : OfflineCacheStorage by MapStorage() {
             override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
                 assertTrue(keys.all { it.startsWith("tripventory.store.cache.acct-a.flights_date_only.") })
-                entered.complete(Unit)
-                // A platform transaction itself may not be cancellable. This
-                // deliberately models the receipt returning only after the
-                // foreground deadline, regardless of coroutine cancellation.
-                return withContext(NonCancellable) { held.await() }
+                assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
+                val observation = gate
+                activeReceipts++
+                observations++
+                // A native callback can take arbitrarily long to unwind even
+                // after its coroutine is cancelled. Do not simulate a success.
+                return try { withContext(NonCancellable) { observation.await() } }
+                finally { activeReceipts-- }
+            }
+        }
+        val events = mutableListOf<LocalWriteResult>()
+        val s = setup(storage = storage, onSave = { key, result ->
+            if (key == OfflineReadCache.KEY_DATE_ONLY_FLIGHTS) events += result
+        })
+        try {
+            s.api.flights = listOf(flight("old-timed"))
+            s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "old-date"))
+            val first = launch { s.controller.loadMyFlights() }
+            runCurrent()
+            assertEquals(1, activeReceipts)
+            assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+            assertEquals(listOf("old-timed"), s.controller.state.value.savedFlights.map { it.id })
+            advanceTimeBy(1_999); runCurrent()
+            assertFalse(first.isCompleted)
+            advanceTimeBy(1); runCurrent()
+            assertTrue(first.isCompleted, "The foreground must not join an uncooperative disk callback")
+            assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+            assertEquals(DateOnlyReceiptStatus.Pending, s.cache.dateOnlyReceipt.value.status)
+            assertTrue(events.isEmpty())
+
+            gate = skippedGate
+            s.api.flights = listOf(flight("intermediate-timed"))
+            s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "intermediate-date"))
+            val second = launch { s.controller.loadMyFlights() }
+            advanceTimeBy(2_000); runCurrent()
+            assertTrue(second.isCompleted, "A queued receipt must not hold the next history load")
+            assertEquals(1, activeReceipts)
+            assertEquals(1, observations)
+            assertTrue(events.isEmpty())
+
+            gate = latestGate
+            s.api.flights = listOf(flight("latest-timed"))
+            s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "latest-date"))
+            val latest = launch { s.controller.loadMyFlights() }
+            advanceTimeBy(2_000); runCurrent()
+            assertTrue(latest.isCompleted)
+            assertEquals(setOf("latest-timed", "latest-date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+            assertEquals(1, activeReceipts)
+            assertEquals(1, observations)
+            assertEquals(DateOnlyReceiptStatus.Pending, s.cache.dateOnlyReceipt.value.status)
+            advanceTimeBy(2_000); runCurrent()
+            assertEquals(DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
+            assertTrue(events.isEmpty())
+
+            firstGate.complete(true); runCurrent()
+            // The cancelled first write cannot publish. The superseded queued
+            // observer never runs; only the latest exact generation gets a turn.
+            assertEquals(2, observations)
+            assertEquals(1, activeReceipts)
+            assertFalse(skippedGate.isCompleted)
+            assertTrue(events.isEmpty())
+            latestGate.complete(true); runCurrent()
+            assertEquals(0, activeReceipts)
+            assertEquals(DateOnlyReceiptStatus.None, s.cache.dateOnlyReceipt.value.status)
+            assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), events)
+            assertEquals(setOf("latest-timed", "latest-date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        } finally {
+            s.controller.close()
+            listOf(firstGate, skippedGate, latestGate).forEach { it.complete(true) }
+            runCurrent()
+        }
+    }
+
+    @Test
+    fun `ordinary receipt callback failure settles without crashing the session or claiming storage`() = runTest {
+        val immediateFailure = CompletableDeferred<Boolean>().apply {
+            completeExceptionally(IllegalStateException("receipt callback failed"))
+        }
+        val lateFailure = CompletableDeferred<Boolean>()
+        val recovered = CompletableDeferred<Boolean>()
+        var gate = immediateFailure
+        var observations = 0
+        val storage = object : OfflineCacheStorage by MapStorage() {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                observations++
+                return gate.await()
             }
         }
         val events = mutableListOf<LocalWriteResult>()
@@ -713,36 +951,41 @@ class AppSessionControllerTest {
         try {
             s.api.flights = listOf(flight("timed"))
             s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
-            val loading = launch { s.controller.loadMyFlights() }
-            entered.await()
-            assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
-            assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
-            assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
-            advanceTimeBy(2_000)
+            val first = launch { s.controller.loadMyFlights() }
             runCurrent()
-            assertTrue(loading.isCompleted, "The network-authoritative history must not await non-cooperative disk cancellation")
+            assertTrue(first.isCompleted)
             assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
-            assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+            assertEquals(DateOnlyReceiptStatus.Failed, s.cache.dateOnlyReceipt.value.status)
+            assertEquals(1, observations)
+            assertTrue(events.isEmpty())
+
+            gate = lateFailure
+            val second = launch { s.controller.loadMyFlights() }
+            advanceTimeBy(2_000); runCurrent()
+            assertTrue(second.isCompleted)
             assertEquals(DateOnlyReceiptStatus.Pending, s.cache.dateOnlyReceipt.value.status)
-            assertFalse(held.isCompleted)
-            assertTrue(events.isEmpty(), "Online history is not proof of durable storage")
-            // Session shutdown must retire Pending even while IndexedDB's
-            // callback is still held (the observer cannot yet complete).
-            s.controller.close()
+            lateFailure.completeExceptionally(IllegalStateException("late receipt callback failed"))
             runCurrent()
-            assertFalse(held.isCompleted)
-            assertEquals(DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
-            s.controller.start(offline = true)
+            assertEquals(DateOnlyReceiptStatus.Failed, s.cache.dateOnlyReceipt.value.status)
+            assertEquals(2, observations)
+            assertTrue(events.isEmpty())
+
+            gate = recovered
+            s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "new-date"))
+            val third = launch { s.controller.loadMyFlights() }
             runCurrent()
-            assertFalse(held.isCompleted)
-            assertEquals(DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
-            held.complete(true)
-            runCurrent()
-            assertEquals(DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
-            assertTrue(events.isEmpty(), "A retired owner cannot publish successful offline storage")
+            assertFalse(third.isCompleted)
+            recovered.complete(true); runCurrent()
+            assertTrue(third.isCompleted)
+            assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+            assertEquals(setOf("timed", "new-date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+            assertEquals(DateOnlyReceiptStatus.None, s.cache.dateOnlyReceipt.value.status)
+            assertEquals(3, observations, "Failures must not silently retry a platform observation")
+            assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), events)
         } finally {
-            held.complete(false)
             s.controller.close()
+            recovered.complete(false)
+            runCurrent()
         }
     }
 

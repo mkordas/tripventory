@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1009",
+  "placeSha256": "f79a6553c04caec183553facef3c31593101ceebedf664db23eae0c8a86f43ed",
+  "briefSha256": "56487f5f79520135122c0d69225dd7c94233e0c58e6e386caf4bdfc30a660ca5",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tournai_5-tura_katedralo_Notre_Dame_de_Tournai.jpg",
+      "title": "Tournai 5-tura katedralo Notre Dame de Tournai.jpg",
+      "author": "Alifono",
+      "licence": "CC BY 4.0",
+      "attribution": "Tournai 5-tura katedralo Notre Dame de Tournai.jpg — Alifono, CC BY 4.0",
+      "features": [
+        "five clustered towers with pointed roofs",
+        "rounded transept end"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cath%C3%A9rale_de_Tournai_Belgique.jpg",
+      "title": "Cathérale de Tournai Belgique.jpg",
+      "author": "JackyM59",
+      "licence": "CC BY 4.0",
+      "attribution": "Cathérale de Tournai Belgique.jpg — JackyM59, CC BY 4.0",
+      "features": [
+        "rounded transept end",
+        "long nave roof"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cath%C3%A9rale_de_Tournai_vue_du_Beffroi.jpg",
+      "title": "Cathérale de Tournai vue du Beffroi.jpg",
+      "author": "JackyM59",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cathérale de Tournai vue du Beffroi.jpg — JackyM59, CC BY-SA 4.0",
+      "features": [
+        "rounded transept end"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1621",
+    "svgSha256": "171b75c01c74d1f2bfd3bf0af84a89241cf1a49a10e7ffab5cfcc8b2da38a79a",
+    "placeSha256": "e74439a16f0b5ac6681c6040dc3d75a62dae5b79d160807b31bf0d4ce9815ded",
+    "briefSha256": "e3ac2c36c0758e34a79440cb84bba7abc086b10369b78317f62b8ec3b640364c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "59b6e63940f14cd2ceb2d4c5fbc01cfceb7fe9786f9b29c1527492b46fd02dcc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.757085020242915,
+        "nearestArtKey": "unesco-15",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "slender round-topped stele with a shallow carved face",
+            "diagonal relief bands",
+            "low stone setting in open steppe"
+        ],
+        "notes": "The rounded stele has a small face above repeated diagonal reliefs. Several rocks cluster around its narrow base on open steppe.",
+        "inputBinding": [
+            "171b75c01c74d1f2bfd3bf0af84a89241cf1a49a10e7ffab5cfcc8b2da38a79a",
+            "e74439a16f0b5ac6681c6040dc3d75a62dae5b79d160807b31bf0d4ce9815ded",
+            "e3ac2c36c0758e34a79440cb84bba7abc086b10369b78317f62b8ec3b640364c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "59b6e63940f14cd2ceb2d4c5fbc01cfceb7fe9786f9b29c1527492b46fd02dcc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "antlered animal in profile on a warm textile field",
+                    "dark sloping slab with a long pale animal engraving",
+                    "tight river bend around a broad steppe spur",
+                    "slender round-topped stele with a shallow carved face",
+                    "broad snow-covered crown with a long right shoulder"
+                ],
+                "selectedCandidate": "slender round-topped stele with a shallow carved face",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "slender round-topped stele with a shallow carved face",
+                "inputBinding": [
+                    "171b75c01c74d1f2bfd3bf0af84a89241cf1a49a10e7ffab5cfcc8b2da38a79a",
+                    "e74439a16f0b5ac6681c6040dc3d75a62dae5b79d160807b31bf0d4ce9815ded",
+                    "e3ac2c36c0758e34a79440cb84bba7abc086b10369b78317f62b8ec3b640364c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "59b6e63940f14cd2ceb2d4c5fbc01cfceb7fe9786f9b29c1527492b46fd02dcc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2d070a85e10f7c43b7538521439e21aebddc9e394b79eb7dde25cc1b4ceb92f6"
+            }
+        ]
+    }
+}

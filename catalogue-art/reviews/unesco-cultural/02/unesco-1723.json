@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1723",
+  "placeSha256": "134b0dc9e5c65553261fe64a90e62d40a33d09c9872b04f4d85d465554bb0d40",
+  "briefSha256": "d13741b86f3344f536101ed1da8ff9f4805ef09c6ac8eb68d5192a51f8f260d1",
+  "author": "Codex /root/south10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1723-001",
+    "rationale": "Diepkloof Rock Shelter — Engraved shell from Diepkloof provides evidence of symbolic expression."
+  },
+  "sources": [
+    {
+      "url": "https://doi.org/10.1371/journal.pone.0338509.g002",
+      "title": "A synthesis of a spatial and chronological assessment of the EOES motifs (Fig. 2)",
+      "author": "Valentina Decembrini, Ludovica Ottaviano, Mattia Cartolano, Enza Elena Spinapolice and Silvia Ferrara",
+      "licence": "CC BY 4.0",
+      "attribution": "A synthesis of a spatial and chronological assessment of the EOES motifs (Fig. 2) — Valentina Decembrini, Ludovica Ottaviano, Mattia Cartolano, Enza Elena Spinapolice and Silvia Ferrara, PLOS ONE, CC BY 4.0",
+      "features": [
+        "engraved ostrich eggshell fragment",
+        "simple linear incisions"
+      ],
+      "representativeComponent": "Diepkloof Rock Shelter",
+      "componentScope": "COMPONENT",
+      "componentRef": "1723-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Diepkloof-general-view.JPG",
+      "title": "Diepkloof-general-view.JPG",
+      "author": "Vincent Mourre / Inrap",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Diepkloof-general-view.JPG — Vincent Mourre / Inrap, CC BY-SA 3.0",
+      "features": [
+        "low rock shelter"
+      ],
+      "representativeComponent": "Diepkloof Rock Shelter",
+      "componentScope": "COMPONENT",
+      "componentRef": "1723-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Diepkloof-excavation-2009.JPG",
+      "title": "Diepkloof-excavation-2009.JPG",
+      "author": "Vincent Mourre / Inrap",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Diepkloof-excavation-2009.JPG — Vincent Mourre / Inrap, CC BY-SA 3.0",
+      "features": [
+        "low rock shelter"
+      ],
+      "representativeComponent": "Diepkloof Rock Shelter",
+      "componentScope": "COMPONENT",
+      "componentRef": "1723-001"
+    }
+  ]
+}

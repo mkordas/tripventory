@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1641",
+    "svgSha256": "e05304043d371b60b97d4b5c5a8eac5cd5bb7394c7a473eb1de87800a6b9e7cd",
+    "placeSha256": "02bf1b0cf803d8da4332fa5a19019ac7ebf20dfb90e6a92e57f75e99432b038c",
+    "briefSha256": "e154eeee86a4636e57965acd26dbebf86dc1fca0405c03209bcfef22b0c4c89b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0de3eceaabec7a9edf9afa6923eb13fd8d55dc217545e74ca1ebf6023cad6f40",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6759259259259259,
+        "nearestArtKey": "sight-jog-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad upright enset leaves",
+            "layered coffee foliage",
+            "coffee branch with berries"
+        ],
+        "notes": "A fan of upright paddle-shaped enset leaves rises above layers of shorter coffee foliage. A curving branch of red cherries crosses the foreground.",
+        "inputBinding": [
+            "e05304043d371b60b97d4b5c5a8eac5cd5bb7394c7a473eb1de87800a6b9e7cd",
+            "02bf1b0cf803d8da4332fa5a19019ac7ebf20dfb90e6a92e57f75e99432b038c",
+            "e154eeee86a4636e57965acd26dbebf86dc1fca0405c03209bcfef22b0c4c89b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0de3eceaabec7a9edf9afa6923eb13fd8d55dc217545e74ca1ebf6023cad6f40",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia",
+                    "The Gedeo Cultural Landscape",
+                    "Konso Cultural Landscape",
+                    "Lower Valley of the Omo",
+                    "Tiya"
+                ],
+                "selectedCandidate": "The Gedeo Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "The Gedeo Cultural Landscape",
+                "inputBinding": [
+                    "e05304043d371b60b97d4b5c5a8eac5cd5bb7394c7a473eb1de87800a6b9e7cd",
+                    "02bf1b0cf803d8da4332fa5a19019ac7ebf20dfb90e6a92e57f75e99432b038c",
+                    "e154eeee86a4636e57965acd26dbebf86dc1fca0405c03209bcfef22b0c4c89b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0de3eceaabec7a9edf9afa6923eb13fd8d55dc217545e74ca1ebf6023cad6f40",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "efb92d12eb8989f639ffb8fe4fdcfec310f810f7ce3bef85717d76dfe22c4eac"
+            }
+        ]
+    }
+}

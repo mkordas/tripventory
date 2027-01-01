@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-hollywood-sign",
+    "svgSha256": "e51cff11fe6545c0fdcc5288c1fdd223414eae7b9e44b81f663de152f03fb78d",
+    "placeSha256": "db3bf0e941908a4daafb32797e426e29bbbfe3610c6e69a297a3cf40becbf226",
+    "briefSha256": "680898ffa1400bc3fb649857ac3a1c78fb817bf7ad7ef6595d79178c80789d51",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a7d4c582b48a3c7834e4581591436cbebd855ca7330a7d1f392ff9730895b79d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8303886925795053,
+        "nearestArtKey": "sight-mount-olympus",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "row of nine tall white block-letter structures",
+            "irregular stepped alignment",
+            "sloping scrub-covered hillside"
+        ],
+        "notes": "Nine tall white block forms spell HOLLYWOOD with uneven tops and bases as the row climbs to the right. Green and ochre patches break up the scrub slope below.",
+        "inputBinding": [
+            "e51cff11fe6545c0fdcc5288c1fdd223414eae7b9e44b81f663de152f03fb78d",
+            "db3bf0e941908a4daafb32797e426e29bbbfe3610c6e69a297a3cf40becbf226",
+            "680898ffa1400bc3fb649857ac3a1c78fb817bf7ad7ef6595d79178c80789d51",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a7d4c582b48a3c7834e4581591436cbebd855ca7330a7d1f392ff9730895b79d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Golden Gate Bridge",
+                    "Chaco Culture",
+                    "Hollywood Sign",
+                    "Mesa Verde National Park",
+                    "Alcatraz Island"
+                ],
+                "selectedCandidate": "Hollywood Sign",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Hollywood Sign",
+                "inputBinding": [
+                    "e51cff11fe6545c0fdcc5288c1fdd223414eae7b9e44b81f663de152f03fb78d",
+                    "db3bf0e941908a4daafb32797e426e29bbbfe3610c6e69a297a3cf40becbf226",
+                    "680898ffa1400bc3fb649857ac3a1c78fb817bf7ad7ef6595d79178c80789d51",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a7d4c582b48a3c7834e4581591436cbebd855ca7330a7d1f392ff9730895b79d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fe7a0d0167098426deca8bd7fc0739bf3ccda73d22591fbd3a106ba36df7bf2e"
+            }
+        ]
+    }
+}

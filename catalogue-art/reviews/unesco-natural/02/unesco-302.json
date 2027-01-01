@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-302",
+  "placeSha256": "0ec6be8fbe39323b1b79bb173627eb4682eaca80f2f05f1ee91c20165cdbdafd",
+  "briefSha256": "0ac8495a6d1c13c87d759b340d0cada45baaac08f38df7c8187b777759daae5a",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:African_elephant_%28Loxodonta_africana%29_reaching_up_3.jpg",
+      "title": "African elephant (Loxodonta africana) reaching up 3.jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "African elephant (Loxodonta africana) reaching up 3.jpg — Charles J. Sharp, CC BY-SA 3.0",
+      "features": [
+        "elephant with trunk stretched up to a leafy branch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zambezi-at-Mutsango.JPG",
+      "title": "Zambezi-at-Mutsango.JPG",
+      "author": "Babakathy",
+      "licence": "CC0",
+      "attribution": "Zambezi-at-Mutsango.JPG — Babakathy, CC0",
+      "features": [
+        "broad water margin under riverside trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Island_in_the_Zambezi_River_at_Mana_Pools_National_Park-1.jpg",
+      "title": "Island in the Zambezi River at Mana Pools National Park-1.jpg",
+      "author": "Babakathy",
+      "licence": "CC0",
+      "attribution": "Island in the Zambezi River at Mana Pools National Park-1.jpg — Babakathy, CC0",
+      "features": [
+        "broad water margin under riverside trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

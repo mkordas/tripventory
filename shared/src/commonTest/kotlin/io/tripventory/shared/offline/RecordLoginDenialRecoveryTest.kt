@@ -6,7 +6,9 @@ import io.tripventory.shared.offline.store.PlatformUnavailableStorage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -83,4 +85,48 @@ class RecordLoginDenialRecoveryTest {
                 .privateReadDenied("other-fallback-denial"))
         }
     }
+
+    @Test
+    fun `record refusal persists through successor read and failed physical removal`() = runTest {
+        for (key in listOf(OfflineReadCache.KEY_TOP_SIGHTS, OfflineReadCache.KEY_ROAD_TRIPS,
+            OfflineReadCache.KEY_DASHBOARD_SUMMARY, OfflineReadCache.KEY_FLIGHT_STATISTICS,
+            OfflineReadCache.KEY_VISIT_TIMELINE, OfflineReadCache.KEY_COUNTRIES_PROGRESS)) {
+            val namespace = "record-successor-$key"
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val storage = object : OfflineCacheStorage {
+                val values = mutableMapOf<String, String>()
+                var hold = false
+                var rejectRemoval = false
+                override fun getStringOrNull(key: String) = values[key]
+                override fun putString(key: String, value: String) { values[key] = value }
+                override fun remove(name: String) {
+                    if (rejectRemoval && (name.contains(".$key.") || name.endsWith(".$key"))) error("erase refused")
+                    values.remove(name)
+                }
+                override suspend fun awaitPersistence() {
+                    if (hold) { hold = false; entered.complete(Unit); release.await() }
+                }
+            }
+            val cache = OfflineReadCache(storage, namespace)
+            val codec = String.serializer()
+            assertEquals(io.tripventory.shared.offline.store.LocalWriteResult.Stored, cache.save(key, codec, "old-private-record"))
+            storage.hold = true
+            val other = async { cache.resolvePrivateRead("unrelated", cache.beginPrivateRead("unrelated"), false) }
+            entered.await()
+            storage.rejectRemoval = true
+            val refusal = async { cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)) }
+            runCurrent()
+            assertTrue(cache.privateReadDenied(key))
+            assertNull(cache.load(key, codec))
+            cache.beginPrivateRead(key)
+            release.complete(Unit)
+            other.await(); refusal.await()
+            val reopened = OfflineReadCache(storage, namespace)
+            assertTrue(reopened.privateReadDenied(key), key)
+            assertNull(reopened.load(key, codec), key)
+            assertFalse(reopened.resolvePrivateRead(key, reopened.beginPrivateRead(key), true), key)
+        }
+    }
+
 }

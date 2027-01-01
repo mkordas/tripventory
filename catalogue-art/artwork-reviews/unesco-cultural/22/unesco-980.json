@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-980",
+    "svgSha256": "143119120a7d6e54a803e6e5684fbdbd3fe4762b4ac015f845bab9f035ec5554",
+    "placeSha256": "ee8c51bac51f5fcdf25a1519d474feb510f09f03bb2523a1e184ef88c1b87eb3",
+    "briefSha256": "8f420432ba98593b597598eda19bdc26ec1b947099dd31580c3e0f37a404dbe9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bcf875a25e84918c304baba10f86bd04f8d3d8f0fb59c4ed34539f80542d9c65",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7452830188679245,
+        "nearestArtKey": "unesco-532",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "blue dome between four tall needle minarets",
+            "pointed window bays",
+            "white Kremlin wall above the slope"
+        ],
+        "notes": "Four distinct needle minarets flank the blue dome over pointed window bays, behind a white wall sloping across the hill.",
+        "inputBinding": [
+            "143119120a7d6e54a803e6e5684fbdbd3fe4762b4ac015f845bab9f035ec5554",
+            "ee8c51bac51f5fcdf25a1519d474feb510f09f03bb2523a1e184ef88c1b87eb3",
+            "8f420432ba98593b597598eda19bdc26ec1b947099dd31580c3e0f37a404dbe9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bcf875a25e84918c304baba10f86bd04f8d3d8f0fb59c4ed34539f80542d9c65",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Bolgar Historical and Archaeological Complex",
+                    "Astronomical Observatories of Kazan Federal University",
+                    "White Monuments of Vladimir and Suzdal",
+                    "Historic and Architectural Complex of the Kazan Kremlin",
+                    "Assumption Cathedral and Monastery of the town-island of Sviyazhsk"
+                ],
+                "selectedCandidate": "Historic and Architectural Complex of the Kazan Kremlin",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Historic and Architectural Complex of the Kazan Kremlin",
+                "inputBinding": [
+                    "143119120a7d6e54a803e6e5684fbdbd3fe4762b4ac015f845bab9f035ec5554",
+                    "ee8c51bac51f5fcdf25a1519d474feb510f09f03bb2523a1e184ef88c1b87eb3",
+                    "8f420432ba98593b597598eda19bdc26ec1b947099dd31580c3e0f37a404dbe9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bcf875a25e84918c304baba10f86bd04f8d3d8f0fb59c4ed34539f80542d9c65",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fb4aa50b5370103d3d434fe2521416ea30c7cff62fbaf4d5461edc1bf45c71f5"
+            }
+        ]
+    }
+}

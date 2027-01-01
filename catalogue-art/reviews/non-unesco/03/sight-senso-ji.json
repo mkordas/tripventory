@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-senso-ji",
+  "placeSha256": "19071a0787b332b9fb1f368ead12f1e6f1240b7368916ae7df9e96aecf74eef8",
+  "briefSha256": "36652273fd2a28ce65d5afc01c9290ffeb93f0dbe78c8a67e1b1ed0305204bf9",
+  "author": "Codex /root/asia3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kaminarimon_lantern_bottom_2006.JPG",
+      "title": "Kaminarimon lantern bottom 2006.JPG",
+      "author": "Torsodog",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kaminarimon lantern bottom 2006.JPG — Torsodog, CC BY-SA 3.0",
+      "features": [
+        "large central red lantern"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Day2-2_%2840909714314%29.jpg",
+      "title": "Day2-2 (40909714314).jpg",
+      "author": "Ajay Suresh from New York, NY, USA",
+      "licence": "CC BY 2.0",
+      "attribution": "Day2-2 (40909714314).jpg — Ajay Suresh from New York, NY, USA, CC BY 2.0",
+      "features": [
+        "large central red lantern",
+        "paired guardian bays behind tall red posts"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kaminarimon_%28outer_gate%29%2C_Sensoji_Temple%2C_Akakusa%2C_Tokyo.jpg",
+      "title": "Kaminarimon (outer gate), Sensoji Temple, Akakusa, Tokyo.jpg",
+      "author": "Daderot",
+      "licence": "Public Domain",
+      "attribution": "Kaminarimon (outer gate), Sensoji Temple, Akakusa, Tokyo.jpg — Daderot, Public domain",
+      "features": [
+        "large central red lantern",
+        "paired guardian bays behind tall red posts",
+        "wide tiled roof with raised corners"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1295",
+  "placeSha256": "d58015ec9a83c2391dab54d642b0d94f53f86454413356dc15aebe2b0afcf550",
+  "briefSha256": "ba5e113c655007d6ee905af561ac403dad7cae12b892594c38bcc88b90b259bf",
+  "author": "Codex /root/coast9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fort_Jesus_at_the_Mombasa_Island.jpg",
+      "title": "Fort Jesus at the Mombasa Island.jpg",
+      "author": "Maingi030",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Fort Jesus at the Mombasa Island.jpg — Maingi030, CC BY-SA 4.0",
+      "features": [
+        "angular coral-stone bastion",
+        "high ochre walls",
+        "dark weathered parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2022FtJesus.jpg",
+      "title": "2022FtJesus.jpg",
+      "author": "Anon a mouse Lee",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2022FtJesus.jpg — Anon a mouse Lee, CC BY-SA 4.0",
+      "features": [
+        "high ochre walls",
+        "dark weathered parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fort_JesusMombasa.jpg",
+      "title": "Fort JesusMombasa.jpg",
+      "author": "The original uploader was Zeljko at Croatian Wikipedia.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fort JesusMombasa.jpg — The original uploader was Zeljko at Croatian Wikipedia., CC BY-SA 3.0",
+      "features": [
+        "angular coral-stone bastion",
+        "high ochre walls",
+        "dark weathered parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

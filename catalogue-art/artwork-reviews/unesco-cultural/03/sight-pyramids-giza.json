@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-pyramids-giza",
+    "svgSha256": "9197816dbe18787a4b50b97ed9dfc7385bfaae2566399aecea93ad9568cc8776",
+    "placeSha256": "e477fac9962be7c4e38f135ab1a00cf8b061ff659f6c4ab4f623535012e604be",
+    "briefSha256": "eeb729b38d22b7f0917ffce3d200111065889afb94b8a9310bc5e05264a83fcc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "74e82ea7ef12eb684024cdd2c9a233ba069695b752987b49311a8b8297170538",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8359375,
+        "nearestArtKey": "unesco-1192",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three overlapping main pyramids",
+            "surviving pale casing at the middle summit",
+            "low stepped subsidiary pyramids"
+        ],
+        "notes": "The left pyramid overlaps the pale-capped middle summit, with a more distant peak on the right. Small stepped tombs sit along the foot.",
+        "inputBinding": [
+            "9197816dbe18787a4b50b97ed9dfc7385bfaae2566399aecea93ad9568cc8776",
+            "e477fac9962be7c4e38f135ab1a00cf8b061ff659f6c4ab4f623535012e604be",
+            "eeb729b38d22b7f0917ffce3d200111065889afb94b8a9310bc5e05264a83fcc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "74e82ea7ef12eb684024cdd2c9a233ba069695b752987b49311a8b8297170538",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square lower tower and cylindrical shaft with outside stair",
+                    "high buttressed enclosure wall",
+                    "single surviving arch across a narrow street",
+                    "three overlapping main pyramids",
+                    "small rectangular tomb opening"
+                ],
+                "selectedCandidate": "three overlapping main pyramids",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "three overlapping main pyramids",
+                "inputBinding": [
+                    "9197816dbe18787a4b50b97ed9dfc7385bfaae2566399aecea93ad9568cc8776",
+                    "e477fac9962be7c4e38f135ab1a00cf8b061ff659f6c4ab4f623535012e604be",
+                    "eeb729b38d22b7f0917ffce3d200111065889afb94b8a9310bc5e05264a83fcc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "74e82ea7ef12eb684024cdd2c9a233ba069695b752987b49311a8b8297170538",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "62da6228ef03ec3f37c87503f6b28dc2a550bb3173f2cec335205f01aa8aee1f"
+            }
+        ]
+    }
+}

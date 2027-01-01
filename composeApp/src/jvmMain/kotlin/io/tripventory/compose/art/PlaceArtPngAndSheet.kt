@@ -230,7 +230,15 @@ internal object PlaceArtContactSheetGenerator {
             })
         }
         require(items.isNotEmpty()) { "Production artwork pack is empty" }
-        generate("production", items, outFile, includeMapGlyph = true)
+        // Bound canvas memory and keep every row legible at catalogue scale.
+        val pages = items.chunked(40)
+        pages.forEachIndexed { index, page ->
+            val file = if (index == 0) outFile else {
+                val suffix = (index + 1).toString().padStart(2, '0')
+                File(outFile.parentFile, "${outFile.nameWithoutExtension}-$suffix.png")
+            }
+            generate("production ${index + 1}/${pages.size}", page, file, includeMapGlyph = true)
+        }
     }
 
     fun generate(

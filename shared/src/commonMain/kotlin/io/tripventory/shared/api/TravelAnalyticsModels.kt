@@ -10,7 +10,7 @@ data class TravelAnalyticsPeriodRequest(
 )
 
 @Serializable
-data class TravelAnalyticsPeriodDto(val kind: String, val from: String?, val to: String?)
+data class TravelAnalyticsPeriodDto(val kind: String, val from: String? = null, val to: String? = null)
 @Serializable
 data class TravelAnalyticsRangeDto(val from: String, val to: String)
 @Serializable
@@ -39,9 +39,9 @@ data class TravelAnalyticsComparisonDto(
 )
 @Serializable
 data class TravelAnalyticsDto(
-    val period: TravelAnalyticsPeriodDto, val recordsStart: String?, val kinds: List<TravelAnalyticsKindDto>,
+    val period: TravelAnalyticsPeriodDto, val recordsStart: String? = null, val kinds: List<TravelAnalyticsKindDto>,
     val continents: TravelAnalyticsContinentsDto, val flights: TravelAnalyticsFlightsDto,
-    val comparison: TravelAnalyticsComparisonDto?, val byYear: List<TravelAnalyticsYearDto>,
+    val comparison: TravelAnalyticsComparisonDto? = null, val byYear: List<TravelAnalyticsYearDto> = emptyList(),
 )
 @Serializable
 data class TravelAnalyticsSourceRefDto(val kind: String, val id: String)
@@ -59,4 +59,4 @@ data class TravelAnalyticsItemDto(
     val diverted: Boolean? = null, val possibleDuplicate: Boolean? = null,
 )
 @Serializable
-data class TravelAnalyticsItemsDto(val items: List<TravelAnalyticsItemDto>, val nextCursor: String?)
+data class TravelAnalyticsItemsDto(val items: List<TravelAnalyticsItemDto>, val nextCursor: String? = null)

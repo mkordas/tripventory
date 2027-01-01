@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-wieliczka-salt-mine",
+    "svgSha256": "95fc92ea64e4b042be8850ee2c88f9743c4f56517118754228c0e0386eaa8889",
+    "placeSha256": "5283e7c17695c6a37907320dab223f6f9d358c860ef0c7cfabd7d557edfb0a1c",
+    "briefSha256": "e8fb67617776a59b85fc604ec355a45b3b3a1b3499a7605484eafa2f67d068a3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "32ec859ee29bde89b15987fcba3b5773da1938d7eb79d2a27e5fb61fc02bea53",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8438095238095238,
+        "nearestArtKey": "unesco-561",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad hewn salt chamber with carved wall recesses",
+            "line of suspended crystal chandeliers"
+        ],
+        "notes": "Smaller hanging lights recede behind the large faceted chandelier in a wide cut chamber with dark recessed wall panels.",
+        "inputBinding": [
+            "95fc92ea64e4b042be8850ee2c88f9743c4f56517118754228c0e0386eaa8889",
+            "5283e7c17695c6a37907320dab223f6f9d358c860ef0c7cfabd7d557edfb0a1c",
+            "e8fb67617776a59b85fc604ec355a45b3b3a1b3499a7605484eafa2f67d068a3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "32ec859ee29bde89b15987fcba3b5773da1938d7eb79d2a27e5fb61fc02bea53",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tapering shingled tower with overhanging belfry",
+                    "broad hewn salt chamber with carved wall recesses",
+                    "paired tiered bulbous tower caps",
+                    "cathedral towers beside the small gold dome",
+                    "brick gatehouse with a central rail opening and glazed watch room"
+                ],
+                "selectedCandidate": "broad hewn salt chamber with carved wall recesses",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "broad hewn salt chamber with carved wall recesses",
+                "inputBinding": [
+                    "95fc92ea64e4b042be8850ee2c88f9743c4f56517118754228c0e0386eaa8889",
+                    "5283e7c17695c6a37907320dab223f6f9d358c860ef0c7cfabd7d557edfb0a1c",
+                    "e8fb67617776a59b85fc604ec355a45b3b3a1b3499a7605484eafa2f67d068a3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "32ec859ee29bde89b15987fcba3b5773da1938d7eb79d2a27e5fb61fc02bea53",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ff2fcaf3b3898691a2e71e816db4ada7fe292786b599a76c69c95839fb5f11f9"
+            }
+        ]
+    }
+}

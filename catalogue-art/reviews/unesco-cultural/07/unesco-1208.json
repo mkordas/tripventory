@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1208",
+  "placeSha256": "4757de35a81c849e0c0a6229dde5bd4f89d2b1e0844b784c4d454b529a5df2ae",
+  "briefSha256": "6911249a7507d3b574f6ab768dc8468fb3571310eb64f7b1ef2f2c5e16f4f79f",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:010213-Kerman-IMG_0371-2.jpg",
+      "title": "010213-Kerman-IMG 0371-2.jpg",
+      "author": "Safa.daneshvar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "010213-Kerman-IMG 0371-2.jpg — Safa.daneshvar, CC BY-SA 4.0",
+      "features": [
+        "ascending earthen rampart between rounded bastions",
+        "narrow square tower above the upper walls",
+        "low weathered ruins at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:010213-Kerman-IMG_0354-2.jpg",
+      "title": "010213-Kerman-IMG 0354-2.jpg",
+      "author": "Safa.daneshvar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "010213-Kerman-IMG 0354-2.jpg — Safa.daneshvar, CC BY-SA 4.0",
+      "features": [
+        "ascending earthen rampart between rounded bastions",
+        "narrow square tower above the upper walls",
+        "low weathered ruins at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:010213-Bam-IMG_0316-2.jpg",
+      "title": "010213-Bam-IMG 0316-2.jpg",
+      "author": "Safa.daneshvar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "010213-Bam-IMG 0316-2.jpg — Safa.daneshvar, CC BY-SA 4.0",
+      "features": [
+        "low weathered ruins at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

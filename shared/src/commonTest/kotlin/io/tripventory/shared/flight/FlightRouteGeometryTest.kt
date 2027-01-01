@@ -156,4 +156,17 @@ class FlightRouteGeometryTest {
         assertEquals(null, FlightYear.ofLocal("soon"))
         assertEquals(null, FlightYear.ofLocal("20"))
     }
+
+    @Test
+    fun aDayRangeDrawsOnlyFlightsWhoseWholeDepartureSpanFits() {
+        val day = { month: Int, dayOfMonth: Int -> kotlinx.datetime.LocalDate(2023, month, dayOfMonth) }
+        val flights = listOf(
+            FlightRouteInput("COMPLETED", "KRK", "FRA", departureDate = day(3, 4)),
+            FlightRouteInput("COMPLETED", "KRK", "NRT", departureDate = day(1, 1), departureSpanEnd = day(12, 31)),
+            FlightRouteInput("COMPLETED", "KRK", "LAX")
+        )
+        val coords = mapOf("KRK" to krk, "FRA" to fra, "NRT" to nrt, "LAX" to lax)
+        val map = FlightRouteMapBuilder.build(flights, departureWithin = day(3, 1)..day(3, 31)) { coords[it] }
+        assertEquals(setOf("KRK", "FRA"), map.airports.keys)
+    }
 }

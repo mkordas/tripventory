@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-k2",
+    "svgSha256": "a3b185fe20298f864abb1940a556058c651ac33b3fe051ab2105823eab92a00d",
+    "placeSha256": "67ccf3f609517afba0c030e63824610475e28101ddac52f938b882e08a251149",
+    "briefSha256": "d92258d96d3768cabda977aa0a544a8457cc08e26d143a0dad4d09d3d2e6869e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "49edfaa7031c3197c3df52bd8824e89cefeaeb7ea40eb73d5c4b6a9508de5f24",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8361858190709046,
+        "nearestArtKey": "sight-machu-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep pyramidal summit with a short snow cap",
+            "sharp dark rib descending from the summit",
+            "glaciated flanks above a narrow rocky valley"
+        ],
+        "notes": "The steep pyramid ends in a short snow cap. A sharp dark rib drops from just beneath it between glaciated flanks, with a narrow rocky V below in both views.",
+        "inputBinding": [
+            "a3b185fe20298f864abb1940a556058c651ac33b3fe051ab2105823eab92a00d",
+            "67ccf3f609517afba0c030e63824610475e28101ddac52f938b882e08a251149",
+            "d92258d96d3768cabda977aa0a544a8457cc08e26d143a0dad4d09d3d2e6869e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "49edfaa7031c3197c3df52bd8824e89cefeaeb7ea40eb73d5c4b6a9508de5f24",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04ra",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-7cfa75d2b079",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "K2",
+                    "Broad Peak",
+                    "Gasherbrum I",
+                    "Gasherbrum II",
+                    "Nanga Parbat"
+                ],
+                "selectedCandidate": "K2",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "K2",
+                "inputBinding": [
+                    "cb951f7fca35fb8ee46a5a644845ad5d7ed7f502e2223051d363626f126ebc9a",
+                    "67ccf3f609517afba0c030e63824610475e28101ddac52f938b882e08a251149",
+                    "d92258d96d3768cabda977aa0a544a8457cc08e26d143a0dad4d09d3d2e6869e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "49edfaa7031c3197c3df52bd8824e89cefeaeb7ea40eb73d5c4b6a9508de5f24",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e9cc1f4b0fb4e4db5aefad7c2d4cb4f9226107e8fccdf8a4861e515d0eff0429"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "K2",
+                    "Nanga Parbat",
+                    "Gasherbrum II",
+                    "Broad Peak",
+                    "Gasherbrum I"
+                ],
+                "selectedCandidate": "K2",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04ra",
+                "testId": "g4-7cfa75d2b079",
+                "expectedAnswer": "K2",
+                "inputBinding": [
+                    "a3b185fe20298f864abb1940a556058c651ac33b3fe051ab2105823eab92a00d",
+                    "67ccf3f609517afba0c030e63824610475e28101ddac52f938b882e08a251149",
+                    "d92258d96d3768cabda977aa0a544a8457cc08e26d143a0dad4d09d3d2e6869e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "49edfaa7031c3197c3df52bd8824e89cefeaeb7ea40eb73d5c4b6a9508de5f24",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c352965ebe22263f18ffc498208c81c90c5c313ed3f159aef44c2b959f5d5403"
+            }
+        ]
+    }
+}

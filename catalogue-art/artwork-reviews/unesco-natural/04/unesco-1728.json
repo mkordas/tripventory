@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1728",
+    "svgSha256": "d4db79ca3e6aad7f01597d50d07dc5ee41f945e059882bb17728cd66a44bede8",
+    "placeSha256": "4e14df71014038a22b9f3fd3337eb25efad93ea2dd4e95816a4d4f5fa913bbc0",
+    "briefSha256": "99aa22a63518f6d7c955ab6a808f120699a9c314a6e372404baa0e34b06204de",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "96a94deff9cefce7a1e37f208da8db0e240f73acb9d51c4ec07404439f519579",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8076923076923077,
+        "nearestArtKey": "unesco-1103",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "receding headlands of bright chalk",
+            "dense woodland spilling down gullies",
+            "pale coastal shallows"
+        ],
+        "notes": "Bright chalk headlands diminish along the shore. Dense green woodland dips into gullies above a narrow band of pale shallows.",
+        "inputBinding": [
+            "d4db79ca3e6aad7f01597d50d07dc5ee41f945e059882bb17728cd66a44bede8",
+            "4e14df71014038a22b9f3fd3337eb25efad93ea2dd4e95816a4d4f5fa913bbc0",
+            "99aa22a63518f6d7c955ab6a808f120699a9c314a6e372404baa0e34b06204de",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "96a94deff9cefce7a1e37f208da8db0e240f73acb9d51c4ec07404439f519579",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Møns Klint",
+                    "Messel Pit Fossil Site",
+                    "Stevns Klint",
+                    "Wadden Sea",
+                    "The Bony Fish Fossils of the Western Limfjord – Evolution and Climate Adaptation in the Earliest Eocene"
+                ],
+                "selectedCandidate": "Møns Klint",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Møns Klint",
+                "inputBinding": [
+                    "d4db79ca3e6aad7f01597d50d07dc5ee41f945e059882bb17728cd66a44bede8",
+                    "4e14df71014038a22b9f3fd3337eb25efad93ea2dd4e95816a4d4f5fa913bbc0",
+                    "99aa22a63518f6d7c955ab6a808f120699a9c314a6e372404baa0e34b06204de",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "96a94deff9cefce7a1e37f208da8db0e240f73acb9d51c4ec07404439f519579",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f34c0b72c78385fcc1f603dd60802934d603b256c15a4bfec2c05945b26fa06e"
+            }
+        ]
+    }
+}

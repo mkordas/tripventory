@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-everest",
+  "placeSha256": "544ee9151347a9ff9411da5dc81177b26ba0ccec0985d1e3df07d642a5270753",
+  "briefSha256": "9ae1ba23ef74a3f829aedd13e3918b2f509a699a29df1986cf5739ead4636530",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rongbuk_Monastery_Everest.jpg",
+      "title": "Rongbuk Monastery Everest.jpg",
+      "author": "Original uploader was Csearl at en.wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rongbuk Monastery Everest.jpg — Original uploader was Csearl at en.wikipedia, CC BY-SA 3.0",
+      "features": [
+        "Everest summit pyramid with a long left shoulder",
+        "exposed dark upper rock bands",
+        "snowfields below the headwall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Everest_North_Face.jpg",
+      "title": "Mount Everest North Face.jpg",
+      "author": "Carsten.nebel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mount Everest North Face.jpg — Carsten.nebel, CC BY-SA 3.0",
+      "features": [
+        "Everest summit pyramid with a long left shoulder",
+        "exposed dark upper rock bands",
+        "snowfields below the headwall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

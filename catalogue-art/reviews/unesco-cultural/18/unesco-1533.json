@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1533",
+  "placeSha256": "bc827cf7c0cf7994068d65bbf1fa20b2d535ce87f3ce67827314f957d8617f4e",
+  "briefSha256": "89c516b2ecd2921260bed27835919b49076de8f1b2b4b64c56dce7de48d2c9f1",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1533-003",
+    "rationale": "City Fortress of Palmanova (1533-003) — The enclosed street grid repeats the geometry of this Venetian fortress town."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cinta_muraria_di_Palmanova.jpg",
+      "title": "Cinta muraria di Palmanova.jpg",
+      "author": "IlirikIlirik",
+      "licence": "CC0",
+      "attribution": "Cinta muraria di Palmanova.jpg — IlirikIlirik, CC0",
+      "features": [
+        "nine projecting bastions",
+        "radial streets around a pale polygonal piazza",
+        "angular grassy earthworks"
+      ],
+      "representativeComponent": "City Fortress of Palmanova (1533-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1533-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Map_of_Palmanova_in_1593_by_Joris_Hoefnagel.jpg",
+      "title": "Map of Palmanova in 1593 by Joris Hoefnagel.jpg",
+      "author": "Special Collections Toronto Public Library from Toronto, Canada",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Map of Palmanova in 1593 by Joris Hoefnagel.jpg — Special Collections Toronto Public Library from Toronto, Canada, CC BY-SA 2.0",
+      "features": [
+        "nine projecting bastions",
+        "radial streets around a pale polygonal piazza"
+      ],
+      "representativeComponent": "City Fortress of Palmanova (1533-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1533-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palmanova_Befestigungsring_1.JPG",
+      "title": "Palmanova Befestigungsring 1.JPG",
+      "author": "Zairon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Palmanova Befestigungsring 1.JPG — Zairon, CC BY-SA 4.0",
+      "features": [
+        "angular grassy earthworks"
+      ],
+      "representativeComponent": "City Fortress of Palmanova (1533-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1533-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palmanova_dal_satellite_2004.jpg",
+      "title": "Palmanova dal satellite 2004.jpg",
+      "author": "http://earthobservatory.nasa.gov",
+      "licence": "Public Domain",
+      "attribution": "Palmanova dal satellite 2004.jpg — http://earthobservatory.nasa.gov, Public domain",
+      "features": [
+        "nine projecting bastions",
+        "radial streets around a pale polygonal piazza"
+      ],
+      "representativeComponent": "City Fortress of Palmanova (1533-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1533-003"
+    }
+  ]
+}

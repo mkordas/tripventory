@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-883",
+    "svgSha256": "d09d7c2c045b348efb811ccd20efcd0f6a7676861fb954414b820a001a7e5653",
+    "placeSha256": "bc09dc28c18ac51f00302d4c97ae9cc357c4ae8ea69bc6adc2357c4744ccb681",
+    "briefSha256": "6dc2adbcef3619927cf0350d9426ce50eaa08bcbc9c01abece61f28030e86383",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0af1a8a4d9d64ae729854cfe541f4424f65d50645fd85a60be65c35b79fa43cb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8227848101265823,
+        "nearestArtKey": "sight-madeira",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad rounded carved sandstone outcrop",
+            "parallel channels above a cut ledge",
+            "green folds of the valley"
+        ],
+        "notes": "Paired dark grooves descend across the rounded sandstone crest to a transverse ledge. Green valley folds flank the outcrop.",
+        "inputBinding": [
+            "d09d7c2c045b348efb811ccd20efcd0f6a7676861fb954414b820a001a7e5653",
+            "bc09dc28c18ac51f00302d4c97ae9cc357c4ae8ea69bc6adc2357c4744ccb681",
+            "6dc2adbcef3619927cf0350d9426ce50eaa08bcbc9c01abece61f28030e86383",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0af1a8a4d9d64ae729854cfe541f4424f65d50645fd85a60be65c35b79fa43cb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Fuerte de Samaipata",
+                    "Jesuit Missions of the Chiquitos",
+                    "Historic City of Sucre",
+                    "Salar de Uyuni",
+                    "City of Potosí"
+                ],
+                "selectedCandidate": "Fuerte de Samaipata",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Fuerte de Samaipata",
+                "inputBinding": [
+                    "d09d7c2c045b348efb811ccd20efcd0f6a7676861fb954414b820a001a7e5653",
+                    "bc09dc28c18ac51f00302d4c97ae9cc357c4ae8ea69bc6adc2357c4744ccb681",
+                    "6dc2adbcef3619927cf0350d9426ce50eaa08bcbc9c01abece61f28030e86383",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0af1a8a4d9d64ae729854cfe541f4424f65d50645fd85a60be65c35b79fa43cb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "72ebc16acc71c349780a0152b664a91eb9c685dd7e9f1857c595018b7a86c551"
+            }
+        ]
+    }
+}

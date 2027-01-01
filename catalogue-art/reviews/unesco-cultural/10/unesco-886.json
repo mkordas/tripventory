@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-886",
+  "placeSha256": "0058262f363b5fffa09ed541b8286277ee3d50e239bfa96f6bf2a7072008c0f6",
+  "briefSha256": "c58a4002fc19dec1ccf10c8780dfc2b9f3486967986182f27eb18e2ade226997",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "886-001",
+    "rationale": "Historic urban centre of Merv oasis, Erk and Gyaur Kala and Sultan Kala (886-001) — A crown of open arches separates Sultan Sanjar’s dome from its massive base."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SultanSanjarMausoleum1.jpg",
+      "title": "SultanSanjarMausoleum1.jpg",
+      "author": "Hergit",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "SultanSanjarMausoleum1.jpg — Hergit, CC BY-SA 3.0",
+      "features": [
+        "square brick body beneath a pale broad dome",
+        "arched upper gallery below a second ring of openings",
+        "small axial door within a tall inset"
+      ],
+      "representativeComponent": "Historic urban centre of Merv oasis, Erk and Gyaur Kala and Sultan Kala (886-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "886-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Sultan_Sanjar_with_Camel_%2842400295421%29.jpg",
+      "title": "Mausoleum of Sultan Sanjar with Camel (42400295421).jpg",
+      "author": "John Pavelka from Austin, TX, USA",
+      "licence": "CC BY 2.0",
+      "attribution": "Mausoleum of Sultan Sanjar with Camel (42400295421).jpg — John Pavelka from Austin, TX, USA, CC BY 2.0",
+      "features": [
+        "square brick body beneath a pale broad dome",
+        "arched upper gallery below a second ring of openings"
+      ],
+      "representativeComponent": "Historic urban centre of Merv oasis, Erk and Gyaur Kala and Sultan Kala (886-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "886-001"
+    }
+  ]
+}

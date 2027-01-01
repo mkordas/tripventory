@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "ticket": "TV-817",
+  "edition": "golden",
+  "denominator": 24,
+  "artKeys": [
+    "sight-eiffel-tower",
+    "sight-cologne-cathedral",
+    "sight-notre-dame-paris",
+    "sight-sagrada-familia",
+    "sight-colosseum",
+    "sight-acropolis",
+    "sight-machu-picchu",
+    "sight-petra",
+    "sight-taj-mahal",
+    "sight-angkor-wat",
+    "sight-dubrovnik-old-town",
+    "sight-prague-castle",
+    "sight-matterhorn",
+    "sight-fuji",
+    "sight-iguazu-falls",
+    "sight-victoria-falls",
+    "sight-grand-canyon",
+    "sight-ha-long-bay",
+    "sight-uluru",
+    "sight-skocjan-caves",
+    "sight-yosemite",
+    "sight-santorini",
+    "unesco-1363",
+    "unesco-1194"
+  ]
+}

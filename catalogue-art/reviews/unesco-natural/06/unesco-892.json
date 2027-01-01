@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-892",
+  "placeSha256": "ad759a4dfb7f67d9a77989f403b84e31db77b24ecf4c49bc72368ff15c1930be",
+  "briefSha256": "05a99ca83de3cbe7b908aa0cff95eebd320ba85a36547d614e4d1a9d0f11d177",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "892-006",
+    "rationale": "Monte Pascoal National Park — The mountain stands clear above forest extending toward the Bahia coast."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monte_P%C3%A1scoal.jpg",
+      "title": "Monte Páscoal.jpg",
+      "author": "Heris Luiz Cordeiro Rocha",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Monte Páscoal.jpg — Heris Luiz Cordeiro Rocha, CC BY-SA 3.0",
+      "features": [
+        "crooked summit of Monte Pascoal with a steep step on the left",
+        "low Atlantic forest canopy",
+        "narrow pale shoreline with palms"
+      ],
+      "representativeComponent": "Monte Pascoal National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "892-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama%2C_Parque_Nacional_e_Hist%C3%B3rico_do_Monte_Pascoal.JPG",
+      "title": "Panorama, Parque Nacional e Histórico do Monte Pascoal.JPG",
+      "author": "Daniel Souza Lima",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Panorama, Parque Nacional e Histórico do Monte Pascoal.JPG — Daniel Souza Lima, CC BY-SA 3.0",
+      "features": [
+        "low Atlantic forest canopy"
+      ],
+      "representativeComponent": "Monte Pascoal National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "892-006"
+    }
+  ]
+}

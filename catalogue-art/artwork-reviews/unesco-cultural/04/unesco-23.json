@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-23",
+    "svgSha256": "cf0dca80ebc0b5a1927fa87a0a260b3529b965eb8758035296ed9cbadd45f3ab",
+    "placeSha256": "b7b2db3d41bed2f8299c8f6dfb2dade815628e4f418205782852ef9da7e257de",
+    "briefSha256": "56344b70156d0543c87fe74b9065212ebce607eaaa1712f05e3fd723c55d3c3e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e666958d4b8a1e2d6578b4395f26008057198e3b6a13d29c183f9728bc70cbad",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5083798882681564,
+        "nearestArtKey": "unesco-1713",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "receding line of columns beneath a broken lintel course",
+            "projecting shaft brackets",
+            "isolated standing column"
+        ],
+        "notes": "Brackets jut from the receding shafts beneath a broken lintel. Short remnants separate the row from a lone full-height column.",
+        "inputBinding": [
+            "cf0dca80ebc0b5a1927fa87a0a260b3529b965eb8758035296ed9cbadd45f3ab",
+            "b7b2db3d41bed2f8299c8f6dfb2dade815628e4f418205782852ef9da7e257de",
+            "56344b70156d0543c87fe74b9065212ebce607eaaa1712f05e3fd723c55d3c3e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e666958d4b8a1e2d6578b4395f26008057198e3b6a13d29c183f9728bc70cbad",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient City of Aleppo",
+                    "Crac des Chevaliers and Qal’at Salah El-Din",
+                    "Site of Palmyra",
+                    "Ancient Villages of Northern Syria",
+                    "Ancient City of Damascus"
+                ],
+                "selectedCandidate": "Site of Palmyra",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Site of Palmyra",
+                "inputBinding": [
+                    "cf0dca80ebc0b5a1927fa87a0a260b3529b965eb8758035296ed9cbadd45f3ab",
+                    "b7b2db3d41bed2f8299c8f6dfb2dade815628e4f418205782852ef9da7e257de",
+                    "56344b70156d0543c87fe74b9065212ebce607eaaa1712f05e3fd723c55d3c3e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e666958d4b8a1e2d6578b4395f26008057198e3b6a13d29c183f9728bc70cbad",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "37c76a89dfa0139305ad33346da59bf53f55dd2cfbdb69786e993a25348a7323"
+            }
+        ]
+    }
+}

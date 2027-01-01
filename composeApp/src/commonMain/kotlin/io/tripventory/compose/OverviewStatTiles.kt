@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -109,7 +108,7 @@ internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, mod
     }
 }
 
-/** The figures as modern tiles: the five headline numbers, then everything that can be derived from the flights. */
+/** Distance, time, airlines and everything else derived from the period's flights. */
 @Composable
 internal fun rememberOverviewTiles(
     stats: OverviewStatsDto?,
@@ -230,7 +229,6 @@ private fun statTiles(
     lifetime: Boolean = true,
 ): List<StatTileSpec> = with(StatColors) {
     val tiles = mutableListOf<StatTileSpec>()
-    tiles += StatTileSpec(TripventoryIcons.Flight, strings.text(UiTextWorld.OVERVIEW_STATS_FLIGHTS), strings.integer(stats.flights.toLong()), null, "overview-stats-flights", blue)
     tiles += StatTileSpec(
         StatIcons.Straighten,
         strings.text(UiTextWorld.OVERVIEW_STATS_DISTANCE),
@@ -239,7 +237,6 @@ private fun statTiles(
         "overview-stats-distance",
         teal
     )
-    tiles += StatTileSpec(StatIcons.FlightLand, strings.text(UiTextWorld.OVERVIEW_STATS_AIRPORTS), strings.integer(stats.airports.toLong()), null, "overview-stats-airports", orange)
     tiles += StatTileSpec(
         StatIcons.Timer,
         strings.text(UiTextWorld.OVERVIEW_STATS_TIME_IN_AIR),
@@ -344,7 +341,7 @@ internal fun StatTile(
             Text(spec.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(spec.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             spec.caption?.let {
-                Text(it, style = MaterialTheme.typography.labelSmall, color = foregroundAccent, textAlign = TextAlign.Center)
+                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }
     }

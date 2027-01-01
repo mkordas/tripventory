@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1551",
+    "svgSha256": "0d14ad2102d3fc838852f98b908ebaee64327a18ce287f7a62a46bdcbf302a58",
+    "placeSha256": "11c2313c5478ac97ce3cf9b0cfc9209df875a2fe838066df526cf56604a051d5",
+    "briefSha256": "dd85f02acc870e8f7edc056849caae4afc5327ddc77a4beb4f3a524a5905d73b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "972be789ab5aed3129b40be475cb616ad612c57b54da4fab015ecbbf6896c331",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6523929471032746,
+        "nearestArtKey": "sight-valley-of-the-kings",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three pointed passages with a wider centre",
+            "projecting carved piers",
+            "low pierced parapet"
+        ],
+        "notes": "The middle pointed passage is wider than its two neighbours. Banded projecting piers support a low crest pierced by a row of dark slots.",
+        "inputBinding": [
+            "0d14ad2102d3fc838852f98b908ebaee64327a18ce287f7a62a46bdcbf302a58",
+            "11c2313c5478ac97ce3cf9b0cfc9209df875a2fe838066df526cf56604a051d5",
+            "dd85f02acc870e8f7edc056849caae4afc5327ddc77a4beb4f3a524a5905d73b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "972be789ab5aed3129b40be475cb616ad612c57b54da4fab015ecbbf6896c331",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "twin slender minarets flanking a tall pointed arch",
+                    "arc of dark cave entrances",
+                    "deep rectangular descent between stepped stone walls",
+                    "three pointed passages with a wider centre",
+                    "rectangular sunken reservoir"
+                ],
+                "selectedCandidate": "three pointed passages with a wider centre",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "three pointed passages with a wider centre",
+                "inputBinding": [
+                    "0d14ad2102d3fc838852f98b908ebaee64327a18ce287f7a62a46bdcbf302a58",
+                    "11c2313c5478ac97ce3cf9b0cfc9209df875a2fe838066df526cf56604a051d5",
+                    "dd85f02acc870e8f7edc056849caae4afc5327ddc77a4beb4f3a524a5905d73b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "972be789ab5aed3129b40be475cb616ad612c57b54da4fab015ecbbf6896c331",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5fcb39bec061c4fd4b37666b1d106ffb269127b4c460a9cd6d28db45c53b8aee"
+            }
+        ]
+    }
+}

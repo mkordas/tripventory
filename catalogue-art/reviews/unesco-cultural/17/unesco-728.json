@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-728",
+  "placeSha256": "4827a885f1b7d634f3b6b17d54be8cdc0bddbeed7183df1cdb45c0029aadc190",
+  "briefSha256": "007d064265a84b773a29371728ad14fb05b10f02cce7135c856601a48179541b",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_from_the_North.JPG",
+      "title": "Edinburgh Castle from the North.JPG",
+      "author": "Kim Traynor",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Edinburgh Castle from the North.JPG — Kim Traynor, CC BY-SA 3.0",
+      "features": [
+        "steep broken rock face beneath the castle",
+        "stepped ramparts",
+        "large gabled block high on the right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_-_aerial_-_2025-04-19_01_%28cropped%29.jpg",
+      "title": "Edinburgh Castle - aerial - 2025-04-19 01 (cropped).jpg",
+      "author": "瑞丽江的河水",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Edinburgh Castle - aerial - 2025-04-19 01 (cropped).jpg — 瑞丽江的河水, CC BY-SA 4.0",
+      "features": [
+        "stepped ramparts",
+        "large gabled block high on the right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

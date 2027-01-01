@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-485",
+  "placeSha256": "3dec5e9261daca3fc1d26c996237baf4ed2f88b3dbbd13e6a7db6d15defcb94d",
+  "briefSha256": "fac09e9a6c011cf7812b2362713018aa11b9d37ff69c0c347e6a7eb5b4030a5b",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pamukkale_56.jpg",
+      "title": "Pamukkale 56.jpg",
+      "author": "Antoine Taveneaux",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pamukkale 56.jpg — Antoine Taveneaux, CC BY-SA 3.0",
+      "features": [
+        "scalloped travertine shelves holding blue pools"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Frontinus_Street_extending_in_the_north-south_direction_of_the_city%2C_Hierapolis%2C_Phrygia%2C_Turkey_%2831528771814%29.jpg",
+      "title": "Frontinus Street extending in the north-south direction of the city, Hierapolis, Phrygia, Turkey (31528771814).jpg",
+      "author": "Carole Raddato from FRANKFURT, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Frontinus Street extending in the north-south direction of the city, Hierapolis, Phrygia, Turkey (31528771814).jpg — Carole Raddato from FRANKFURT, Germany, CC BY-SA 2.0",
+      "features": [
+        "broken colonnade above the pools"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PamukkaleView.jpg",
+      "title": "PamukkaleView.jpg",
+      "author": "Casal Partiu",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "PamukkaleView.jpg — Casal Partiu, CC BY-SA 2.0",
+      "features": [
+        "scalloped travertine shelves holding blue pools",
+        "green valley floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

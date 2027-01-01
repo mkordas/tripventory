@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1477",
+  "placeSha256": "41b11c092bedfa9c474cbbbf7b366a6aad280f9efd661825ff2472e8b968246e",
+  "briefSha256": "97227dc93976e516395cc71ccb7340f01ebad47135f84e83c677140bdb186d43",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1477-002",
+    "rationale": "Royal Tombs in Songsan-ri (1477-002) — A path bends towards an opening in the turf at the royal cemetery of Songsan-ri."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MuryeongsTomb.jpg",
+      "title": "MuryeongsTomb.jpg",
+      "author": "Straitgate",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "MuryeongsTomb.jpg — Straitgate, CC BY-SA 3.0",
+      "features": [
+        "low grassy burial mound",
+        "recessed rectangular entrance between stepped stone cheeks",
+        "curved approach"
+      ],
+      "representativeComponent": "Royal Tombs in Songsan-ri (1477-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1477-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tomb_No._1%2C2%2C3%2C4_of_Songsan-ri%2C_Gongju%2C_Korea.JPG",
+      "title": "Tomb No. 1,2,3,4 of Songsan-ri, Gongju, Korea.JPG",
+      "author": "Ryuch",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tomb No. 1,2,3,4 of Songsan-ri, Gongju, Korea.JPG — Ryuch, CC BY-SA 3.0",
+      "features": [
+        "low grassy burial mound",
+        "curved approach"
+      ],
+      "representativeComponent": "Royal Tombs in Songsan-ri (1477-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1477-002"
+    }
+  ]
+}

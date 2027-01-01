@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-madeira",
+    "svgSha256": "de304ff12aac3f60205467265ceb87ee7b22f76c05d9bc98d359374c1455f4a1",
+    "placeSha256": "4add38618ff6d5767982f4241342bc6fb651aa8d55b6d6c552fade58f624bf09",
+    "briefSha256": "1d5cfd431abe9815bf2c548176df82f9881e098cff9a71c54144e61ef1eacf14",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cedd42942eb983f71c8ad0fe10cc4685f4b34457cedeaebee4bfb5fc3b2423bc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8159806295399515,
+        "nearestArtKey": "sight-gasherbrum-i",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "narrow masonry water channel",
+            "parallel footpath",
+            "wooded ravine"
+        ],
+        "notes": "The narrow watercourse has pale masonry edges and follows the bend of the adjacent fenced footpath. Green wooded slopes close in across the ravine.",
+        "inputBinding": [
+            "de304ff12aac3f60205467265ceb87ee7b22f76c05d9bc98d359374c1455f4a1",
+            "4add38618ff6d5767982f4241342bc6fb651aa8d55b6d6c552fade58f624bf09",
+            "1d5cfd431abe9815bf2c548176df82f9881e098cff9a71c54144e61ef1eacf14",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cedd42942eb983f71c8ad0fe10cc4685f4b34457cedeaebee4bfb5fc3b2423bc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Madeira",
+                    "Mallorca",
+                    "Tenerife",
+                    "Sardinia",
+                    "São Miguel, Azores"
+                ],
+                "selectedCandidate": "Madeira",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Madeira",
+                "inputBinding": [
+                    "bb3f0851112c865cc38670a4bc5c6fa2f0468b6ac621239bcaa7ab607941733c",
+                    "4add38618ff6d5767982f4241342bc6fb651aa8d55b6d6c552fade58f624bf09",
+                    "1d5cfd431abe9815bf2c548176df82f9881e098cff9a71c54144e61ef1eacf14",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cedd42942eb983f71c8ad0fe10cc4685f4b34457cedeaebee4bfb5fc3b2423bc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "93a42833710473a4a3d71acae3c80a2dfdd64b12fbeb60b14e84f751e98882d1"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sardinia",
+                    "Tenerife",
+                    "Mallorca",
+                    "Madeira",
+                    "São Miguel, Azores"
+                ],
+                "selectedCandidate": "Madeira",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Madeira",
+                "inputBinding": [
+                    "de304ff12aac3f60205467265ceb87ee7b22f76c05d9bc98d359374c1455f4a1",
+                    "4add38618ff6d5767982f4241342bc6fb651aa8d55b6d6c552fade58f624bf09",
+                    "1d5cfd431abe9815bf2c548176df82f9881e098cff9a71c54144e61ef1eacf14",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cedd42942eb983f71c8ad0fe10cc4685f4b34457cedeaebee4bfb5fc3b2423bc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ff531519daaed6d3e7d50fe84ba3478bae451f62a1cc1030c9d989773a8078d2"
+            }
+        ]
+    }
+}

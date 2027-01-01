@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-kuang-si",
+  "placeSha256": "412ff8997eaac4b8e73bde6f703f503b89576eb73988768ca67248ddf21f8864",
+  "briefSha256": "d49520cd7f283dbb715593277cccd145b7a521b8094357351a5d311f010eb142",
+  "author": "Codex /root/asia3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kuang_Si_waterfalls_in_Luang_Prabang%2C_Laos.jpg",
+      "title": "Kuang Si waterfalls in Luang Prabang, Laos.jpg",
+      "author": "NruasPaoYPP",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kuang Si waterfalls in Luang Prabang, Laos.jpg — NruasPaoYPP, CC BY-SA 4.0",
+      "features": [
+        "dense forest framing"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kuang_Si_Falls_and_a_turquoise_water_pool_in_Luang_Prabang_province_Laos.jpg",
+      "title": "Kuang Si Falls and a turquoise water pool in Luang Prabang province Laos.jpg",
+      "author": "Basile Morin",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kuang Si Falls and a turquoise water pool in Luang Prabang province Laos.jpg — Basile Morin, CC BY-SA 4.0",
+      "features": [
+        "stacked turquoise limestone pools",
+        "low travertine cascade lips",
+        "dense forest framing"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

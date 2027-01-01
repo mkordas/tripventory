@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1349",
+  "placeSha256": "dbe2d9d6cf8b5d7a483f440b333dcf86398d9396afa1a19ad668ce88bc87c505",
+  "briefSha256": "edf88d52a6465e878f180431e46a78306cf8ad590be99b796d8f4f8b96a2028e",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Herengracht_2010.JPG",
+      "title": "Herengracht 2010.JPG",
+      "author": "Владимир Шеляпин",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Herengracht 2010.JPG — Владимир Шеляпин, CC BY-SA 3.0",
+      "features": [
+        "narrow canal houses with a sculpted neck gable",
+        "tree-lined quay",
+        "broken reflections below the bend"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Amsterdam%2C_Herengracht_buitenkant_bij_Brouwersgracht_grachtenpanden_foto1.JPG",
+      "title": "Amsterdam, Herengracht buitenkant bij Brouwersgracht grachtenpanden foto1.JPG",
+      "author": "Michielverbeek",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Amsterdam, Herengracht buitenkant bij Brouwersgracht grachtenpanden foto1.JPG — Michielverbeek, CC BY-SA 3.0",
+      "features": [
+        "narrow canal houses with a sculpted neck gable",
+        "tree-lined quay"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
