@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1025": {
+      "owner": "dot-1025-integrated-review",
+      "expectedHead": "80381829a36f488f3eeb5839508e94ceec50317c",
+      "baseHead": "6c14da33927b944bf0736cd5522d2b1b520a3092",
+      "leaseUntil": "2027-01-01T14:53:59.081Z"
+    }
+  }
 }
