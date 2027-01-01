@@ -7,6 +7,11 @@
       "id": "unspecified",
       "name": "Václav Havel Airport Prague passenger areas",
       "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2 (Schengen)",
+      "active": true
     }
   ],
   "places": [
@@ -40,6 +45,16 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-prg-t2-ct",
+      "url": "https://www.prg.aero/en/how-much-liquid-may-i-take-board-aircraft-my-hand-baggage-through-terminal-2",
+      "publisher": "Prague Airport",
+      "locator": "T2 CT liquid rule from 1 Oct 2025: 1 container up to 2 L + 100 ml/1 L bag",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2025-10-01"
     }
   ],
   "claims": [
@@ -70,6 +85,23 @@
         "WIFI"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-prg-t2-ct",
+      "terminal": "t2",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "From 1 Oct 2025, Terminal 2 CT scanners allow 1 container up to 2 L in addition to the standard 100 ml/1 L bag; leave liquids and electronics inside bag.",
+      "validFrom": "2025-10-01",
+      "evidenceIds": [
+        "ev-prg-t2-ct"
+      ]
     }
   ]
 }

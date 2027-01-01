@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "7adb5261-be9f-315b-bee6-d7356e785100",
+  "iata": "CUF",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Cuneo International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cuf-official",
+      "url": "https://cuneoairport.com/en/",
+      "publisher": "GEAC S.p.A. (Cuneo Airport)",
+      "locator": "Official CUF airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

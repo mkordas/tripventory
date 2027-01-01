@@ -89,6 +89,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-ory-wifi",
+      "url": "https://www.parisaeroport.fr/en/passengers/at-the-airport/services/wifi/ory",
+      "publisher": "Paris Aéroport (Groupe ADP)",
+      "locator": "Free Wi-Fi SSID WIFI-AIRPORT at ORY",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -149,6 +158,22 @@
         "CITY_RAIL"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "ory-wifi-airport",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "WIFI-AIRPORT",
+      "ssid": "WIFI-AIRPORT",
+      "operator": "Groupe ADP",
+      "isFree": true,
+      "passwordPolicy": "NONE",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-ory-wifi"
+      ]
     }
   ]
 }

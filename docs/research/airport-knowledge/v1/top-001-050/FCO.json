@@ -87,23 +87,61 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-fco-checks",
+      "url": "https://www.adr.it/web/aeroporti-di-roma-en/pax-fco-checks",
+      "publisher": "Aeroporti di Roma",
+      "locator": "Security checks — up to 2 L per container in hand baggage",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-fco-lounges",
+      "url": "https://www.adr.it/web/aeroporti-di-roma-en/liquid-pass",
+      "publisher": "Aeroporti di Roma",
+      "locator": "Lounges reference (Plaza Premium T1/T3, ITA Airways Lounge)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
     {
       "subjectId": "jrn-fco-leonardo-express",
-      "fields": ["origin", "destination", "modes", "legs"],
-      "evidenceIds": ["ev-fco-train"]
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-fco-train"
+      ]
     },
     {
       "subjectId": "off-fco-leonardo-single",
-      "fields": ["priceType", "amount", "currency"],
-      "evidenceIds": ["ev-fco-train"]
+      "fields": [
+        "priceType",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-fco-train"
+      ]
     },
     {
       "subjectId": "jrn-fco-fl1",
-      "fields": ["origin", "destination", "modes", "legs"],
-      "evidenceIds": ["ev-fco-train"]
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-fco-train"
+      ]
     }
   ],
   "copyEn": {
@@ -112,18 +150,54 @@
   },
   "coverage": [
     {
-      "terminals": ["t1", "t3"],
-      "scenarios": ["city_arrival", "overnight"],
-      "topics": ["rail_to_city", "last_service"],
+      "terminals": [
+        "t1",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "overnight"
+      ],
+      "topics": [
+        "rail_to_city",
+        "last_service"
+      ],
       "status": "VERIFIED",
       "note": "Official ADR Leonardo Express fare, frequency, travel time and first/last service hours verified; FL1 regional fare pending."
     },
     {
-      "terminals": ["t1", "t3"],
-      "scenarios": ["city_arrival", "transit"],
-      "topics": ["water_refill", "shower", "rest_area", "lounges", "terminal_transfer"],
+      "terminals": [
+        "t1",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "rest_area",
+        "lounges",
+        "terminal_transfer"
+      ],
       "status": "NO_PUBLIC_DETAIL",
       "note": "Not yet verified in official ADR pages."
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-fco-ct-2l",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "Aeroporti di Roma permits containers up to 2 L in hand baggage at FCO.",
+      "evidenceIds": [
+        "ev-fco-checks"
+      ]
     }
   ]
 }

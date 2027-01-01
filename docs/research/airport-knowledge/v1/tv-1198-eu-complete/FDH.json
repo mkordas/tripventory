@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5bb2f2e2-2482-36bf-b299-229d9d296c25",
+  "iata": "FDH",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Bodensee Airport Friedrichshafen passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-fdh-official",
+      "url": "https://www.bodensee-airport.eu",
+      "publisher": "Bodensee Airport Friedrichshafen",
+      "locator": "Official FDH airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

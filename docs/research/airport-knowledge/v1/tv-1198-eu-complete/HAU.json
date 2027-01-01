@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0af441a3-1b2d-3021-bc36-bbc6829ed9cf",
+  "iata": "HAU",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Haugesund Airport, Karmøy passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-hau-official",
+      "url": "https://flyhau.no/",
+      "publisher": "Haugesund Airport, Karmøy",
+      "locator": "Official HAU airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

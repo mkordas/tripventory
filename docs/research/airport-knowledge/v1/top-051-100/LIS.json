@@ -41,6 +41,17 @@
       "flow": "DEPARTURES",
       "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-lis-ana-lounge",
+      "terminal": "t1",
+      "gateOrLandmark": "Terminal 1 airside departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.lisbonairport.pt/en/lis/services-shopping/premium-services/ana-lounge",
+      "localName": "ANA Lounge",
+      "airportId": "f99bb888-fbf2-3003-aa8a-c7b339a05cdf"
     }
   ],
   "services": [
@@ -58,6 +69,14 @@
       "operator": "ANA Aeroportos de Portugal",
       "eligibility": "Pay-per-use / eligible cards",
       "instructionKey": "lis.lounge.v1"
+    },
+    {
+      "id": "svc-lis-ana-lounge",
+      "placeId": "p-lis-ana-lounge",
+      "category": "LOUNGE",
+      "operator": "ANA / VINCI Airports",
+      "hours": "04:00-23:00",
+      "instructionKey": "lis.ana.lounge"
     }
   ],
   "journeys": [
@@ -105,6 +124,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-lis-lounge",
+      "url": "https://www.lisbonairport.pt/en/lis/services-shopping/premium-services/ana-lounge",
+      "publisher": "ANA / VINCI Airports",
+      "locator": "ANA Lounge T1 (04:00-23:00, max stay 3 h)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-lis-vinci-wifi",
+      "url": "https://www.lisbonairport.pt/en/lis/services-shopping/essential-services/free-wifi",
+      "publisher": "ANA / VINCI Airports",
+      "locator": "Free unlimited _VINCI Airports WiFi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -137,12 +174,24 @@
       "evidenceIds": [
         "ev-lis-3"
       ]
+    },
+    {
+      "subjectId": "svc-lis-ana-lounge",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-lis-lounge"
+      ],
+      "reviewDue": "2027-04-01"
     }
   ],
   "copyEn": {
     "lis.wifi.v1": "Free Wi-Fi is available in passenger areas at LIS.",
     "lis.rail.city": "Direct rail link connects LIS to the city center (~20 min).",
-    "lis.lounge.v1": "Pay-per-use lounge access is available at LIS."
+    "lis.lounge.v1": "Pay-per-use lounge access is available at LIS.",
+    "lis.ana.lounge": "ANA Lounge (T1 airside) operates 04:00–23:00 with a 3-hour max stay."
   },
   "coverage": [
     {
@@ -186,6 +235,40 @@
         "LOUNGE"
       ],
       "status": "PARTIAL"
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "lis-t1-ana-lounge",
+      "airportId": "f99bb888-fbf2-3003-aa8a-c7b339a05cdf",
+      "placeId": "p-lis-ana-lounge",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "UNKNOWN",
+      "name": "ANA Lounge",
+      "operator": "ANA / VINCI Airports",
+      "hoursLocal": "04:00-23:00",
+      "stayLimitMinutes": 180,
+      "evidenceIds": [
+        "ev-lis-lounge"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "lis-vinci-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "_VINCI Airports WiFi",
+      "ssid": "_VINCI Airports WiFi",
+      "operator": "ANA / VINCI Airports",
+      "isFree": true,
+      "passwordPolicy": "NONE",
+      "loginStepsEn": "Select _VINCI Airports WiFi and open browser for free unlimited access.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-lis-vinci-wifi"
+      ]
     }
   ]
 }

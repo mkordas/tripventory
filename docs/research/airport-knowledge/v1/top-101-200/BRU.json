@@ -83,6 +83,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bru-liq",
+      "url": "https://www.brusselsairport.be/en/passenger/travel-planner/liquids-and-gels/",
+      "publisher": "Brussels Airport",
+      "locator": "Max 100 ml per container in single 1 L transparent bag",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-bru-wifi",
+      "url": "https://www.brusselsairport.be/en/passenger/legal/wi-fi-terms-of-use/",
+      "publisher": "Brussels Airport",
+      "locator": "Free Wi-Fi terms of use",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -138,6 +156,37 @@
         "CITY_RAIL"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-bru-std-100",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "bagCapacityMl": 1000,
+      "requiresTransparentBag": true,
+      "notesEn": "Max 100 ml per container in one transparent resealable 1 L bag.",
+      "evidenceIds": [
+        "ev-bru-liq"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "bru-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Brussels Airport Free Wi-Fi",
+      "ssid": null,
+      "operator": "Brussels Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-bru-wifi"
+      ]
     }
   ]
 }

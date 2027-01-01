@@ -166,6 +166,15 @@
       "sourceLanguage": "pl",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-krk-security-ct",
+      "url": "https://krakowairport.pl/en/passenger/travel/pre-flight-check/security-control",
+      "publisher": "Kraków Airport",
+      "locator": "Security control — CT scanner 2 L liquid & electronics-in-bag policy",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -279,6 +288,19 @@
       ],
       "status": "EXPLICIT_NO",
       "notes": "Service suspended per official services page"
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure"
+      ],
+      "topics": [
+        "SECURITY"
+      ],
+      "status": "VERIFIED",
+      "notes": "Official CT scanner 2 L liquids & electronics-in-bag policy verified."
     }
   ],
   "loungeProfiles": [
@@ -335,6 +357,34 @@
       "summaryEn": "Fly4free public thread exists for tracking hand-luggage checks across low-cost carriers; current 12-month KRK-specific counts require manual thread pagination.",
       "sourceUrls": [
         "https://forum.fly4free.pl/kontrole-bagazu-podrecznego,228,20070&start=1620"
+      ]
+    },
+    {
+      "operatingAirline": "FR",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "YES",
+      "weightReported": "UNKNOWN",
+      "period": "2026-07",
+      "summaryEn": "Community thread notes sporadic gate checks on KRK-BVA and morning checks on KRK-BLQ (July 2026); anecdotal signal only, not a policy or guarantee.",
+      "sourceUrls": [
+        "https://forum.fly4free.pl/kontrole-bagazu-podrecznego,228,20070&start=2000&view=print"
+      ]
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-krk-t1-ct",
+      "terminal": "t1",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "CT scanners live at Kraków Airport: liquids up to 2 L and electronic equipment may remain inside hand baggage.",
+      "evidenceIds": [
+        "ev-krk-security-ct"
       ]
     }
   ]

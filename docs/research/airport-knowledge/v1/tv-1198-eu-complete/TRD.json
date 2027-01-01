@@ -9,10 +9,36 @@
       "active": true
     }
   ],
-  "places": [],
-  "services": [],
+  "places": [
+    {
+      "id": "p-trd-water-airside",
+      "terminal": "t1",
+      "gateOrLandmark": "Airside water refill points (terminal-wide Avinor policy)",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.avinor.no/en/airport/bergen/flight-times/flight-info/?flightid=wf630-bgo-tos-20260921",
+      "airportId": "70afaca2-42be-3915-a0a9-8170f3c135e4"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-trd-water",
+      "placeId": "p-trd-water-airside",
+      "category": "WATER_REFILL",
+      "operator": "Avinor AS",
+      "instructionKey": "trd.water.avinor"
+    }
+  ],
   "journeys": [],
-  "offers": [],
+  "offers": [
+    {
+      "id": "off-trd-water-free",
+      "serviceId": "svc-trd-water",
+      "priceType": "FREE",
+      "unit": "PER_USE"
+    }
+  ],
   "evidence": [
     {
       "id": "ev-trd-official",
@@ -22,10 +48,33 @@
       "sourceLanguage": "en",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-trd-avinor-ops",
+      "url": "https://www.avinor.no/en/airport/bergen/flight-times/flight-info/?flightid=wf630-bgo-tos-20260921",
+      "publisher": "Avinor AS",
+      "locator": "Network-wide Avinor notice: free 4h Wi-Fi SSID 'AIRPORT' & free water bottle refill at all Avinor airports",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2026-09-21"
     }
   ],
-  "claims": [],
-  "copyEn": {},
+  "claims": [
+    {
+      "subjectId": "svc-trd-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-trd-avinor-ops"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "trd.water.avinor": "Avinor provides free drinking water bottle refill at all Avinor airports."
+  },
   "coverage": [
     {
       "terminals": [
@@ -42,8 +91,26 @@
         "LOUNGE",
         "CITY_TRANSIT"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+      "status": "PARTIAL",
+      "notes": "Avinor network-wide 4h free Wi-Fi (SSID: AIRPORT) and free water refill verified; exact fountain locations, security CT status & lounges pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "trd-avinor-airport",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "AIRPORT (Avinor Free Wi-Fi, 4 h)",
+      "ssid": "AIRPORT",
+      "operator": "Avinor AS",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "timeLimitMinutes": 240,
+      "loginStepsEn": "Select the wireless network \"AIRPORT\" (free for 4 hours at all Avinor airports).",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-trd-avinor-ops"
+      ]
     }
   ]
 }

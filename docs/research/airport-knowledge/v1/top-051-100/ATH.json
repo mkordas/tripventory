@@ -73,6 +73,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-ath-wifi-prod",
+      "url": "https://www.aia.gr/en/business/commercial-activities/hospitality-desk",
+      "publisher": "Athens International Airport (AIA)",
+      "locator": "Production AIA page confirming free Wi-Fi access",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -128,6 +137,23 @@
         "CITY_RAIL"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "ath-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "ATH Free Wi-Fi",
+      "ssid": null,
+      "ssidNoteEn": "Exact SSID published on AIA traveller portal (free 24h access).",
+      "operator": "Athens International Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-ath-wifi-prod"
+      ]
     }
   ]
 }

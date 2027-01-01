@@ -56,6 +56,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-edi-sec-2l",
+      "url": "https://www.edinburghairport.com/inside-edi/for-passengers/preparing-for-security-liquids-and-electricals-can-stay-in-your-bag",
+      "publisher": "Edinburgh Airport",
+      "locator": "Liquids up to 2 L and electrical items may stay inside hand baggage.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -108,6 +117,36 @@
         "LOUNGE"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-edi-ct-2l",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "Liquids up to 2 L and electrical items may stay inside hand baggage.",
+      "evidenceIds": [
+        "ev-edi-sec-2l"
+      ]
+    }
+  ],
+  "baggageForumSignals": [
+    {
+      "operatingAirline": "FR",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "NO",
+      "weightReported": "UNKNOWN",
+      "period": "2026-10",
+      "summaryEn": "Single anecdotal traveler report observed no gate check on one departure; NOT a guarantee.",
+      "sourceUrls": [
+        "https://www.reddit.com/r/Ryanair/comments/1xg82vi/"
+      ]
     }
   ]
 }

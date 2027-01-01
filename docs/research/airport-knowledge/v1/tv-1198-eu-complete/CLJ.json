@@ -45,5 +45,19 @@
       "status": "NO_PUBLIC_DETAIL",
       "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
     }
+  ],
+  "baggageForumSignals": [
+    {
+      "operatingAirline": "W6",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "YES",
+      "weightReported": "UNKNOWN",
+      "period": "2026-11",
+      "summaryEn": "Anecdotal community report notes strict gate enforcement incl. winter jacket volume on Wizz Air departure; not a policy statement.",
+      "sourceUrls": [
+        "https://www.reddit.com/r/WizzAir/comments/1y6th6u/is_there_actually_a_one_jacket_only_rule_on_wizz/"
+      ]
+    }
   ]
 }

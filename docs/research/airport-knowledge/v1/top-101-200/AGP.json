@@ -40,6 +40,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-agp-aena-wifi",
+      "url": "https://www.aena.es/en/malaga-costa-del-sol/airport-services/wi-fi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena (free email guest login)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -70,6 +79,37 @@
         "WIFI"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "agp-aena-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport Free Wifi Aena",
+      "ssid": "Airport Free Wifi Aena",
+      "operator": "Aena",
+      "isFree": true,
+      "passwordPolicy": "EMAIL_REQUIRED",
+      "loginStepsEn": "Connect to Airport Free Wifi Aena and log in with email as a guest on the welcome portal.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-agp-aena-wifi"
+      ]
+    }
+  ],
+  "baggageForumSignals": [
+    {
+      "operatingAirline": "FR",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "YES",
+      "weightReported": "UNKNOWN",
+      "period": "2026-10",
+      "summaryEn": "Community report notes gate sizer checks and charges; anecdotal signal only.",
+      "sourceUrls": [
+        "https://www.reddit.com/r/Ryanair/comments/1xg82vi/"
+      ]
     }
   ]
 }

@@ -143,6 +143,25 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-stn-sec",
+      "url": "https://www.stanstedairport.com/help/security/",
+      "publisher": "London Stansted Airport",
+      "locator": "CT scanners — leave liquids & electronics in bag, max 100 ml",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-stn-sec-2026",
+      "url": "https://mediacentre.stanstedairport.com/london-stansted-continues-growth-trend-in-2026/",
+      "publisher": "London Stansted Airport",
+      "locator": "Sep 2026 CT scanner status",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2026-09-01"
     }
   ],
   "claims": [
@@ -255,6 +274,40 @@
         "LOUNGE"
       ],
       "status": "PARTIAL"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-stn-ct-100",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "New CT scanners: leave liquids & electronics inside cabin bag, BUT max 100 ml per container still applies (Sep 2026).",
+      "validFrom": "2026-09-01",
+      "evidenceIds": [
+        "ev-stn-sec",
+        "ev-stn-sec-2026"
+      ]
+    }
+  ],
+  "baggageForumSignals": [
+    {
+      "operatingAirline": "FR",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "YES",
+      "weightReported": "YES",
+      "period": "2026-05/2026-10",
+      "summaryEn": "Mixed community reports: some flights saw full-queue sizer checks while others saw none; check-in bag-drop scale check also reported for 10 kg bags.",
+      "sourceUrls": [
+        "https://www.reddit.com/r/Ryanair/comments/1uorhcx/",
+        "https://www.reddit.com/r/Ryanair/comments/1upqksd/",
+        "https://www.reddit.com/r/Ryanair/comments/1tsc5sg/",
+        "https://www.reddit.com/r/Ryanair/comments/1xg82vi/"
+      ]
     }
   ]
 }

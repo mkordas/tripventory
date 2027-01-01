@@ -11,7 +11,19 @@
   ],
   "places": [],
   "services": [],
-  "journeys": [],
+  "journeys": [
+    {
+      "id": "jrn-rdo-bus-5-14",
+      "origin": "Warszawa-Radom Airport",
+      "destination": "Radom Główny PKP station",
+      "modes": [
+        "BUS"
+      ],
+      "frequency": "30-40 min weekdays / 40 min weekends",
+      "boardingPoint": "Kiss&Fly / terminal bus stands",
+      "instructionKey": "rdo.bus"
+    }
+  ],
   "offers": [],
   "evidence": [
     {
@@ -22,10 +34,34 @@
       "sourceLanguage": "pl",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-rdo-transport",
+      "url": "https://www.lotniskowarszawa-radom.pl/en/for-the-passenger/transport-and-parking",
+      "publisher": "Warszawa-Radom Airport",
+      "locator": "Direct city buses 5 & 14 from Radom Główny PKP (30-40 min weekdays / 40 min weekends)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
-  "claims": [],
-  "copyEn": {},
+  "claims": [
+    {
+      "subjectId": "jrn-rdo-bus-5-14",
+      "fields": [
+        "modes",
+        "frequency",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-rdo-transport"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "rdo.bus": "Direct city buses 5 and 14 connect Radom Główny PKP station with the terminal (every 30–40 min weekdays, 40 min weekends; ticket machines at Kiss&Fly/bus stands)."
+  },
   "coverage": [
     {
       "terminals": [
@@ -42,8 +78,8 @@
         "LOUNGE",
         "CITY_TRANSIT"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+      "status": "PARTIAL",
+      "notes": "City buses 5 & 14 to Radom Główny PKP verified; water refill, lounge & Wi-Fi SSID pending."
     }
   ]
 }

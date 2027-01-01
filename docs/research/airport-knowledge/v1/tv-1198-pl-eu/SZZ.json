@@ -11,7 +11,28 @@
   ],
   "places": [],
   "services": [],
-  "journeys": [],
+  "journeys": [
+    {
+      "id": "jrn-szz-rail",
+      "origin": "Szczecin-Goleniów Airport station (50 m from terminal)",
+      "destination": "Szczecin Główny / Kołobrzeg",
+      "modes": [
+        "RAIL"
+      ],
+      "boardingPoint": "Airport rail station 50 m from terminal",
+      "instructionKey": "szz.rail"
+    },
+    {
+      "id": "jrn-szz-bus",
+      "origin": "Szczecin-Goleniów Airport",
+      "destination": "Szczecin & region",
+      "modes": [
+        "BUS"
+      ],
+      "boardingPoint": "Terminal bus bays",
+      "instructionKey": "szz.bus"
+    }
+  ],
   "offers": [],
   "evidence": [
     {
@@ -22,10 +43,64 @@
       "sourceLanguage": "pl",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-szz-rail",
+      "url": "https://airport.com.pl/transport-i-parking/kolej/",
+      "publisher": "Szczecin-Goleniów Airport",
+      "locator": "Rail station 50 m from terminal (~40-45 min to Szczecin Główny)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-szz-rail-2024",
+      "url": "https://airport.com.pl/od-2-stycznia-wygodniejszy-dojazd-koleja-na-lotnisko/",
+      "publisher": "Szczecin-Goleniów Airport",
+      "locator": "Schedule notice: 9 daily trains (incl. Kołobrzeg)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-szz-bus",
+      "url": "https://airport.com.pl/transport-i-parking/autobusy-rozkladowe/",
+      "publisher": "Szczecin-Goleniów Airport",
+      "locator": "Scheduled airport buses (PKS Szczecin / Follow me! / Air-Transfer)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
-  "claims": [],
-  "copyEn": {},
+  "claims": [
+    {
+      "subjectId": "jrn-szz-rail",
+      "fields": [
+        "modes",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-szz-rail",
+        "ev-szz-rail-2024"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "jrn-szz-bus",
+      "fields": [
+        "modes",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-szz-bus"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "szz.rail": "Airport rail station sits 50 m from the terminal (~40–45 min to Szczecin Główny; direct trains also run to Kołobrzeg; 9 daily pairs noted in 2024 notice).",
+    "szz.bus": "Scheduled buses are operated by PKS Szczecin, Follow me!, and Air-Transfer."
+  },
   "coverage": [
     {
       "terminals": [
@@ -42,8 +117,8 @@
         "LOUNGE",
         "CITY_TRANSIT"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+      "status": "PARTIAL",
+      "notes": "Rail station (50 m, ~40-45 min to Szczecin Główny) and scheduled buses verified; lounge, water refill & Wi-Fi SSID pending."
     }
   ]
 }

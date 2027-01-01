@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "3f880f02-e2e1-39d6-b86e-3d7cd09f230a",
+  "iata": "GNB",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Grenoble Alpes Isère Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-gnb-official",
+      "url": "https://www.grenoble-airport.com/en",
+      "publisher": "Grenoble Alpes Isère Airport",
+      "locator": "Official GNB airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

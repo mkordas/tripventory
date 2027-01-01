@@ -45,5 +45,19 @@
       "status": "NO_PUBLIC_DETAIL",
       "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
     }
+  ],
+  "baggageForumSignals": [
+    {
+      "operatingAirline": "FR",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "YES",
+      "weightReported": "UNKNOWN",
+      "period": "2026-10",
+      "summaryEn": "Community report notes gate sizer checks and charges on CGN-STN departure; anecdotal signal only.",
+      "sourceUrls": [
+        "https://www.reddit.com/r/Ryanair/comments/1xg82vi/"
+      ]
+    }
   ]
 }

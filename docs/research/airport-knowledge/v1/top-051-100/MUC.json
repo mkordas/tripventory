@@ -206,6 +206,42 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-muc-connect",
+      "url": "https://www.munich-airport.com/connecting-flights-260553",
+      "publisher": "Munich Airport",
+      "locator": "Connecting flights & T2 satellite underground (Gates J, K, L)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-muc-shuttle",
+      "url": "https://www.munich-airport.com/_b/0000000000000019860280bb651a9ad8/shuttle-service-t1-t2-en.pdf",
+      "publisher": "Munich Airport",
+      "locator": "Free T1-T2 shuttle bus PDF",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-muc-sec-a",
+      "url": "https://www.munich-airport.com/check-in-your-luggage-261034",
+      "publisher": "Munich Airport",
+      "locator": "Luggage page stating 100-ml rule repealed",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-muc-sec-b",
+      "url": "https://www.munich-airport.com/security-screening-and-passport-control-3949908",
+      "publisher": "Munich Airport",
+      "locator": "Security screening page still referencing 100 ml in bag",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -356,6 +392,48 @@
         "REST"
       ],
       "status": "PARTIAL"
+    }
+  ],
+  "terminalTransfers": [
+    {
+      "fromTerminal": "t1",
+      "toTerminal": "t2",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free shuttle bus links Terminal 1 and Terminal 2; T2 satellite (Gates J/K/L) connects via underground shuttle.",
+      "evidenceIds": [
+        "ev-muc-connect",
+        "ev-muc-shuttle"
+      ]
+    },
+    {
+      "fromTerminal": "t2",
+      "toTerminal": "t1",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free shuttle bus links Terminal 1 and Terminal 2; T2 satellite (Gates J/K/L) connects via underground shuttle.",
+      "evidenceIds": [
+        "ev-muc-connect",
+        "ev-muc-shuttle"
+      ]
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-muc-ct-conflict",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": null,
+      "notesEn": "CONFLICT on official Munich Airport pages: check-in page reports the 100-ml rule repealed, while security screening page still mentions 100 ml in bag during CT transition.",
+      "evidenceIds": [
+        "ev-muc-sec-a",
+        "ev-muc-sec-b"
+      ]
     }
   ]
 }

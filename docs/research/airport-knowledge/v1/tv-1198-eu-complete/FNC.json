@@ -22,6 +22,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-fnc-vinci-wifi",
+      "url": "https://www.madeiraairport.pt/en/fnc/services-shopping/essential-services/free-wifi",
+      "publisher": "ANA / VINCI Airports",
+      "locator": "Free unlimited _VINCI Airports WiFi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [],
@@ -42,8 +51,25 @@
         "LOUNGE",
         "CITY_TRANSIT"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+      "status": "PARTIAL",
+      "notes": "Official ANA/VINCI free unlimited Wi-Fi (_VINCI Airports WiFi) verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "fnc-vinci-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "_VINCI Airports WiFi",
+      "ssid": "_VINCI Airports WiFi",
+      "operator": "ANA / VINCI Airports",
+      "isFree": true,
+      "passwordPolicy": "NONE",
+      "loginStepsEn": "Select _VINCI Airports WiFi and open browser for free unlimited access.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-fnc-vinci-wifi"
+      ]
     }
   ]
 }

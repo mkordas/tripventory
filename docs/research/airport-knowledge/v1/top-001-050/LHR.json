@@ -358,6 +358,33 @@
       "validFrom": "2026-12-25",
       "validTo": "2026-12-30",
       "reviewDue": "2027-01-31"
+    },
+    {
+      "id": "ev-lhr-liquids",
+      "url": "https://www.heathrow.com/at-the-airport/security-and-baggage/hand-baggage-and-liquids",
+      "publisher": "Heathrow Airport",
+      "locator": "Hand baggage & liquids up to 2 L in T2, T3, T4, T5",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-lhr-wifi",
+      "url": "https://www.heathrow.com/at-the-airport/airport-services/internet-and-wifi",
+      "publisher": "Heathrow Airport",
+      "locator": "Free Wi-Fi (Friendly WiFi certified)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-lhr-charging",
+      "url": "https://www.heathrow.com/at-the-airport/airport-services/phone-and-laptop-charging",
+      "publisher": "Heathrow Airport",
+      "locator": "Free Power Pole charging stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -550,6 +577,38 @@
       ],
       "status": "NO_PUBLIC_DETAIL",
       "note": "Interactive selector page did not expose static route times without form submission."
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-lhr-t2-t5-ct",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "Heathrow permits liquids in containers up to 2 L left inside hand baggage across Terminals 2, 3, 4, and 5.",
+      "evidenceIds": [
+        "ev-lhr-liquids"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "lhr-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Heathrow Free Wi-Fi (Friendly WiFi certified)",
+      "ssid": null,
+      "operator": "Heathrow Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-lhr-wifi"
+      ]
     }
   ]
 }

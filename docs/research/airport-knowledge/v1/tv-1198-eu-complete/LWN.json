@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e7628d3c-755c-35d8-b439-2a85e8a4250d",
+  "iata": "LWN",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Shirak International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lwn-official",
+      "url": "https://zvartnots.aero/EN/IndexLWN",
+      "publisher": "Armenia International Airports (Zvartnots / Shirak)",
+      "locator": "Official Shirak International Airport (LWN) portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

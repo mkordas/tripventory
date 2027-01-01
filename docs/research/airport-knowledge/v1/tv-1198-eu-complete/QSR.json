@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e40cbe07-c9f5-3f62-a188-548f810f45ea",
+  "iata": "QSR",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Salerno Costa d'Amalfi Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-qsr-official",
+      "url": "https://www.aeroportosalerno.it/en/",
+      "publisher": "GESAC (Salerno Costa d'Amalfi Airport)",
+      "locator": "Official QSR airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

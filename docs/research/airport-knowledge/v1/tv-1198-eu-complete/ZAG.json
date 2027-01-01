@@ -22,6 +22,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-zag-wifi",
+      "url": "https://www.zagreb-airport.hr/en/passengers/at-the-airport/facilities-services/24-7-free-wi-fi/109",
+      "publisher": "Zagreb Airport",
+      "locator": "24/7 free Wi-Fi SSID Zagreb_Airport_Free",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [],
@@ -42,8 +51,25 @@
         "LOUNGE",
         "CITY_TRANSIT"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+      "status": "PARTIAL",
+      "notes": "Official 24/7 free Wi-Fi (SSID: Zagreb_Airport_Free) verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "zag-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Zagreb_Airport_Free",
+      "ssid": "Zagreb_Airport_Free",
+      "operator": "MZLZ / Zagreb Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "loginStepsEn": "Select Zagreb_Airport_Free, enter required details, accept terms & privacy policy.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-zag-wifi"
+      ]
     }
   ]
 }

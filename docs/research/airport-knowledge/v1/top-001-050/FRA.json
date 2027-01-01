@@ -176,6 +176,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-fra-transfer",
+      "url": "https://www.frankfurt-airport.com/de/anreise-parken/tipps-und-infos/Transfer-Parkbereich-Terminal.html",
+      "publisher": "Frankfurt Airport (Fraport)",
+      "locator": "SkyLine T1-T3 (~8 min, 04:00-23:00 / night bus) & free 24/7 T1-T2 bus every 20 min",
+      "sourceLanguage": "de",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -261,6 +270,68 @@
         "rail_to_city"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "terminalTransfers": [
+    {
+      "fromTerminal": "t1",
+      "toTerminal": "t3",
+      "scenario": "TRANSIT",
+      "mode": "PEOPLE_MOVER",
+      "boardingPoint": "T1 station Level 3",
+      "typicalMinutes": 8,
+      "nightWindowLocal": "23:00-04:00 (shuttle bus replacement)",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "SkyLine connects Terminal 1 (Level 3) and Terminal 3 in ~8 min (04:00–23:00); night shuttle bus operates 23:00–04:00.",
+      "evidenceIds": [
+        "ev-fra-transfer"
+      ]
+    },
+    {
+      "fromTerminal": "t3",
+      "toTerminal": "t1",
+      "scenario": "TRANSIT",
+      "mode": "PEOPLE_MOVER",
+      "boardingPoint": "T1 station Level 3",
+      "typicalMinutes": 8,
+      "nightWindowLocal": "23:00-04:00 (shuttle bus replacement)",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "SkyLine connects Terminal 1 (Level 3) and Terminal 3 in ~8 min (04:00–23:00); night shuttle bus operates 23:00–04:00.",
+      "evidenceIds": [
+        "ev-fra-transfer"
+      ]
+    },
+    {
+      "fromTerminal": "t1",
+      "toTerminal": "t2",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "boardingPoint": "T1 stop P29 Medical Center (Arrivals level)",
+      "frequencyDayMin": 20,
+      "frequencyNightMin": 20,
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 24/7 shuttle bus operates every 20 min between T1 (P29 Medical Center Arrivals) and T2.",
+      "evidenceIds": [
+        "ev-fra-transfer"
+      ]
+    },
+    {
+      "fromTerminal": "t2",
+      "toTerminal": "t1",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "boardingPoint": "T1 stop P29 Medical Center (Arrivals level)",
+      "frequencyDayMin": 20,
+      "frequencyNightMin": 20,
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 24/7 shuttle bus operates every 20 min between T1 (P29 Medical Center Arrivals) and T2.",
+      "evidenceIds": [
+        "ev-fra-transfer"
+      ]
     }
   ]
 }

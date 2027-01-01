@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "6f2eae9d-13c7-3414-be21-35b4e51a6abe",
+  "iata": "LMP",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Lampedusa Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lmp-official",
+      "url": "https://aeroportodilampedusa.it/",
+      "publisher": "Aeroporto di Lampedusa",
+      "locator": "Official LMP airport portal",
+      "sourceLanguage": "it",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

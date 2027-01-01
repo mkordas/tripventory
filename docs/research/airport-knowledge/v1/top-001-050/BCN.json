@@ -167,6 +167,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-bcn-bustransit",
+      "url": "https://www.aena.es/doc/detalleprensa/bcn-lanzaderas-t2c-200312.pdf",
+      "publisher": "Aena",
+      "locator": "Free Bustransit shuttle loop T2B Intermodal - T2C - T1 (6-7 min day / 25 min night)",
+      "sourceLanguage": "es",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-bcn-aena-wifi",
+      "url": "https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/wi-fi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena (free email guest login)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -242,6 +260,55 @@
         "rail_to_city"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "terminalTransfers": [
+    {
+      "fromTerminal": "t1",
+      "toTerminal": "t2",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "boardingPoint": "T2B (Intermodal) / T2C / T1 curbside stops",
+      "frequencyDayMin": 7,
+      "frequencyNightMin": 25,
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free Bustransit shuttle runs T2B (Intermodal) ↔ T2C ↔ T1 ↔ T2B every 6–7 min by day and 25 min at night.",
+      "evidenceIds": [
+        "ev-bcn-bustransit"
+      ]
+    },
+    {
+      "fromTerminal": "t2",
+      "toTerminal": "t1",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "boardingPoint": "T2B (Intermodal) / T2C / T1 curbside stops",
+      "frequencyDayMin": 7,
+      "frequencyNightMin": 25,
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free Bustransit shuttle runs T2B (Intermodal) ↔ T2C ↔ T1 ↔ T2B every 6–7 min by day and 25 min at night.",
+      "evidenceIds": [
+        "ev-bcn-bustransit"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "bcn-aena-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport Free Wifi Aena",
+      "ssid": "Airport Free Wifi Aena",
+      "operator": "Aena",
+      "isFree": true,
+      "passwordPolicy": "EMAIL_REQUIRED",
+      "loginStepsEn": "Connect to Airport Free Wifi Aena and log in with email as a guest on the welcome portal.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-bcn-aena-wifi"
+      ]
     }
   ]
 }

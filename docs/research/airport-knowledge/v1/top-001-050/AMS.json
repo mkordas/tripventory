@@ -147,6 +147,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-ams-wifi",
+      "url": "https://www.schiphol.nl/en/at-schiphol/services/wifi-at-schiphol/",
+      "publisher": "Amsterdam Airport Schiphol",
+      "locator": "Free Wi-Fi throughout Schiphol",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ams-liq",
+      "url": "https://www.schiphol.nl/en/prepare-for-your-flight-at-schiphol/liquids-in-hand-baggage/",
+      "publisher": "Amsterdam Airport Schiphol",
+      "locator": "Max 100 ml containers in 1 L resealable transparent bag",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -215,6 +233,37 @@
         "rail_to_city"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-ams-std-100",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "bagCapacityMl": 1000,
+      "requiresTransparentBag": true,
+      "notesEn": "Max 100 ml per container in one resealable transparent 1 L bag per passenger.",
+      "evidenceIds": [
+        "ev-ams-liq"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "ams-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Schiphol Free Wi-Fi",
+      "ssid": null,
+      "operator": "Schiphol Group",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-ams-wifi"
+      ]
     }
   ]
 }

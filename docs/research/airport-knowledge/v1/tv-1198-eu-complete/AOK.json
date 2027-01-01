@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f658d7d9-fc66-3fe1-920d-fdc405b25a3a",
+  "iata": "AOK",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Karpathos Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-aok-official",
+      "url": "https://hcaa.gov.gr/en/foreis-leitoyrgias-aerodromion",
+      "publisher": "Hellenic Civil Aviation Authority (HCAA)",
+      "locator": "Official airport operators directory listing Karpathos Airport (HASP)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

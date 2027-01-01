@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "67e4c985-988e-3b49-9968-752cd093c597",
+  "iata": "TUF",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Tours Val de Loire Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tuf-official",
+      "url": "https://tours.aeroport.fr/en/homepage/",
+      "publisher": "Tours Val de Loire Airport",
+      "locator": "Official TUF airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

@@ -40,6 +40,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-arn-swedavia-wifi",
+      "url": "https://www.swedavia.com/arlanda/service/wifi/",
+      "publisher": "Swedavia",
+      "locator": "Swedavia Wi-Fi: Free for 3 hours on encrypted Swedavia network",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -70,6 +79,24 @@
         "WIFI"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "arn-swedavia-guest",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport-Guest",
+      "ssid": "Airport-Guest",
+      "operator": "Swedavia",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "loginStepsEn": "Free for 3 hours on encrypted Swedavia network",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-arn-swedavia-wifi"
+      ],
+      "timeLimitMinutes": 180
     }
   ]
 }

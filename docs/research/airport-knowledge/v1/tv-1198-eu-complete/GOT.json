@@ -22,6 +22,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-got-swedavia-wifi",
+      "url": "https://www.swedavia.com/landvetter/service/wifi/",
+      "publisher": "Swedavia",
+      "locator": "Swedavia Wi-Fi: Free for 3 hours in all public areas",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [],
@@ -42,8 +51,26 @@
         "LOUNGE",
         "CITY_TRANSIT"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+      "status": "PARTIAL",
+      "notes": "Official Swedavia free Wi-Fi verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "got-swedavia-guest",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport-Guest",
+      "ssid": "Airport-Guest",
+      "operator": "Swedavia",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "loginStepsEn": "Free for 3 hours in all public areas",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-got-swedavia-wifi"
+      ],
+      "timeLimitMinutes": 180
     }
   ]
 }

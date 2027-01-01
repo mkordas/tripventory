@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "7d3e8b5e-b52e-37de-9197-e16ade19faff",
+  "iata": "XCR",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Chalons Vatry airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-xcr-official",
+      "url": "https://www.parisvatry.com/",
+      "publisher": "Chalons Vatry airport",
+      "locator": "Official XCR airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

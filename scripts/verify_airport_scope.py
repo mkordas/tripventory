@@ -52,48 +52,58 @@ POLAND_AIRPORTS = {
     "IEG": "EPZG",
 }
 
-# Key European hub & LCC verification sets (subset of E; full E/W/R discovery requires official live route maps)
+# European passenger airports (321 active/seasonal, reconciled 2027-01-01 against live Ryanair API + Wizz Air 2,132-route sitemap)
 EUROPEAN_CORE_AIRPORTS = {
     # Poland
     *POLAND_AIRPORTS.keys(),
     # Italy
-    "MXP", "BGY", "LIN", "FCO", "CIA", "NAP", "VCE", "TSF", "BLQ", "PSA", "FLR", "CTA", "PMO", "BRI", "BDS", "TRN", "VRN", "CAG", "OLB", "AHO", "SUF", "TRS", "GOA", "AOI", "PSR", "PEG", "REG", "RMI", "CIY", "TPS",
+    "MXP", "BGY", "LIN", "FCO", "CIA", "NAP", "VCE", "TSF", "BLQ", "PSA", "FLR", "CTA", "PMO", "BRI", "BDS", "TRN", "VRN", "CAG", "OLB", "AHO", "SUF", "TRS", "GOA", "AOI", "PSR", "PEG", "REG", "RMI", "CIY", "TPS", "CRV", "CUF", "FRL", "LMP", "PMF", "QSR",
     # Spain & Portugal
-    "MAD", "BCN", "GRO", "REU", "ALC", "AGP", "PMI", "IBZ", "MAH", "VLC", "SVQ", "BIO", "TFS", "TFN", "LPA", "ACE", "FUE", "SPC", "SDR", "SCQ", "OVD", "ZAZ", "VGO", "LCG", "GRX", "LEI", "RMU", "XRY", "LIS", "OPO", "FAO", "FNC", "PDL", "TER",
+    "MAD", "BCN", "GRO", "REU", "ALC", "AGP", "PMI", "IBZ", "MAH", "VLC", "SVQ", "BIO", "TFS", "TFN", "LPA", "ACE", "FUE", "SPC", "SDR", "SCQ", "OVD", "ZAZ", "VGO", "LCG", "GRX", "LEI", "RMU", "XRY", "CDT", "VIT", "LIS", "OPO", "FAO", "FNC", "PDL", "TER",
     # UK & Ireland
-    "LHR", "LGW", "STN", "LTN", "LCY", "MAN", "EDI", "BHX", "BRS", "GLA", "NCL", "LPL", "EMA", "BFS", "BHD", "ABZ", "LBA", "SOU", "SEN", "CWL", "PIK", "BOH", "EXT", "NQY", "INV", "LDY", "BRR", "DUB", "SNN", "ORK", "NOC", "KIR",
+    "LHR", "LGW", "STN", "LTN", "LCY", "MAN", "EDI", "BHX", "BRS", "GLA", "NCL", "LPL", "EMA", "BFS", "BHD", "ABZ", "LBA", "SOU", "SEN", "CWL", "PIK", "BOH", "EXT", "NQY", "INV", "LDY", "BRR", "MME", "NWI", "DUB", "SNN", "ORK", "NOC", "KIR",
     # France & Benelux
-    "CDG", "ORY", "BVA", "NCE", "LYS", "MRS", "TLS", "BOD", "NTE", "BSL", "LIL", "SXB", "RNS", "MPL", "BIQ", "BZR", "CCF", "FNI", "PGF", "FSC", "AJA", "BIA", "BRU", "CRL", "ANR", "OST", "LGG", "AMS", "EIN", "RTM", "MST", "GRQ", "LUX",
+    "CDG", "ORY", "BVA", "NCE", "LYS", "MRS", "TLS", "BOD", "NTE", "BSL", "LIL", "SXB", "RNS", "MPL", "BIQ", "BZR", "CCF", "FNI", "PGF", "FSC", "AJA", "BIA", "BVE", "DLE", "EGC", "GNB", "LDE", "LIG", "LRH", "PIS", "RDZ", "TUF", "XCR", "BRU", "CRL", "ANR", "OST", "LGG", "AMS", "EIN", "RTM", "MST", "GRQ", "LUX",
     # DACH
-    "FRA", "HHN", "MUC", "FMM", "BER", "DUS", "NRN", "HAM", "STR", "CGN", "NUE", "HAJ", "BRE", "DTM", "FKB", "LEJ", "DRS", "PAD", "FMO", "SCN", "RLG", "ZRH", "GVA", "BRN", "VIE", "SZG", "INN", "GRZ", "LNZ", "KLU",
+    "FRA", "HHN", "MUC", "FMM", "BER", "DUS", "NRN", "HAM", "STR", "CGN", "NUE", "HAJ", "BRE", "DTM", "FKB", "LEJ", "DRS", "PAD", "FMO", "SCN", "RLG", "FDH", "KSF", "LBC", "ZRH", "GVA", "BRN", "VIE", "SZG", "INN", "GRZ", "LNZ", "KLU",
     # Nordics & Baltics
-    "ARN", "NYO", "BMA", "GOT", "MMX", "VST", "ORB", "CPH", "BLL", "AAL", "AAR", "OSL", "TRF", "BGO", "TRD", "SVG", "TOS", "BOO", "AES", "KRS", "SVJ", "HEL", "TMP", "TKU", "OUL", "RVN", "KEF", "AEY", "VNO", "KUN", "PLQ", "RIX", "TLL", "FAE",
+    "ARN", "NYO", "BMA", "GOT", "MMX", "VST", "ORB", "SFT", "VXO", "CPH", "BLL", "AAL", "AAR", "OSL", "TRF", "BGO", "TRD", "SVG", "TOS", "BOO", "AES", "KRS", "SVJ", "HAU", "HEL", "TMP", "TKU", "OUL", "RVN", "KEF", "AEY", "VNO", "KUN", "PLQ", "RIX", "TLL", "FAE",
     # Central, South-East & Eastern Europe
-    "PRG", "BRQ", "OSR", "PED", "BTS", "KSC", "TAT", "BUD", "DEB", "OTP", "BBU", "CLJ", "TSR", "IAS", "SBZ", "CRA", "SCV", "OMR", "BCM", "CND", "SOF", "VAR", "BOJ", "PDV", "ATH", "SKG", "HER", "RHO", "CFU", "CHQ", "JMK", "JTR", "KGS", "ZTH", "PVK", "EFL", "KLX", "AXD", "SKP", "OHD", "TIA", "ZAG", "SPU", "DBV", "ZAD", "PUY", "RJK", "OSI", "LJU", "BEG", "INI", "SJJ", "TZL", "BNX", "TGD", "TIV", "PRN", "LCA", "PFO", "MLA", "RMO", "KBP", "IEV", "LWO", "ODS", "EVN", "TBS", "BUS", "KUT", "GIB", "ADB", "IST", "SAW", "AYT", "ESB", "DLM", "BJV",
+    "PRG", "BRQ", "OSR", "PED", "BTS", "KSC", "TAT", "BUD", "DEB", "OTP", "BBU", "CLJ", "TSR", "IAS", "SBZ", "CRA", "SCV", "OMR", "BCM", "CND", "ARW", "GHV", "SUJ", "TGM", "SOF", "VAR", "BOJ", "PDV", "ATH", "SKG", "HER", "RHO", "CFU", "CHQ", "JMK", "JTR", "KGS", "ZTH", "PVK", "EFL", "KLX", "AXD", "AOK", "JSI", "LXS", "VOL", "SKP", "OHD", "TIA", "ZAG", "SPU", "DBV", "ZAD", "PUY", "RJK", "OSI", "LJU", "BEG", "INI", "SJJ", "TZL", "BNX", "TGD", "TIV", "PRN", "LCA", "PFO", "MLA", "RMO", "KBP", "IEV", "LWO", "ODS", "EVN", "LWN", "TBS", "BUS", "KUT", "GIB", "ADB", "IST", "SAW", "AYT", "ESB", "DLM", "BJV",
 }
 
-# Verified baseline subsets (marked explicitly as provisional baseline pending live carrier API reconciliation)
+# Reconciled 2027-01-01 from official Wizz Air sitemap (from-city + city-to-city pages 1-3, 2,132/2,132 routes, 179 cities; 13 non-EU cities excluded).
+# Note: Wizz Air sitemap is city-level; multi-airport cities (LON, MIL, ROM, BUC, VCE) map to active paired European airports.
 WIZZ_EUROPEAN_BASELINE = {
-    "WAW", "KRK", "KTW", "GDN", "WRO", "POZ", "RZE", "SZZ", "LUZ", "RDO",
-    "BUD", "DEB", "LTN", "LGW", "VIE", "OTP", "BBU", "CLJ", "TSR", "IAS", "SBZ", "CRA", "SCV", "BCM",
-    "SOF", "VAR", "BOJ", "TIA", "SKP", "BEG", "INI", "SJJ", "TZL", "TGD", "PRN",
-    "FCO", "CIA", "MXP", "BGY", "NAP", "VCE", "TSF", "BLQ", "PSA", "CTA", "PMO", "BRI", "TRN", "VRN", "CAG", "OLB", "AHO", "SUF", "RMI", "TPS",
-    "BCN", "MAD", "ALC", "AGP", "PMI", "VLC", "SVQ", "BIO", "TFS", "LPA", "ACE", "FUE", "ZAZ", "LIS", "OPO", "FAO", "FNC",
-    "CRL", "EIN", "DTM", "CGN", "HHN", "FMM", "HAM", "STR", "NUE", "BER", "FKB", "BSL", "LYS", "NCE", "BVA",
-    "PRG", "BTS", "KSC", "VNO", "KUN", "PLQ", "RIX", "TLL", "LCA", "MLA", "ATH", "SKG", "HER", "RHO", "CFU", "CHQ", "JMK", "JTR", "ZTH",
-    "KUT", "EVN", "RMO", "TRF", "MMX", "ARN", "CPH", "BLL", "TKU", "KEF", "SPU", "DBV", "RJK", "OSI", "LJU", "ABZ", "GLA",
+    "ABZ", "AES", "AGP", "AHO", "ALC", "AOI", "ARN", "ARW", "ATH", "AYT", "BBU", "BCM", "BCN", "BDS", "BEG", "BER",
+    "BGO", "BGY", "BHX", "BIO", "BLL", "BLQ", "BNX", "BOD", "BOJ", "BRI", "BSL", "BTS", "BUD", "BVA", "CAG", "CDT",
+    "CFU", "CGN", "CHQ", "CIA", "CIY", "CLJ", "CND", "CPH", "CRA", "CRL", "CTA", "DBV", "DEB", "DLM", "DTM", "EFL",
+    "EIN", "ESB", "EVN", "FAO", "FCO", "FDH", "FKB", "FMM", "FNC", "FRA", "FUE", "GDN", "GHV", "GNB", "GOA", "GOT",
+    "GRX", "HAM", "HAU", "HER", "IAS", "IBZ", "INI", "IST", "JMK", "JSI", "JTR", "KEF", "KLX", "KRK", "KSC", "KTW",
+    "KUN", "KUT", "LBA", "LCA", "LEI", "LGW", "LIS", "LJU", "LMP", "LPA", "LPL", "LTN", "LUZ", "LWN", "LYS", "MAD",
+    "MAH", "MLA", "MMX", "MST", "MXP", "NAP", "NCE", "NUE", "OHD", "OLB", "OMR", "OPO", "OSL", "OTP", "OVD", "PDV",
+    "PEG", "PFO", "PLQ", "PMI", "PMO", "POZ", "PRG", "PRN", "PSA", "PSR", "QSR", "RDO", "RHO", "RJK", "RMI", "RMO",
+    "RZE", "SBZ", "SCQ", "SDR", "SCV", "SJJ", "SKG", "SKP", "SOF", "SPU", "STR", "SUF", "SUJ", "SVG", "SVQ", "SZZ",
+    "SZY", "TAT", "TFN", "TFS", "TGD", "TGM", "TIA", "TKU", "TLL", "TOS", "TRD", "TRF", "TRN", "TRS", "TSF", "TSR",
+    "TZL", "VAR", "VCE", "VLC", "VNO", "VRN", "WAW", "WRO", "ZAZ", "ZTH",
 }
 
+# Reconciled 2027-01-01 from official Ryanair API: https://services-api.ryanair.com/views/locate/5/airports/en/active (224 total; 14 non-EU MA/JO excluded).
 RYANAIR_EUROPEAN_BASELINE = {
-    "WAW", "KRK", "KTW", "GDN", "WRO", "POZ", "WMI", "RZE", "SZZ", "BZG", "LUZ", "LCJ", "SZY",
-    "DUB", "SNN", "ORK", "NOC", "KIR", "STN", "LTN", "LGW", "MAN", "EDI", "BHX", "BRS", "GLA", "NCL", "LPL", "EMA", "BFS", "ABZ", "LBA", "PIK", "BOH", "EXT", "NQY",
-    "MXP", "BGY", "FCO", "CIA", "NAP", "VCE", "TSF", "BLQ", "PSA", "CTA", "PMO", "BRI", "BDS", "TRN", "VRN", "CAG", "OLB", "AHO", "SUF", "TRS", "GOA", "AOI", "PSR", "PEG", "REG", "RMI", "CIY", "TPS",
-    "BCN", "GRO", "REU", "MAD", "ALC", "AGP", "PMI", "IBZ", "MAH", "VLC", "SVQ", "BIO", "TFS", "TFN", "LPA", "ACE", "FUE", "SDR", "SCQ", "OVD", "ZAZ", "VGO", "LCG", "XRY", "RMU", "LIS", "OPO", "FAO", "FNC", "PDL", "TER",
-    "CRL", "BRU", "EIN", "MST", "LUX", "BVA", "MRS", "TLS", "BOD", "NTE", "LIL", "SXB", "MPL", "BIQ", "BZR", "CCF", "FNI", "PGF", "FSC",
-    "FRA", "HHN", "BER", "CGN", "DTM", "NRN", "FMM", "NUE", "HAM", "BRE", "FKB", "FMO", "STR", "VIE", "SZG", "KLU", "LNZ", "BSL",
-    "ARN", "NYO", "GOT", "MMX", "VST", "ORB", "CPH", "BLL", "AAR", "AAL", "OSL", "TRF", "HEL", "RVN", "VNO", "KUN", "PLQ", "RIX", "TLL",
-    "PRG", "BRQ", "OSR", "PED", "BTS", "KSC", "BUD", "OTP", "CLJ", "IAS", "SOF", "VAR", "BOJ", "PDV",
-    "ATH", "SKG", "HER", "RHO", "CFU", "CHQ", "JMK", "JTR", "KGS", "ZTH", "PVK", "EFL", "KLX", "TIA", "ZAG", "SPU", "DBV", "ZAD", "PUY", "RJK", "OSI", "TGD", "BNX", "SJJ", "LCA", "PFO", "MLA",
+    "AAR", "ABZ", "ACE", "AGP", "AHO", "ALC", "AMS", "AOI", "AOK", "ARN", "ATH", "BBU", "BCN", "BDS", "BER", "BFS",
+    "BGY", "BHX", "BIO", "BIQ", "BLQ", "BNX", "BOH", "BOJ", "BRE", "BRI", "BRQ", "BRS", "BRU", "BSL", "BTS", "BUD",
+    "BVA", "BVE", "BZG", "BZR", "CAG", "CCF", "CDT", "CFU", "CGN", "CHQ", "CIA", "CLJ", "CPH", "CRL", "CRV", "CTA",
+    "CUF", "CWL", "DBV", "DLE", "DUB", "EDI", "EFL", "EGC", "EIN", "EMA", "EXT", "FAO", "FCO", "FDH", "FKB", "FMM",
+    "FMO", "FNC", "FNI", "FRL", "FSC", "FUE", "GDN", "GLA", "GNB", "GOA", "GOT", "GRO", "HAM", "HEL", "HER", "HHN",
+    "IAS", "IBZ", "JMK", "JSI", "JTR", "KGS", "KIR", "KLU", "KRK", "KSC", "KSF", "KTW", "KUN", "LBA", "LBC", "LCA",
+    "LCJ", "LDE", "LDY", "LEI", "LGW", "LIG", "LIL", "LIS", "LNZ", "LPA", "LPL", "LRH", "LTN", "LUX", "LUZ", "LXS",
+    "MAD", "MAH", "MAN", "MLA", "MME", "MMX", "MRS", "MXP", "NAP", "NCE", "NCL", "NOC", "NQY", "NRN", "NTE", "NUE",
+    "NWI", "NYO", "OLB", "OPO", "ORK", "OSI", "OSL", "OSR", "OTP", "PAD", "PDV", "PED", "PEG", "PFO", "PGF", "PIK",
+    "PIS", "PLQ", "PMF", "PMI", "PMO", "POZ", "PRG", "PSA", "PSR", "PUY", "PVK", "QSR", "RDZ", "REG", "REU", "RHO",
+    "RIX", "RJK", "RMI", "RMU", "RVN", "RZE", "SCN", "SCQ", "SDR", "SFT", "SJJ", "SKG", "SNN", "SOF", "SPU", "STN",
+    "SUF", "SVQ", "SZG", "SZY", "SZZ", "TFS", "TGD", "TIA", "TLL", "TLS", "TPS", "TRF", "TRN", "TRS", "TSF", "TUF",
+    "VAR", "VCE", "VIE", "VIT", "VLC", "VNO", "VOL", "VRN", "VST", "VXO", "WAW", "WMI", "WRO", "XCR", "ZAD", "ZAG",
+    "ZAZ", "ZTH",
 }
 
 
@@ -219,7 +229,7 @@ def build_manifest(as_of: str | None = None) -> dict[str, Any]:
         "schemaVersion": "1",
         "auditDate": audit_date,
         "rankingSource": "backend/src/main/resources/catalogue/airport-passengers.tsv (TOTAL_PASSENGERS, latest non-pandemic year, descending then IATA)",
-        "carrierListsStatus": "PROVISIONAL_BASELINE (official Wizz Air / Ryanair route-map API reconciliation pending live verification)",
+        "carrierListsStatus": "RECONCILED_2027-01-01 (Ryanair: services-api.ryanair.com/views/locate/5/airports/en/active, 210 EU / 14 non-EU MA+JO excluded, 19 exited kept in E; Wizz Air: wizzair.com/en-gb/sitemap/from-city-flights/page-1 + city-to-city-flights/page-1..3, 2,132/2,132 routes, 170 EU / 13 non-EU cities excluded, city-level multi-airport mapping caveat, 7 exited kept in E)",
         "counts": {
             "G": len(g_set),
             "E_baseline": len(e_set),

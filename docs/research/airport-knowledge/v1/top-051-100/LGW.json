@@ -185,6 +185,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-lgw-connections",
+      "url": "https://www.gatwickairport.com/flights/flight-connections.html",
+      "publisher": "London Gatwick",
+      "locator": "Free 2-minute inter-terminal shuttle between North and South Terminals",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-lgw-transport",
+      "url": "https://www.gatwickairport.com/transport-options/to-from-london.html",
+      "publisher": "London Gatwick",
+      "locator": "All rail services depart from South Terminal; trolleys allowed on shuttle",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -315,6 +333,38 @@
         "LOUNGE"
       ],
       "status": "PARTIAL"
+    }
+  ],
+  "terminalTransfers": [
+    {
+      "fromTerminal": "north",
+      "toTerminal": "south",
+      "scenario": "TRANSIT",
+      "mode": "PEOPLE_MOVER",
+      "typicalMinutes": 2,
+      "freeOfCharge": true,
+      "requiresRecheckSecurity": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 2-minute shuttle train connects North and South Terminals; baggage trolleys permitted. All rail services use South Terminal.",
+      "evidenceIds": [
+        "ev-lgw-connections",
+        "ev-lgw-transport"
+      ]
+    },
+    {
+      "fromTerminal": "south",
+      "toTerminal": "north",
+      "scenario": "TRANSIT",
+      "mode": "PEOPLE_MOVER",
+      "typicalMinutes": 2,
+      "freeOfCharge": true,
+      "requiresRecheckSecurity": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 2-minute shuttle train connects North and South Terminals; baggage trolleys permitted. All rail services use South Terminal.",
+      "evidenceIds": [
+        "ev-lgw-connections",
+        "ev-lgw-transport"
+      ]
     }
   ]
 }

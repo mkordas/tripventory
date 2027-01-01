@@ -94,6 +94,24 @@
       "sourceLanguage": "pl",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-poz-security-ct",
+      "url": "https://poznanairport.pl/aktualnosci/biznes/przebudowa-2025/wprowadzamy-ulatwienia-dla-pasazerow-wieksze-limity-na-przewoz-plynow/",
+      "publisher": "Poznań-Ławica Airport",
+      "locator": "CT scanner 2 L liquids announcement",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-poz-wifi",
+      "url": "https://poznanairport.pl/en/for-passengers/wi-fi/",
+      "publisher": "Poznań-Ławica Airport",
+      "locator": "Free Wi-Fi by Orange (30-min repeatable guest session)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -150,7 +168,7 @@
         "CITY_TRANSIT"
       ],
       "status": "PARTIAL",
-      "notes": "BEL amenities/terms, Fast Track and 24h Wrap Bag recorded from poznanairport.pl; water refill, city bus fare and exact Wi-Fi SSID pending."
+      "notes": "CT 2 L security limit, free 30-min Orange Wi-Fi, Business Executive Lounge profile verified; lounge walk-up fee & water refill location pending."
     }
   ],
   "loungeProfiles": [
@@ -165,6 +183,41 @@
       "operator": "Poznań-Ławica Airport",
       "evidenceIds": [
         "ev-poz-bel-pdf"
+      ]
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-poz-t1-ct",
+      "terminal": "t1",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "Upgraded CT screening allows liquids, gels, and aerosols up to 2 L in hand baggage.",
+      "evidenceIds": [
+        "ev-poz-security-ct"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "poz-orange-free-wifi",
+      "terminal": "t1",
+      "zone": "MIXED",
+      "networkLabel": "Poznań Airport Free Wi-Fi (Orange)",
+      "ssid": null,
+      "ssidNoteEn": "Exact broadcast SSID not published on the official English Wi-Fi page.",
+      "operator": "Orange",
+      "isFree": true,
+      "passwordPolicy": "NONE",
+      "timeLimitMinutes": 30,
+      "loginStepsEn": "Connect to the Orange airport hotspot; 30-minute guest session, repeatable after expiry.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-poz-wifi"
       ]
     }
   ]

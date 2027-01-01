@@ -22,6 +22,16 @@
       "sourceLanguage": "en",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-vno-wifi",
+      "url": "https://vilnius-airport.lt/en/faq/",
+      "publisher": "LTOU Vilnius Airport",
+      "locator": "Free Wi-Fi SSID Invest Lithuania Free WiFi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2026-02-24"
     }
   ],
   "claims": [],
@@ -42,8 +52,24 @@
         "LOUNGE",
         "CITY_TRANSIT"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+      "status": "PARTIAL",
+      "notes": "Official free Wi-Fi (SSID: Invest Lithuania Free WiFi, Feb 2026) verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "vno-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Invest Lithuania Free WiFi",
+      "ssid": "Invest Lithuania Free WiFi",
+      "operator": "LTOU / Vilnius Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-vno-wifi"
+      ]
     }
   ]
 }

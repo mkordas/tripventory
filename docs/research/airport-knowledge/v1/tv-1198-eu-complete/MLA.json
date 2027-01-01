@@ -22,6 +22,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-mla-wifi",
+      "url": "https://maltairport.com/services/wifi-and-charging-points/",
+      "publisher": "Malta International Airport",
+      "locator": "Free Wi-Fi SSID Maltairport Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [],
@@ -42,8 +51,25 @@
         "LOUNGE",
         "CITY_TRANSIT"
       ],
-      "status": "NO_PUBLIC_DETAIL",
-      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+      "status": "PARTIAL",
+      "notes": "Official free Wi-Fi (SSID: Maltairport Wi-Fi) verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "mla-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Maltairport Wi-Fi",
+      "ssid": "Maltairport Wi-Fi",
+      "operator": "Malta International Airport",
+      "isFree": true,
+      "passwordPolicy": "NONE",
+      "loginStepsEn": "Select Maltairport Wi-Fi, open browser, accept terms & conditions.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-mla-wifi"
+      ]
     }
   ]
 }

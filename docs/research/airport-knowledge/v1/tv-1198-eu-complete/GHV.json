@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "53cd4c03-209d-3700-bd71-75772e513439",
+  "iata": "GHV",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Brașov-Ghimbav International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ghv-official",
+      "url": "https://brasovairport.ro/",
+      "publisher": "Brașov-Ghimbav International Airport",
+      "locator": "Official GHV airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

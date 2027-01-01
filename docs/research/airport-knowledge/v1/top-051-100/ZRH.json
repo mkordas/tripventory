@@ -144,6 +144,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-zrh-sec-2l",
+      "url": "https://www.flughafen-zuerich.ch/en/passengers/fly/all-about-the-flight/security-check",
+      "publisher": "Zurich Airport",
+      "locator": "CT scanners live: liquids up to 2 L and electronics stay inside bag. Exception: double-walled containers (thermos bottles) must be empty.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-zrh-wifi",
+      "url": "https://www.zurich-airport.com/wlan",
+      "publisher": "Zurich Airport",
+      "locator": "Free Wi-Fi at Zurich Airport",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -254,6 +272,38 @@
         "TRANSIT_HOTEL"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-zrh-ct-2l",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "CT scanners live: liquids up to 2 L and electronics stay inside bag. Exception: double-walled containers (thermos bottles) must be empty.",
+      "evidenceIds": [
+        "ev-zrh-sec-2l"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "zrh-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Zurich Airport Free Wi-Fi",
+      "ssid": null,
+      "operator": "Zurich Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-zrh-wifi"
+      ]
     }
   ]
 }
