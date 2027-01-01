@@ -43,7 +43,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 31 | TV-867 | unesco-natural/05 | 38 | 38 | 38 | 38 | 3 | [Awaiting owner review](../../implementation/status/TV-867.md) |
 | 32 | TV-868 | unesco-natural/06 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-868.md) |
 | 33 | TV-872 | unesco-cultural/19 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-872.md) |
-| 34 | TV-873 | unesco-cultural/20 | 39 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-873.md) |
+| 34 | TV-873 | unesco-cultural/20 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-873.md) |
 | 35 | TV-874 | unesco-cultural/21 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 36 | TV-875 | unesco-cultural/22 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 37 | TV-876 | unesco-cultural/23 | 39 | 0 | 0 | 0 | 0 | Pending |
@@ -520,4 +520,11 @@ Genoa’s rusticated masonry and Pompeii’s fluted column stumps were restored 
 
 ## TV-873
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/844aac1665f1630f58998c6722c273f3d332fb91) adds 39 drawings with 87 source citations. Queued for combined G5 review.
+
+- [app](34/app.png) · [comparison-1](34/comparison-1.png) · [comparison-2](34/comparison-2.png) · [comparison-3](34/comparison-3.png) · [dark-1](34/dark-1.png) · [dark-2](34/dark-2.png) · [dark-3](34/dark-3.png) · [detail](34/detail.png) · [map](34/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/20) cover 41 blind answers. The first reviewer matched 37 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/20/contact-sheet.png) has SHA-256 `a49c05078aa01c14bec926efa9fa2db948018fbb95a57e154f0ed26e12528c1a`. The preview uses 52,027 bytes plus a 894-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 1234 keys and opens 147 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv873-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Moved the crossing roads forward in Beemster. Changed Malbork’s aerial courtyard to the long brick frontage across the Nogat after a Toruń mismatch. At Dečani, strengthened the shallow cap and tall windowed drum. The second reviewer chose the correct descriptor but noted partial overlap with the Serbian monastery alternative. Both retests passed. All 33 preceding shards validated. JVM fixtures show Venice, Kinderdijk, Malbork and Warsaw.
