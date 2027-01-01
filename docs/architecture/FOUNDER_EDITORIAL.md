@@ -1,6 +1,6 @@
 # Founder editorial layer (TV-1300)
 
-**Status:** accepted in the founder brief of 2026-12-31. Owner decision: [OD-66](OWNER_DECISIONS.md#founder-editorial-layer-2026-12-31).
+**Status:** accepted in the founder brief of 2026-12-31. Owner decision: [OD-68](OWNER_DECISIONS.md#founder-editorial-layer-2026-12-31).
 
 ## Decision
 

@@ -5864,7 +5864,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1300 - Name the author of the score and open the founder's editorial pages
 **IMPLEMENTED** · High · XL · P1 · Depends: none · Lanes: backend/founder, publicweb/founder, compose-ui/founder
 - **Run:** secure · Needs: vision · Why: public content, founder-only writes and one shared score.
-- **Contract:** [FOUNDER_EDITORIAL.md](../architecture/FOUNDER_EDITORIAL.md), OD-66.
+- **Contract:** [FOUNDER_EDITORIAL.md](../architecture/FOUNDER_EDITORIAL.md), OD-68.
 - **Scope:** Byline inside the existing score, founder profile, place notes, journeys, collections, stories, checked facts, private comparison, copied plans and Studio on shared backend, public web, Android, iOS and Wasm.
 - **Non-goals:** A second rating, score editing in the app, public profiles for travellers, photo uploads, voice notes, new achievements or Travel Points.
 - **Accept:** One score with one byline. Drafts never public. Withdrawal effective on the next read. Visit claims only while the visit exists. Copying and saving are repeatable without duplicates.
