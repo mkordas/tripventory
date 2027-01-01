@@ -242,7 +242,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#radar-expand").clickComposeInMainList()
         val full = page.locator("#flight-route-globe")
         full.waitFor()
-        page.locator("#flight-globe-close").click()
+        page.locator("#flight-globe-close").clickCompose()
         assertThat(full).hasCount(0)
         globe.waitFor()
         page.locator("#radar-flat").clickComposeInMainList()
