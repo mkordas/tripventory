@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-193",
+  "placeSha256": "02cf89c90ff92853340b7674a3b4e6123101f8fd7903e24650332b3b6c33c5bc",
+  "briefSha256": "d0ae8dcab9474362432732175bfe3ec1de2fafa64e43ab34b106eb8fc2576a0b",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "193-003",
+    "rationale": "Mausoleum Kbor er Roumia (193-003) — The stone courses rise from the drum and tighten towards a blunt crown."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Mausoleum_of_Mauretania_01.jpg",
+      "title": "Royal Mausoleum of Mauretania 01.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY 4.0",
+      "attribution": "Royal Mausoleum of Mauretania 01.jpg — Bernard Gagnon, CC BY 4.0",
+      "features": [
+        "truncated stepped cone of weathered masonry",
+        "circular drum with engaged columns",
+        "stepped plinth"
+      ],
+      "representativeComponent": "Mausoleum Kbor er Roumia (193-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "193-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Le_tombeau.jpg",
+      "title": "Le tombeau.jpg",
+      "author": "Zouhir Mekdas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Le tombeau.jpg — Zouhir Mekdas, CC BY-SA 4.0",
+      "features": [
+        "truncated stepped cone of weathered masonry",
+        "circular drum with engaged columns",
+        "stepped plinth"
+      ],
+      "representativeComponent": "Mausoleum Kbor er Roumia (193-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "193-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20141114-_DSC0069-5_%2815267737553%29.jpg",
+      "title": "20141114- DSC0069-5 (15267737553).jpg",
+      "author": "Dan Sloan",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "20141114- DSC0069-5 (15267737553).jpg — Dan Sloan, CC BY-SA 2.0",
+      "features": [
+        "circular drum with engaged columns",
+        "stepped plinth"
+      ],
+      "representativeComponent": "Mausoleum Kbor er Roumia (193-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "193-003"
+    }
+  ]
+}

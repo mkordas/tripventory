@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1713",
+    "svgSha256": "6ec5fa9824c95bc5cf278e76c70c3425b1637e374adadba8bc696196266ff9dd",
+    "placeSha256": "2d640d85dc302fbe53953bb7c5a5f703c9b58540c89aeaca2171190d6e346ac9",
+    "briefSha256": "730dd1f5fdacb8e5d42a561628b61d98222cabaec2596cb22a6fe329a3cc1362",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "87e1e085119333a7dd01e97653f7fb9f6a363b6196c749f09b604176ebf37d85",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8165137614678899,
+        "nearestArtKey": "unesco-119",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low rounded earthen compound",
+            "painted triangular bands",
+            "small arched opening"
+        ],
+        "notes": "Alternating painted triangles wrap around the low, rounded earthen walls. A small arch opens below the band on the nearer structure.",
+        "inputBinding": [
+            "6ec5fa9824c95bc5cf278e76c70c3425b1637e374adadba8bc696196266ff9dd",
+            "2d640d85dc302fbe53953bb7c5a5f703c9b58540c89aeaca2171190d6e346ac9",
+            "730dd1f5fdacb8e5d42a561628b61d98222cabaec2596cb22a6fe329a3cc1362",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "87e1e085119333a7dd01e97653f7fb9f6a363b6196c749f09b604176ebf37d85",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Koutammakou, the Land of the Batammariba",
+                    "Ancient Ferrous Metallurgy Sites of Burkina Faso",
+                    "Cliff of Bandiagara (Land of the Dogons)",
+                    "Royal Court of Tiébélé",
+                    "Ruins of Loropéni"
+                ],
+                "selectedCandidate": "Royal Court of Tiébélé",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Royal Court of Tiébélé",
+                "inputBinding": [
+                    "6ec5fa9824c95bc5cf278e76c70c3425b1637e374adadba8bc696196266ff9dd",
+                    "2d640d85dc302fbe53953bb7c5a5f703c9b58540c89aeaca2171190d6e346ac9",
+                    "730dd1f5fdacb8e5d42a561628b61d98222cabaec2596cb22a6fe329a3cc1362",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "87e1e085119333a7dd01e97653f7fb9f6a363b6196c749f09b604176ebf37d85",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fd8d984c101a75d00693a2275b625b95e64c838e8d69edffb858c1dca3b777d1"
+            }
+        ]
+    }
+}

@@ -1,11 +1,11 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-etosha",
-    "svgSha256": "bd039663448241dcf00f69e2f8c46f3cf36d583cdad4f065440c169065161361",
+    "svgSha256": "d5f22a5e0d634895464091cee3b8d4efee4f7810415f4fbbb14c7c4f107a4c4f",
     "placeSha256": "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
-    "briefSha256": "8f6f7b82b41217419b1319051347cdec663a0fe30b126f45abcf51406de6afec",
+    "briefSha256": "a7b15ae124795fab2d211e06788d2f092d3f396a166b5e87df6aa5b9fd0d9a80",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-    "factualReviewSha256": "8c9aee7f8dc8cdbcd47ba533845fb37d6ea453c8dd685212a4584fce84594149",
+    "factualReviewSha256": "a37c16363137941bd909dcd536b5986fe11972fbc9dd637080f5fa7255331822",
     "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
     "author": "Codex TV-837",
     "g1": {
@@ -16,34 +16,34 @@
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.7788944723618091,
-        "nearestArtKey": "sight-lalibela",
+        "maxIoU": 0.8321513002364066,
+        "nearestArtKey": "sight-seychelles-la-digue",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
-        "reviewer": "Codex factual_review",
+        "reviewer": "Codex /root/fidelity4",
         "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "adult elephant beside a calf",
             "flat dry ground",
             "pale dusty horizon"
         ],
-        "notes": "A calf stands below the adult’s shoulder on flat ground against a dusty horizon.",
+        "notes": "The calf remains distinct below the adult’s shoulder at 48 px, as in the Jakkalswater pair. A level pale dust band meets the olive horizon behind them. Ochre seams across the broad foreground make the dry, flat pan legible at all four sizes.",
         "inputBinding": [
-            "bd039663448241dcf00f69e2f8c46f3cf36d583cdad4f065440c169065161361",
+            "d5f22a5e0d634895464091cee3b8d4efee4f7810415f4fbbb14c7c4f107a4c4f",
             "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
-            "8f6f7b82b41217419b1319051347cdec663a0fe30b126f45abcf51406de6afec",
+            "a7b15ae124795fab2d211e06788d2f092d3f396a166b5e87df6aa5b9fd0d9a80",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-            "8c9aee7f8dc8cdbcd47ba533845fb37d6ea453c8dd685212a4584fce84594149",
+            "a37c16363137941bd909dcd536b5986fe11972fbc9dd637080f5fa7255331822",
             "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
         ]
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-refresh-blind-837",
+        "reviewer": "Codex /root/blind5c",
         "reviewedOn": "2026-12-31",
-        "testId": "g4-68180ed8a978",
+        "testId": "g4-864f1a21f626",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -122,6 +122,84 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "11003ed4bab9632ef237e5af4801a1074f024ee0e1d5ccd1720d8ee5cf942621"
+            },
+            {
+                "attemptNumber": 4,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Chobe National Park",
+                    "Okavango Delta",
+                    "Mana Pools National Park, Sapi and Chewore Safari Areas",
+                    "Namib Sand Sea",
+                    "Etosha National Park"
+                ],
+                "selectedCandidate": "Chobe National Park",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/recognition5",
+                "testId": "g4-9539f839ded2",
+                "expectedAnswer": "Etosha National Park",
+                "inputBinding": [
+                    "cdb3b58f5ea69d5b9e1387e64b6b6eda413620f82477060d111a8ee9ec4f1258",
+                    "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
+                    "8f6f7b82b41217419b1319051347cdec663a0fe30b126f45abcf51406de6afec",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8c9aee7f8dc8cdbcd47ba533845fb37d6ea453c8dd685212a4584fce84594149",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ac545d6e74f5201a8b09ca402e90ace17971c9fddba4a554bbcc7cb06c81ca42"
+            },
+            {
+                "attemptNumber": 5,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Etosha National Park",
+                    "Chobe National Park",
+                    "Mana Pools National Park, Sapi and Chewore Safari Areas",
+                    "Namib Sand Sea",
+                    "Okavango Delta"
+                ],
+                "selectedCandidate": "Chobe National Park",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind5b",
+                "testId": "g4-ffe00d70e179",
+                "expectedAnswer": "Etosha National Park",
+                "inputBinding": [
+                    "10bbc0dbb0270049ec01cf57af73cd259f88ca187a47854a004b6e64b431fd50",
+                    "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
+                    "8f6f7b82b41217419b1319051347cdec663a0fe30b126f45abcf51406de6afec",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8c9aee7f8dc8cdbcd47ba533845fb37d6ea453c8dd685212a4584fce84594149",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e0868070f9583802b39f7290ec0a5a194c069b32befd8640c16081e7ec7cac35"
+            },
+            {
+                "attemptNumber": 6,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Namib Sand Sea",
+                    "Mana Pools National Park, Sapi and Chewore Safari Areas",
+                    "Etosha National Park",
+                    "Okavango Delta",
+                    "Chobe National Park"
+                ],
+                "selectedCandidate": "Etosha National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind5c",
+                "testId": "g4-864f1a21f626",
+                "expectedAnswer": "Etosha National Park",
+                "inputBinding": [
+                    "d5f22a5e0d634895464091cee3b8d4efee4f7810415f4fbbb14c7c4f107a4c4f",
+                    "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
+                    "a7b15ae124795fab2d211e06788d2f092d3f396a166b5e87df6aa5b9fd0d9a80",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a37c16363137941bd909dcd536b5986fe11972fbc9dd637080f5fa7255331822",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bcb9c8a7a6e35daacbe2b31ad81571bf2f6beb94ec24001f6f6c1bc5c0e68227"
             }
         ]
     }

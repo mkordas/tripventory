@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-797",
+    "svgSha256": "94171b010ac35a67f09f061bf402b691538a72ad1341c56be2adedb54b9059c9",
+    "placeSha256": "f28e9766759220ff6df8348b85206a5714872fe1c090f2917bc198058a5effcd",
+    "briefSha256": "5a2dcef79e2c5a3f281b3946157e1691dd33184342342affb695bfa416431184",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "33d4485a425ae1a98245b990d6be34be7587747fb8d7f79bb5b4af3c739f353f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8445040214477212,
+        "nearestArtKey": "unesco-1653",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low curving double arcade of Verona Arena",
+            "short raised outer wall remnant at one end",
+            "open paved square"
+        ],
+        "notes": "The arena curves across the paving in two low rows of arches. A short higher fragment rises separately at the left end.",
+        "inputBinding": [
+            "94171b010ac35a67f09f061bf402b691538a72ad1341c56be2adedb54b9059c9",
+            "f28e9766759220ff6df8348b85206a5714872fe1c090f2917bc198058a5effcd",
+            "5a2dcef79e2c5a3f281b3946157e1691dd33184342342affb695bfa416431184",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "33d4485a425ae1a98245b990d6be34be7587747fb8d7f79bb5b4af3c739f353f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Botanical Garden (Orto Botanico), Padua",
+                    "Padua’s fourteenth-century fresco cycles",
+                    "Mantua and Sabbioneta",
+                    "City of Vicenza and the Palladian Villas of the Veneto",
+                    "City of Verona"
+                ],
+                "selectedCandidate": "City of Verona",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "City of Verona",
+                "inputBinding": [
+                    "94171b010ac35a67f09f061bf402b691538a72ad1341c56be2adedb54b9059c9",
+                    "f28e9766759220ff6df8348b85206a5714872fe1c090f2917bc198058a5effcd",
+                    "5a2dcef79e2c5a3f281b3946157e1691dd33184342342affb695bfa416431184",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "33d4485a425ae1a98245b990d6be34be7587747fb8d7f79bb5b4af3c739f353f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b761e8173adff970665e05c3a4945469267e9d4a2cb22c54b469cfe0b5d746e2"
+            }
+        ]
+    }
+}

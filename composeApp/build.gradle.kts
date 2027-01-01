@@ -316,6 +316,8 @@ if (!iosSimOnly && !jvmOnly) {
                             it.contains("/files/i18n/") || it.endsWith("/files/country/choices.tsv") ||
                             // Aircraft are drawn from these small tables, so they also work without a network.
                             it.contains("/files/aircraft/") || it.matches(Regex(".*/files/catalogue/(airline-(artwork|name-exceptions|reference)\\.tsv|aircraft-(icao|types)\\.properties)")) ||
+                            it.endsWith("/files/map/world_territories.bin") ||
+                            it.endsWith("/files/map/offline_countries.json") || it.contains("/files/territories/") ||
                             it.contains("/font/inter_") || it.endsWith("/font/atlas_flags.ttf")
                     }.sorted().toList()
                 require("index.html" in assets && "composeApp.js" in assets && assets.any { it.endsWith(".wasm") })

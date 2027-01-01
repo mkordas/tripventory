@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-alhambra",
+    "svgSha256": "f723de08a6bdc685ac53d3bcf3c2ea23ad72cca8f25723c639a0e1b14e24cfd9",
+    "placeSha256": "9f2941fa8d0895309106f908baa46c169ac454262a808919689a9a3d901c61b0",
+    "briefSha256": "3f397edae0b17912c28f46e72ef58077480aca7ab57f051fe78f751e135a92b3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "40cff4885936efae6ef81fca3ec4b0eadf23b08bdcbcad044628cfd273e52924",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8495575221238938,
+        "nearestArtKey": "sight-uluru",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long Alhambra ridge of red walls and square towers",
+            "steep wooded foreground",
+            "Sierra Nevada skyline"
+        ],
+        "notes": "A line of square red towers and connecting walls rises above a steep wooded slope with layered mountain peaks behind.",
+        "inputBinding": [
+            "f723de08a6bdc685ac53d3bcf3c2ea23ad72cca8f25723c639a0e1b14e24cfd9",
+            "9f2941fa8d0895309106f908baa46c169ac454262a808919689a9a3d901c61b0",
+            "3f397edae0b17912c28f46e72ef58077480aca7ab57f051fe78f751e135a92b3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "40cff4885936efae6ef81fca3ec4b0eadf23b08bdcbcad044628cfd273e52924",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Alhambra",
+                    "Antequera Dolmens Site",
+                    "Renaissance Monumental Ensembles of Úbeda and Baeza",
+                    "Mosque-Cathedral of Córdoba",
+                    "Caliphate City of Medina Azahara"
+                ],
+                "selectedCandidate": "Alhambra",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Alhambra",
+                "inputBinding": [
+                    "f723de08a6bdc685ac53d3bcf3c2ea23ad72cca8f25723c639a0e1b14e24cfd9",
+                    "9f2941fa8d0895309106f908baa46c169ac454262a808919689a9a3d901c61b0",
+                    "3f397edae0b17912c28f46e72ef58077480aca7ab57f051fe78f751e135a92b3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "40cff4885936efae6ef81fca3ec4b0eadf23b08bdcbcad044628cfd273e52924",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e4ad09db60e550ff3078bd41d6b5fd29a972ef2b57641866efa33f7f7dbf643f"
+            }
+        ]
+    }
+}

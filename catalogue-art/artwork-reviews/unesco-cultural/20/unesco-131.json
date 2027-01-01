@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-131",
+    "svgSha256": "c369915d0c8711fcf8cd3045cffdd5d1ae7f589f87e575f287d4c00d844a23ba",
+    "placeSha256": "e91e369710f5ceb6987e37c29f3b245ffef8af8046d2ad87892ccc1fbdbc50ce",
+    "briefSha256": "5261992ec6c54d14aa1dd6f4c7d8d260a4588c081654a61dadeb0fde7550be2b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b1096a22aa616134a4d9ee3488fe9bb7229eadbddd95740e31e45f0f7b8e44dd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8433179723502304,
+        "nearestArtKey": "unesco-535",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "ribbed Carmelite dome with lantern",
+            "slender spire of St Paul’s",
+            "limestone ramparts above water"
+        ],
+        "notes": "A lantern caps the broad ribbed dome with a narrow pointed spire to its right. Stepped limestone walls rise directly above blue harbour water.",
+        "inputBinding": [
+            "c369915d0c8711fcf8cd3045cffdd5d1ae7f589f87e575f287d4c00d844a23ba",
+            "e91e369710f5ceb6987e37c29f3b245ffef8af8046d2ad87892ccc1fbdbc50ce",
+            "5261992ec6c54d14aa1dd6f4c7d8d260a4588c081654a61dadeb0fde7550be2b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b1096a22aa616134a4d9ee3488fe9bb7229eadbddd95740e31e45f0f7b8e44dd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Megalithic Temples of Malta",
+                    "Ħal Saflieni Hypogeum",
+                    "Late Baroque Towns of the Val di Noto (South-Eastern Sicily)",
+                    "City of Valletta",
+                    "Syracuse and the Rocky Necropolis of Pantalica"
+                ],
+                "selectedCandidate": "City of Valletta",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "City of Valletta",
+                "inputBinding": [
+                    "c369915d0c8711fcf8cd3045cffdd5d1ae7f589f87e575f287d4c00d844a23ba",
+                    "e91e369710f5ceb6987e37c29f3b245ffef8af8046d2ad87892ccc1fbdbc50ce",
+                    "5261992ec6c54d14aa1dd6f4c7d8d260a4588c081654a61dadeb0fde7550be2b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b1096a22aa616134a4d9ee3488fe9bb7229eadbddd95740e31e45f0f7b8e44dd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0bf8518d1bc4a23f1d7165334cbecd1afc850168f832d3232b53bed5fd060e21"
+            }
+        ]
+    }
+}

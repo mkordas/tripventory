@@ -91,6 +91,21 @@ class OverviewStatsIntegrationTest {
     }
 
     @Test
+    fun `a day range counts only what lies wholly inside it`() {
+        fly("KRK", "FRA", "2019-05-01T08:00", "2019-05-01T09:40", "LH1363")
+        fly("KRK", "CDG", "2020-07-01T08:00", "2020-07-01T10:30", "LO331")
+
+        val july = stats.stats(userId, "UTC", null, "en", from = "2020-07-01", to = "2020-07-31")
+        assertEquals("2020-07-01" to "2020-07-31", july.from to july.to)
+        assertEquals(1, july.flights)
+        assertEquals(2, july.airports)
+        assertEquals(listOf(2020, 2019), july.availableYears)
+        assertEquals(0, stats.stats(userId, "UTC", null, "en", from = "2020-07-02", to = "2020-07-31").flights)
+        assertFailsWith<IllegalArgumentException> { stats.stats(userId, "UTC", null, "en", from = "2020-07-01") }
+        assertFailsWith<IllegalArgumentException> { stats.stats(userId, "UTC", 2020, "en", from = "2020-07-01", to = "2020-07-31") }
+    }
+
+    @Test
     fun `opt in phase timing observes the same Overview response without affecting it`() {
         fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", "LH1363")
         fly("FRA", "KRK", "2020-06-01T08:00", "2020-06-01T09:40", "LO380")

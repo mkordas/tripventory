@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1703",
+    "svgSha256": "06dbcd5ba9dcbdf61e722360e566f677c14cbfee8719b987eac89f7e609624a3",
+    "placeSha256": "b3875f0d0059442d6584dc597645748c6b1f4242fd67cee10a1f4ba1a655ba4a",
+    "briefSha256": "40c56dad779cb18352db714930960628d6e49d4b34608a737d05c67c28007bbb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fac29253f7285568884fab8df477faf50476f07cb87cd438716944a2d94dec75",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8278688524590164,
+        "nearestArtKey": "unesco-1372",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad stone staircase narrowing sharply uphill",
+            "stepped parapets and flanking trees",
+            "small ducal monument at the summit"
+        ],
+        "notes": "Wide flights taper steeply to a small standing figure on a plinth. Stepped parapets and two banks of trees frame the climb.",
+        "inputBinding": [
+            "06dbcd5ba9dcbdf61e722360e566f677c14cbfee8719b987eac89f7e609624a3",
+            "b3875f0d0059442d6584dc597645748c6b1f4242fd67cee10a1f4ba1a655ba4a",
+            "40c56dad779cb18352db714930960628d6e49d4b34608a737d05c67c28007bbb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fac29253f7285568884fab8df477faf50476f07cb87cd438716944a2d94dec75",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kyiv: Saint-Sophia Cathedral and Related Monastic Buildings, Kyiv-Pechersk Lavra",
+                    "Residence of Bukovinian and Dalmatian Metropolitans",
+                    "L'viv – the Ensemble of the Historic Centre",
+                    "Ancient City of Tauric Chersonese and its Chora",
+                    "The Historic Centre of Odesa"
+                ],
+                "selectedCandidate": "The Historic Centre of Odesa",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "The Historic Centre of Odesa",
+                "inputBinding": [
+                    "06dbcd5ba9dcbdf61e722360e566f677c14cbfee8719b987eac89f7e609624a3",
+                    "b3875f0d0059442d6584dc597645748c6b1f4242fd67cee10a1f4ba1a655ba4a",
+                    "40c56dad779cb18352db714930960628d6e49d4b34608a737d05c67c28007bbb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fac29253f7285568884fab8df477faf50476f07cb87cd438716944a2d94dec75",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "22df497857f1cf89b8060a5f8ce90058f7417a2a92cad0a4664f15c86b9ca9ef"
+            }
+        ]
+    }
+}

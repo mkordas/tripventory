@@ -44,7 +44,7 @@ internal fun readLegacySensitiveDenials(
     val legacy = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: return emptySet()
     return runCatching {
         readLegacyCountryMarkers(legacy, namespace, json, denialSerializer).scopes.filter {
-            it in sensitive || it.startsWith(journeyPrefix)
+            it in sensitive || overviewReadScope(it) || it.startsWith(journeyPrefix)
         }.toSet()
     }.getOrDefault(sensitive + uncertainMarker)
 }

@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-big-ben",
+    "svgSha256": "3acaa7ee353944c08aabd188e54838fb940c6c4fd1f8fab01e9a5e3892a6326c",
+    "placeSha256": "b09705fb73324fed35ab14fba3d41109ab83ea2b5625c78a8ff5c3fc731dce49",
+    "briefSha256": "1ba9ed562c4a8ee98fa76a126987daf2167c282fd94cf2b786f2ce939b9fd1c7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7682359b7f8a131f7ae75d0c6b503b9194470678a09cff8c72001075f6232c55",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.804945054945055,
+        "nearestArtKey": "unesco-750",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large circular dial in the square stage of Elizabeth Tower",
+            "stepped roof tapering to a slender spire",
+            "lower palace riverfront with rows of pinnacles"
+        ],
+        "notes": "The square clock stage holds a large round dial. A slim spire rises from the stepped roof and repeated pinnacles line the lower riverfront wing to the left.",
+        "inputBinding": [
+            "3acaa7ee353944c08aabd188e54838fb940c6c4fd1f8fab01e9a5e3892a6326c",
+            "b09705fb73324fed35ab14fba3d41109ab83ea2b5625c78a8ff5c3fc731dce49",
+            "1ba9ed562c4a8ee98fa76a126987daf2167c282fd94cf2b786f2ce939b9fd1c7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7682359b7f8a131f7ae75d0c6b503b9194470678a09cff8c72001075f6232c55",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c316a89cf877",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall square Bell Harry crossing tower above a long Gothic cathedral nave",
+                    "symmetrical domed Old Royal Naval College",
+                    "large circular dial in the square stage of Elizabeth Tower",
+                    "massive square White Tower",
+                    "curving glass Palm House roof and iron ribs"
+                ],
+                "selectedCandidate": "large circular dial in the square stage of Elizabeth Tower",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "large circular dial in the square stage of Elizabeth Tower",
+                "inputBinding": [
+                    "ff31ee351af63eaed20565c58dc0e6d40a6da69866baff5d6dc651d7b45dc8a9",
+                    "b09705fb73324fed35ab14fba3d41109ab83ea2b5625c78a8ff5c3fc731dce49",
+                    "1ba9ed562c4a8ee98fa76a126987daf2167c282fd94cf2b786f2ce939b9fd1c7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7682359b7f8a131f7ae75d0c6b503b9194470678a09cff8c72001075f6232c55",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9dd7953ecb0ad92c7f1f829af1dae98327b028b72937bec2618291f94aa523c9"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "massive square White Tower",
+                    "tall square Bell Harry crossing tower above a long Gothic cathedral nave",
+                    "symmetrical domed Old Royal Naval College",
+                    "large circular dial in the square stage of Elizabeth Tower",
+                    "curving glass Palm House roof and iron ribs"
+                ],
+                "selectedCandidate": "large circular dial in the square stage of Elizabeth Tower",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24b",
+                "testId": "g4-c316a89cf877",
+                "expectedAnswer": "large circular dial in the square stage of Elizabeth Tower",
+                "inputBinding": [
+                    "3acaa7ee353944c08aabd188e54838fb940c6c4fd1f8fab01e9a5e3892a6326c",
+                    "b09705fb73324fed35ab14fba3d41109ab83ea2b5625c78a8ff5c3fc731dce49",
+                    "1ba9ed562c4a8ee98fa76a126987daf2167c282fd94cf2b786f2ce939b9fd1c7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7682359b7f8a131f7ae75d0c6b503b9194470678a09cff8c72001075f6232c55",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6f2cbff419c1aed1ecd3ac3416c5b224ba2883b0cff3afe4ed569366ae9758c5"
+            }
+        ]
+    }
+}

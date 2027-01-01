@@ -61,6 +61,7 @@ fun StoryFlightDraftDto.applyEdit(edit: StoryFlightEdit, today: String): StoryFl
         timePrecision = if (timed) "EXACT_INSTANT" else "DATE_ONLY",
         status = if (date > today) "PLANNED" else "COMPLETED",
         yearUnknown = false,
+        knownMonthDay = null,
         dayUnknown = false,
         dateUnknown = false,
         knownYear = null

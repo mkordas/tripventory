@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-970",
+  "placeSha256": "18c07aeb50f4f45b57b9e4d288ebd74fb1743d2c41fa85692cf0c6c73d53d90e",
+  "briefSha256": "c362e24c9fdd61b623db5120633c7fd70f3210f6e946ff7b048e0c6787a11beb",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stift_Melk_Nordseite_01.jpg",
+      "title": "Stift Melk Nordseite 01.jpg",
+      "author": "Uoaei1",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stift Melk Nordseite 01.jpg — Uoaei1, CC BY-SA 4.0",
+      "features": [
+        "large dome to the left of twin Baroque towers",
+        "long yellow abbey range on a high bank",
+        "tree-lined water below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Melk_-_Stift.JPG",
+      "title": "Melk - Stift.JPG",
+      "author": "C.Stadler/Bwag",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Melk - Stift.JPG — C.Stadler/Bwag, CC BY-SA 4.0",
+      "features": [
+        "large dome to the left of twin Baroque towers",
+        "long yellow abbey range on a high bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stift_Melk%2C_Westansicht.jpg",
+      "title": "Stift Melk, Westansicht.jpg",
+      "author": "Thomas Ledl",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stift Melk, Westansicht.jpg — Thomas Ledl, CC BY-SA 4.0",
+      "features": [
+        "large dome to the left of twin Baroque towers",
+        "long yellow abbey range on a high bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

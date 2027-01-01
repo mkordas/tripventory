@@ -63,6 +63,18 @@
       ]
     },
     {
+      "id": "openstreetmap_own_tiles",
+      "name": "OpenStreetMap (our own offline maps)",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "attribution": "© OpenStreetMap contributors",
+      "shownIn": [
+        "Explore map on-screen attribution (explore-map-attribution) when a saved country is shown",
+        "scripts/map-tiles/README.md"
+      ]
+    },
+    {
       "id": "unesco_datahub",
       "name": "UNESCO DataHub (whc001)",
       "license": "CC BY-SA 4.0",
@@ -221,10 +233,10 @@
   "releaseBlockers": [
     {
       "id": "unesco_sharealike_distribution",
-      "status": "PENDING_OWNER_DECISION",
-      "summary": "The bundled UNESCO whc001 snapshot and derived catalogue are CC BY-SA 4.0. Tripventory must record an explicit owner decision on ShareAlike compliance for redistribution in the freemium/commercial app before release.",
+      "status": "OWNER_APPROVED_PENDING_VERIFICATION",
+      "summary": "Owner approved redistribution of adapted World Heritage data under CC BY-SA 4.0 on 2026-12-31, conditional on verifying attribution, change notices and ShareAlike on the deployed surface.",
       "dataDoctorCode": "UNESCO_LICENSE_REVIEW",
-      "ownerDecisionRef": "OD-57 (residual data-rights acceptance is not third-party licence clearance)"
+      "ownerDecisionRef": "docs/legal/DATA_SOURCES.md#unesco-distribution"
     }
   ]
 }

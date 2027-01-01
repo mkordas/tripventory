@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-taklamakan",
+  "placeSha256": "820ff262f119d717aebbaea135601d854faf99f0ad62381f80cad8450e81c6c1",
+  "briefSha256": "a326cfca144645e8e72738aa5c22d0f5f6e8f2d9da21c045b053ee6916f89c03",
+  "author": "Codex /root/east",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Taklamakan_Desert_Qarqan_Xinjiang_China_%E6%96%B0%E7%96%86_%E4%B8%94%E6%9C%AB_%E5%A1%94%E5%85%8B%E6%8B%89%E7%8E%9B%E5%B9%B2%E6%B2%99%E6%BC%A0_-_panoramio.jpg",
+      "title": "Taklamakan Desert Qarqan Xinjiang China 新疆 且末 塔克拉玛干沙漠 - panoramio.jpg",
+      "author": "Hiroki Ogawa",
+      "licence": "CC BY 3.0",
+      "attribution": "Taklamakan Desert Qarqan Xinjiang China 新疆 且末 塔克拉玛干沙漠 - panoramio.jpg — Hiroki Ogawa, CC BY 3.0",
+      "features": [
+        "sinuous low crests",
+        "fine wind ripples"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Taklamakan_Desert_Tarim_Desert_Highway_Qarqan_Xinjiang_China_%E6%96%B0%E7%96%86_%E4%B8%94%E6%9C%AB_%E5%A1%94%E9%87%8C%E6%9C%A8%E6%B2%99%E6%BC%A0%E5%85%AC%E8%B7%AF_%E5%A1%94%E4%B8%AD_%E5%A1%94%E5%85%8B%E6%8B%89%E7%8E%9B%E5%B9%B2%E6%B2%99%E6%BC%A0_-_panoramio.jpg",
+      "title": "Taklamakan Desert Tarim Desert Highway Qarqan Xinjiang China 新疆 且末 塔里木沙漠公路 塔中 塔克拉玛干沙漠 - panoramio.jpg",
+      "author": "Hiroki Ogawa",
+      "licence": "CC BY 3.0",
+      "attribution": "Taklamakan Desert Tarim Desert Highway Qarqan Xinjiang China 新疆 且末 塔里木沙漠公路 塔中 塔克拉玛干沙漠 - panoramio.jpg — Hiroki Ogawa, CC BY 3.0",
+      "features": [
+        "narrow green belt crossing pale dunes",
+        "sinuous low crests"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

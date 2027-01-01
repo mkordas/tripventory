@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-163",
+  "placeSha256": "4e00ff52a260db9c3e539008fe18c3a39bfa76f1f4af656e2d4d7fe2cb4e02b2",
+  "briefSha256": "8d425cdbd24667a2c22e0bc3c23d335e13e1efa47d7d7dd406dfeedc03164231",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "163-001",
+    "rationale": "Théâtre antique (163-001) — Masonry still fills the entire width behind the stage under a thin modern canopy."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Le_Th%C3%A9%C3%A2tre_Antique_d%27Orange%2C_2007.jpg",
+      "title": "Le Théâtre Antique d'Orange, 2007.jpg",
+      "author": "Gromelle Grand Angle",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Le Théâtre Antique d'Orange, 2007.jpg — Gromelle Grand Angle, CC BY-SA 3.0",
+      "features": [
+        "tall Roman stage wall behind a semicircle of seats",
+        "recess over the central doorway",
+        "broad protective roof between projecting ends"
+      ],
+      "representativeComponent": "Théâtre antique (163-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "163-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Orange-Roman_Theatre_with_new_stage_roof.jpg",
+      "title": "Orange-Roman Theatre with new stage roof.jpg",
+      "author": "Vivaverdi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Orange-Roman Theatre with new stage roof.jpg — Vivaverdi, CC BY-SA 3.0",
+      "features": [
+        "recess over the central doorway",
+        "broad protective roof between projecting ends"
+      ],
+      "representativeComponent": "Théâtre antique (163-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "163-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roman_Theatre_in_Orange_2008.jpg",
+      "title": "Roman Theatre in Orange 2008.jpg",
+      "author": "Benh LIEU SONG (Flickr)",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Roman Theatre in Orange 2008.jpg — Benh LIEU SONG (Flickr), CC BY-SA 2.0",
+      "features": [
+        "tall Roman stage wall behind a semicircle of seats",
+        "broad protective roof between projecting ends"
+      ],
+      "representativeComponent": "Théâtre antique (163-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "163-001"
+    }
+  ]
+}

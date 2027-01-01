@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1165",
+    "svgSha256": "0231527ac4c0214bf1c7f3791a2f8dfa8fbfa06d058d6c8294b7aaa82de2e68b",
+    "placeSha256": "37db499686c4af6cb726ae62fb15ebfad6977130f194a87f78747ab262ec1fd1",
+    "briefSha256": "140342bf7464c595b6e20b8df89d99d5446a1046daade23363d2c136f2efc072",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6763db9852e530a0fe36417ea3b5bf1db3e194bba55f1915768411ea16b6a7d0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.824773413897281,
+        "nearestArtKey": "unesco-1533",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low concentric stepped dome with vertical glazing bars",
+            "projecting curved portico on tall columns",
+            "broad paved esplanade"
+        ],
+        "notes": "Low concentric glazed tiers have repeated upright bars. A curved canopy projects on tall columns above broad open paving.",
+        "inputBinding": [
+            "0231527ac4c0214bf1c7f3791a2f8dfa8fbfa06d058d6c8294b7aaa82de2e68b",
+            "37db499686c4af6cb726ae62fb15ebfad6977130f194a87f78747ab262ec1fd1",
+            "140342bf7464c595b6e20b8df89d99d5446a1046daade23363d2c136f2efc072",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6763db9852e530a0fe36417ea3b5bf1db3e194bba55f1915768411ea16b6a7d0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Auschwitz-Birkenau Memorial",
+                    "Muskauer Park / Park Mużakowski",
+                    "Churches of Peace in Jawor and Świdnica",
+                    "Tarnowskie Góry Lead-Silver-Zinc Mine and its Underground Water Management System",
+                    "Centennial Hall in Wrocław"
+                ],
+                "selectedCandidate": "Centennial Hall in Wrocław",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Centennial Hall in Wrocław",
+                "inputBinding": [
+                    "0231527ac4c0214bf1c7f3791a2f8dfa8fbfa06d058d6c8294b7aaa82de2e68b",
+                    "37db499686c4af6cb726ae62fb15ebfad6977130f194a87f78747ab262ec1fd1",
+                    "140342bf7464c595b6e20b8df89d99d5446a1046daade23363d2c136f2efc072",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6763db9852e530a0fe36417ea3b5bf1db3e194bba55f1915768411ea16b6a7d0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "678dc931a14347ddd3cb10c571325e90760d11226e171d53a9efc9883c204d76"
+            }
+        ]
+    }
+}

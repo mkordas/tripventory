@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1499",
+  "placeSha256": "3d7259557045e897f8e641da34ae5d7b07920f5d67ddb10aaa19377ba7441ecf",
+  "briefSha256": "f313dfc24c7d93e172eeff3c6bb5989b7299d0e136ec1233ff4922fe5f979037",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nelson%27s_Dockyard_-_23439326130.jpg",
+      "title": "Nelson's Dockyard - 23439326130.jpg",
+      "author": "Thank You (23 Millions+) views",
+      "licence": "CC BY 2.0",
+      "attribution": "Nelson's Dockyard - 23439326130.jpg — Thank You (23 Millions+) views, CC BY 2.0",
+      "features": [
+        "row of freestanding stone Boat House pillars",
+        "narrow water slip beside a quay",
+        "wooded harbour slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Boat_House_Pillars_%285916097824%29.jpg",
+      "title": "Boat House Pillars (5916097824).jpg",
+      "author": "David Stanley from Nanaimo, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "Boat House Pillars (5916097824).jpg — David Stanley from Nanaimo, Canada, CC BY 2.0",
+      "features": [
+        "row of freestanding stone Boat House pillars"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Antigua_English_Harbour_Nelson%27s_Dockyard_2.jpg",
+      "title": "Antigua English Harbour Nelson's Dockyard 2.jpg",
+      "author": "Dr. Thomas Liptak",
+      "licence": "CC BY 4.0",
+      "attribution": "Antigua English Harbour Nelson's Dockyard 2.jpg — Dr. Thomas Liptak, CC BY 4.0",
+      "features": [
+        "narrow water slip beside a quay",
+        "wooded harbour slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

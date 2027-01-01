@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-250",
+    "svgSha256": "456c043c5d36f64590126b8d4a0e1634855b3857688d95eaea9991b9637ab42f",
+    "placeSha256": "159ab7e9357ce007dcb5c4fce25354c64d86ca3ccbfea54f196b5c057343babe",
+    "briefSha256": "b53424834dba7b477bc38caae6455b6be918cb69010c1d434391e0a1f57b26c3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8a8e15402f8fd2ce8bf7cac0bc2dee093c779812c1af65d010543d8cbcb7c0e2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.797427652733119,
+        "nearestArtKey": "unesco-276",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep straight-sided pyramid of receding tiers",
+            "rounded crown",
+            "deep two-storey block below"
+        ],
+        "notes": "Regular setbacks form a steep straight taper ending in a rounded cap. Two substantial wall courses turn the near corner beneath the tower.",
+        "inputBinding": [
+            "456c043c5d36f64590126b8d4a0e1634855b3857688d95eaea9991b9637ab42f",
+            "159ab7e9357ce007dcb5c4fce25354c64d86ca3ccbfea54f196b5c057343babe",
+            "b53424834dba7b477bc38caae6455b6be918cb69010c1d434391e0a1f57b26c3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8a8e15402f8fd2ce8bf7cac0bc2dee093c779812c1af65d010543d8cbcb7c0e2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "unequal paired pyramidal towers",
+                    "low temple wall folding into repeated projecting bays",
+                    "two exposed stone wheels below a shrine",
+                    "ribbed curving tower beside a stepped pyramid",
+                    "steep straight-sided pyramid of receding tiers"
+                ],
+                "selectedCandidate": "steep straight-sided pyramid of receding tiers",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "steep straight-sided pyramid of receding tiers",
+                "inputBinding": [
+                    "456c043c5d36f64590126b8d4a0e1634855b3857688d95eaea9991b9637ab42f",
+                    "159ab7e9357ce007dcb5c4fce25354c64d86ca3ccbfea54f196b5c057343babe",
+                    "b53424834dba7b477bc38caae6455b6be918cb69010c1d434391e0a1f57b26c3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8a8e15402f8fd2ce8bf7cac0bc2dee093c779812c1af65d010543d8cbcb7c0e2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "35aa59b1467c3592fcf167fa5910f1566578d3a90952020201d1a2338717fe8c"
+            }
+        ]
+    }
+}

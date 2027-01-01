@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1511",
+    "svgSha256": "1245e09b1506693b2c37c124c04249f941955727ce12120de5aa3e58720d6b76",
+    "placeSha256": "251f57e479ae5d549c016444b68b7473475ea5448d2c4f6a25faf74dd510b594",
+    "briefSha256": "95c11f18ee111b9ece47af5a4684b079dbc35139791446a1fae697df8441148e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9591ce8cc167de4a417758246ddf065102003540ec9a2970163922476a7f3052",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8416075650118203,
+        "nearestArtKey": "sight-trevi-fountain",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "weathered gabled ruin",
+            "large arch framing courtyard",
+            "elevated settlement context"
+        ],
+        "notes": "The weathered gable and central arch frame a courtyard and rear wall. A distinct rocky edge drops away below the green plateau and approach path.",
+        "inputBinding": [
+            "1245e09b1506693b2c37c124c04249f941955727ce12120de5aa3e58720d6b76",
+            "251f57e479ae5d549c016444b68b7473475ea5448d2c4f6a25faf74dd510b594",
+            "95c11f18ee111b9ece47af5a4684b079dbc35139791446a1fae697df8441148e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9591ce8cc167de4a417758246ddf065102003540ec9a2970163922476a7f3052",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "coffee branch with berries beside a simplified plantation estate building",
+                    "sandstone boulder surface with documented engraved animal forms",
+                    "curving forest margins",
+                    "isolated low rock massif",
+                    "weathered gabled ruin"
+                ],
+                "selectedCandidate": "weathered gabled ruin",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "weathered gabled ruin",
+                "inputBinding": [
+                    "1245e09b1506693b2c37c124c04249f941955727ce12120de5aa3e58720d6b76",
+                    "251f57e479ae5d549c016444b68b7473475ea5448d2c4f6a25faf74dd510b594",
+                    "95c11f18ee111b9ece47af5a4684b079dbc35139791446a1fae697df8441148e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9591ce8cc167de4a417758246ddf065102003540ec9a2970163922476a7f3052",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cd3a5a5f28a1661c6c0cfdf031459db530047930da8046253915dca27a11ed68"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-429",
+  "placeSha256": "3629a1dcd40481f5ee44d80385b6217eac8c3066d1095cb850d0fcf1c2dec886",
+  "briefSha256": "468e3bd695f0e541819444df09e438ed3cb45a443b270278daecf37a61dee285",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:New_Lanark_buildings_2009.jpg",
+      "title": "New Lanark buildings 2009.jpg",
+      "author": "mrpbps",
+      "licence": "CC BY 2.0",
+      "attribution": "New Lanark buildings 2009.jpg — mrpbps, CC BY 2.0",
+      "features": [
+        "stepped multi-storey stone mill blocks",
+        "dark wooded slope",
+        "rocky river bend"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:NewlanarkNL07.jpg",
+      "title": "NewlanarkNL07.jpg",
+      "author": "R Pollack~commonswiki (presumed by Commons)",
+      "licence": "Public Domain",
+      "attribution": "NewlanarkNL07.jpg — R Pollack~commonswiki (presumed by Commons), Public Domain",
+      "features": [
+        "stepped multi-storey stone mill blocks",
+        "dark wooded slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

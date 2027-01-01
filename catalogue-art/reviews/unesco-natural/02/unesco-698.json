@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-698",
+  "placeSha256": "4a76ca2184cf0bcd20b74567e9c1fabaae8cb84e505efec3d507db3fb404e34d",
+  "briefSha256": "d2cb974277ebae53ed0521720c1442104abaa260bf49742a5f89d9f1d82af739",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "698-006",
+    "rationale": "Naracoorte (Victoria Fossil Cave, 698-006) — The marsupial lion skeleton in Victoria Fossil Cave reveals the unusual opposing incisors."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Thylacoleo_skeleton_in_Naracoorte_Caves.jpg",
+      "title": "Thylacoleo skeleton in Naracoorte Caves.jpg",
+      "author": "Karora",
+      "licence": "Public Domain",
+      "attribution": "Thylacoleo skeleton in Naracoorte Caves.jpg — Karora, Public domain",
+      "features": [
+        "short deep Thylacoleo skull with gaping jaw and opposed incisor tips"
+      ],
+      "representativeComponent": "Naracoorte (Victoria Fossil Cave, 698-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "698-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Thylacoleo_skull.jpg",
+      "title": "Thylacoleo skull.jpg",
+      "author": "Beclectic",
+      "licence": "CC BY 4.0",
+      "attribution": "Thylacoleo skull.jpg — Beclectic, CC BY 4.0",
+      "features": [
+        "short deep Thylacoleo skull with gaping jaw and opposed incisor tips",
+        "arching cranial roof and open eye socket"
+      ],
+      "representativeComponent": "Naracoorte (Victoria Fossil Cave, 698-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "698-006"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1330",
+    "svgSha256": "5f168e1fcf0bacafd1a4054de0ed715d852588e536edeff7194c8e94b73524a5",
+    "placeSha256": "1176e3344548ea3438d20e5eaf133bf02f6c610ac76e04d673d7929387251db6",
+    "briefSha256": "523775b9313193572509c15d7aa8d2917702b92cfb497af08ed5cf8212ef667a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9b7aeec9f685bcac54bbbacefc6deafb1ec98dcae78c0e439ee32633a9a3150d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8494623655913979,
+        "nearestArtKey": "unesco-945",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped brick crown above three entrance arches",
+            "patterned tiled roofs",
+            "formal garden hedges"
+        ],
+        "notes": "A stepped brick center rises above three dark entry arches. Repeating tile patterns extend along the roofs above clipped hedges divided by the path.",
+        "inputBinding": [
+            "5f168e1fcf0bacafd1a4054de0ed715d852588e536edeff7194c8e94b73524a5",
+            "1176e3344548ea3438d20e5eaf133bf02f6c610ac76e04d673d7929387251db6",
+            "523775b9313193572509c15d7aa8d2917702b92cfb497af08ed5cf8212ef667a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9b7aeec9f685bcac54bbbacefc6deafb1ec98dcae78c0e439ee32633a9a3150d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wooden Tserkvas of the Carpathian Region in Poland and Ukraine",
+                    "Kyiv: Saint-Sophia Cathedral and Related Monastic Buildings, Kyiv-Pechersk Lavra",
+                    "The Historic Centre of Odesa",
+                    "L'viv – the Ensemble of the Historic Centre",
+                    "Residence of Bukovinian and Dalmatian Metropolitans"
+                ],
+                "selectedCandidate": "Residence of Bukovinian and Dalmatian Metropolitans",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Residence of Bukovinian and Dalmatian Metropolitans",
+                "inputBinding": [
+                    "5f168e1fcf0bacafd1a4054de0ed715d852588e536edeff7194c8e94b73524a5",
+                    "1176e3344548ea3438d20e5eaf133bf02f6c610ac76e04d673d7929387251db6",
+                    "523775b9313193572509c15d7aa8d2917702b92cfb497af08ed5cf8212ef667a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9b7aeec9f685bcac54bbbacefc6deafb1ec98dcae78c0e439ee32633a9a3150d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "acdf0f2e3629b15b8285643cc0610092b921b7f5bc14d200d8fa7ab50b0fe94b"
+            }
+        ]
+    }
+}

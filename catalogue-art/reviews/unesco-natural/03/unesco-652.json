@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-652",
+  "placeSha256": "de354dee478317545cc171e9a0c605a45abf51c965a2f38e4960030ab8318f18",
+  "briefSha256": "63bc2b031df4f4aaf3d8e0b4bb5332d11836a7b845109cfc41b370e71d23a6d3",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Puerto-Princesa_Subterranean_River_National_Park-112012.jpg",
+      "title": "Puerto-Princesa Subterranean River National Park-112012.jpg",
+      "author": "Ron Van Oers",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Puerto-Princesa Subterranean River National Park-112012.jpg — Ron Van Oers, CC BY-SA 3.0 IGO",
+      "features": [
+        "jagged limestone overhangs above a dark cave mouth",
+        "hanging teeth diving towards the water",
+        "green river spreading from the opening"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Caves_entranceexit.jpg",
+      "title": "Caves entranceexit.jpg",
+      "author": "Paul Chin",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Caves entranceexit.jpg — Paul Chin, CC BY-SA 2.0",
+      "features": [
+        "jagged limestone overhangs above a dark cave mouth",
+        "hanging teeth diving towards the water",
+        "green river spreading from the opening"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Entrance_Cave_of_the_Underground_River_03.JPG",
+      "title": "Entrance Cave of the Underground River 03.JPG",
+      "author": "Jimaggro",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Entrance Cave of the Underground River 03.JPG — Jimaggro, CC BY-SA 4.0",
+      "features": [
+        "jagged limestone overhangs above a dark cave mouth",
+        "hanging teeth diving towards the water",
+        "green river spreading from the opening"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

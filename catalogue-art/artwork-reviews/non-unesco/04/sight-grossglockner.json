@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-grossglockner",
+    "svgSha256": "1c07e826dc74edb8e54a0ef6320e3d3d53e8e69e9c09672e8c75e0b999cd2462",
+    "placeSha256": "48222f314e3334bb94efcc8ccb1f97e862d22a1a61f96c5aa558fd66e07b7bc5",
+    "briefSha256": "2e544bd88ca7c195d0d21ad7524e71160863e4099dbd8fab6c578a5b6a7f6039",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "acad1952c0daf0c5838bd6d5e810e28e3b505200184937d7df1d56cfcfe0169d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.844776119402985,
+        "nearestArtKey": "sight-shishapangma",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "uneven close summits divided by a notch",
+            "fluted rock face striped by snow",
+            "broad glacier beneath the ridge"
+        ],
+        "notes": "The lower left top and slightly higher right summit share a narrow notch. Snow streaks divide the steep ribs above a broad sweeping glacier.",
+        "inputBinding": [
+            "1c07e826dc74edb8e54a0ef6320e3d3d53e8e69e9c09672e8c75e0b999cd2462",
+            "48222f314e3334bb94efcc8ccb1f97e862d22a1a61f96c5aa558fd66e07b7bc5",
+            "2e544bd88ca7c195d0d21ad7524e71160863e4099dbd8fab6c578a5b6a7f6039",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "acad1952c0daf0c5838bd6d5e810e28e3b505200184937d7df1d56cfcfe0169d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Matterhorn",
+                    "Eiger",
+                    "Mont Blanc",
+                    "Jungfrau",
+                    "Grossglockner"
+                ],
+                "selectedCandidate": "Grossglockner",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Grossglockner",
+                "inputBinding": [
+                    "1c07e826dc74edb8e54a0ef6320e3d3d53e8e69e9c09672e8c75e0b999cd2462",
+                    "48222f314e3334bb94efcc8ccb1f97e862d22a1a61f96c5aa558fd66e07b7bc5",
+                    "2e544bd88ca7c195d0d21ad7524e71160863e4099dbd8fab6c578a5b6a7f6039",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "acad1952c0daf0c5838bd6d5e810e28e3b505200184937d7df1d56cfcfe0169d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "678c12edabd3dda13e0bbc1105f159af5cfb9bb397e3cc8b1cb1928d1791de14"
+            }
+        ]
+    }
+}

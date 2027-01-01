@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-200",
+  "placeSha256": "0649db0054e4ce75033320733e8b8b3c4d8826bf89b9383f6ce8d604189233e3",
+  "briefSha256": "ae55a09b37a2a38d4c3ccd6e8f3968564ca757fe2762eb60fc41a9e8c86476b9",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ruwanwelisaya_front_view.jpg",
+      "title": "Ruwanwelisaya front view.jpg",
+      "author": "AKS.9955",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ruwanwelisaya front view.jpg — AKS.9955, CC BY-SA 4.0",
+      "features": [
+        "vast white hemispherical stupa",
+        "square crown beneath a slender spire",
+        "narrow band at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ruwanwelisaya_side_view.jpg",
+      "title": "Ruwanwelisaya side view.jpg",
+      "author": "AKS.9955",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ruwanwelisaya side view.jpg — AKS.9955, CC BY-SA 4.0",
+      "features": [
+        "vast white hemispherical stupa",
+        "square crown beneath a slender spire",
+        "narrow band at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

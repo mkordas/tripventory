@@ -90,6 +90,10 @@ android {
                 applicationIdSuffix = ".phone"
                 versionNameSuffix = "-test.$phoneBuild"
                 buildConfigField("String", "DEBUG_API_BASE_URL", "\"$webBaseUrl\"")
+            } else if (webBaseUrl == "https://tripventory.app") {
+                // Use the same HTTPS API origin as the production Web client. The
+                // separately signed .phone build above always targets the test project.
+                buildConfigField("String", "DEBUG_API_BASE_URL", "\"https://tripventory.app\"")
             }
             // R8 shrinks and optimizes Kotlin/Compose/Ktor code and drops unused resources.
             // Library consumer rules cover reflection-based code; app-specific keeps live in proguard-rules.pro.

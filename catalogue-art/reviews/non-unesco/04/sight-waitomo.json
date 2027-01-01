@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-waitomo",
+  "placeSha256": "fbf59a1477009689990e7c811be9385ed20b5f7f8560d54436f2611ac4b5e595",
+  "briefSha256": "bd6f0ab532dedb5cff0de0bbf92f4f10ea20179eb656b5d455d22eb5d7736941",
+  "author": "Codex /root/peaks4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Green_Glow_Caves_in_New_Zealand_%286563152219%29.jpg",
+      "title": "Green Glow Caves in New Zealand (6563152219).jpg",
+      "author": "Donnie Ray Jones",
+      "licence": "CC BY 2.0",
+      "attribution": "Green Glow Caves in New Zealand (6563152219).jpg — Donnie Ray Jones, CC BY 2.0",
+      "features": [
+        "constellations of blue glowworms"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%27Cathedral%27_in_Waitomo_Cave.jpg",
+      "title": "'Cathedral' in Waitomo Cave.jpg",
+      "author": "Karora",
+      "licence": "Public Domain",
+      "attribution": "'Cathedral' in Waitomo Cave.jpg — Karora, Public domain",
+      "features": [
+        "curved rock ceiling"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:NZL-waitomo-cave-exit.jpg",
+      "title": "NZL-waitomo-cave-exit.jpg",
+      "author": "Bgabel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "NZL-waitomo-cave-exit.jpg — Bgabel, CC BY-SA 3.0",
+      "features": [
+        "subterranean water surface"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

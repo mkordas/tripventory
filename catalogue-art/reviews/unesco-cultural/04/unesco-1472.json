@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1472",
+  "placeSha256": "7feaa41fec5b29a517e46cb206556dc1b9a061ada2fe768697a79063387a804f",
+  "briefSha256": "ab4a606dd2dc921fb740713ede5df1b48327ca14180643bf2bde7a079598d462",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1472-001",
+    "rationale": "Jabal Umm Sinman (1472-001) — An animal engraving stands out on the weathered rock at Jubbah."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D9%86%D9%82%D9%88%D8%B4_%D8%A7%D9%84%D8%B5%D8%AE%D8%B1%D9%8A%D8%A9_%D8%AC%D8%A8%D8%A9_%D8%AD%D8%A7%D8%A6%D9%84_3.jpg",
+      "title": "النقوش الصخرية جبة حائل 3.jpg",
+      "author": "Heritage Commission",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "النقوش الصخرية جبة حائل 3.jpg — Heritage Commission, CC BY-SA 4.0",
+      "features": [
+        "dark split sandstone face",
+        "single pale camel engraving cue",
+        "low eroded desert rocks"
+      ],
+      "representativeComponent": "Jabal Umm Sinman (1472-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1472-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jubbah_UNESCO_site_landscape%2C_Saudi_Arabia_%285%29.jpg",
+      "title": "Jubbah UNESCO site landscape, Saudi Arabia (5).jpg",
+      "author": "Richard Mortel",
+      "licence": "CC BY 2.0",
+      "attribution": "Jubbah UNESCO site landscape, Saudi Arabia (5).jpg — Richard Mortel, CC BY 2.0",
+      "features": [
+        "low eroded desert rocks"
+      ],
+      "representativeComponent": "Jabal Umm Sinman (1472-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1472-001"
+    }
+  ]
+}

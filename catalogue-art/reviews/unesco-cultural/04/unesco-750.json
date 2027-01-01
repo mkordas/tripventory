@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-750",
+  "placeSha256": "b3aea9cbccc71364b01d17c7352993f67ce82ac161561269501cb890e07b7b34",
+  "briefSha256": "c510a31777f0d92dfe091b0ffac3e2a6c8acce2f390681f7511c8ffc42e7ad0e",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "750-002",
+    "rationale": "Ksour of Chinguetti (750-002) — Dark stacked stone and tiny pinnacles rise above the pale court arches."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D9%82_%D8%A8%D8%B4%D9%86%D9%82%D9%8A%D8%B7.jpg",
+      "title": "مسجد العتيق بشنقيط.jpg",
+      "author": "محمد المين عبدي",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "مسجد العتيق بشنقيط.jpg — محمد المين عبدي, CC BY-SA 4.0",
+      "features": [
+        "tapered square stone minaret with raised corners",
+        "low arched frontage",
+        "sand court"
+      ],
+      "representativeComponent": "Ksour of Chinguetti (750-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "750-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AC%D8%AF_%D8%B4%D9%86%D9%82%D9%8A%D8%B7_%D8%A7%D9%84%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE%D9%8A.jpg",
+      "title": "مسجد شنقيط التاريخي.jpg",
+      "author": "Mohamed Natti",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "مسجد شنقيط التاريخي.jpg — Mohamed Natti, CC BY-SA 4.0",
+      "features": [
+        "tapered square stone minaret with raised corners",
+        "low arched frontage",
+        "sand court"
+      ],
+      "representativeComponent": "Ksour of Chinguetti (750-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "750-002"
+    }
+  ]
+}

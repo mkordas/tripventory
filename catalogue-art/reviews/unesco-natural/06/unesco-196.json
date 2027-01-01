@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-196",
+  "placeSha256": "19c74f1daf8a245886662a2840d212f0a2c18d685002fdc231c50667bc5c4165",
+  "briefSha256": "ec1a75e0aab4f7f04c0cb4690c3d791fa6d6000e9b32e00e05a01b9aa569478d",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Selva_tropical_en_la_biosfera_de_el_rio_pl%C3%A1tano_Honduras.jpg",
+      "title": "Selva tropical en la biosfera de el rio plátano Honduras.jpg",
+      "author": "Caracho de corazón.",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Selva tropical en la biosfera de el rio plátano Honduras.jpg — Caracho de corazón., CC BY-SA 4.0",
+      "features": [
+        "tight looping river bend",
+        "unbroken banks of rainforest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cerro_Chachahuate.jpg",
+      "title": "Cerro Chachahuate.jpg",
+      "author": "Marcio Martínez",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cerro Chachahuate.jpg — Marcio Martínez, CC BY-SA 4.0",
+      "features": [
+        "unbroken banks of rainforest",
+        "paired knolls of Cerro Chachahuate"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rio_platano.jpg",
+      "title": "Rio platano.jpg",
+      "author": "Hjvannes at Dutch Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rio platano.jpg — Hjvannes at Dutch Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "unbroken banks of rainforest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

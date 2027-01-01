@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-742",
+    "svgSha256": "1251e4cf1d40474690a0a1069318c3e7cdff02842409052abedd058214630f17",
+    "placeSha256": "f6301c63bc365c6df02153dc31cc778495ed0367f685ead9ba87282e570b478e",
+    "briefSha256": "93084703d1e297c277e79e1a66a3b6c7fd78ef9e7868252a3b10ebe455edb7bc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "012c1dd188cbd77ccde43a9c04d0739db0ba8f144d4f426678c8e8999121a128",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.810958904109589,
+        "nearestArtKey": "unesco-1678",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Santa Bárbara tower with projecting covered balcony",
+            "round openings below the domed belfry",
+            "lower gable with an arched portal"
+        ],
+        "notes": "The left tower has a projecting roofed balcony, circular openings beneath the domed bell stage and a lower gabled church with an arched doorway at right.",
+        "inputBinding": [
+            "1251e4cf1d40474690a0a1069318c3e7cdff02842409052abedd058214630f17",
+            "f6301c63bc365c6df02153dc31cc778495ed0367f685ead9ba87282e570b478e",
+            "93084703d1e297c277e79e1a66a3b6c7fd78ef9e7868252a3b10ebe455edb7bc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "012c1dd188cbd77ccde43a9c04d0739db0ba8f144d4f426678c8e8999121a128",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cartagena Walled City",
+                    "San Agustín Archaeological Park",
+                    "Coffee Cultural Landscape of Colombia",
+                    "National Archeological Park of Tierradentro",
+                    "Historic Centre of Santa Cruz de Mompox"
+                ],
+                "selectedCandidate": "Historic Centre of Santa Cruz de Mompox",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Historic Centre of Santa Cruz de Mompox",
+                "inputBinding": [
+                    "1251e4cf1d40474690a0a1069318c3e7cdff02842409052abedd058214630f17",
+                    "f6301c63bc365c6df02153dc31cc778495ed0367f685ead9ba87282e570b478e",
+                    "93084703d1e297c277e79e1a66a3b6c7fd78ef9e7868252a3b10ebe455edb7bc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "012c1dd188cbd77ccde43a9c04d0739db0ba8f144d4f426678c8e8999121a128",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fb9f8df15d36d11243efd5ca182839f01073bccd3552ac31d9c4ef4e03cc0dde"
+            }
+        ]
+    }
+}

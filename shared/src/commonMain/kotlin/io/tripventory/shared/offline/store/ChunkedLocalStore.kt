@@ -64,6 +64,25 @@ class ChunkedLocalStore(
     /** The label given to the current copy by [write]. It is not proof the chunks are intact (use [read] for that). */
     fun storedLabel(): String? = manifest()?.let { it.label ?: it.version ?: "" }
 
+    /** Strict index identity, for privacy-sensitive callers. Storage failures propagate. */
+    suspend fun storedLabelStrict(): String? = strictManifest()?.let { it.label ?: it.version ?: "" }
+
+    /** Strictly read a complete generation. A missing/corrupt generation returns null, not an I/O failure. */
+    suspend fun readStrict(): String? {
+        val manifest = strictManifest() ?: return null
+        val text = buildString {
+            for (i in 0 until manifest.chunks) {
+                append(storage.getStringStrict(chunkKey(manifest.generation, i)) ?: return null)
+            }
+        }
+        return text.takeIf { checksum(it) == manifest.checksum }
+    }
+
+    private suspend fun strictManifest(): Manifest? {
+        val raw = storage.getStringStrict(manifestKey) ?: return null
+        return runCatching { json.decodeFromString(Manifest.serializer(), raw) }.getOrNull()
+    }
+
     /** The stored text, or null when there is no copy or it is missing a chunk or fails its checksum. */
     fun read(): String? {
         val manifest = manifest() ?: return null

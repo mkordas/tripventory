@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1564",
+  "placeSha256": "b97aab4ac29fdd227461522312995dceac47c78132292bd21509f8a69c7976f8",
+  "briefSha256": "6142c3a1577897e27d958dc54339678cef8e4edd78dfae31da66d457fa900f71",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1564-006",
+    "rationale": "Dawson City (1564-006) — The scale of Dawson’s street grid is visible against the steep slopes of the Yukon valley."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dawson_City_downtown.jpg",
+      "title": "Dawson City downtown.jpg",
+      "author": "Dawsonesque at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dawson City downtown.jpg — Dawsonesque at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "timber storefronts facing across a broad street",
+        "projecting two storey veranda on the corner",
+        "steep wooded hillside beyond town"
+      ],
+      "representativeComponent": "Dawson City (1564-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1564-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_of_Downtown_Hotel_-_Dawson_City_-_Yukon_Territory_-_Canada.jpg",
+      "title": "Panorama of Downtown Hotel - Dawson City - Yukon Territory - Canada.jpg",
+      "author": "Adam Jones, Ph.D.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Panorama of Downtown Hotel - Dawson City - Yukon Territory - Canada.jpg — Adam Jones, Ph.D., CC BY-SA 3.0",
+      "features": [
+        "timber storefronts facing across a broad street",
+        "projecting two storey veranda on the corner"
+      ],
+      "representativeComponent": "Dawson City (1564-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1564-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dawson_Yukon_June_07.jpg",
+      "title": "Dawson Yukon June 07.jpg",
+      "author": "Dawsonesque at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dawson Yukon June 07.jpg — Dawsonesque at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "steep wooded hillside beyond town"
+      ],
+      "representativeComponent": "Dawson City (1564-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1564-006"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1657",
+  "placeSha256": "c61193c6eb6e81acdbb68ba5e5bdcc75dff97663d0710d12c7c2046f18865fe0",
+  "briefSha256": "12b4f1cf5878bacc3da13da2cebb00f4dd4d9911aab8bb2d4f3199ab62d95839",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1657-002",
+    "rationale": "Massifs des Pitons du Carbet et du Morne Jacob, Pitons du Carbet — The volcanic relief of the Pitons du Carbet rises above the forest seen from Balata."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Piton_Lacroix_and_Piton_Dumauz%C3%A9.jpg",
+      "title": "Piton Lacroix and Piton Dumauzé.jpg",
+      "author": "Sapakagadewmoinjadiw",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Piton Lacroix and Piton Dumauzé.jpg — Sapakagadewmoinjadiw, CC BY-SA 4.0",
+      "features": [
+        "steep pointed forest dome beside a rounded summit",
+        "overlapping green spurs",
+        "hanging palm fronds"
+      ],
+      "representativeComponent": "Massifs des Pitons du Carbet et du Morne Jacob, Pitons du Carbet",
+      "componentScope": "COMPONENT",
+      "componentRef": "1657-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vue_panoramique_de_la_chaine_des_pitons_du_Carbet_%28MARTINIQUE%29.jpg",
+      "title": "Vue panoramique de la chaine des pitons du Carbet (MARTINIQUE).jpg",
+      "author": "Georges-Michel Granville",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vue panoramique de la chaine des pitons du Carbet (MARTINIQUE).jpg — Georges-Michel Granville, CC BY-SA 4.0",
+      "features": [
+        "steep pointed forest dome beside a rounded summit",
+        "overlapping green spurs"
+      ],
+      "representativeComponent": "Massifs des Pitons du Carbet et du Morne Jacob, Pitons du Carbet",
+      "componentScope": "COMPONENT",
+      "componentRef": "1657-002"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1333",
+  "placeSha256": "fd09aa5ca8f0400f42f37155923969636795c39a236a7038cb7cac4080521fb6",
+  "briefSha256": "9eb2f71cb467c1e91327b0eaf4964b91b14bbd83e6b8867ebd4acf7682fc4a92",
+  "author": "Codex /root/east9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Agricultural_terraces_in_the_Konso_Cultural_Landscape.jpg",
+      "title": "Agricultural terraces in the Konso Cultural Landscape.jpg",
+      "author": "JosepMGracia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Agricultural terraces in the Konso Cultural Landscape.jpg — JosepMGracia, CC BY-SA 4.0",
+      "features": [
+        "dry-stone agricultural terraces stepping down slope",
+        "small planted fields",
+        "scattered trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Landscape_of_agricultural_terraces_near_Konso.jpg",
+      "title": "Landscape of agricultural terraces near Konso.jpg",
+      "author": "JosepMGracia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Landscape of agricultural terraces near Konso.jpg — JosepMGracia, CC BY-SA 4.0",
+      "features": [
+        "small planted fields",
+        "scattered trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

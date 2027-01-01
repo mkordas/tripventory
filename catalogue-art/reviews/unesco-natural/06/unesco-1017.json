@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1017",
+  "placeSha256": "e070d3e659ee617e29cf77155ed899b5ba36dd63771f1f4645d9b47b8ef7fcee",
+  "briefSha256": "eff911da3a5ec3cb53a7c7c5994d58f8630ce8186b8b8044c21eaef5762fd5d9",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Voltzberg_Mountain_top.jpg",
+      "title": "Voltzberg Mountain top.jpg",
+      "author": "Jan Willem Broekema from Leiden, The Netherlands, Hans Erren (cropped version)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Voltzberg Mountain top.jpg — Jan Willem Broekema from Leiden, The Netherlands, Hans Erren (cropped version), CC BY-SA 4.0",
+      "features": [
+        "two-lobed granite crown of Voltzberg",
+        "steep exposed rock with a long right shoulder",
+        "rainforest canopy at the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Morning_fog_%282719242329%29.jpg",
+      "title": "Morning fog (2719242329).jpg",
+      "author": "Jan Willem Broekema from Leiden, The Netherlands",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Morning fog (2719242329).jpg — Jan Willem Broekema from Leiden, The Netherlands, CC BY-SA 2.0",
+      "features": [
+        "rainforest canopy at the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

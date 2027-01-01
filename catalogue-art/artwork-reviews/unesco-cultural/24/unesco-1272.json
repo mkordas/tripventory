@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1272",
+    "svgSha256": "3a286449cbc1d88bdbcf9f50cfaecb371e5b509e2162f075d081cdd50ab12443",
+    "placeSha256": "8fca3a0637f23788eefc532a022ca5080965d00887792127affdcaab5cf39b46",
+    "briefSha256": "baeafe9e9d8ce003c1a114cacbdfac628f1f484cee93749e3af3ed2eb6e24024",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5ee4f458d1c6dd94995c5d6d9dbb786daa57b77c3b04e99dc9bfab7763555c37",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8444976076555024,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "freestanding cross on a tiered stone pedestal",
+            "white church with three entrance arches and one square bell tower",
+            "open paving flanked by low tiled wings"
+        ],
+        "notes": "The foreground cross stands on stepped masonry left of three church arches. One square tower and low tiled wings border the paved plaza.",
+        "inputBinding": [
+            "3a286449cbc1d88bdbcf9f50cfaecb371e5b509e2162f075d081cdd50ab12443",
+            "8fca3a0637f23788eefc532a022ca5080965d00887792127affdcaab5cf39b46",
+            "baeafe9e9d8ce003c1a114cacbdfac628f1f484cee93749e3af3ed2eb6e24024",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5ee4f458d1c6dd94995c5d6d9dbb786daa57b77c3b04e99dc9bfab7763555c37",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of the Town of Diamantina",
+                    "Historic Centre of the Town of Olinda",
+                    "São Francisco Square in the Town of São Cristóvão",
+                    "Historic Centre of Salvador de Bahia",
+                    "Serra da Capivara National Park"
+                ],
+                "selectedCandidate": "São Francisco Square in the Town of São Cristóvão",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "São Francisco Square in the Town of São Cristóvão",
+                "inputBinding": [
+                    "3a286449cbc1d88bdbcf9f50cfaecb371e5b509e2162f075d081cdd50ab12443",
+                    "8fca3a0637f23788eefc532a022ca5080965d00887792127affdcaab5cf39b46",
+                    "baeafe9e9d8ce003c1a114cacbdfac628f1f484cee93749e3af3ed2eb6e24024",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5ee4f458d1c6dd94995c5d6d9dbb786daa57b77c3b04e99dc9bfab7763555c37",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "35933a9beb488270bd1be806e01f261cb5a781918df452640fb0c2b15d27d947"
+            }
+        ]
+    }
+}

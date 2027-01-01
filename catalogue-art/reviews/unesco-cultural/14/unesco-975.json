@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-975",
+  "placeSha256": "939604aa3b63541b06c453fa3bf9e653244234b1132e33350c30311abce9425d",
+  "briefSha256": "cc54f30388bf3fd4c1ead6dd35824baf49f7b6d075b799f8717c6d4f30e8c80e",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Essen_-_Zeche-Zollverein_-_Eingangstor_-_2013.jpg",
+      "title": "Essen - Zeche-Zollverein - Eingangstor - 2013.jpg",
+      "author": "Avda",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Essen - Zeche-Zollverein - Eingangstor - 2013.jpg — Avda, CC BY-SA 3.0",
+      "features": [
+        "splayed steel headframe with a wide horizontal cap",
+        "open rectangular crown",
+        "brick shaft building with a vertical glazed strip"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zeche_Zollverein1.jpg",
+      "title": "Zeche Zollverein1.jpg",
+      "author": "Mutantram",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Zeche Zollverein1.jpg — Mutantram, CC BY-SA 4.0",
+      "features": [
+        "splayed steel headframe with a wide horizontal cap",
+        "open rectangular crown",
+        "brick shaft building with a vertical glazed strip"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zeche_Zollverein_-_Schacht_12_-_R%C3%BCckansicht_-_2013.jpg",
+      "title": "Zeche Zollverein - Schacht 12 - Rückansicht - 2013.jpg",
+      "author": "Avda",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Zeche Zollverein - Schacht 12 - Rückansicht - 2013.jpg — Avda, CC BY-SA 3.0",
+      "features": [
+        "splayed steel headframe with a wide horizontal cap",
+        "open rectangular crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

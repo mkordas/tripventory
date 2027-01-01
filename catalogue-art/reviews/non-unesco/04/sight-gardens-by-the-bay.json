@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-gardens-by-the-bay",
+  "placeSha256": "b27e4037285a709c2b59646e09334079eb1fd18fc5ae92e624ec32a9331e5771",
+  "briefSha256": "8a5be95ad6a1e906c54217ac04af1e633525fa5dcc7a295447dc5bce03917e43",
+  "author": "Codex /root/isles4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Supertree_Grove%2C_Gardens_by_the_Bay%2C_Singapore_-_20120712-02.jpg",
+      "title": "Supertree Grove, Gardens by the Bay, Singapore - 20120712-02.jpg",
+      "author": "Shiny Things.",
+      "licence": "CC BY 2.0",
+      "attribution": "Supertree Grove, Gardens by the Bay, Singapore - 20120712-02.jpg — Shiny Things., CC BY 2.0",
+      "features": [
+        "flared open lattice crowns",
+        "tall planted trunks of unequal height",
+        "suspended walkway linking trunks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Supertree_Grove_Singapore_%2836623029551%29_%282%29.jpg",
+      "title": "Supertree Grove Singapore (36623029551) (2).jpg",
+      "author": "dronepicr",
+      "licence": "CC BY 2.0",
+      "attribution": "Supertree Grove Singapore (36623029551) (2).jpg — dronepicr, CC BY 2.0",
+      "features": [
+        "flared open lattice crowns",
+        "suspended walkway linking trunks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

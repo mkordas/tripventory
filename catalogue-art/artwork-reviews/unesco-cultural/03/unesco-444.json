@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-444",
+    "svgSha256": "acc876ea31b9fc8930e8f6012ca3b54d7052295b1790276c9495ec887555f798",
+    "placeSha256": "c5b5d1f6eb6a1a86bf88495545145043bb2e57daaa28adc6ba2e5691755959c7",
+    "briefSha256": "6b9aa04347fc50251e17cd3faf26984c1f63f8e8e2cf8f3817c26f961bdc1704",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8cd68015cfd7f6d2964b6baf508840f3da9f0bb94ef5afecd910db42c09dc995",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8076923076923077,
+        "nearestArtKey": "unesco-1481",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tapering earthen corner towers",
+            "stepped hillside houses",
+            "isolated summit building"
+        ],
+        "notes": "Tall tapering corner towers flank the lower entrance. Flat-roofed houses climb in steps toward a lone block on the summit.",
+        "inputBinding": [
+            "acc876ea31b9fc8930e8f6012ca3b54d7052295b1790276c9495ec887555f798",
+            "c5b5d1f6eb6a1a86bf88495545145043bb2e57daaa28adc6ba2e5691755959c7",
+            "6b9aa04347fc50251e17cd3faf26984c1f63f8e8e2cf8f3817c26f961bdc1704",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8cd68015cfd7f6d2964b6baf508840f3da9f0bb94ef5afecd910db42c09dc995",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jemaa el-Fnaa",
+                    "Medina of Essaouira (formerly Mogador)",
+                    "Portuguese City of Mazagan (El Jadida)",
+                    "Hassan II Mosque",
+                    "Ksar of Ait-Ben-Haddou"
+                ],
+                "selectedCandidate": "Ksar of Ait-Ben-Haddou",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Ksar of Ait-Ben-Haddou",
+                "inputBinding": [
+                    "acc876ea31b9fc8930e8f6012ca3b54d7052295b1790276c9495ec887555f798",
+                    "c5b5d1f6eb6a1a86bf88495545145043bb2e57daaa28adc6ba2e5691755959c7",
+                    "6b9aa04347fc50251e17cd3faf26984c1f63f8e8e2cf8f3817c26f961bdc1704",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8cd68015cfd7f6d2964b6baf508840f3da9f0bb94ef5afecd910db42c09dc995",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "42d26e5d48d6cb979739d2afa86d6af38c6444a4b84577e6733c0ab05ad04075"
+            }
+        ]
+    }
+}

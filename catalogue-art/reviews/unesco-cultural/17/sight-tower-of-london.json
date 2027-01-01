@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-tower-of-london",
+  "placeSha256": "93b127239e06330bbb253b16c6c8ea30dd017eff714996ee892525013fdb94ba",
+  "briefSha256": "4cc1df88fe706b85fb85111f16c117df68bce608f14bfbe8cfc113e606caf006",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_the_Shard_%288515883950%29.jpg",
+      "title": "Tower of London from the Shard (8515883950).jpg",
+      "author": "[Duncan] from Nottingham, UK",
+      "licence": "CC BY 2.0",
+      "attribution": "Tower of London from the Shard (8515883950).jpg — [Duncan] from Nottingham, UK, CC BY 2.0",
+      "features": [
+        "square White Tower with four capped corner turrets",
+        "crenellated parapet",
+        "lower circuit of defensive walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:White_Tower_%28Tower_of_London%29.jpg",
+      "title": "White Tower (Tower of London).jpg",
+      "author": "APK",
+      "licence": "CC BY 4.0",
+      "attribution": "White Tower (Tower of London).jpg — APK, CC BY 4.0",
+      "features": [
+        "crenellated parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:White_Tower%2C_City_of_London.jpg",
+      "title": "White Tower, City of London.jpg",
+      "author": "Tristan Surtel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "White Tower, City of London.jpg — Tristan Surtel, CC BY-SA 4.0",
+      "features": [
+        "crenellated parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

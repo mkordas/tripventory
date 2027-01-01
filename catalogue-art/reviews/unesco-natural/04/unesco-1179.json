@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1179",
+  "placeSha256": "371ff9fe0103a4b9037bbf1a0fca6162320fd6e486f732feeab9db46104e620a",
+  "briefSha256": "99ef9b05961cafcb261f39eb5012b00e606451f93a4b62da3ee38ed8d097ea8b",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Glarus_Thrust_Fault_in_Switzerland_2018.jpg",
+      "title": "Glarus Thrust Fault in Switzerland 2018.jpg",
+      "author": "Christian Heine (https://imaggeo.egu.eu/user/chhei/)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Glarus Thrust Fault in Switzerland 2018.jpg — Christian Heine (https://imaggeo.egu.eu/user/chhei/), CC BY-SA 3.0",
+      "features": [
+        "Glarus thrust line beneath a sawtooth crest",
+        "contrasting upper rock and lower wall",
+        "sloping scree apron"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tsingelh%C3%B6rner.jpg",
+      "title": "Tsingelhörner.jpg",
+      "author": "HJ.phillips94",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tsingelhörner.jpg — HJ.phillips94, CC BY-SA 3.0",
+      "features": [
+        "Glarus thrust line beneath a sawtooth crest",
+        "contrasting upper rock and lower wall",
+        "sloping scree apron"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

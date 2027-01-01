@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1481",
+  "placeSha256": "0fa17ae1aad94ab949b687552ad5b864646d01edb6ccca559dcd5595cd97c4d2",
+  "briefSha256": "c51e213392707e6c23f46d170b0da71c92c7748dc9a21edd450826314d1d4784",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Southern Iraqi marshes and reed architecture — The reed guesthouse evokes the living culture of the southern wetlands, without assigning an individual hall to one marsh."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roofing_of_reed_Mudhif_-_guesthouse%2C_Southern_marshlands%2C_Iraq.jpg",
+      "title": "Roofing of reed Mudhif - guesthouse, Southern marshlands, Iraq.jpg",
+      "author": "Hassan Al-Jarrah",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Roofing of reed Mudhif - guesthouse, Southern marshlands, Iraq.jpg — Hassan Al-Jarrah, CC BY-SA 4.0",
+      "features": [
+        "arched reed mudhif",
+        "bound ribs along the flank"
+      ],
+      "representativeComponent": "Southern Iraqi marshes and reed architecture",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Modhif_neserya_1.jpg",
+      "title": "Modhif neserya 1.jpg",
+      "author": "Mohamad.bagher.nasery",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Modhif neserya 1.jpg — Mohamad.bagher.nasery, CC BY-SA 3.0",
+      "features": [
+        "arched reed mudhif",
+        "bound ribs along the flank",
+        "quiet marsh channel"
+      ],
+      "representativeComponent": "Southern Iraqi marshes and reed architecture",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_marshes_of_Iraq.jpg",
+      "title": "The marshes of Iraq.jpg",
+      "author": "Taisir Mahdi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The marshes of Iraq.jpg — Taisir Mahdi, CC BY-SA 4.0",
+      "features": [
+        "quiet marsh channel"
+      ],
+      "representativeComponent": "Southern Iraqi marshes and reed architecture",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

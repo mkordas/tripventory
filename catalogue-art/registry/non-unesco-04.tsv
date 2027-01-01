@@ -1,29 +1,29 @@
 # Living Atlas place-art registry shard non-unesco/04 (TV-812; ticket TV-840).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-sight-sutherland-falls	sutherland-falls	non-unesco/04	false	BRIEFED		
-sight-waitomo	waitomo	non-unesco/04	false	BRIEFED		
-sight-broad-peak	broad-peak	non-unesco/04	false	BRIEFED		
-sight-gasherbrum-i	gasherbrum-i	non-unesco/04	false	BRIEFED		
-sight-gasherbrum-ii	gasherbrum-ii	non-unesco/04	false	BRIEFED		
-sight-k2	k2	non-unesco/04	false	BRIEFED		
-sight-nanga-parbat	nanga-parbat	non-unesco/04	false	BRIEFED		
-sight-palawan	palawan	non-unesco/04	false	BRIEFED		
-sight-bora-bora	bora-bora	non-unesco/04	false	BRIEFED		
-sight-tahiti	tahiti	non-unesco/04	false	BRIEFED		
-sight-gardens-by-the-bay	gardens-by-the-bay	non-unesco/04	true	BRIEFED		
-sight-marina-bay-sands	marina-bay-sands	non-unesco/04	true	BRIEFED		
-sight-grand-palace-bangkok	grand-palace-bangkok	non-unesco/04	true	BRIEFED		
-sight-koh-phi-phi	koh-phi-phi	non-unesco/04	false	BRIEFED		
-sight-phuket	phuket	non-unesco/04	false	BRIEFED		
-sight-wat-arun	wat-arun	non-unesco/04	true	BRIEFED		
-sight-tonga-tongatapu	tonga-tongatapu	non-unesco/04	false	BRIEFED		
-sight-son-doong	son-doong	non-unesco/04	false	BRIEFED		
-sight-dachstein-ice-cave	dachstein-ice-cave	non-unesco/04	false	BRIEFED		
-sight-eisriesenwelt	eisriesenwelt	non-unesco/04	false	BRIEFED		
-sight-grossglockner	grossglockner	non-unesco/04	false	BRIEFED		
-sight-banff	banff	non-unesco/04	false	BRIEFED		
-sight-cn-tower	cn-tower	non-unesco/04	true	BRIEFED		
-sight-jasper	jasper	non-unesco/04	false	BRIEFED		
-sight-newfoundland	newfoundland	non-unesco/04	false	BRIEFED		
-sight-niagara-falls	niagara-falls	non-unesco/04	false	BRIEFED		
+sight-sutherland-falls	sutherland-falls	non-unesco/04	false	REVIEWED	cbaf1b6f809bb5e8bde34a37efb8cd8b2cc8b535096f1be88193100cd46eb4df	
+sight-waitomo	waitomo	non-unesco/04	false	REVIEWED	22842598699ef2bc1f197a1a004d266f3e2ebc1b6a4a409bf055dc25b23203d7	
+sight-broad-peak	broad-peak	non-unesco/04	false	REVIEWED	291a30b0194666d6fbaf9a88435928fe6721288a8fdfc1cdb217721cf6f9eb4d	
+sight-gasherbrum-i	gasherbrum-i	non-unesco/04	false	REVIEWED	ebc7a6632b8db59e18849ebc6571bdf3ede4a0425a2098c67d001c8a9c324e10	
+sight-gasherbrum-ii	gasherbrum-ii	non-unesco/04	false	REVIEWED	bdf9cfce977a2aff376a4fcb4a130e02705febfeb31b904a823337310ddbf299	
+sight-k2	k2	non-unesco/04	false	REVIEWED	a3b185fe20298f864abb1940a556058c651ac33b3fe051ab2105823eab92a00d	
+sight-nanga-parbat	nanga-parbat	non-unesco/04	false	REVIEWED	b262bc8067fb1f156869f241df64f1bb1473c80b826320d9508ba4b1d163bb05	
+sight-palawan	palawan	non-unesco/04	false	REVIEWED	7fe0e9cd58e5800cd6f4c190e036fb781c342da7f74c241ed2169ba7b10c8a5c	
+sight-bora-bora	bora-bora	non-unesco/04	false	REVIEWED	28e8203acf4b8dba2eedf5ac22dd033a52ec916256b80796878d002dd44f8d1d	
+sight-tahiti	tahiti	non-unesco/04	false	REVIEWED	96e465fd2c44ed1855427cf336cb00587ac56396e5c8a9493db293b14fb2c021	
+sight-gardens-by-the-bay	gardens-by-the-bay	non-unesco/04	true	REVIEWED	2030c89ba4f6482d2c33d0b69e67426162968e00b5aee59a82e0025e1bf491a7	
+sight-marina-bay-sands	marina-bay-sands	non-unesco/04	true	REVIEWED	f2e2b74befda0bb36558db621c392ea479ae23138a189dd86f87fdd13dcb3910	
+sight-grand-palace-bangkok	grand-palace-bangkok	non-unesco/04	true	REVIEWED	f77dc680c46b273cf7edbc775321ca10573b07a64be6d5bd6acf479adb904d0d	
+sight-koh-phi-phi	koh-phi-phi	non-unesco/04	false	REVIEWED	a6e560cb5f77d5fdbb9364e28111b97ce8bac7fedb8e71a6ca911a2bdbba2884	
+sight-phuket	phuket	non-unesco/04	false	REVIEWED	b1744d0fe3db7e0a6d5b32b49eefc85ecbe32facf0a93b419a76b18db5ebd7de	
+sight-wat-arun	wat-arun	non-unesco/04	true	REVIEWED	1b2a0d38da547b90e13203812e79b10d91121dbb0f6fe53bb7c686a6fbb97a3b	
+sight-tonga-tongatapu	tonga-tongatapu	non-unesco/04	false	REVIEWED	3de4eff22a850b9e1f1feaf110bc61220cd79266a635d4321b0f59334b3edfed	
+sight-son-doong	son-doong	non-unesco/04	false	REVIEWED	a68a077f42bb1ff8d0f7426cb298989bd7da8da94e47ae8c3bcd7a9d32106613	
+sight-dachstein-ice-cave	dachstein-ice-cave	non-unesco/04	false	REVIEWED	c4eade33b87db696bb38a5838ecdc4a52eee34f708cc4b769cb6aa6e59e3d273	
+sight-eisriesenwelt	eisriesenwelt	non-unesco/04	false	REVIEWED	06222ba970aff0ca777476cffadd0789a6eb26797777104c42d84689c7eb0f0b	
+sight-grossglockner	grossglockner	non-unesco/04	false	REVIEWED	1c07e826dc74edb8e54a0ef6320e3d3d53e8e69e9c09672e8c75e0b999cd2462	
+sight-banff	banff	non-unesco/04	false	REVIEWED	a8d125a09cc44f70bea5894a983c25c9f6c8c1e6af578cf84f1d07040868f6e3	
+sight-cn-tower	cn-tower	non-unesco/04	true	REVIEWED	bb25bbe82677d5076ed6b6980d025ffc28ac1f0d63b03538adb97d41c9d5cd64	
+sight-jasper	jasper	non-unesco/04	false	REVIEWED	c8f5d585a8094ce104fe3db47dc262138c29d79f73fac6b5aed98345aa206cad	
+sight-newfoundland	newfoundland	non-unesco/04	false	REVIEWED	9d2b66837635ddd97d31d969213d3fbf0224bb9cfa924692461c5993ca9cdfd0	
+sight-niagara-falls	niagara-falls	non-unesco/04	false	REVIEWED	56b75b78eb08287230a5ab7a77187beab52be478167d03bf07a50165e27a3d9d	

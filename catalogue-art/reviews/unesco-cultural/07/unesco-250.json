@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-250",
+  "placeSha256": "159ab7e9357ce007dcb5c4fce25354c64d86ca3ccbfea54f196b5c057343babe",
+  "briefSha256": "b53424834dba7b477bc38caae6455b6be918cb69010c1d434391e0a1f57b26c3",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "250-001",
+    "rationale": "Brihadisvara Temple Complex, Thanjavur (250-001) — A domed cap finishes the long tiered ascent over the Thanjavur sanctuary."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Brihadishvara_temple_back_view.jpg",
+      "title": "Brihadishvara temple back view.jpg",
+      "author": "Arunkumar1995",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Brihadishvara temple back view.jpg — Arunkumar1995, CC BY-SA 4.0",
+      "features": [
+        "steep straight-sided pyramid of receding tiers",
+        "rounded crown",
+        "deep two-storey block below"
+      ],
+      "representativeComponent": "Brihadisvara Temple Complex, Thanjavur (250-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "250-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Thanjavur%2C_Brihadishwara_Temple_%287013915633%29.jpg",
+      "title": "Thanjavur, Brihadishwara Temple (7013915633).jpg",
+      "author": "Arian Zwegers",
+      "licence": "CC BY 2.0",
+      "attribution": "Thanjavur, Brihadishwara Temple (7013915633).jpg — Arian Zwegers, CC BY 2.0",
+      "features": [
+        "steep straight-sided pyramid of receding tiers",
+        "rounded crown",
+        "deep two-storey block below"
+      ],
+      "representativeComponent": "Brihadisvara Temple Complex, Thanjavur (250-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "250-001"
+    }
+  ]
+}

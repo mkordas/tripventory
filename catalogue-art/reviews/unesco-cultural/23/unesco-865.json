@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-865",
+  "placeSha256": "350f01d7ebbf6b8a2bae3014bb4ebac6df046b0b0f60caa13de1e77c7dec15c6",
+  "briefSha256": "61833c1e10f82f389a67c2f97da5b3966d2e70ee6037f3ec645adcd9dea80dce",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "865-001",
+    "rationale": "Vysokyi Zamok and Pidzamche, Seredmistia (865-001) — The dark stone of number four interrupts a row of pastel Market Square facades."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lvivrynok2018.jpg",
+      "title": "Lvivrynok2018.jpg",
+      "author": "Romankravchuk",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lvivrynok2018.jpg — Romankravchuk, CC BY-SA 4.0",
+      "features": [
+        "narrow adjoining ochre and pale townhouses",
+        "dark rusticated Black House with pinnacled parapet",
+        "three window bays and arched street openings"
+      ],
+      "representativeComponent": "Vysokyi Zamok and Pidzamche, Seredmistia (865-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "865-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:4_Market_Square%2C_Lviv_%2801%29.jpg",
+      "title": "4 Market Square, Lviv (01).jpg",
+      "author": "Aeou",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "4 Market Square, Lviv (01).jpg — Aeou, CC BY-SA 4.0",
+      "features": [
+        "dark rusticated Black House with pinnacled parapet",
+        "three window bays and arched street openings"
+      ],
+      "representativeComponent": "Vysokyi Zamok and Pidzamche, Seredmistia (865-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "865-001"
+    }
+  ]
+}

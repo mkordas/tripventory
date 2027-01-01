@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-280",
+  "placeSha256": "bdaf757c1c88dfab5d120a349ee728a1fe444e70ad8b0b9647d175617544838b",
+  "briefSha256": "51f3612e65feb8ad4c9ebcfdda098b491cc90d7736e8996008a0d39dc09c375a",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "280-001",
+    "rationale": "Parc national de la Salonga Nord (280-001) — Salonga’s bonobo is represented by a slender seated figure with a long reach. The northern sector stands for the protected habitat."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pan_paniscus_%28female%29.jpg",
+      "title": "Pan paniscus (female).jpg",
+      "author": "Hans Hillewaert",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pan paniscus (female).jpg — Hans Hillewaert, CC BY-SA 4.0",
+      "features": [
+        "bonobo with one long arm reaching sideways to a trunk",
+        "parted hair framing the face",
+        "other arm folded across bent legs"
+      ],
+      "representativeComponent": "Parc national de la Salonga Nord (280-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "280-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Apeldoorn_Apenheul_zoo_Bonobo.jpg",
+      "title": "Apeldoorn Apenheul zoo Bonobo.jpg",
+      "author": "natataek",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Apeldoorn Apenheul zoo Bonobo.jpg — natataek, CC BY-SA 3.0",
+      "features": [
+        "parted hair framing the face"
+      ],
+      "representativeComponent": "Parc national de la Salonga Nord (280-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "280-001"
+    }
+  ]
+}

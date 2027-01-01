@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1276",
+    "svgSha256": "b6738ba9d529016fa7328cb24fd230d2a2200ad28a9e6187ec4745df3301bc3b",
+    "placeSha256": "e6a690e7e3d388ab29934805fd9a149d15f14c73085f0ca2c5a3bdf4569aa15c",
+    "briefSha256": "78fad888cf70e0140db90a09ad06078e9971950608bf8986456a520f2d36478d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1266f9ab5afe9abf09540f2a363b1d2d679c7a825fbcc58d9b3b2b5dcb9f2877",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7435897435897436,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "train rounding a high curved deck",
+            "tall round arches on tapered masonry piers",
+            "steep wooded rock faces"
+        ],
+        "notes": "Red carriages follow the curved deck over tall rounded arches on tapering piers. Conifer silhouettes and steep gray cliffs frame the drop.",
+        "inputBinding": [
+            "b6738ba9d529016fa7328cb24fd230d2a2200ad28a9e6187ec4745df3301bc3b",
+            "e6a690e7e3d388ab29934805fd9a149d15f14c73085f0ca2c5a3bdf4569aa15c",
+            "78fad888cf70e0140db90a09ad06078e9971950608bf8986456a520f2d36478d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1266f9ab5afe9abf09540f2a363b1d2d679c7a825fbcc58d9b3b2b5dcb9f2877",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "train rounding a high curved deck",
+                    "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
+                    "pale square campanile with a broad arched belfry opening",
+                    "weathered rock surface with documented permitted Valcamonica engraving",
+                    "two separated square towers"
+                ],
+                "selectedCandidate": "train rounding a high curved deck",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "train rounding a high curved deck",
+                "inputBinding": [
+                    "b6738ba9d529016fa7328cb24fd230d2a2200ad28a9e6187ec4745df3301bc3b",
+                    "e6a690e7e3d388ab29934805fd9a149d15f14c73085f0ca2c5a3bdf4569aa15c",
+                    "78fad888cf70e0140db90a09ad06078e9971950608bf8986456a520f2d36478d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1266f9ab5afe9abf09540f2a363b1d2d679c7a825fbcc58d9b3b2b5dcb9f2877",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "caab209afe41352428c043f873fd6a855be435d962783b5e9934abfeb55ee476"
+            }
+        ]
+    }
+}

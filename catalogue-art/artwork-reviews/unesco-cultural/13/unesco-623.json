@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-623",
+    "svgSha256": "a9042e5e415579a108238f1ffea6e5622d8b68d60eb6f721449d3e2ff65b9e9c",
+    "placeSha256": "9f2cf44c9b5ed8e78dade66fb952c1b2baed0923a7d419ab6ca4ec70bc860dee",
+    "briefSha256": "09ef7724a296ac0f54389ec26103ea044f73ea172163b84ccd0322eb8b8aa959",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c228ab1c1f91a5829886eaa956ddc54ce1ceb96477917271eb296e189bf1907a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7666666666666667,
+        "nearestArtKey": "unesco-1399",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "braced headframe on the high right slope",
+            "stepped dark processing halls with horizontal window strips",
+            "long pale building across the foot"
+        ],
+        "notes": "A clear diagonal brace supports the headframe high at right. Stepped dark processing halls with horizontal window strips descend left behind a long pale building at the foot.",
+        "inputBinding": [
+            "a9042e5e415579a108238f1ffea6e5622d8b68d60eb6f721449d3e2ff65b9e9c",
+            "9f2cf44c9b5ed8e78dade66fb952c1b2baed0923a7d419ab6ca4ec70bc860dee",
+            "09ef7724a296ac0f54389ec26103ea044f73ea172163b84ccd0322eb8b8aa959",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c228ab1c1f91a5829886eaa956ddc54ce1ceb96477917271eb296e189bf1907a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "St Servatius with twin pyramidal towers above a stone terrace",
+                    "projecting yellow brick clock entrance beside a glass corner",
+                    "double-ended St Michael's basilica with square crossing towers",
+                    "Corvey westwork with two pointed tower roofs flanking a high wall",
+                    "braced headframe on the high right slope"
+                ],
+                "selectedCandidate": "braced headframe on the high right slope",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "braced headframe on the high right slope",
+                "inputBinding": [
+                    "a9042e5e415579a108238f1ffea6e5622d8b68d60eb6f721449d3e2ff65b9e9c",
+                    "9f2cf44c9b5ed8e78dade66fb952c1b2baed0923a7d419ab6ca4ec70bc860dee",
+                    "09ef7724a296ac0f54389ec26103ea044f73ea172163b84ccd0322eb8b8aa959",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c228ab1c1f91a5829886eaa956ddc54ce1ceb96477917271eb296e189bf1907a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "473829e724b21dc560df4843cf843c9ed496167c5a1378e97ed9994f1320d1b8"
+            }
+        ]
+    }
+}

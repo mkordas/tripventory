@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1046",
+    "svgSha256": "564a20f068f1738d45355520357d29d50a90b6abda138d88067a92f441673b04",
+    "placeSha256": "fcfb9026a2854eb8b083258057c5c5347cdd82f000561d075f4168949b3295c2",
+    "briefSha256": "a44eae6f287019d004f39e0c700955d6929d621d9a33f57fa3026572eba88030",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9ee93f32ff67157ba6c7328c6e3ab9d0d8253f1498e148bd45a92ee11111bad7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8321513002364066,
+        "nearestArtKey": "unesco-768",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curving bands of terraced vines",
+            "narrow river winding between steep slopes"
+        ],
+        "notes": "Curved green planting strips wrap around the near spur and follow both steep banks of the winding river.",
+        "inputBinding": [
+            "564a20f068f1738d45355520357d29d50a90b6abda138d88067a92f441673b04",
+            "fcfb9026a2854eb8b083258057c5c5347cdd82f000561d075f4168949b3295c2",
+            "a44eae6f287019d004f39e0c700955d6929d621d9a33f57fa3026572eba88030",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9ee93f32ff67157ba6c7328c6e3ab9d0d8253f1498e148bd45a92ee11111bad7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Alto Douro Wine Region",
+                    "Historic Centre of Guimarães and Couros Zone",
+                    "Sanctuary of Bom Jesus do Monte in Braga",
+                    "Historic Centre of Oporto, Luiz I Bridge and Monastery of Serra do Pilar",
+                    "Prehistoric Rock Art Sites in the Côa Valley and Siega Verde"
+                ],
+                "selectedCandidate": "Alto Douro Wine Region",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Alto Douro Wine Region",
+                "inputBinding": [
+                    "564a20f068f1738d45355520357d29d50a90b6abda138d88067a92f441673b04",
+                    "fcfb9026a2854eb8b083258057c5c5347cdd82f000561d075f4168949b3295c2",
+                    "a44eae6f287019d004f39e0c700955d6929d621d9a33f57fa3026572eba88030",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9ee93f32ff67157ba6c7328c6e3ab9d0d8253f1498e148bd45a92ee11111bad7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "99e865b7c727278752a7237b5a87081d5394589d71c855c80004593780d0f471"
+            }
+        ]
+    }
+}

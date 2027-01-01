@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="olive,terracotta">
+  <g id="backdrop">
+    <path class="t-light" d="M3 49L16 43L45 47L60 42L88 43L93 50V78L73 85L19 87L3 77Z"/>
+    <path class="t-mid" d="M67 52V41L74 35L83 38L93 50L83 49L80 60ZM2 70L47 57L20 74L3 75Z"/>
+    <path class="t-shade" d="M5 61L51 53L40 58L6 65ZM84 73L93 76L79 77L58 65Z"/>
+    <path class="t-foliage" d="M4 48Q3 39 15 37Q22 34 25 44Q31 40 36 48ZM72 53Q77 43 82 48Q91 37 94 52V59Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a1" d="M7 65L52 51L89 62L69 81L21 82L7 71Z"/>
+    <path class="t-ink" d="M17 83L52 51H55L78 83Z"/>
+    <path class="t-shade" d="M50 55L53 52L68 83H34Z"/>
+    <path class="t-a2" d="M8 50L21 38L36 42L45 51L22 48Z"/>
+    <path class="t-ink" d="M8 63V49L21 38L32 49V58Z"/>
+    <path class="t-mid" d="M32 49L44 51V56L32 58Z"/>
+    <path class="t-paper" d="M14 58V50H18V57ZM22 56V50H26V56Z"/>
+    <path class="t-shade" d="M38 59L40 35L36 25L42 31L44 22L43 38L44 57ZM60 58L59 38L63 27L62 40L64 58Z"/>
+    <path class="t-ink" d="M27 70L30 39L23 22L31 31L34 16L35 35L40 30L34 41L35 65ZM72 69L69 40L62 33L69 35L66 19L73 30L81 18L74 37L78 72Z"/>
+    <path class="t-foliage" d="M8 30Q4 19 14 18Q15 6 27 11Q39 4 41 16Q51 15 47 28Q43 33 33 27Q27 39 19 30Q15 34 8 30ZM54 30Q48 21 55 18Q56 11 64 13Q71 4 78 13Q90 9 89 24Q91 33 81 31Q77 39 69 29Q62 35 54 30Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-shade" d="M10 46L20 36L31 46L22 41ZM18 45L21 42L23 45L21 47ZM26 43V35H28V45Z"/>
+    <path class="t-mid" d="M29 68L32 39L27 29L33 34L32 63ZM72 46L73 38L77 65L74 63ZM18 19L27 25L24 15L33 26L30 32ZM58 22L67 25L72 18L71 28L79 25L75 31Z"/>
+    <path class="t-paper" d="M26 81L50 57L31 81ZM57 61L71 82H67Z"/>
+    <path class="t-light" d="M8 67L25 61L18 67ZM82 69L86 67L85 72Z"/>
+    <path class="t-ink" d="M37 62L49 55L41 61ZM46 56V41H48V55ZM56 54L55 38H57L58 55Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" d="M19 29Q14 23 22 17Q21 23 27 26L29 32ZM68 22Q77 25 84 17Q83 29 74 31ZM40 34Q38 25 45 26Q49 22 51 31Q49 39 40 34ZM53 38Q48 31 56 26Q65 26 63 36Z"/>
+  </g>
+</svg>

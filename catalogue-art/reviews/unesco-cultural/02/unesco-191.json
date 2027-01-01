@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-191",
+  "placeSha256": "beaa6e0e6261632ca355f57940f9a31b772e2f37336b9b8030d9a7424a37a929",
+  "briefSha256": "0098a8c09b830fec1f1a0a427566de7d7e484efbdf9390b0b1ab80bd313e1219",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/south10",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arch_of_Caracalla_%28Djemila%29_01.jpg",
+      "title": "Arch of Caracalla (Djemila) 01.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY 4.0",
+      "attribution": "Arch of Caracalla (Djemila) 01.jpg — Bernard Gagnon, CC BY 4.0",
+      "features": [
+        "single Roman arch",
+        "paired flanking columns",
+        "mountain backdrop"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Djemila_0700510.jpg",
+      "title": "Djemila 0700510.jpg",
+      "author": "Yelles",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Djemila 0700510.jpg — Yelles, CC BY-SA 3.0",
+      "features": [
+        "mountain backdrop"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roman_Ruins_of_Djemila_in_S%C3%A9tif%2C_Algeria.jpg",
+      "title": "Roman Ruins of Djemila in Sétif, Algeria.jpg",
+      "author": "Alioueche Mokhtar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Roman Ruins of Djemila in Sétif, Algeria.jpg — Alioueche Mokhtar, CC BY-SA 4.0",
+      "features": [
+        "mountain backdrop"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
