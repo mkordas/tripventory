@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1371",
+    "svgSha256": "6787d7a56d08ff33b0c610528bd7286c14412e691f8d162039583739166e6b34",
+    "placeSha256": "ce8b9b5f765e5c99ade26c0c9a8674b8dbc4ec5ac3f356921bc5c52fe81673fa",
+    "briefSha256": "be0cd6e5b4729efb3a6533f85a76ec0345e39ff7c190460f4f8f05412258bc85",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d3d9fc2f75cccc6cbbe6e33d326a33413511daf053f3f8767bcf6ba868bbc01f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8131868131868132,
+        "nearestArtKey": "sight-mont-blanc",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "cultivated terraces with exposed stone risers",
+            "clustered pale village roofs",
+            "rocky ridge dropping towards the sea"
+        ],
+        "notes": "Curved stone risers separate cultivated terraces under clustered pale village buildings. The broken ridge slopes down to the sea at right.",
+        "inputBinding": [
+            "6787d7a56d08ff33b0c610528bd7286c14412e691f8d162039583739166e6b34",
+            "ce8b9b5f765e5c99ade26c0c9a8674b8dbc4ec5ac3f356921bc5c52fe81673fa",
+            "be0cd6e5b4729efb3a6533f85a76ec0345e39ff7c190460f4f8f05412258bc85",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d3d9fc2f75cccc6cbbe6e33d326a33413511daf053f3f8767bcf6ba868bbc01f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ibiza, Biodiversity and Culture",
+                    "Cultural Landscape of the Serra de Tramuntana",
+                    "Palau de la Música Catalana and Hospital de Sant Pau, Barcelona",
+                    "Talayotic Menorca",
+                    "Sagrada Família"
+                ],
+                "selectedCandidate": "Cultural Landscape of the Serra de Tramuntana",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Cultural Landscape of the Serra de Tramuntana",
+                "inputBinding": [
+                    "6787d7a56d08ff33b0c610528bd7286c14412e691f8d162039583739166e6b34",
+                    "ce8b9b5f765e5c99ade26c0c9a8674b8dbc4ec5ac3f356921bc5c52fe81673fa",
+                    "be0cd6e5b4729efb3a6533f85a76ec0345e39ff7c190460f4f8f05412258bc85",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d3d9fc2f75cccc6cbbe6e33d326a33413511daf053f3f8767bcf6ba868bbc01f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d77e0a8ad84056c320078658b3f3153b56c716559aa54fd6aa25f502d6fa9177"
+            }
+        ]
+    }
+}

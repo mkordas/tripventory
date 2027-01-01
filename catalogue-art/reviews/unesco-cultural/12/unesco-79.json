@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-79",
+  "placeSha256": "b36428d8ce27fa42f166ea918bc35f29d739b97df8c5fc277ecf8fb4ae025479",
+  "briefSha256": "7e3a78051ae534e490473b8dbfa42087ef6b2feb7ec4801e935d94cf44435f14",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "79-001",
+    "rationale": "Aphrodite's Sacred City at Kato Paphos Town (79-001) — The turns in the circular pavement frame the Theseus medallion outside this close view."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paphos_%E2%80%93_House_of_Theseus%2C_border_of_the_Theseus_mosaic.jpg",
+      "title": "Paphos – House of Theseus, border of the Theseus mosaic.jpg",
+      "author": "Punteador",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Paphos – House of Theseus, border of the Theseus mosaic.jpg — Punteador, CC BY-SA 4.0",
+      "features": [
+        "curving mosaic bands turning back at a radial junction",
+        "twisted guilloche within the maze",
+        "contrasting rows of tesserae"
+      ],
+      "representativeComponent": "Aphrodite's Sacred City at Kato Paphos Town (79-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "79-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paphos_Haus_des_Theseus_-_Mosaik_Theseus_1.jpg",
+      "title": "Paphos Haus des Theseus - Mosaik Theseus 1.jpg",
+      "author": "Wolfgang Sauber",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Paphos Haus des Theseus - Mosaik Theseus 1.jpg — Wolfgang Sauber, CC BY-SA 3.0",
+      "features": [
+        "curving mosaic bands turning back at a radial junction",
+        "twisted guilloche within the maze",
+        "contrasting rows of tesserae"
+      ],
+      "representativeComponent": "Aphrodite's Sacred City at Kato Paphos Town (79-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "79-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paphos_Haus_des_Theseus_-_Mosaik_Theseus_2.jpg",
+      "title": "Paphos Haus des Theseus - Mosaik Theseus 2.jpg",
+      "author": "Wolfgang Sauber",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Paphos Haus des Theseus - Mosaik Theseus 2.jpg — Wolfgang Sauber, CC BY-SA 3.0",
+      "features": [
+        "twisted guilloche within the maze",
+        "contrasting rows of tesserae"
+      ],
+      "representativeComponent": "Aphrodite's Sacred City at Kato Paphos Town (79-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "79-001"
+    }
+  ]
+}

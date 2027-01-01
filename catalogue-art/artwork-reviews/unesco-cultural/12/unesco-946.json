@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-946",
+    "svgSha256": "03cf67f0ae853161a4239612f5119e121a8af1059ccddcbd5c1316952d3e1c30",
+    "placeSha256": "f1a4dfc81cd2def1320b13f41d5f6200df3f08c14c4d96d7ec1ee335a8257609",
+    "briefSha256": "32c31f230b869f419391006f8d6a6e596dee59e5bde013416b3ff2a88dd0f838",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e2ec6ee4946735d40fbc1f916fbce82ae718164d447ad10ee9f026ead3a23582",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7511848341232228,
+        "nearestArtKey": "unesco-722",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "one high arch rising to a pointed deck crest",
+            "stone towers above both abutments",
+            "Neretva River"
+        ],
+        "notes": "One high open arch supports a peaked deck between stone towers on opposite banks. The Neretva widens toward the foreground.",
+        "inputBinding": [
+            "03cf67f0ae853161a4239612f5119e121a8af1059ccddcbd5c1316952d3e1c30",
+            "f1a4dfc81cd2def1320b13f41d5f6200df3f08c14c4d96d7ec1ee335a8257609",
+            "32c31f230b869f419391006f8d6a6e596dee59e5bde013416b3ff2a88dd0f838",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e2ec6ee4946735d40fbc1f916fbce82ae718164d447ad10ee9f026ead3a23582",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Stećci Medieval Tombstone Graveyards",
+                    "Mehmed Paša Sokolović Bridge in Višegrad",
+                    "Stari Grad Plain",
+                    "Dubrovnik Old Town",
+                    "Old Bridge Area of the Old City of Mostar"
+                ],
+                "selectedCandidate": "Old Bridge Area of the Old City of Mostar",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Old Bridge Area of the Old City of Mostar",
+                "inputBinding": [
+                    "03cf67f0ae853161a4239612f5119e121a8af1059ccddcbd5c1316952d3e1c30",
+                    "f1a4dfc81cd2def1320b13f41d5f6200df3f08c14c4d96d7ec1ee335a8257609",
+                    "32c31f230b869f419391006f8d6a6e596dee59e5bde013416b3ff2a88dd0f838",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e2ec6ee4946735d40fbc1f916fbce82ae718164d447ad10ee9f026ead3a23582",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "691573e2d3ac64e6ac2302cbbc51e589b37a500344e253ff143f7c1aac191485"
+            }
+        ]
+    }
+}

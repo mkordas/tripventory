@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1474",
+  "placeSha256": "79120b44896e531764d31919c57e5dfe4e2cae69b0a1e10e59ff86eacf44e558",
+  "briefSha256": "43e40f07417d1b1e7b365f976b85cf1604cdaa25bd6f0d94d17536e7f8d716f1",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1474-003",
+    "rationale": "Site of Hailongtun Tusi Fortress (1474-003), Chaotian Pass — The approach to Hailongtun climbs in short stages below the damaged upper wall."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%B5%B7%E9%BE%99%E5%B1%AF_%E6%9C%9D%E5%A4%A9%E5%85%B3.jpg",
+      "title": "海龙屯 朝天关.jpg",
+      "author": "Alphaarea",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "海龙屯 朝天关.jpg — Alphaarea, CC BY-SA 4.0",
+      "features": [
+        "high masonry gateway with one narrow arched passage",
+        "broken battlements above the wooded slope",
+        "short flights of approach steps"
+      ],
+      "representativeComponent": "Site of Hailongtun Tusi Fortress (1474-003), Chaotian Pass",
+      "componentScope": "COMPONENT",
+      "componentRef": "1474-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%B5%B7%E9%BE%99%E5%B1%AF_%E5%9F%8E%E5%A2%99.jpg",
+      "title": "海龙屯 城墙.jpg",
+      "author": "Alphaarea",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "海龙屯 城墙.jpg — Alphaarea, CC BY-SA 4.0",
+      "features": [
+        "broken battlements above the wooded slope"
+      ],
+      "representativeComponent": "Site of Hailongtun Tusi Fortress (1474-003), Chaotian Pass",
+      "componentScope": "COMPONENT",
+      "componentRef": "1474-003"
+    }
+  ]
+}

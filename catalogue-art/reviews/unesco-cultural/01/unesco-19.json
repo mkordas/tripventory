@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-19",
+  "placeSha256": "5082bdbbdd34a632e6155016d9866f208f8e59d3ac974095913fdd97acc795f7",
+  "briefSha256": "41c4f57426ca22335946e924f3ca40ffe2676f39a3b869939367a6a9f5042070",
+  "author": "Codex /root/east9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fasilides_Palace_01.jpg",
+      "title": "Fasilides Palace 01.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fasilides Palace 01.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "square stone mass of Fasilides Castle",
+        "cylindrical corner towers",
+        "crenellated upper wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fasilides_Palace_02.jpg",
+      "title": "Fasilides Palace 02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fasilides Palace 02.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "square stone mass of Fasilides Castle",
+        "cylindrical corner towers",
+        "crenellated upper wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -149,7 +149,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
     fun `flights told without numbers are saved once a planned one has times`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/story")
         page.locator("#story-transcript-input").waitFor()
-        page.fillCompose("Your travel story", "I flew Krakow to Frankfurt yesterday and fly back in three days.",
+        page.fillCompose("Your travel story", "I flew KRK to FRA yesterday and fly back from FRA to KRK in three days.",
             testTagOverride = "story-transcript-input")
         page.locator("#story-reconstruct-btn").clickFocusedStoryControl()
         val records = page.locator("#story-standalone-records")

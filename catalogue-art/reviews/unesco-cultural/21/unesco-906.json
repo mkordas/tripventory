@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-906",
+  "placeSha256": "37f88489f2c1b3bfe1b000026fd919195830a79d26828a9744388c1eec23037f",
+  "briefSha256": "7045b8453ead4b142408a8377c03aa340a292cb531b4f43b4ee528404a5333cc",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "906-001",
+    "rationale": "Sarmizegetusa Regia — The marked circle at Sarmizegetusa contrasts with stone footings in ordered rows."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sarmizegetusa_Regia.JPG",
+      "title": "Sarmizegetusa Regia.JPG",
+      "author": "User:Oroles",
+      "licence": "Public Domain",
+      "attribution": "Sarmizegetusa Regia.JPG — User:Oroles, Public Domain",
+      "features": [
+        "great circular sanctuary with stone perimeter and upright timber posts",
+        "parallel rows of low stone bases",
+        "wooded clearing"
+      ],
+      "representativeComponent": "Sarmizegetusa Regia",
+      "componentScope": "COMPONENT",
+      "componentRef": "906-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sanctuarele_de_andezit.JPG",
+      "title": "Sanctuarele de andezit.JPG",
+      "author": "Oroles (talk",
+      "licence": "Public Domain",
+      "attribution": "Sanctuarele de andezit.JPG — Oroles (talk, Public Domain",
+      "features": [
+        "great circular sanctuary with stone perimeter and upright timber posts",
+        "parallel rows of low stone bases",
+        "wooded clearing"
+      ],
+      "representativeComponent": "Sarmizegetusa Regia",
+      "componentScope": "COMPONENT",
+      "componentRef": "906-001"
+    }
+  ]
+}

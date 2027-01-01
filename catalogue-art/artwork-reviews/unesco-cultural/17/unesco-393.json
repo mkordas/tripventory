@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-393",
+    "svgSha256": "1dc086f8555e97ecbd0429632ac54236fbb3976758b0497c69186ccd55294f64",
+    "placeSha256": "bff34b72e55b9162dd9324d5c156f854b5d8aabb0787209048a646cb439428a3",
+    "briefSha256": "c9561fa161373a3394a4b28663dc6e9b2a7f0edcadaed568e22f07b6d88de176",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "21801f8746643819ac7b58758895670a0b69c378f71c33a161a6495624d59047",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.743421052631579,
+        "nearestArtKey": "unesco-496",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "six uneven columns on the open temple terrace",
+            "one high shaft with a capital",
+            "steep mountain flank beside the columns"
+        ],
+        "notes": "Six shafts of different heights stand on a stepped terrace. The highest retains its capital, with the steep mountain face at left.",
+        "inputBinding": [
+            "1dc086f8555e97ecbd0429632ac54236fbb3976758b0497c69186ccd55294f64",
+            "bff34b72e55b9162dd9324d5c156f854b5d8aabb0787209048a646cb439428a3",
+            "c9561fa161373a3394a4b28663dc6e9b2a7f0edcadaed568e22f07b6d88de176",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "21801f8746643819ac7b58758895670a0b69c378f71c33a161a6495624d59047",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Sites of Mycenae and Tiryns",
+                    "Acropolis of Athens",
+                    "Sanctuary of Asklepios at Epidaurus",
+                    "Archaeological Site of Delphi",
+                    "Archaeological Site of Olympia"
+                ],
+                "selectedCandidate": "Archaeological Site of Delphi",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "Archaeological Site of Delphi",
+                "inputBinding": [
+                    "1dc086f8555e97ecbd0429632ac54236fbb3976758b0497c69186ccd55294f64",
+                    "bff34b72e55b9162dd9324d5c156f854b5d8aabb0787209048a646cb439428a3",
+                    "c9561fa161373a3394a4b28663dc6e9b2a7f0edcadaed568e22f07b6d88de176",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "21801f8746643819ac7b58758895670a0b69c378f71c33a161a6495624d59047",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2123fbe1f534425c840541fcd1df51c31e788357be3f61d33f108e5cc64ace4f"
+            }
+        ]
+    }
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1610",
+  "placeSha256": "16c52722530a13cae8e3f33a6b99f9af8d028853efa4d32b3239b53cd8c717d3",
+  "briefSha256": "443ee3b2c21fdfb05b018c9d437e1aabe001f92db7c286e86f7c8c2f3e997534",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1610-004",
+    "rationale": "Ombilin Railway (1610-004), Sawahlunto station — Sawahlunto station marks the Ombilin Railway serving the coalfield."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stasiun_kereta_api_sawahlunto.jpg",
+      "title": "Stasiun kereta api sawahlunto.jpg",
+      "author": "Adhmi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stasiun kereta api sawahlunto.jpg — Adhmi, CC BY-SA 4.0",
+      "features": [
+        "rails converging beneath a broad gabled train shed",
+        "lower pale station building projecting on the left",
+        "open canopy carried on slim posts"
+      ],
+      "representativeComponent": "Ombilin Railway (1610-004), Sawahlunto station",
+      "componentScope": "COMPONENT",
+      "componentRef": "1610-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sawahlunto_railway_station_%281%29.JPG",
+      "title": "Sawahlunto railway station (1).JPG",
+      "author": "D.W. Fisher-Freberg",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sawahlunto railway station (1).JPG — D.W. Fisher-Freberg, CC BY-SA 3.0",
+      "features": [
+        "rails converging beneath a broad gabled train shed",
+        "open canopy carried on slim posts"
+      ],
+      "representativeComponent": "Ombilin Railway (1610-004), Sawahlunto station",
+      "componentScope": "COMPONENT",
+      "componentRef": "1610-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sawahlunto_railway_station_%283%29.JPG",
+      "title": "Sawahlunto railway station (3).JPG",
+      "author": "D.W. Fisher-Freberg",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sawahlunto railway station (3).JPG — D.W. Fisher-Freberg, CC BY-SA 3.0",
+      "features": [
+        "lower pale station building projecting on the left"
+      ],
+      "representativeComponent": "Ombilin Railway (1610-004), Sawahlunto station",
+      "componentScope": "COMPONENT",
+      "componentRef": "1610-004"
+    }
+  ]
+}

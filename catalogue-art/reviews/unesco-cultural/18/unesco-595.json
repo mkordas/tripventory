@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-595",
+  "placeSha256": "ef0d6741a19005c3ecc1a4c78cb916ddf57d4b5e33c4e54765a345107cfb1a50",
+  "briefSha256": "3a639c54c781180e52b2286c7c4bf6130c087a7dda0d9370f383e7616395a367",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "595-002",
+    "rationale": "Heraion of Samos (595-002) — A line of weathered drums stands above the levelled remains of the temple."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Heraion_of_Samos_2.jpg",
+      "title": "Heraion of Samos 2.jpg",
+      "author": "Tomisti",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Heraion of Samos 2.jpg — Tomisti, CC BY-SA 4.0",
+      "features": [
+        "single broken column shaft without capital",
+        "stacked stone drums",
+        "low scattered foundations"
+      ],
+      "representativeComponent": "Heraion of Samos (595-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "595-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Heraion_of_Samos_%28Greece%29%2C_the_only_standing_column.jpg",
+      "title": "Heraion of Samos (Greece), the only standing column.jpg",
+      "author": "FocalPoint",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Heraion of Samos (Greece), the only standing column.jpg — FocalPoint, CC BY-SA 3.0",
+      "features": [
+        "single broken column shaft without capital",
+        "stacked stone drums",
+        "low scattered foundations"
+      ],
+      "representativeComponent": "Heraion of Samos (595-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "595-002"
+    }
+  ]
+}

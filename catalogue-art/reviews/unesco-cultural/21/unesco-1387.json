@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1387",
+  "placeSha256": "ed94c51afaea0b49e12639fa521d9402c3050501faa20066020a67eb00b51a1d",
+  "briefSha256": "dc7adda9b325f28eb01d0c4431092960e6bd009d88fa0ecc9e4c25c73238643c",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1387-001",
+    "rationale": "Alta Universitária, Paço das Escolas (1387bis-001) — The courtyard clock and palace arcade represent the upper university precinct."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Courtyard_of_Pa%C3%A7os_da_Universidade_89.jpg",
+      "title": "Courtyard of Paços da Universidade 89.jpg",
+      "author": "Kent Wang",
+      "licence": "CC BY 4.0",
+      "attribution": "Courtyard of Paços da Universidade 89.jpg — Kent Wang, CC BY 4.0",
+      "features": [
+        "slender square clock tower on the left",
+        "arched bell opening below a round clock",
+        "red roof above a three-arch loggia"
+      ],
+      "representativeComponent": "Alta Universitária, Paço das Escolas (1387bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1387-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Courtyard_of_Pa%C3%A7os_da_Universidade_88.jpg",
+      "title": "Courtyard of Paços da Universidade 88.jpg",
+      "author": "Kent Wang",
+      "licence": "CC BY 4.0",
+      "attribution": "Courtyard of Paços da Universidade 88.jpg — Kent Wang, CC BY 4.0",
+      "features": [
+        "arched bell opening below a round clock"
+      ],
+      "representativeComponent": "Alta Universitária, Paço das Escolas (1387bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1387-001"
+    }
+  ]
+}

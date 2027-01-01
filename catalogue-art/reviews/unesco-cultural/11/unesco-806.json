@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-806",
+  "placeSha256": "e3122ca556f30cf47507439b1c349efbe2e9a7aee3b8bd4dda0990ce673d5c89",
+  "briefSha256": "391972e5bee3f74c83d5ca1509a24beed6818a30d00e7f65eeaa97547970da94",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hallstatt_-_Zentrum_.JPG",
+      "title": "Hallstatt - Zentrum .JPG",
+      "author": "C.Stadler/Bwag",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hallstatt - Zentrum .JPG — C.Stadler/Bwag, CC BY-SA 4.0",
+      "features": [
+        "slender church spire beside the water",
+        "stepped gabled houses on the right",
+        "steep mountains reflected in the lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blue_Hallstatt_%28204466021%29.jpeg",
+      "title": "Blue Hallstatt (204466021).jpeg",
+      "author": "Ioan Sendroiu",
+      "licence": "CC0 1.0",
+      "attribution": "Blue Hallstatt (204466021).jpeg — Ioan Sendroiu, CC0 1.0",
+      "features": [
+        "stepped gabled houses on the right",
+        "steep mountains reflected in the lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

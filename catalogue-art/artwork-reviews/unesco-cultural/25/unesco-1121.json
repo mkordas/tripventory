@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1121",
+    "svgSha256": "00509456a776035f61326e876e3323f0e5b07789d9aa3baaab5b2d3811cb2992",
+    "placeSha256": "64e3cc195c0e88fee25f70bcf2259da83428be32b612e1f3395d8b5889c66c23",
+    "briefSha256": "46134b20d709f60093307789b8f52e3d098f187851b96465d625f05bdae63881",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5487eae26c6abbe9de0e18435b227b0fcfa066436fc17953512c8986e6bbeb3e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7901907356948229,
+        "nearestArtKey": "unesco-583",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep coffee hills with planted rows",
+            "scattered tall ridge trees",
+            "clusters of coffee cherries among pointed leaves"
+        ],
+        "notes": "Curving planted rows descend below isolated ridge trees. Clusters of red fruit and pointed leaves fill the near right corner.",
+        "inputBinding": [
+            "00509456a776035f61326e876e3323f0e5b07789d9aa3baaab5b2d3811cb2992",
+            "64e3cc195c0e88fee25f70bcf2259da83428be32b612e1f3395d8b5889c66c23",
+            "46134b20d709f60093307789b8f52e3d098f187851b96465d625f05bdae63881",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5487eae26c6abbe9de0e18435b227b0fcfa066436fc17953512c8986e6bbeb3e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "flat sandstone table above Amazon forest",
+                    "broad stone figure between two narrow carved supports",
+                    "steep coffee hills with planted rows",
+                    "Santa Bárbara tower with projecting covered balcony",
+                    "spiral rock steps descending into a hypogeum"
+                ],
+                "selectedCandidate": "steep coffee hills with planted rows",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "steep coffee hills with planted rows",
+                "inputBinding": [
+                    "00509456a776035f61326e876e3323f0e5b07789d9aa3baaab5b2d3811cb2992",
+                    "64e3cc195c0e88fee25f70bcf2259da83428be32b612e1f3395d8b5889c66c23",
+                    "46134b20d709f60093307789b8f52e3d098f187851b96465d625f05bdae63881",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5487eae26c6abbe9de0e18435b227b0fcfa066436fc17953512c8986e6bbeb3e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6748219b1b96c92dc5c189dedbcfc096627507878973d0298326f3f359cfbb00"
+            }
+        ]
+    }
+}

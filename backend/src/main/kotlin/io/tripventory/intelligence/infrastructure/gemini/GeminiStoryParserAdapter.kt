@@ -1,6 +1,7 @@
 package io.tripventory.intelligence.infrastructure.gemini
 
 import io.tripventory.intelligence.application.ExtractedContextCue
+import io.tripventory.intelligence.application.StoryIntent
 import io.tripventory.intelligence.application.ExtractedFlight
 import io.tripventory.intelligence.application.ExtractedJourney
 import io.tripventory.intelligence.application.ExtractedLeg
@@ -23,7 +24,10 @@ import tools.jackson.databind.ObjectMapper
 class GeminiStoryParserConfiguration {
     @Bean
     @ConditionalOnExpression("\${tripventory.intelligence.gemini.enabled:false} and !'\${tripventory.intelligence.gemini.api-key:}'.isBlank() and !\${tripventory.local.story-fixture:false}")
-    fun geminiStoryExtractor(properties: GeminiTravelParserProperties, objectMapper: ObjectMapper): StoryExtractor =
+    fun geminiStoryExtractor(
+        properties: GeminiTravelParserProperties,
+        objectMapper: ObjectMapper
+    ): StoryExtractor =
         GeminiStoryParserAdapter(GeminiJsonClient.buildRestClient(properties), properties.model, objectMapper)
 }
 
@@ -51,7 +55,8 @@ class GeminiStoryParserAdapter(
             userParts = listOf(mapOf("text" to text))
         )
         val parsed = parsePayload(result.node, result.truncated)
-        return if (booking) parsed else parsed.copy(
+        if (booking) return parsed
+        return parsed.copy(
             journeys = parsed.journeys.map { j -> j.copy(flights = j.flights.map { it.copy(passengerNames = emptyList()) }) },
             standaloneFlights = parsed.standaloneFlights.map { it.copy(passengerNames = emptyList()) }
         )
@@ -72,6 +77,7 @@ class GeminiStoryParserAdapter(
             val sfNode = payload.path("standaloneFlights")
             val capped = journeysNode.size() > MAX_JOURNEYS || svNode.size() > MAX_ITEMS || sfNode.size() > MAX_ITEMS
             return ExtractedStory(
+                intent = StoryIntent.entries.firstOrNull { it.name == payload.str("intent")?.uppercase() } ?: StoryIntent.UNCERTAIN,
                 journeys = journeysNode.take(MAX_JOURNEYS).map(::journey),
                 standaloneVisits = svNode.take(MAX_ITEMS).mapNotNull(::visit),
                 standaloneFlights = sfNode.take(MAX_ITEMS).map(::flight),
@@ -149,6 +155,9 @@ class GeminiStoryParserAdapter(
         )
 
         private fun flight(n: JsonNode) = ExtractedFlight(
+            originMention = n.str("originMention"),
+            destinationMention = n.str("destinationMention"),
+            requiresConfirmation = n.path("requiresConfirmation").asBoolean(false),
             flightNumber = n.str("flightNumber"),
             originIata = n.str("originIata"),
             destinationIata = n.str("destinationIata"),
@@ -200,9 +209,16 @@ If the text says "mainly"/"przede wszystkim"/"mostly", set hasAdditionalUnlisted
 If the text says "drove through without stopping", "never went to", "cancelled", or "want to go", put it in suppressed (or visitIntent accordingly), NEVER as a completed visit.
 Keep age expressions ("when I was 18", "jak miałem 18 lat") as time.ageYears=18 with precision="UNKNOWN" — NEVER guess a year.
 Keep narrative residence cues ("I lived in London in 2010–2014") in contextCues.
+Classify intent as FLIGHTS_ONLY, VISITS_ONLY, JOURNEY, MIXED or UNCERTAIN. Explicit sightseeing, stays or non-flight transport exclude FLIGHTS_ONLY.
+For flight-only stories use standaloneFlights in travel order, one per nonstop segment, including connections and returns. Leave journeys and standaloneVisits empty. Never duplicate flights as legs or treat flight endpoints as visits without an explicit visit or stay.
+Read "A to C via B" and "A via B to C" as A to B followed by B to C. Preserve each hub in order. Never insert a flight between different arrival and onward airports. Reverse the individual legs only when the speaker explicitly says the return followed the same route. Do not copy an airport code from a different leg to resolve an ambiguous city.
+People may tell memories out of order or correct themselves. Keep the final corrected destination or date, not the retracted alternative. Never invent a date when uncertain. A change of planes alone is not a visit, but preserve explicit sightseeing, stays and ground travel. Do not assign a flight to the speaker just because a companion took it.
+A flight cue carries through connected segments and the return ("lot", "wylot", "powrotny"). A trailing date for a direction applies to all its segments unless individually dated. Preserve explicit years exactly, even historical years. Use YYYY-MM-DD for complete dates.
+Include both place names on every segment even when IATA codes are present. Copy exact endpoint words into originMention and destinationMention, preserving inflections. Keep incomplete segments as flight objects with requiresConfirmation=true, never as warning strings. Keep explicitly described visits or stays.
+Give nominative originPlace and destinationPlace and include IATA for stated airports or cities with one clear main airport (e.g. Krakowa -> Kraków, KRK). Do not guess between ambiguous airports.
 Omit flightNumber, times and dates the text does not state; never write placeholders such as "UNKNOWN".
 Reply with JSON only matching:
-{"journeys":[{"title","time":{"rawDate","precision","semantics","season","hemisphere","decade","ageYears","isBirthday","isChildhood","openEndDirection","relativeToAnchorYear","rawExpression","approximate"},"orderMode","originPlace","originCountry","originSource","returnPlace","returnCountry","returnSource","hasAdditionalUnlistedStops","notes","visits":[{"rawMention","canonicalNameHint","country","time":{...},"groupLabel","orderRank","repeatCountHint","visitIntent","sightingContext","notes","confidence"}],"legs":[{"travelMode","direction","originPlace","originCountry","originSource","destinationPlace","destinationCountry","destinationSource","afterMemberGroup","beforeMemberGroup","orderRank","notes"}],"flights":[{"flightNumber","originIata","destinationIata","originPlace","destinationPlace","departureDate","arrivalDate","departureTime","arrivalTime","confidence"}]}],"standaloneVisits":[...],"standaloneFlights":[...],"contextCues":[{"kind","placeName","country","year","periodStartYear","periodEndYear","rawExpression"}],"suppressed":[{"rawMention","reason"}],"unresolvedMentions":[...]}
+{"intent","journeys":[{"title","time":{"rawDate","precision","semantics","season","hemisphere","decade","ageYears","isBirthday","isChildhood","openEndDirection","relativeToAnchorYear","rawExpression","approximate"},"orderMode","originPlace","originCountry","originSource","returnPlace","returnCountry","returnSource","hasAdditionalUnlistedStops","notes","visits":[{"rawMention","canonicalNameHint","country","time":{...},"groupLabel","orderRank","repeatCountHint","visitIntent","sightingContext","notes","confidence"}],"legs":[{"travelMode","direction","originPlace","originCountry","originSource","destinationPlace","destinationCountry","destinationSource","afterMemberGroup","beforeMemberGroup","orderRank","notes"}],"flights":[{"originMention","destinationMention","requiresConfirmation","flightNumber","originIata","destinationIata","originPlace","destinationPlace","departureDate","arrivalDate","departureTime","arrivalTime","confidence"}]}],"standaloneVisits":[...],"standaloneFlights":[...],"contextCues":[{"kind","placeName","country","year","periodStartYear","periodEndYear","rawExpression"}],"suppressed":[{"rawMention","reason"}],"unresolvedMentions":[...]}
 Do not include booking references, prices, emails, or contact details."""
     }
 }

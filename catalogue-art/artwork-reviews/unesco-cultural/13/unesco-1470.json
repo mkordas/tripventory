@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1470",
+    "svgSha256": "7b8217474ddd8e24d0dd615d449b48fd2ad67748713d2032f891cde4701d8a01",
+    "placeSha256": "db914461d782060514496dbff8b08e745e4e738a0229e6c9ae136cbdd78af36b",
+    "briefSha256": "648aac62a1a73c52062b4f4d29567a93d55260885088cf54b81ee90042aba35f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ae4244aed119e9f251ec68a00e1bb7f8f0ee700162d4f9063f702c3cd8a41dc4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7857142857142857,
+        "nearestArtKey": "unesco-1433",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two tall pinnacled western spires and two shorter domed eastern towers",
+            "long pitched nave roof between tower pairs",
+            "projecting polygonal choir with tall lancets"
+        ],
+        "notes": "The taller pair of pinnacled spires stands to the right of two lower domed towers. The long pitched nave connects the pairs behind a projecting many-sided choir with tall lancets.",
+        "inputBinding": [
+            "7b8217474ddd8e24d0dd615d449b48fd2ad67748713d2032f891cde4701d8a01",
+            "db914461d782060514496dbff8b08e745e4e738a0229e6c9ae136cbdd78af36b",
+            "648aac62a1a73c52062b4f4d29567a93d55260885088cf54b81ee90042aba35f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ae4244aed119e9f251ec68a00e1bb7f8f0ee700162d4f9063f702c3cd8a41dc4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Classical Weimar",
+                    "Luther Memorials in Eisleben and Wittenberg",
+                    "Bauhaus and its Sites in Weimar, Dessau and Bernau",
+                    "Naumburg Cathedral",
+                    "Jewish-Medieval Heritage of Erfurt"
+                ],
+                "selectedCandidate": "Naumburg Cathedral",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Naumburg Cathedral",
+                "inputBinding": [
+                    "7b8217474ddd8e24d0dd615d449b48fd2ad67748713d2032f891cde4701d8a01",
+                    "db914461d782060514496dbff8b08e745e4e738a0229e6c9ae136cbdd78af36b",
+                    "648aac62a1a73c52062b4f4d29567a93d55260885088cf54b81ee90042aba35f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ae4244aed119e9f251ec68a00e1bb7f8f0ee700162d4f9063f702c3cd8a41dc4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9bc78f8cbde3e4417cefbd51ba6228ce3e8536c988f711c4063653eb8f8acb0c"
+            }
+        ]
+    }
+}

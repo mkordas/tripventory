@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1127",
+    "svgSha256": "34f20d3a2ec5be9c7008010b4b9a9fd1e22f161473c559594ddc435f99eba94c",
+    "placeSha256": "e61ccca4dbdde9a494ab6ed9dcce9120827b86bafc23c1df319e56f352fff29d",
+    "briefSha256": "81e64f246823d72e4429c84f2a20e82fd8f971ec8afb43fe16bc54ea92664613",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "23b65d3d677d0ac7f790cd6f1b52c68110027ca573afd9949cff95af842987fa",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7526881720430108,
+        "nearestArtKey": "unesco-1386",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "red castle with banded round corner towers and dark bulbous caps",
+            "ornate rising gables along the roof",
+            "water edged by landscaped greenery"
+        ],
+        "notes": "Dark bulbous caps now crown the banded round corner towers. Paired ornamented gables step up between them above red walls, with broken reflections in the water below the landscaped bank.",
+        "inputBinding": [
+            "34f20d3a2ec5be9c7008010b4b9a9fd1e22f161473c559594ddc435f99eba94c",
+            "e61ccca4dbdde9a494ab6ed9dcce9120827b86bafc23c1df319e56f352fff29d",
+            "81e64f246823d72e4429c84f2a20e82fd8f971ec8afb43fe16bc54ea92664613",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "23b65d3d677d0ac7f790cd6f1b52c68110027ca573afd9949cff95af842987fa",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Museumsinsel (Museum Island), Berlin",
+                    "Churches of Peace in Jawor and Świdnica",
+                    "Muskauer Park / Park Mużakowski",
+                    "Berlin Modernism Housing Estates",
+                    "Brandenburg Gate"
+                ],
+                "selectedCandidate": "Muskauer Park / Park Mużakowski",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Muskauer Park / Park Mużakowski",
+                "inputBinding": [
+                    "34f20d3a2ec5be9c7008010b4b9a9fd1e22f161473c559594ddc435f99eba94c",
+                    "e61ccca4dbdde9a494ab6ed9dcce9120827b86bafc23c1df319e56f352fff29d",
+                    "81e64f246823d72e4429c84f2a20e82fd8f971ec8afb43fe16bc54ea92664613",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "23b65d3d677d0ac7f790cd6f1b52c68110027ca573afd9949cff95af842987fa",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2c7e030bb650770f95e8aaceff479b7b6a15c743bdf71da6ac9b1f0e57c0360e"
+            }
+        ]
+    }
+}

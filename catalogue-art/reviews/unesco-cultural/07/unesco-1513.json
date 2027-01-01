@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1513",
+  "placeSha256": "c1571346a0b798231f9e319db6616a041a5f7e51fe84aa5fb69ac597314fde0d",
+  "briefSha256": "c86b3d5a8d2a38b457c933f1f677ac35249d447c2846794c28ee27b37fae5bc1",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kangch-Goechala.jpg",
+      "title": "Kangch-Goechala.jpg",
+      "author": "Ashinpt at enwiki",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kangch-Goechala.jpg — Ashinpt at enwiki, CC BY-SA 3.0",
+      "features": [
+        "craggy south peak above a snowy headwall",
+        "long notched ridge to the right",
+        "dark valley sides"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Goechala_pass_-_panoramio.jpg",
+      "title": "Goechala pass - panoramio.jpg",
+      "author": "blackseav",
+      "licence": "CC BY 3.0",
+      "attribution": "Goechala pass - panoramio.jpg — blackseav, CC BY 3.0",
+      "features": [
+        "long notched ridge to the right",
+        "dark valley sides"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

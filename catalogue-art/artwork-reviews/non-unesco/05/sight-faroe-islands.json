@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-faroe-islands",
+    "svgSha256": "922ee9ce58868c3dad27db9a898c73c8e2adf8fd6721e5d63d348856d5b939c0",
+    "placeSha256": "aa808031d5a46c02dbf7d40121082997e24c0f6e3683b6e510165f893d221089",
+    "briefSha256": "757a7a7ac879094b7d1a31f92aa9b5648c4269da4056bc9ae1efcb92790aaf8a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a6b3ce3b258a5b7b0bbbed51bcbee6c02e86a4a5647b9076e7ce3962398ef869",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8457831325301205,
+        "nearestArtKey": "sight-rugen",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep grass-covered sea cliffs",
+            "small turf-roofed houses",
+            "North Atlantic water"
+        ],
+        "notes": "Two small houses with green pitched roofs stand on a grass shelf. A thin white fall drops down the exposed cliff into dark Atlantic water.",
+        "inputBinding": [
+            "922ee9ce58868c3dad27db9a898c73c8e2adf8fd6721e5d63d348856d5b939c0",
+            "aa808031d5a46c02dbf7d40121082997e24c0f6e3683b6e510165f893d221089",
+            "757a7a7ac879094b7d1a31f92aa9b5648c4269da4056bc9ae1efcb92790aaf8a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a6b3ce3b258a5b7b0bbbed51bcbee6c02e86a4a5647b9076e7ce3962398ef869",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lofoten",
+                    "Iceland",
+                    "Faroe Islands",
+                    "Rügen",
+                    "Isle of Skye"
+                ],
+                "selectedCandidate": "Faroe Islands",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Faroe Islands",
+                "inputBinding": [
+                    "922ee9ce58868c3dad27db9a898c73c8e2adf8fd6721e5d63d348856d5b939c0",
+                    "aa808031d5a46c02dbf7d40121082997e24c0f6e3683b6e510165f893d221089",
+                    "757a7a7ac879094b7d1a31f92aa9b5648c4269da4056bc9ae1efcb92790aaf8a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a6b3ce3b258a5b7b0bbbed51bcbee6c02e86a4a5647b9076e7ce3962398ef869",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "66cbf79c6d4f675cfcd316b63e1fece9ad3e5ad773e35a48c7c4441a53b4deeb"
+            }
+        ]
+    }
+}

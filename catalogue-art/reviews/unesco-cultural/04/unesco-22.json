@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-22",
+  "placeSha256": "d3b9570e8f65f664b08345a715e96ced6eaa9f0e293dd9b130a18e3265e121da",
+  "briefSha256": "4f7bba2e8110ad28dadc54ba9255cf153915a6a80499032c60e1741ea2d9510f",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "22-001",
+    "rationale": "Area 1 (22bis-001, pinned 22-001) — The pale stage columns stand out against the massive stone theatre in Bosra’s main urban area."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bosra_theatre_cavea_0675.jpg",
+      "title": "Bosra theatre cavea 0675.jpg",
+      "author": "Dosseman",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bosra theatre cavea 0675.jpg — Dosseman, CC BY-SA 4.0",
+      "features": [
+        "curving tiers of dark basalt seats",
+        "pale colonnade across a tall recessed stage wall",
+        "central arched doorway"
+      ],
+      "representativeComponent": "Area 1 (22bis-001, pinned 22-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "22-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bosra%2C_theatre.jpg",
+      "title": "Bosra, theatre.jpg",
+      "author": "Arian Zwegers",
+      "licence": "CC BY 2.0",
+      "attribution": "Bosra, theatre.jpg — Arian Zwegers, CC BY 2.0",
+      "features": [
+        "curving tiers of dark basalt seats",
+        "pale colonnade across a tall recessed stage wall",
+        "central arched doorway"
+      ],
+      "representativeComponent": "Area 1 (22bis-001, pinned 22-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "22-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bosra_theatre_scaenae_frons_0637.jpg",
+      "title": "Bosra theatre scaenae frons 0637.jpg",
+      "author": "Dosseman",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bosra theatre scaenae frons 0637.jpg — Dosseman, CC BY-SA 4.0",
+      "features": [
+        "pale colonnade across a tall recessed stage wall",
+        "central arched doorway"
+      ],
+      "representativeComponent": "Area 1 (22bis-001, pinned 22-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "22-001"
+    }
+  ]
+}

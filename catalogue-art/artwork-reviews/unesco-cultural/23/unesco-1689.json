@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1689",
+    "svgSha256": "1f8276924654f05a28f4771b8af1bf937c57dc5f363df699fcccd89cdf6a4183",
+    "placeSha256": "5ac2e29b66137e353edfb806988f6ada5a41b508a1d5b31ab4069589c42e1a6e",
+    "briefSha256": "d79bcffb2051eceda1c70a3068719f234fcc5c32e25baf876571c46e8a78769f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "05f2d1f16e0fcdb9995fc754cc9f95b0d986c8622f36ee795a8d52ca067adf41",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7885117493472585,
+        "nearestArtKey": "unesco-38",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "octagonal bank joined to a smaller circular bank",
+            "paired connector walls",
+            "openings at the octagon corners"
+        ],
+        "notes": "Eight separated bank runs form the larger octagon, with visible corner gaps. Two parallel walls join it to the smaller circle at lower left.",
+        "inputBinding": [
+            "1f8276924654f05a28f4771b8af1bf937c57dc5f363df699fcccd89cdf6a4183",
+            "5ac2e29b66137e353edfb806988f6ada5a41b508a1d5b31ab4069589c42e1a6e",
+            "d79bcffb2051eceda1c70a3068719f234fcc5c32e25baf876571c46e8a78769f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "05f2d1f16e0fcdb9995fc754cc9f95b0d986c8622f36ee795a8d52ca067adf41",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "white neoclassical residence",
+                    "octagonal bank joined to a smaller circular bank",
+                    "rectangular Doric temple colonnade",
+                    "flat summit set back above a broad lower terrace",
+                    "low white dome on a windowed drum"
+                ],
+                "selectedCandidate": "octagonal bank joined to a smaller circular bank",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "octagonal bank joined to a smaller circular bank",
+                "inputBinding": [
+                    "1f8276924654f05a28f4771b8af1bf937c57dc5f363df699fcccd89cdf6a4183",
+                    "5ac2e29b66137e353edfb806988f6ada5a41b508a1d5b31ab4069589c42e1a6e",
+                    "d79bcffb2051eceda1c70a3068719f234fcc5c32e25baf876571c46e8a78769f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "05f2d1f16e0fcdb9995fc754cc9f95b0d986c8622f36ee795a8d52ca067adf41",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dd58b07d97152089bc03ca4549b7e3b4a7203a9bfb155523acbcfc4f7735c22d"
+            }
+        ]
+    }
+}

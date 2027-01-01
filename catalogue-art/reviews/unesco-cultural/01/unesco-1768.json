@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1768",
+  "placeSha256": "1bac217157840742c73a0ea896d0fcd9c5645522a455f37defb2d23345d8b903",
+  "briefSha256": "bd83f96766f0170dc77fe1b01e8a23cd29db1ed6520cfa5fb6d397846752c8d9",
+  "author": "Codex /root/east9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1768-001",
+    "rationale": "Moroni — The mosque looks directly over Moroni’s old harbour."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Friday_Mosk.jpg",
+      "title": "Friday Mosk.jpg",
+      "author": "GeGki",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Friday Mosk.jpg — GeGki, CC BY-SA 4.0",
+      "features": [
+        "Friday Mosque of Moroni with square green-capped minaret",
+        "two arched galleries",
+        "low historic waterfront"
+      ],
+      "representativeComponent": "Moroni",
+      "componentScope": "COMPONENT",
+      "componentRef": "1768-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Moroni%2C_Capital_of_the_Comores%2C_Photo_by_Sascha_Grabow.jpg",
+      "title": "Moroni, Capital of the Comores, Photo by Sascha Grabow.jpg",
+      "author": "Sascha Grabow www.saschagrabow.com",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Moroni, Capital of the Comores, Photo by Sascha Grabow.jpg — Sascha Grabow www.saschagrabow.com, CC BY-SA 3.0",
+      "features": [
+        "Friday Mosque of Moroni with square green-capped minaret",
+        "two arched galleries",
+        "low historic waterfront"
+      ],
+      "representativeComponent": "Moroni",
+      "componentScope": "COMPONENT",
+      "componentRef": "1768-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Moroni-Harbour.jpg",
+      "title": "Moroni-Harbour.jpg",
+      "author": "Woodlouse",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Moroni-Harbour.jpg — Woodlouse, CC BY-SA 2.0",
+      "features": [
+        "two arched galleries",
+        "low historic waterfront"
+      ],
+      "representativeComponent": "Moroni",
+      "componentScope": "COMPONENT",
+      "componentRef": "1768-001"
+    }
+  ]
+}

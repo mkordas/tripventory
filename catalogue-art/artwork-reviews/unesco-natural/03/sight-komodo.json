@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-komodo",
+    "svgSha256": "6b63e8011cd2cd7eecb07e63e8fc0769d6e00142423237938443873f65b6beb1",
+    "placeSha256": "0ede62b45a7ea080a39d9c573f94b81fc47283cf2d57ccfcb40927e3c7a0e1d0",
+    "briefSha256": "76a8fd6d59fc92fc5090d75be6cd4b9fc4f90060b412f127c729d42018c2e8b9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4fda697ea4a42e83535920155ff1d7e89dad14f1e551da30170a3b038ed3ce40",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5725190839694656,
+        "nearestArtKey": "sight-vatnajokull",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "blunt head and heavy body of a Komodo dragon",
+            "long tapering tail and splayed legs",
+            "shoreline below island hills"
+        ],
+        "notes": "The heavy lizard has a blunt snout, spread limbs and a long narrowing tail. Small green crests and a strip of water behind the tail expand into the hilly coast on the plate.",
+        "inputBinding": [
+            "6b63e8011cd2cd7eecb07e63e8fc0769d6e00142423237938443873f65b6beb1",
+            "0ede62b45a7ea080a39d9c573f94b81fc47283cf2d57ccfcb40927e3c7a0e1d0",
+            "76a8fd6d59fc92fc5090d75be6cd4b9fc4f90060b412f127c729d42018c2e8b9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4fda697ea4a42e83535920155ff1d7e89dad14f1e551da30170a3b038ed3ce40",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Palawan",
+                    "Borneo",
+                    "Komodo Island",
+                    "Bali",
+                    "Phi Phi Islands"
+                ],
+                "selectedCandidate": "Komodo Island",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Komodo Island",
+                "inputBinding": [
+                    "6b63e8011cd2cd7eecb07e63e8fc0769d6e00142423237938443873f65b6beb1",
+                    "0ede62b45a7ea080a39d9c573f94b81fc47283cf2d57ccfcb40927e3c7a0e1d0",
+                    "76a8fd6d59fc92fc5090d75be6cd4b9fc4f90060b412f127c729d42018c2e8b9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4fda697ea4a42e83535920155ff1d7e89dad14f1e551da30170a3b038ed3ce40",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a94895a628ca4f146041b86cec0cfa8cbcfa0e7e097e5f02dd216c4b1d55093e"
+            }
+        ]
+    }
+}

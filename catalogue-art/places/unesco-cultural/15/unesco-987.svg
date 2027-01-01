@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="slate,olive">
+  <g id="backdrop">
+    <path class="t-light" d="M3 40L25 39L54 37L77 49L92 47V80L13 86Z"/>
+    <path class="t-mid" d="M4 76L92 66V83L47 90L5 86Z"/>
+    <path class="t-a2" d="M5 81L87 77L62 85L32 88Z"/>
+    <path class="t-shade" d="M16 86L27 83L40 85L29 86Z M55 88L69 85L81 86Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-mid" d="M5 24L89 55V75L5 81Z"/>
+    <path class="t-light" d="M5 30L89 58V75L5 81Z"/>
+    <path class="t-shade" d="M77 52Q84 50 88 53L90 74L79 75Z"/>
+    <path class="t-a1" d="M82 52Q87 51 88 53L90 74L85 75Z"/>
+    <path class="t-shade" d="M63 45Q74 43 78 47L81 75L66 76Z"/>
+    <path class="t-mid" d="M70 44Q76 44 78 47L81 75L74 76Z"/>
+    <path class="t-shade" d="M45 38Q56 34 64 37L67 76L47 78Z"/>
+    <path class="t-a1" d="M57 36L64 37L67 76L57 77Z"/>
+    <path class="t-shade" d="M11 78V28L17 26L21 19V12Q30 8 39 15L41 29L44 78Q31 84 11 78Z"/>
+    <path class="t-a1" d="M30 10L39 15L41 29L44 78L33 81L34 33Z"/>
+    <path class="t-paper" d="M26 28V19Q26 13 30 14Q35 15 35 20V29Z"/>
+    <path class="t-ink" d="M11 28L17 26L21 19L20 29L31 31L33 37L11 34Z"/>
+    <path class="t-mid" d="M11 44L27 49L39 57L44 60V78Q31 84 11 78Z M45 55L57 56L65 51L67 76L47 78Z M68 58L79 61L81 75L68 76Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-light" d="M35 54L42 59L44 78L32 81Z M59 55L65 51L67 76L59 77Z M75 60L79 61L81 75L76 76Z"/>
+    <path class="t-ink" d="M21 12Q30 8 39 15L38 17Q30 12 21 15Z M45 38Q56 34 64 37L64 39Q56 37 45 41Z M63 45L75 44L78 47L67 47Z"/>
+    <path class="t-shade" d="M12 54L25 56L24 58L12 56Z M20 64H32V66H20Z M12 72H23V74H12Z M48 62H56V64H48Z M51 69H58V71H51Z M69 65H73V67H69Z"/>
+    <path class="t-mid" d="M15 37L23 38V40L15 39Z M23 42L31 43V45L23 44Z M45 46L55 45V47L45 48Z M34 32L41 33V36L34 35Z"/>
+    <path class="t-light" d="M6 39L11 36V78L7 80Z M22 23H25V26H22Z M36 19L39 20L40 27L38 25Z"/>
+    <path class="t-a2" d="M13 30L20 29L17 36L14 39Z M53 38L59 37L58 41L54 43Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a2" d="M5 78Q26 82 44 77L62 76L90 73V77L44 81L19 84L5 82Z"/>
+  </g>
+</svg>

@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-olympus",
+    "svgSha256": "3823231ea9f03bcf11ea67191ef7a663b417e7f5367f78a17288f1eb92eb564a",
+    "placeSha256": "c1dd652b492f99f8ff2e551f1de72b10b3801bfd48e4e5bee53298fcd2df8f0d",
+    "briefSha256": "09588cef9b1477ac0e939419a7b7b47150ec555a1ba01355493077355b52a989",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6921631b5338409fdb934666e7fddd1a4e07b9e679d6f97fa3be276d22ecbe18",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8327868852459016,
+        "nearestArtKey": "sight-eisriesenwelt",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "jagged limestone crest",
+            "deep summit notch",
+            "steep scree slope"
+        ],
+        "notes": "The jagged limestone crest drops into a narrow notch just right of the high central tooth. A long bare scree slope descends left between the crags. The notch is more distinct on the plate.",
+        "inputBinding": [
+            "3823231ea9f03bcf11ea67191ef7a663b417e7f5367f78a17288f1eb92eb564a",
+            "c1dd652b492f99f8ff2e551f1de72b10b3801bfd48e4e5bee53298fcd2df8f0d",
+            "09588cef9b1477ac0e939419a7b7b47150ec555a1ba01355493077355b52a989",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6921631b5338409fdb934666e7fddd1a4e07b9e679d6f97fa3be276d22ecbe18",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-8d02b5b0226d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Olympus",
+                    "Rysy",
+                    "Grossglockner",
+                    "Gerlach Peak",
+                    "Matterhorn"
+                ],
+                "selectedCandidate": "Grossglockner",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Mount Olympus",
+                "inputBinding": [
+                    "f48ea7f5422620a75ae9995ffaa34a2abd1c90dd34c702a8a8aa04ddc86f31db",
+                    "c1dd652b492f99f8ff2e551f1de72b10b3801bfd48e4e5bee53298fcd2df8f0d",
+                    "09588cef9b1477ac0e939419a7b7b47150ec555a1ba01355493077355b52a989",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6921631b5338409fdb934666e7fddd1a4e07b9e679d6f97fa3be276d22ecbe18",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "43d172c124c888b6008e6725f4f6050430f753a2c8deec143d92142bb2404701"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rysy",
+                    "Grossglockner",
+                    "Mount Olympus",
+                    "Matterhorn",
+                    "Gerlach Peak"
+                ],
+                "selectedCandidate": "Mount Olympus",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05b",
+                "testId": "g4-8d02b5b0226d",
+                "expectedAnswer": "Mount Olympus",
+                "inputBinding": [
+                    "3823231ea9f03bcf11ea67191ef7a663b417e7f5367f78a17288f1eb92eb564a",
+                    "c1dd652b492f99f8ff2e551f1de72b10b3801bfd48e4e5bee53298fcd2df8f0d",
+                    "09588cef9b1477ac0e939419a7b7b47150ec555a1ba01355493077355b52a989",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6921631b5338409fdb934666e7fddd1a4e07b9e679d6f97fa3be276d22ecbe18",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7208fb36eeac50a35bcc9a87af080a7e91435ab7b49d6ba399f5c4b0e513ea66"
+            }
+        ]
+    }
+}

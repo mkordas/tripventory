@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1810",
+  "placeSha256": "4ac6679c22b3923205849bb7492dad8c9c6136e619bafb71dd3043e9f9c883c9",
+  "briefSha256": "e023064d4aa2ca8c6285863c7c87257c9a7937ce4d6a0c809066d6c8a9f2b456",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1810-001",
+    "rationale": "Qalaat al-Chakif, Beaufort Castle (1810-001) — Beaufort’s broken curtain follows the crest of one steep ridge."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chateau_de_Beaufort.jpg",
+      "title": "Chateau de Beaufort.jpg",
+      "author": "David Germain-Robin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chateau de Beaufort.jpg — David Germain-Robin, CC BY-SA 3.0",
+      "features": [
+        "deep scoop in the surviving high wall",
+        "battered lower masonry",
+        "rugged rocky spur"
+      ],
+      "representativeComponent": "Qalaat al-Chakif, Beaufort Castle (1810-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1810-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Beaufortcastle3.JPG",
+      "title": "Beaufortcastle3.JPG",
+      "author": "Eternalsleeper at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Beaufortcastle3.JPG — Eternalsleeper at English Wikipedia, Public Domain",
+      "features": [
+        "deep scoop in the surviving high wall",
+        "battered lower masonry",
+        "rugged rocky spur"
+      ],
+      "representativeComponent": "Qalaat al-Chakif, Beaufort Castle (1810-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1810-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_ruins_of_Beaufort_Castle_in_2022..jpg",
+      "title": "The ruins of Beaufort Castle in 2022..jpg",
+      "author": "ElysianEzryn",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The ruins of Beaufort Castle in 2022..jpg — ElysianEzryn, CC BY-SA 4.0",
+      "features": [
+        "battered lower masonry",
+        "rugged rocky spur"
+      ],
+      "representativeComponent": "Qalaat al-Chakif, Beaufort Castle (1810-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1810-001"
+    }
+  ]
+}

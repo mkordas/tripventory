@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-841",
+    "svgSha256": "16278c2f0b72074e7dc0dcfcd03b0b68f489465078819b33daffd33bea559760",
+    "placeSha256": "25652706559a67fdb58c5f6455ff06b26b70272a656c30f4175212be6bddfc0d",
+    "briefSha256": "1f612693c1147fa9bd6a615542db9b2bdd3c9f985a8efea09f890517118d031a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "17ecc81be1928b13b663f5f34d9d85c57aeb576496b02913c3e6cc6f5cb75762",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8337468982630273,
+        "nearestArtKey": "unesco-911",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "projecting angular stone bastion on a coastal slope",
+            "domed cylindrical sentry box",
+            "open water beside the walls"
+        ],
+        "notes": "The angular bastion projects down a coastal slope. A cylindrical lookout with a domed cap stands by the open water.",
+        "inputBinding": [
+            "16278c2f0b72074e7dc0dcfcd03b0b68f489465078819b33daffd33bea559760",
+            "25652706559a67fdb58c5f6455ff06b26b70272a656c30f4175212be6bddfc0d",
+            "1f612693c1147fa9bd6a615542db9b2bdd3c9f985a8efea09f890517118d031a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "17ecc81be1928b13b663f5f34d9d85c57aeb576496b02913c3e6cc6f5cb75762",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Trinidad and the Valley de los Ingenios",
+                    "Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba",
+                    "San Pedro de la Roca Castle, Santiago de Cuba",
+                    "Historic Centre of Camagüey",
+                    "Urban Historic Centre of Cienfuegos"
+                ],
+                "selectedCandidate": "San Pedro de la Roca Castle, Santiago de Cuba",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "San Pedro de la Roca Castle, Santiago de Cuba",
+                "inputBinding": [
+                    "16278c2f0b72074e7dc0dcfcd03b0b68f489465078819b33daffd33bea559760",
+                    "25652706559a67fdb58c5f6455ff06b26b70272a656c30f4175212be6bddfc0d",
+                    "1f612693c1147fa9bd6a615542db9b2bdd3c9f985a8efea09f890517118d031a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "17ecc81be1928b13b663f5f34d9d85c57aeb576496b02913c3e6cc6f5cb75762",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fad11c3586125462a220fe1bce711d7d1c81d8fc2a1e63fd774770495e05f18e"
+            }
+        ]
+    }
+}

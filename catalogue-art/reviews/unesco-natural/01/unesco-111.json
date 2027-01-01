@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-111",
+  "placeSha256": "22a83231f181522a7af2be02e8584b9c12e03ffbb262a77fb9b012580b1f90f0",
+  "briefSha256": "0ca4a0192c96ab5b1f95551f20a20997f151f714189a1c7618cddc9ae42b0b79",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sanetti_Plateau%2C_Ethiopia_%289995206716%29.jpg",
+      "title": "Sanetti Plateau, Ethiopia (9995206716).jpg",
+      "author": "Rod Waddington from Kergunyah, Australia",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Sanetti Plateau, Ethiopia (9995206716).jpg — Rod Waddington from Kergunyah, Australia, CC BY-SA 2.0",
+      "features": [
+        "low alpine scrub"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ethiopian_wolf_%28Canis_simensis_citernii%29.jpg",
+      "title": "Ethiopian wolf (Canis simensis citernii).jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ethiopian wolf (Canis simensis citernii).jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "long-muzzled Ethiopian wolf",
+        "upright ears and pale throat",
+        "low alpine scrub"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

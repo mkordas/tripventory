@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-varanasi-ghats",
+    "svgSha256": "ef59e1b55883034a45d35a83bf318c4d5cdda25402a553cd2fe0bb6eb030eb73",
+    "placeSha256": "3d99789333501e34f6344ea227b19d48285b0fb3f5e7265d76c7c98a6d76d46c",
+    "briefSha256": "64c3668931eba06fa7cc1cd11e49424820b6e2564c352468c73ecc40a39df018",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c825afeb729c93632f34f62462f6be56af2ddd7bbfafb909b594eb461263b4dd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7990867579908676,
+        "nearestArtKey": "sight-dubrovnik-old-town",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad stone stairways to the Ganges",
+            "stacked riverfront buildings",
+            "long narrow boats at the waterline"
+        ],
+        "notes": "Broad stone stairs widen to the river under stacked ochre buildings like the Ahilya and Darbhanga facades. Two long pointed boats sit along the waterline in front of the steps as in the Ahilya view.",
+        "inputBinding": [
+            "ef59e1b55883034a45d35a83bf318c4d5cdda25402a553cd2fe0bb6eb030eb73",
+            "3d99789333501e34f6344ea227b19d48285b0fb3f5e7265d76c7c98a6d76d46c",
+            "64c3668931eba06fa7cc1cd11e49424820b6e2564c352468c73ecc40a39df018",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c825afeb729c93632f34f62462f6be56af2ddd7bbfafb909b594eb461263b4dd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "cylindrical Dhamek Stupa with carved stone bands",
+                    "broad stone stairways to the Ganges",
+                    "tall pyramidal Mahabodhi brick tower",
+                    "clustered curvilinear sandstone shikhara towers of Kandariya Mahadeva",
+                    "long red brick monastery courtyard cells"
+                ],
+                "selectedCandidate": "broad stone stairways to the Ganges",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "broad stone stairways to the Ganges",
+                "inputBinding": [
+                    "ef59e1b55883034a45d35a83bf318c4d5cdda25402a553cd2fe0bb6eb030eb73",
+                    "3d99789333501e34f6344ea227b19d48285b0fb3f5e7265d76c7c98a6d76d46c",
+                    "64c3668931eba06fa7cc1cd11e49424820b6e2564c352468c73ecc40a39df018",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c825afeb729c93632f34f62462f6be56af2ddd7bbfafb909b594eb461263b4dd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5d771f44e872ccfea4d79e02a38c0c2b1b25ce54d374ce83af987e8173b45dba"
+            }
+        ]
+    }
+}

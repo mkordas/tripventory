@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-416",
+  "placeSha256": "36167e5f506d62623c64746b16a58cdf4d9ccccd99da47fd4bdc6ff9eb76440f",
+  "briefSha256": "b5c62723bd3ae18dc685684bb1fd1431106c7921ae27dfe0ff2434ae1cb419df",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_de_Puebla%2C_M%C3%A9xico%2C_2013-10-11%2C_DD_05.JPG",
+      "title": "Catedral de Puebla, México, 2013-10-11, DD 05.JPG",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Catedral de Puebla, México, 2013-10-11, DD 05.JPG — Diego Delso, CC BY-SA 3.0",
+      "features": [
+        "paired square towers with double tiers of twin arches",
+        "lower three-door front with raised round crest",
+        "paved forecourt"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_de_Puebla%2C_M%C3%A9xico%2C_2013-10-11%2C_DD_03.JPG",
+      "title": "Catedral de Puebla, México, 2013-10-11, DD 03.JPG",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Catedral de Puebla, México, 2013-10-11, DD 03.JPG — Diego Delso, CC BY-SA 3.0",
+      "features": [
+        "paired square towers with double tiers of twin arches",
+        "lower three-door front with raised round crest",
+        "paved forecourt"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

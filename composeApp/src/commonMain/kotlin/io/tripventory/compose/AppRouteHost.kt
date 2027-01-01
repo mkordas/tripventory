@@ -68,6 +68,7 @@ import io.tripventory.shared.domain.SavedFlightFilter
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.ui.platform.UriHandler
 import io.tripventory.compose.explore.ExploreStateStore
 import io.tripventory.compose.explore.ExploreSection
@@ -109,7 +110,7 @@ internal fun AppRouteHost(
     dashboardState: DashboardUiState,
     displayLanguage: UiLanguage,
     exploreStore: ExploreStateStore,
-    flightHistoryAvailability: FlightHistoryAvailability,
+    flightHistoryAvailabilityState: State<FlightHistoryAvailability>,
     funnelTelemetry: FunnelTelemetryController,
     briefingAccessAllowed: Boolean,
     briefingMutations: Set<String>,
@@ -162,6 +163,7 @@ internal fun AppRouteHost(
     showQuickCaptureState: MutableState<Boolean>,
     wrappedStudioOpenState: MutableState<Boolean>
 ) {
+    val flightHistoryAvailability by flightHistoryAvailabilityState
     var captureCheckInEntity by captureCheckInEntityState
     var captureFocus by captureFocusState
     var countryPrefsVersion by countryPrefsVersionState
@@ -497,8 +499,9 @@ internal fun AppRouteHost(
             val overviewAnchorModifier = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             } else Modifier
-            // Keep Overview and detail accessibility scrollers distinct so the DOM
-            // and canvas agree after navigation. Save disclosures per account.
+            // Browser Overview/detail scrollers need separate composition identities:
+            // a reused native offset can disagree with the restored canvas. Keep shared
+            // LazyListState and gestures outside; retain saveable items per account.
             androidx.compose.runtime.key(accountNamespace) {
             val scrollSurfaceState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             val scrollSurface = if (route == AppRoute.Overview || !platformNeedsOverviewSemanticsRebind()) "overview" else "other"
@@ -749,7 +752,7 @@ internal fun AppRouteHost(
                 } else if (flightHistory != null) {
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
-                        FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
+                        FlightHistoryHeader(state.savedFlights, flightHistoryAvailabilityState, showFlightEditor, showFlightTools, strings,
                             onRetry = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
                             onAddOrClose = {
                                 focus.clearFocus(force = true)
@@ -970,11 +973,7 @@ internal fun AppRouteHost(
                         onCountryChanged = { countryPrefsVersion++; overviewVisitRevision++ },
                     )
                 } else if (route is AppRoute.Explore && selectedDestination == AppDestination.EXPLORE) {
-                    item {
-                        androidx.compose.runtime.CompositionLocalProvider(
-                            io.tripventory.compose.explore.LocalDealsViewport provides Modifier.fillParentMaxHeight(0.86f)
-                        ) { placeContent(ExploreSection.MAP) }
-                    }
+                    dealsExploreItem(placeContent)
                 }
                 if (route is AppRoute.StampAlbum) item { placeContent(ExploreSection.ALBUM) }
                 geoNamesAttributionItem(route, selectedDestination, isCountryMemories, isOverviewPage,

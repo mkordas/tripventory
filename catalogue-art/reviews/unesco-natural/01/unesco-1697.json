@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1697",
+  "placeSha256": "ec5dcd5ac7af3bc51e11e64820ab3a483aa512979da4bc85240749adf84f04a9",
+  "briefSha256": "64061b2e23ec9831becd4e9eb5727047f3c870e79c0646a2aa09998d35a31c74",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Nyungwe forest canopy, property-wide wildlife symbol — The young chimp holds its perch among the leaves. UNESCO records eastern chimpanzees across the property."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RWA_4492.review_1_Rwanda_Chimp_Baby.jpg",
+      "title": "RWA 4492.review 1 Rwanda Chimp Baby.jpg",
+      "author": "Wookiemedia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "RWA 4492.review 1 Rwanda Chimp Baby.jpg — Wookiemedia, CC BY-SA 4.0",
+      "features": [
+        "young eastern chimpanzee seated on a branch",
+        "rounded ear and projecting muzzle",
+        "broad leaves around the perch"
+      ],
+      "representativeComponent": "Nyungwe forest canopy, property-wide wildlife symbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ibiti_birebire_bya_Nyungwe.jpg",
+      "title": "Ibiti birebire bya Nyungwe.jpg",
+      "author": "Alain Vick",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ibiti birebire bya Nyungwe.jpg — Alain Vick, CC BY-SA 4.0",
+      "features": [
+        "broad leaves around the perch"
+      ],
+      "representativeComponent": "Nyungwe forest canopy, property-wide wildlife symbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

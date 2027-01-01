@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="slate,ochre">
+  <g id="backdrop">
+    <path class="t-light" d="M3 71L15 63L77 62L93 69V79L73 88L34 90L4 81Z"/>
+    <path class="t-mid" d="M8 73L25 68L43 72L67 70L82 75L90 83L64 82L36 78Z"/>
+    <path class="t-ink" d="M9 77L55 74L36 77L19 80Z M51 83L80 81L68 85Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-shade" d="M13 66V36L49 43L68 32V70Z"/>
+    <path class="t-ink" d="M6 72V17L11 19V15L15 17V14L20 16V13L24 15V70Z"/>
+    <path class="t-mid" d="M19 16L26 19V16L29 18V66L19 70Z"/>
+    <path class="t-ink" d="M40 68V39L45 35L47 28L51 30L55 27L60 32V67Z M63 72V32L73 27V31L78 26L89 28V77Z"/>
+    <path class="t-shade" d="M80 29L89 28V77L80 75Z"/>
+    <path class="t-ink" d="M56 72V35H74V74Z"/>
+    <path class="t-a1" d="M54 37L59 17L64 36Z M65 36L70 15L75 34Z"/>
+    <path class="t-paper" d="M59 73V55Q59 50 64 45Q69 50 69 55V73Z M45 69V50Q45 45 50 40Q55 45 55 50V69Z M75 73V42Q75 39 78 36Q81 39 81 42V73Z M83 74V38Q83 36 85 34Q87 36 87 38V74Z"/>
+    <path class="t-light" d="M30 66V51Q30 48 33 45Q36 48 36 51V66Z M37 66V52Q37 49 40 46Q43 49 43 52V66Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-paper" d="M12 48H15V54H12Z M11 28H14V32H11Z M22 31H24V37H22Z M22 50H24V55H22Z"/>
+    <path class="t-mid" d="M5 21L19 19L30 21L27 25L17 23L8 25Z M54 36H75L73 39H56Z"/>
+    <path class="t-ink" d="M27 42V35L30 36V40L33 41V37L36 38V41L39 42V38L41 39V44Z M55 55V34L61 36V56Z M68 54V35L74 33V54Z"/>
+    <path class="t-shade" d="M57 36L60 37V49L57 51Z M69 36H72V50L69 53Z"/>
+    <path class="t-mid" d="M47 68V54Q47 51 50 48Q53 51 53 54V68Z M61 73V57Q61 54 64 51Q67 54 67 57V73Z"/>
+    <path class="t-paper" d="M48 62Q50 57 52 62V69H48Z M62 67Q64 61 66 67V73H62Z"/>
+    <path class="t-a1" d="M6 72L28 66L38 68L24 71L7 75Z M38 68L69 70L91 76L70 74Z"/>
+    <path class="t-shade" d="M9 59H13V66H9Z M16 40H18V45H16Z M80 42L85 45L84 48L80 46Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a2" d="M55 35L59 18L60 33Z M66 34L70 16L71 32Z M44 39L48 32L54 33L47 35Z"/>
+  </g>
+</svg>

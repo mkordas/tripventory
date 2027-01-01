@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1525",
+    "svgSha256": "7dfb4357658e5479becbea461dfed60499bd26f0c6ab2fd41f72bd45c5fdb7d0",
+    "placeSha256": "b27c2727a2fec7e8e63241b120f23c9f5302f75dad8dbd18af29bf869c9a6d44",
+    "briefSha256": "d979eb2c4823bf80e24244f46459a6149e6f8c9d1cc1444735af6409ab9f7fb6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b9c6a2900c8bd2c6c5553578c2552b5e8b037fa1738b6ae0de8e35dfd57c19b1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8045112781954887,
+        "nearestArtKey": "unesco-417",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single dark tiered bulb over a white church with ornate gable crests",
+            "low long annex",
+            "white enclosure above the water"
+        ],
+        "notes": "One tiered bulb rises above clustered white gable crests. A low annex extends left inside a pale enclosure above the water.",
+        "inputBinding": [
+            "7dfb4357658e5479becbea461dfed60499bd26f0c6ab2fd41f72bd45c5fdb7d0",
+            "b27c2727a2fec7e8e63241b120f23c9f5302f75dad8dbd18af29bf869c9a6d44",
+            "d979eb2c4823bf80e24244f46459a6149e6f8c9d1cc1444735af6409ab9f7fb6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b9c6a2900c8bd2c6c5553578c2552b5e8b037fa1738b6ae0de8e35dfd57c19b1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Astronomical Observatories of Kazan Federal University",
+                    "Bolgar Historical and Archaeological Complex",
+                    "Historic and Architectural Complex of the Kazan Kremlin",
+                    "Assumption Cathedral and Monastery of the town-island of Sviyazhsk",
+                    "White Monuments of Vladimir and Suzdal"
+                ],
+                "selectedCandidate": "Assumption Cathedral and Monastery of the town-island of Sviyazhsk",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Assumption Cathedral and Monastery of the town-island of Sviyazhsk",
+                "inputBinding": [
+                    "7dfb4357658e5479becbea461dfed60499bd26f0c6ab2fd41f72bd45c5fdb7d0",
+                    "b27c2727a2fec7e8e63241b120f23c9f5302f75dad8dbd18af29bf869c9a6d44",
+                    "d979eb2c4823bf80e24244f46459a6149e6f8c9d1cc1444735af6409ab9f7fb6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b9c6a2900c8bd2c6c5553578c2552b5e8b037fa1738b6ae0de8e35dfd57c19b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "45e979a5f93cac1f096f401e5ee0a6be6ca6086ba8034c7854398fa136e06ad6"
+            }
+        ]
+    }
+}

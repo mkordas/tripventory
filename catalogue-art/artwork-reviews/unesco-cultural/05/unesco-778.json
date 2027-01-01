@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-778",
+    "svgSha256": "d490ea63205f60f2c322647ad9fe393aae0cf8a592f278c54a64ce0904ea0fee",
+    "placeSha256": "ee98160c9d5d74ad7bd1a65e4e27e6abef8d8228ed899c586fcabe008212ee6d",
+    "briefSha256": "301f91f1219a5fcd0306c0135d28a88b5a1d43ec35c33f9af7245f3d522321a9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6926225c64412777d163a78b1f4109ee70dc003bc4253944dedabba271988be7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8153526970954357,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "blunt wooded cliff above a deep cleft",
+            "mist curling across the gap",
+            "steep nearer forested shoulder"
+        ],
+        "notes": "A blunt cliff with a wooded crown rises at left above a bank of cloud. Narrow curls of mist cross the cleft behind the steep green shoulder sweeping up to the right.",
+        "inputBinding": [
+            "d490ea63205f60f2c322647ad9fe393aae0cf8a592f278c54a64ce0904ea0fee",
+            "ee98160c9d5d74ad7bd1a65e4e27e6abef8d8228ed899c586fcabe008212ee6d",
+            "301f91f1219a5fcd0306c0135d28a88b5a1d43ec35c33f9af7245f3d522321a9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6926225c64412777d163a78b1f4109ee70dc003bc4253944dedabba271988be7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-1e4f58a47142",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jingdezhen Handicraft Porcelain Industry Sites",
+                    "Ancient Villages in Southern Anhui – Xidi and Hongcun",
+                    "Mount Wuyi",
+                    "Mount Huangshan",
+                    "Lushan National Park"
+                ],
+                "selectedCandidate": "Mount Wuyi",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "Lushan National Park",
+                "inputBinding": [
+                    "8d1138d116b138dcd6d84f3e04c5b5152e510382cb01d04729512a9b6ff020bb",
+                    "ee98160c9d5d74ad7bd1a65e4e27e6abef8d8228ed899c586fcabe008212ee6d",
+                    "301f91f1219a5fcd0306c0135d28a88b5a1d43ec35c33f9af7245f3d522321a9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6926225c64412777d163a78b1f4109ee70dc003bc4253944dedabba271988be7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cec7624763a1aec0fcb3052ccc0ee0dbaa6667ca4fc3a343029d96e2dc5b7701"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient Villages in Southern Anhui – Xidi and Hongcun",
+                    "Mount Wuyi",
+                    "Lushan National Park",
+                    "Mount Huangshan",
+                    "Jingdezhen Handicraft Porcelain Industry Sites"
+                ],
+                "selectedCandidate": "Ancient Villages in Southern Anhui – Xidi and Hongcun",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13b",
+                "testId": "g4-e9c7adc9b02a",
+                "expectedAnswer": "Lushan National Park",
+                "inputBinding": [
+                    "d779d711ca86dcaf995b38c08c85029a45096fbb51a390a5732d903bbe2cdeaa",
+                    "ee98160c9d5d74ad7bd1a65e4e27e6abef8d8228ed899c586fcabe008212ee6d",
+                    "301f91f1219a5fcd0306c0135d28a88b5a1d43ec35c33f9af7245f3d522321a9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6926225c64412777d163a78b1f4109ee70dc003bc4253944dedabba271988be7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a32f727388966eaeb05084315999b48907cddf9c2708d5a83a0ae6986eccb733"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lushan National Park",
+                    "Mount Huangshan",
+                    "Ancient Villages in Southern Anhui – Xidi and Hongcun",
+                    "Jingdezhen Handicraft Porcelain Industry Sites",
+                    "Mount Wuyi"
+                ],
+                "selectedCandidate": "Lushan National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13d",
+                "testId": "g4-1e4f58a47142",
+                "expectedAnswer": "Lushan National Park",
+                "inputBinding": [
+                    "d490ea63205f60f2c322647ad9fe393aae0cf8a592f278c54a64ce0904ea0fee",
+                    "ee98160c9d5d74ad7bd1a65e4e27e6abef8d8228ed899c586fcabe008212ee6d",
+                    "301f91f1219a5fcd0306c0135d28a88b5a1d43ec35c33f9af7245f3d522321a9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6926225c64412777d163a78b1f4109ee70dc003bc4253944dedabba271988be7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "41eaf1ccb04049a5b1eac4c8d3226f6b73efeee7abb261310a18ee818a14d105"
+            }
+        ]
+    }
+}

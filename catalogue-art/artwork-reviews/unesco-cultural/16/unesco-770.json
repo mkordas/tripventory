@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-770",
+    "svgSha256": "96d3240eba2b4f406158a7c7b391ec5e59bffbf59ad4345c949621397eae0c1d",
+    "placeSha256": "8c711de3692f913a66642adb7d62ca31fc4bbd83196fa4f1d5c1c373825f3db3",
+    "briefSha256": "43b5724c4efe21ff815c57b18b942f0e2348fca0cd61def3632003a1fc19fba4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "83452c287911972cbbe831598d9ac6fd9476d3b736f40f02ad321a6a56678a1e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8272138228941684,
+        "nearestArtKey": "unesco-1744",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped spill of water down a narrow lock",
+            "paired upper gates",
+            "flanking masonry walls"
+        ],
+        "notes": "Two braced gate leaves close the narrow head. Water falls over successive lips between widening masonry walls.",
+        "inputBinding": [
+            "96d3240eba2b4f406158a7c7b391ec5e59bffbf59ad4345c949621397eae0c1d",
+            "8c711de3692f913a66642adb7d62ca31fc4bbd83196fa4f1d5c1c373825f3db3",
+            "43b5724c4efe21ff815c57b18b942f0e2348fca0cd61def3632003a1fc19fba4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "83452c287911972cbbe831598d9ac6fd9476d3b736f40f02ad321a6a56678a1e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Fortified City of Carcassonne",
+                    "Routes of Santiago de Compostela in France",
+                    "Episcopal City of Albi",
+                    "Canal du Midi",
+                    "Royal Capetian Fortresses of Languedoc"
+                ],
+                "selectedCandidate": "Canal du Midi",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Canal du Midi",
+                "inputBinding": [
+                    "96d3240eba2b4f406158a7c7b391ec5e59bffbf59ad4345c949621397eae0c1d",
+                    "8c711de3692f913a66642adb7d62ca31fc4bbd83196fa4f1d5c1c373825f3db3",
+                    "43b5724c4efe21ff815c57b18b942f0e2348fca0cd61def3632003a1fc19fba4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "83452c287911972cbbe831598d9ac6fd9476d3b736f40f02ad321a6a56678a1e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c186525f0f7097bc93316331b3f0d8338ef7815f0812c30c12bd527107d1c6c8"
+            }
+        ]
+    }
+}

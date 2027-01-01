@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1369",
+    "svgSha256": "ef57c7ef8528c5001d4bed9c1a05a562c79a7fd323e0afe97c7624a47d30590e",
+    "placeSha256": "421fd30ec56fac9de08e00fc033f1b0d9a9072d20b53aa6b825363c5db5ecd4b",
+    "briefSha256": "9d957c22de3f8fd9f56ae57988f8a0375ea5df6ddf6bbd8b9957911614b2d7f8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5e0ea40019987f023ea4538b6262bf2dce56fb44d523a46467220a1d2a0c7e9c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6377358490566037,
+        "nearestArtKey": "unesco-1619",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad blunt whale shark head",
+            "rows of pale spots and gill slits",
+            "tall crescent tail"
+        ],
+        "notes": "Blunt head, pale spot rows, dark vertical gill slits and a tall asymmetric crescent tail are visible.",
+        "inputBinding": [
+            "ef57c7ef8528c5001d4bed9c1a05a562c79a7fd323e0afe97c7624a47d30590e",
+            "421fd30ec56fac9de08e00fc033f1b0d9a9072d20b53aa6b825363c5db5ecd4b",
+            "9d957c22de3f8fd9f56ae57988f8a0375ea5df6ddf6bbd8b9957911614b2d7f8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5e0ea40019987f023ea4538b6262bf2dce56fb44d523a46467220a1d2a0c7e9c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Purnululu National Park",
+                    "Shark Bay, Western Australia",
+                    "Ningaloo Coast",
+                    "Kakadu National Park",
+                    "Australian Fossil Mammal Sites (Riversleigh / Naracoorte)"
+                ],
+                "selectedCandidate": "Ningaloo Coast",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Ningaloo Coast",
+                "inputBinding": [
+                    "ef57c7ef8528c5001d4bed9c1a05a562c79a7fd323e0afe97c7624a47d30590e",
+                    "421fd30ec56fac9de08e00fc033f1b0d9a9072d20b53aa6b825363c5db5ecd4b",
+                    "9d957c22de3f8fd9f56ae57988f8a0375ea5df6ddf6bbd8b9957911614b2d7f8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5e0ea40019987f023ea4538b6262bf2dce56fb44d523a46467220a1d2a0c7e9c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5ea26a545f550c34589e8bd4a3e2868c8511e9adc8772e7b0f0e3187c0e3736b"
+            }
+        ]
+    }
+}

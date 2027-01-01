@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-137",
+  "placeSha256": "1024e2ac4beb9b4cde85f68b2f2cf921117ff3ef09d7343454cc54d40b95cf00",
+  "briefSha256": "2765bec43f3b67d66ddad0f45f4b4fd2ca2af00d8566a0719df12d4ca88d6218",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kbnpsilverbackandchild_0.5.jpg",
+      "title": "Kbnpsilverbackandchild 0.5.jpg",
+      "author": "Kbnp",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kbnpsilverbackandchild 0.5.jpg — Kbnp, CC BY-SA 3.0",
+      "features": [
+        "high crown and heavy brow",
+        "wide flat nose above the broad mouth",
+        "great rounded shoulders framed by leaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eastern_lowland_gorilla.jpg",
+      "title": "Eastern lowland gorilla.jpg",
+      "author": "Joe McKenna from San Diego, California",
+      "licence": "CC BY 2.0",
+      "attribution": "Eastern lowland gorilla.jpg — Joe McKenna from San Diego, California, CC BY 2.0",
+      "features": [
+        "high crown and heavy brow",
+        "wide flat nose above the broad mouth",
+        "great rounded shoulders framed by leaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

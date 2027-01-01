@@ -1,0 +1,154 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-817",
+    "svgSha256": "138761147565b7f4273cdd9f78d2be9eac3ea3c78d78bb0c863c84966526bd53",
+    "placeSha256": "9a4cb1e54ac81a9ea85f4956fcfeb5f59b4c570ff78d6553cac7d5e5a6175933",
+    "briefSha256": "2920b9236696897600a9356c45ea1bcaaee020ab1a0ac7bf96410323abdffb14",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b9ca29052a5f58fcf90960aea44bb603003576d3e85687a2ae056e9ce890541b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8337182448036952,
+        "nearestArtKey": "unesco-1503",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curving crenellated stone enclosure",
+            "round-headed passage",
+            "two tiers of flared pavilion roofs"
+        ],
+        "notes": "The round arch sits at the left of the oblique view. Narrow slits recede around the curved stone enclosure to the right, with crenellations below two tiers of upturned pavilion eaves.",
+        "inputBinding": [
+            "138761147565b7f4273cdd9f78d2be9eac3ea3c78d78bb0c863c84966526bd53",
+            "9a4cb1e54ac81a9ea85f4956fcfeb5f59b4c570ff78d6553cac7d5e5a6175933",
+            "2920b9236696897600a9356c45ea1bcaaee020ab1a0ac7bf96410323abdffb14",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b9ca29052a5f58fcf90960aea44bb603003576d3e85687a2ae056e9ce890541b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17e",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f5f5691538d2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "curving crenellated stone enclosure",
+                    "single tiled pavilion above a round arch",
+                    "wide raised Korean throne hall with a prominent double-tier tiled roof",
+                    "two tiers of flared tiled eaves",
+                    "very long single roof over the shrine hall"
+                ],
+                "selectedCandidate": "single tiled pavilion above a round arch",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "curving crenellated stone enclosure",
+                "inputBinding": [
+                    "cefb3552609a2797b9dd2a5924764025243464753fb1878276fa25eeff0bc2c6",
+                    "9a4cb1e54ac81a9ea85f4956fcfeb5f59b4c570ff78d6553cac7d5e5a6175933",
+                    "2920b9236696897600a9356c45ea1bcaaee020ab1a0ac7bf96410323abdffb14",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b9ca29052a5f58fcf90960aea44bb603003576d3e85687a2ae056e9ce890541b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ef5fc8b02c4b2574cca36d79efbc63e0f570e203339c298de25d040dac347499"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wide raised Korean throne hall with a prominent double-tier tiled roof",
+                    "two tiers of flared tiled eaves",
+                    "curving crenellated stone enclosure",
+                    "very long single roof over the shrine hall",
+                    "single tiled pavilion above a round arch"
+                ],
+                "selectedCandidate": "two tiers of flared tiled eaves",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17b",
+                "testId": "g4-749beef4f0fa",
+                "expectedAnswer": "curving crenellated stone enclosure",
+                "inputBinding": [
+                    "f11f457cdab41575e714437cf1d658a169e8cb72e2ef30863c744d4f85a663ad",
+                    "9a4cb1e54ac81a9ea85f4956fcfeb5f59b4c570ff78d6553cac7d5e5a6175933",
+                    "2920b9236696897600a9356c45ea1bcaaee020ab1a0ac7bf96410323abdffb14",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b9ca29052a5f58fcf90960aea44bb603003576d3e85687a2ae056e9ce890541b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e69a1833430201260d0fdfa8fd00c8860132e8df323f14db883ca491c5155523"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single tiled pavilion above a round arch",
+                    "wide raised Korean throne hall with a prominent double-tier tiled roof",
+                    "two tiers of flared tiled eaves",
+                    "curving crenellated stone enclosure",
+                    "very long single roof over the shrine hall"
+                ],
+                "selectedCandidate": "single tiled pavilion above a round arch",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17c",
+                "testId": "g4-c09c1893f371",
+                "expectedAnswer": "curving crenellated stone enclosure",
+                "inputBinding": [
+                    "66b6e56db2fd579e0b5bbf522b28da5164e3a0fa56032d0b31ee40f422decf09",
+                    "9a4cb1e54ac81a9ea85f4956fcfeb5f59b4c570ff78d6553cac7d5e5a6175933",
+                    "2920b9236696897600a9356c45ea1bcaaee020ab1a0ac7bf96410323abdffb14",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b9ca29052a5f58fcf90960aea44bb603003576d3e85687a2ae056e9ce890541b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "de8e125c59ee77893741950e24cada8215e0675b700950d36bd0c94b905be102"
+            },
+            {
+                "attemptNumber": 4,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "curving crenellated stone enclosure",
+                    "very long single roof over the shrine hall",
+                    "single tiled pavilion above a round arch",
+                    "two tiers of flared tiled eaves",
+                    "wide raised Korean throne hall with a prominent double-tier tiled roof"
+                ],
+                "selectedCandidate": "curving crenellated stone enclosure",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17e",
+                "testId": "g4-f5f5691538d2",
+                "expectedAnswer": "curving crenellated stone enclosure",
+                "inputBinding": [
+                    "138761147565b7f4273cdd9f78d2be9eac3ea3c78d78bb0c863c84966526bd53",
+                    "9a4cb1e54ac81a9ea85f4956fcfeb5f59b4c570ff78d6553cac7d5e5a6175933",
+                    "2920b9236696897600a9356c45ea1bcaaee020ab1a0ac7bf96410323abdffb14",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b9ca29052a5f58fcf90960aea44bb603003576d3e85687a2ae056e9ce890541b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cc58f30b5ae0ed2e76a4f3566960cc8e14d6f14d36a57af1405a0bd7c134908f"
+            }
+        ]
+    }
+}

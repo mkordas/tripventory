@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1611",
+  "placeSha256": "f918522da6d9f2e8d2fd63384cec77e92e38d94e558382d21896d85f0919b840",
+  "briefSha256": "b7cdfd2a8560ed2414b4cd4a7f48fd96a19e972c3042a84d8d64146c60f31bc9",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Len%C3%A7%C3%B3is_Maranhenses_2018.jpg",
+      "title": "Lençóis Maranhenses 2018.jpg",
+      "author": "Julius Dadalti",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lençóis Maranhenses 2018.jpg — Julius Dadalti, CC BY-SA 4.0",
+      "features": [
+        "sweeping pale sand crescents",
+        "irregular lagoons between dune horns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Parque_Nacional_dos_Len%C3%A7%C3%B3is_Maranhenses_Paulo_Cattelan_%2803%29.jpg",
+      "title": "Parque Nacional dos Lençóis Maranhenses Paulo Cattelan (03).jpg",
+      "author": "Paulo Cattelan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Parque Nacional dos Lençóis Maranhenses Paulo Cattelan (03).jpg — Paulo Cattelan, CC BY-SA 4.0",
+      "features": [
+        "sweeping pale sand crescents",
+        "irregular lagoons between dune horns",
+        "steep shaded slip faces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:LENCOIS_01.jpg",
+      "title": "LENCOIS 01.jpg",
+      "author": "AUGUSTO PESSOA",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "LENCOIS 01.jpg — AUGUSTO PESSOA, CC BY-SA 3.0",
+      "features": [
+        "sweeping pale sand crescents",
+        "steep shaded slip faces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

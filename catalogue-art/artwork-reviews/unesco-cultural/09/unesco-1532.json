@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1532",
+    "svgSha256": "e0b8d7ed24c7acedc81226505abac9fee8754c377a012a54b23c0b8a3ad6b0b5",
+    "placeSha256": "a0f0c0ed0ef18419992e38c65e90e82a237c02cae957c0f1b86d5ee7235601a5",
+    "briefSha256": "ca30910721511589727ee8798c2e6ffdd7ef0f851110a612aaaadafee616cbca",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4cfd06923a7105abc8d6fd9ee6c692dc22c459d0707708b8b81c7f9d30f3066d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7962466487935657,
+        "nearestArtKey": "unesco-1440",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tapering brick tower with eroded crown",
+            "deep narrow doorway with carved lintel",
+            "short entrance steps"
+        ],
+        "notes": "Short steps lead into a recessed dark doorway below a patterned lintel. The brickwork narrows unevenly to a broken, overgrown top.",
+        "inputBinding": [
+            "e0b8d7ed24c7acedc81226505abac9fee8754c377a012a54b23c0b8a3ad6b0b5",
+            "a0f0c0ed0ef18419992e38c65e90e82a237c02cae957c0f1b86d5ee7235601a5",
+            "ca30910721511589727ee8798c2e6ffdd7ef0f851110a612aaaadafee616cbca",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4cfd06923a7105abc8d6fd9ee6c692dc22c459d0707708b8b81c7f9d30f3066d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Temple Zone of Sambor Prei Kuk, Archaeological Site of Ancient Ishanapura",
+                    "Cambodian Memorial Sites: From centres of repression to places of peace and reflection",
+                    "Temple of Preah Vihear",
+                    "Koh Ker: Archaeological Site of Ancient Lingapura or Chok Gargyar",
+                    "Angkor Wat"
+                ],
+                "selectedCandidate": "Temple Zone of Sambor Prei Kuk, Archaeological Site of Ancient Ishanapura",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Temple Zone of Sambor Prei Kuk, Archaeological Site of Ancient Ishanapura",
+                "inputBinding": [
+                    "e0b8d7ed24c7acedc81226505abac9fee8754c377a012a54b23c0b8a3ad6b0b5",
+                    "a0f0c0ed0ef18419992e38c65e90e82a237c02cae957c0f1b86d5ee7235601a5",
+                    "ca30910721511589727ee8798c2e6ffdd7ef0f851110a612aaaadafee616cbca",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4cfd06923a7105abc8d6fd9ee6c692dc22c459d0707708b8b81c7f9d30f3066d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4650ee1a240eae039a8efc1568e96bdf8dadd4f3778ce6c5c2006b1796eb1354"
+            }
+        ]
+    }
+}

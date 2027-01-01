@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-azores-sao-miguel",
+  "placeSha256": "1732f7ce46f72e60470dab580059e04a4d8eba593017c59980d3cd53491cde22",
+  "briefSha256": "8e58c1726f2fababa6eab2fd8673ad6e066d4253e6873973715a863d5fefcaab",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/peaks6",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Seven_Cities_Lake_-_Azores_%28220320067%29.jpg",
+      "title": "Seven Cities Lake - Azores (220320067).jpg",
+      "author": "Mário Diogo from Portugal",
+      "licence": "CC BY 2.0",
+      "attribution": "Seven Cities Lake - Azores (220320067).jpg — Mário Diogo from Portugal, CC BY 2.0",
+      "features": [
+        "twin crater lakes",
+        "narrow crossing",
+        "green caldera rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lagoa_das_Sete_Cidades3.jpg",
+      "title": "Lagoa das Sete Cidades3.jpg",
+      "author": "Lacobrigo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lagoa das Sete Cidades3.jpg — Lacobrigo, CC BY-SA 4.0",
+      "features": [
+        "twin crater lakes",
+        "green caldera rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sete_Cidades_%28panorama%29.JPG",
+      "title": "Sete Cidades (panorama).JPG",
+      "author": "Maros M r a z (Maros)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sete Cidades (panorama).JPG — Maros M r a z (Maros), CC BY-SA 3.0",
+      "features": [
+        "twin crater lakes",
+        "green caldera rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
