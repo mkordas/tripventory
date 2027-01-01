@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-831",
+  "placeSha256": "d35d89d95958126d4e78c1a915af8117fad187154b7475d732c2edec916a57f2",
+  "briefSha256": "908ddd6c3be679eb19ceadd5b4948891d5757cd188eab4d5944223f9cc29f831",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Agrigent_BW_2012-10-07_12-52-27.JPG",
+      "title": "Agrigent BW 2012-10-07 12-52-27.JPG",
+      "author": "Berthold Werner",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Agrigent BW 2012-10-07 12-52-27.JPG — Berthold Werner, CC BY-SA 3.0",
+      "features": [
+        "six Doric columns beneath a shallow pediment",
+        "long side colonnade receding to the left",
+        "stepped stone podium"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_of_Concordia%2C_Agrigento_BW_2012-10-07_13-09-13.jpg",
+      "title": "Temple of Concordia, Agrigento BW 2012-10-07 13-09-13.jpg",
+      "author": "Berthold Werner",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Temple of Concordia, Agrigento BW 2012-10-07 13-09-13.jpg — Berthold Werner, CC BY-SA 3.0",
+      "features": [
+        "six Doric columns beneath a shallow pediment",
+        "long side colonnade receding to the left",
+        "stepped stone podium"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Agrigento-Tempio_della_Concordia01.JPG",
+      "title": "Agrigento-Tempio della Concordia01.JPG",
+      "author": "Evan Erickson",
+      "licence": "Public Domain",
+      "attribution": "Agrigento-Tempio della Concordia01.JPG — Evan Erickson, Public domain",
+      "features": [
+        "six Doric columns beneath a shallow pediment",
+        "long side colonnade receding to the left",
+        "stepped stone podium"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

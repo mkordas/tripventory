@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1042",
+    "svgSha256": "0b14fd1cdffbc0d5282553fe48d7b1892293a83c8e7b7378e7eb70a40b961183",
+    "placeSha256": "a31b418a64403934b17d6ad2b9fec62d11a79eade9ca17afba99299ce058118c",
+    "briefSha256": "4d81061dfb73ee562b6393e3cc9178b6e6728877cdd7e1d0410104825cacfc99",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d2c93aabd8fe70a73f761e98d5bb2f57adebb87c9f650c966edd0ccf0aa1dea0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8275862068965517,
+        "nearestArtKey": "sight-ben-nevis",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "projecting stone sea wall beneath a red pointed belfry",
+            "low flat roofs behind the parapet",
+            "waves at the foot of the wall"
+        ],
+        "notes": "White waves break against the projecting seawall below flat roofs and the pointed red cap of the belfry.",
+        "inputBinding": [
+            "0b14fd1cdffbc0d5282553fe48d7b1892293a83c8e7b7378e7eb70a40b961183",
+            "a31b418a64403934b17d6ad2b9fec62d11a79eade9ca17afba99299ce058118c",
+            "4d81061dfb73ee562b6393e3cc9178b6e6728877cdd7e1d0410104825cacfc99",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d2c93aabd8fe70a73f761e98d5bb2f57adebb87c9f650c966edd0ccf0aa1dea0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Biblical Tels - Megiddo, Hazor, Beer Sheba",
+                    "Necropolis of Bet She’arim: A Landmark of Jewish Renewal",
+                    "Old City of Acre",
+                    "Bahá’i Holy Places in Haifa and the Western Galilee",
+                    "Sites of Human Evolution at Mount Carmel: The Nahal Me’arot / Wadi el-Mughara Caves"
+                ],
+                "selectedCandidate": "Old City of Acre",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Old City of Acre",
+                "inputBinding": [
+                    "0b14fd1cdffbc0d5282553fe48d7b1892293a83c8e7b7378e7eb70a40b961183",
+                    "a31b418a64403934b17d6ad2b9fec62d11a79eade9ca17afba99299ce058118c",
+                    "4d81061dfb73ee562b6393e3cc9178b6e6728877cdd7e1d0410104825cacfc99",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d2c93aabd8fe70a73f761e98d5bb2f57adebb87c9f650c966edd0ccf0aa1dea0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "659c9250d62ed6de9dfeb20fe2decfc1d745115f7fdcf02ddd65ff67562a9922"
+            }
+        ]
+    }
+}
