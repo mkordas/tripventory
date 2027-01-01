@@ -421,7 +421,7 @@ internal fun CountryEssentialsSection(
         } }
 
         val legs = if (arrival) emptyList() else mobileItinerary(directory)
-            .dropWhile { it.stop.key != profile.mapKey }.connectedJourney()
+            .dropWhile { it.transit || it.stop.key != profile.mapKey }.connectedJourney()
         val selectedMobile = if (legs.isEmpty()) mobile else plannedMobileState(legs, mobile.cache)
         val localZone = directory.countries.find { it.key == profile.mapKey }?.zone
         MobileDataCard(

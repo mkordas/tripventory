@@ -10,7 +10,7 @@ import kotlinx.datetime.*
 import kotlin.time.Instant
 import kotlin.time.Clock
 
-internal data class MobileLeg(val flight: SavedFlightOption, val stop: DataRequest, val city: String?)
+internal data class MobileLeg(val flight: SavedFlightOption, val stop: DataRequest, val city: String?, val transit: Boolean)
 
 /** Require an unambiguous country. A nearby coastline is not evidence of island coverage. */
 @Composable
@@ -35,12 +35,13 @@ internal fun mobileItinerary(directory: TravellerDirectory): List<MobileLeg> {
                     if (arrival < Clock.System.now()) return@runCatching null
                     val next = legs.getOrNull(i + 1)?.takeIf { it.originIata == code }
                     val departure = next?.scheduledDepartureInstant?.let { Instant.parse(it) }
-                    if (departure != null && (departure - arrival).inWholeMinutes <= 360) return@runCatching null
+                    if (departure != null && departure <= arrival) return@runCatching null
+                    val transit = departure != null && (departure - arrival).inWholeMinutes <= 360
                     val first = arrival.toLocalDateTime(zone).date
                     val days = departure?.let { first.daysUntil(it.toLocalDateTime(zone).date) + 1 } ?: 3
                     val hour = arrival.epochSeconds / 3600
                     MobileLeg(flight, DataRequest(country.key, days, 1, hour, localDay = first,
-                        endHour = departure?.let { (it.epochSeconds + 3599) / 3600 }), airport.cityName)
+                        endHour = departure?.let { (it.epochSeconds + 3599) / 3600 }), airport.cityName, transit)
                 }.getOrNull()
             }
         }.value
@@ -72,6 +73,7 @@ internal fun PlannedMobileData(flight: SavedFlightOption, cache: io.tripventory.
 
 /** Never append an unrelated future journey to the current purchase decision. */
 internal fun List<MobileLeg>.connectedJourney(): List<MobileLeg> {
+    if (firstOrNull()?.transit == true) return emptyList()
     val home = firstOrNull()?.flight?.originIata ?: return take(1)
     val result = mutableListOf<MobileLeg>()
     for (leg in this) {
@@ -84,5 +86,5 @@ internal fun List<MobileLeg>.connectedJourney(): List<MobileLeg> {
         }
         result.add(leg)
     }
-    return result
+    return result.filterNot { it.transit }
 }
