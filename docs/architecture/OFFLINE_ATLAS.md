@@ -33,6 +33,7 @@ A quiet night atlas. First the eye finds the country, its main cities and the tr
 - Green, amber, gold and indigo belong to the traveller. Nothing on the ground uses them at full strength. City lights are the one warm exception.
 - A river at rest is calm water with a hint of its own colour and no glow. It comes up over most of a zoom step (`riverPresence`). That is about attention only and does not change its width.
 - A visited river is a band of its own colour with a fine bright thread, a dark seam and a narrow glow. A GPS track is a plain line, a flight a golden or dashed one. Both are drawn above it.
+- The shore is one fine line without a halo. The shelf is in the painted sea floor.
 - Order of names: countries, seas, capitals and big cities, airports, towns, landscapes. Each landscape name appears once.
 - Airports are a small grey aircraft from zoom 6.2. From zoom 9 their runways stand for them.
 - Three versions were compared with the same data and cameras (Poland, Alps, Cyclades, Tokyo): one with flat relief and faint lights, one with strong relief and broad lights, and this one. The first lost the cities, the second covered Silesia and Lombardy with a yellow stain.
@@ -40,6 +41,8 @@ A quiet night atlas. First the eye finds the country, its main cities and the tr
 ## Rules
 
 - `AtlasPlan` chooses the tiles. Pictures share the memory budget of all maps (`mapImages`). When live map tiles cover the whole view, `MapCameraState.covered` is set and the atlas keeps only a coarse picture.
+- Lines are kept in small parts (`AtlasPart`). Only parts in view are drawn, without points closer than about 0.8 dp. A whole tile in full detail took six times as long.
+- In a browser the tiles come over the network. A tile that could not be fetched is asked for again when the view changes or the connection returns. A broken one is read once.
 - Until the atlas is read, or if it cannot be read, the flat drawing of the countries is shown.
 - Rivers and lakes have the colour people know them by: clear blue, lowland green, alpine emerald, milky rock flour, silt, loess yellow, blackwater brown or the rose of salt lakes. `scripts/data/water-tones.json` lists them. It is a painter's choice after the commonly known look, not a measurement, and waters that are not listed are blue. Borders are cool grey so that no silty river looks like one.
 - Rivers have a natural width that grows from source to mouth: `w = 7.2 * sqrt(Q)` (Andreadis, Schumann and Pavelsky 2013) with the natural mean discharge of RiverATLAS. It is an estimate, not a survey, and is stored in half octaves of metres. Close by the map draws that width. From afar, where a true river would be thinner than a hair, it draws a power of it (`riverWidth`).

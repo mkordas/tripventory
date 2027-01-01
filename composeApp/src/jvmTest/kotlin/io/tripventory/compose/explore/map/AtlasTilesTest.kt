@@ -158,7 +158,7 @@ class AtlasTilesTest {
         assertTrue(thin.size < line.size / 2)
         assertEquals(line.take(2) + line.takeLast(2), thin.take(2) + thin.takeLast(2))
         assertEquals(8, thinned(intArrayOf(0, 0, 3, 0, 3, 3, 0, 3), 64).size)
-        assertEquals(listOf(1, 1, 8, 32), listOf(0.1f, 1f, 7f, 30f).map { atlasDetail(it) })
+        for (dp in listOf(0.1f, 1f, 7f, 30f, 400f)) assertTrue(atlasDetail(dp) == 1 || atlasDetail(dp).toFloat() in dp * 0.5f..dp * 0.8f, "$dp")
         // A hole stays with its area.
         val ring = { at: Int, size: Int -> IntArray(80) { i -> if (i % 2 == 0) at + (if (i < 40) i / 2 * size / 20 else (80 - i) / 2 * size / 20) else at + (if (i < 40) 0 else size) } }
         val areas = List(60) { ring(it * 250, 200) } + listOf(ring(500 + 50, 60))

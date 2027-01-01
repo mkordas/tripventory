@@ -25,11 +25,15 @@ internal class AtlasPart(private val runs: List<IntArray>, private val closed: B
     }
 }
 
-/** Step between points, in the units of the map, that is still finer than [pixels] on the screen: a power of two, so it changes seldom. */
-internal fun atlasDetail(unitsPerPixel: Float, pixels: Float = 1.3f): Int {
-    val allowed = unitsPerPixel * pixels
+/** Step between points, in the units of the map, that is finer than a dp. It grows in jumps of a half, so it changes seldom. */
+internal fun atlasDetail(unitsPerDp: Float): Int {
+    val allowed = unitsPerDp * 0.8f
     var step = 1
-    while (step * 2 <= allowed && step < 1 shl 12) step *= 2
+    while (step < 4096) {
+        val next = maxOf(step + 1, step * 3 / 2)
+        if (next > allowed) break
+        step = next
+    }
     return step
 }
 

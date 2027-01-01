@@ -42,7 +42,6 @@ import kotlin.math.roundToInt
  */
 internal object AtlasInk {
     val sea = Color(0xFF071321)
-    val shallows = Color(0xFF3B7C98)
     val coast = Color(0x94839FB3)
     val lake = Color(0xFF0F2A40)
     val water = Color(0xFF39788C)
@@ -140,8 +139,8 @@ private fun DrawScope.drawPicture(frame: AtlasFrame, store: AtlasStore, key: Atl
 }
 
 /** One tile on the screen. [unit] is a screen pixel in the steps of the tile, [seen] the part of it in view. */
-private class TileView(val unit: Float, private val seen: Rect) {
-    val detail = atlasDetail(unit)
+private class TileView(val unit: Float, private val seen: Rect, density: Float) {
+    val detail = atlasDetail(unit * density)
 
     inline fun paths(parts: List<AtlasPart>, draw: (Path) -> Unit) {
         for (part in parts) if (sees(part)) draw(part.path(detail))
@@ -162,7 +161,7 @@ private inline fun DrawScope.inTile(frame: AtlasFrame, key: AtlasKey, copy: Int,
     val from = frame.origin(key, copy)
     val side = frame.side(key)
     val scale = side / ATLAS_TILE_EXTENT
-    val view = TileView(1f / scale, seen(from, scale))
+    val view = TileView(1f / scale, seen(from, scale), density)
     val body: DrawScope.() -> Unit = {
         withTransform({
             translate(from.x, from.y)
@@ -192,11 +191,6 @@ internal fun DrawScope.drawAtlasGround(frame: AtlasFrame, store: AtlasStore, pla
         drawPicture(frame, store, key, copy, BlendMode.SrcOver, worlds)
     }
     val px = density
-    for ((key, copy) in coasts) for (shape in store.lines(key).orEmpty()) if (shape.layer == AtlasLayer.LAND) {
-        inTile(frame, key, copy, cut = true) { view ->
-            view.paths(shape.line) { drawPath(it, AtlasInk.shallows, 0.11f, pen(5f * px * view.unit)) }
-        }
-    }
     // Everything drawn with SrcAtop stays on the land: the relief, the visited countries, towns and ice end exactly at the coast.
     val townAlpha = ((frame.zoom - 5.6) / 2.4).coerceIn(0.0, 1.0).toFloat()
     val canvas = drawContext.canvas
@@ -287,7 +281,7 @@ internal fun DrawScope.drawAtlasLines(frame: AtlasFrame, store: AtlasStore, kind
     pass(AtlasLayer.BORDER) { shape, view, dp ->
         // A line that is not agreed upon is fainter, never missing and never equal to an agreed border.
         val weight = if (shape.rank == 0) 1f else 0.45f
-        view.paths(shape.line) { drawPath(it, AtlasInk.borderHalo, weight, pen((if (near) 2.8f else 1.8f) * dp)) }
+        if (zoom >= 6.0) view.paths(shape.line) { drawPath(it, AtlasInk.borderHalo, weight, pen(2.8f * dp)) }
         view.paths(shape.line) { drawPath(it, AtlasInk.border, weight, pen((if (near) 1f else 0.65f) * dp)) }
     }
 }
@@ -311,7 +305,7 @@ internal fun DrawScope.drawVisitedWaters(frame: AtlasFrame, waters: List<AtlasWa
         translate(frame.x(0.0, copy), frame.y(0.0))
         scale(scale, scale, pivot = Offset.Zero)
     }) {
-        val view = TileView(1f / scale, seen(Offset(frame.x(0.0, copy), frame.y(0.0)), scale))
+        val view = TileView(1f / scale, seen(Offset(frame.x(0.0, copy), frame.y(0.0)), scale), density)
         for (water in lit) {
             val reaches = water.reaches.filter { view.sees(it.part) }.map { it to it.part.path(view.detail) }
             val body = water.tone.ink
