@@ -1,0 +1,28 @@
+{
+  "pr": 1289,
+  "head": "bff78f249530040d7ec9413a866e4b13d80106d9",
+  "revision": "bff78f249530040d7ec9413a866e4b13d80106d9",
+  "spec": "auto",
+  "views": [
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone",
+    "flight-stay-retry-phone",
+    "unesco-collection-desktop",
+    "unesco-filtered-desktop",
+    "unesco-filtered-mobile-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile",
+    "flight-stay-retry-phone": "mobile",
+    "unesco-collection-desktop": "desktop",
+    "unesco-filtered-desktop": "desktop",
+    "unesco-filtered-mobile-dark": "mobile"
+  },
+  "key": "798155dafcc5c5ee"
+}
