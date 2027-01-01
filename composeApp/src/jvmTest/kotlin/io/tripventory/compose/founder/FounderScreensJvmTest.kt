@@ -38,6 +38,8 @@ import java.io.File
 import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -46,7 +48,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Behaviour of the founder surfaces, with captures under `build/founder/` for visual review. */
-@OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class, ExperimentalCoroutinesApi::class)
 class FounderScreensJvmTest {
     @BeforeTest fun start() = registerSkikoComposeImplementation()
     @AfterTest fun stop() = clearSkikoComposeImplementation()
@@ -67,7 +69,10 @@ class FounderScreensJvmTest {
 
     private inner class Screen(width: Int, height: Int, language: String, fontScale: Float, cache: OfflineReadCache?, content: @Composable () -> Unit) : AutoCloseable {
         private var clock = 0L
-        val scene = ImageComposeScene(width, height, density = Density(1f, fontScale)) {
+        // Keep recomposition, effects and rendering on one thread. A detached row must never
+        // be placed while the Studio switches from its queue to the editor.
+        private val dispatcher = StandardTestDispatcher()
+        val scene = ImageComposeScene(width, height, density = Density(1f, fontScale), coroutineContext = dispatcher) {
             TripventoryTheme {
                 CompositionLocalProvider(LocalUiStrings provides UiStrings(UiLanguages.fromTag(language)), LocalFounder provides scope, LocalFounderVoice provides (voice ?: FounderVoiceTools({ false }, { io.tripventory.compose.platform.createPlatformStoryAudioSession(it) }, { error("no player") })),
                     LocalAccountReadCache provides cache?.let { "account" to it }) {
@@ -76,7 +81,16 @@ class FounderScreensJvmTest {
             }
         }
         init { settle() }
-        fun settle() = repeat(40) { clock += 50_000_000L; scene.render(clock).close(); if (it % 10 == 0) Thread.sleep(5) }
+        fun settle() = repeat(40) {
+            dispatcher.scheduler.runCurrent()
+            clock += 50_000_000L
+            scene.render(clock).close()
+            dispatcher.scheduler.runCurrent()
+        }
+        fun advanceTimeBy(milliseconds: Long) {
+            dispatcher.scheduler.advanceTimeBy(milliseconds)
+            settle()
+        }
         fun nodes(): List<SemanticsNode> = scene.semanticsOwners.flatMap { walk(it.unmergedRootSemanticsNode) }
         private fun walk(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::walk)
         fun tag(tag: String) = nodes().firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
@@ -324,7 +338,7 @@ class FounderScreensJvmTest {
             screen(AppRoute.Founder("story", "three-hours-in-milan"), height = 1000, language = language).use { it.save("real-story-phone-$language") }
         }
         scope.pages.clear()
-        Screen(390, 1300, "pl", 2f, null) { Column(Modifier.padding(16.dp)) { FounderPlacePanel("x") } }.use { it.save("real-note-phone-pl-200") }
+        Screen(390, 1850, "pl", 2f, null) { Column(Modifier.padding(16.dp)) { FounderPlacePanel("x") } }.use { it.save("real-note-phone-pl-200") }
         screen(AppRoute.Founder(), height = 6400, language = "pl", fontScale = 2f).use { it.save("real-profile-phone-pl-200") }
     }
 
@@ -434,7 +448,7 @@ class FounderScreensJvmTest {
         screen(AppRoute.Founder("studio"), height = 3000, cache = cache).use { page ->
             page.click("founder-page-worth-flying-for")
             page.type("founder-field-title", "Typed offline")
-            Thread.sleep(450); page.settle()
+            page.advanceTimeBy(450)
         }
         api.subject = api.subject.copy(revisions = api.subject.revisions + io.tripventory.shared.api.FounderRevisionDto("r7", "en", 2, "DRAFT", 7,
             listOf(io.tripventory.shared.api.FounderTextDto("TITLE", "Saved elsewhere"))))
