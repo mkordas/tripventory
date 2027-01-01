@@ -50,7 +50,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
                  "linkUntil":$until,"coverageUntil":$until,"availableUntil":$until}
             """.trimIndent()
             route.fulfill(Route.FulfillOptions().setContentType("application/json")
-                .setBody(listOfNotNull(offer("BONAIRE", "MOBIMATTER"), offer("SABA", seller),
+                .setBody(listOfNotNull(offer("BONAIRE", "MOBIMATTER"),
+                    if (japanLink && reads.get() > 1) null else offer("SABA", seller),
                     if (japanLink) """{"partner":"MOBIMATTER","sku":"TEST-JPN","destinations":["JPN"],
                         "url":"https://supplier.example/TEST-JPN","gb":null,"days":null,"hotspot":null,
                         "priceMinor":null,"currency":null,"decimals":null,"priceUntil":0,
@@ -65,6 +66,11 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `a destination link does not count as a second matched package`() = withFailureArtifact {
+        val targets = mutableListOf<String>()
+        context.route("https://supplier.example/**") { route ->
+            targets.add(route.request().url())
+            route.fulfill(Route.FulfillOptions().setContentType("text/plain").setBody("Local test destination"))
+        }
         openSabaOffers(japanLink = true)
         tapMobile("")
         tapMobile("-pl")
@@ -79,6 +85,13 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-mobile-gaps")).containsText("Japan")
         assertThat(page.locator("#cp-mobile-open-AIRALO")).containsText("Saba")
         check(reads.get() == 1)
+        tapMobile("-link-MOBIMATTER-JPN")
+        page.waitForCondition { targets.isNotEmpty() }
+        check(targets == listOf("https://supplier.example/TEST-JPN"))
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).hasCount(0)
+        assertThat(page.locator("#cp-mobile-gaps")).containsText("Saba")
+        assertThat(page.locator("#cp-mobile-link-MOBIMATTER-JPN")).containsText("Japan")
+        check(reads.get() == 2)
     }
 
     @Test

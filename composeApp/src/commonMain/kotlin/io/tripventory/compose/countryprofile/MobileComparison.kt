@@ -94,6 +94,9 @@ internal fun MobileComparison(
         failed = response.isFailure
         now = Clock.System.now().epochSeconds
         offers = response.getOrDefault(emptyList())
+    }
+    // A verified click can return a new catalogue with different expiry times.
+    LaunchedEffect(offers, offline) {
         while (true) {
             val deadline = offers.orEmpty().flatMap { listOfNotNull(it.estimate?.until, it.priceUntil, it.linkUntil, it.availableUntil, it.coverageUntil) }
                 .filter { it > now }.minOrNull() ?: break
@@ -201,11 +204,12 @@ internal fun MobileComparison(
                             kotlinx.coroutines.withTimeoutOrNull(8_000) { api.mobileOffers(mobileChannel, verify = true) }
                         }.getOrNull()
                         val second = Clock.System.now().epochSeconds
+                        // Refresh other sellers and stops even when this particular link survives.
+                        offers = authorized.orEmpty()
+                        now = second
                         if (OfflineMode.disconnected.value || authorized == null ||
                             !offer.confirmedBy(authorized, second) || (!isLink && chosen.any { !it.confirmedBy(authorized, second) })) {
                             failed = authorized == null
-                            offers = authorized.orEmpty()
-                            now = second
                             broken = true
                         } else {
                             broken = runCatching { uri.openUri(offer.url) }.isFailure
