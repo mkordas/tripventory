@@ -37,6 +37,10 @@ internal fun MobileComparison(
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val uri = LocalUriHandler.current
+    var extra by remember { mutableStateOf(listOf<DataRequest>()) }
+    var query by remember { mutableStateOf("") }
+    var hotspot by remember { mutableStateOf(false) }
+    var fewest by remember { mutableStateOf(false) }
     var requested by remember(api, key, advice.verdict) { mutableStateOf(false) }
     if (!requested) {
         TextButton({ requested = true }, Modifier.testTag("cp-mobile-compare")) {
@@ -45,10 +49,6 @@ internal fun MobileComparison(
         return
     }
 
-    var extra by remember { mutableStateOf(listOf<DataRequest>()) }
-    var query by remember { mutableStateOf("") }
-    var hotspot by remember { mutableStateOf(false) }
-    var fewest by remember { mutableStateOf(false) }
     var revision by remember { mutableStateOf(0) }
     var now by remember { mutableStateOf(Clock.System.now().epochSeconds) }
     var fetched by remember { mutableStateOf(0L) }

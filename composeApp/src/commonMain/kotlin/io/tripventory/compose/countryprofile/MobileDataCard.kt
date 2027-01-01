@@ -154,6 +154,7 @@ internal fun MobileDataCard(
     val line = directory.countries.find { it.key == state.line }?.name ?: state.line
     val title = strings.text(UiTextCountryProfile.MOBILE_DATA)
     val warning = strings.text("cp.net.off")
+    val regional = RegionalWarning.forDestination(mapKey)
     Surface(
         onClick = { open = true }, modifier = Modifier.fillMaxWidth().testTag("cp-mobile"),
         shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer,
@@ -171,6 +172,8 @@ internal fun MobileDataCard(
             }
             Text(verdict, style = MaterialTheme.typography.bodyMedium)
             if (advice.verdict != Verdict.INCLUDED) Text(warning, color = color)
+            if (regional != null && !state.onboard) Text(strings.text("cp.net." + regional.label),
+                style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("cp-mobile-regional"))
         }
     }
     if (!open) return
@@ -184,6 +187,12 @@ internal fun MobileDataCard(
             Text("SIM · ${line ?: "?"} · $today")
             Text(verdict, color = color)
             if (advice.verdict != Verdict.INCLUDED) Text(warning)
+            if (regional != null && !state.onboard) {
+                Text(strings.text("cp.net." + regional.label))
+                TextButton({ uri.openUri(regional.source) }) {
+                    Text("${regional.publisher} · ${regional.reviewed}")
+                }
+            }
             var query by remember { mutableStateOf("") }
             Row {
                 TextButton({ focus.clearFocus(force = true); state.choose("POL"); query = "" }, Modifier.testTag("cp-mobile-pl")) {

@@ -17,6 +17,11 @@ class RoamingBundleTest {
         assertTrue(known.containsAll(listed))
         val date = LocalDate(2026, 12, 31)
         fun verdict(key: String) = rules.decide(Visit(key, date, "POL"), date).verdict
+        assertEquals(RegionalWarning.SAINT_MARTIN, RegionalWarning.forDestination("MAF"))
+        assertEquals(RegionalWarning.SAINT_MARTIN, RegionalWarning.forDestination("SXM"))
+        assertEquals(RegionalWarning.AEGEAN, RegionalWarning.forDestination("GRC"))
+        assertEquals(RegionalWarning.CYPRUS, RegionalWarning.forDestination("CYP"))
+        assertNull(RegionalWarning.forDestination("SABA"))
         assertEquals(Verdict.INCLUDED, verdict("MAF"))
         assertEquals(Verdict.INCLUDED, verdict("NLD"))
         assertEquals(Verdict.UNKNOWN, verdict("BES"))
@@ -32,6 +37,7 @@ class RoamingBundleTest {
             .filter { it.key.startsWith("cp.net.") && it.value.isNotBlank() }.keys
         val english = keys("en")
         assertTrue("cp.net.title" in english)
+        RegionalWarning.entries.forEach { assertTrue("cp.net." + it.label in english) }
         listOf("pl", "de", "es", "fr", "it", "pt").forEach { assertEquals(english, keys(it), it) }
     }
 }
