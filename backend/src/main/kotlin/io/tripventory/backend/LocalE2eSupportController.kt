@@ -75,6 +75,8 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM user_saved_itineraries WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_saved_countries WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_country_checklist_state WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM deal_calendar_attempt WHERE owner_id = ?", userId)
+        jdbc.update("DELETE FROM deal_calendar WHERE owner_id = ?", userId)
         jdbc.update("DELETE FROM user_traveller_settings WHERE user_id = ?", userId)
     }
 

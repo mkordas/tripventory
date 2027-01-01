@@ -201,3 +201,10 @@ tasks.register<JavaExec>("regenerateCountrySealReports") {
         languageVersion.set(JavaLanguageVersion.of(21))
     })
 }
+
+// The projection is identical to the country shard bundled for offline clients.
+tasks.named<org.gradle.language.jvm.tasks.ProcessResources>("processResources") {
+    from(rootProject.file("composeApp/src/commonMain/composeResources/files/workdays")) {
+        into("workdays")
+    }
+}

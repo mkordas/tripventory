@@ -135,7 +135,8 @@ class DealFeed(private val jdbc: JdbcTemplate, private val env: Environment, pri
             else -> "WAITING"
         }
         val visible = rows.take(500).map { it.copy(
+            originZoneId=it.outbound.first().fromZone,
             outbound=it.outbound.map(DealLeg::forDisplay), inbound=it.inbound.map(DealLeg::forDisplay)) }
-        return io.tripventory.shared.deals.DealPage(visible,state,visible.lastOrNull()?.id?.takeIf { rows.size > 500 })
+        return io.tripventory.shared.deals.DealPage(visible,state,visible.lastOrNull()?.id?.takeIf { rows.size > 500 },policy.limits,env.getProperty("tripventory.calendar.enabled")=="true")
     }
 }
