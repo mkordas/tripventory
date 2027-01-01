@@ -1,7 +1,7 @@
 {
   "pr": 1271,
-  "head": "9bef4fb2fc383cf7d46d365d156240389b28fe98",
-  "revision": "9bef4fb2fc383cf7d46d365d156240389b28fe98",
+  "head": "8b9789cb0fdef8b7132ddc92f34b42dfab5d44e7",
+  "revision": "8b9789cb0fdef8b7132ddc92f34b42dfab5d44e7",
   "spec": "offline-regions-saving-wide, offline-regions-map-offline-wide, offline-regions-saved-phone, offline-regions-interrupted-phone, offline-regions-trips-phone",
   "views": [
     "offline-regions-saving-wide",
@@ -18,5 +18,5 @@
     "offline-regions-interrupted-phone": "mobile",
     "offline-regions-trips-phone": "mobile"
   },
-  "key": "fb5faeb4b5570d80"
+  "key": "5457b3acc9efa5fe"
 }
