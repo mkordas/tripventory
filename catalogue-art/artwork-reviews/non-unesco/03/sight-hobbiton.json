@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-hobbiton",
+    "svgSha256": "cf37036f9cc530c2478331650b5320a72f935cc26e18fe6b37230a343828e9b5",
+    "placeSha256": "59a5e52f1ac93c2b9612dd3057637c819172313563b30d64a8acd1872f6097d5",
+    "briefSha256": "f11c61b6b10e2d96e8b64309c5a927530887632cfccca3d8ed07f254b48c2e05",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5494398c23d4393fb0316d54e6effb87b0b239b6c4dbeaa64f6382cb61bb70a2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/pacific3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8495145631067961,
+        "nearestArtKey": "sight-reed-flute-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "round yellow door with diamond pane",
+            "brick chimney rising through turf",
+            "arched turf over a circular entrance"
+        ],
+        "notes": "The circular yellow door has a dark diamond pane as in the lower dwelling of Hobbiton9730. Turf curves over the doorway and a brick chimney projects through the roof.",
+        "inputBinding": [
+            "cf37036f9cc530c2478331650b5320a72f935cc26e18fe6b37230a343828e9b5",
+            "59a5e52f1ac93c2b9612dd3057637c819172313563b30d64a8acd1872f6097d5",
+            "f11c61b6b10e2d96e8b64309c5a927530887632cfccca3d8ed07f254b48c2e05",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5494398c23d4393fb0316d54e6effb87b0b239b6c4dbeaa64f6382cb61bb70a2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hobbiton Movie Set",
+                    "Sydney Opera House",
+                    "Sydney Harbour Bridge",
+                    "Milford Sound",
+                    "Levuka Historical Port Town"
+                ],
+                "selectedCandidate": "Hobbiton Movie Set",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Hobbiton Movie Set",
+                "inputBinding": [
+                    "cf37036f9cc530c2478331650b5320a72f935cc26e18fe6b37230a343828e9b5",
+                    "59a5e52f1ac93c2b9612dd3057637c819172313563b30d64a8acd1872f6097d5",
+                    "f11c61b6b10e2d96e8b64309c5a927530887632cfccca3d8ed07f254b48c2e05",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5494398c23d4393fb0316d54e6effb87b0b239b6c4dbeaa64f6382cb61bb70a2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9fe36c33d4ceec9dbc99045a5ca53d7f1c7b716e1e5be417bfe8739696b497ed"
+            }
+        ]
+    }
+}

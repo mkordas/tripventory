@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-318",
+    "svgSha256": "de4850de549a92997f427aff82ad21b4c84a272ac8f18badcce15c2b6bd1b259",
+    "placeSha256": "9827d2734dd63ad2c4cf2c24ffc062036510a598e1da24a1bfe5df93827ef588",
+    "briefSha256": "f9587ba50bda2670de8754b7ea92809d817b06bbd71391c4b26a6c7f2a4fedeb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "36ccc428d0561681cb1faf4ec29251f7e6a24efbdd5308dc1bd600dffc4e9112",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8352941176470589,
+        "nearestArtKey": "unesco-4",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large ribbed dome behind a long dormered roof",
+            "needle-capped square corner towers",
+            "terraced gardens"
+        ],
+        "notes": "The ribbed dome rises behind the long roof with repeated dormer openings. Square corner towers have needle spires and the garden steps down in green terraces.",
+        "inputBinding": [
+            "de4850de549a92997f427aff82ad21b4c84a272ac8f18badcce15c2b6bd1b259",
+            "9827d2734dd63ad2c4cf2c24ffc062036510a598e1da24a1bfe5df93827ef588",
+            "f9587ba50bda2670de8754b7ea92809d817b06bbd71391c4b26a6c7f2a4fedeb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "36ccc428d0561681cb1faf4ec29251f7e6a24efbdd5308dc1bd600dffc4e9112",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "large ribbed dome behind a long dormered roof",
+                    "receding round towers projecting from a battlemented wall",
+                    "six-column entrance beneath a rectangular relief panel",
+                    "two aligned tiers of round aqueduct arches",
+                    "broad stone front stepping up to a central pediment"
+                ],
+                "selectedCandidate": "large ribbed dome behind a long dormered roof",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "large ribbed dome behind a long dormered roof",
+                "inputBinding": [
+                    "de4850de549a92997f427aff82ad21b4c84a272ac8f18badcce15c2b6bd1b259",
+                    "9827d2734dd63ad2c4cf2c24ffc062036510a598e1da24a1bfe5df93827ef588",
+                    "f9587ba50bda2670de8754b7ea92809d817b06bbd71391c4b26a6c7f2a4fedeb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "36ccc428d0561681cb1faf4ec29251f7e6a24efbdd5308dc1bd600dffc4e9112",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c7886bcd5909d7762d9c49d26f4cee014a55e8df3a3f5292f18015047063839e"
+            }
+        ]
+    }
+}

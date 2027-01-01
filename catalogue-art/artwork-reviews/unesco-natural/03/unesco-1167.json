@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1167",
+    "svgSha256": "d8b052dfcc065169b6f99e5a55487687fbea35b1981590cb8826e6f61a73acd2",
+    "placeSha256": "27628f90a77307a7876eedca5b0c2e7f3a067d130c06fbcc6d4718c82adb1908",
+    "briefSha256": "f1e2911d9c56631ed6fc340e33b386d49e3d818ea6d0aa176e6abe28b4515f02",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2f2d5a7e982b65b473d72884686fd7f6c620595bbc9a629d154bcda2ef881c06",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.578125,
+        "nearestArtKey": "sight-sutherland-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rusty orangutan with long outstretched arms",
+            "dark leafy forest canopy"
+        ],
+        "notes": "Rusty arms reach high and wide around the rounded face and torso, framed by dark green canopy leaves.",
+        "inputBinding": [
+            "d8b052dfcc065169b6f99e5a55487687fbea35b1981590cb8826e6f61a73acd2",
+            "27628f90a77307a7876eedca5b0c2e7f3a067d130c06fbcc6d4718c82adb1908",
+            "f1e2911d9c56631ed6fc340e33b386d49e3d818ea6d0aa176e6abe28b4515f02",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2f2d5a7e982b65b473d72884686fd7f6c620595bbc9a629d154bcda2ef881c06",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "knife edge of Carstensz Pyramid with a snow cornice",
+                    "banteng bull with upturned horns and pale rump patch",
+                    "rusty orangutan with long outstretched arms",
+                    "large hornbill silhouette with distinctive bill",
+                    "clusters of tall limestone blades"
+                ],
+                "selectedCandidate": "rusty orangutan with long outstretched arms",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "rusty orangutan with long outstretched arms",
+                "inputBinding": [
+                    "d8b052dfcc065169b6f99e5a55487687fbea35b1981590cb8826e6f61a73acd2",
+                    "27628f90a77307a7876eedca5b0c2e7f3a067d130c06fbcc6d4718c82adb1908",
+                    "f1e2911d9c56631ed6fc340e33b386d49e3d818ea6d0aa176e6abe28b4515f02",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2f2d5a7e982b65b473d72884686fd7f6c620595bbc9a629d154bcda2ef881c06",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d62d39783d7a2bfeb2225adfaba0335009878cb2df7208c3672a9f6877640bce"
+            }
+        ]
+    }
+}

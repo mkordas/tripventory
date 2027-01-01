@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-887",
+  "placeSha256": "5a9709116fec75094795bbaaa33a87ab2504e5028e545273359c8c2f5a4bb8b5",
+  "briefSha256": "7d01601320080133e7ce0e652c6b855ccb9d586d553b16cbe58fa9a5f1fadfab",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kuk_New_Guinea_2002.jpg",
+      "title": "Kuk New Guinea 2002.jpg",
+      "author": "NASA: JPL",
+      "licence": "Public Domain",
+      "attribution": "Kuk New Guinea 2002.jpg — NASA: JPL, Public Domain",
+      "features": [
+        "green highland basin"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Kuk_Swamp#History",
+      "title": "Kuk Swamp — History (text on field ditches and disposal channels)",
+      "author": "Wikipedia contributors",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kuk Swamp — History (text on field ditches and disposal channels) — Wikipedia contributors, CC BY-SA 4.0",
+      "features": [
+        "narrow field ditches around planting areas",
+        "broader collecting channel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

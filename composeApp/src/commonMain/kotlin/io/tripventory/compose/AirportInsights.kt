@@ -77,13 +77,15 @@ internal fun rememberFlightRouteMap(
     /** Draws only the flights that departed in this calendar year; null draws every year. */
     year: Int? = null,
     /** Draws only the flights that departed in this year or earlier (Overview Era scrubber); null draws every year. */
-    throughYear: Int? = null
+    throughYear: Int? = null,
+    /** Draws only the flights wholly inside these local days (Overview month or custom range). */
+    within: ClosedRange<kotlinx.datetime.LocalDate>? = null,
 ): FlightRouteMap? {
     val revision by catalogue.revision.collectAsState()
     // Reuse the catalogue and parsed log while scrubbing. A catalogue refresh can finish after first paint.
     val privateFrame = privateHistoryFrame(readCache, privateFlightProjectionKeys)
     var projection by remember(catalogue, readCache, outbox) {
-        mutableStateOf<PrivateHistoryProjection<(Int?, Int?) -> FlightRouteMap>?>(null)
+        mutableStateOf<PrivateHistoryProjection<(Int?, Int?, ClosedRange<kotlinx.datetime.LocalDate>?) -> FlightRouteMap>?>(null)
     }
     LaunchedEffect(catalogue, revision, readCache, outbox, refreshKey, privateFrame.key, privateFrame.denied) {
         if (privateFrame.denied || privateFlightProjectionKeys.any(readCache::privateReadDenied)) {
@@ -129,17 +131,17 @@ internal fun rememberFlightRouteMap(
         val airspace = RouteAirspace.load()
         val inputs = synced + dateOnly + queued
         currentCoroutineContext().ensureActive()
-        val built: (Int?, Int?) -> FlightRouteMap = { single, through ->
+        val built: (Int?, Int?, ClosedRange<kotlinx.datetime.LocalDate>?) -> FlightRouteMap = { single, through, days ->
             FlightRouteMapBuilder.build(
                 inputs, airspace = airspace, labelOf = { labels[it] }, year = single,
-                throughYear = through, airspaceUnavailable = airspace == null
+                throughYear = through, airspaceUnavailable = airspace == null, departureWithin = days
             ) { coordinates[it] }
         }
         val next = PrivateHistoryProjection(readCache, stamp, built)
         if (next.visible(readCache, privateFlightProjectionKeys) != null) projection = next
     }
     val build = projection?.visible(readCache, privateFlightProjectionKeys)
-    return remember(build, year, throughYear) { build?.invoke(year, throughYear) }
+    return remember(build, year, throughYear, within) { build?.invoke(year, throughYear, within) }
 }
 
 /** The flights screen: a flights-only map kept behind a toggle (the main map lives on the Overview). */

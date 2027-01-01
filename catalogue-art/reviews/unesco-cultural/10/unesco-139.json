@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-139",
+  "placeSha256": "3dde4e49125d9128c2323ae841959d1b9fdf6b8f0feb538a00ea88b1fde4c995",
+  "briefSha256": "477409c26f150a42edd3fbd47bfcd6aedf25c192cf5e485b9f2179f5182e9d1e",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "139-006",
+    "rationale": "Dharmarajika stupa and monastery (139-006) — The rounded bulk of Dharmarajika survives above a grid of stone remains at Taxila."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dharmarajika_stupa_%26_Monastery_Taxila.jpg",
+      "title": "Dharmarajika stupa & Monastery Taxila.jpg",
+      "author": "Mhtoori",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dharmarajika stupa & Monastery Taxila.jpg — Mhtoori, CC BY-SA 4.0",
+      "features": [
+        "broad round stupa ruin with a truncated grassy crown",
+        "curved masonry base",
+        "low rectangular foundations in front"
+      ],
+      "representativeComponent": "Dharmarajika stupa and monastery (139-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "139-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dharmarajika_stupa%2CTaxila.jpg",
+      "title": "Dharmarajika stupa,Taxila.jpg",
+      "author": "Sasha Isachenko",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dharmarajika stupa,Taxila.jpg — Sasha Isachenko, CC BY-SA 3.0",
+      "features": [
+        "broad round stupa ruin with a truncated grassy crown",
+        "curved masonry base",
+        "low rectangular foundations in front"
+      ],
+      "representativeComponent": "Dharmarajika stupa and monastery (139-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "139-006"
+    }
+  ]
+}

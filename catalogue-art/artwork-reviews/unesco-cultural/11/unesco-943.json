@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-943",
+    "svgSha256": "7b59e88438a1048f412d59dbbb599225dc4e3331d981b28ac9cfa05300e28be6",
+    "placeSha256": "421fef7800c4b2d7666553760f983c9f94c9b4b3e3cebb6aa148412711643823",
+    "briefSha256": "19ba656afa4db60ae115088b464ad2f4e1f429f2a828a01e5ace88051436decd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3a4bf61996b9767de58a073861b2b9a270c981de1121baab730145c60d9fff12",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.815625,
+        "nearestArtKey": "unesco-121",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square belfry stages stepping back to an octagonal lantern",
+            "arched bell openings under a flat crown",
+            "low roofed halls flanking the gateway"
+        ],
+        "notes": "The square tower narrows into a faceted lantern with arched openings beneath a flat crown. Low roofed hall wings flank the central gate.",
+        "inputBinding": [
+            "7b59e88438a1048f412d59dbbb599225dc4e3331d981b28ac9cfa05300e28be6",
+            "421fef7800c4b2d7666553760f983c9f94c9b4b3e3cebb6aa148412711643823",
+            "19ba656afa4db60ae115088b464ad2f4e1f429f2a828a01e5ace88051436decd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3a4bf61996b9767de58a073861b2b9a270c981de1121baab730145c60d9fff12",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square belfry stages stepping back to an octagonal lantern",
+                    "receding ranks of plain pale headstones",
+                    "gable fronts meeting the water at a bend",
+                    "twin dark conical mining spoil heaps",
+                    "five clustered towers with pointed roofs"
+                ],
+                "selectedCandidate": "square belfry stages stepping back to an octagonal lantern",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "square belfry stages stepping back to an octagonal lantern",
+                "inputBinding": [
+                    "7b59e88438a1048f412d59dbbb599225dc4e3331d981b28ac9cfa05300e28be6",
+                    "421fef7800c4b2d7666553760f983c9f94c9b4b3e3cebb6aa148412711643823",
+                    "19ba656afa4db60ae115088b464ad2f4e1f429f2a828a01e5ace88051436decd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3a4bf61996b9767de58a073861b2b9a270c981de1121baab730145c60d9fff12",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "efc41f1c062564f18f48f34e19347db91462be2e0495a19c9ef5966a867a75be"
+            }
+        ]
+    }
+}

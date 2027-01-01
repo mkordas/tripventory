@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1506",
+  "placeSha256": "5e186ea22ff5ec0a2768d9959549b8a37eddce105d295203cd72d8ed9f513c84",
+  "briefSha256": "fcaab39f9a62c633332376d220753a4e4653e57408e497d26a40df246e4c5536",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1506-001",
+    "rationale": "Qasabeh Gonabad (1506-001) — Water fills the floor of a hand-dug passage at Gonabad."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ghasabe_Qanats_of_Gonabad2.jpg",
+      "title": "Ghasabe Qanats of Gonabad2.jpg",
+      "author": "Tavasoli mohsen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ghasabe Qanats of Gonabad2.jpg — Tavasoli mohsen, CC BY-SA 4.0",
+      "features": [
+        "narrow water channel widening towards the viewer",
+        "rough vaulted passage carved through earth",
+        "dark receding throat"
+      ],
+      "representativeComponent": "Qasabeh Gonabad (1506-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1506-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ghasabe_Qanats_of_Gonabad.jpg",
+      "title": "Ghasabe Qanats of Gonabad.jpg",
+      "author": "Tavasoli mohsen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ghasabe Qanats of Gonabad.jpg — Tavasoli mohsen, CC BY-SA 4.0",
+      "features": [
+        "narrow water channel widening towards the viewer",
+        "rough vaulted passage carved through earth",
+        "dark receding throat"
+      ],
+      "representativeComponent": "Qasabeh Gonabad (1506-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1506-001"
+    }
+  ]
+}

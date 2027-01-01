@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1097",
+    "svgSha256": "e3ec8d877e28088ccc9c2ab3e9fc11dcae1136a1f6bbae39477fb1a8ba679d23",
+    "placeSha256": "d25813276200292de5bbd481506b243b659c935a2ed50e7cc483f1bab881df23",
+    "briefSha256": "300775fb661396693a86036f335b9213da4908aa7436973dd5abd13afbdf0fe0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dbe29695ab65d3cf607ebaae47d611012926549f545c30b0b202615f7db0654d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8020833333333334,
+        "nearestArtKey": "unesco-598",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tiered red and white bell tower",
+            "clustered onion domes behind a fortified wall",
+            "pond reflections"
+        ],
+        "notes": "White bands divide the red bell tower into tiers. A cluster of bulbs rises behind the fortified enclosure, reflected in broken pond shapes.",
+        "inputBinding": [
+            "e3ec8d877e28088ccc9c2ab3e9fc11dcae1136a1f6bbae39477fb1a8ba679d23",
+            "d25813276200292de5bbd481506b243b659c935a2ed50e7cc483f1bab881df23",
+            "300775fb661396693a86036f335b9213da4908aa7436973dd5abd13afbdf0fe0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dbe29695ab65d3cf607ebaae47d611012926549f545c30b0b202615f7db0654d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Architectural Ensemble of the Trinity Sergius Lavra in Sergiev Posad",
+                    "Church of the Ascension, Kolomenskoye",
+                    "Red Square and the Kremlin",
+                    "Ensemble of the Novodevichy Convent",
+                    "White Monuments of Vladimir and Suzdal"
+                ],
+                "selectedCandidate": "Ensemble of the Novodevichy Convent",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Ensemble of the Novodevichy Convent",
+                "inputBinding": [
+                    "e3ec8d877e28088ccc9c2ab3e9fc11dcae1136a1f6bbae39477fb1a8ba679d23",
+                    "d25813276200292de5bbd481506b243b659c935a2ed50e7cc483f1bab881df23",
+                    "300775fb661396693a86036f335b9213da4908aa7436973dd5abd13afbdf0fe0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dbe29695ab65d3cf607ebaae47d611012926549f545c30b0b202615f7db0654d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dc3c88a5ce7794dd3deccc5d7e4c393170d5f6138a22db4b51d06aa714507e60"
+            }
+        ]
+    }
+}

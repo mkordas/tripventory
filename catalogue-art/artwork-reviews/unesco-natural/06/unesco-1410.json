@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1410",
+    "svgSha256": "922b8229ca355e610d365f1c808a4792e33f5ef6a9619a8a148fd56daac1777f",
+    "placeSha256": "24c7e331c75885a75072d64028049257407190cec7e64acdf11542043085999b",
+    "briefSha256": "950dd2e6eb60aeb07cb4d3d924fe0f97267dcd551ea28d96cf626b0bb581a498",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6fa7f047d95e77912e62d453574c1a0350afdd7544e1590b9751cad64c5d9f05",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8486352357320099,
+        "nearestArtKey": "unesco-38",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "wide oval opening of the maar",
+            "low rim with steep banded inner wall",
+            "flowing desert dune crest"
+        ],
+        "notes": "A wide oval depression has a low near lip and steep layered inner wall. A sweeping dune crest overlaps the rim.",
+        "inputBinding": [
+            "922b8229ca355e610d365f1c808a4792e33f5ef6a9619a8a148fd56daac1777f",
+            "24c7e331c75885a75072d64028049257407190cec7e64acdf11542043085999b",
+            "950dd2e6eb60aeb07cb4d3d924fe0f97267dcd551ea28d96cf626b0bb581a498",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6fa7f047d95e77912e62d453574c1a0350afdd7544e1590b9751cad64c5d9f05",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "gray whale rising snout first",
+                    "wide oval opening of the maar",
+                    "single open monarch butterfly",
+                    "California sea lion with raised muzzle",
+                    "banking oceanic manta with pointed wings"
+                ],
+                "selectedCandidate": "wide oval opening of the maar",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "wide oval opening of the maar",
+                "inputBinding": [
+                    "922b8229ca355e610d365f1c808a4792e33f5ef6a9619a8a148fd56daac1777f",
+                    "24c7e331c75885a75072d64028049257407190cec7e64acdf11542043085999b",
+                    "950dd2e6eb60aeb07cb4d3d924fe0f97267dcd551ea28d96cf626b0bb581a498",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6fa7f047d95e77912e62d453574c1a0350afdd7544e1590b9751cad64c5d9f05",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "420ee77cba0d07d8525299a933f1f681969a488dbd3cf9fd782f4751b0a8135a"
+            }
+        ]
+    }
+}

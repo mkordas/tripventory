@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-20",
+  "placeSha256": "2915a44f93398fd792e957e5306aca018936ca86a1397b94c7a29ded92185e37",
+  "briefSha256": "6f630617128ae1a90e9f59d7e2fcb07a06fccba1318f6bc83f6646348a3efe4c",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Umayyad_Mosque-Dome_of_the_Treasury211099.jpg",
+      "title": "Umayyad Mosque-Dome of the Treasury211099.jpg",
+      "author": "Roberta F.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Umayyad Mosque-Dome of the Treasury211099.jpg — Roberta F., CC BY-SA 3.0",
+      "features": [
+        "faceted Treasury raised on slender columns",
+        "shallow ribbed dome",
+        "two levels of arches behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Courtyard3%28js%29.jpg",
+      "title": "Courtyard3(js).jpg",
+      "author": "Jerzy Strzelecki",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Courtyard3(js).jpg — Jerzy Strzelecki, CC BY-SA 3.0",
+      "features": [
+        "two levels of arches behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

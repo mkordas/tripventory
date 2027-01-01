@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1511",
+  "placeSha256": "251f57e479ae5d549c016444b68b7473475ea5448d2c4f6a25faf74dd510b594",
+  "briefSha256": "95c11f18ee111b9ece47af5a4684b079dbc35139791446a1fae697df8441148e",
+  "author": "Codex /root/west9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:S%C3%A9_Catedral_de_S%C3%A3o_Salvador_de_Congo.jpg",
+      "title": "Sé Catedral de São Salvador de Congo.jpg",
+      "author": "VOA Portugues",
+      "licence": "Public Domain",
+      "attribution": "Sé Catedral de São Salvador de Congo.jpg — VOA Portugues, Public domain",
+      "features": [
+        "weathered gabled ruin",
+        "large arch framing courtyard"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Bansa%2C_or_residence_of_the_King_of_Kongo%2C_called_St._Salvador_%28M%27Banza_Kongo%29%2C_Astley_1745.jpg",
+      "title": "The Bansa, or residence of the King of Kongo, called St. Salvador (M'Banza Kongo), Astley 1745.jpg",
+      "author": "Thomas Astley",
+      "licence": "Public Domain",
+      "attribution": "The Bansa, or residence of the King of Kongo, called St. Salvador (M'Banza Kongo), Astley 1745.jpg — Thomas Astley, Public domain",
+      "features": [
+        "elevated settlement context"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-286",
+    "svgSha256": "4cf64578160f4b38d4bc68433af650b1ce311523204d12420e846262060a70b4",
+    "placeSha256": "65ff3a36a8be555c86e3ab3087b7ff93f1a7aba3d317be9e5cdef8029f5515a8",
+    "briefSha256": "48dbe6b1bba5f03e2ffc5f813617bcaa5dbfb418a2a0474f4e4ef5e49f0b781a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a36a17962b8b2bcda059d8b98ac7f7ef12b20cc9458b4da6ec13e9396b110612",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8435754189944135,
+        "nearestArtKey": "unesco-442",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two sweeping oval colonnades of St Peter’s Square",
+            "tapering central obelisk",
+            "paired fountains on the transverse axis",
+            "basilica dome beyond the square"
+        ],
+        "notes": "Two oval colonnade arms leave a wide foreground opening. Paired fountains flank the tapering central obelisk on a transverse line, with the basilica dome rising beyond the square.",
+        "inputBinding": [
+            "4cf64578160f4b38d4bc68433af650b1ce311523204d12420e846262060a70b4",
+            "65ff3a36a8be555c86e3ab3087b7ff93f1a7aba3d317be9e5cdef8029f5515a8",
+            "48dbe6b1bba5f03e2ffc5f813617bcaa5dbfb418a2a0474f4e4ef5e49f0b781a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a36a17962b8b2bcda059d8b98ac7f7ef12b20cc9458b4da6ec13e9396b110612",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-199ffec9f6ac",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Trevi Fountain",
+                    "St. Peter's Basilica",
+                    "Villa Adriana (Tivoli)",
+                    "Vatican City",
+                    "Colosseum"
+                ],
+                "selectedCandidate": "St. Peter's Basilica",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Vatican City",
+                "inputBinding": [
+                    "ff41e24a37efe35bd0013c68ce96a29c57a24895e4e569f9e92c150ab324fadb",
+                    "65ff3a36a8be555c86e3ab3087b7ff93f1a7aba3d317be9e5cdef8029f5515a8",
+                    "11930e4ddf2d92c49e832cfdc3a4a8343c9c4c1e4821ac391e448d670b244c79",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "05ddd446a913a89d68e7817df3bbf2626649b0294c6ed192e07a245847714da4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ec810da1f1bae12db702e1f21be5e880d883aca2dd35e92b4b10ed037a37f4dc"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "alternating arched and straight lintels on columns",
+                    "two sweeping oval colonnades of St Peter’s Square",
+                    "standing Oceanus under a tall arch",
+                    "large ribbed Renaissance dome",
+                    "broken elliptical amphitheatre outer wall"
+                ],
+                "selectedCandidate": "two sweeping oval colonnades of St Peter’s Square",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38c",
+                "testId": "g4-199ffec9f6ac",
+                "expectedAnswer": "two sweeping oval colonnades of St Peter’s Square",
+                "inputBinding": [
+                    "4cf64578160f4b38d4bc68433af650b1ce311523204d12420e846262060a70b4",
+                    "65ff3a36a8be555c86e3ab3087b7ff93f1a7aba3d317be9e5cdef8029f5515a8",
+                    "48dbe6b1bba5f03e2ffc5f813617bcaa5dbfb418a2a0474f4e4ef5e49f0b781a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a36a17962b8b2bcda059d8b98ac7f7ef12b20cc9458b4da6ec13e9396b110612",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3a83c51a4af51a0ea955132e5693505c0520d9d9bb58bb9a2427fb6c01aad4a9"
+            }
+        ]
+    }
+}

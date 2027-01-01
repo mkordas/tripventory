@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-500",
+  "placeSha256": "41c0b0786ad4b5496bc36c2bec7cb9c1855387f7122f3db546a56e679ed382dc",
+  "briefSha256": "46f23c2c58d253c1c628b3028bbcb8a14802c700928831b3ea83d51b417070f3",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "500-001",
+    "rationale": "Historic Centre of Lima (500ter-001) — Dark timber boxes flank the rising portal on the pink facade."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palacio_de_Torre_Tagle_Lima%2C_Peru.jpg",
+      "title": "Palacio de Torre Tagle Lima, Peru.jpg",
+      "author": "Miguel Francisco Rueda Ñañez",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Palacio de Torre Tagle Lima, Peru.jpg — Miguel Francisco Rueda Ñañez, CC BY-SA 4.0",
+      "features": [
+        "two projecting enclosed wooden balconies of unequal length",
+        "bands of divided wooden panels",
+        "ornate central stone portal"
+      ],
+      "representativeComponent": "Historic Centre of Lima (500ter-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "500-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_de_Torre_Tagle.jpg",
+      "title": "Casa de Torre Tagle.jpg",
+      "author": "Freddiearomerop",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Casa de Torre Tagle.jpg — Freddiearomerop, CC BY-SA 4.0",
+      "features": [
+        "two projecting enclosed wooden balconies of unequal length",
+        "bands of divided wooden panels",
+        "ornate central stone portal"
+      ],
+      "representativeComponent": "Historic Centre of Lima (500ter-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "500-001"
+    }
+  ]
+}

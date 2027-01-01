@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1584",
+    "svgSha256": "09fceb264e0ae886167c8f6b9bb6d9c61e54f7cf27b9a78b673d9a62358aef52",
+    "placeSha256": "7a6ef7866ef466eb3ae04853fb1899e913ed850a1e680fdb4a4e60f50b4f9719",
+    "briefSha256": "2c5457413d4dd84397825bf0e443e72418920a1765415e6f8443792717f15d4d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4cadfba58815f2359a6d5e432c1764c5e296b5f816df4092062d38e3d73fa81e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7680722891566265,
+        "nearestArtKey": "unesco-195",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Persian leopard with spotted face and rosetted shoulder",
+            "broad paws resting beside foliage"
+        ],
+        "notes": "Rounded ears and facial spots sit above broad resting forepaws. A dark open rosette marks the right shoulder beside foliage.",
+        "inputBinding": [
+            "09fceb264e0ae886167c8f6b9bb6d9c61e54f7cf27b9a78b673d9a62358aef52",
+            "7a6ef7866ef466eb3ae04853fb1899e913ed850a1e680fdb4a4e60f50b4f9719",
+            "2c5457413d4dd84397825bf0e443e72418920a1765415e6f8443792717f15d4d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4cadfba58815f2359a6d5e432c1764c5e296b5f816df4092062d38e3d73fa81e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high Caucasus peaks",
+                    "narrow cascade fanning over a broad lower rock step",
+                    "wind carved yardangs with flat broken roofs",
+                    "white pelican with elongated bill and throat pouch above reed-fringed water",
+                    "Persian leopard with spotted face and rosetted shoulder"
+                ],
+                "selectedCandidate": "Persian leopard with spotted face and rosetted shoulder",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Persian leopard with spotted face and rosetted shoulder",
+                "inputBinding": [
+                    "09fceb264e0ae886167c8f6b9bb6d9c61e54f7cf27b9a78b673d9a62358aef52",
+                    "7a6ef7866ef466eb3ae04853fb1899e913ed850a1e680fdb4a4e60f50b4f9719",
+                    "2c5457413d4dd84397825bf0e443e72418920a1765415e6f8443792717f15d4d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4cadfba58815f2359a6d5e432c1764c5e296b5f816df4092062d38e3d73fa81e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a42054de77de4cb2e13813bea7f374595f636e427cc599b886717c7692253e60"
+            }
+        ]
+    }
+}

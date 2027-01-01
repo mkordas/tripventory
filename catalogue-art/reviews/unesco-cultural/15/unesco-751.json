@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-751",
+  "placeSha256": "ff54b1212b24c2fd9292f136634ae635097580793068f2859057a8aa57dbece7",
+  "briefSha256": "db07dcd170448109c92d3e144adca9755b81b7ba632b8d6cfb319f7775d94fa3",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Verla_groundwood_and_board_mill_museum.jpg",
+      "title": "Verla groundwood and board mill museum.jpg",
+      "author": "Pöllö",
+      "licence": "CC BY 3.0",
+      "attribution": "Verla groundwood and board mill museum.jpg — Pöllö, CC BY 3.0",
+      "features": [
+        "brick gable crowned by three slim pinnacles",
+        "tall square chimney beside the long side wall",
+        "gridded windows divided by brick piers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kuivaamo.jpg",
+      "title": "Kuivaamo.jpg",
+      "author": "Pentti.halonen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kuivaamo.jpg — Pentti.halonen, CC BY-SA 4.0",
+      "features": [
+        "brick gable crowned by three slim pinnacles",
+        "tall square chimney beside the long side wall",
+        "gridded windows divided by brick piers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Verlan_kuivaamo_kes%C3%A4asussa.jpg",
+      "title": "Verlan kuivaamo kesäasussa.jpg",
+      "author": "Maaritti Siitonen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Verlan kuivaamo kesäasussa.jpg — Maaritti Siitonen, CC BY-SA 4.0",
+      "features": [
+        "brick gable crowned by three slim pinnacles",
+        "tall square chimney beside the long side wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

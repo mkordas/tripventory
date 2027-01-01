@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-258",
+    "svgSha256": "959fc0d26f24cfe4984c46157c13b172b4dbb53f47dcacb58a842b2940f369cf",
+    "placeSha256": "0e9027a0a99aabdf376d170a867480220870f5b6d82dbb8e3da30ebd8d289c93",
+    "briefSha256": "6bf5ae97b177ac801c4fc3ed0e852a05a5752c464d38145960f872cbce7a68d1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e943105701dba3c72cea504ca9b91017d8815203ddb06a34100d8c2326346eca",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8283132530120482,
+        "nearestArtKey": "sight-potala-palace",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broken towers of red volcanic rock descending to the sea",
+            "deep clefts in the crags",
+            "Mediterranean inlet"
+        ],
+        "notes": "Deep dark clefts divide unequal red rock towers that fall steeply to a narrow turquoise inlet.",
+        "inputBinding": [
+            "959fc0d26f24cfe4984c46157c13b172b4dbb53f47dcacb58a842b2940f369cf",
+            "0e9027a0a99aabdf376d170a867480220870f5b6d82dbb8e3da30ebd8d289c93",
+            "6bf5ae97b177ac801c4fc3ed0e852a05a5752c464d38145960f872cbce7a68d1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e943105701dba3c72cea504ca9b91017d8815203ddb06a34100d8c2326346eca",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "green volcanic cone with a deep round summit crater",
+                    "tall smooth beech trunks rising into leafy crowns",
+                    "angular dissolving gypsum cave wall",
+                    "broken towers of red volcanic rock descending to the sea",
+                    "curved Serpianosaurus skeleton with long neck and tapering tail"
+                ],
+                "selectedCandidate": "broken towers of red volcanic rock descending to the sea",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "broken towers of red volcanic rock descending to the sea",
+                "inputBinding": [
+                    "959fc0d26f24cfe4984c46157c13b172b4dbb53f47dcacb58a842b2940f369cf",
+                    "0e9027a0a99aabdf376d170a867480220870f5b6d82dbb8e3da30ebd8d289c93",
+                    "6bf5ae97b177ac801c4fc3ed0e852a05a5752c464d38145960f872cbce7a68d1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e943105701dba3c72cea504ca9b91017d8815203ddb06a34100d8c2326346eca",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b2ca543cc68362a8b589fc8165cf95f62d560b1d22776d17d7e90e00eb40db7e"
+            }
+        ]
+    }
+}

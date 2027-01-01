@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-malta",
+    "svgSha256": "c71d00e878bb102883b52b54449be0e45af12466c3c981ba39cf8e5c624cff7c",
+    "placeSha256": "d52ef2c653798a659de6f30f8a3c8a4a50bd5b9bf8cabde750bc200530b9031b",
+    "briefSha256": "42777bdb592305b58199b96a6654020f33524536d9147ad68e726933dda279d8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fb9fea99afad9b0b3da7fcee606a8935120fb8a50bd2a076c6071d17ebe021cb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north41",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7995110024449877,
+        "nearestArtKey": "unesco-785",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch41",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "sweeping limestone arch with a narrow foot in the sea",
+            "recessed rock wall under the span",
+            "blue water around the foot"
+        ],
+        "notes": "Both sizes show a pale limestone span climbing from a narrow, isolated left foot to the high right cliff. A shaded faceted rock wall sits behind the opening, with blue sea visible beneath the arch and around the foot. The angle matches the high lookout photograph.",
+        "inputBinding": [
+            "c71d00e878bb102883b52b54449be0e45af12466c3c981ba39cf8e5c624cff7c",
+            "d52ef2c653798a659de6f30f8a3c8a4a50bd5b9bf8cabde750bc200530b9031b",
+            "42777bdb592305b58199b96a6654020f33524536d9147ad68e726933dda279d8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fb9fea99afad9b0b3da7fcee606a8935120fb8a50bd2a076c6071d17ebe021cb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind41a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-504862b9b290",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Crete",
+                    "Malta",
+                    "Corsica",
+                    "Sicily",
+                    "Sardinia"
+                ],
+                "selectedCandidate": "Malta",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind41a",
+                "testId": "g4-504862b9b290",
+                "expectedAnswer": "Malta",
+                "inputBinding": [
+                    "c71d00e878bb102883b52b54449be0e45af12466c3c981ba39cf8e5c624cff7c",
+                    "d52ef2c653798a659de6f30f8a3c8a4a50bd5b9bf8cabde750bc200530b9031b",
+                    "42777bdb592305b58199b96a6654020f33524536d9147ad68e726933dda279d8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fb9fea99afad9b0b3da7fcee606a8935120fb8a50bd2a076c6071d17ebe021cb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7e2abbffb0928e63f786e0285cb60a658e7c0fe53602d3cc1840747ca098e30e"
+            }
+        ]
+    }
+}

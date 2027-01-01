@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-leaning-tower-pisa",
+  "placeSha256": "bc95d8fa133dbed9978f7dace77def911ce4ba243ab5fb61cfc9db81613948c8",
+  "briefSha256": "4f6553f9aed2ba4840ec87fda4e80ae911cb9b02816239372bbb445c18fa7099",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Leaning_Tower_of_Pisa_SB.jpeg",
+      "title": "The Leaning Tower of Pisa SB.jpeg",
+      "author": "Saffron Blaze",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "The Leaning Tower of Pisa SB.jpeg — Saffron Blaze, CC BY-SA 3.0",
+      "features": [
+        "tilted cylindrical marble shaft",
+        "six stacked open arcaded galleries",
+        "narrower round belfry"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Leaning_tower_loggiati.jpg",
+      "title": "Leaning tower loggiati.jpg",
+      "author": "Lonewolf1976 (talk)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Leaning tower loggiati.jpg — Lonewolf1976 (talk), CC BY-SA 3.0",
+      "features": [
+        "six stacked open arcaded galleries"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

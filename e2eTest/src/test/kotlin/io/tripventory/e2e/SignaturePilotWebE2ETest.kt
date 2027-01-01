@@ -27,8 +27,7 @@ class SignaturePilotWebE2ETest : WebE2ESupport() {
             "The Brugge Signature Pilot smoke requires catalogue-art/pilot/concept-3/unesco-996.svg")
         val approved = File(root, "catalogue-art/places/production").listFiles().orEmpty()
             .filter { it.extension == "svg" }
-        // Pilot candidates override the same key only in this temporary preview.
-        val drawings = (sources + approved).distinctBy { it.nameWithoutExtension }.map {
+        val drawings = (approved + sources).map {
             PlaceArtAuthoring.parse(it.nameWithoutExtension, it.readText(Charsets.UTF_8))
         }
         val pack = PlaceArtPack.write(drawings)

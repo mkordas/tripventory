@@ -1,0 +1,42 @@
+{
+  "ticket": "TV-844",
+  "shard": "non-unesco/08",
+  "revision": 1,
+  "approvedBy": "owner",
+  "decision": "Akceptuję",
+  "reviewedCommit": "31985ba3168f20519c91f33599d39cdd44130d32",
+  "artworkCommit": "467632f7e1c5d875de23642fbd2fed5c6dc9ccd8",
+  "campaignPR": 1269,
+  "svgSha256": {
+    "sight-aconcagua": "2137ddb46cb646e175c218fdfd3270cb78ceabde8bbdddf9bddd19e491ffa342",
+    "sight-fitz-roy": "da6059d8a68633d4c8fa83de77e57a77aca62f263b6ddae123fb0876e7363826",
+    "sight-iguazu-falls": "e6b0226b70ab2b1a135e494e4aa5a85e1c358ddbdacb2b904cc842067b4804a0",
+    "sight-tierra-del-fuego": "7acb81a5b0e17aef3644c54b584db45ac5c4aa9821763de1949519eff78e3413",
+    "sight-salar-de-uyuni": "763f95cec5f99bd838d8fddf9dfb3acf7bfd04b005e0a9f8a81ec20e36879c10",
+    "sight-sugarloaf-mountain": "70b59006646e8bf2c81cabcb7e39952a2222df8edad2ebfac9e723927c6a5e36",
+    "sight-atacama": "d91f383977415b4c9da0660557f8999c5fe8c0735c443e4e7ab1c19f3efa33c3",
+    "sight-easter-island": "e86439418e6cc8cf4ac07537bf2fa696f9e7654b4f442afa284ac0d59398ad6b",
+    "sight-torres-del-paine": "9d2ad6d01f8665c123b175838972f09a7f68e24fb5bb3a0025a251090c244f95",
+    "sight-cotopaxi": "2622b2c8d2a2cc5fe815bc0f85486810565f7ce5cbb02abffa2fc82d109eed9f",
+    "sight-galapagos-santa-cruz": "54201deeb2b72847450690eb00d78e55a2ea7c4b74a9aaa156ab6f86e47694ca",
+    "sight-kaieteur-falls": "e5c2ca112d417a07a1fe13f453299d93c9fc6c9d300085e5c77f7a9b3e96362e",
+    "sight-cave-of-crystals": "87f09fbfd8a2736d30f7366782d8a71fc53a148da1133c2d2fd8bca87d529f93",
+    "sight-popocatepetl": "df24dea728c734ef69d4e1b43bd356f9f35e29a49fa0072be39149d2c82bd90d",
+    "sight-gocta": "7a9d9feb98b27302ba68c8ae5541902398c535c7beef1363403222848f1eaacb",
+    "sight-huayna-picchu": "7c3b5b0065f5a40479ed4f9afb404d3538d40ef86b9592fddb7bc0a0e8c5b18d",
+    "sight-lake-titicaca": "1ee1e7198d60ae102b55e173abbbf67a1b8e624334fb2d2f67d58d3f5b43c526",
+    "sight-angel-falls": "d0b617fe5e5f01b0485f9740d47bb11dd40c42c08f5100f5b469f2f7ebb13fee",
+    "sight-mount-roraima": "ec84753a29491c25bf5e6a0e24d70e0b63f1a9c7543b95be215276eb95c6bf78",
+    "sight-antarctic-polar-desert": "9d36bf6446c591543f679268a56d60670086904c1aac5c98d027d03915b7ef2f",
+    "sight-mount-erebus": "7eb4e94fe1f22ff51cd8264ee4eaaf4e819145b462dca1f8db758e111d8c010d",
+    "sight-vinson-massif": "9539fd3c681f0b53c79960034ec8d96772d440a92b57d430765a45a014693b50"
+  },
+  "previewSha256": {
+    "app.png": "61efde9c08900caaaa06b6f9a2e95a5e055c6aad9371bb2c4d4879c849f6eaf6",
+    "comparison.png": "035f38152742523825aad7f544b003670597b8ca4579faf5bf2b20340890a759",
+    "dark-1.png": "6a85994d364bc70c85e49c3e3571f346629e047c95856723abcac9bf6a841537",
+    "dark-2.png": "6fa4510485c9627b0a2f786192326ba1051253d271568fc3a5e24d06493fb39d",
+    "detail.png": "58db086f626ef4ef3bea90d78e9a4e6aabd900713bd070c15a6ae6bad282cf77",
+    "map.png": "4b093d7f736da4be861f5ec511729156c5484b78fe5d215ea17e9917c8eee586"
+  }
+}

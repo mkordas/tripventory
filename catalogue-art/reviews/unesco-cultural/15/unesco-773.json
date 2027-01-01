@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-773",
+  "placeSha256": "338fb60cbfa102282dcb0e68fd53a9d71f34705103a304f5291e1a7e3555adc5",
+  "briefSha256": "dd96e03bbc6d5b7fc4d1d402c350c8212673b9a40acae8cbc2b45c32a7c0990d",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gavarnie-Cirque.JPG",
+      "title": "Gavarnie-Cirque.JPG",
+      "author": "Jean-Christophe BENOIST",
+      "licence": "CC BY 3.0",
+      "attribution": "Gavarnie-Cirque.JPG — Jean-Christophe BENOIST, CC BY 3.0",
+      "features": [
+        "stepped amphitheatre between steep valley shoulders",
+        "snow bands along high ledges",
+        "narrow waterfall at the left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gavarnie-Cirque-Snow.jpg",
+      "title": "Gavarnie-Cirque-Snow.jpg",
+      "author": "Yvgenya",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gavarnie-Cirque-Snow.jpg — Yvgenya, CC BY-SA 3.0",
+      "features": [
+        "stepped amphitheatre between steep valley shoulders",
+        "snow bands along high ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cirque_de_Gavarnie%2C_Haute-Pyr%C3%A9n%C3%A9es%2C_France.jpg",
+      "title": "Cirque de Gavarnie, Haute-Pyrénées, France.jpg",
+      "author": "Benh LIEU SONG",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Cirque de Gavarnie, Haute-Pyrénées, France.jpg — Benh LIEU SONG, CC BY-SA 2.0",
+      "features": [
+        "stepped amphitheatre between steep valley shoulders",
+        "snow bands along high ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

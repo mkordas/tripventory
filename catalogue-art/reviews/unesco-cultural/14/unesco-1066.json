@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1066",
+  "placeSha256": "79603608ef1f9a594af8210e52cdca935531c5809a08f02346af8d6fc7861d2c",
+  "briefSha256": "23787e397c4d8b7c4a9401fcdfb190a21038178458f2c9edb0c67a35a445241b",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:St.Goarshausen_Loreley_Burg_Katz_2016-03-27-17-13-57.jpg",
+      "title": "St.Goarshausen Loreley Burg Katz 2016-03-27-17-13-57.jpg",
+      "author": "Alexander Hoernigk",
+      "licence": "CC BY 3.0",
+      "attribution": "St.Goarshausen Loreley Burg Katz 2016-03-27-17-13-57.jpg — Alexander Hoernigk, CC BY 3.0",
+      "features": [
+        "round keep above the near castle roofs",
+        "broad Rhine curving behind the spur",
+        "steep exposed bluff above the far bend"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mittelrhein_Burg_Katz.jpg",
+      "title": "Mittelrhein Burg Katz.jpg",
+      "author": "King (Felix Koenig)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mittelrhein Burg Katz.jpg — King (Felix Koenig), CC BY-SA 3.0",
+      "features": [
+        "round keep above the near castle roofs",
+        "broad Rhine curving behind the spur",
+        "steep exposed bluff above the far bend"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

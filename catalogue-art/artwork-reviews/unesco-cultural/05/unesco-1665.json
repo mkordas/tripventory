@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1665",
+    "svgSha256": "a802e56da60aa6c796520c77d4ad0933813b967a3118f91e2b75f9cf0edbf729",
+    "placeSha256": "db5743d0b911751624da5ffbb9c139f052391b02a2c20b287bfbcd0b429b3553",
+    "briefSha256": "dfe8036f5a716c5bf0c78438ddcb8fd8ee517e4bae334aa81296d37bc8b7db6a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1e8b6c020e15da172f0a80914d21264012120d87060bb4a6fe60f6ab9af5b44f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7764976958525346,
+        "nearestArtKey": "unesco-1001",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "overlapping steep grey village roofs within the old tea landscape",
+            "wooden eaves flanking a narrow lane",
+            "dense forest climbing behind the houses"
+        ],
+        "notes": "Steep overlapping grey roofs shade the narrow lane on both sides. A mass of woodland rises above the timber eaves.",
+        "inputBinding": [
+            "a802e56da60aa6c796520c77d4ad0933813b967a3118f91e2b75f9cf0edbf729",
+            "db5743d0b911751624da5ffbb9c139f052391b02a2c20b287bfbcd0b429b3553",
+            "dfe8036f5a716c5bf0c78438ddcb8fd8ee517e4bae334aa81296d37bc8b7db6a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1e8b6c020e15da172f0a80914d21264012120d87060bb4a6fe60f6ab9af5b44f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cultural Landscape of Honghe Hani Rice Terraces",
+                    "Cultural Landscape of Old Tea Forests of the Jingmai Mountain in Pu’er",
+                    "Old Town of Lijiang",
+                    "Zuojiang Huashan Rock Art Cultural Landscape",
+                    "Mount Emei Scenic Area, including Leshan Giant Buddha Scenic Area"
+                ],
+                "selectedCandidate": "Cultural Landscape of Old Tea Forests of the Jingmai Mountain in Pu’er",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "Cultural Landscape of Old Tea Forests of the Jingmai Mountain in Pu’er",
+                "inputBinding": [
+                    "a802e56da60aa6c796520c77d4ad0933813b967a3118f91e2b75f9cf0edbf729",
+                    "db5743d0b911751624da5ffbb9c139f052391b02a2c20b287bfbcd0b429b3553",
+                    "dfe8036f5a716c5bf0c78438ddcb8fd8ee517e4bae334aa81296d37bc8b7db6a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1e8b6c020e15da172f0a80914d21264012120d87060bb4a6fe60f6ab9af5b44f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2ac4ba9b06420890428f01c7467a04325b95252c2feeb0fb4f2ae7303dafc59c"
+            }
+        ]
+    }
+}

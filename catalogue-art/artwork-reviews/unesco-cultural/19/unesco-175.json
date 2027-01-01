@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-175",
+    "svgSha256": "f8f48e0bcf7003b7f5cddd14fa398435f5cc71dd44be69981a93abcc893416e3",
+    "placeSha256": "7f1cb2c3c0f5e16176e51b9702c2abaaed7070aa3c630026e27fea5df2f9a25d",
+    "briefSha256": "dec41691cf3d817c3edbc1ece140a5053645eea65700570b9edf4f4dce8a5987",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "85df8cb9f3d5d50b4d7ce7562e65f9f52d45e1f3a3dfa6aaea28c734b483bb23",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8004338394793926,
+        "nearestArtKey": "unesco-734",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "wide villa with square belvedere under projecting eaves",
+            "tiered fountain",
+            "clipped hedges flanking the garden steps"
+        ],
+        "notes": "A square belvedere with overhanging eaves crowns the broad villa. A tiered fountain aligns with the stairs between clipped hedge beds.",
+        "inputBinding": [
+            "f8f48e0bcf7003b7f5cddd14fa398435f5cc71dd44be69981a93abcc893416e3",
+            "7f1cb2c3c0f5e16176e51b9702c2abaaed7070aa3c630026e27fea5df2f9a25d",
+            "dec41691cf3d817c3edbc1ece140a5053645eea65700570b9edf4f4dce8a5987",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "85df8cb9f3d5d50b4d7ce7562e65f9f52d45e1f3a3dfa6aaea28c734b483bb23",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wide villa with square belvedere under projecting eaves",
+                    "tall ribbed octagonal dome of Florence Cathedral",
+                    "tilted cylindrical marble shaft",
+                    "unequal square towers around a tall projecting crown",
+                    "shell of paving divided by radial seams"
+                ],
+                "selectedCandidate": "wide villa with square belvedere under projecting eaves",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "wide villa with square belvedere under projecting eaves",
+                "inputBinding": [
+                    "f8f48e0bcf7003b7f5cddd14fa398435f5cc71dd44be69981a93abcc893416e3",
+                    "7f1cb2c3c0f5e16176e51b9702c2abaaed7070aa3c630026e27fea5df2f9a25d",
+                    "dec41691cf3d817c3edbc1ece140a5053645eea65700570b9edf4f4dce8a5987",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "85df8cb9f3d5d50b4d7ce7562e65f9f52d45e1f3a3dfa6aaea28c734b483bb23",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c8935fde675172db11071b0edcbcd1a800f161ed340174e4ed28488333bdcdec"
+            }
+        ]
+    }
+}

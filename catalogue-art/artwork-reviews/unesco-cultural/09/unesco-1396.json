@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1396",
+    "svgSha256": "9e00a42494a23c0c25a58ee255ed5ec1fe8bb4a205b181318f0178b5f5e4464c",
+    "placeSha256": "f3f5bbb59db37450a55ac6df7f448e41757dfea7ab44d186a6aba045b29360fc",
+    "briefSha256": "500263ab65ca71d46cad4a17185679c36269f5f897d86ac781ed2928bfb114b9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cee9430950a5a63eccea5bcd212969aa834436ca705577bc489b7194ee769334",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7890410958904109,
+        "nearestArtKey": "sight-jeju",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "forested saddle between unequal rounded hills",
+            "single tall palm over a dense tree crown",
+            "curving approach road"
+        ],
+        "notes": "One tall palm rises above dense foliage to the left of the curving road. Beyond it the hills dip into a saddle below the higher right ridge.",
+        "inputBinding": [
+            "9e00a42494a23c0c25a58ee255ed5ec1fe8bb4a205b181318f0178b5f5e4464c",
+            "f3f5bbb59db37450a55ac6df7f448e41757dfea7ab44d186a6aba045b29360fc",
+            "500263ab65ca71d46cad4a17185679c36269f5f897d86ac781ed2928bfb114b9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cee9430950a5a63eccea5bcd212969aa834436ca705577bc489b7194ee769334",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "narrow suspended walkway converging on a tall tree",
+                    "enormous limestone cave mouth",
+                    "paired silver towers with stepped crowns",
+                    "forested saddle between unequal rounded hills",
+                    "historic Straits shophouse frontage"
+                ],
+                "selectedCandidate": "forested saddle between unequal rounded hills",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "forested saddle between unequal rounded hills",
+                "inputBinding": [
+                    "9e00a42494a23c0c25a58ee255ed5ec1fe8bb4a205b181318f0178b5f5e4464c",
+                    "f3f5bbb59db37450a55ac6df7f448e41757dfea7ab44d186a6aba045b29360fc",
+                    "500263ab65ca71d46cad4a17185679c36269f5f897d86ac781ed2928bfb114b9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cee9430950a5a63eccea5bcd212969aa834436ca705577bc489b7194ee769334",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "819bdb1e68dd0ed157b3aa8b0544858d8946a0122217e776bedad3550c17264d"
+            }
+        ]
+    }
+}

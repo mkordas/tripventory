@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1746",
+  "placeSha256": "41d7fc55dd902fc750a8496f90cb3c9d510c392815b50479b577e49f423c710f",
+  "briefSha256": "728107191fbef838bec5b199b45f2021fc92f4d32cdd1499cb413daf7e0a899f",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Gola–Tiwai forest, property-wide wildlife symbol — UNESCO identifies the species as a flagship of the complex. Ghanaian photographs inform its anatomy only."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:White-necked_rockfowl_%28Picathartes_gymnocephalus%29_Nyamebe_Bepo_5.jpg",
+      "title": "White-necked rockfowl (Picathartes gymnocephalus) Nyamebe Bepo 5.jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "White-necked rockfowl (Picathartes gymnocephalus) Nyamebe Bepo 5.jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "white-necked rockfowl with dark patch on a bare yellow head",
+        "pale upright throat and long dark tail",
+        "long legs on a low ledge"
+      ],
+      "representativeComponent": "Gola–Tiwai forest, property-wide wildlife symbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:White-necked_rockfowl_%28Picathartes_gymnocephalus%29_Nyamebe_Bepo_4.jpg",
+      "title": "White-necked rockfowl (Picathartes gymnocephalus) Nyamebe Bepo 4.jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "White-necked rockfowl (Picathartes gymnocephalus) Nyamebe Bepo 4.jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "white-necked rockfowl with dark patch on a bare yellow head",
+        "pale upright throat and long dark tail",
+        "long legs on a low ledge"
+      ],
+      "representativeComponent": "Gola–Tiwai forest, property-wide wildlife symbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

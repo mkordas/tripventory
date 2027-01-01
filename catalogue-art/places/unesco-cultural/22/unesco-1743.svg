@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="teal,slate">
+  <g id="backdrop">
+    <path class="t-light" d="M2 40.2L9 25.3L28 16.1L55 13.6L75 17L94 31.1L91 60.1L79 73.4L64 78.4L29 75.9L7 70.9L4 60.9Z"/>
+    <path class="t-shade" d="M4 70.1L16 65.9L24 68.4L42 69.2L48 75.9L38 79.2L9 75.1Z"/>
+    <path class="t-mid" d="M32 78.4L49 73.4L58 76.7L70 73.4L86 72.6L80 77.5L59 80.9Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-shade" d="M6 56.8L10 36L19 27.8L30 25.3L54 28.6L67 18.6L82 28.6L90 39.4V65.9L71 70.9L20 61.8Z"/>
+    <path class="t-paper" d="M7 60.1L20 43.5L25 31.1L35 24.4L43 33.6L59 31.9L45 50.2L24 60.1Z"/>
+    <path class="t-ink" d="M6 56.8L7 42.7L19 27.8L33 21.9L51 26.1L74 15.3L78 24.4L86 31.1L90 41L78 31.1L66 25.3L57 31.9L45 35.2L33 25.3L28 42.7L19 52.6Z"/>
+    <path class="t-mid" d="M19 58.5L32 50.2L47 42.7L61 30.2L69 23.6L83 34.4L89 46L90 65.9L66 61.8L48 58.5Z"/>
+    <path class="t-ink" d="M24 57.6L46 46.8L42 46.8L60 36L70 25.3L77 30.2L69 44.4L48 55.1L59 52.6L47 58.5Z"/>
+    <path class="t-a2" d="M9 59.3L34 57.6L63 60.9L90 65.1L83 72.6L63 78.4L50 71.7L25 64.3Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-light" d="M10 51.8L16 35.2L24 29.4L18 41.9L25 37.7L17 49.3ZM35 21.9L47 30.2L61 23.6L52 31.1L45 32.7ZM33 33.6L39 37.7L33 45.2L28 48.5Z"/>
+    <path class="t-shade" d="M53 57.6L71 44.4L68 50.2L80 35.2L75 51.8L63 59.3ZM11 35.2L17 25.3L27 22.8L18 29.4Z"/>
+    <path class="t-paper" d="M66 60.9L80 51L82 39.4L86 53.5L78 56L72 60.9Z"/>
+    <path class="t-ink" d="M18 66.8L41 69.2L27 70.1ZM59 65.9L82 67.6L79 69.2Z"/>
+    <path class="t-mid" d="M7 64.3L13 61.8L18 64.3L14 66.8ZM29 71.7L37 67.6L45 71.7L42 75.1ZM72 75.1L78 70.9L89 70.1L86 74.2Z"/>
+    <path class="t-shade" d="M13 48.5L17 42.7L19 44.4ZM31 37.7L33 31.9L35 36ZM52 53.5L63 45.2L60 49.3ZM49 48.5L57 42.7L54 46.8Z"/>
+    <path class="t-ink" d="M69 75.1L78 70.1L74 75.1Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" d="M7 60.1Q30 55.1 63 61.8L81 65.1L48 63.4L29 61.8L13 63.4ZM35 65.9L56 65.1L72 70.1Z"/>
+  </g>
+</svg>

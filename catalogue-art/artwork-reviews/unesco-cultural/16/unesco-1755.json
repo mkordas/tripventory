@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1755",
+    "svgSha256": "36afba3577f5a7862db91ecf7711060c6969a7ec8a6956c159860f5ec22667df",
+    "placeSha256": "fdb3d0a98483acf2ca8ba5a187c06642d5442281876be776f1afa1a252745956",
+    "briefSha256": "f06c89dc37339afdaebc7c76c93d5b7522ca011c2ab8ab09b35d27d7cdad692a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b9d0d9a133bd580cc081a9d5300461e8397498981f4cf7a684291cfa0bfe9b67",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.849624060150376,
+        "nearestArtKey": "sight-kakadu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long broken curtain wall facing a separate high keep on the same ridge",
+            "exposed saddle of rock between the ruins",
+            "sheer limestone face below the keep"
+        ],
+        "notes": "A broken length of wall on the left faces an isolated higher keep. An exposed saddle separates them and sheer limestone drops below the right ruin.",
+        "inputBinding": [
+            "36afba3577f5a7862db91ecf7711060c6969a7ec8a6956c159860f5ec22667df",
+            "fdb3d0a98483acf2ca8ba5a187c06642d5442281876be776f1afa1a252745956",
+            "f06c89dc37339afdaebc7c76c93d5b7522ca011c2ab8ab09b35d27d7cdad692a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b9d0d9a133bd580cc081a9d5300461e8397498981f4cf7a684291cfa0bfe9b67",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long broken curtain wall facing a separate high keep on the same ridge",
+                    "stepped spill of water down a narrow lock",
+                    "broad sloping ring of stone surrounding a shallow watering pond",
+                    "tiered brick belfry with rounded corner shafts",
+                    "paired cylindrical towers under steep pointed roofs"
+                ],
+                "selectedCandidate": "long broken curtain wall facing a separate high keep on the same ridge",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "long broken curtain wall facing a separate high keep on the same ridge",
+                "inputBinding": [
+                    "36afba3577f5a7862db91ecf7711060c6969a7ec8a6956c159860f5ec22667df",
+                    "fdb3d0a98483acf2ca8ba5a187c06642d5442281876be776f1afa1a252745956",
+                    "f06c89dc37339afdaebc7c76c93d5b7522ca011c2ab8ab09b35d27d7cdad692a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b9d0d9a133bd580cc081a9d5300461e8397498981f4cf7a684291cfa0bfe9b67",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fe6e85e3dae64fa4fa9b61fd689a544747b0caa79f93b1df8c68f261fbde3878"
+            }
+        ]
+    }
+}

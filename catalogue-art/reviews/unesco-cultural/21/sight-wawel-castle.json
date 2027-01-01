@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-wawel-castle",
+  "placeSha256": "e7e5fc8e66f34d7e94d30ac2439cfe556b3379576a2b88f56bb5f10e72538837",
+  "briefSha256": "257ffb850665ecd6cb11df94dc4d122209171e47c845a363ca07e96921355dfa",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wawel_castle.jpg",
+      "title": "Wawel castle.jpg",
+      "author": "FotoCavallo",
+      "licence": "CC BY 3.0",
+      "attribution": "Wawel castle.jpg — FotoCavallo, CC BY 3.0",
+      "features": [
+        "cathedral towers beside the small gold dome",
+        "broad red tiled castle roofs",
+        "brick tower with flared roof at right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Krakow_-_Wawel_Cathedral_from_balloon_-_2.jpg",
+      "title": "Krakow - Wawel Cathedral from balloon - 2.jpg",
+      "author": "Ingo Mehling",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Krakow - Wawel Cathedral from balloon - 2.jpg — Ingo Mehling, CC BY-SA 4.0",
+      "features": [
+        "cathedral towers beside the small gold dome"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wawel_%284%29.jpg",
+      "title": "Wawel (4).jpg",
+      "author": "Monika Towiańska",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Wawel (4).jpg — Monika Towiańska, CC BY-SA 4.0",
+      "features": [
+        "broad red tiled castle roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

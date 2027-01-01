@@ -100,10 +100,10 @@ internal class CandidatePreviewSearch(places: List<CandidatePreviewPlaceDto>) {
 
 }
 
-private fun previewCategoryLabel(category: String, strings: UiStrings): String = when (category) {
+private fun previewCategoryLabel(category: String, strings: UiStrings, artKey: String? = null): String = when (category) {
     "NATURAL_SITE" -> strings.text(UiTextWorld.EXPLORE_PREVIEW_NATURAL)
     "MIXED_SITE" -> strings.text(UiTextWorld.EXPLORE_PREVIEW_MIXED)
-    else -> entityKindLabel("ATTRACTION", category, strings)
+    else -> entityKindLabel("ATTRACTION", category, strings, artKey)
 }
 
 @Composable
@@ -357,7 +357,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                         Text(selectedResult.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     }
                     Text(selectedResult.countries.joinToString(" · ") + " · " +
-                        previewCategoryLabel(selectedResult.categoryCode, strings))
+                        previewCategoryLabel(selectedResult.categoryCode, strings, previewArtKey(selectedResult)))
                     val score = selectedResult.score
                     if (score != null) {
                         SightScoreProfile(score)
@@ -399,7 +399,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                                 Text(place.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                                 place.score?.let { SightScoreBadge(it, if (scoreSort) scoreDimension else null) }
                             }
-                            Text(place.countries.joinToString(" · ") + " · " + previewCategoryLabel(place.categoryCode, strings),
+                            Text(place.countries.joinToString(" · ") + " · " + previewCategoryLabel(place.categoryCode, strings, previewArtKey(place)),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-306",
+    "svgSha256": "0e803543189b819285b907f392f38a18c8bcf8f46dcfd19d103037356e39208b",
+    "placeSha256": "c6c6ecf7e7081d3e4a9afe1dbd67670a929c050593c391b39770e276512610e8",
+    "briefSha256": "21435cb5df5785a2810d7097fbfb1d62a9dbb70199e9637d67b0ce730beb6195",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2407c2879dbfd0e9b18b28a88d4287a76dbcfcd98be99d2fb396aecabe6ed1e1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7777777777777778,
+        "nearestArtKey": "sight-mount-sinai",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "balancing granite boulders",
+            "small capstone above a narrow waist",
+            "rounded rocky base"
+        ],
+        "notes": "A small capstone balances on a narrow neck above clustered granite blocks with a broader rounded base.",
+        "inputBinding": [
+            "0e803543189b819285b907f392f38a18c8bcf8f46dcfd19d103037356e39208b",
+            "c6c6ecf7e7081d3e4a9afe1dbd67670a929c050593c391b39770e276512610e8",
+            "21435cb5df5785a2810d7097fbfb1d62a9dbb70199e9637d67b0ce730beb6195",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2407c2879dbfd0e9b18b28a88d4287a76dbcfcd98be99d2fb396aecabe6ed1e1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Matobo Hills",
+                    "Khami Ruins National Monument",
+                    "Mapungubwe Cultural Landscape",
+                    "Fossil Hominid Sites of South Africa",
+                    "Great Zimbabwe National Monument"
+                ],
+                "selectedCandidate": "Matobo Hills",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Matobo Hills",
+                "inputBinding": [
+                    "0e803543189b819285b907f392f38a18c8bcf8f46dcfd19d103037356e39208b",
+                    "c6c6ecf7e7081d3e4a9afe1dbd67670a929c050593c391b39770e276512610e8",
+                    "21435cb5df5785a2810d7097fbfb1d62a9dbb70199e9637d67b0ce730beb6195",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2407c2879dbfd0e9b18b28a88d4287a76dbcfcd98be99d2fb396aecabe6ed1e1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c95ff271e34f7aa317d0ca663443cc2f6c192bc1163c802047ee2eea2ba79583"
+            }
+        ]
+    }
+}

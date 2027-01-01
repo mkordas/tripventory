@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-949",
+    "svgSha256": "5575263abf57cbe8d57b6f73a16c06f5e69eda3c148bc023736e3a1b8b50fd0d",
+    "placeSha256": "b5776a416b77216b67a9b6ff2d956f869cbe73a32bccb441cd7cdafdd005e6d0",
+    "briefSha256": "9616ad4852520632015d4e457505a0ac9c05d37921a11a524ef66c4bdd82fc47",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a410bc3e8abfa08ff5701d1132506af91a5d3598a1c732dc900ddb275a2419fa",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.798469387755102,
+        "nearestArtKey": "unesco-287",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall saddle roof on a rectangular brick sanctuary building",
+            "two registers of vertical brick ribs",
+            "broken masonry alongside"
+        ],
+        "notes": "The rectangular brick hall has a high saddle roof dipping toward the far end, two rows of upright ribs and a lower broken masonry remnant on the right.",
+        "inputBinding": [
+            "5575263abf57cbe8d57b6f73a16c06f5e69eda3c148bc023736e3a1b8b50fd0d",
+            "b5776a416b77216b67a9b6ff2d956f869cbe73a32bccb441cd7cdafdd005e6d0",
+            "9616ad4852520632015d4e457505a0ac9c05d37921a11a524ef66c4bdd82fc47",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a410bc3e8abfa08ff5701d1132506af91a5d3598a1c732dc900ddb275a2419fa",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hoi An Ancient Town",
+                    "Complex of Hué Monuments",
+                    "Citadel of the Ho Dynasty",
+                    "Trang An Landscape Complex",
+                    "My Son Sanctuary"
+                ],
+                "selectedCandidate": "My Son Sanctuary",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "My Son Sanctuary",
+                "inputBinding": [
+                    "5575263abf57cbe8d57b6f73a16c06f5e69eda3c148bc023736e3a1b8b50fd0d",
+                    "b5776a416b77216b67a9b6ff2d956f869cbe73a32bccb441cd7cdafdd005e6d0",
+                    "9616ad4852520632015d4e457505a0ac9c05d37921a11a524ef66c4bdd82fc47",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a410bc3e8abfa08ff5701d1132506af91a5d3598a1c732dc900ddb275a2419fa",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "88373e839451eb843022f83f956f2c4ff1334080b058695b1ac5ad282001dbff"
+            }
+        ]
+    }
+}

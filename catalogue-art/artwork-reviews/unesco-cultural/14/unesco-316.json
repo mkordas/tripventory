@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-316",
+    "svgSha256": "b9212b19de244cb5a6fe9b53d01870fadbdc66669ecaef664ac741d47794d879",
+    "placeSha256": "3a88478340c77a2c2e46a86294149aed7ce4bb6487e04f4a8a24190959a5b700",
+    "briefSha256": "b6feff5bc2288eb5a55a0269b14bc92d2219a5e6404a6c4e027f35dcc5a7b540",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e66c384df41b72a2884120c76bf66e1cf6edb4e3ebc829eff0bf61c890f5487d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8213256484149856,
+        "nearestArtKey": "unesco-271",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "twin pierced stone spires on square towers",
+            "central rose beneath an open gallery",
+            "three pointed portal surrounds"
+        ],
+        "notes": "Pierced spires rise above square towers. An open gallery spans the central rose above three pointed portal surrounds.",
+        "inputBinding": [
+            "b9212b19de244cb5a6fe9b53d01870fadbdc66669ecaef664ac741d47794d879",
+            "3a88478340c77a2c2e46a86294149aed7ce4bb6487e04f4a8a24190959a5b700",
+            "b6feff5bc2288eb5a55a0269b14bc92d2219a5e6404a6c4e027f35dcc5a7b540",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e66c384df41b72a2884120c76bf66e1cf6edb4e3ebc829eff0bf61c890f5487d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Site of Atapuerca",
+                    "Cave of Altamira and Paleolithic Cave Art of Northern Spain",
+                    "Vizcaya Bridge",
+                    "Burgos Cathedral",
+                    "San Millán Yuso and Suso Monasteries"
+                ],
+                "selectedCandidate": "Burgos Cathedral",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Burgos Cathedral",
+                "inputBinding": [
+                    "b9212b19de244cb5a6fe9b53d01870fadbdc66669ecaef664ac741d47794d879",
+                    "3a88478340c77a2c2e46a86294149aed7ce4bb6487e04f4a8a24190959a5b700",
+                    "b6feff5bc2288eb5a55a0269b14bc92d2219a5e6404a6c4e027f35dcc5a7b540",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e66c384df41b72a2884120c76bf66e1cf6edb4e3ebc829eff0bf61c890f5487d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "591a041d9a0b7347c175604894fc0c353092d3226ac6da0ee6b272b85d4d67df"
+            }
+        ]
+    }
+}

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-355",
+  "placeSha256": "e09e37b3ef076998de8258b2a388d2315e1ceced70d5cd5b67e6ba1f8fe96397",
+  "briefSha256": "41d10aa89a7e0b8bfc49854cf3c2518e088bffb367893fa24015b5e2b6366933",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iguazu_Falls_Brazilian_Side_2019.jpg",
+      "title": "Iguazu Falls Brazilian Side 2019.jpg",
+      "author": "Geographer",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Iguazu Falls Brazilian Side 2019.jpg — Geographer, CC BY-SA 4.0",
+      "features": [
+        "broad panorama of separated cascades",
+        "forested ledges above river mist"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iguazu_D%C3%A9cembre_2007_-_Panorama_7.jpg",
+      "title": "Iguazu Décembre 2007 - Panorama 7.jpg",
+      "author": "Martin St-Amant (S23678)",
+      "licence": "CC BY 3.0",
+      "attribution": "Iguazu Décembre 2007 - Panorama 7.jpg — Martin St-Amant (S23678), CC BY 3.0",
+      "features": [
+        "broad panorama of separated cascades",
+        "forested ledges above river mist"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Brazil_Parana_Iguassu_Falls_Coati_Nasua_Narica_Coati_%C3%A0_Nez_Blanc_White_Nosed_Coati_%2817075653260%29.jpg",
+      "title": "Brazil Parana Iguassu Falls Coati Nasua Narica Coati à Nez Blanc White Nosed Coati (17075653260).jpg",
+      "author": "dany13",
+      "licence": "CC BY 2.0",
+      "attribution": "Brazil Parana Iguassu Falls Coati Nasua Narica Coati à Nez Blanc White Nosed Coati (17075653260).jpg — dany13, CC BY 2.0",
+      "features": [
+        "coati with long muzzle and ringed tail"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:QUATI_EM_FOZ_DO_IGUACU_-_PR.jpg",
+      "title": "QUATI EM FOZ DO IGUACU - PR.jpg",
+      "author": "STELLA SEGATTI",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "QUATI EM FOZ DO IGUACU - PR.jpg — STELLA SEGATTI, CC BY-SA 4.0",
+      "features": [
+        "coati with long muzzle and ringed tail"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

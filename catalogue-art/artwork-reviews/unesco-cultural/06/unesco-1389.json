@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1389",
+    "svgSha256": "41b75d59bf0e497183944616c59a295d23d4a887e154a4f561421bdb424a2167",
+    "placeSha256": "ebe943c3a68ccfa7e23c9bc625e914ed81795c802dbacbed4d14f0fe733d7064",
+    "briefSha256": "e2ca821972700b45bea0a7d2a9c87f698ef001589c0ecef3781bd2e568766f38",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0ae277033d029919544b3ea91726fb42cbcc95065ca74ca149699e7f1b7765b8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8393939393939394,
+        "nearestArtKey": "sight-jeju",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "grass-capped angular earth bank",
+            "exposed low masonry courses",
+            "open steppe beyond"
+        ],
+        "notes": "A low horizon of open steppe stretches beyond the angular grass-capped bank. Exposed courses of masonry turn a corner below the green rim.",
+        "inputBinding": [
+            "41b75d59bf0e497183944616c59a295d23d4a887e154a4f561421bdb424a2167",
+            "ebe943c3a68ccfa7e23c9bc625e914ed81795c802dbacbed4d14f0fe733d7064",
+            "e2ca821972700b45bea0a7d2a9c87f698ef001589c0ecef3781bd2e568766f38",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0ae277033d029919544b3ea91726fb42cbcc95065ca74ca149699e7f1b7765b8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Forbidden City",
+                    "Summer Palace, an Imperial Garden in Beijing",
+                    "Great Wall of China",
+                    "Site of Xanadu",
+                    "Mountain Resort and its Outlying Temples, Chengde"
+                ],
+                "selectedCandidate": "Site of Xanadu",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Site of Xanadu",
+                "inputBinding": [
+                    "41b75d59bf0e497183944616c59a295d23d4a887e154a4f561421bdb424a2167",
+                    "ebe943c3a68ccfa7e23c9bc625e914ed81795c802dbacbed4d14f0fe733d7064",
+                    "e2ca821972700b45bea0a7d2a9c87f698ef001589c0ecef3781bd2e568766f38",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0ae277033d029919544b3ea91726fb42cbcc95065ca74ca149699e7f1b7765b8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5a11ed2469c215afe7c91fedc9a5df043f9bdaaab85d796997509551908da261"
+            }
+        ]
+    }
+}

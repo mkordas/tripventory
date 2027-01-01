@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-782",
+    "svgSha256": "a002eb320a168625241152420a854721f7230709fa12658e35e4ea287cf0b17b",
+    "placeSha256": "c96835174c40d326062a62f08fd29e108ebc8d1edd2306481d5cc833adee25df",
+    "briefSha256": "68631299f4bcb5c4a443c66bc547a488f951bfcc7433fbda2e73c3a76e286003",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bb72952c10114859166ca12ea4cdf9c32a152b93847d59c8f97afdf8951eabdf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8389121338912134,
+        "nearestArtKey": "unesco-1346",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "helical stone shafts branching directly into vault ribs",
+            "interlocking star vaults",
+            "pierced hanging lamps"
+        ],
+        "notes": "Spiral bands rise from broad column feet directly into interlocking star ribs. A suspended open ring with gold points represents the pierced lamps.",
+        "inputBinding": [
+            "a002eb320a168625241152420a854721f7230709fa12658e35e4ea287cf0b17b",
+            "c96835174c40d326062a62f08fd29e108ebc8d1edd2306481d5cc833adee25df",
+            "68631299f4bcb5c4a443c66bc547a488f951bfcc7433fbda2e73c3a76e286003",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bb72952c10114859166ca12ea4cdf9c32a152b93847d59c8f97afdf8951eabdf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rock Art of the Mediterranean Basin on the Iberian Peninsula",
+                    "Ibiza, Biodiversity and Culture",
+                    "Historic Walled Town of Cuenca",
+                    "La Lonja de la Seda de Valencia",
+                    "Palmeral of Elche"
+                ],
+                "selectedCandidate": "La Lonja de la Seda de Valencia",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "La Lonja de la Seda de Valencia",
+                "inputBinding": [
+                    "a002eb320a168625241152420a854721f7230709fa12658e35e4ea287cf0b17b",
+                    "c96835174c40d326062a62f08fd29e108ebc8d1edd2306481d5cc833adee25df",
+                    "68631299f4bcb5c4a443c66bc547a488f951bfcc7433fbda2e73c3a76e286003",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bb72952c10114859166ca12ea4cdf9c32a152b93847d59c8f97afdf8951eabdf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "82fbbb407868622920eb8ca6043d95119218e7b9e4cb268a0dc64bf6f9009029"
+            }
+        ]
+    }
+}

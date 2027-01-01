@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-243",
+    "svgSha256": "1b469fa22914b43f757624f8d2e2e900bb23480ef08eeae49ae9dea12964ac97",
+    "placeSha256": "169c0a452375fbc5c1622e3967da62237b78851f994183cc2d5a876445a41f61",
+    "briefSha256": "93e5f45dbd00524525285a1136cd1ccdb4e9ba0cb97e75dff838069b76f0c893",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3d32a45d84b3ad14824052786b696f40537d239701f4345ff832d14f76fd90e4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8443935926773455,
+        "nearestArtKey": "unesco-332",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tiered monolith within a deep rock cutting",
+            "flat hall roof with circular relief",
+            "sheer cliff wall"
+        ],
+        "notes": "A sheer rock face wraps around the cut behind the stepped monolith. The flat hall roof to the right carries a circular relief seen obliquely.",
+        "inputBinding": [
+            "1b469fa22914b43f757624f8d2e2e900bb23480ef08eeae49ae9dea12964ac97",
+            "169c0a452375fbc5c1622e3967da62237b78851f994183cc2d5a876445a41f61",
+            "93e5f45dbd00524525285a1136cd1ccdb4e9ba0cb97e75dff838069b76f0c893",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3d32a45d84b3ad14824052786b696f40537d239701f4345ff832d14f76fd90e4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "arc of dark cave entrances",
+                    "central face between two outward profiles",
+                    "tiered monolith within a deep rock cutting",
+                    "ribbed dome above a clock gable",
+                    "stepped Art Deco corner tower with a rounded ribbed crown"
+                ],
+                "selectedCandidate": "tiered monolith within a deep rock cutting",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "tiered monolith within a deep rock cutting",
+                "inputBinding": [
+                    "1b469fa22914b43f757624f8d2e2e900bb23480ef08eeae49ae9dea12964ac97",
+                    "169c0a452375fbc5c1622e3967da62237b78851f994183cc2d5a876445a41f61",
+                    "93e5f45dbd00524525285a1136cd1ccdb4e9ba0cb97e75dff838069b76f0c893",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3d32a45d84b3ad14824052786b696f40537d239701f4345ff832d14f76fd90e4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "37193834683cff14ce0952bb59373cb9d82ce59128b508a242e6d69bf59623c7"
+            }
+        ]
+    }
+}

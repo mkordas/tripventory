@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1536",
+  "placeSha256": "e4b8ceea1324a2ae4d0c5a590f075fa9da670f4d579cbeb2bef09b07c98456ef",
+  "briefSha256": "0804655af7605b51f70441bede121c22106170b019beca94bbb80feb2166416e",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1536-005",
+    "rationale": "Qaqortukulooq (Hvalsey) (1536-005), Hvalsey Church — Ruined stonework overlooks the grass and water of the Hvalsey farm landscape."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hvalsey_Church.jpg",
+      "title": "Hvalsey Church.jpg",
+      "author": "Number 57 at English Wikipedia",
+      "licence": "CC0",
+      "attribution": "Hvalsey Church.jpg — Number 57 at English Wikipedia, CC0",
+      "features": [
+        "roofless stone church with a broken high end wall",
+        "rectangular doorway beneath a narrow upper opening",
+        "grass slope by the fjord"
+      ],
+      "representativeComponent": "Qaqortukulooq (Hvalsey) (1536-005), Hvalsey Church",
+      "componentScope": "COMPONENT",
+      "componentRef": "1536-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hvalsey_Church_southern_aspect.jpg",
+      "title": "Hvalsey Church southern aspect.jpg",
+      "author": "Number_57 (talk) (Uploads).",
+      "licence": "CC0",
+      "attribution": "Hvalsey Church southern aspect.jpg — Number_57 (talk) (Uploads)., CC0",
+      "features": [
+        "roofless stone church with a broken high end wall"
+      ],
+      "representativeComponent": "Qaqortukulooq (Hvalsey) (1536-005), Hvalsey Church",
+      "componentScope": "COMPONENT",
+      "componentRef": "1536-005"
+    }
+  ]
+}

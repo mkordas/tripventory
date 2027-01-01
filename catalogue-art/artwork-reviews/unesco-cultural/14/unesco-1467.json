@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1467",
+    "svgSha256": "91bd3d2f2a1666d130c724a6a241596b0f9c5e6981049e11b92a31216ce0d99a",
+    "placeSha256": "6c9af358ac28598396950de1f7faf6b2b3ec6e4436eeba2681c2bacd42e9dba8",
+    "briefSha256": "d5d6e76350526fd6723b84fad6c7a8d0e1cbcb9324ca84f61d19b9f611628f10",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "716b66377bded175df9213361b0cd9d08533a1a3a69f0f131451ff5ba109dde8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8372093023255814,
+        "nearestArtKey": "unesco-1736",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "sharp projecting prow of Chilehaus",
+            "curving brick wing with rows of windows",
+            "arcade below the long wing"
+        ],
+        "notes": "The sharp corner projects between strongly converging eaves. Rows of windows follow the curved brick flank above recessed arches.",
+        "inputBinding": [
+            "91bd3d2f2a1666d130c724a6a241596b0f9c5e6981049e11b92a31216ce0d99a",
+            "6c9af358ac28598396950de1f7faf6b2b3ec6e4436eeba2681c2bacd42e9dba8",
+            "d5d6e76350526fd6723b84fad6c7a8d0e1cbcb9324ca84f61d19b9f611628f10",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "716b66377bded175df9213361b0cd9d08533a1a3a69f0f131451ff5ba109dde8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Border complex of Hedeby and the Danevirke",
+                    "Schwerin Residence Ensemble",
+                    "Town Hall and Roland on the Marketplace of Bremen",
+                    "Hanseatic City of Lübeck",
+                    "Speicherstadt and Kontorhaus District with Chilehaus"
+                ],
+                "selectedCandidate": "Speicherstadt and Kontorhaus District with Chilehaus",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Speicherstadt and Kontorhaus District with Chilehaus",
+                "inputBinding": [
+                    "91bd3d2f2a1666d130c724a6a241596b0f9c5e6981049e11b92a31216ce0d99a",
+                    "6c9af358ac28598396950de1f7faf6b2b3ec6e4436eeba2681c2bacd42e9dba8",
+                    "d5d6e76350526fd6723b84fad6c7a8d0e1cbcb9324ca84f61d19b9f611628f10",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "716b66377bded175df9213361b0cd9d08533a1a3a69f0f131451ff5ba109dde8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "359ffc060fa75a57e36df32b7bfe5b3e85a8d3b1e6d9c491007f57f09b49e0be"
+            }
+        ]
+    }
+}

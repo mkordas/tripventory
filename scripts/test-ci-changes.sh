@@ -15,6 +15,12 @@ run_case() { # name expected files
 }
 
 #        name                 jvm   web   android ios   ui
+run_case "map publication diagnostics only" "false false false false false" $'scripts/map-tiles/check_oidc_claims.py\nscripts/tests/test_map_tiles.py\n.github/workflows/map-tiles.yml'
+run_case "map diagnostics plus product country index" "true true true false true" $'scripts/map-tiles/check_oidc_claims.py\ncomposeApp/src/commonMain/composeResources/files/map/offline_countries.json'
+run_case "map diagnostics plus native source" "true false false true true" $'scripts/tests/test_map_tiles.py\ncomposeApp/src/iosMain/kotlin/Map.kt'
+run_case "map diagnostics plus unclassified generator remains full" "true true true true false" $'scripts/map-tiles/check_oidc_claims.py\nscripts/map-tiles/pack.py'
+run_case "map diagnostics unknown neighbor remains full" "true true true true false" $'scripts/map-tiles/check_oidc_claims.py\nscripts/map-tiles/other.py'
+run_case "classifier with maps cannot prove exact insertion in stdin mode" "true true true true false" $'scripts/ci-changes.sh\nscripts/map-tiles/check_oidc_claims.py\n.github/workflows/map-tiles.yml'
 run_case "Experience validator only" "true false false false false" $'scripts/validate-experience-intelligence.py\nscripts/tests/test_validate_experience_intelligence.py'
 run_case "Experience validator plus backend" "true true false false false" $'scripts/validate-experience-intelligence.py\nbackend/src/main/kotlin/A.kt'
 run_case "Experience validator plus iOS" "true false false true false" $'scripts/tests/test_validate_experience_intelligence.py\niosApp/App.swift'
@@ -130,12 +136,13 @@ run_case "screenshot plus iOS" "true false false true false" $'scripts/pr-screen
 run_case "screenshot plus Android" "true true true false true" $'scripts/publish-evidence.sh\nandroidApp/src/main/AndroidManifest.xml'
 run_case "screenshot plus core workflow" "true true true true false" $'scripts/pr-screenshots.py\n.github/workflows/ci.yml'
 run_case "screenshot plus unknown script" "true true true true false" $'scripts/pr-screenshots.py\nscripts/new-unclassified-tool.sh'
+run_case "PR checks selector only" "false false false false false" "scripts/ci-pr-checks.sh"
 run_case "classifier edit" "true true true true false" $'scripts/ci-changes.sh'
 run_case "shared iOS" "true false false true false" $'shared/src/iosMain/kotlin/Platform.kt'
-run_case "Top 1000 research workflow only" "false false false false false" ".github/workflows/top-1000-research.yml"
-run_case "Top 1000 research workflow and rating validator" "false false false false false" $'.github/workflows/top-1000-research.yml\ndocs/research/top-1000/validate_ratings.py\nscripts/next-workflow.sh\n.agents/skills/next/SKILL.md'
-run_case "Top 1000 research workflow plus published data" "true true false false false" $'.github/workflows/top-1000-research.yml\nbackend/src/main/resources/catalogue/candidate-preview.tsv'
-run_case "Top 1000 research workflow plus native iOS" "true false false true false" $'.github/workflows/top-1000-research.yml\niosApp/App.swift'
+run_case "Top 1000 research script only" "false false false false false" "docs/research/top-1000/ci.sh"
+run_case "Top 1000 research script and rating validator" "false false false false false" $'docs/research/top-1000/ci.sh\ndocs/research/top-1000/validate_ratings.py\nscripts/next-workflow.sh\n.agents/skills/next/SKILL.md'
+run_case "Top 1000 research script plus published data" "true true false false false" $'docs/research/top-1000/ci.sh\nbackend/src/main/resources/catalogue/candidate-preview.tsv'
+run_case "Top 1000 research script plus native iOS" "true false false true false" $'docs/research/top-1000/ci.sh\niosApp/App.swift'
 run_case "unknown workflow" "true true true true false" $'.github/workflows/new-unclassified.yml'
 run_case "privacy scanner fixture only uses required digest" "false false false false false" "scripts/tests/test_privacy_scan.py"
 run_case "privacy scanner fixture beside a native change" "true false true false false" $'scripts/tests/test_privacy_scan.py\nandroidApp/src/main/AndroidManifest.xml'
@@ -294,9 +301,9 @@ workflow_edit 'name: Run JVM verification' 'name: Run updated JVM verification'
 git_run commit -qam jvm-step
 check_git "git: JVM workflow step only" "true false false false false"
 git_run reset -q --hard "$base"
-workflow_edit 'name: Run remaining backend tests' 'name: Run updated remaining backend tests'
+workflow_edit ':backend:remainingBackendTest' ':backend:updatedRemainingBackendTest'
 git_run commit -qam jvm-remaining-step
-check_git "git: remaining JVM lane workflow step only" "true false false false false"
+check_git "git: combined JVM command only" "true false false false false"
 git_run reset -q --hard "$base"
 # Publication now belongs to the separate trusted screenshot workflow.
 # The path table above covers its web/UI routing; the core CI no longer has
@@ -383,7 +390,7 @@ check_git "git: existing unexpected fixture proof gate fails safe" "true true tr
 git_run reset -q --hard "$original_base"
 for lane in jvm web; do
   case "$lane" in
-    jvm) job=verify-jvm-profiled; before='name: Run JVM verification'; after='name: Verify JVM' ;;
+    jvm) job=verify-jvm; before='name: Run JVM verification'; after='name: Verify JVM' ;;
     web) job=build-web-e2e; before='name: Run PostGIS-backed web E2E'; after='name: Verify browser' ;;
   esac
   python3 - "$tmp/.github/workflows/ci.yml" "$job" "$lane" <<'PY'
@@ -482,5 +489,104 @@ echo followup >> "$tmp/docs/a.md"; git_run commit -qam unrelated-live-main
 TEST_MAIN_BASE="$fork" check_lint "main lint: non-first-parent success falls back" true main-push ""
 unset -f gh timeout
 unset GITHUB_REPOSITORY TEST_MAIN_BASE TEST_MAIN_MARKER
+
+# PR checks shares one runner across independent path filters.
+check_pr_scope() {
+  local name=$1 expected=$2 event=${3:-pull_request} before=${4:-HEAD^} got
+  got="$(cd "$tmp" && bash "$root/scripts/ci-pr-checks.sh" "$before" HEAD "$event")" || {
+    echo "FAIL $name: selector failed"; fail=1; return
+  }
+  got="$(printf '%s\n' "$got" | sed -n 's/=true$//p' | paste -sd' ' -)"
+  if [ "$got" = "$expected" ]; then echo "ok   $name"; else echo "FAIL $name: expected '$expected' got '$got'"; fail=1; fi
+}
+check_pr_scope "catalogue: unrelated docs" ""
+catalogue=backend/src/main/resources/catalogue
+mkdir -p "$tmp/$catalogue/sets" "$tmp/scripts"
+echo set > "$tmp/$catalogue/sets/example.tsv"
+git_run add -A; git_run commit -qm shared-catalogue
+check_pr_scope "catalogue: shared set" "achievements research"
+check_pr_scope "catalogue: shared set on main" "research" push
+git_run mv "$catalogue/sets/example.tsv" scripts/import-anac-airports.py
+git_run commit -qm move-out-of-sets
+check_pr_scope "catalogue: both sides of rename" "anac achievements research"
+echo airport > "$tmp/$catalogue/airport-passengers.tsv"
+git_run add -A; git_run commit -qm passengers
+check_pr_scope "catalogue: passenger data" "statcan eurostat"
+check_pr_scope "catalogue: passenger data on main" "" push
+check_pr_scope "catalogue: main with unavailable before" "research release" push missing-base
+echo check > "$tmp/scripts/ci-pr-checks.sh"
+git_run add -A; git_run commit -qm selector
+check_pr_scope "catalogue: selector change" "anac statcan achievements research"
+echo site > "$tmp/$catalogue/sets/unesco-sites.tsv"
+git_run add -A; git_run commit -qm unesco
+check_pr_scope "UNESCO PR includes structural and live checks" "achievements research unesco"
+check_pr_scope "UNESCO push keeps live checks PR-only" "research" push
+map_dir=composeApp/src/commonMain/composeResources/files/map/styles
+mkdir -p "$tmp/$map_dir"
+echo style > "$tmp/$map_dir/style.json"
+git_run add -A; git_run commit -qm map
+check_pr_scope "nested map file" "map"
+check_pr_scope "map push" "" push
+for path in build.gradle.kts backend/build.gradle.kts scripts/test-release-plan.sh \
+  iosApp/Tripventory/en.lproj/InfoPlist.strings .github/workflows/release.yml gradle/wrapper/gradle-wrapper.properties; do
+  mkdir -p "$tmp/$(dirname "$path")"
+  echo release >> "$tmp/$path"
+  git_run add -A; git_run commit -qm release
+  check_pr_scope "release PR: $path" "release"
+  check_pr_scope "release push: $path" "release" push
+done
+for action in eurostat-airport-review verify-unesco-live quiet-map-style release-check; do
+  mkdir -p "$tmp/.github/actions/$action"
+  echo action > "$tmp/.github/actions/$action/action.yml"
+done
+git_run add -A; git_run commit -qm composite-actions
+check_pr_scope "new action definitions" "eurostat unesco map release"
+check_pr_scope "action definitions on main" "release" push
+if (cd "$tmp" && bash "$root/scripts/ci-pr-checks.sh" missing-base HEAD 2>/dev/null); then
+  echo "FAIL catalogue: unknown base accepted"; fail=1
+fi
+
+# Real git diff: the classifier itself is normally broad. Only its initial
+# exact insertion with the publication-only paths is proved by the comparator.
+map_tmp="$(mktemp -d)"
+map_git() { git -C "$map_tmp" "$@"; }
+map_git init -q
+map_git config user.name 'Map selector fixture'
+map_git config user.email 'fixture@example.invalid'
+mkdir -p "$map_tmp/scripts/map-tiles" "$map_tmp/scripts/tests" "$map_tmp/.github/workflows"
+sed '/^# BEGIN map-publication-only routing$/,/^# END map-publication-only routing$/d' "$root/scripts/ci-changes.sh" > "$map_tmp/scripts/ci-changes.sh"
+map_git add -A; map_git commit -qm base
+map_base="$(map_git rev-parse HEAD)"
+cp "$root/scripts/ci-changes.sh" "$map_tmp/scripts/ci-changes.sh"
+printf diagnostic > "$map_tmp/scripts/map-tiles/check_oidc_claims.py"
+printf fixture > "$map_tmp/scripts/tests/test_map_tiles.py"
+printf workflow > "$map_tmp/.github/workflows/map-tiles.yml"
+printf notes > "$map_tmp/scripts/map-tiles/README.md"
+printf fixture > "$map_tmp/scripts/test-ci-changes.sh"
+map_git add -A; map_git commit -qm exact-insertion
+map_tip="$(map_git rev-parse HEAD)"
+check_map_scope() {
+  local name="$1" expected="$2" base="$3" got
+  got="$(cd "$map_tmp" && bash scripts/ci-changes.sh "$base" | sed -E 's/^[a-z]+=//' | paste -sd' ' -)"
+  if [ "$got" = "$expected" ]; then echo "ok   $name"; else echo "FAIL $name: expected '$expected' got '$got'"; fail=1; fi
+}
+check_map_scope 'git-mode map-only classifier insertion' 'false false false false false' "$map_base"
+printf '\n# unrelated selector edit\n' >> "$map_tmp/scripts/ci-changes.sh"
+map_git add -A; map_git commit -qm outside-block
+check_map_scope 'git-mode unrelated selector edit remains broad' 'true true true true false' "$map_base"
+map_git reset -q --hard "$map_tip"
+mkdir -p "$map_tmp/composeApp/src/commonMain/composeResources/files/map"
+printf product > "$map_tmp/composeApp/src/commonMain/composeResources/files/map/offline_countries.json"
+map_git add -A; map_git commit -qm mixed-product
+check_map_scope 'git-mode selector insertion with real product changes remains broad' 'true true true true true' "$map_base"
+map_git reset -q --hard "$map_tip"
+sed '/^# BEGIN map-publication-only routing$/a\
+# unrelated edit inside an already installed block
+' "$map_tmp/scripts/ci-changes.sh" > "$map_tmp/changed"
+mv "$map_tmp/changed" "$map_tmp/scripts/ci-changes.sh"
+printf 'new' >> "$map_tmp/scripts/map-tiles/check_oidc_claims.py"
+map_git add -A; map_git commit -qm future-block-edit
+check_map_scope 'git-mode edits after initial install remain broad' 'true true true true false' "$map_tip"
+rm -rf "$map_tmp"
 
 [ "$fail" -eq 0 ] && echo "all ci-changes cases passed" || { echo "ci-changes tests FAILED" >&2; exit 1; }

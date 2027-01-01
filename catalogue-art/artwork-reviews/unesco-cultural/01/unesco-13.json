@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-13",
+    "svgSha256": "1e274cff77d109df6df9fa2291af12882699909252045f4921460ec34f513ed3",
+    "placeSha256": "46c8cea508ed6a4f81cb1aad222fca7a3ba86011bf8dbdd0743a348044c8070b",
+    "briefSha256": "cca47a37624b1bdf53e3b96ab67b05b8497faa84546592b64bac34ce141848fd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e4f88da357f0cbbea2880e8f51be78a291342061418fe84a7b39c1bbd282d2e5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8384401114206128,
+        "nearestArtKey": "sight-waitomo",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two schematic hominin footprint impressions",
+            "flat sediment slab"
+        ],
+        "notes": "Two offset impressions have distinct heels, forefeet and toe marks on a single flat, irregular sediment slab seen from above.",
+        "inputBinding": [
+            "1e274cff77d109df6df9fa2291af12882699909252045f4921460ec34f513ed3",
+            "46c8cea508ed6a4f81cb1aad222fca7a3ba86011bf8dbdd0743a348044c8070b",
+            "cca47a37624b1bdf53e3b96ab67b05b8497faa84546592b64bac34ce141848fd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e4f88da357f0cbbea2880e8f51be78a291342061418fe84a7b39c1bbd282d2e5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two schematic hominin footprint impressions",
+                    "row of irregular upright stelae",
+                    "broad upright enset leaves",
+                    "schematic exposed sediment layers",
+                    "cross-shaped rock roof"
+                ],
+                "selectedCandidate": "two schematic hominin footprint impressions",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "two schematic hominin footprint impressions",
+                "inputBinding": [
+                    "1e274cff77d109df6df9fa2291af12882699909252045f4921460ec34f513ed3",
+                    "46c8cea508ed6a4f81cb1aad222fca7a3ba86011bf8dbdd0743a348044c8070b",
+                    "cca47a37624b1bdf53e3b96ab67b05b8497faa84546592b64bac34ce141848fd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e4f88da357f0cbbea2880e8f51be78a291342061418fe84a7b39c1bbd282d2e5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d796ffa9e11a6f6ae76de6cb58850320aa0af6333199c5249fc566fd17dd6ea7"
+            }
+        ]
+    }
+}

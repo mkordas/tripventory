@@ -234,6 +234,26 @@ resource "google_cloud_run_v2_service" "backend" {
         name  = "TRIPVENTORY_WEB_ALLOWED_ORIGINS"
         value = join(",", var.allowed_web_origins)
       }
+      env {
+        name  = "TRIPVENTORY_CONNECT_ENABLED"
+        value = tostring(var.chatgpt_redirect_uri != "" && contains(var.allowed_web_origins, "https://tripventory.app"))
+      }
+      env {
+        name  = "TRIPVENTORY_CONNECT_CHATGPT_REDIRECT_URI"
+        value = var.chatgpt_redirect_uri
+      }
+      env {
+        name  = "TRIPVENTORY_CONNECT_WEB_BASE_URL"
+        value = "https://tripventory.app"
+      }
+      env {
+        name  = "TRIPVENTORY_CONNECT_ISSUER_URL"
+        value = "https://tripventory.app"
+      }
+      env {
+        name  = "TRIPVENTORY_CONNECT_RESOURCE_URL"
+        value = "https://tripventory.app/mcp"
+      }
     }
 
     vpc_access {

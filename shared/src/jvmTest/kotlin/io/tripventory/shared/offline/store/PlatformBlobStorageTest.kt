@@ -5,7 +5,10 @@ import kotlinx.coroutines.test.runTest
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -30,6 +33,48 @@ class PlatformBlobStorageTest {
         assertNull(second.getStringOrNull("a/b:c"))
         assertNull(second.getStringOrNull("never"))
         dir.deleteRecursively()
+    }
+
+    @Test
+    fun `bytes are stored as they are, without text encoding`() = runTest {
+        val dir = createTempDirectory("blob").toFile()
+        val bytes = ByteArray(1_000) { it.toByte() }
+        opened(dir).also { assertTrue(it.open()) }.putBytes("tile", bytes)
+
+        val second = opened(dir).also { assertTrue(it.open()) }
+        assertContentEquals(bytes, second.getBytesOrNull("tile"))
+        assertEquals(1_000L, dir.walk().filter { it.isFile }.sumOf { it.length() })
+        second.putString("tile", "text")
+        assertEquals("text", second.getStringOrNull("tile"))
+        second.remove("tile")
+        assertNull(second.getBytesOrNull("tile"))
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun `dedicated map deletion proof checks encoded basenames without reading values`() = runTest {
+        val dir = createTempDirectory("blob-map").toFile()
+        val previous = System.getProperty("tripventory.offline.dir")
+        System.setProperty("tripventory.offline.dir", dir.absolutePath)
+        try {
+            val storage = PlatformBlobStorage(MAP_REGION_STORE)
+            assertTrue(storage.open())
+            val keys = (0 until 2000).map { "tripventory.regions.1.$it" }.toSet() + "a/b:c"
+            storage.putString("a/b:c", "private fixture")
+            storage.putString("unrelated", "retain")
+            assertFalse(storage.confirmAbsent(keys))
+            storage.remove("a/b:c")
+            assertTrue(storage.confirmAbsent(keys))
+            assertEquals("retain", storage.getStringStrict("unrelated"))
+            // An inaccessible/missing directory cannot prove deletion, even for an empty set.
+            assertTrue(File(dir, MAP_REGION_STORE).deleteRecursively())
+            assertFailsWith<IllegalStateException> { storage.confirmAbsent(keys) }
+            assertFailsWith<IllegalStateException> { storage.confirmAbsent(emptySet()) }
+        } finally {
+            if (previous == null) System.clearProperty("tripventory.offline.dir")
+            else System.setProperty("tripventory.offline.dir", previous)
+            dir.deleteRecursively()
+        }
     }
 
     @Test

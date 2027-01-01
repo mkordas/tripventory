@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1031",
+    "svgSha256": "69d2becadf55a7ad48969d3fd6c0638ba741e028715ffda0a16f5d17031d35e0",
+    "placeSha256": "8a3c28ebd7b3e491650fda5557c4c7481dc5851de1406fa32c6e31766ab13dd1",
+    "briefSha256": "460d2cde5ddc1af94c46099f476fded7798c553baab8699805e634fcbc7e67be",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "29ecf5883650ff7f041908c7848a3a037fb22d8eaeb97a2f2775c1102c6db138",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.827906976744186,
+        "nearestArtKey": "unesco-137",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high square keep behind offset square towers",
+            "pointed merlons along descending walls",
+            "rounded grassy rise"
+        ],
+        "notes": "The tall square keep stands behind staggered towers. Pointed battlements descend toward both ends of the grassy mound.",
+        "inputBinding": [
+            "69d2becadf55a7ad48969d3fd6c0638ba741e028715ffda0a16f5d17031d35e0",
+            "8a3c28ebd7b3e491650fda5557c4c7481dc5851de1406fa32c6e31766ab13dd1",
+            "460d2cde5ddc1af94c46099f476fded7798c553baab8699805e634fcbc7e67be",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "29ecf5883650ff7f041908c7848a3a037fb22d8eaeb97a2f2775c1102c6db138",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Guimarães and Couros Zone",
+                    "Prehistoric Rock Art Sites in the Côa Valley and Siega Verde",
+                    "Sanctuary of Bom Jesus do Monte in Braga",
+                    "Alto Douro Wine Region",
+                    "Historic Centre of Oporto, Luiz I Bridge and Monastery of Serra do Pilar"
+                ],
+                "selectedCandidate": "Historic Centre of Guimarães and Couros Zone",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Historic Centre of Guimarães and Couros Zone",
+                "inputBinding": [
+                    "69d2becadf55a7ad48969d3fd6c0638ba741e028715ffda0a16f5d17031d35e0",
+                    "8a3c28ebd7b3e491650fda5557c4c7481dc5851de1406fa32c6e31766ab13dd1",
+                    "460d2cde5ddc1af94c46099f476fded7798c553baab8699805e634fcbc7e67be",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "29ecf5883650ff7f041908c7848a3a037fb22d8eaeb97a2f2775c1102c6db138",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0907d9eeb48d5dbb7892d010618d3ce13e5706d78097fbe22b9639f5c421d4f1"
+            }
+        ]
+    }
+}

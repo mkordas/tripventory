@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-986",
+  "placeSha256": "462710698b182da0176ce24db00d6052bf43481cc53b096a27c2e2fdc63a0ba7",
+  "briefSha256": "49eb6c4801d29e0a7d70c17c1f05970b9d47ba82bbfcadbaa4bc66073cdbcbd1",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Biblioteca_de_la_Universidad_Central_de_Venezuela.jpg",
+      "title": "Biblioteca de la Universidad Central de Venezuela.jpg",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "licence": "CC0 1.0",
+      "attribution": "Biblioteca de la Universidad Central de Venezuela.jpg — Wilfredo Rodríguez (Wilfredor), CC0 1.0",
+      "features": [
+        "tall gridded red library slab",
+        "dark horizontal bands high on the tower",
+        "low glazed wing in front"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Biblioteca_Central_de_Caracas.jpg",
+      "title": "Biblioteca Central de Caracas.jpg",
+      "author": "Miguel Arturo González Márquez",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Biblioteca Central de Caracas.jpg — Miguel Arturo González Márquez, CC BY-SA 2.0",
+      "features": [
+        "tall gridded red library slab",
+        "dark horizontal bands high on the tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

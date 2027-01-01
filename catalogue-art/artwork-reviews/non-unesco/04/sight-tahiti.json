@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-tahiti",
+    "svgSha256": "96e465fd2c44ed1855427cf336cb00587ac56396e5c8a9493db293b14fb2c021",
+    "placeSha256": "b073b388e277104314143d4ba36f017f4bf8a53bf4defe39484258daaa2ece4d",
+    "briefSha256": "4fc6c6051d367cf59318a0df88ed1a10e62d6c7e4dd658bd3670c0099ae8c955",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6c742a832d06865f9482a3e3245faacfb848bccd7807ba60d37ecbac9a314d1c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/isles4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.816,
+        "nearestArtKey": "sight-golden-temple-amritsar",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "unequal summits of Orohena and Aorai",
+            "cloud banks crossing the upper slopes",
+            "green flanks descending to blue coastal water"
+        ],
+        "notes": "The taller left summit has a small notch above a lower peak to the right. Clouds cross the green slopes above a thin coastal strip and blue water.",
+        "inputBinding": [
+            "96e465fd2c44ed1855427cf336cb00587ac56396e5c8a9493db293b14fb2c021",
+            "b073b388e277104314143d4ba36f017f4bf8a53bf4defe39484258daaa2ece4d",
+            "4fc6c6051d367cf59318a0df88ed1a10e62d6c7e4dd658bd3670c0099ae8c955",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6c742a832d06865f9482a3e3245faacfb848bccd7807ba60d37ecbac9a314d1c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "South Island, New Zealand",
+                    "Tahiti",
+                    "Tongatapu",
+                    "Viti Levu",
+                    "Bora Bora"
+                ],
+                "selectedCandidate": "Tahiti",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Tahiti",
+                "inputBinding": [
+                    "96e465fd2c44ed1855427cf336cb00587ac56396e5c8a9493db293b14fb2c021",
+                    "b073b388e277104314143d4ba36f017f4bf8a53bf4defe39484258daaa2ece4d",
+                    "4fc6c6051d367cf59318a0df88ed1a10e62d6c7e4dd658bd3670c0099ae8c955",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6c742a832d06865f9482a3e3245faacfb848bccd7807ba60d37ecbac9a314d1c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9becabfbab58603f083baae665a3f4635b754d82320fb16546f9bea9ded2d760"
+            }
+        ]
+    }
+}

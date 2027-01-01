@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-541",
+    "svgSha256": "6540125e59407fee4abbd2caaef79f60e45f0533937580f4f1b546b38bbb5124",
+    "placeSha256": "4497f4ba77186459ebd1f824e16b9c572627a1c579142489d2afea39b1a2641a",
+    "briefSha256": "488226cb4391f8ba1dff45531e9aec931a292152763fcf4a6def730b24fe3a43",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fcbf39981da5d4ac7ba46fa67ca216319783a2be946899ff818a324f850baf6d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.785377358490566,
+        "nearestArtKey": "sight-duomo-florence",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "freestanding tiered Vilnius bell tower on a round base",
+            "cathedral portico with six columns",
+            "faceted Gediminas Tower on a hill"
+        ],
+        "notes": "The tiered campanile stands separately on a broad rounded foot to the left. Six pale columns support the pediment and a faceted brick tower rises on the hill behind.",
+        "inputBinding": [
+            "6540125e59407fee4abbd2caaef79f60e45f0533937580f4f1b546b38bbb5124",
+            "4497f4ba77186459ebd1f824e16b9c572627a1c579142489d2afea39b1a2641a",
+            "488226cb4391f8ba1dff45531e9aec931a292152763fcf4a6def730b24fe3a43",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fcbf39981da5d4ac7ba46fa67ca216319783a2be946899ff818a324f850baf6d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Struve Geodetic Arc",
+                    "Curonian Spit",
+                    "Modernist Kaunas: Architecture of Optimism, 1919-1939",
+                    "Vilnius Historic Centre",
+                    "Kernavė Archaeological Site (Cultural Reserve of Kernavė)"
+                ],
+                "selectedCandidate": "Vilnius Historic Centre",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Vilnius Historic Centre",
+                "inputBinding": [
+                    "6540125e59407fee4abbd2caaef79f60e45f0533937580f4f1b546b38bbb5124",
+                    "4497f4ba77186459ebd1f824e16b9c572627a1c579142489d2afea39b1a2641a",
+                    "488226cb4391f8ba1dff45531e9aec931a292152763fcf4a6def730b24fe3a43",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fcbf39981da5d4ac7ba46fa67ca216319783a2be946899ff818a324f850baf6d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bbd18617cb01e6a97a12c7c291157232ff89391660acf7ad31794ececb4d4b61"
+            }
+        ]
+    }
+}

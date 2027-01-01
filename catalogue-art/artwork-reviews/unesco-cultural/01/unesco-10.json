@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-10",
+    "svgSha256": "8017883dd25d2cd8f84fd221936867035315d7dab6eea07fe9fa3adcad620fa6",
+    "placeSha256": "8af032b8a5f1e71cdbf4cd2cf9e4b1d381f597889a790f9d3f70ebb49fbad95d",
+    "briefSha256": "369cbe3da25294f96a5919f6257249e55c07b140bcc9edc141222b7fbd927f08",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3ee7c12fd203c8c2c7637a08cc46de257cec80c606a41d7dc2d2008274505c28",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7019927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8470254957507082,
+        "nearestArtKey": "sight-nanga-parbat",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "schematic exposed sediment layers",
+            "small scientific excavation trench",
+            "Awash valley river and dry banks"
+        ],
+        "notes": "The cut face shows contrasting sediment layers below a small angular trench marked by upright stakes. A narrow river curves between dry banks behind the cut.",
+        "inputBinding": [
+            "8017883dd25d2cd8f84fd221936867035315d7dab6eea07fe9fa3adcad620fa6",
+            "8af032b8a5f1e71cdbf4cd2cf9e4b1d381f597889a790f9d3f70ebb49fbad95d",
+            "369cbe3da25294f96a5919f6257249e55c07b140bcc9edc141222b7fbd927f08",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3ee7c12fd203c8c2c7637a08cc46de257cec80c606a41d7dc2d2008274505c28",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Harar Jugol, the Fortified Historic Town",
+                    "Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia",
+                    "Lower Valley of the Awash",
+                    "Tiya",
+                    "Lalibela Rock Churches"
+                ],
+                "selectedCandidate": "Lower Valley of the Awash",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Lower Valley of the Awash",
+                "inputBinding": [
+                    "8017883dd25d2cd8f84fd221936867035315d7dab6eea07fe9fa3adcad620fa6",
+                    "8af032b8a5f1e71cdbf4cd2cf9e4b1d381f597889a790f9d3f70ebb49fbad95d",
+                    "369cbe3da25294f96a5919f6257249e55c07b140bcc9edc141222b7fbd927f08",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3ee7c12fd203c8c2c7637a08cc46de257cec80c606a41d7dc2d2008274505c28",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "535067aa9702112b199960daaa0699983246b56b861b55d03521f46d84197661"
+            }
+        ]
+    }
+}

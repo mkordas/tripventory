@@ -69,6 +69,7 @@ internal fun InlineJourneyEditor(
     initialReturnLabel: String? = null,
     initialNotes: String?,
     initialLegs: List<StoryLegDraftDto>,
+    hasFlights: Boolean,
     orderedVisits: List<Pair<String, String>> = emptyList(),
     onApply: (JourneyEditPayload) -> Unit,
     onCancel: () -> Unit,
@@ -89,6 +90,7 @@ internal fun InlineJourneyEditor(
     var clearNotes by remember(initialNotes) { mutableStateOf(false) }
     var legs by remember(initialLegs) { mutableStateOf(initialLegs) }
     var visitOrder by remember(orderedVisits) { mutableStateOf(orderedVisits) }
+    val showPeriod = offersJourneyPeriod(hasFlights, visitOrder.isNotEmpty(), legs)
 
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -191,13 +193,15 @@ internal fun InlineJourneyEditor(
                 }
             }
 
-            // Shared canonical tap-only temporal picker extending WhenPicker (zero popups or typed dates).
-            StepStoryTimeField(
-                value = time,
-                onValueChange = { time = it },
-                label = strings.text(UiTextStory.EDITOR_WHEN_LABEL),
-                tag = "story-editor-time"
-            )
+            // Flight dates belong to individual segments, even when grouped in a journey.
+            if (showPeriod) {
+                StepStoryTimeField(
+                    value = time,
+                    onValueChange = { time = it },
+                    label = strings.text(UiTextStory.EDITOR_WHEN_LABEL),
+                    tag = "story-editor-time"
+                )
+            }
 
             // Origin edit / explicit clear
             ClearableFieldRow(
@@ -272,7 +276,7 @@ internal fun InlineJourneyEditor(
                             JourneyEditPayload(
                                 title = title.trim().ifBlank { initialTitle },
                                 orderMode = orderMode,
-                                time = time,
+                                time = if (showPeriod) time else initialTime,
                                 originLabel = originLabel.trim().ifBlank { null },
                                 clearOrigin = clearOrigin || (originLabel.isBlank() && !initialOriginLabel.isNullOrBlank()),
                                 returnLabel = returnLabel.trim().ifBlank { null },

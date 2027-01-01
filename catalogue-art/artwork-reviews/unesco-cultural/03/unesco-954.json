@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-954",
+    "svgSha256": "5c8832cfa1c6fea235b5bb7b21289c9b8caf64a2e41a4a2da3ca1892b61cd349",
+    "placeSha256": "654eba035fb0fb648016e98873109e8b4ebd790051ce62e3c257f62d2b81912d",
+    "briefSha256": "bdc908c3d384e94b9d469afaf67338ae7531ba9ac0759285bd3f6570065731a3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ac0fc773b617ed19dabc15df43ca3a432b0aac6af8aedb7872ed65170be28fd2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8264462809917356,
+        "nearestArtKey": "unesco-1265",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "high buttressed enclosure wall",
+            "tiled roofs and small bell tower",
+            "bare craggy mountain"
+        ],
+        "notes": "A short pale bell tower projects above reddish pitched roofs within an angled buttressed wall. Bare jagged ridges rise immediately behind.",
+        "inputBinding": [
+            "5c8832cfa1c6fea235b5bb7b21289c9b8caf64a2e41a4a2da3ca1892b61cd349",
+            "654eba035fb0fb648016e98873109e8b4ebd790051ce62e3c257f62d2b81912d",
+            "bdc908c3d384e94b9d469afaf67338ae7531ba9ac0759285bd3f6570065731a3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ac0fc773b617ed19dabc15df43ca3a432b0aac6af8aedb7872ed65170be28fd2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "small rectangular tomb opening",
+                    "three overlapping main pyramids",
+                    "massive round shafts with flared papyrus capitals",
+                    "high buttressed enclosure wall",
+                    "square lower tower and cylindrical shaft with outside stair"
+                ],
+                "selectedCandidate": "high buttressed enclosure wall",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "high buttressed enclosure wall",
+                "inputBinding": [
+                    "5c8832cfa1c6fea235b5bb7b21289c9b8caf64a2e41a4a2da3ca1892b61cd349",
+                    "654eba035fb0fb648016e98873109e8b4ebd790051ce62e3c257f62d2b81912d",
+                    "bdc908c3d384e94b9d469afaf67338ae7531ba9ac0759285bd3f6570065731a3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ac0fc773b617ed19dabc15df43ca3a432b0aac6af8aedb7872ed65170be28fd2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "15b953f0e69bb71f07e8753015af1c116ff41eba58d40d171e00af80671438a2"
+            }
+        ]
+    }
+}

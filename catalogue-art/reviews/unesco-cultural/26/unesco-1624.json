@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1624",
+  "placeSha256": "c3ffebc262cc3137b9c9bc49d06049a342569677e8849a23360cf466189ec589",
+  "briefSha256": "871bec5108eceb40e780265103b04cbb87cc93b736c8af8d3c37fe4de539fe38",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1624-001",
+    "rationale": "Chankillo (1624-001) — The line of towers rises gently from the plain and bends over the summit."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ThirteenTowersOfChanquilloFromFortress.JPG",
+      "title": "ThirteenTowersOfChanquilloFromFortress.JPG",
+      "author": "David Edgar",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "ThirteenTowersOfChanquilloFromFortress.JPG — David Edgar, CC BY-SA 3.0",
+      "features": [
+        "thirteen separate stone towers in a row",
+        "rocky ridge rising to a broad crest",
+        "barren desert apron"
+      ],
+      "representativeComponent": "Chankillo (1624-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1624-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paisaje_Observatorio_Solar_Chankillo_01.jpg",
+      "title": "Paisaje Observatorio Solar Chankillo 01.jpg",
+      "author": "Txolo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Paisaje Observatorio Solar Chankillo 01.jpg — Txolo, CC BY-SA 4.0",
+      "features": [
+        "barren desert apron"
+      ],
+      "representativeComponent": "Chankillo (1624-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1624-001"
+    }
+  ]
+}

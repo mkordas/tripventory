@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1351",
+    "svgSha256": "56f9b935838aac724c4193f68de3dbb217f4e776ca766e8e20d6802d2acd77e5",
+    "placeSha256": "71d66acab715d90655b14869a08b100fb04b31d8892960762130012166422b57",
+    "briefSha256": "8acbe85665d131b4e2c6d8f6b1edf505988eb00c83f950b7cfb6a0d8d28d36bf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ea9977a22de3f5c2261467f572264ed19e8e5a74866f25f366e99c3da00a3ac3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6402439024390244,
+        "nearestArtKey": "unesco-1399",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low stone crossing with repeated pointed arches",
+            "squat dark pier bases",
+            "foreground prickly pear pads"
+        ],
+        "notes": "A low series of pointed arches recedes from the branching prickly pear. Short piers have shaded bases.",
+        "inputBinding": [
+            "56f9b935838aac724c4193f68de3dbb217f4e776ca766e8e20d6802d2acd77e5",
+            "71d66acab715d90655b14869a08b100fb04b31d8892960762130012166422b57",
+            "8acbe85665d131b4e2c6d8f6b1edf505988eb00c83f950b7cfb6a0d8d28d36bf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ea9977a22de3f5c2261467f572264ed19e8e5a74866f25f366e99c3da00a3ac3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "colourful Guanajuato houses packed into steep ravine",
+                    "quiet dry highland horizon with low scrub",
+                    "low stone crossing with repeated pointed arches",
+                    "pink stone ornate Zacatecas Cathedral facade",
+                    "symmetrical stone Hospicio Cabañas facade and central dome"
+                ],
+                "selectedCandidate": "low stone crossing with repeated pointed arches",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "low stone crossing with repeated pointed arches",
+                "inputBinding": [
+                    "56f9b935838aac724c4193f68de3dbb217f4e776ca766e8e20d6802d2acd77e5",
+                    "71d66acab715d90655b14869a08b100fb04b31d8892960762130012166422b57",
+                    "8acbe85665d131b4e2c6d8f6b1edf505988eb00c83f950b7cfb6a0d8d28d36bf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ea9977a22de3f5c2261467f572264ed19e8e5a74866f25f366e99c3da00a3ac3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ada048302374d1e814ea210213122a33aefa5e3821b271bacd23e09b1e44a7d2"
+            }
+        ]
+    }
+}

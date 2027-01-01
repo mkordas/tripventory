@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1216",
+    "svgSha256": "570bd422a56df0b261071d0bfbeb0afdd588858383d4bdfe0f59c4f7ab8dc843",
+    "placeSha256": "d2a83d5439618831a50a581e6e02b17ba11f132706ca7c00e6f9c63d0e2bd7f9",
+    "briefSha256": "2ac8c65bf364c12e50fd5748003a6afdde27f8884cb07b092f2134d728589350",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e5cf275a9d113a7d95ff48d64f4fdf0bae59f467d0ca46baac42d0c11f7280a9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.4739583333333333,
+        "nearestArtKey": "unesco-1114",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "group of hammerheads with broad scalloped heads",
+            "swept pectoral fins and tapering tails",
+            "isolated blocky island with steep sides"
+        ],
+        "notes": "Three sharks fan below a steep isolated block of rock. Broad hammer heads, a lobed leading edge on the nearest head, swept fins and narrowing tails are visible.",
+        "inputBinding": [
+            "570bd422a56df0b261071d0bfbeb0afdd588858383d4bdfe0f59c4f7ab8dc843",
+            "d2a83d5439618831a50a581e6e02b17ba11f132706ca7c00e6f9c63d0e2bd7f9",
+            "2ac8c65bf364c12e50fd5748003a6afdde27f8884cb07b092f2134d728589350",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e5cf275a9d113a7d95ff48d64f4fdf0bae59f467d0ca46baac42d0c11f7280a9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Malpelo Fauna and Flora Sanctuary",
+                    "Talamanca Range-La Amistad Reserves / La Amistad National Park",
+                    "Coiba National Park and its Special Zone of Marine Protection",
+                    "Los Katíos National Park",
+                    "Darien National Park"
+                ],
+                "selectedCandidate": "Malpelo Fauna and Flora Sanctuary",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "Malpelo Fauna and Flora Sanctuary",
+                "inputBinding": [
+                    "570bd422a56df0b261071d0bfbeb0afdd588858383d4bdfe0f59c4f7ab8dc843",
+                    "d2a83d5439618831a50a581e6e02b17ba11f132706ca7c00e6f9c63d0e2bd7f9",
+                    "2ac8c65bf364c12e50fd5748003a6afdde27f8884cb07b092f2134d728589350",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e5cf275a9d113a7d95ff48d64f4fdf0bae59f467d0ca46baac42d0c11f7280a9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0f0cdee2d4359deb63c528fc82b39c22f857f24e65e13d7ed07a1d7bb19c47a8"
+            }
+        ]
+    }
+}

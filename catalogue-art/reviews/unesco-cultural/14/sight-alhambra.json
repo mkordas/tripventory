@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-alhambra",
+  "placeSha256": "9f2941fa8d0895309106f908baa46c169ac454262a808919689a9a3d901c61b0",
+  "briefSha256": "3f397edae0b17912c28f46e72ef58077480aca7ab57f051fe78f751e135a92b3",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alhambra_evening_panorama_Mirador_San_Nicolas_sRGB-1.jpg",
+      "title": "Alhambra evening panorama Mirador San Nicolas sRGB-1.jpg",
+      "author": "Slaunger",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Alhambra evening panorama Mirador San Nicolas sRGB-1.jpg — Slaunger, CC BY-SA 3.0",
+      "features": [
+        "long Alhambra ridge of red walls and square towers",
+        "steep wooded foreground",
+        "Sierra Nevada skyline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Night_view_of_Alhambra%2C_Granada_from_Mirador_de_San_Nicolas.jpg",
+      "title": "Night view of Alhambra, Granada from Mirador de San Nicolas.jpg",
+      "author": "Amjad Sheikh",
+      "licence": "CC BY 4.0",
+      "attribution": "Night view of Alhambra, Granada from Mirador de San Nicolas.jpg — Amjad Sheikh, CC BY 4.0",
+      "features": [
+        "long Alhambra ridge of red walls and square towers",
+        "steep wooded foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

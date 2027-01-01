@@ -1,29 +1,29 @@
 # Living Atlas place-art registry shard non-unesco/06 (TV-812; ticket TV-842).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-sight-krka-falls	krka-falls	non-unesco/06	false	BRIEFED		
-sight-hungarian-parliament	hungarian-parliament	non-unesco/06	true	BRIEFED		
-sight-eyjafjallajokull	eyjafjallajokull	non-unesco/06	false	BRIEFED		
-sight-gullfoss	gullfoss	non-unesco/06	false	BRIEFED		
-sight-hekla	hekla	non-unesco/06	false	BRIEFED		
-sight-iceland	iceland	non-unesco/06	false	BRIEFED		
-sight-skogafoss	skogafoss	non-unesco/06	false	BRIEFED		
-sight-vatnajokull	vatnajokull	non-unesco/06	false	BRIEFED		
-sight-blue-grotto	blue-grotto	non-unesco/06	false	BRIEFED		
-sight-doges-palace	doges-palace	non-unesco/06	true	BRIEFED		
-sight-vesuvius	vesuvius	non-unesco/06	false	BRIEFED		
-sight-sardinia	sardinia	non-unesco/06	false	BRIEFED		
-sight-sicily	sicily	non-unesco/06	false	BRIEFED		
-sight-stromboli	stromboli	non-unesco/06	false	BRIEFED		
-sight-trevi-fountain	trevi-fountain	non-unesco/06	true	BRIEFED		
-sight-malta	malta	non-unesco/06	false	BRIEFED		
-sight-lofoten	lofoten	non-unesco/06	false	BRIEFED		
-sight-rysy	rysy	non-unesco/06	false	BRIEFED		
-sight-tatra	tatra	non-unesco/06	false	BRIEFED		
-sight-madeira	madeira	non-unesco/06	false	BRIEFED		
-sight-azores-sao-miguel	azores-sao-miguel	non-unesco/06	false	BRIEFED		
-sight-elbrus	elbrus	non-unesco/06	false	BRIEFED		
-sight-svalbard	svalbard	non-unesco/06	false	BRIEFED		
-sight-gerlach	gerlach	non-unesco/06	false	BRIEFED		
-sight-postojna	postojna	non-unesco/06	false	BRIEFED		
-sight-triglav	triglav	non-unesco/06	false	BRIEFED		
+sight-krka-falls	krka-falls	non-unesco/06	false	REVIEWED	20f20fab29504a7276f228c8184814f245314ab1ec43373688fd2e570bc6aac8	
+sight-hungarian-parliament	hungarian-parliament	non-unesco/06	true	REVIEWED	67825bb13db24798a07fffa358150627613fd6bf0d9998e40cf17165cb925d0e	
+sight-eyjafjallajokull	eyjafjallajokull	non-unesco/06	false	REVIEWED	4ac153e776c75714febcb65469536873e708cc5931f5b21c4bd1bca9008e2e0c	
+sight-gullfoss	gullfoss	non-unesco/06	false	REVIEWED	6a3e4c400e896294c42d1314a57c6bf9b668db858dbb05062c03df0209e886d9	
+sight-hekla	hekla	non-unesco/06	false	REVIEWED	c427368a2d273a2282a078784e7d0ccd66b252a27eefa4abea043e1a5c48fc36	
+sight-iceland	iceland	non-unesco/06	false	REVIEWED	77d4f76882b8969e2c75878220e586d0a06c5fc60713180dffda9436e7fbb78d	
+sight-skogafoss	skogafoss	non-unesco/06	false	REVIEWED	f87ab7ad0a144e5b067bada3ba16af255ab3d363b851fdf58f77556dc7fdf808	
+sight-vatnajokull	vatnajokull	non-unesco/06	false	REVIEWED	e6bfad9842ad59d12bd13733dd64b4ac7518989ed5740271b2c47fc8bffa543a	
+sight-blue-grotto	blue-grotto	non-unesco/06	false	REVIEWED	1bcc12cbf82bb91e0d932e29dcb3f8c58a2a7dfd7a39ce885c70d77fb477c72d	
+sight-doges-palace	doges-palace	non-unesco/06	true	REVIEWED	1edb2b5264a0ea0992adf33bb06fee0fd0d5bd526d5e261af2917bc46f1f434d	
+sight-vesuvius	vesuvius	non-unesco/06	false	REVIEWED	1b007137ca1b46d18834061edc5737e2d66ad5850c3f698f64d680981b87c080	
+sight-sardinia	sardinia	non-unesco/06	false	REVIEWED	75bddb2182ea3a3649ae5a1741bbed7b1b18257b7c8de40f62d0c5a0ad00c158	
+sight-sicily	sicily	non-unesco/06	false	REVIEWED	6d9312ff52cb8b8b5651cc2128886a1c0aa89a9d438f4fa2e5153e1058d8f499	
+sight-stromboli	stromboli	non-unesco/06	false	REVIEWED	7e8df287ae04d2e7635a69884ca30920e3b0955638cfa34ed39302417ccce26b	
+sight-trevi-fountain	trevi-fountain	non-unesco/06	true	REVIEWED	7416e9e32ec6aa38b1be99adb728bf7e64a5a3b2288f1f7528d3a3cb5b5ec8ea	
+sight-malta	malta	non-unesco/06	false	REVIEWED	c71d00e878bb102883b52b54449be0e45af12466c3c981ba39cf8e5c624cff7c	
+sight-lofoten	lofoten	non-unesco/06	false	REVIEWED	4abc8d7aa9980ac1b5876bdbd113f4621228f88fdcadee37257bcba4e46abb6e	
+sight-rysy	rysy	non-unesco/06	false	REVIEWED	f9ba9628f1244892eee6513c94aafc113f6d038b8413290a9cbaebc761b195a5	
+sight-tatra	tatra	non-unesco/06	false	REVIEWED	f06becf8bb93cea2c70c2f288c8affb980abb13f55edab674d2cb3ee2ab9967c	
+sight-madeira	madeira	non-unesco/06	false	REVIEWED	de304ff12aac3f60205467265ceb87ee7b22f76c05d9bc98d359374c1455f4a1	
+sight-azores-sao-miguel	azores-sao-miguel	non-unesco/06	false	REVIEWED	48ae2323feb54e3a93e1dac4547e1d6eecc55c1b5d917cafe1c55287af3b22d9	
+sight-elbrus	elbrus	non-unesco/06	false	REVIEWED	4cb5919971d139eadc38653265d12437f0d402005b64d7f80954e7ab86befaa3	
+sight-svalbard	svalbard	non-unesco/06	false	REVIEWED	58a03737b7eb857aad851711916b01f1d8dd9787dc1d6ec880064e8a8540e63b	
+sight-gerlach	gerlach	non-unesco/06	false	REVIEWED	22732d2d9c03e19b8196a1080d48f3d68ea64ff7f4cdf34e41a21f731421b371	
+sight-postojna	postojna	non-unesco/06	false	REVIEWED	f81923924fdfcc523ac770e30bbf34212dd9c412810b2444a3d99b094cbfd383	
+sight-triglav	triglav	non-unesco/06	false	REVIEWED	0f0c2993c290dd90b8f9035fdebe126a8742b397bd655a368cc1e851d153e5ae	

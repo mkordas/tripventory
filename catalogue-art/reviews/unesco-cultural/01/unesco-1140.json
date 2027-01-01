@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1140",
+  "placeSha256": "00e2e146c4e213224c9f1ede6ec23526beb047b1153b947f52dd87e323d0d34d",
+  "briefSha256": "f4713e64b199c179093da63ad01dcaace7d253261e909d6b321bf612b182b692",
+  "author": "Codex /root/west9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1140-001",
+    "rationale": "Koutammakou, the Land of the Batammariba (Togo) — Conical thatch rises from a continuous earthen compound."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Togo_Taberma_house_02.jpg",
+      "title": "Togo Taberma house 02.jpg",
+      "author": "Erik Kristensen",
+      "licence": "CC BY 2.0",
+      "attribution": "Togo Taberma house 02.jpg — Erik Kristensen, CC BY 2.0",
+      "features": [
+        "cylindrical earthen takienta towers with conical roofs",
+        "low connecting earthen wall"
+      ],
+      "representativeComponent": "Koutammakou, the Land of the Batammariba (Togo)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1140-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Togo_Taberma_house_04.jpg",
+      "title": "Togo Taberma house 04.jpg",
+      "author": "Erik Kristensen",
+      "licence": "CC BY 2.0",
+      "attribution": "Togo Taberma house 04.jpg — Erik Kristensen, CC BY 2.0",
+      "features": [
+        "cylindrical earthen takienta towers with conical roofs",
+        "low connecting earthen wall",
+        "projecting round central doorway volume"
+      ],
+      "representativeComponent": "Koutammakou, the Land of the Batammariba (Togo)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1140-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Togo_Taberma_house_08.jpg",
+      "title": "Togo Taberma house 08.jpg",
+      "author": "Erik Kristensen",
+      "licence": "CC BY 2.0",
+      "attribution": "Togo Taberma house 08.jpg — Erik Kristensen, CC BY 2.0",
+      "features": [
+        "low connecting earthen wall",
+        "projecting round central doorway volume"
+      ],
+      "representativeComponent": "Koutammakou, the Land of the Batammariba (Togo)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1140-001"
+    }
+  ]
+}

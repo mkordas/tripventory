@@ -12,7 +12,6 @@ import io.tripventory.intelligence.application.StoryExtractor
 import io.tripventory.intelligence.application.TravelTextExtractionException
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
 import io.tripventory.shared.flight.storyFlightNumber
-import io.tripventory.shared.api.AirportOptionDto
 import io.tripventory.shared.api.InferredBaseDto
 import io.tripventory.shared.api.SignaturePlaceSuggestionDto
 import io.tripventory.shared.api.StoryAssumptionDto
@@ -20,6 +19,7 @@ import io.tripventory.shared.api.StoryFlightDraftDto
 import io.tripventory.shared.api.StoryFollowUpQuestionDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
 import io.tripventory.shared.api.StoryLegDraftDto
+import io.tripventory.shared.api.StoryMissingFlightDto
 import io.tripventory.shared.api.StoryOrderEdgeDto
 import io.tripventory.shared.api.StoryParseRequestDto
 import io.tripventory.shared.api.StoryRecomputeRequestDto
@@ -132,6 +132,8 @@ class StoryReconstructionService(
         val profileFirstName = if (request.booking) profiles.get(userId).firstName else null
         val suppressed = mutableListOf<StorySuppressedMentionDto>()
         extracted.suppressed.forEach { suppressed += StorySuppressedMentionDto(it.rawMention, it.reason) }
+        val singleFlight = extracted.standaloneFlights.size + extracted.journeys.sumOf { it.flights.size } == 1
+        val missingFlights = mutableListOf<StoryMissingFlightDto>()
         val unresolved = extracted.unresolvedMentions.toMutableList()
         val seenInStory = mutableSetOf<String>()
         val narrativeBases = extracted.contextCues
@@ -175,7 +177,7 @@ class StoryReconstructionService(
             }
 
             val flights = ej.flights.mapIndexedNotNull { fIdx, ef ->
-                buildFlightDraft(ef, "$jKey-f-${fIdx + 1}", request.booking, profileFirstName, unresolved)
+                buildFlightDraft(ef, "$jKey-f-${fIdx + 1}", request.booking, profileFirstName, request.text, singleFlight, missingFlights, fIdx, jKey)
             }
 
             val legs = ej.legs.mapIndexed { lIdx, el ->
@@ -257,7 +259,7 @@ class StoryReconstructionService(
             sigPort?.enrichVisitsWithCityEquivalents(visits, emptySet(), null, emptySet()) ?: visits
         }
         val standaloneFlights = extracted.standaloneFlights.mapIndexedNotNull { idx, ef ->
-            buildFlightDraft(ef, "sf-${idx + 1}", request.booking, profileFirstName, unresolved)
+            buildFlightDraft(ef, "sf-${idx + 1}", request.booking, profileFirstName, request.text, singleFlight, missingFlights, idx)
         }
 
         // Deterministic base inference over explicit/narrative starts from story + saved history.
@@ -287,6 +289,7 @@ class StoryReconstructionService(
             journeys = annotatedJourneys,
             standaloneVisits = annotatedStandaloneVisits,
             standaloneFlights = standaloneFlights,
+            missingFlights = missingFlights,
             suggestions = suggestions,
             followUpQuestions = questions,
             assumptions = assumptions,
@@ -452,6 +455,7 @@ class StoryReconstructionService(
             journeys = annotatedJourneys,
             standaloneVisits = annotatedStandaloneVisits,
             standaloneFlights = request.standaloneFlights,
+            missingFlights = request.missingFlights,
             suggestions = suggestions,
             followUpQuestions = questions,
             assumptions = assumptions,
@@ -518,28 +522,46 @@ class StoryReconstructionService(
         )
     }
 
+    private val flightAirports = StoryAirportResolver(airports, proposalCatalogue)
+
     private fun buildFlightDraft(
         ef: ExtractedFlight,
         clientKey: String,
         booking: Boolean,
         profileFirstName: String?,
-        unresolved: MutableList<String>
+        source: String,
+        singleFlight: Boolean,
+        missingFlights: MutableList<StoryMissingFlightDto>,
+        sourceIndex: Int,
+        journeyClientKey: String? = null
     ): StoryFlightDraftDto? {
-        val rawDate = ef.departureDate?.trim()?.takeIf { it.isNotEmpty() }
+        val rawDate = validFlightDate(ef.departureDate)
         val yearUnknown = rawDate != null && MONTH_DAY.matches(rawDate)
         val dayUnknown = rawDate != null && MONTH_ONLY.matches(rawDate)
         val knownYear = rawDate?.takeIf { YEAR_ONLY.matches(it) }?.toInt()
-        val dateUnknown = !yearUnknown && !dayUnknown && knownYear == null && (rawDate == null || !FULL_DATE.matches(rawDate))
+        val dateUnknown = rawDate == null
         val lookupDate = when {
             knownYear != null -> LocalDate.of(knownYear, 1, 1)
             dayUnknown -> YearMonth.parse(rawDate).atDay(1)
             rawDate != null && FULL_DATE.matches(rawDate) -> LocalDate.parse(rawDate)
             else -> LocalDate.now(ZoneOffset.UTC)
         }
-        val origin = resolveAirport(ef.originIata, ef.originPlace, lookupDate)
-        val dest = resolveAirport(ef.destinationIata, ef.destinationPlace, lookupDate)
+        val origin = if (ef.requiresConfirmation) null else flightAirports.resolve(
+            ef.originIata, ef.originPlace, ef.originMention, lookupDate, booking, source, singleFlight
+        )
+        val dest = if (ef.requiresConfirmation) null else flightAirports.resolve(
+            ef.destinationIata, ef.destinationPlace, ef.destinationMention, lookupDate, booking, source, singleFlight
+        )
         if (origin == null || dest == null) {
-            unresolved += "${ef.originPlace ?: ef.originIata ?: "?"} → ${ef.destinationPlace ?: ef.destinationIata ?: "?"}"
+            missingFlights += StoryMissingFlightDto(
+                clientKey = clientKey,
+                origin = endpointLabel(ef.originMention, ef.originPlace, ef.originIata),
+                destination = endpointLabel(ef.destinationMention, ef.destinationPlace, ef.destinationIata),
+                departureDate = rawDate,
+                journeyClientKey = journeyClientKey,
+                sourceIndex = sourceIndex,
+                reason = if (ef.requiresConfirmation) "CONFIRM_ROUTE" else "UNKNOWN_AIRPORT"
+            )
             return null
         }
         val timed = !ef.departureTime.isNullOrBlank() && !ef.arrivalTime.isNullOrBlank() && !yearUnknown && !dayUnknown && !dateUnknown && knownYear == null
@@ -553,43 +575,54 @@ class StoryReconstructionService(
         val verdict = if (booking) NameMatchPolicy.verdict(profileFirstName, ef.passengerNames).name else null
         return StoryFlightDraftDto(
             clientKey = clientKey,
-            originAirportId = origin.first.toString(),
-            destinationAirportId = dest.first.toString(),
-            originIata = origin.second,
-            destinationIata = dest.second,
-            originLabel = origin.second,
-            destinationLabel = dest.second,
+            originAirportId = origin.id,
+            destinationAirportId = dest.id,
+            originIata = origin.code,
+            destinationIata = dest.code,
+            originLabel = origin.label,
+            destinationLabel = dest.label,
             departureDate = when {
                 rawDate != null && FULL_DATE.matches(rawDate) -> rawDate
                 hasKnownDate -> lookupDate.toString()
                 else -> null
             },
-            arrivalDate = ef.arrivalDate?.takeIf { FULL_DATE.matches(it) },
+            arrivalDate = validFlightDate(ef.arrivalDate)?.takeIf { FULL_DATE.matches(it) },
             departureTime = ef.departureTime,
             arrivalTime = ef.arrivalTime,
             flightNumber = storyFlightNumber(ef.flightNumber),
             timePrecision = precision,
             status = if (hasKnownDate && lookupDate.isAfter(LocalDate.now(ZoneOffset.UTC))) "PLANNED" else "COMPLETED",
             yearUnknown = yearUnknown,
+            knownMonthDay = rawDate.takeIf { yearUnknown },
+            sourceIndex = sourceIndex,
             dayUnknown = dayUnknown,
             dateUnknown = dateUnknown,
             knownYear = knownYear,
-            originOptions = proposalCatalogue.airportOptionsOfSameCity(origin.first).map { AirportOptionDto(it.id.toString(), it.code, it.name) },
-            destinationOptions = proposalCatalogue.airportOptionsOfSameCity(dest.first).map { AirportOptionDto(it.id.toString(), it.code, it.name) },
+            originOptions = origin.options,
+            destinationOptions = dest.options,
             needsPassengerConfirmation = booking && verdict != "MATCH",
             passengerNameVerdict = verdict
         )
     }
 
-    private fun resolveAirport(code: String?, place: String?, date: LocalDate): Pair<UUID, String>? {
-        if (!code.isNullOrBlank()) {
-            runCatching { airports.resolve(code, date, "Airport") }.getOrNull()?.let {
-                return it.airport.geoEntityId to it.iata
+    private fun validFlightDate(value: String?): String? {
+        val date = value?.trim() ?: return null
+        if (date.startsWith("0000")) return null
+        return try {
+            when {
+                FULL_DATE.matches(date) -> LocalDate.parse(date)
+                MONTH_ONLY.matches(date) -> YearMonth.parse(date)
+                MONTH_DAY.matches(date) -> java.time.MonthDay.parse("--$date")
+                !YEAR_ONLY.matches(date) -> return null
             }
+            date
+        } catch (_: java.time.DateTimeException) {
+            null
         }
-        val best = place?.let { proposalCatalogue.airportsForPlace(it).firstOrNull() } ?: return null
-        return best.id to best.code
     }
+
+    private fun endpointLabel(mention: String?, place: String?, code: String?): String =
+        listOfNotNull(mention, place, code).firstOrNull { it.isNotBlank() }?.trim() ?: "?"
 
     private data class OriginMeta(
         val entityType: String,
@@ -821,7 +854,12 @@ class StoryReconstructionService(
         } else {
             aiParseQuota.reserve(userId)
         }
-        val result = parser.extractStory(text, booking, todayIso)
+        val extracted = parser.extractStory(text, booking, todayIso)
+        val result = if (booking) extracted else FlightSegmentReconstructor.normalize(
+            text, extracted,
+            airportCodes = { place -> proposalCatalogue.airportsForPlace(place).map { it.code } },
+            hasAirportCode = proposalCatalogue::hasAirportCode
+        )
         if (!result.truncated || depth >= 2 || text.length < 1_000 || callCount.get() >= MAX_PROVIDER_CALLS_PER_PARSE) return result
         val halfLimit = (text.length / 2).coerceAtLeast(500)
         val halves = StoryTextSegmenter.segment(text, maxChars = halfLimit, overlapChars = 250)

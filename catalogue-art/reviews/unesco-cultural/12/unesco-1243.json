@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1243",
+  "placeSha256": "169bbc3ac8a819fccd3d1b43541e3299abaa95930d4ea6061ae17f9ce8491ad4",
+  "briefSha256": "3a612e076bdc8e51f5ff85b256eec225476a82fca740f73386fb90ddaac75a7d",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lavaux_Switzerland.jpg",
+      "title": "Lavaux Switzerland.jpg",
+      "author": "Lorenz Poffet",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lavaux Switzerland.jpg — Lorenz Poffet, CC BY-SA 4.0",
+      "features": [
+        "stone retaining walls stepping down vineyard slopes",
+        "parallel vine rows",
+        "Lake Geneva below the terraces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lake_Geneva_Lavaux.jpg",
+      "title": "Lake Geneva Lavaux.jpg",
+      "author": "Erik Charlton",
+      "licence": "CC BY 2.0",
+      "attribution": "Lake Geneva Lavaux.jpg — Erik Charlton, CC BY 2.0",
+      "features": [
+        "stone retaining walls stepping down vineyard slopes",
+        "parallel vine rows",
+        "Lake Geneva below the terraces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lavaux_Alpes_et_Lac_l%C3%A9man.jpg",
+      "title": "Lavaux Alpes et Lac léman.jpg",
+      "author": "CalistaZ",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lavaux Alpes et Lac léman.jpg — CalistaZ, CC BY-SA 3.0",
+      "features": [
+        "parallel vine rows",
+        "Lake Geneva below the terraces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-711",
+    "svgSha256": "3b1b1fc5986ad3333802a3567bddde9337067da9bc5706d0cec01917fabb3a1b",
+    "placeSha256": "3253103377221fa647afd47a1b85e02e05a18b6f3dd0db49ca0d5ae1ace96201",
+    "briefSha256": "3b29c0ac76644904056327d799dd2e8c5672510a6b90e0693a30743e194d90c7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e219312542f0a26dcf8e6aab8a4e52a82308f184a5735ae595832137d26f72ab",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8293333333333334,
+        "nearestArtKey": "sight-plitvice-lakes",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "wide winding Atrato channel",
+            "pale crescent bars inside the bends",
+            "dense low forest canopy"
+        ],
+        "notes": "The broad channel doubles back through scalloped green canopy. Pale crescent bars follow the inner curves.",
+        "inputBinding": [
+            "3b1b1fc5986ad3333802a3567bddde9337067da9bc5706d0cec01917fabb3a1b",
+            "3253103377221fa647afd47a1b85e02e05a18b6f3dd0db49ca0d5ae1ace96201",
+            "3b29c0ac76644904056327d799dd2e8c5672510a6b90e0693a30743e194d90c7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e219312542f0a26dcf8e6aab8a4e52a82308f184a5735ae595832137d26f72ab",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Los Katíos National Park",
+                    "Malpelo Fauna and Flora Sanctuary",
+                    "Coiba National Park and its Special Zone of Marine Protection",
+                    "Talamanca Range-La Amistad Reserves / La Amistad National Park",
+                    "Darien National Park"
+                ],
+                "selectedCandidate": "Los Katíos National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "Los Katíos National Park",
+                "inputBinding": [
+                    "3b1b1fc5986ad3333802a3567bddde9337067da9bc5706d0cec01917fabb3a1b",
+                    "3253103377221fa647afd47a1b85e02e05a18b6f3dd0db49ca0d5ae1ace96201",
+                    "3b29c0ac76644904056327d799dd2e8c5672510a6b90e0693a30743e194d90c7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e219312542f0a26dcf8e6aab8a4e52a82308f184a5735ae595832137d26f72ab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "defbe9b6381a42b9937c4bdcc4a352c93687d8073660472b4687d56ebef1b3d9"
+            }
+        ]
+    }
+}

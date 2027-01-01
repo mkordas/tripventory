@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1618",
+  "placeSha256": "7cc758fd7853cb3fe0c5a2d1f17767a7aaaf620f1eeed560e0829eb237d4ab76",
+  "briefSha256": "51b93eb98b1611e6f63dec6f3390837ea399cc1eec84e3f4f32a10ee058ddba1",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Museo_del_Prado_2016_%2825185969599%29.jpg",
+      "title": "Museo del Prado 2016 (25185969599).jpg",
+      "author": "Emilio J. Rodríguez Posada",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Museo del Prado 2016 (25185969599).jpg — Emilio J. Rodríguez Posada, CC BY-SA 2.0",
+      "features": [
+        "six-column entrance beneath a rectangular relief panel",
+        "long wings with two tiers of windows",
+        "clipped planting beside the paved approach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Madrid_-_Museo_del_Prado_4.JPG",
+      "title": "Madrid - Museo del Prado 4.JPG",
+      "author": "Zarateman",
+      "licence": "CC0",
+      "attribution": "Madrid - Museo del Prado 4.JPG — Zarateman, CC0",
+      "features": [
+        "long wings with two tiers of windows",
+        "clipped planting beside the paved approach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

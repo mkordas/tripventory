@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-885",
+  "placeSha256": "b4551c44128f7ad312fd82fddbb24d64d7321caf53b1c555b90ba9625470555b",
+  "briefSha256": "be225c24f48cd07e6026007491529e82a8ef0a6c57441f13a0d5605eda9d1b4e",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Oq_Saroy%2C_Qashqadaryo_viloyati%2C_Shahrisabz%2C_O%60rda_MFY%2C_Shahrisabz_Tarixiy_markazi._3.jpg",
+      "title": "Oq Saroy, Qashqadaryo viloyati, Shahrisabz, O`rda MFY, Shahrisabz Tarixiy markazi. 3.jpg",
+      "author": "SAKRI",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Oq Saroy, Qashqadaryo viloyati, Shahrisabz, O`rda MFY, Shahrisabz Tarixiy markazi. 3.jpg — SAKRI, CC BY-SA 4.0",
+      "features": [
+        "two immense disconnected brick piers",
+        "stepped broken shoulders"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ak_Serai_Palace%2C_Shakhrisabz_%28490496%29.jpg",
+      "title": "Ak Serai Palace, Shakhrisabz (490496).jpg",
+      "author": "upyernoz from Haverford, USA",
+      "licence": "CC BY 2.0",
+      "attribution": "Ak Serai Palace, Shakhrisabz (490496).jpg — upyernoz from Haverford, USA, CC BY 2.0",
+      "features": [
+        "two immense disconnected brick piers",
+        "stepped broken shoulders"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20230614_029_Shahrisabz.jpg",
+      "title": "20230614 029 Shahrisabz.jpg",
+      "author": "Jean Housen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20230614 029 Shahrisabz.jpg — Jean Housen, CC BY-SA 4.0",
+      "features": [
+        "blue tile fragments on vertical faces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ak_Sarai_palace.JPG",
+      "title": "Ak Sarai palace.JPG",
+      "author": "Erik Albers",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ak Sarai palace.JPG — Erik Albers, CC BY-SA 4.0",
+      "features": [
+        "two immense disconnected brick piers",
+        "blue tile fragments on vertical faces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-898",
+  "placeSha256": "9ca2b223ff1e18d25692a5b7cb2298268f83887096c5f05c56408f050b1f1406",
+  "briefSha256": "705dc7b68df8965454570c1b1e30c89d3d5df95f86becca95c8521cf3fadc772",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "898-002",
+    "rationale": "The Kvarken Archipelago - Zone A (898-002) — The low ridges emerging from the Baltic form a broken chain off Björköby."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Svedjehamn_panorama_sett_fr%C3%A5n_utsiktstornet_Saltkaret.jpg",
+      "title": "Svedjehamn panorama sett från utsiktstornet Saltkaret.jpg",
+      "author": "Erik Wannee",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Svedjehamn panorama sett från utsiktstornet Saltkaret.jpg — Erik Wannee, CC BY-SA 4.0",
+      "features": [
+        "low elongated islands of the Kvarken Archipelago",
+        "open Baltic channels between the ridges",
+        "patches of trees and bare shore"
+      ],
+      "representativeComponent": "The Kvarken Archipelago - Zone A (898-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "898-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Svedjehamn_from_Saltkaret.jpg",
+      "title": "Svedjehamn from Saltkaret.jpg",
+      "author": "AleGranholm from Helsinki, Finland",
+      "licence": "CC BY 2.0",
+      "attribution": "Svedjehamn from Saltkaret.jpg — AleGranholm from Helsinki, Finland, CC BY 2.0",
+      "features": [
+        "open Baltic channels between the ridges",
+        "patches of trees and bare shore"
+      ],
+      "representativeComponent": "The Kvarken Archipelago - Zone A (898-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "898-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Uplift_Underway_in_Finland%E2%80%99s_Kvarken_Archipelago_%28153740_-_zm_oli_20240529_lrg%29.jpg",
+      "title": "Uplift Underway in Finland’s Kvarken Archipelago (153740 - zm oli 20240529 lrg).jpg",
+      "author": "NASA Earth Observatory images by Wanmei Liang, using Landsat data from the U.S. Geological Survey. Story by Lindsey Doermann.",
+      "licence": "Public Domain",
+      "attribution": "Uplift Underway in Finland’s Kvarken Archipelago (153740 - zm oli 20240529 lrg).jpg — NASA Earth Observatory images by Wanmei Liang, using Landsat data from the U.S. Geological Survey. Story by Lindsey Doermann., Public domain",
+      "features": [
+        "low elongated islands of the Kvarken Archipelago",
+        "open Baltic channels between the ridges"
+      ],
+      "representativeComponent": "The Kvarken Archipelago - Zone A (898-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "898-002"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1698",
+  "placeSha256": "8b201c0bf9d662ddbce3a21c1f3e26a209e4a1cb017cc5a2e5d3ffc6e7c8c6ae",
+  "briefSha256": "a539203d10748ca581cb8a12ccf38611012644da5ea0d05083bac029b6ecdb73",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1698-002",
+    "rationale": "Aikawa-Tsurushi Gold and Silver Mine - Aikawa area (1698-002) — The exposed mine cut interrupts the wooded ridge above Aikawa."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dohyu_no_Warito_ac_%283%29.jpg",
+      "title": "Dohyu no Warito ac (3).jpg",
+      "author": "Asturio Cantabrio",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dohyu no Warito ac (3).jpg — Asturio Cantabrio, CC BY-SA 4.0",
+      "features": [
+        "deep narrow mine cut between unequal summits",
+        "steep exposed inner wall",
+        "wooded outer slopes"
+      ],
+      "representativeComponent": "Aikawa-Tsurushi Gold and Silver Mine - Aikawa area (1698-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1698-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dohyu_no_Warito_ac_%284%29.jpg",
+      "title": "Dohyu no Warito ac (4).jpg",
+      "author": "Asturio Cantabrio",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dohyu no Warito ac (4).jpg — Asturio Cantabrio, CC BY-SA 4.0",
+      "features": [
+        "deep narrow mine cut between unequal summits",
+        "steep exposed inner wall",
+        "wooded outer slopes"
+      ],
+      "representativeComponent": "Aikawa-Tsurushi Gold and Silver Mine - Aikawa area (1698-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1698-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sado_20220503101130_%2852277558505%29.jpg",
+      "title": "Sado 20220503101130 (52277558505).jpg",
+      "author": "inunami",
+      "licence": "CC BY 2.0",
+      "attribution": "Sado 20220503101130 (52277558505).jpg — inunami, CC BY 2.0",
+      "features": [
+        "steep exposed inner wall",
+        "wooded outer slopes"
+      ],
+      "representativeComponent": "Aikawa-Tsurushi Gold and Silver Mine - Aikawa area (1698-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1698-002"
+    }
+  ]
+}

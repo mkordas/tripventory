@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-327",
+    "svgSha256": "8d7cb2449e92346d66562a590b49c456530c0bfa4ed2565ce7c95bec8b467ea6",
+    "placeSha256": "27bceadced60a8787f7dacaf2c6ba1e3e4b557e0f3ee022f1ad6538f44fdd4b0",
+    "briefSha256": "aa1c3c5439d5565269b586f1f0918d7e8200a2e7b93c6ca9e1ef64b3867a9edd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e755d5f2bc954fe550a617bc1e8817215a711db23ccd0208a17deb58f19c6b8c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8417721518987342,
+        "nearestArtKey": "sight-wahiba-sands",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three adjoining rounded vault ends",
+            "dark rectangular entrance",
+            "lower domed bath wing"
+        ],
+        "notes": "Three adjacent curved roof ends rise above a rectangular entry. A lower domed volume extends to the left.",
+        "inputBinding": [
+            "8d7cb2449e92346d66562a590b49c456530c0bfa4ed2565ce7c95bec8b467ea6",
+            "27bceadced60a8787f7dacaf2c6ba1e3e4b557e0f3ee022f1ad6538f44fdd4b0",
+            "aa1c3c5439d5565269b586f1f0918d7e8200a2e7b93c6ca9e1ef64b3867a9edd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e755d5f2bc954fe550a617bc1e8817215a711db23ccd0208a17deb58f19c6b8c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "As-Salt - The Place of Tolerance and Urban Hospitality",
+                    "Baptism Site “Bethany Beyond the Jordan” (Al-Maghtas)",
+                    "Umm Al-Jimāl",
+                    "Um er-Rasas (Kastrom Mefa'a)",
+                    "Quseir Amra"
+                ],
+                "selectedCandidate": "Quseir Amra",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Quseir Amra",
+                "inputBinding": [
+                    "8d7cb2449e92346d66562a590b49c456530c0bfa4ed2565ce7c95bec8b467ea6",
+                    "27bceadced60a8787f7dacaf2c6ba1e3e4b557e0f3ee022f1ad6538f44fdd4b0",
+                    "aa1c3c5439d5565269b586f1f0918d7e8200a2e7b93c6ca9e1ef64b3867a9edd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e755d5f2bc954fe550a617bc1e8817215a711db23ccd0208a17deb58f19c6b8c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9f41c4bd38c6eb57393f78a4c58e6e981f8758c9b8f8b6c334727990823b389a"
+            }
+        ]
+    }
+}

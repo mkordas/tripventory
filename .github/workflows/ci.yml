@@ -18,8 +18,10 @@ permissions:
 concurrency:
   # Per event: a push to main must not cancel the nightly run, which is what saves main's iOS caches.
   group: tripventory-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  # Let an active main build finish so hourly deployment has a green ancestor.
+  # GitHub keeps only the newest pending push in this concurrency group.
   # Ready for review keeps the draft run alive and reuses its passed jobs.
-  cancel-in-progress: ${{ github.event.action != 'ready_for_review' }}
+  cancel-in-progress: ${{ github.event_name != 'push' && github.event.action != 'ready_for_review' }}
 env:
   JAVA_VERSION: "21"
 jobs:
@@ -183,7 +185,7 @@ jobs:
           python3 - <<'PY'
           import unittest
 
-          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py", "test_ci_reuse.py", "test_restore_ci_backend.py", "test_compare_gradle_snapshots.py"):
+          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py", "test_ci_reuse.py", "test_restore_ci_backend.py", "test_compare_gradle_snapshots.py", "test_map_tiles.py", "test_approved_art_ci_base.py"):
               suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
               if not suite.countTestCases():
                   raise SystemExit(f"Required tests not discovered: {pattern}")
@@ -204,12 +206,25 @@ jobs:
           fi
       - name: Protect owner-approved signature artwork
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT: ${{ github.event_name }}
+          TESTED_BASE: ${{ steps.tested-revision.outputs.base }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
+          set -euo pipefail
           verifier=scripts/check-approved-place-art.py
-          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA:$verifier" 2>/dev/null; then
-            git show "$BASE_SHA:$verifier" > "$RUNNER_TEMP/check-approved-place-art.py"
-            python3 "$RUNNER_TEMP/check-approved-place-art.py" --base-ref "$BASE_SHA"
+          if [[ "$EVENT" == pull_request ]]; then
+            # The webhook's base SHA can be stale after newer main merges.
+            # Verify the actual GitHub-generated merge parents independently
+            # before using the trusted base's verifier, never the PR's copy.
+            read -r tested base head extra <<< "$(git rev-list --parents -n1 "$GITHUB_SHA")"
+            if [[ "$tested" != "$GITHUB_SHA" || "$(git rev-parse HEAD)" != "$GITHUB_SHA" ||
+                  ! "$base" =~ ^[0-9a-f]{40}$ || "$head" != "$PR_HEAD" || -n "$extra" ||
+                  "$base" != "$TESTED_BASE" ]]; then
+              echo "::error::Cannot establish the trusted tested PR merge parent."
+              exit 1
+            fi
+            git show "$base:$verifier" > "$RUNNER_TEMP/check-approved-place-art.py"
+            python3 "$RUNNER_TEMP/check-approved-place-art.py" --base-ref "$base"
           else
             python3 "$verifier"
           fi
@@ -308,12 +323,12 @@ jobs:
           fi
           printf 'enabled=%s\n' "$enabled" >> "$GITHUB_OUTPUT"
 
-  verify-jvm-profiled:
-    name: JVM, shared, Compose and profiled backend packages
+  verify-jvm:
+    name: JVM, shared, Compose and backend
     needs: [changes]
     if: needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - name: Audit cross-catalogue data integrity
@@ -345,7 +360,8 @@ jobs:
       - name: Verify pinned Gradle wrapper
         run: ./gradlew --version
       - name: Run JVM verification
-        run: ./gradlew --stacktrace verifyJvm -Ptripventory.backendCiShard=profiled -Ptripventory.jvmOnly=true
+        # Keep independent test tasks running after failures and publish all reports together.
+        run: ./gradlew --stacktrace --continue verifyJvm :backend:remainingBackendTest -Ptripventory.backendCiShard=combined -Ptripventory.jvmOnly=true
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -354,44 +370,6 @@ jobs:
           path: |
             **/build/reports/tests/**
             **/build/test-results/**
-          if-no-files-found: warn
-          retention-days: 14
-
-  verify-jvm-backend-remaining:
-    name: JVM backend tests (remaining packages)
-    needs: [changes]
-    if: needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
-      - name: Cache pinned Gradle distribution
-        uses: actions/cache@v5
-        with:
-          path: ~/.gradle/tripventory-distributions
-          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          # Seed subsequent pushes on this PR's merge ref. Gradle still resolves each task's inputs.
-          cache-read-only: >-
-            ${{ github.ref != 'refs/heads/main' &&
-                !(github.event_name == 'pull_request' &&
-                  github.event.pull_request.head.repo.full_name == github.repository &&
-                  github.ref == format('refs/pull/{0}/merge', github.event.pull_request.number)) }}
-      - name: Run remaining backend tests
-        run: ./gradlew --stacktrace :backend:test -Ptripventory.backendOnly=true -Ptripventory.backendCiShard=remaining
-      - uses: actions/upload-artifact@v5
-        if: always()
-        with:
-          name: jvm-test-reports-backend-remaining
-          overwrite: true
-          path: |
-            backend/build/reports/tests/**
-            backend/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
 
@@ -422,16 +400,15 @@ jobs:
             bash scripts/place-art.sh validate --shard "$shard"
             echo "::endgroup::"
           done
+          echo "::group::Validate featured golden edition"
+          bash scripts/place-art.sh validate --featured
+          echo "::endgroup::"
       - name: Compile and render candidate art for review
         if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'pilot') }}
         run: |
           scratch="$(mktemp -d)"
           mkdir -p "$scratch/pilot/01-approved" "$scratch/pilot/02-pilot"
-          for source in catalogue-art/places/production/*.svg; do
-            if [[ ! -f "catalogue-art/pilot/concept-3/${source##*/}" ]]; then
-              cp "$source" "$scratch/pilot/01-approved/"
-            fi
-          done
+          cp catalogue-art/places/production/*.svg "$scratch/pilot/01-approved/"
           cp catalogue-art/pilot/concept-3/*.svg "$scratch/pilot/02-pilot/"
           bash scripts/place-art.sh pack --src "$scratch/pilot" --out "$scratch/pack"
           bash scripts/place-art.sh sheet --shard pilot --art-root "$scratch" --out build/place-art/review/pilot.png
@@ -461,7 +438,7 @@ jobs:
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         with:
           name: approved-production-place-art
-          path: build/place-art/review/production.png
+          path: build/place-art/review/production*.png
           if-no-files-found: error
           retention-days: 14
       # A stale review is precisely when reviewers need fresh renders. Keep validation
@@ -953,17 +930,17 @@ jobs:
     needs: [changes, build-web-e2e]
     if: needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: ${{ matrix.shard == 'discovery' && 60 || 45 }}
     strategy:
       fail-fast: false
       max-parallel: ${{ github.event_name == 'pull_request' && 2 || 4 }}
       matrix:
-        # Three Chromium shards and one WebKit recovery check reuse the same production bundle.
+        # Discovery runs WebKit recovery after Chromium on the same verified bundle.
         # Full/cross-browser runs retain their original unsharded coverage.
-        include: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '[{"browser":"chromium","shard":"all","workers":"1","label":"chromium / full","artifact":"chromium"},{"browser":"firefox","shard":"all","workers":"1","label":"firefox","artifact":"firefox"},{"browser":"webkit","shard":"all","workers":"1","label":"webkit","artifact":"webkit"}]' || '[{"browser":"chromium","shard":"smoke-explore","workers":"2","label":"chromium / explore","artifact":"chromium-explore"},{"browser":"chromium","shard":"journeys","workers":"2","label":"chromium / journeys","artifact":"chromium-journeys"},{"browser":"chromium","shard":"discovery","workers":"2","label":"chromium / discovery","artifact":"chromium-discovery"},{"browser":"webkit","shard":"all","workers":"1","label":"webkit / recovery","artifact":"webkit-recovery"}]') }}
+        include: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '[{"browser":"chromium","shard":"all","workers":"1","label":"chromium / full","artifact":"chromium"},{"browser":"firefox","shard":"all","workers":"1","label":"firefox","artifact":"firefox"},{"browser":"webkit","shard":"all","workers":"1","label":"webkit","artifact":"webkit"}]' || '[{"browser":"chromium","shard":"explore-journeys","workers":"2","label":"chromium / explore-journeys","artifact":"chromium-explore-journeys"},{"browser":"chromium","shard":"discovery","workers":"2","label":"chromium / discovery","artifact":"chromium-discovery"}]') }}
     env:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
-      TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || (matrix.browser == 'webkit' && 'webkit-recovery' || 'smoke,performance') }}
+      TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke,performance' }}
       TRIPVENTORY_E2E_INSTALL_DEPS: "true"
       TRIPVENTORY_E2E_OVERLAP_READY: ${{ matrix.browser == 'chromium' && matrix.shard != 'all' }}
       TRIPVENTORY_E2E_SHARD: ${{ matrix.shard }}
@@ -987,7 +964,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ matrix.browser }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: ${{ runner.os }}-playwright-${{ matrix.shard == 'discovery' && 'chromium-webkit' || matrix.browser }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - uses: gradle/actions/setup-gradle@v4
       - name: Download the three prebuilt Web E2E artifacts
         uses: actions/download-artifact@v5
@@ -1029,6 +1006,7 @@ jobs:
             (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2)
           wait "$pull_pid"
       - name: Run PostGIS-backed web E2E
+        id: primary
         run: |
           export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/web-e2e-backend-jar -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
           python3 scripts/e2e-run-metrics.py run \
@@ -1079,5 +1057,49 @@ jobs:
             e2eTest/build/e2e-artifacts/**
             **/build/reports/tests/**
             **/build/test-results/**
+          if-no-files-found: warn
+          retention-days: 14
+      # The launcher stops its servers on exit. Release the fixed PostGIS port and
+      # container name, then use a separate Compose volume for single-worker fixtures.
+      - name: Prepare isolated WebKit recovery
+        id: isolate
+        if: ${{ !cancelled() && matrix.shard == 'discovery' && (steps.primary.outcome == 'success' || steps.primary.outcome == 'failure') }}
+        run: |
+          docker compose down
+          mkdir -p "$RUNNER_TEMP/discovery"
+          for path in e2eTest/build/{e2e-artifacts,reports/tests,test-results}; do
+            if [[ -d "$path" ]]; then mv "$path" "$RUNNER_TEMP/discovery/"; fi
+          done
+      - name: Run WebKit recovery
+        id: recovery
+        if: ${{ !cancelled() && steps.isolate.outcome == 'success' }}
+        env:
+          COMPOSE_PROJECT_NAME: tripventory-webkit
+          TRIPVENTORY_E2E_BROWSER: webkit
+          TRIPVENTORY_E2E_SHARD: all
+          TRIPVENTORY_E2E_WORKERS: "1"
+          TRIPVENTORY_E2E_INCLUDE_TAGS: webkit-recovery
+          TRIPVENTORY_E2E_OVERLAP_READY: "false"
+        run: |
+          export TRIPVENTORY_BACKEND_JAR="$(find build/ci-web-e2e/web-e2e-backend-jar -maxdepth 1 -name 'backend-*.jar' | head -n 1)"
+          python3 scripts/e2e-run-metrics.py run \
+            --output e2eTest/build/e2e-artifacts/run-metrics.json \
+            -- bash scripts/run-web-e2e.sh
+      - name: Summarize WebKit recovery
+        if: ${{ always() && (steps.recovery.outcome == 'success' || steps.recovery.outcome == 'failure') }}
+        run: |
+          echo '## WebKit recovery' >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/e2e-run-metrics.py summary \
+            --artifacts e2eTest/build/e2e-artifacts \
+            --output "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        if: ${{ always() && (steps.recovery.outcome == 'success' || steps.recovery.outcome == 'failure') }}
+        with:
+          name: web-e2e-webkit-recovery
+          overwrite: true
+          path: |
+            e2eTest/build/e2e-artifacts/**
+            e2eTest/build/reports/tests/**
+            e2eTest/build/test-results/**
           if-no-files-found: warn
           retention-days: 14

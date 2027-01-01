@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-318",
+  "placeSha256": "9827d2734dd63ad2c4cf2c24ffc062036510a598e1da24a1bfe5df93827ef588",
+  "briefSha256": "f9587ba50bda2670de8754b7ea92809d817b06bbd71391c4b26a6c7f2a4fedeb",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "318-001",
+    "rationale": "Palace, monastery, subsidiary buildings and gardens (318-001) — The basilica breaks above the disciplined grid of the Escorial garden front."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:El_Escorial_distant_view2_cropped.jpg",
+      "title": "El Escorial distant view2 cropped.jpg",
+      "author": "ElEscorial_distant_view2.jpg: Håkan Svensson Xauxa derivative work: Stegop",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "El Escorial distant view2 cropped.jpg — ElEscorial_distant_view2.jpg: Håkan Svensson Xauxa derivative work: Stegop, CC BY-SA 3.0",
+      "features": [
+        "large ribbed dome behind a long dormered roof",
+        "needle-capped square corner towers",
+        "terraced gardens"
+      ],
+      "representativeComponent": "Palace, monastery, subsidiary buildings and gardens (318-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "318-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2008-07-06_El_Escorial.jpg",
+      "title": "2008-07-06 El Escorial.jpg",
+      "author": "Matthias Bethke",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2008-07-06 El Escorial.jpg — Matthias Bethke, CC BY-SA 4.0",
+      "features": [
+        "needle-capped square corner towers",
+        "terraced gardens"
+      ],
+      "representativeComponent": "Palace, monastery, subsidiary buildings and gardens (318-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "318-001"
+    }
+  ]
+}

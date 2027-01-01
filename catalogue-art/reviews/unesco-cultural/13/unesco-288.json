@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-288",
+  "placeSha256": "31ad4a02043076d4ec84eb394ebdf6ca286628fa9538b9156251c57a7b01918b",
+  "briefSha256": "850d2f7f4c4a32ec4c0166a3b1bd8d73793c90a4f7f6ec34ed68c749d3ecb99a",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schloss_Augustusburg%2C_Southern_Facade%2C_November_2017_-02.jpg",
+      "title": "Schloss Augustusburg, Southern Facade, November 2017 -02.jpg",
+      "author": "Martin Falbisoner",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Schloss Augustusburg, Southern Facade, November 2017 -02.jpg — Martin Falbisoner, CC BY-SA 4.0",
+      "features": [
+        "yellow Augustusburg palace with dark mansard roof",
+        "pale central projection",
+        "axial reflecting pool and parterre"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Augustusburg_Palace_gardens_%28view_from_the_south%29.jpg",
+      "title": "Aerial image of the Augustusburg Palace gardens (view from the south).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of the Augustusburg Palace gardens (view from the south).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "yellow Augustusburg palace with dark mansard roof",
+        "axial reflecting pool and parterre"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
