@@ -43,7 +43,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 31 | TV-867 | unesco-natural/05 | 38 | 38 | 38 | 38 | 3 | [Awaiting owner review](../../implementation/status/TV-867.md) |
 | 32 | TV-868 | unesco-natural/06 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-868.md) |
 | 33 | TV-872 | unesco-cultural/19 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-872.md) |
-| 34 | TV-873 | unesco-cultural/20 | 39 | 0 | 0 | 0 | 0 | Pending |
+| 34 | TV-873 | unesco-cultural/20 | 39 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-873.md) |
 | 35 | TV-874 | unesco-cultural/21 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 36 | TV-875 | unesco-cultural/22 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 37 | TV-876 | unesco-cultural/23 | 39 | 0 | 0 | 0 | 0 | Pending |
@@ -517,3 +517,7 @@ The Argentine and Brazilian falls use different viewpoints, a cataract overlook 
 - 73 JVM tests passed. The preview resolves 1195 keys and opens 143 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv872-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Genoa’s rusticated masonry and Pompeii’s fluted column stumps were restored at icon size. Updated outlines for the chapel, theatre and archaeological views after comparison across the edition. Pisa’s tilt is slightly emphasized for small displays. All 39 blind selections were correct. All earlier 32 shards passed. The JVM preview shows Castel del Monte, the Amalfi coast, San Gimignano and Alberobello.
+
+## TV-873
+
+Preparing 39 new drawings.
