@@ -51,7 +51,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 39 | TV-878 | unesco-cultural/25 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 40 | TV-879 | unesco-cultural/26 | 39 | 1 | 1 | 1 | 1 | Pending |
 
-TV-901 remains open until all 40 shards pass the final audit. TV-817 publication work overlaps with PRs #1261, #1267 and #1268. Do not replace their approved pack with a standalone shard.
+TV-901 remains open until all 40 shards pass the final audit. At G5-02 preparation, TV-817 PRs #1261 and #1267 had merged and #1268 remained open. The ledger’s publication flag refers to release packaging. The draft PR is the review channel. Preserve the approved release pack until the publication gate passes.
 
 ## Owner review for all batches
 
@@ -467,3 +467,9 @@ Kept the golden Victoria Falls drawing unchanged. Revised the Wadi Wurayah drago
 - 73 JVM tests passed. The preview resolves 1037 keys and opens 127 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv865-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Reworked Komodo's grey hide and forked tongue. Restored habitat detail at marker size for six sites and corrected the flamingo bills and Phoenix Islands reef fish markings. A first blind miss for Western Tien-Shan led to larger juniper clusters against a sloping meadow. Both attempts remain recorded. Verified the previous 28 shards and captured JVM maps and details for Lorentz, Kaziranga, Lut and Shirakami-Sanchi. Only positions 01–16 enter G5-02.
+
+## G5-02
+
+[Owner decision 02](G5-02.tsv) covers exactly 480 new drawings from TV-853 position 08 through TV-865 position 16 inclusive. Golden works are excluded. TV-865 was drawn and technically reviewed as a whole. Its remaining 24 drawings are queued for the next decision. Keep them pending if the owner accepts G5-02. Use the SHA-256 values and evidence commits in the manifest when recording approval.
+
+Review evidence is filed under the numbered directories in this campaign. No merge or release authorization is implied.

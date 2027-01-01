@@ -672,6 +672,39 @@
       "throughTicket": "TV-864",
       "reason": "Last independently verified GitHub snapshot before this local tracker update. Owner authorized campaign pushes and draft PR updates without merging."
     },
-    "nextDecision": "G5-02"
+    "nextDecision": "G5-02",
+    "active": {
+      "id": "G5-02",
+      "count": 480,
+      "manifest": "G5-02.tsv",
+      "firstKey": "unesco-1666",
+      "lastKey": "unesco-663"
+    },
+    "carryOver": [
+      "unesco-1193",
+      "unesco-662",
+      "unesco-1693",
+      "unesco-1102",
+      "unesco-1490",
+      "unesco-1325",
+      "unesco-1591",
+      "unesco-1264",
+      "unesco-951",
+      "unesco-1203",
+      "unesco-405",
+      "unesco-1448",
+      "unesco-769",
+      "unesco-1013",
+      "unesco-1012",
+      "sight-chitwan",
+      "sight-everest",
+      "unesco-877",
+      "unesco-551",
+      "unesco-1403",
+      "unesco-652",
+      "unesco-653",
+      "unesco-854",
+      "unesco-590"
+    ]
   }
 }
