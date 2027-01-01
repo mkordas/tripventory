@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1195": {
-      "owner": "dot-takeover-1195-2236",
-      "expectedHead": "0115f37648e71d174eed430a33d9a13b53f2f9d6",
-      "baseHead": "c5f49848befb9ff6a99161c344826ed3b20f658e",
-      "leaseUntil": "2027-01-01T21:42:35.451Z"
-    }
-  }
+  "leases": {}
 }
