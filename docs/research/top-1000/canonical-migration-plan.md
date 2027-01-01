@@ -58,6 +58,12 @@ The owner explicitly prefers Everest over the larger, less recognizable park as 
 
 The seven same-entity rows and Everest RELATED_ONLY row are now in `canonical-migrations.tsv`; the publication gate validates the actual catalogue identities and separate relation. `pending-canonical-migrations.tsv` is empty. The importer fails closed if an affected legacy owner has user evidence or an unexpected identity; no existing user data is deleted. Fresh and legacy-owner regression tests cover ownership and the Everest/Sagarmatha distinction, including an explicit Want-revision conflict. The art registry uses 1,474 active canonical keys, 100 aliases, unchanged reserved shard ownership and draft briefs for the affected subjects. No reviewed artwork or compiled signature pack was replaced. Tests and live deployment must be verified before calling the operational migration complete.
 
+## Places of curated sets that keep the UNESCO record
+
+The owner decided on 2027-01-01 that every place exists once in the app and that the UNESCO id is the primary one. `unesco-primary.tsv` lists the curated places whose UNESCO record came first: Lake Baikal (754) and West Lake (1334), which joined the lake sets. The curated slug then has the id of the property, so no visit moves and nothing is merged at runtime. The name, category, country and point come from the curated row.
+
+Still two records of one place, each possibly with visits, achievements and a reviewed drawing: `great-wall` and 438, `vatnajokull` and 1604, `galapagos-santa-cruz` and 1. They need a migration of their own that moves the history to the UNESCO record. `everest` with 120 and `iguazu-falls` with 303 and 355 are different places and stay apart.
+
 ## Le Morne Brabant and UNESCO 1259 (TV-1270)
 
 The owner decided on 2026-12-26 that the UNESCO identity survives. This is the reverse of the seven rows above: no curated sight ever existed for Le Morne, so nothing takes over the property and nothing is added to `unesco-curated-map.tsv`. The roster relation is `UNESCO_CANONICAL`.

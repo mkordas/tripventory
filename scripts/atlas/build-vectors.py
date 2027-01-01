@@ -27,7 +27,7 @@ WATER_SETS = pathlib.Path(__file__).resolve().parents[1] / "data/water-sets.json
 WATER_TONES = WATER_SETS.with_name("water-tones.json")
 EXTENT = 16384  # steps along one side of a tile
 LANGUAGES = ("de", "en", "es", "fr", "it", "pl", "pt")
-# UNESCO twins of catalogue lakes: the traveller's visit may be kept under either identity.
+# Lakes that are one place with their UNESCO property have its id (unesco-primary.tsv). The id from the slug stays next to it, unused.
 UNESCO_TWINS = {"lake-baikal": "754", "west-lake": "1334"}
 # Parts of one catalogue river that the source draws under another name.
 UPPER_COURSES = {

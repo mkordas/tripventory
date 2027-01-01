@@ -1,5 +1,6 @@
 package io.tripventory.sights.application
 
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.resources.Utf8Properties
 import org.springframework.stereotype.Component
 import tools.jackson.module.kotlin.jacksonObjectMapper
@@ -65,6 +66,10 @@ class CuratedSightCatalogLoader {
         private val TSV_HEADER = listOf(
             "slug", "rank", "category", "countries", "latitude", "longitude", "elevation_m", "illustration_key"
         )
+
+        /** The one id of a curated place. A place that is a UNESCO property listed in `unesco-primary.tsv` has the id of that record. */
+        fun sightId(slug: String): UUID =
+            UnescoCatalogLoader.primaryRefsBySlug[slug]?.let(UnescoCatalogLoader::entityId) ?: deterministicUuid("TRIPVENTORY_SIGHT:$slug")
 
         fun deterministicUuid(seed: String): UUID {
             val bytes = MessageDigest.getInstance("MD5").digest(seed.toByteArray(StandardCharsets.UTF_8))
@@ -218,7 +223,7 @@ class CuratedSightCatalogLoader {
 
             CuratedSightDefinition(
                 slug = slug,
-                geoEntityId = deterministicUuid("TRIPVENTORY_SIGHT:$slug"),
+                geoEntityId = sightId(slug),
                 catalogEntryId = deterministicUuid("TRIPVENTORY_SIGHT_ENTRY:$code:$slug"),
                 rank = rank,
                 categoryCode = cols[2],

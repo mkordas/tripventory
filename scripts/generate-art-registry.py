@@ -906,8 +906,8 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
         if ref not in meta_by_ref:
             raise ValueError(f"unesco-curated-map.tsv references unknown unesco_ref: {ref}")
 
-    _, related_rows = read_tsv(sets_dir / "unesco-curated-related.tsv")
-    related = {(r["slug"].strip(), r["unesco_ref"].strip()) for r in related_rows}
+    _, primary_rows = read_tsv(sets_dir / "unesco-primary.tsv")
+    primary = {(r["slug"].strip(), r["unesco_ref"].strip()) for r in primary_rows}
 
     places: list[PlaceRecord] = []
 
@@ -916,8 +916,8 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
         if slug in slug_to_ref:
             continue
         art_key = c["illustration_key"] or f"sight-{slug}"
-        if (slug, art_key.removeprefix("unesco-")) in related:
-            # A separate record of the same place has an approved drawing, and the set points at it.
+        if (slug, art_key.removeprefix("unesco-")) in primary:
+            # The place is its UNESCO record, which has the approved drawing.
             continue
         if art_key != f"sight-{slug}":
             raise ValueError(f"Unexpected illustration_key {art_key!r} for slug {slug!r}")

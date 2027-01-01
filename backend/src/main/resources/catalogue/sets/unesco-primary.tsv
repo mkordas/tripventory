@@ -1,0 +1,5 @@
+# Places of the curated sets that are a UNESCO property and keep its record: one place, one id, and the UNESCO id is the primary one.
+# For places that had a UNESCO record before they joined a set. The opposite direction is unesco-curated-map.tsv.
+slug	unesco_ref	source
+lake-baikal	754	https://whc.unesco.org/en/list/754/
+west-lake	1334	https://whc.unesco.org/en/list/1334/

@@ -36,6 +36,27 @@ class UnescoCatalogLoader {
 
         fun entityId(unescoRef: String): UUID = uuid("UNESCO_WHC:SITE:$unescoRef")
         fun uuid(seed: String): UUID = UUID.nameUUIDFromBytes(seed.toByteArray(StandardCharsets.UTF_8))
+
+        private fun resource(path: String): String =
+            checkNotNull(UnescoCatalogLoader::class.java.classLoader.getResourceAsStream(path)) { "missing resource $path" }
+                .use { String(it.readBytes(), StandardCharsets.UTF_8) }
+
+        private fun rows(path: String): List<List<String>> =
+            resource(path).lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+
+        /** Curated places that keep the record of their UNESCO property (`unesco-primary.tsv`): slug to UNESCO id. */
+        val primaryRefsBySlug: Map<String, String> by lazy {
+            val records = rows("catalogue/sets/unesco-primary.tsv")
+            require(records.first() == listOf("slug", "unesco_ref", "source"))
+            val links = records.drop(1).map { cols ->
+                require(cols.size == 3 && cols[2] == "https://whc.unesco.org/en/list/${cols[1]}/")
+                cols[0] to cols[1]
+            }
+            require(links.map { it.first }.distinct().size == links.size && links.map { it.second }.distinct().size == links.size) {
+                "A slug or a UNESCO id appears twice in unesco-primary.tsv"
+            }
+            links.toMap()
+        }
     }
 
     val sites: List<UnescoSite> by lazy { load() }
@@ -55,7 +76,7 @@ class UnescoCatalogLoader {
         }
         require(links.distinct().size == links.size)
         val identitySlugs = curatedLinks.mapTo(hashSetOf()) { it.slug }
-        require(links.none { it.slug in identitySlugs })
+        require(links.none { it.slug in identitySlugs || it.slug in primaryRefsBySlug })
         links.groupBy({ it.slug }, { it.unescoRef })
     }
 
@@ -98,15 +119,10 @@ class UnescoCatalogLoader {
         links.groupBy { it.slug }.filterValues { it.size > 1 }.keys.forEach { error("Duplicate curated slug $it in unesco-curated-map.tsv") }
         links.groupBy { it.unescoRef }.filterValues { it.size > 1 }.keys.forEach { error("UNESCO id $it is mapped to more than one curated slug") }
         links.forEach { require(it.unescoRef in knownRefs) { "Unknown UNESCO id ${it.unescoRef} for '${it.slug}'" } }
+        require(primaryRefsBySlug.values.all { it in knownRefs }) { "Unknown UNESCO id in unesco-primary.tsv" }
+        require(links.none { it.slug in primaryRefsBySlug || it.unescoRef in primaryRefsBySlug.values }) { "A place cannot keep both ids" }
         return links
     }
-
-    private fun resource(path: String): String =
-        checkNotNull(javaClass.classLoader.getResourceAsStream(path)) { "missing resource $path" }
-            .use { String(it.readBytes(), StandardCharsets.UTF_8) }
-
-    private fun rows(path: String): List<List<String>> =
-        resource(path).lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
 
     fun load(): List<UnescoSite> {
         val names = LOCALES.associateWith { Utf8Properties.parseStrict(resource("catalogue/sets/unesco-i18n/$it.properties")) }

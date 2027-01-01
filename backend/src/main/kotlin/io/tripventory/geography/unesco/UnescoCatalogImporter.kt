@@ -28,7 +28,8 @@ data class UnescoImportSummary(
  * Country links are `LOCATED_IN` only. No `WITHIN_CITY_BOUNDARY` edge is written: the manifest's city column is a
  * GeoNames candidate, not an official municipal boundary (OD-01).
  * Curated World Set sights that are also UNESCO properties are linked only through the reviewed
- * `unesco-curated-map.tsv` (TV-294), never by name or distance. Properties dropped from a later snapshot are retired.
+ * `unesco-curated-map.tsv` (TV-294), never by name or distance. A sight of `unesco-primary.tsv` is this importer's own entity
+ * from the start, so nothing has to be taken over. Properties dropped from a later snapshot are retired.
  */
 @Service
 @Order(20)
@@ -57,7 +58,9 @@ class UnescoCatalogImporter(
         jdbc.query("SELECT unesco_ref, geo_entity_id FROM place_detail WHERE unesco_ref IS NOT NULL", { rs ->
             existing.putIfAbsent(rs.getString(1), rs.getObject(2, UUID::class.java))
         })
-        val preexistingIds = existing.values.toHashSet()
+        // A curated place that keeps the UNESCO record brings its own names, country and point.
+        val primaryIds = UnescoCatalogLoader.primaryRefsBySlug.values.map(UnescoCatalogLoader::entityId)
+        val preexistingIds = (existing.values + primaryIds).toHashSet()
 
         val ids = sites.associate { it.unescoRef to (existing[it.unescoRef] ?: UnescoCatalogLoader.entityId(it.unescoRef)) }
         val created = sites.count { it.unescoRef !in existing }
@@ -108,6 +111,11 @@ class UnescoCatalogImporter(
                 SOURCE_CODE, ids.getValue(site.unescoRef), SOURCE_CODE
             )
         }
+        jdbc.update(
+            """DELETE FROM geo_entity_geometry g WHERE g.geo_entity_id = ANY (?::uuid[]) AND g.geometry_role = 'PRIMARY' AND g.source_code = ?
+                  AND EXISTS (SELECT 1 FROM geo_entity_geometry o WHERE o.geo_entity_id = g.geo_entity_id AND o.geometry_role = 'PRIMARY' AND o.source_code IS DISTINCT FROM ?)""".trimIndent(),
+            primaryIds.toTypedArray(), SOURCE_CODE, SOURCE_CODE
+        )
         val componentArgs = sites.flatMap { site ->
             site.components.map { c ->
                 arrayOf<Any?>(uuid("UNESCO_WHC:COMPONENT:${c.ref}"), ids.getValue(site.unescoRef), c.longitude, c.latitude, SOURCE_CODE)

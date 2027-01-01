@@ -1,5 +1,6 @@
 package io.tripventory.geography.unesco
 
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.testing.SharedPostgisContainer
@@ -28,6 +29,7 @@ class UnescoCatalogImporterIntegrationTest {
     @Autowired private lateinit var importer: UnescoCatalogImporter
     @Autowired private lateinit var loader: UnescoCatalogLoader
     @Autowired private lateinit var setSync: UnescoWorldSetSync
+    @Autowired private lateinit var curatedSync: io.tripventory.sights.application.CuratedSightCatalogSyncService
     @Autowired private lateinit var sightRepository: io.tripventory.sights.application.SightCatalogRepository
 
     private data class StartupChecks(
@@ -209,19 +211,34 @@ class UnescoCatalogImporterIntegrationTest {
         assertThrows(IllegalStateException::class.java) { importer.importCatalog() }
     }
 
+    /** One place, one id, and the UNESCO id is the primary one: also for a place that was visited before it joined a lake set. */
     @Test
     @Transactional
-    fun `a visited UNESCO lake that also joined a lake set keeps its visits and the edition stays available`() {
+    fun `a UNESCO lake of a lake set is one place and keeps its history`() {
         for ((slug, ref) in listOf("lake-baikal" to "754", "west-lake" to "1334")) {
             val property = UnescoCatalogLoader.entityId(ref)
             val user = UUID.randomUUID()
             jdbc.update("INSERT INTO app_user(id) VALUES (?)", user)
             jdbc.update("INSERT INTO place_want_revision(user_id, geo_entity_id, revision) VALUES (?, ?, 1)", user, property)
+            // As an older version left it: no lake set, a point and names of the property only.
+            jdbc.update("DELETE FROM sight_catalog_entry WHERE slug = ?", slug)
+            jdbc.update("DELETE FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = ?", slug)
+            jdbc.update("DELETE FROM geo_entity_geometry WHERE geo_entity_id = ? AND geometry_role = 'PRIMARY'", property)
+            jdbc.update("UPDATE place_detail SET category_code = 'LANDMARK' WHERE geo_entity_id = ?", property)
+            importer.importCatalog()
+            curatedSync.syncCatalog()
             importer.importCatalog()
             setSync.sync()
-            assertEquals(ref, jdbc.queryForObject("SELECT unesco_ref FROM place_detail WHERE geo_entity_id = ?", String::class.java, property))
-            assertEquals("ACTIVE", jdbc.queryForObject("SELECT lifecycle_status FROM geo_entity WHERE id = ?", String::class.java, property))
-            assertTrue(curatedId(slug) != property)
+            assertEquals(property, curatedId(slug))
+            assertEquals(1, count("SELECT COUNT(*)::int FROM geo_entity WHERE id = '$property' AND lifecycle_status = 'ACTIVE'"))
+            assertEquals(0, count("SELECT COUNT(*)::int FROM geo_entity WHERE id = '${CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$slug")}'"))
+            assertEquals(1, count("SELECT COUNT(*)::int FROM geo_entity_geometry WHERE geo_entity_id = '$property' AND geometry_role = 'PRIMARY'"))
+            assertEquals(1, count("SELECT COUNT(*)::int FROM geo_entity_relationship WHERE child_geo_entity_id = '$property' AND relationship_type = 'LOCATED_IN'"))
+            assertEquals(1, count("SELECT COUNT(*)::int FROM geo_entity_name WHERE geo_entity_id = '$property' AND language_tag = 'en' AND is_preferred_name"))
+            assertEquals("LAKE", jdbc.queryForObject("SELECT category_code FROM place_detail WHERE geo_entity_id = ? AND unesco_ref = ?", String::class.java, property, ref))
+            val sets = jdbc.queryForList("SELECT c.collection_code FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id WHERE e.active AND e.geo_entity_id = ?", String::class.java, property)
+            assertTrue("WORLD_UNESCO" in sets && sets.size >= 2, "$slug is only in $sets")
+            assertEquals(1, count("SELECT COUNT(*)::int FROM place_want_revision WHERE geo_entity_id = '$property' AND user_id = '$user'"))
             assertTrue(sightRepository.unescoEditionAvailable(), "one reference to $slug must not close the edition for everybody")
         }
     }
