@@ -224,6 +224,16 @@ class YearMapPictureTest {
         }
     }
 
+    /** The profile cuts a cover to 4:5 around its middle, from 285 to 1635. Nothing bright may stand on that line or outside it. */
+    @Test fun aCoverCutToFourByFiveLosesNoWord() {
+        source(demo, 540).use { s ->
+            val p = s.picture((s.script.timeline.closeMicros * 60 / 1_000_000).toInt() - 30)
+            val brightest = { y: Int -> (0 until 540).maxOf { x -> p[(y * 540 + x) * 4].toInt() and 255 } }
+            for (y in (0..146) + (813 until 960)) assertTrue(brightest(y) < 120, "row ${y * 2}")
+            assertTrue((150..215).any { brightest(it) > 230 }, "the year")
+        }
+    }
+
     private fun luminance(rgb: Int): Double = listOf(16, 8, 0).map { ((rgb shr it) and 255) / 255.0 }.map { if (it <= 0.04045) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }.let { 0.2126 * it[0] + 0.7152 * it[1] + 0.0722 * it[2] }
     private fun contrast(a: Int, b: Int): Double { val (x, y) = listOf(luminance(a), luminance(b)).sorted(); return (y + 0.05) / (x + 0.05) }
 

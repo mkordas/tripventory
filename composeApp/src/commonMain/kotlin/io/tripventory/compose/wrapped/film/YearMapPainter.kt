@@ -429,10 +429,10 @@ internal class YearMapPainter(
 
     private fun DrawScope.drawPoster(alpha: Float) {
         if (script.regional) drawInset(alpha)
-        // "2027 so far" is longer than a year and still has to say so in full.
+        // "2027 so far" is longer than a year and still has to say so in full. Its top stays inside a 4:5 crop of the cover.
         val head = words.year(film)
-        center(if (film.ongoing) fitted(head, listOf(112f, 96f, 80f, 66f), WIDTH) else figure(head, 178f, P.type), 388f, alpha)
-        center(text(words.text(if (film.onlyReturns) UiTextYearMap.RETURNS_TITLE else UiTextYearMap.TITLE), 48f, FontWeight.Medium, P.quietType, WIDTH), 452f, alpha)
+        center(if (film.ongoing) fitted(head, listOf(112f, 96f, 80f, 66f), WIDTH) else figure(head, 166f, P.type), 426f, alpha)
+        center(text(words.text(if (film.onlyReturns) UiTextYearMap.RETURNS_TITLE else UiTextYearMap.TITLE), 48f, FontWeight.Medium, P.quietType, WIDTH), 486f, alpha)
         fun ink(f: YearMapFigure) = if (f.role == YearMapFigure.Role.NEW) P.fresh else P.type
         fun quiet(f: YearMapFigure) = if (f.role == YearMapFigure.Role.NEW) P.fresh else P.quietType
         if (poster.stacked) {
