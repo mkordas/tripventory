@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1250",
+  "placeSha256": "479a6f385e11840881433f623d06bde7c9fcaa5fec9bc53e78ec5c952ce9d553",
+  "briefSha256": "d55240891890f880892f6ee97aa79d205b8c7ffa323c33eb357ba2658404d0ae",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Central_Library_UNAM_2022.jpg",
+      "title": "Central Library UNAM 2022.jpg",
+      "author": "Dead.rabbit",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Central Library UNAM 2022.jpg — Dead.rabbit, CC BY-SA 4.0",
+      "features": [
+        "rectangular mosaic tower with two large discs on its south face",
+        "low glazed podium",
+        "open paved forecourt"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:UNAM_library.jpg",
+      "title": "UNAM library.jpg",
+      "author": "Flickr photographer sancho_panza / Abel Pardo López",
+      "licence": "CC BY 2.0",
+      "attribution": "UNAM library.jpg — Flickr photographer sancho_panza / Abel Pardo López, CC BY 2.0",
+      "features": [
+        "rectangular mosaic tower with two large discs on its south face",
+        "low glazed podium",
+        "open paved forecourt"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
