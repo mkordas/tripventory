@@ -1,5 +1,7 @@
 package io.tripventory.compose.explore.map
 
+import androidx.compose.ui.graphics.toPixelMap
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -194,6 +196,49 @@ class OsmBasemapTest {
         assertNull(pngDimensions(ByteArray(40)))
         assertNull(pngDimensions(pngOf(100_000)))
         assertNull(pngDimensions(pngOf(512).copyOf(10)))
+    }
+
+    /** One plain land tile drawn by scripts/map-tiles/render.py. */
+    @Test
+    fun ourOwnWebpTileIsMeasuredWithoutDecodingAndCanBeDrawn() {
+        val tile = kotlin.io.encoding.Base64.decode(
+            "UklGRhACAABXRUJQVlA4IAQCAABQOgCdASoAAgACPtFosVMoJiSioAgBABoJaW7hd2EbQAnsA99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe" +
+            "+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32" +
+            "ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2T" +
+            "kPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych" +
+            "77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPf" +
+            "bJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych6wA" +
+            "AP7/tUtutEEu4WUHTOBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        )
+        assertEquals(512 to 512, tileDimensions(tile))
+        assertEquals(512 to 512, tileDimensions(pngOf(512)))
+        val drawn = tile.decodeToImageBitmap()
+        assertEquals(512 to 512, drawn.width to drawn.height)
+        val pixel = drawn.toPixelMap()[256, 256]
+        for ((expected, actual) in listOf(0x1b to pixel.red, 0x2a to pixel.green, 0x38 to pixel.blue)) assertEquals(expected / 255f, actual, 0.02f)
+        // Truncated, lossless or extended, not a key frame, too large.
+        assertNull(tileDimensions(tile.copyOf(tile.size - 1)))
+        // Chunk size, hidden frame and an out-of-bounds first partition must be rejected before decoding.
+        val badChunk = tile.copyOf().also {
+            it[16] = 12
+            it[17] = 0
+            it[18] = 0
+            it[19] = 0
+        }
+        val oversizedPartition = tile.copyOf().also {
+            it[20] = 0xf0.toByte()
+            it[21] = 0xff.toByte()
+            it[22] = 0xff.toByte()
+        }
+        assertNull(tileDimensions(badChunk))
+        assertNull(tileDimensions(oversizedPartition))
+        val mutations = listOf(
+            15 to 'L'.code, 15 to 'X'.code, 20 to (tile[20].toInt() or 1),
+            20 to (tile[20].toInt() and 16.inv()), 27 to 0x40,
+        )
+        for ((at, value) in mutations) {
+            assertNull(tileDimensions(tile.copyOf().also { it[at] = value.toByte() }), "$at")
+        }
     }
 
     @Test

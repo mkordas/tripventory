@@ -81,8 +81,12 @@ class OfflineReadCacheTest {
         assertTrue(recovered.privateReadDenied(period))
         assertNull(recovered.load(key, codec))
         // Genuine authorized responses retire the aggregate and both marker representations.
-        assertTrue(recovered.resolvePrivateRead(period, recovered.beginPrivateRead(period), true))
-        assertTrue(recovered.resolvePrivateRead(overview, recovered.beginPrivateRead(overview), true))
+        assertFalse(recovered.resolvePrivateRead(period, recovered.beginPrivateRead(period), true))
+        assertFalse(recovered.resolvePrivateRead(overview, recovered.beginPrivateRead(overview), true))
+        val identity = OverviewReadIdentity.Stats(io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime)
+        assertEquals(OverviewReadGrant.Recovered, recovered.grantOverviewStats(
+            recovered.beginOverviewRead(identity), io.tripventory.shared.api.OverviewStatsDto(visitedCountries = 2),
+        ) { true })
         val reopened = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
         assertFalse(reopened.privateReadDenied(overview))
         assertFalse(reopened.privateReadDenied(period))

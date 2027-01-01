@@ -77,6 +77,34 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `quick capture remains usable with the offline copy warning visible`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.addInitScript(
+            """
+            const originalPut = IDBObjectStore.prototype.put;
+            window.captureQuotaRejected = 0;
+            IDBObjectStore.prototype.put = function (value, key) {
+                if (String(key) === 'tripventory.store.cache.local.overview_stats_v3_all.manifest') {
+                    window.captureQuotaRejected++;
+                    throw new DOMException('Test storage quota exceeded', 'QuotaExceededError');
+                }
+                return originalPut.apply(this, arguments);
+            };
+            """.trimIndent()
+        )
+        page.navigate("$webBaseUrl/#/overview")
+        page.waitForCondition { (page.evaluate("window.captureQuotaRejected") as? Number)?.toInt()?.let { it > 0 } == true }
+        val warning = page.locator("#offline-copy-notice")
+        assertThat(warning).containsText("device storage is full")
+        page.locator("#global-header #global-quick-capture").clickPaintedControl("global-header", allowStableNotice = true)
+        assertThat(page.locator("#quick-capture-sheet")).isVisible()
+        page.locator("#quick-capture-close").clickCompose()
+        page.locator("#quick-capture-sheet").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        assertThat(warning).containsText("device storage is full")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `paste sends booking mode only after explicit selection`() = withFailureArtifact {
         val headers = mapOf(
             "Access-Control-Allow-Origin" to "*",

@@ -134,6 +134,14 @@ class MappaMundiTest {
     }
 
     @Test
+    fun customRangeResponseCannotBecomeLifetimeAtlas() = runTest {
+        val cache = OfflineReadCache(MapStorage(), "acct")
+        val custom = OverviewStatsDto(from = "2026-03-01", to = "2026-03-31", flights = 7)
+        assertNull(loadMappaLifetime(cache, cache.privateReadRevocations.value, false) { custom })
+        assertNull(loadMappaLifetime(cache, cache.privateReadRevocations.value, true) { error("offline network") })
+    }
+
+    @Test
     fun briefingPairDenialBlocksMapEvenAfterBothSourcesAreGranted() = runTest {
         val storage = MapStorage()
         val cache = OfflineReadCache(storage, "acct")

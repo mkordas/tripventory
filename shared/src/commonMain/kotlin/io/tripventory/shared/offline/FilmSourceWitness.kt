@@ -19,7 +19,7 @@ internal class FilmSourceWitness(
 ) {
     private val _travelFilmHistoryRevision = MutableStateFlow(0L)
     val travelFilmHistoryRevision = _travelFilmHistoryRevision.asStateFlow()
-    // On reopen, match the intended source digest against readable bytes. Legacy caches gain a witness on replacement.
+    // The independent film witness must match actual cold bytes, not an optimistic save result.
     private val filmWitnessStorage: OfflineCacheStorage
         get() = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: storage
     private fun filmWitnessKey(key: String) = "tripventory.cache.$namespace.film-source-witness.$key"
@@ -58,7 +58,7 @@ internal class FilmSourceWitness(
             filmWitnessStorage.getStringOrNull(marker) == witness
         }.getOrDefault(false)
         if (!recorded) {
-            // If the witness fails, attempt retirement without claiming a purge.
+            // A failed witness retires payloads where possible; both-store failure is not a durable purge.
             failedTravelFilmWrites.value = before + key
             _travelFilmHistoryRevision.update { it + 1 }
             if (retireOnFailure) {

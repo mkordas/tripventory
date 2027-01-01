@@ -597,7 +597,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `Polish mobile and desktop collections have readable copy and unobstructed controls`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate(webBaseUrl)
-        page.getByText("Twoje podróże w liczbach", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Twoje podróże w liczbach · Cała historia", Page.GetByTextOptions().setExact(true)).waitFor()
         val nav = page.locator("#main-bottom-navigation")
         val list = page.locator("#main-scroll-list")
         val capture = page.locator("#global-header #global-quick-capture")
@@ -1284,10 +1284,132 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("All time", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.getByText("Time in the air").waitFor()
         page.getByText("Airlines", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        page.locator("#atlas-period").clickCompose()
+        page.locator("#overview-period-more").clickComposeInMainList()
+        page.locator("#overview-period-sheet").waitFor()
         page.locator("#overview-stats-year-2020").clickCompose()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
         page.getByText("Flights by month · 2020").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `departure year follows local travel dates in Warsaw`() = checkDepartureYear("Europe/Warsaw")
+
+    @Test
+    @Tag("smoke")
+    @Tag("honolulu")
+    fun `departure year follows local travel dates in Honolulu`() = checkDepartureYear("Pacific/Honolulu")
+
+    private fun checkDepartureYear(zone: String) = withFailureArtifact {
+        assertEquals(zone, page.evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone"))
+        // Midnight in Kraków is still the previous calendar year in Honolulu.
+        seedManualFlight("LH1363", "KRK", "FRA", "2024-01-01T00:15", "2024-01-01T01:55")
+        seedManualFlight("LO331", "KRK", "CDG", "2023-07-01T08:00", "2023-07-01T10:30")
+        page.navigate(webBaseUrl)
+        val flights = page.locator("#overview-stats-flights")
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
+        page.locator("#overview-period-more").clickComposeInMainList()
+        page.locator("#overview-period-sheet").waitFor()
+        val selected = page.waitForResponse({ response ->
+            val uri = java.net.URI(response.url())
+            response.request().method() == "GET" && uri.path == "/api/v1/dashboard/overview-stats" &&
+                uri.query.orEmpty().split('&').contains("year=2024")
+        }) { page.locator("#overview-stats-year-2024").clickCompose() }
+        assertTrue(selected.ok(), "The selected year must load from the real backend")
+        // Wait for the authoritative response to reach the painted period tile,
+        // not an arbitrary five seconds from the tap while it still says Unknown.
+        page.waitForCondition { flights.getAttribute("aria-label") == "Flights flown, 2024: 1" }
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, 2024: 1")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `period sheet, a past year and a month each update the whole travel card`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2023-05-01T08:00", "2023-05-01T09:40")
+        seedManualFlight("LO331", "KRK", "CDG", "2024-07-01T08:00", "2024-07-01T10:30")
+        page.setViewportSize(390, 844)
+        page.navigate(webBaseUrl)
+        val flights = page.locator("#overview-stats-flights")
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
+
+        fun openPeriodSheet(chipLabel: String, tileDescription: String, clearVisible: Boolean) {
+            // Period selection changes both the card height and the chip layout. The
+            // semantic More rectangle can still belong to the previous canvas frame.
+            // Verify the exact selected period, then settle the real painted control
+            // including any non-overlapping offline-copy banner. Never retry a toggle.
+            assertThat(flights).hasAttribute("aria-label", tileDescription)
+            val clear = page.locator("#overview-period-clear")
+            if (clearVisible) clear.waitFor()
+            else clear.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            val more = page.locator("#overview-period-more")
+            more.scrollComposeInMainList(minimumStableMillis = 350L)
+            assertThat(more).containsText(chipLabel)
+            check(more.isEnabled()) { "Overview period chip is disabled" }
+            val navTop = checkNotNull(page.locator("#main-bottom-navigation").boundingBox()).y
+            val box = more.requireStablePaintedBounds(
+                browserBottomInset = checkNotNull(page.viewportSize()).height.toDouble() - navTop,
+                verticalInset = 0.0, minimumTargetHeight = 47.5, allowStableNotice = true,
+            )
+            page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+            page.locator("#overview-period-sheet").waitFor()
+        }
+
+        val headline = page.locator("#overview-headline")
+        assertThat(headline).containsText("Countries: 2")
+        assertThat(headline).not().containsText("·")
+        openPeriodSheet("More", "Flights flown, All time: 2", clearVisible = false)
+        page.locator("#overview-stats-year-2024").waitFor()
+        captureEvidence("overview-period-sheet-phone")
+        page.locator("#overview-stats-year-2024").clickCompose()
+        page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#overview-period-comparison").waitFor()
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, 2024: 1")
+        flights.scrollComposeInMainList(verticalInset = 24.0)
+        val comparison = page.locator("#overview-period-comparison")
+        assertThat(comparison).containsText("2024 · Compared with 2023")
+        assertThat(comparison).containsText("Flights 0")
+        assertThat(comparison).containsText("New airports -1")
+        val bottom = checkNotNull(page.locator("#main-bottom-navigation").boundingBox()).y
+        val summary = page.locator("#overview-period-summary")
+        summary.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = 844.0 - bottom + 12.0,
+            minimumStableMillis = 350L, minimumTargetHeight = 320.0)
+        val box = checkNotNull(summary.boundingBox())
+        check(box.y >= 0 && box.y + box.height <= bottom)
+        captureEvidence("overview-year-phone", stable = true)
+
+        // A month takes the place of More, names itself on every tile and can be cleared.
+        page.locator("#overview-period-clear").clickComposeInMainList(minimumStableMillis = 350L)
+        openPeriodSheet("More", "Flights flown, All time: 2", clearVisible = false)
+        page.locator("#overview-period-month").clickCompose()
+        page.locator("#overview-period-month-year-2024").clickCompose()
+        page.locator("#overview-period-month-month-7").clickCompose()
+        page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, July 2024: 1")
+
+        openPeriodSheet("July 2024", "Flights flown, July 2024: 1", clearVisible = true)
+        page.locator("#overview-period-range").clickCompose()
+        page.locator("#overview-period-range-year-2024").clickCompose()
+        page.locator("#overview-period-range-month-7").clickCompose()
+        page.locator("#overview-period-range-day-1").clickCompose()
+        // One day is a complete range; the apply button sits under the open picker.
+        val apply = page.locator("#overview-period-range-apply")
+        apply.waitFor()
+        apply.scrollComposeIntoView()
+        apply.clickCompose()
+        page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, July 1, 2024: 1")
+        flights.scrollComposeInMainList(verticalInset = 24.0)
+        openPeriodSheet("July 1, 2024", "Flights flown, July 1, 2024: 1", clearVisible = true)
+        page.locator("#overview-period-range").clickCompose()
+        page.locator("#overview-period-range-step-end").clickCompose()
+        page.locator("#overview-period-range-end-2024-07-07").clickCompose()
+        apply.scrollComposeIntoView()
+        apply.clickCompose()
+        page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, July 1, 2024 – July 7, 2024: 1")
+        page.locator("#overview-period-more").scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("overview-range-phone", stable = true)
     }
 
     @Test
@@ -1325,7 +1447,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Source: Your correction").first().waitFor()
 
         page.locator("#navigation-overview").clickCompose()
-        page.getByText("Flights flown", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertThat(page.locator("#overview-stats-flights")).hasAttribute("aria-label", Pattern.compile("^Flights flown, All time: 1(\\.|$)"))
 
 
         // The figures, the all-years month chart and the extra tiles live in the one travel card; the old recap is gone.
@@ -1416,7 +1538,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             } catch (_: com.microsoft.playwright.TimeoutError) { false }
         }
         assertThat(tile).isVisible()
-        assertThat(tile).hasText(Pattern.compile("^1\\s*Flights flown$"))
+        assertThat(tile).hasAttribute("aria-label", "Flights flown, All time: 1")
         assertThat(page.locator("#first-atlas-import, #first-atlas-skip")).hasCount(0)
         page.locator("#home-sights-browse-all").waitFor()
         // The ranked shelf is gated on the controller's published current history (READY),
@@ -1544,7 +1666,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             warning.waitFor()
         }
 
-        fun awaitCommittedCopy(after: Int): String {
+        fun awaitCommittedCopy(after: Int, expectedFlights: Int): String {
             try {
                 page.waitForFunction("after => window.overviewQuotaAudit.committedManifests > after", after,
                     Page.WaitForFunctionOptions().setTimeout(30000.0)).dispose()
@@ -1569,7 +1691,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.waitForCondition {
                 confirmed = page.evaluate(
                     """
-                    () => new Promise(resolve => {
+                    expectedFlights => new Promise(resolve => {
                         const db = globalThis.__tvIdb?.['tripventory-offline'];
                         if (!db) { resolve(null); return; }
                         const prefix = 'tripventory.store.cache.local.overview_stats_v3_all';
@@ -1595,8 +1717,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
                                     // A durable retirement tombstone or a wrong period is not
                                     // a saved copy of this real, populated all-time Overview.
                                     resolve(checksum.toString(16) === expectedChecksum && dto &&
-                                        typeof dto === 'object' && !Array.isArray(dto) && dto.flights === 1 &&
-                                        dto.year == null && dto.through == null ? confirmedGeneration : null);
+                                        typeof dto === 'object' && !Array.isArray(dto) && dto.flights === expectedFlights &&
+                                        dto.year == null && dto.through == null && dto.from == null && dto.to == null ? confirmedGeneration : null);
                                 } catch (_) { resolve(null); }
                             };
                             tx.onerror = tx.onabort = () => resolve(null);
@@ -1630,13 +1752,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
                         } catch (_) { resolve(null); }
                     })
                     """.trimIndent(),
+                    expectedFlights,
                 ) as? String
                 confirmed != null
             }
             return checkNotNull(confirmed)
         }
 
-        fun reopenOverview(rejectNextManifest: Boolean, beforeOpen: () -> Unit = {}) {
+        fun reopenOverview(rejectNextManifest: Boolean, expectedFlights: Int, beforeOpen: () -> Unit = {}) {
             page.locator("#navigation-road_trips").clickCompose()
             page.locator("#road-trip-city-search").waitFor()
             beforeOpen()
@@ -1651,17 +1774,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
             assertTrue(response.ok(), "Overview must reload from the real backend")
             val body = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
-            assertEquals(1, body.get("flights").asInt, "The reopened Overview has the real seeded flight")
-            assertTrue(body.get("year")?.isJsonNull != false && body.get("through")?.isJsonNull != false,
+            assertEquals(expectedFlights, body.get("flights").asInt, "The reopened Overview contains the real seeded flights")
+            assertTrue(body.get("year")?.isJsonNull != false && body.get("through")?.isJsonNull != false &&
+                body.get("from")?.isJsonNull != false && body.get("to")?.isJsonNull != false,
                 "The cache key is the real all-time Overview, not a bounded period")
         }
 
         // Observe an actual complete healthy generation before arming any failure.
-        var priorGeneration = awaitCommittedCopy(after = 0)
+        var priorGeneration = awaitCommittedCopy(after = 0, expectedFlights = 1)
         warning.waitFor(hidden)
-        reopenOverview(rejectNextManifest = true) {
+        reopenOverview(rejectNextManifest = true, expectedFlights = 2) {
             // Recheck the real current healthy manifest after leaving startup.
-            priorGeneration = awaitCommittedCopy(after = 0)
+            priorGeneration = awaitCommittedCopy(after = 0, expectedFlights = 1)
+            // An unchanged response intentionally reuses its durable generation. Add a
+            // real flight while the Overview is unmounted so the next response must
+            // publish changed bytes instead of deduplicating the healthy copy.
+            seedManualFlight("LH1364", "FRA", "KRK", "2020-05-02T08:00", "2020-05-02T09:40")
         }
         awaitRejectedCopy(after = 0, priorGeneration = priorGeneration)
         val beforeDismiss = rejectedWrites()
@@ -1685,14 +1813,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
 
         val beforeSecondFailure = rejectedWrites()
-        reopenOverview(rejectNextManifest = true)
+        reopenOverview(rejectNextManifest = true, expectedFlights = 3) {
+            seedManualFlight("LH1363", "KRK", "FRA", "2020-05-03T08:00", "2020-05-03T09:40")
+        }
         awaitRejectedCopy(after = beforeSecondFailure, priorGeneration = priorGeneration)
         var beforeRecovery = 0
-        reopenOverview(rejectNextManifest = false) {
+        reopenOverview(rejectNextManifest = false, expectedFlights = 3) {
             beforeRecovery = committedManifests()
             page.evaluate("window.overviewQuotaAudit.recoveryBaseline = new Set(window.overviewQuotaAudit.committedGenerations)")
         }
-        awaitCommittedCopy(beforeRecovery)
+        awaitCommittedCopy(beforeRecovery, expectedFlights = 3)
         warning.waitFor(hidden)
     }
 

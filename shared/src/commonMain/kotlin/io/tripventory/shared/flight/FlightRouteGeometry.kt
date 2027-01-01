@@ -155,6 +155,8 @@ object FlightRouteMapBuilder {
         throughYear: Int? = null,
         airspace: FlightAirspace? = null,
         airspaceUnavailable: Boolean = false,
+        /** Overview month or custom range: the whole recorded departure span must lie inside these local days. */
+        departureWithin: ClosedRange<kotlinx.datetime.LocalDate>? = null,
         coordinateOf: (String) -> GeoCoordinate?
     ): FlightRouteMap {
         data class Key(val a: String, val b: String, val style: FlightRouteStyle)
@@ -166,6 +168,10 @@ object FlightRouteMapBuilder {
         for (flight in flights) {
             if (year != null && flight.departureYear != year) continue
             if (throughYear != null && (flight.departureYear ?: continue) > throughYear) continue
+            if (departureWithin != null) {
+                val start = flight.departureDate ?: continue
+                if (start < departureWithin.start || (flight.departureSpanEnd ?: start) > departureWithin.endInclusive) continue
+            }
             val style = when (flight.status) {
                 "COMPLETED", "DIVERTED" -> FlightRouteStyle.COMPLETED
                 "PLANNED" -> FlightRouteStyle.PLANNED

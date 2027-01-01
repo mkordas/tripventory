@@ -215,6 +215,10 @@ class StartupWebE2ETest : WebE2ESupport() {
                             const nodes = root.querySelectorAll('#' + id);
                             return nodes.length === 1 && nodes[0].isConnected ? rect(nodes[0]) : null;
                         };
+                        // Summary and period analytics arrive independently. A mounted tile
+                        // with Unknown is not ready to measure. Keep the same settle deadline.
+                        const tile = root.getElementById('overview-stats-flights');
+                        if (tile && tile.getAttribute('aria-label') !== 'Flights flown, All time: 1') return null;
                         return {pane: rect(pane), tile: box('overview-stats-flights'),
                             anchors: ['overview-stats', 'overview-worldmark', 'overview-worldmark-rings'].map(box),
                             viewport: [innerWidth, innerHeight], dpr: devicePixelRatio};
@@ -292,7 +296,8 @@ class StartupWebE2ETest : WebE2ESupport() {
                 box[0] >= maxOf(0.0, pane[0]) && box[0] + box[2] <= minOf(viewport[0], pane[0] + pane[2]) &&
                 box[1] >= top && box[1] + box[3] <= bottom
             ) {
-                assertThat(flightCount).hasText(Pattern.compile("^1\\s*Flights flown$"))
+                // The tile speaks its figure and period as one label (TV-1023).
+                assertThat(flightCount).hasAttribute("aria-label", Pattern.compile("^Flights flown, All time: 1$"))
                 return
             }
             val limit = (bottom - top) * 0.45

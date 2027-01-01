@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -138,13 +137,8 @@ internal fun DashboardOverviewPanel(
                         onStartTextStory = onStartTextStory,
                         viewportHeight = viewportHeight
                     )
-                } else if (firstAtlasDismissed) {
-                    DashboardEmptyActions(
-                        strings = strings,
-                        onOpenFlights = onOpenFlights,
-                        onOpenPlaces = onOpenPlaces
-                    )
                 }
+                // After the welcome is skipped, the travel card holds the one invitation (D11).
             }
 
             DashboardDisplayState.READY,
@@ -167,32 +161,6 @@ internal fun DashboardOverviewPanel(
                     }
                 }
             }
-        }
-    }
-}
-
-/** After the first-atlas entry is skipped, keep the two existing ways to start recording travel. */
-@Composable
-private fun DashboardEmptyActions(
-    strings: UiStrings,
-    onOpenFlights: () -> Unit,
-    onOpenPlaces: () -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().testTag("dashboard-empty-actions"),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        OutlinedButton(
-            onClick = onOpenFlights,
-            modifier = Modifier.testTag("dashboard-empty-add-flight")
-        ) {
-            Text(strings.text(UiTextWorld.DASHBOARD_OPEN_FLIGHTS))
-        }
-        OutlinedButton(
-            onClick = onOpenPlaces,
-            modifier = Modifier.testTag("dashboard-empty-open-places")
-        ) {
-            Text(strings.text(UiTextWorld.DASHBOARD_OPEN_PLACES))
         }
     }
 }

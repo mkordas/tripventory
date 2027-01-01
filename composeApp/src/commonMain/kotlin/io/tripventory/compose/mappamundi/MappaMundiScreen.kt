@@ -42,6 +42,7 @@ import io.tripventory.shared.domain.TravelContinent
 import io.tripventory.shared.mappamundi.MappaMeasure
 import io.tripventory.shared.mappamundi.offersDays
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.grantOverviewStats
 import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlinx.coroutines.currentCoroutineContext
@@ -68,7 +69,8 @@ internal val mappaInputScopes = privateAirportHistoryKeys + listOf(
 internal val mappaPrivateScopes = mappaInputScopes + listOf("overview-stats", statsKey(null))
 private fun currentStamp(cache: OfflineReadCache, stamp: PrivateReadRevocations, scopes: List<String>) =
     scopes.all { stamp.currentFor(cache.privateReadRevocations.value, it) }
-private fun validLifetimeStats(stats: OverviewStatsDto) = stats.year == null && stats.through == null &&
+private val lifetimeReadIdentity = io.tripventory.shared.offline.OverviewReadIdentity.Stats(io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime)
+private fun validLifetimeStats(stats: OverviewStatsDto) = lifetimeReadIdentity.matches(stats) &&
     stats.countries.all { it.mappa != null }
 
 /** An exact live footprint belongs to the current route/account, not a single composition. */
@@ -286,8 +288,6 @@ internal suspend fun loadMappaLifetime(
     disconnected: Boolean,
     read: suspend () -> OverviewStatsDto?,
 ): MappaLifetimeResult? {
-    val overview = "overview-stats"
-    val period = statsKey(null)
     fun currentInputs() = currentStamp(cache, stamp, mappaPrivateScopes) && mappaInputScopes.none(cache::privateReadDenied)
     fun cached(): MappaLifetimeResult? = cache.load(
         OfflineReadCache.KEY_MAPPA_LIFETIME, OverviewStatsDto.serializer(),
@@ -295,24 +295,20 @@ internal suspend fun loadMappaLifetime(
         ?.takeIf { it.visible(cache, mappaPrivateScopes) != null }?.let { MappaLifetimeResult(it, true) }
     if (!currentInputs()) return null
     if (disconnected) return cached()
-    val overviewAttempt = cache.beginPrivateRead(overview)
-    val periodAttempt = cache.beginPrivateRead(period)
-    fun current() = currentInputs() && cache.currentPrivateRead(overview, overviewAttempt) &&
-        cache.currentPrivateRead(period, periodAttempt)
+    val attempt = cache.beginOverviewRead(lifetimeReadIdentity)
+    fun current() = currentInputs() && cache.currentOverviewRead(attempt)
     val response = withTimeoutOrNull(LIFETIME_ATLAS_READ_TIMEOUT_MILLIS) { cancellableRunCatching { read() } }
     currentCoroutineContext().ensureActive()
     if (!current()) return null
     val fresh = response?.getOrNull()?.takeIf(::validLifetimeStats)
     if (fresh == null) {
         if (isAuthoritativeDenial(response?.exceptionOrNull())) {
-            val keys = cache.overviewPeriodKeys().toList() + listOf(period, OfflineReadCache.KEY_MAPPA_LIFETIME)
-            cache.resolvePrivateRead(overview, overviewAttempt, false, keys, relatedDenial = period to periodAttempt)
+            cache.denyOverviewRead(attempt, ::currentInputs)
             return null
         }
         return if (response == null || response.exceptionOrNull()?.let(::isRetryableForOfflineRead) == true) cached() else null
     }
-    if (!cache.resolvePrivateRead(period, periodAttempt, true, listOf(period)) ||
-        !cache.resolvePrivateRead(overview, overviewAttempt, true, cache.overviewPeriodKeys().toList() + period)) return null
+    if (cache.grantOverviewStats(attempt, fresh, ::currentInputs) == io.tripventory.shared.offline.OverviewReadGrant.Rejected) return null
     currentCoroutineContext().ensureActive()
     if (!current()) return null
     val projection = PrivateHistoryProjection(cache, stamp, fresh)

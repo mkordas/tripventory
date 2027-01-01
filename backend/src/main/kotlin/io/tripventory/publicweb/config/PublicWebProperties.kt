@@ -23,6 +23,8 @@ data class PublicWebProperties(
     val iosStoreUrl: String = "",
     /** Per-route-family rollout and rollback switches. */
     val routeFamilyFlags: RouteFamilyFlags = RouteFamilyFlags(),
+    /** Set only after the owner has confirmed delivery to both role addresses. */
+    val legalContactsVerified: Boolean = false,
 ) {
     data class RouteFamilyFlags(
         val home: Boolean = true,
