@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1728",
+  "placeSha256": "4e14df71014038a22b9f3fd3337eb25efad93ea2dd4e95816a4d4f5fa913bbc0",
+  "briefSha256": "99aa22a63518f6d7c955ab6a808f120699a9c314a6e372404baa0e34b06204de",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:M%C3%B8ns_Klint_7.jpg",
+      "title": "Møns Klint 7.jpg",
+      "author": "Bob Collowan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Møns Klint 7.jpg — Bob Collowan, CC BY-SA 3.0",
+      "features": [
+        "receding headlands of bright chalk",
+        "dense woodland spilling down gullies",
+        "pale coastal shallows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Klinten-02.JPG",
+      "title": "Klinten-02.JPG",
+      "author": "User:Ipigott",
+      "licence": "Public Domain",
+      "attribution": "Klinten-02.JPG — User:Ipigott, Public domain",
+      "features": [
+        "pale coastal shallows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Klinteskov.jpg",
+      "title": "Klinteskov.jpg",
+      "author": "User:Ipigott",
+      "licence": "Public Domain",
+      "attribution": "Klinteskov.jpg — User:Ipigott, Public domain",
+      "features": [
+        "dense woodland spilling down gullies"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
