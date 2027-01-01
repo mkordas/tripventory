@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1338",
+  "placeSha256": "b4c356298aaa97b1bf22156dbc25a2b08b80567a32c8a862d4b2dd41ac47de61",
+  "briefSha256": "55055644b3abca2dc73ea8c51d6597f5b24b3524c334bb4ebfc7621062734328",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jaipur%2C_Jantar_Mantar%2C_Brihat_Samrat_Yantra_%289713595658%29.jpg",
+      "title": "Jaipur, Jantar Mantar, Brihat Samrat Yantra (9713595658).jpg",
+      "author": "Arian Zwegers from Brussels, Belgium",
+      "licence": "CC BY 2.0",
+      "attribution": "Jaipur, Jantar Mantar, Brihat Samrat Yantra (9713595658).jpg — Arian Zwegers from Brussels, Belgium, CC BY 2.0",
+      "features": [
+        "triangular masonry gnomon crowned by a small pavilion",
+        "tiers of arched openings",
+        "sweeping curved quadrant"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jantar_Mantar%2C_Jaipur_India.jpg",
+      "title": "Jantar Mantar, Jaipur India.jpg",
+      "author": "Rialfver",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Jantar Mantar, Jaipur India.jpg — Rialfver, CC BY-SA 3.0",
+      "features": [
+        "triangular masonry gnomon crowned by a small pavilion",
+        "tiers of arched openings",
+        "sweeping curved quadrant"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jantar_Mantar_in_Jaipur_giant_sundial.jpg",
+      "title": "Jantar Mantar in Jaipur giant sundial.jpg",
+      "author": "Frank J. Genova",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Jantar Mantar in Jaipur giant sundial.jpg — Frank J. Genova, CC BY-SA 3.0",
+      "features": [
+        "triangular masonry gnomon crowned by a small pavilion",
+        "tiers of arched openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

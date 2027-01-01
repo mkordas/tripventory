@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-statue-of-liberty",
+    "svgSha256": "469dd8310e0656269a3f2266d2b9aa7991bf0aef412dbc35fd50a979fd57f3ed",
+    "placeSha256": "294a76f84c82ed35adfcb4f27c069fdab650cf0725c60d5db9ee884a806ce87b",
+    "briefSha256": "19e8de5e03c148067797eec11703270bfb1eb33cdc4463430f5b3458b09b06f1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a955d5bbf9b7534674a6486772f7803ec78646a471662163dadca8cb94d93524",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6796875,
+        "nearestArtKey": "unesco-1305",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "seven-rayed crown and raised torch",
+            "tablet in the other arm",
+            "stepped pedestal"
+        ],
+        "notes": "Seven crown rays spread beside the raised torch. The opposite arm holds an angled tablet above a stepped pedestal.",
+        "inputBinding": [
+            "469dd8310e0656269a3f2266d2b9aa7991bf0aef412dbc35fd50a979fd57f3ed",
+            "294a76f84c82ed35adfcb4f27c069fdab650cf0725c60d5db9ee884a806ce87b",
+            "19e8de5e03c148067797eec11703270bfb1eb33cdc4463430f5b3458b09b06f1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a955d5bbf9b7534674a6486772f7803ec78646a471662163dadca8cb94d93524",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Statue of Liberty",
+                    "Times Square",
+                    "The White House",
+                    "Independence Hall",
+                    "Lincoln Memorial"
+                ],
+                "selectedCandidate": "Statue of Liberty",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Statue of Liberty",
+                "inputBinding": [
+                    "469dd8310e0656269a3f2266d2b9aa7991bf0aef412dbc35fd50a979fd57f3ed",
+                    "294a76f84c82ed35adfcb4f27c069fdab650cf0725c60d5db9ee884a806ce87b",
+                    "19e8de5e03c148067797eec11703270bfb1eb33cdc4463430f5b3458b09b06f1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a955d5bbf9b7534674a6486772f7803ec78646a471662163dadca8cb94d93524",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "532a38b771d543167473a5727bc1060dd3dc09d52ebe60a61022938279406119"
+            }
+        ]
+    }
+}

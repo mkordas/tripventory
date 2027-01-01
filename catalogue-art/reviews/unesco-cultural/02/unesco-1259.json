@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1259",
+  "placeSha256": "9ce916270d607c99e24aed91238cfaf4d1f66843e8d3eead62861912d7b4409f",
+  "briefSha256": "a8917cf087a42f82ef245bf82c91e4c75202bd4dce5897e72c3afe68c3bffcd7",
+  "author": "Codex /root/west10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ebony_Forest_Chamarel_-_View_of_Le_Morne_2.jpg",
+      "title": "Ebony Forest Chamarel - View of Le Morne 2.jpg",
+      "author": "S Molteno",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ebony Forest Chamarel - View of Le Morne 2.jpg — S Molteno, CC BY-SA 4.0",
+      "features": [
+        "steep flat-topped Le Morne Brabant",
+        "forested apron",
+        "turquoise lagoon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Le_Morne_Peninsula_in_Mauritius_%2853697779236%29.jpg",
+      "title": "Le Morne Peninsula in Mauritius (53697779236).jpg",
+      "author": "\"dronepicr\"",
+      "licence": "CC BY 2.0",
+      "attribution": "Le Morne Peninsula in Mauritius (53697779236).jpg — \"dronepicr\", CC BY 2.0",
+      "features": [
+        "steep flat-topped Le Morne Brabant",
+        "forested apron",
+        "turquoise lagoon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

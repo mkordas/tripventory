@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-ranthambore",
+  "placeSha256": "57489cce0ca2f4d3bf7bb18de7f5674984049f1a8badb01eb466c844a7d89dbd",
+  "briefSha256": "815e7fc0900c33bbfb6be79c1c2783e5b55a14f05be97c011388c6df77b4f7e8",
+  "author": "Codex /root/south",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tiger_from_Ranthanbore_Sawai_Madhopur_Rajasthan_India_12.10.2014.jpg",
+      "title": "Tiger from Ranthanbore Sawai Madhopur Rajasthan India 12.10.2014.jpg",
+      "author": "Dibyendu Ash",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tiger from Ranthanbore Sawai Madhopur Rajasthan India 12.10.2014.jpg — Dibyendu Ash, CC BY-SA 3.0",
+      "features": [
+        "resting Bengal tiger with raised head and forepaws stretched forward"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Naulakha_gate%2Cranthambor_fort.jpg",
+      "title": "Naulakha gate,ranthambor fort.jpg",
+      "author": "Amitjls",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Naulakha gate,ranthambor fort.jpg — Amitjls, CC BY-SA 3.0",
+      "features": [
+        "stone ramparts above a gateway",
+        "sparse woodland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

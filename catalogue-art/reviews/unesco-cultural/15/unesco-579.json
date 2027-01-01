@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-579",
+  "placeSha256": "dd8c4bc076ac2889bf6d051e049cc6d941d6acdd43338e20cf0b439fc31d3f07",
+  "briefSha256": "d5e3eede7867664252fabc80a9ae9c481d53a852766f4498ab5726e7f722efc7",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sammallahdenm%C3%A4ki_1.jpg",
+      "title": "Sammallahdenmäki 1.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sammallahdenmäki 1.jpg — kallerna, CC BY-SA 3.0",
+      "features": [
+        "broad low cairn with a projecting stone corner",
+        "uneven loose blocks along the top",
+        "pine trunks in a rocky clearing"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cairn_in_sammallahti.jpg",
+      "title": "Cairn in sammallahti.jpg",
+      "author": "Raimo Miettinen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cairn in sammallahti.jpg — Raimo Miettinen, CC BY-SA 3.0",
+      "features": [
+        "broad low cairn with a projecting stone corner",
+        "uneven loose blocks along the top",
+        "pine trunks in a rocky clearing"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

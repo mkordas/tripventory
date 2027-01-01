@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1145",
+  "placeSha256": "9549af8152e11de1cfe18f85d212d6e20ed32d821d4f0d2193c08fb226a5b872",
+  "briefSha256": "cc2a8e919562e15de7797831dfa518c9b9c51ccdf8880fb961f10df313a5f44d",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Petroglyphs_within_the_Archaeological_Landscape_of_Tamgaly-115299.jpg",
+      "title": "Petroglyphs within the Archaeological Landscape of Tamgaly-115299.jpg",
+      "author": "Ron Van Oers",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Petroglyphs within the Archaeological Landscape of Tamgaly-115299.jpg — Ron Van Oers, CC BY-SA 3.0 IGO",
+      "features": [
+        "cluster of dark upright slabs on an open slope",
+        "low dry hills enclosing the ravine"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tamgaly_Sacred_Site.JPG",
+      "title": "Tamgaly Sacred Site.JPG",
+      "author": "Kiwiodysee",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tamgaly Sacred Site.JPG — Kiwiodysee, CC BY-SA 3.0",
+      "features": [
+        "fractured planar rock faces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tamgaly_Ravine_Panorama.JPG",
+      "title": "Tamgaly Ravine Panorama.JPG",
+      "author": "Kiwiodysee",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tamgaly Ravine Panorama.JPG — Kiwiodysee, CC BY-SA 3.0",
+      "features": [
+        "low dry hills enclosing the ravine"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

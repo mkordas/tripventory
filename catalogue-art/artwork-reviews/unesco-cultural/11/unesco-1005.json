@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1005",
+    "svgSha256": "9e27a0872a9f0746ec55a0dccb73eba75768ad97a81ab6ac25ed143d6c627b03",
+    "placeSha256": "8410ccf66c2b97b07301b92b267fc08f323e21823b6322e3cea5a57cd5ed72ce",
+    "briefSha256": "27553147bd72f978c92fd8e1f5e8d5b3871b48a8abbaeeb6f84c2b49183d97ba",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "33970b6e1ffde857e47987c6f61b38ca422da5a492a0ad1ab737f3e9d8449ec0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7025316455696202,
+        "nearestArtKey": "sight-stromboli",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curved stair with broad rounded first treads",
+            "sweeping iron balustrade with curling stems",
+            "slender branching support column"
+        ],
+        "notes": "Broad curved first treads lead up to the right past a branching column. The sweeping rail carries curled ironwork around the stair foot.",
+        "inputBinding": [
+            "9e27a0872a9f0746ec55a0dccb73eba75768ad97a81ab6ac25ed143d6c627b03",
+            "8410ccf66c2b97b07301b92b267fc08f323e21823b6322e3cea5a57cd5ed72ce",
+            "27553147bd72f978c92fd8e1f5e8d5b3871b48a8abbaeeb6f84c2b49183d97ba",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "33970b6e1ffde857e47987c6f61b38ca422da5a492a0ad1ab737f3e9d8449ec0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Gothic spire rising from the long Town Hall roof",
+                    "curved stair with broad rounded first treads",
+                    "pale flat-roofed villa in stepped rectangular volumes",
+                    "two offset roofed steel headframes",
+                    "whitewashed gabled row with a dark continuous foot"
+                ],
+                "selectedCandidate": "curved stair with broad rounded first treads",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "curved stair with broad rounded first treads",
+                "inputBinding": [
+                    "9e27a0872a9f0746ec55a0dccb73eba75768ad97a81ab6ac25ed143d6c627b03",
+                    "8410ccf66c2b97b07301b92b267fc08f323e21823b6322e3cea5a57cd5ed72ce",
+                    "27553147bd72f978c92fd8e1f5e8d5b3871b48a8abbaeeb6f84c2b49183d97ba",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "33970b6e1ffde857e47987c6f61b38ca422da5a492a0ad1ab737f3e9d8449ec0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5d4b484933d4f0fd7709700ad595b228aa4101d1911652d34deb0eb04620ca9a"
+            }
+        ]
+    }
+}

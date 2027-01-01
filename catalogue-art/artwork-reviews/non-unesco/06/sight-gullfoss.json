@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-gullfoss",
+    "svgSha256": "6a3e4c400e896294c42d1314a57c6bf9b668db858dbb05062c03df0209e886d9",
+    "placeSha256": "4287f87c28ea5b76fcebd04922a228754f2f335190e52dfe1d8b182f88deda41",
+    "briefSha256": "b8c1ead468a638a11a549e6db05c387dc6bfc95dae369010cb395b4923352990",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9f4ff1c6c4a78d36886f4ecca25fbe73241aad072911534a290b3dc925ec7dcc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/ice6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7472826086956521,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8048048048048048,
+        "nearestArtKey": "sight-azores-sao-miguel",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two broad waterfall steps",
+            "acute bend into a gorge",
+            "rising spray"
+        ],
+        "notes": "The upper drop feeds a broad shelf that turns sharply into a narrowing cleft. White spray rises on the left of the second drop.",
+        "inputBinding": [
+            "6a3e4c400e896294c42d1314a57c6bf9b668db858dbb05062c03df0209e886d9",
+            "4287f87c28ea5b76fcebd04922a228754f2f335190e52dfe1d8b182f88deda41",
+            "b8c1ead468a638a11a549e6db05c387dc6bfc95dae369010cb395b4923352990",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9f4ff1c6c4a78d36886f4ecca25fbe73241aad072911534a290b3dc925ec7dcc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gullfoss",
+                    "Skógafoss",
+                    "Rhine Falls",
+                    "Krka Waterfalls",
+                    "Niagara Falls"
+                ],
+                "selectedCandidate": "Gullfoss",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Gullfoss",
+                "inputBinding": [
+                    "7338864de7b330245bb9ee8c6d3ce3881f37cd84cff28e5a621c4c2c6babc9ea",
+                    "4287f87c28ea5b76fcebd04922a228754f2f335190e52dfe1d8b182f88deda41",
+                    "b8c1ead468a638a11a549e6db05c387dc6bfc95dae369010cb395b4923352990",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9f4ff1c6c4a78d36886f4ecca25fbe73241aad072911534a290b3dc925ec7dcc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "05c61b6cb0b241698dc87b4ea994ca7b118375963a54391470a52e46b4ae7853"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Skógafoss",
+                    "Krka Waterfalls",
+                    "Niagara Falls",
+                    "Gullfoss",
+                    "Rhine Falls"
+                ],
+                "selectedCandidate": "Gullfoss",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Gullfoss",
+                "inputBinding": [
+                    "6a3e4c400e896294c42d1314a57c6bf9b668db858dbb05062c03df0209e886d9",
+                    "4287f87c28ea5b76fcebd04922a228754f2f335190e52dfe1d8b182f88deda41",
+                    "b8c1ead468a638a11a549e6db05c387dc6bfc95dae369010cb395b4923352990",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9f4ff1c6c4a78d36886f4ecca25fbe73241aad072911534a290b3dc925ec7dcc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "94ca88f439a0310c6d3e905c0ab45a08b8204222443f70cf34e1045c8f88140c"
+            }
+        ]
+    }
+}

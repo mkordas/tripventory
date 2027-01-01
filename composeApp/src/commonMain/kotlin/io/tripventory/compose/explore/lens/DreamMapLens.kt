@@ -320,7 +320,7 @@ private fun DreamMapPlaceRow(
                 )
                 val unescoKind = row.place.unescoKind
                 if (unescoKind != null) io.tripventory.compose.explore.UnescoKindLabel(unescoKind)
-                else io.tripventory.compose.explore.UnescoAttractionMetadata(row.place.categoryCode, row.place.setCodes)
+                else io.tripventory.compose.explore.UnescoAttractionMetadata(row.place.categoryCode, row.place.setCodes, row.place.artKey)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -414,7 +414,7 @@ private fun DreamMapFulfilledRow(
                 )
                 val unescoKind = row.place.unescoKind
                 if (unescoKind != null) io.tripventory.compose.explore.UnescoKindLabel(unescoKind)
-                else io.tripventory.compose.explore.UnescoAttractionMetadata(row.place.categoryCode, row.place.setCodes)
+                else io.tripventory.compose.explore.UnescoAttractionMetadata(row.place.categoryCode, row.place.setCodes, row.place.artKey)
                 Text(
                     text = caption,
                     style = MaterialTheme.typography.labelSmall,

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="teal,terracotta">
+  <g id="backdrop">
+    <path class="t-light" d="M3 55Q13 42 28 51L53 64L74 57Q91 47 93 66L88 81L16 85Z"/>
+    <path class="t-foliage" d="M3 68Q5 53 15 61L27 73L76 69Q87 44 93 66V78L45 88L5 82Z"/>
+    <path class="t-shade" d="M8 80L39 75L66 77L44 88Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" d="M11 68V28H36V42L57 40V24H83V67Z"/>
+    <path class="t-shade" d="M28 27L36 26V50H28ZM75 23L83 24V52H75Z"/>
+    <path class="t-a1" d="M8 29L22 20L39 27L28 30ZM54 25L68 16L86 24L75 26Z"/>
+    <path class="t-mid" d="M22 20L39 27L28 30ZM68 16L86 24L75 26Z"/>
+    <path class="t-paper" d="M14 39V34Q16 30 18 34V39ZM21 39V34Q23 30 25 34V39ZM60 36V30Q62 26 64 30V36ZM68 36V30Q70 26 72 30V36Z"/>
+    <path class="t-a2" d="M13 51L25 40L68 37L80 47L66 52Z"/>
+    <path class="t-ink" d="M18 50L68 47L76 54V69L18 76Z"/>
+    <path class="t-a2" d="M17 61L26 55L68 52L74 57Z"/>
+    <path class="t-shade" d="M9 49L16 43L24 48V73L11 75ZM64 45L75 38L86 45V67L65 70Z"/>
+    <path class="t-ink" d="M6 74V41H16V74Q11 78 6 74ZM71 69V38H82V69Q76 73 71 69Z"/>
+    <path class="t-a1" d="M5 42L11 36L17 42ZM70 39L76 32L83 39Z"/>
+    <path class="t-ink" d="M79 69V56L85 52L90 56V68Z"/>
+    <path class="t-a2" d="M77 56L85 50L91 56Z"/>
+    <path class="t-paper" d="M28 72V65Q31 60 34 65V72ZM40 71V64Q43 59 46 64V71ZM52 70V63Q55 58 58 63V70Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-mid" d="M12 43H16V74L12 75ZM78 40H82V69L78 70ZM19 49L21 48V71H19ZM66 45L70 43V68H66ZM86 57H90V67H86Z"/>
+    <path class="t-paper" d="M8 45H11V50H8ZM73 42H76V47H73ZM31 32H34V37H31ZM77 28H80V33H77ZM26 51H30V55H26ZM35 50H39V54H35ZM44 50H48V53H44ZM53 49H57V52H53ZM60 49H64V52H60ZM8 60H10V63H8ZM73 57H75V60H73Z"/>
+    <path class="t-shade" d="M15 42L31 40L27 43H16ZM59 40L69 38L65 41H58ZM36 61L42 60L37 62Z"/>
+    <path class="t-mid" d="M8 79L29 78L23 82ZM46 79L70 74L63 79Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-foliage" d="M6 76L36 71L57 70L90 66L73 76L28 82Z"/>
+  </g>
+</svg>

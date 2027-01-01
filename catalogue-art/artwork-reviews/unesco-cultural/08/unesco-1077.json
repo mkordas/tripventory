@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1077",
+    "svgSha256": "91b523c085f2556d5c12bb7432b3e977f20e3a07eec2f73db165b79d7f33170c",
+    "placeSha256": "7d8fb4c0ab28c4fb41e5a540494ab6b6a4580c892b81b1be5dcf23a2a2752cb1",
+    "briefSha256": "5782b751eef9118828e658cbb9d2b1a998833a38551b4c3715e5cb722938daf8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3a99d0f0194be330b343921bc104349c77b74717603c09fcf6888790a55600b1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8359375,
+        "nearestArtKey": "unesco-1442",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "oval blue lake",
+            "broken high masonry against low ruins",
+            "rolling open hills"
+        ],
+        "notes": "A jagged high remnant and lower stretches of masonry line the far shore of the oval blue lake. Open rolling hills rise behind the ruins.",
+        "inputBinding": [
+            "91b523c085f2556d5c12bb7432b3e977f20e3a07eec2f73db165b79d7f33170c",
+            "7d8fb4c0ab28c4fb41e5a540494ab6b6a4580c892b81b1be5dcf23a2a2752cb1",
+            "5782b751eef9118828e658cbb9d2b1a998833a38551b4c3715e5cb722938daf8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3a99d0f0194be330b343921bc104349c77b74717603c09fcf6888790a55600b1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cultural Landscape of Hawraman/Uramanat",
+                    "Sheikh Safi al-din Khānegāh and Shrine Ensemble in Ardabil",
+                    "Takht-e Soleyman",
+                    "Tabriz Historic Bazaar Complex",
+                    "Soltaniyeh"
+                ],
+                "selectedCandidate": "Takht-e Soleyman",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "Takht-e Soleyman",
+                "inputBinding": [
+                    "91b523c085f2556d5c12bb7432b3e977f20e3a07eec2f73db165b79d7f33170c",
+                    "7d8fb4c0ab28c4fb41e5a540494ab6b6a4580c892b81b1be5dcf23a2a2752cb1",
+                    "5782b751eef9118828e658cbb9d2b1a998833a38551b4c3715e5cb722938daf8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3a99d0f0194be330b343921bc104349c77b74717603c09fcf6888790a55600b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "048618dfcbfc763074bede03052bfc3eace15d4bda3d45167dde9500edc2f620"
+            }
+        ]
+    }
+}

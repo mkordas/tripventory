@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-663",
+    "svgSha256": "765a499dde920b0d256f2f812a198f51d841c0d07b2df6235aef6733c5e57666",
+    "placeSha256": "fe440a39dd681ce13456e56ed49567412c0a920355262ca5ee0852ccb2da555b",
+    "briefSha256": "a23f166fd861cf705659b8fd3a372cf5865fdf9bbb9575fcfc7b13379972b7f9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "19982306d6df8cc26f099333781b6fdd31b4786e3a04e3fe13e2401a61877aac",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.589041095890411,
+        "nearestArtKey": "unesco-1231",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Siebold beech twig bearing bristly fruit husks",
+            "wavy pointed oval leaves with strong side veins",
+            "forested ridge"
+        ],
+        "notes": "A rounded green ridge now sits behind the twig in both views. Two spiky fruit husks hang below pointed leaves with wavy edges and strong side veins.",
+        "inputBinding": [
+            "765a499dde920b0d256f2f812a198f51d841c0d07b2df6235aef6733c5e57666",
+            "fe440a39dd681ce13456e56ed49567412c0a920355262ca5ee0852ccb2da555b",
+            "a23f166fd861cf705659b8fd3a372cf5865fdf9bbb9575fcfc7b13379972b7f9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "19982306d6df8cc26f099333781b6fdd31b4786e3a04e3fe13e2401a61877aac",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Amami-Oshima Island, Tokunoshima Island, Northern part of Okinawa Island, and Iriomote Island",
+                    "Shirakami-Sanchi",
+                    "Yakushima",
+                    "Ogasawara Islands",
+                    "Shiretoko"
+                ],
+                "selectedCandidate": "Shirakami-Sanchi",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Shirakami-Sanchi",
+                "inputBinding": [
+                    "765a499dde920b0d256f2f812a198f51d841c0d07b2df6235aef6733c5e57666",
+                    "fe440a39dd681ce13456e56ed49567412c0a920355262ca5ee0852ccb2da555b",
+                    "a23f166fd861cf705659b8fd3a372cf5865fdf9bbb9575fcfc7b13379972b7f9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "19982306d6df8cc26f099333781b6fdd31b4786e3a04e3fe13e2401a61877aac",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a6d171da35413180819537e40b76a2199563e1eda62966d88e17f05faf41fcc6"
+            }
+        ]
+    }
+}

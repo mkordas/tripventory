@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-arabian-rub-al-khali",
+  "placeSha256": "f105aa3b4ad00d2756806d154d7264e5e72bfe19a8f50fff26ae0da56a99a891",
+  "briefSha256": "b76a97110b4b116c53320775e80011fcea9f863d7cc847e25b1d6f3364937e79",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/refs02",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rub_al_Khali_002.JPG",
+      "title": "Rub al Khali 002.JPG",
+      "author": "Nepenthes",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rub al Khali 002.JPG — Nepenthes, CC BY-SA 3.0",
+      "features": [
+        "hooked dune crests"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rub%27_al_Khali_%28Arabian_Empty_Quarter%29_sand_dunes_imaged_by_Terra_%28EOS_AM-1%29.jpg",
+      "title": "Rub' al Khali (Arabian Empty Quarter) sand dunes imaged by Terra (EOS AM-1).jpg",
+      "author": "NASA/GSFC/METI/ERSDAC/JAROS, and U.S./Japan ASTER Science Team",
+      "licence": "Public Domain",
+      "attribution": "Rub' al Khali (Arabian Empty Quarter) sand dunes imaged by Terra (EOS AM-1).jpg — NASA/GSFC/METI/ERSDAC/JAROS, and U.S./Japan ASTER Science Team, Public domain",
+      "features": [
+        "parallel dune chains",
+        "hooked dune crests"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ar_Rub%E2%80%99_al_Khali_Sand_Sea%2C_Arabian_Peninsula.JPG",
+      "title": "Ar Rub’ al Khali Sand Sea, Arabian Peninsula.JPG",
+      "author": "ISS Expedition 27 crew",
+      "licence": "Public Domain",
+      "attribution": "Ar Rub’ al Khali Sand Sea, Arabian Peninsula.JPG — ISS Expedition 27 crew, Public domain",
+      "features": [
+        "parallel dune chains",
+        "hooked dune crests",
+        "isolated star dunes at the eastern edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -775,6 +775,30 @@ class AppSessionControllerTest {
     }
 
     @Test
+    fun `retry publishes changed timed history revision before the independent date source settles`() = runTest {
+        val s = setup()
+        s.api.timedFailure = true
+        s.api.dateOnlyFailure = true
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.UNAVAILABLE, s.controller.flightHistoryAvailability.value)
+        s.api.timedFailure = false
+        s.api.dateOnlyFailure = false
+        s.api.flights = listOf(flight("retry-timed"))
+        val gate = CompletableDeferred<Unit>()
+        s.api.dateOnlyGate = gate
+        val retry = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(listOf("retry-timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(1L, s.controller.mappaHistoryRevision.value)
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        gate.complete(Unit)
+        retry.join()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(1L, s.controller.mappaHistoryRevision.value, "Identical final publication must not invalidate again")
+        s.controller.close()
+    }
+
+    @Test
     fun `one failed source exposes only partial history and never an exact total`() = runTest {
         val s = setup()
         s.api.timedFailure = true

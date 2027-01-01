@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1704",
+    "svgSha256": "3d953631f11082fa3990f8d7f77b2a18c739727e7f95e2287b6f5f764263c332",
+    "placeSha256": "b4ca2bc81820501452d927d10a5452a950c49eddc1ad92254d5e5d38aac6d016",
+    "briefSha256": "5d521fb63a130a09ea5cbdd318b278d879aeb651e230cf3530902ea257b3e452",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d0d48a93d599ffdceb336ed60ad28e1eab3bc50fc54ec2455f96ddc66286f234",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8357348703170029,
+        "nearestArtKey": "sight-shishapangma",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "worn footpath crossing dry open ground",
+            "low scrub beside the trail",
+            "long broken mountain horizon"
+        ],
+        "notes": "A pale winding track narrows across ochre ground between scrub clumps below a long broken mountain skyline.",
+        "inputBinding": [
+            "3d953631f11082fa3990f8d7f77b2a18c739727e7f95e2287b6f5f764263c332",
+            "b4ca2bc81820501452d927d10a5452a950c49eddc1ad92254d5e5d38aac6d016",
+            "5d521fb63a130a09ea5cbdd318b278d879aeb651e230cf3530902ea257b3e452",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d0d48a93d599ffdceb336ed60ad28e1eab3bc50fc54ec2455f96ddc66286f234",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "faceted pink stone belfries over plain tower bases",
+                    "low stone crossing with repeated pointed arches",
+                    "worn footpath crossing dry open ground",
+                    "yellow basilica with red dome",
+                    "column-ringed drum and shallow dome"
+                ],
+                "selectedCandidate": "worn footpath crossing dry open ground",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "worn footpath crossing dry open ground",
+                "inputBinding": [
+                    "3d953631f11082fa3990f8d7f77b2a18c739727e7f95e2287b6f5f764263c332",
+                    "b4ca2bc81820501452d927d10a5452a950c49eddc1ad92254d5e5d38aac6d016",
+                    "5d521fb63a130a09ea5cbdd318b278d879aeb651e230cf3530902ea257b3e452",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d0d48a93d599ffdceb336ed60ad28e1eab3bc50fc54ec2455f96ddc66286f234",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "806e58f2db7624bf5ed80d0b3e21c0ad0b6c91d9dbc43687d65e3b822740d916"
+            }
+        ]
+    }
+}

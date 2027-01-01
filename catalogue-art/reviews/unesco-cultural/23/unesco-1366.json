@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1366",
+  "placeSha256": "1248ece549f3a9c9fdfa6a01cc01d7ce9f4778eadae1defdc6d4c0ad7398ff8e",
+  "briefSha256": "2a0e80f5d75bdbaffe6afb2eaa315cdc6c898ecd0be2cd18a3228f4478d1e996",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Selimiye_Mosque_%2815051985908%29_%28cropped%29.jpg",
+      "title": "Selimiye Mosque (15051985908) (cropped).jpg",
+      "author": "rob Stoeltje from loenen, netherlands",
+      "licence": "CC BY 2.0",
+      "attribution": "Selimiye Mosque (15051985908) (cropped).jpg — rob Stoeltje from loenen, netherlands, CC BY 2.0",
+      "features": [
+        "large central dome with a ring of small turrets",
+        "four needle minarets with stacked balconies"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2013-Turquia-Edirne-0006_%2837184674376%29.jpg",
+      "title": "2013-Turquia-Edirne-0006 (37184674376).jpg",
+      "author": "Casal Partiu",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "2013-Turquia-Edirne-0006 (37184674376).jpg — Casal Partiu, CC BY-SA 2.0",
+      "features": [
+        "large central dome with a ring of small turrets",
+        "low courtyard arcade with striped arches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

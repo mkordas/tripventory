@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-621",
+  "placeSha256": "81bf9178250d133482d24cfc5918d19fb46f75411084392871ff209c07c76034",
+  "briefSha256": "e34bcc1cca1b28324802c7c37cb8ac35f3331f379deb5091b78ec4e7719c487d",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Namesti_Zachariase_z_Hradce.jpg",
+      "title": "Namesti Zachariase z Hradce.jpg",
+      "author": "Michal Lewi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Namesti Zachariase z Hradce.jpg — Michal Lewi, CC BY-SA 4.0",
+      "features": [
+        "varied sculpted gables over a continuous arcade",
+        "broad pedimented house beside a narrow curved front",
+        "receding paved square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:N%C3%A1m%C4%9Bst%C3%AD_Zachari%C3%A1%C5%A1e_z_Hradce%2C_Tel%C4%8D.jpg",
+      "title": "Náměstí Zachariáše z Hradce, Telč.jpg",
+      "author": "Jiří Komárek, jirikomarek.net",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Náměstí Zachariáše z Hradce, Telč.jpg — Jiří Komárek, jirikomarek.net, CC BY-SA 4.0",
+      "features": [
+        "varied sculpted gables over a continuous arcade",
+        "receding paved square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_Telc_namesti_z_vysky.jpg",
+      "title": "Panorama Telc namesti z vysky.jpg",
+      "author": "Mgr. Pavel Kotrla",
+      "licence": "CC0",
+      "attribution": "Panorama Telc namesti z vysky.jpg — Mgr. Pavel Kotrla, CC0",
+      "features": [
+        "varied sculpted gables over a continuous arcade",
+        "receding paved square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

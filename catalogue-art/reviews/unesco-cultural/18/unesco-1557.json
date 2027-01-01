@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1557",
+  "placeSha256": "e1821a2fe3a546afe4a869d7f99d3633a2698a9bfa62e5d8270b52cbefbb717f",
+  "briefSha256": "1e26989b6deb983c7d97a6aa0f7cd1bc086c49871c9e684b537813e3dbc04170",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maligiaq_fjord_in_summer_2010_%282%29.JPG",
+      "title": "Maligiaq fjord in summer 2010 (2).JPG",
+      "author": "Chmee2/Valtameri",
+      "licence": "CC BY 3.0",
+      "attribution": "Maligiaq fjord in summer 2010 (2).JPG — Chmee2/Valtameri, CC BY 3.0",
+      "features": [
+        "low tundra flats cut by sinuous water channels",
+        "long inlet between projecting shoulders",
+        "rounded rocky ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maligiaq_fjord_in_summer_2010_%281%29.JPG",
+      "title": "Maligiaq fjord in summer 2010 (1).JPG",
+      "author": "Chmee2/Valtameri",
+      "licence": "CC BY 3.0",
+      "attribution": "Maligiaq fjord in summer 2010 (1).JPG — Chmee2/Valtameri, CC BY 3.0",
+      "features": [
+        "long inlet between projecting shoulders",
+        "rounded rocky ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Itinneq_River_valley_in_summer_2010_%284%29.JPG",
+      "title": "Itinneq River valley in summer 2010 (4).JPG",
+      "author": "Chmee2/Valtameri",
+      "licence": "CC BY 3.0",
+      "attribution": "Itinneq River valley in summer 2010 (4).JPG — Chmee2/Valtameri, CC BY 3.0",
+      "features": [
+        "low tundra flats cut by sinuous water channels",
+        "rounded rocky ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

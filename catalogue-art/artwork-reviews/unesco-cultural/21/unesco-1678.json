@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1678",
+    "svgSha256": "46fa8f2a4cd24c1fcc5c0045259307b716b575bca06bd03ab8d8c5431f1dfdcb",
+    "placeSha256": "59188c5b3f9ab02c1113501109f20ac71812f56569b468c307e108c6b4087c38",
+    "briefSha256": "17e7257be859f130e41001390817a394ac7eabbb140f50f45e8eb1ee6877aba0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "415071d5b382b6f1308f809fe7a7017fb69c245f6beceeefa9ddf43552134f14",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8337801608579088,
+        "nearestArtKey": "unesco-1632",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "slit dome on a round end tower",
+            "low wing with arched windows",
+            "projecting entrance"
+        ],
+        "notes": "A dark slit divides the dome on the rounded end tower. The entrance projects forward beside the low wing of arched windows.",
+        "inputBinding": [
+            "46fa8f2a4cd24c1fcc5c0045259307b716b575bca06bd03ab8d8c5431f1dfdcb",
+            "59188c5b3f9ab02c1113501109f20ac71812f56569b468c307e108c6b4087c38",
+            "17e7257be859f130e41001390817a394ac7eabbb140f50f45e8eb1ee6877aba0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "415071d5b382b6f1308f809fe7a7017fb69c245f6beceeefa9ddf43552134f14",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "blue-roofed Kul Sharif Mosque with slender minarets",
+                    "slender white single-domed church with arched facade",
+                    "slit dome on a round end tower",
+                    "single dark tiered bulb over a white church with ornate gable crests",
+                    "tall tapering Bolgar minaret above archaeological ruins"
+                ],
+                "selectedCandidate": "slit dome on a round end tower",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "slit dome on a round end tower",
+                "inputBinding": [
+                    "46fa8f2a4cd24c1fcc5c0045259307b716b575bca06bd03ab8d8c5431f1dfdcb",
+                    "59188c5b3f9ab02c1113501109f20ac71812f56569b468c307e108c6b4087c38",
+                    "17e7257be859f130e41001390817a394ac7eabbb140f50f45e8eb1ee6877aba0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "415071d5b382b6f1308f809fe7a7017fb69c245f6beceeefa9ddf43552134f14",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bf0e700d530ed9cfe8abe18e7d396182d860e520d447fd8efcfc7e9a0e116b60"
+            }
+        ]
+    }
+}

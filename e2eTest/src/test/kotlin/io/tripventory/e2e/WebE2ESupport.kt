@@ -1754,6 +1754,41 @@ abstract class WebE2ESupport {
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
+    /** Both failing traces click at y=380 after an 88px layout shift; the final
+     * captures show the Tune icon at y=292. Admit exactly one click only after
+     * the actual centered icon and its containing pane agree. */
+    protected fun Locator.clickPaintedAtlasLayers() {
+        fun painted() = requireStablePaintedBounds(verticalInset = 0.0, reframeOnShift = true) { image ->
+            // Dark theme Tune icon occupies the central 20dp of the 48dp target.
+            // The empty stale rectangle from both failing captures has zero bright pixels.
+            val x0 = image.width * 3 / 10
+            val x1 = image.width * 7 / 10
+            val y0 = image.height * 3 / 10
+            val y1 = image.height * 7 / 10
+            var ink = 0
+            for (y in y0 until y1) for (x in x0 until x1) {
+                val rgb = image.getRGB(x, y)
+                if (minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145) ink++
+            }
+            ink >= maxOf(8, (x1 - x0) * (y1 - y0) / 25)
+        }
+        repeat(3) {
+            check(isEnabled()) { "Atlas layers control is disabled" }
+            val before = painted()
+            val x = before.x + before.width / 2.0
+            val y = before.y + before.height / 2.0
+            page().mouse().move(x, y)
+            val after = painted()
+            if (kotlin.math.abs(after.x + after.width / 2.0 - x) < 1.0 &&
+                kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0) {
+                page().mouse().down()
+                page().mouse().up()
+                return
+            }
+        }
+        error("Atlas layers moved after pointer seating; refusing to click a different painted control")
+    }
+
     protected fun requireSeededAirportEmblem(): PaintBounds {
         // A country alone can make the globe available. Require the flight
         // endpoints and real airport catalogue before input or evidence.

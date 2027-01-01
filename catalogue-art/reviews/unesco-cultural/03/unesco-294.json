@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-294",
+  "placeSha256": "58fcdd7097e2b2ba25d601e7a13722de4611f84e9c6274a0ecf1167a00e630da",
+  "briefSha256": "023ed3fe982e0b49ccf2680c94136d9803b3111a9e8150e7012d9ee86706ad60",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "294-001",
+    "rationale": "Monumental sanctuary complex, Temple of Jupiter (294-001) — The surviving row of Jupiter columns towers over the sanctuary platform."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Baalbeck_Temple.jpg",
+      "title": "Baalbeck Temple.jpg",
+      "author": "Paul Saad",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Baalbeck Temple.jpg — Paul Saad, CC BY-SA 4.0",
+      "features": [
+        "six surviving columns",
+        "heavy entablature on flared capitals",
+        "massive stone platform"
+      ],
+      "representativeComponent": "Monumental sanctuary complex, Temple of Jupiter (294-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "294-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lebanon%2C_Baalbek%2C_Temple_of_Jupiter.jpg",
+      "title": "Lebanon, Baalbek, Temple of Jupiter.jpg",
+      "author": "Vyacheslav Argenberg",
+      "licence": "CC BY 4.0",
+      "attribution": "Lebanon, Baalbek, Temple of Jupiter.jpg — Vyacheslav Argenberg, CC BY 4.0",
+      "features": [
+        "six surviving columns",
+        "heavy entablature on flared capitals",
+        "massive stone platform"
+      ],
+      "representativeComponent": "Monumental sanctuary complex, Temple of Jupiter (294-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "294-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Baalbek_-_temple_de_Jupiter_-_chapiteau.jpg",
+      "title": "Baalbek - temple de Jupiter - chapiteau.jpg",
+      "author": "Eusebius",
+      "licence": "CC BY 3.0",
+      "attribution": "Baalbek - temple de Jupiter - chapiteau.jpg — Eusebius, CC BY 3.0",
+      "features": [
+        "heavy entablature on flared capitals"
+      ],
+      "representativeComponent": "Monumental sanctuary complex, Temple of Jupiter (294-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "294-001"
+    }
+  ]
+}

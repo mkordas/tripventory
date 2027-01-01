@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-rysy",
+  "placeSha256": "759ca547f7c4b5b37ea08fddb2f0662135e3ba79bff2dbd5859804fa29526c5a",
+  "briefSha256": "ca11e082bc791c461b7245ac2f6e760be23e194c31e937643b153c95400f41de",
+  "author": "Codex /root/peaks6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Czarny_Staw_i_Morskie_Oko_widok_z_Rys%C3%B3w.jpg",
+      "title": "Czarny Staw i Morskie Oko widok z Rysów.jpg",
+      "author": "Ket71",
+      "licence": "CC BY 3.0",
+      "attribution": "Czarny Staw i Morskie Oko widok z Rysów.jpg — Ket71, CC BY 3.0",
+      "features": [
+        "two lakes at different heights",
+        "steep enclosing cliffs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rysy%2C_wierzcholek_slowacki.jpg",
+      "title": "Rysy, wierzcholek slowacki.jpg",
+      "author": "Krzysztof Dudzik-Górnicki (User:ToSter)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rysy, wierzcholek slowacki.jpg — Krzysztof Dudzik-Górnicki (User:ToSter), CC BY-SA 3.0",
+      "features": [
+        "broken summit rocks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rysy_006.JPG",
+      "title": "Rysy 006.JPG",
+      "author": "Milan Bališin",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Rysy 006.JPG — Milan Bališin, CC BY-SA 4.0",
+      "features": [
+        "two lakes at different heights",
+        "steep enclosing cliffs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

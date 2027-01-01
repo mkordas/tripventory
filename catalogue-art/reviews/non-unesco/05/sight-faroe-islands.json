@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-faroe-islands",
+  "placeSha256": "aa808031d5a46c02dbf7d40121082997e24c0f6e3683b6e510165f893d221089",
+  "briefSha256": "757a7a7ac879094b7d1a31f92aa9b5648c4269da4056bc9ae1efcb92790aaf8a",
+  "author": "Codex /root/north5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:G%C3%A1sadalur_%2851256491640%29.jpg",
+      "title": "Gásadalur (51256491640).jpg",
+      "author": "Mike Maguire",
+      "licence": "CC BY 2.0",
+      "attribution": "Gásadalur (51256491640).jpg — Mike Maguire, CC BY 2.0",
+      "features": [
+        "steep grass-covered sea cliffs",
+        "North Atlantic water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blick_auf_den_Wasserfall_M%C3%BAlafossur_und_den_Ort_G%C3%A1sadalur%2C_August_2019.jpg",
+      "title": "Blick auf den Wasserfall Múlafossur und den Ort Gásadalur, August 2019.jpg",
+      "author": "Ypsln",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Blick auf den Wasserfall Múlafossur und den Ort Gásadalur, August 2019.jpg — Ypsln, CC BY-SA 4.0",
+      "features": [
+        "steep grass-covered sea cliffs",
+        "North Atlantic water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Small_house_with_turf_roof_in_Gasadalur%2C_Faroe_Islands%2C.jpg",
+      "title": "Small house with turf roof in Gasadalur, Faroe Islands,.jpg",
+      "author": "Erik Christensen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Small house with turf roof in Gasadalur, Faroe Islands,.jpg — Erik Christensen, CC BY-SA 3.0",
+      "features": [
+        "small turf-roofed houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

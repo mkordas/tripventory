@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-372",
+    "svgSha256": "f1237bab421db1098ac1be362bc4e0b75adef91129ce86d90ce4f646ae3a332e",
+    "placeSha256": "c628174e42c1bcba821f8459f7eb0221a6d25bd3a28233d1d6ef1bf58c1b4c4a",
+    "briefSha256": "5bb778eaf38db185893d57ece642a5eb012c80556ab76e2f4c5c13bca08e59c0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "69db81f5bc705ee4cd4a50d1453310a33dab3c1616a83c681c30dda183e4cfab",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7936893203883495,
+        "nearestArtKey": "unesco-1315",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "roofless church with an empty arched west window",
+            "square crenellated tower",
+            "low arcade"
+        ],
+        "notes": "The tall empty pointed window opens through the roofless west end, with a low arcade leading toward the square battlemented tower.",
+        "inputBinding": [
+            "f1237bab421db1098ac1be362bc4e0b75adef91129ce86d90ce4f646ae3a332e",
+            "c628174e42c1bcba821f8459f7eb0221a6d25bd3a28233d1d6ef1bf58c1b4c4a",
+            "5bb778eaf38db185893d57ece642a5eb012c80556ab76e2f4c5c13bca08e59c0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "69db81f5bc705ee4cd4a50d1453310a33dab3c1616a83c681c30dda183e4cfab",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "roofless church with an empty arched west window",
+                    "broad flat-topped crossing tower",
+                    "two uneven summits along the Cat Bells ridge",
+                    "steeply tilted dish with deep curved lattice back",
+                    "square ornate chimney with a small lantern"
+                ],
+                "selectedCandidate": "roofless church with an empty arched west window",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "roofless church with an empty arched west window",
+                "inputBinding": [
+                    "f1237bab421db1098ac1be362bc4e0b75adef91129ce86d90ce4f646ae3a332e",
+                    "c628174e42c1bcba821f8459f7eb0221a6d25bd3a28233d1d6ef1bf58c1b4c4a",
+                    "5bb778eaf38db185893d57ece642a5eb012c80556ab76e2f4c5c13bca08e59c0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "69db81f5bc705ee4cd4a50d1453310a33dab3c1616a83c681c30dda183e4cfab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "583d864a18067a4a6e1715917f993a6b347ed42d39d3e22d4e39d821270218d4"
+            }
+        ]
+    }
+}

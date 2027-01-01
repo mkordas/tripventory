@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-604",
+  "placeSha256": "b0ba1d0686114e2106af84b5f4a19efc07669abc2e096665b21a0b178920fc7e",
+  "briefSha256": "b27d93c6be20d434119bbf5f8cbd931b59a236be97c5a4dd5e318de25794c8d0",
+  "author": "Codex /root/west36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "604-001",
+    "rationale": "Historic Centre of Novgorod (west) and the Novgorod Kremlin (604-001) — The cathedral rises inside the brick defences of the Detinets."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9_%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4_%2850%29.JPG",
+      "title": "Великий Новгород (50).JPG",
+      "author": "AleAlexander",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Великий Новгород (50).JPG — AleAlexander, CC BY-SA 3.0",
+      "features": [
+        "Saint Sophia Cathedral with clustered helmet domes and a gold centre",
+        "rounded roof gables and tall narrow windows"
+      ],
+      "representativeComponent": "Historic Centre of Novgorod (west) and the Novgorod Kremlin (604-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "604-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:VNovogorod_Detinets_VN13.jpg",
+      "title": "VNovogorod Detinets VN13.jpg",
+      "author": "Ludvig14",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "VNovogorod Detinets VN13.jpg — Ludvig14, CC BY-SA 3.0",
+      "features": [
+        "low brick Kremlin wall"
+      ],
+      "representativeComponent": "Historic Centre of Novgorod (west) and the Novgorod Kremlin (604-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "604-001"
+    }
+  ]
+}

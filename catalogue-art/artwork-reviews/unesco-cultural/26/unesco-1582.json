@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1582",
+    "svgSha256": "3d1d34f4c0a2e1b7e881ee7910caa051975319be4e05952c5f956fd631f09862",
+    "placeSha256": "cad46c7fa98a5e4463dd5424501cf185ffc1dcebcb665a2f9daa0f82d5620ac6",
+    "briefSha256": "a5518f7e265d961d2ddc559476fb74330a7c13cd8e44a6f9be1cef290a02837d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c7b5c73fe94ea3136b84b6aa5a7441ffcca76d2b23483cf2e2b1c96b7d2a3881",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.808,
+        "nearestArtKey": "unesco-1647",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall square roofless cathedral tower",
+            "paired arched belfry openings",
+            "broken lower walls adjoining the tower"
+        ],
+        "notes": "A square roofless tower shows paired belfry arches on both visible faces. Broken lower walls extend left across the grass.",
+        "inputBinding": [
+            "3d1d34f4c0a2e1b7e881ee7910caa051975319be4e05952c5f956fd631f09862",
+            "cad46c7fa98a5e4463dd5424501cf185ffc1dcebcb665a2f9daa0f82d5620ac6",
+            "a5518f7e265d961d2ddc559476fb74330a7c13cd8e44a6f9be1cef290a02837d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c7b5c73fe94ea3136b84b6aa5a7441ffcca76d2b23483cf2e2b1c96b7d2a3881",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Santa Bárbara tower with projecting covered balcony",
+                    "tall square roofless cathedral tower",
+                    "tapering yellow clock tower with a pointed cap",
+                    "large weathered stone sphere",
+                    "low waterfront parapet with projecting cannon barrels"
+                ],
+                "selectedCandidate": "tall square roofless cathedral tower",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "tall square roofless cathedral tower",
+                "inputBinding": [
+                    "3d1d34f4c0a2e1b7e881ee7910caa051975319be4e05952c5f956fd631f09862",
+                    "cad46c7fa98a5e4463dd5424501cf185ffc1dcebcb665a2f9daa0f82d5620ac6",
+                    "a5518f7e265d961d2ddc559476fb74330a7c13cd8e44a6f9be1cef290a02837d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c7b5c73fe94ea3136b84b6aa5a7441ffcca76d2b23483cf2e2b1c96b7d2a3881",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "87729f8957cf5f0cee478297453dd516747802fe2b78c3ad8a7888a510843d3b"
+            }
+        ]
+    }
+}

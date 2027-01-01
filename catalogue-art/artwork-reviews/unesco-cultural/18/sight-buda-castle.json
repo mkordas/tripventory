@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-buda-castle",
+    "svgSha256": "75b98a203e0a937f4c78b66dbc96f1d56b37aee3871eee414a8e9b79a36c25f2",
+    "placeSha256": "ebf8802a1331bc752898fb88abdea9e5e998b57b27d2156d1fb160c65acf2574",
+    "briefSha256": "a2e06f52f5b8fef1a4bcf5d7601bda14865e14ee0af8da623a70ca29f988ada3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "32615bd02366560166411ceae5adbdbe610ab644e66f9fa9bb92f4a503cc8c73",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8189189189189189,
+        "nearestArtKey": "sight-park-guell",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "green dome on a tall drum",
+            "long palace wings with tiered roofs",
+            "stone terraces among trees"
+        ],
+        "notes": "A green dome on a high windowed drum rises right of centre above stepped palace roofs. Trees overlap the stone terraces below the wings.",
+        "inputBinding": [
+            "75b98a203e0a937f4c78b66dbc96f1d56b37aee3871eee414a8e9b79a36c25f2",
+            "ebf8802a1331bc752898fb88abdea9e5e998b57b27d2156d1fb160c65acf2574",
+            "a2e06f52f5b8fef1a4bcf5d7601bda14865e14ee0af8da623a70ca29f988ada3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "32615bd02366560166411ceae5adbdbe610ab644e66f9fa9bb92f4a503cc8c73",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall square tower with a small domed cap",
+                    "green dome on a tall drum",
+                    "nine round spans in a long pale bridge",
+                    "whitewashed houses with dark timber porches",
+                    "central ribbed dome"
+                ],
+                "selectedCandidate": "green dome on a tall drum",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "green dome on a tall drum",
+                "inputBinding": [
+                    "75b98a203e0a937f4c78b66dbc96f1d56b37aee3871eee414a8e9b79a36c25f2",
+                    "ebf8802a1331bc752898fb88abdea9e5e998b57b27d2156d1fb160c65acf2574",
+                    "a2e06f52f5b8fef1a4bcf5d7601bda14865e14ee0af8da623a70ca29f988ada3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "32615bd02366560166411ceae5adbdbe610ab644e66f9fa9bb92f4a503cc8c73",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "df113b8029c83c9b506a01fd34846d1ba08039fbbafa4649b89ecdecb5be4429"
+            }
+        ]
+    }
+}

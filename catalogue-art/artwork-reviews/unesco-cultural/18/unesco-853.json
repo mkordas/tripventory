@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-853",
+    "svgSha256": "a236a71512db27b1e0597f38fb7fb589edac6dc9d4ab2b4c18d81f53c29154c2",
+    "placeSha256": "322ecbedf01bbe76cd8d8568aaa63344cdc617d8a2d42207c18915c72b48af84",
+    "briefSha256": "6e96cef628dd20758cf57ba0244c46e45cd7c95ea70b2853612eb8dd08564947",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b488656c8d6b852e0da297f9554167814283a46872c3bcf0087a09087fcd6aff",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8138888888888889,
+        "nearestArtKey": "unesco-1208",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low rectangular chapel outline with rounded apse",
+            "projecting masonry buttresses",
+            "open tiled floor"
+        ],
+        "notes": "Low walls and projecting buttresses surround an exposed tiled rectangle ending in a rounded apse at the back.",
+        "inputBinding": [
+            "a236a71512db27b1e0597f38fb7fb589edac6dc9d4ab2b4c18d81f53c29154c2",
+            "322ecbedf01bbe76cd8d8568aaa63344cdc617d8a2d42207c18915c72b48af84",
+            "6e96cef628dd20758cf57ba0244c46e45cd7c95ea70b2853612eb8dd08564947",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b488656c8d6b852e0da297f9554167814283a46872c3bcf0087a09087fcd6aff",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Buda Castle",
+                    "Fertö / Neusiedlersee Cultural Landscape",
+                    "Hungarian Parliament Building",
+                    "Millenary Benedictine Abbey of Pannonhalma and its Natural Environment",
+                    "Early Christian Necropolis of Pécs (Sopianae)"
+                ],
+                "selectedCandidate": "Early Christian Necropolis of Pécs (Sopianae)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Early Christian Necropolis of Pécs (Sopianae)",
+                "inputBinding": [
+                    "a236a71512db27b1e0597f38fb7fb589edac6dc9d4ab2b4c18d81f53c29154c2",
+                    "322ecbedf01bbe76cd8d8568aaa63344cdc617d8a2d42207c18915c72b48af84",
+                    "6e96cef628dd20758cf57ba0244c46e45cd7c95ea70b2853612eb8dd08564947",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b488656c8d6b852e0da297f9554167814283a46872c3bcf0087a09087fcd6aff",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "39d9b3c80174942c9c2a1b593fea3e2b523b44e73242c7353896c36c2f731987"
+            }
+        ]
+    }
+}

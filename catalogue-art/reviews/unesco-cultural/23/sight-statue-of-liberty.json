@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-statue-of-liberty",
+  "placeSha256": "294a76f84c82ed35adfcb4f27c069fdab650cf0725c60d5db9ee884a806ce87b",
+  "briefSha256": "19e8de5e03c148067797eec11703270bfb1eb33cdc4463430f5b3458b09b06f1",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Front_view_of_Statue_of_Liberty_%28cropped%29.jpg",
+      "title": "Front view of Statue of Liberty (cropped).jpg",
+      "author": "AskALotl",
+      "licence": "CC0 1.0",
+      "attribution": "Front view of Statue of Liberty (cropped).jpg — AskALotl, CC0 1.0",
+      "features": [
+        "seven-rayed crown and raised torch",
+        "tablet in the other arm",
+        "stepped pedestal"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Liberty-from-behind-2024.jpg",
+      "title": "Liberty-from-behind-2024.jpg",
+      "author": "AskALotl",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Liberty-from-behind-2024.jpg — AskALotl, CC BY-SA 4.0",
+      "features": [
+        "seven-rayed crown and raised torch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Liberty_Island_Jul_2019_27.jpg",
+      "title": "Liberty Island Jul 2019 27.jpg",
+      "author": "Epicgenius",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Liberty Island Jul 2019 27.jpg — Epicgenius, CC BY-SA 4.0",
+      "features": [
+        "seven-rayed crown and raised torch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

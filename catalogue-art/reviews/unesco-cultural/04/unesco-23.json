@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-23",
+  "placeSha256": "b7b2db3d41bed2f8299c8f6dfb2dade815628e4f418205782852ef9da7e257de",
+  "briefSha256": "56344b70156d0543c87fe74b9065212ebce607eaaa1712f05e3fd723c55d3c3e",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palmyra%2C_Syria%2C_The_Great_Colonnade_4.jpg",
+      "title": "Palmyra, Syria, The Great Colonnade 4.jpg",
+      "author": "Vyacheslav Argenberg",
+      "licence": "CC BY 4.0",
+      "attribution": "Palmyra, Syria, The Great Colonnade 4.jpg — Vyacheslav Argenberg, CC BY 4.0",
+      "features": [
+        "receding line of columns beneath a broken lintel course",
+        "projecting shaft brackets",
+        "isolated standing column"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Column_bracket%2C_Palmyra%2C_Syria.jpg",
+      "title": "Column bracket, Palmyra, Syria.jpg",
+      "author": "James Gordon from Los Angeles, California, USA",
+      "licence": "CC BY 2.0",
+      "attribution": "Column bracket, Palmyra, Syria.jpg — James Gordon from Los Angeles, California, USA, CC BY 2.0",
+      "features": [
+        "projecting shaft brackets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grande_colonnade_street07%28js%29.jpg",
+      "title": "Grande colonnade street07(js).jpg",
+      "author": "Jerzy Strzelecki",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Grande colonnade street07(js).jpg — Jerzy Strzelecki, CC BY-SA 3.0",
+      "features": [
+        "receding line of columns beneath a broken lintel course",
+        "projecting shaft brackets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

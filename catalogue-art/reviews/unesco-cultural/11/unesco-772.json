@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-772",
+  "placeSha256": "c3464b81a9881076c808bfdb311169e56e3dbcb80fdaa857f123fa9b60dce574",
+  "briefSha256": "e6540bf1a8ba562d318e235feffd98d6aae79fce56f36a20c47d105730806eac",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rust1.jpg",
+      "title": "Rust1.jpg",
+      "author": "DanielZanetti",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rust1.jpg — DanielZanetti, CC BY-SA 3.0",
+      "features": [
+        "stork nest on a tall village chimney"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:LAKE_NEUSIEDL_SEEN_FROM_RUST.jpg",
+      "title": "LAKE NEUSIEDL SEEN FROM RUST.jpg",
+      "author": "LitterART",
+      "licence": "CC BY 2.0",
+      "attribution": "LAKE NEUSIEDL SEEN FROM RUST.jpg — LitterART, CC BY 2.0",
+      "features": [
+        "pitched roofs above a wide reed belt",
+        "shallow lake beyond the reeds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Neusiedler_See_Schilf.JPG",
+      "title": "Neusiedler See Schilf.JPG",
+      "author": "Benreis",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Neusiedler See Schilf.JPG — Benreis, CC BY-SA 3.0",
+      "features": [
+        "shallow lake beyond the reeds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Luftbild_Rust_am_Neusiedlersee_2011.jpg",
+      "title": "Luftbild Rust am Neusiedlersee 2011.jpg",
+      "author": "Alexander Russy",
+      "licence": "CC BY 2.0",
+      "attribution": "Luftbild Rust am Neusiedlersee 2011.jpg — Alexander Russy, CC BY 2.0",
+      "features": [
+        "pitched roofs above a wide reed belt"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

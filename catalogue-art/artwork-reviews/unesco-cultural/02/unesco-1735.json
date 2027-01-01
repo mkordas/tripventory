@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1735",
+    "svgSha256": "b3e44cd7f7c1550a10aa06c2110d77067805603d4e23710e48240fd76c706ba7",
+    "placeSha256": "b80a3dfc86439f24c0e85fd8c1ca530954a0a1a5c10d729201fa549dd6285b7c",
+    "briefSha256": "8f0dd7387e60fb5f6a37deda4ba3e9114b73790566b114c5577489df6163a636",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e0b7eb4f06f271fd899f206502881ca3a5b6836e4541c5c6b6c9036ef1f1fe33",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8095238095238095,
+        "nearestArtKey": "unesco-1542",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broken limestone ridge",
+            "steep sunlit rock ribs",
+            "open desert foreground"
+        ],
+        "notes": "A broken limestone ridge shows steep alternating sunlit and shaded ribs above open bands of desert sand.",
+        "inputBinding": [
+            "b3e44cd7f7c1550a10aa06c2110d77067805603d4e23710e48240fd76c706ba7",
+            "b80a3dfc86439f24c0e85fd8c1ca530954a0a1a5c10d729201fa549dd6285b7c",
+            "8f0dd7387e60fb5f6a37deda4ba3e9114b73790566b114c5577489df6163a636",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e0b7eb4f06f271fd899f206502881ca3a5b6836e4541c5c6b6c9036ef1f1fe33",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "circular pale stone tomb",
+                    "broken limestone ridge",
+                    "stepped narrowing tower",
+                    "beehive-like dry-stone tombs along ridge",
+                    "cluster of white domes"
+                ],
+                "selectedCandidate": "broken limestone ridge",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "broken limestone ridge",
+                "inputBinding": [
+                    "b3e44cd7f7c1550a10aa06c2110d77067805603d4e23710e48240fd76c706ba7",
+                    "b80a3dfc86439f24c0e85fd8c1ca530954a0a1a5c10d729201fa549dd6285b7c",
+                    "8f0dd7387e60fb5f6a37deda4ba3e9114b73790566b114c5577489df6163a636",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e0b7eb4f06f271fd899f206502881ca3a5b6836e4541c5c6b6c9036ef1f1fe33",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9a57eb8785e6f84a84852207e2485a64389c9390ba42b8797c73eda03c2b2c0c"
+            }
+        ]
+    }
+}

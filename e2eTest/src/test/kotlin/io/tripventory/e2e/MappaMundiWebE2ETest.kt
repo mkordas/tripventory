@@ -56,7 +56,15 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         // A healthy seeded account must settle without an offline-copy warning.
         // Never dismiss the banner to make the screenshot pass.
         val notice = page.locator("#offline-copy-notice, #error-banner-message")
-        assertThat(notice).hasCount(0)
+        try {
+            assertThat(notice).hasCount(0)
+        } catch (failure: AssertionError) {
+            // No private keys, values, generation identifiers or record data. These receipts
+            // distinguish a slow/absent IndexedDB commit from a stale visible warning.
+            val receipts = page.evaluate("() => window.__tvMappaReceiptEvents || []")
+            failure.addSuppressed(AssertionError("Atlas receipt transaction phases: $receipts"))
+            throw failure
+        }
         capture()
         assertTrue(notice.count() == 0, "Offline state changed during atlas capture")
     }
@@ -117,6 +125,28 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
     fun `wide lifetime atlas changes measure hides dots and pans at display cadence`() = withFailureArtifact {
         seedAtlas()
         page.addInitScript("window.__tvMappaMovingDraws = { samples: [], stages: [], frames: [], moves: [], capturing: false };")
+        page.addInitScript("""
+            (() => {
+                window.__tvMappaReceiptEvents = [];
+                const put = IDBObjectStore.prototype.put;
+                function record(scope, phase) {
+                    const events = window.__tvMappaReceiptEvents;
+                    if (events.length < 96) events.push([scope, phase, Math.round(performance.now())]);
+                }
+                IDBObjectStore.prototype.put = function (value, key) {
+                    const request = put.apply(this, arguments);
+                    if (typeof key !== 'string') return request;
+                    const scope = key.includes('overview_period_keys') ? 'overview-index' :
+                        key.includes('overview_stats_v3_') ? 'overview-period' :
+                        key.includes('flights_date_only') ? 'date-only' : null;
+                    if (!scope || (!key.endsWith('.manifest') && !key.startsWith('tripventory.cache.'))) return request;
+                    record(scope, 'issued');
+                    this.transaction.addEventListener('complete', () => record(scope, 'complete'), { once: true });
+                    this.transaction.addEventListener('abort', () => record(scope, 'abort'), { once: true });
+                    return request;
+                };
+            })();
+        """.trimIndent())
         fun isAtlasRead(url: String, method: String) =
             method == "GET" && URI.create(url).path == "/api/v1/dashboard/overview-stats"
         val reads = mutableListOf<String>()

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-570",
+  "placeSha256": "3d3601cd10dfd65301476fe68addf182d386907c2f940c0c8bc9d7d99feffe3c",
+  "briefSha256": "e98122841c881ffedde2d190a94faeb0104f6600f23fb8191a99d27f3d77cef4",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Amphitheatre_of_Butrint_2009.jpg",
+      "title": "Amphitheatre of Butrint 2009.jpg",
+      "author": "Geoff Wong",
+      "licence": "CC BY 2.0",
+      "attribution": "Amphitheatre of Butrint 2009.jpg — Geoff Wong, CC BY 2.0",
+      "features": [
+        "semicircular ranks of pale stone seats",
+        "three open doorways through a low ruined stage wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Teatri_i_Butrintit.jpg",
+      "title": "Teatri i Butrintit.jpg",
+      "author": "InaMyrtollari",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Teatri i Butrintit.jpg — InaMyrtollari, CC BY-SA 4.0",
+      "features": [
+        "semicircular ranks of pale stone seats",
+        "three open doorways through a low ruined stage wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

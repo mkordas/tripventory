@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1213",
+  "placeSha256": "317caa3d7c43575489119b613cdacdeb919e878ed6e29938d730a5419dfffb28",
+  "briefSha256": "99a4e54a9e60ddde15c17f38e770331342c7ef2116bb59ea7c41d188a7af933d",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panda_Cub_from_Wolong%2C_Sichuan%2C_China.JPG",
+      "title": "Panda Cub from Wolong, Sichuan, China.JPG",
+      "author": "Sheilalau at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Panda Cub from Wolong, Sichuan, China.JPG — Sheilalau at English Wikipedia, Public domain",
+      "features": [
+        "giant panda with rounded ears and dark eye patches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Giant_Panda_Eating.jpg",
+      "title": "Giant Panda Eating.jpg",
+      "author": "Chen Wu from Shanghai, China",
+      "licence": "CC BY 2.0",
+      "attribution": "Giant Panda Eating.jpg — Chen Wu from Shanghai, China, CC BY 2.0",
+      "features": [
+        "giant panda with rounded ears and dark eye patches",
+        "bamboo leaves held to the mouth",
+        "dark forepaws across the chest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grosser_Panda.JPG",
+      "title": "Grosser Panda.JPG",
+      "author": "J. Patrick Fischer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Grosser Panda.JPG — J. Patrick Fischer, CC BY-SA 3.0",
+      "features": [
+        "giant panda with rounded ears and dark eye patches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

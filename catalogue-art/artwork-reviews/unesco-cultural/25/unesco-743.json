@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-743",
+    "svgSha256": "d7e285feb03a7991183f24c4529ab2d23a7dc7e7cf80fade211a52daa0bb0647",
+    "placeSha256": "98aed30c0ebb21ead26398d910677580ba938a62e82e2d37a1616294d3078037",
+    "briefSha256": "b0fda39aed5a7b8ea2875b9e681274ce82862c9cb6cc341508bd7cda0c120fd6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7333153beb2426d33229a31090d99056cadb061defc18a4a77cede3f661086f5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7461024498886414,
+        "nearestArtKey": "unesco-1248",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "spiral rock steps descending into a hypogeum",
+            "rounded shaft mouth",
+            "worn hollows in broad treads"
+        ],
+        "notes": "Broad wedge steps with contrasting worn hollows curl around the rounded lip into a dark central shaft.",
+        "inputBinding": [
+            "d7e285feb03a7991183f24c4529ab2d23a7dc7e7cf80fade211a52daa0bb0647",
+            "98aed30c0ebb21ead26398d910677580ba938a62e82e2d37a1616294d3078037",
+            "b0fda39aed5a7b8ea2875b9e681274ce82862c9cb6cc341508bd7cda0c120fd6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7333153beb2426d33229a31090d99056cadb061defc18a4a77cede3f661086f5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "spiral rock steps descending into a hypogeum",
+                    "flat sandstone table above Amazon forest",
+                    "Santa Bárbara tower with projecting covered balcony",
+                    "steep coffee hills with planted rows",
+                    "broad stone figure between two narrow carved supports"
+                ],
+                "selectedCandidate": "spiral rock steps descending into a hypogeum",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "spiral rock steps descending into a hypogeum",
+                "inputBinding": [
+                    "d7e285feb03a7991183f24c4529ab2d23a7dc7e7cf80fade211a52daa0bb0647",
+                    "98aed30c0ebb21ead26398d910677580ba938a62e82e2d37a1616294d3078037",
+                    "b0fda39aed5a7b8ea2875b9e681274ce82862c9cb6cc341508bd7cda0c120fd6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7333153beb2426d33229a31090d99056cadb061defc18a4a77cede3f661086f5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b909e2374e93986a454335a7746a55bf0308d78942fcd1180eb57b9dbc95d8b3"
+            }
+        ]
+    }
+}

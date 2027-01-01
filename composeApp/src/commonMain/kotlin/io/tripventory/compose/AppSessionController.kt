@@ -528,7 +528,13 @@ internal class AppSessionController(
         if (freshTimedRows != null && !timedRecovery && !readCache.privateReadDenied(timedKey) &&
             _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING && _state.value.savedFlights.isEmpty()) {
             timedHistoryKnown = true
-            _state.update { current -> AddFlightReducer.reduce(current, FlightsLoaded(freshTimedRows.map { it.toSavedOption() })) }
+            val publishTimed: (AddFlightState) -> AddFlightState = { current ->
+                AddFlightReducer.reduce(current, FlightsLoaded(freshTimedRows.map { it.toSavedOption() }))
+            }
+            // Startup hydration establishes the baseline. A later successful retry, however,
+            // changes already-observed history at this early publication, not at final hydration.
+            if (historyBaselineEstablished.value) publishFlightState(publishTimed)
+            else _state.update(publishTimed)
         }
         // Retire the previous generation before opening a new date-only attempt.
         lateDateReceipt?.cancel()

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1574",
+    "svgSha256": "9376722796267b77cbfa43c1f90ca5818bc430dabf5795d801090a9c952b50d5",
+    "placeSha256": "a51700c1fa0e367524f91773a938dcc6a4e8df4f96b1c9a6ce31abaa87923802",
+    "briefSha256": "0b61fff6b235d2dd7b45b6c0de66ac28c7508bc181ff0c58f738599b9676fba0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cc866faab39deae24d268793a6e52aef9fd65904a143959ab28ed1ab65a31785",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6813725490196079,
+        "nearestArtKey": "sight-mount-st-helens",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "compact Amami rabbit with short rounded ears",
+            "deep haunch above tucked feet",
+            "broad fern fronds"
+        ],
+        "notes": "Short rounded ears and a deep rounded haunch above folded feet sit inside the arc of a broad divided frond.",
+        "inputBinding": [
+            "9376722796267b77cbfa43c1f90ca5818bc430dabf5795d801090a9c952b50d5",
+            "a51700c1fa0e367524f91773a938dcc6a4e8df4f96b1c9a6ce31abaa87923802",
+            "0b61fff6b235d2dd7b45b6c0de66ac28c7508bc181ff0c58f738599b9676fba0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cc866faab39deae24d268793a6e52aef9fd65904a143959ab28ed1ab65a31785",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Siebold beech twig bearing bristly fruit husks",
+                    "massive twisted Jōmon Sugi trunk",
+                    "Steller’s sea eagle with massive hooked bill",
+                    "compact Amami rabbit with short rounded ears",
+                    "Bonin flying fox with broad arched wings"
+                ],
+                "selectedCandidate": "compact Amami rabbit with short rounded ears",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "compact Amami rabbit with short rounded ears",
+                "inputBinding": [
+                    "9376722796267b77cbfa43c1f90ca5818bc430dabf5795d801090a9c952b50d5",
+                    "a51700c1fa0e367524f91773a938dcc6a4e8df4f96b1c9a6ce31abaa87923802",
+                    "0b61fff6b235d2dd7b45b6c0de66ac28c7508bc181ff0c58f738599b9676fba0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cc866faab39deae24d268793a6e52aef9fd65904a143959ab28ed1ab65a31785",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "770d6e3da67eefd16b33d10a710817fdf6fcdc6ea4d5a40193a12b989738b8e0"
+            }
+        ]
+    }
+}

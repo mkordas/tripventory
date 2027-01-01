@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-795",
+  "placeSha256": "0ee6b88cf0088255abb27caf4abc0d5912d5af7defc7335e40792bf55229f6fd",
+  "briefSha256": "4a6ec4f4119de25b134ec4b7e71dbf35237e5380d94c11e8eb7b6e256eddf8b3",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Naval_College_Greenwich_view_from_the_Thames.jpg",
+      "title": "Royal Naval College Greenwich view from the Thames.jpg",
+      "author": "Dmitry Tonkonog",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Royal Naval College Greenwich view from the Thames.jpg — Dmitry Tonkonog, CC BY-SA 3.0",
+      "features": [
+        "matched domes with lanterns",
+        "low Queen’s House visible in the central gap",
+        "long classical waterfront wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Royal-naval-college-gw.jpg",
+      "title": "Royal-naval-college-gw.jpg",
+      "author": "The original uploader was MykReeve at English Wikipedia.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Royal-naval-college-gw.jpg — The original uploader was MykReeve at English Wikipedia., CC BY-SA 3.0",
+      "features": [
+        "matched domes with lanterns",
+        "long classical waterfront wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

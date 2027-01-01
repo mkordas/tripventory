@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1199",
+  "placeSha256": "5d1feea22442202b6713c307d1a9bed11e322bba6f3e019a2591c729b123f100",
+  "briefSha256": "5700838d0cb3be965f479628187f2ed0636c861ac2fd26b2676749aa39e0ee9d",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1199-001",
+    "rationale": "Southern section comprising minaret and most monuments (1199-001) — The exposed timbers project from the narrow end of a remarkably long taper."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kutlug_Timur_minaret.JPG",
+      "title": "Kutlug Timur minaret.JPG",
+      "author": "Tim Williams",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kutlug Timur minaret.JPG — Tim Williams, CC BY-SA 3.0",
+      "features": [
+        "very tall tapering brick shaft with blunt narrow summit",
+        "projecting timbers near the top",
+        "curved path at the foot"
+      ],
+      "representativeComponent": "Southern section comprising minaret and most monuments (1199-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1199-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gutlug_Timur_Minaret_%2841542199105%29.jpg",
+      "title": "Gutlug Timur Minaret (41542199105).jpg",
+      "author": "John Pavelka from Austin, TX, USA",
+      "licence": "CC BY 2.0",
+      "attribution": "Gutlug Timur Minaret (41542199105).jpg — John Pavelka from Austin, TX, USA, CC BY 2.0",
+      "features": [
+        "very tall tapering brick shaft with blunt narrow summit",
+        "projecting timbers near the top"
+      ],
+      "representativeComponent": "Southern section comprising minaret and most monuments (1199-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1199-001"
+    }
+  ]
+}

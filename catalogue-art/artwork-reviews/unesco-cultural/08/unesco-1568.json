@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1568",
+    "svgSha256": "720a6de81a4374fd23d0fa86cfe6fcf54f9676f64f29336a2474f333fcc6a7f9",
+    "placeSha256": "eb9386a943885afe70c84fccb2e8bd675f385aa4809f1e7d076c831090b52a5b",
+    "briefSha256": "5d2cb50d3a21f41e1f13dcf03d6e41ef99dc1bd51332965667fb6bfd1dd5ad1d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7a8ad60eff0465f69b007445a937a4a63e0cf2f293902b13dcfe7fb2249bc6d2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8402366863905325,
+        "nearestArtKey": "sight-gasherbrum-ii",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "deep round palace vault with stacked openings",
+            "truncated domes",
+            "row of tall blind niches"
+        ],
+        "notes": "Two openings align deep inside the round vault. A row of tall blind arches faces the spring on the left wing, below the broken dome profiles.",
+        "inputBinding": [
+            "720a6de81a4374fd23d0fa86cfe6fcf54f9676f64f29336a2474f333fcc6a7f9",
+            "eb9386a943885afe70c84fccb2e8bd675f385aa4809f1e7d076c831090b52a5b",
+            "5d2cb50d3a21f41e1f13dcf03d6e41ef99dc1bd51332965667fb6bfd1dd5ad1d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7a8ad60eff0465f69b007445a937a4a63e0cf2f293902b13dcfe7fb2249bc6d2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "deep round palace vault with stacked openings",
+                    "small gabled stone chamber on six diminishing stone tiers",
+                    "irregular dark dwelling entrances beneath a continuous rock shelf",
+                    "rectangular windcatchers with deep vertical air slots",
+                    "tall shafts with sculpted capitals"
+                ],
+                "selectedCandidate": "deep round palace vault with stacked openings",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "deep round palace vault with stacked openings",
+                "inputBinding": [
+                    "720a6de81a4374fd23d0fa86cfe6fcf54f9676f64f29336a2474f333fcc6a7f9",
+                    "eb9386a943885afe70c84fccb2e8bd675f385aa4809f1e7d076c831090b52a5b",
+                    "5d2cb50d3a21f41e1f13dcf03d6e41ef99dc1bd51332965667fb6bfd1dd5ad1d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7a8ad60eff0465f69b007445a937a4a63e0cf2f293902b13dcfe7fb2249bc6d2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a239fccb7ab013933c9fef2bf43c3cb3d055dd14dba895231731857e94878cd7"
+            }
+        ]
+    }
+}

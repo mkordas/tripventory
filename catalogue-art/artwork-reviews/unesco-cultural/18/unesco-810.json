@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-810",
+    "svgSha256": "1ae0f6cbcaf1229d0387e1860bfc3342f881329ea0425a9438cd01604c0e5cc7",
+    "placeSha256": "99e61d75f94a90d77a31e551deb0781497bc0e62a20ed23c25e35feb6373c129",
+    "briefSha256": "352b5927df8822d48470c19ceeecb2cec00e079528be23b6923e14c028382c1e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e4fa519de5ecda6100f92e99d5146e80dba248821ff40ced5dc9d4419757cfaa",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7989821882951654,
+        "nearestArtKey": "unesco-1337",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall polygonal tower with a projecting crown",
+            "long battlemented wall ending in a small square turret",
+            "harbour water"
+        ],
+        "notes": "The projecting crown overhangs a tall faceted tower. A crenellated curtain extends right to a square turret above harbour water.",
+        "inputBinding": [
+            "1ae0f6cbcaf1229d0387e1860bfc3342f881329ea0425a9438cd01604c0e5cc7",
+            "99e61d75f94a90d77a31e551deb0781497bc0e62a20ed23c25e35feb6373c129",
+            "352b5927df8822d48470c19ceeecb2cec00e079528be23b6923e14c028382c1e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e4fa519de5ecda6100f92e99d5146e80dba248821ff40ced5dc9d4419757cfaa",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "rectangular agricultural grid",
+                    "tiered open bell tower with a small pointed cap",
+                    "tall polygonal tower with a projecting crown",
+                    "ribbed dome on an arcaded drum",
+                    "prominent chest-shaped stećak with a pitched top"
+                ],
+                "selectedCandidate": "tall polygonal tower with a projecting crown",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "tall polygonal tower with a projecting crown",
+                "inputBinding": [
+                    "1ae0f6cbcaf1229d0387e1860bfc3342f881329ea0425a9438cd01604c0e5cc7",
+                    "99e61d75f94a90d77a31e551deb0781497bc0e62a20ed23c25e35feb6373c129",
+                    "352b5927df8822d48470c19ceeecb2cec00e079528be23b6923e14c028382c1e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e4fa519de5ecda6100f92e99d5146e80dba248821ff40ced5dc9d4419757cfaa",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0a75400030d0155c96effc57b9cb826de6c64f6863bf16d5b3cd730db68478e5"
+            }
+        ]
+    }
+}

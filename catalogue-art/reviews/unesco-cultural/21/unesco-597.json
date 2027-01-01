@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-597",
+  "placeSha256": "de905568ff846038f7f4ec6761dbe7ef61abebbd3b1fa997ba28b49474165a04",
+  "briefSha256": "b02e128e267359351d8d2fafe581334054141f94558effc4ce30e0283166ae58",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vedere_a_manastirii_din_fata_-_panoramio.jpg",
+      "title": "Vedere a manastirii din fata - panoramio.jpg",
+      "author": "eug.sim",
+      "licence": "CC BY 3.0",
+      "attribution": "Vedere a manastirii din fata - panoramio.jpg — eug.sim, CC BY 3.0",
+      "features": [
+        "Hurezi church with a five-arched porch and tall central drum"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2_-_panoramio_-_eug.sim.jpg",
+      "title": "2 - panoramio - eug.sim.jpg",
+      "author": "eug.sim",
+      "licence": "CC BY 3.0",
+      "attribution": "2 - panoramio - eug.sim.jpg — eug.sim, CC BY 3.0",
+      "features": [
+        "arcaded courtyard wing",
+        "grassy court"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

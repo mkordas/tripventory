@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1461",
+  "placeSha256": "ee7a65dab38b58208c72c545542f7f32851491569eeddf7c228fd1ef7215c5e3",
+  "briefSha256": "969ed485d7976595bdc2e83e650685317520d524c14f7998d4f8cc555225ca8c",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_hornbill_Photograph_by_Shantanu_Kuveskar.jpg",
+      "title": "Great hornbill Photograph by Shantanu Kuveskar.jpg",
+      "author": "Shantanu Kuveskar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Great hornbill Photograph by Shantanu Kuveskar.jpg — Shantanu Kuveskar, CC BY-SA 4.0",
+      "features": [
+        "great hornbill with oversize downcurved bill",
+        "raised casque above black eye mask and pale neck"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Female_Great_Hornbill_by_Shantanu_Kuveskar.jpg",
+      "title": "Female Great Hornbill by Shantanu Kuveskar.jpg",
+      "author": "Shantanu Kuveskar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Female Great Hornbill by Shantanu Kuveskar.jpg — Shantanu Kuveskar, CC BY-SA 4.0",
+      "features": [
+        "great hornbill with oversize downcurved bill",
+        "raised casque above black eye mask and pale neck"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

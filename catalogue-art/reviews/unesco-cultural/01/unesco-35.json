@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-35",
+  "placeSha256": "0c5eefd16360c82b4fbed40e57c3e51aeec255e55edc82f5e3e3f7d0033d0ce1",
+  "briefSha256": "2b2d2b7c795cdedc7a988c23abf2af42f90b2186ce9d6d6d9b22af9f8b712c7f",
+  "author": "Codex /root/coast9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ejisu_Bebease_Shrine_4.jpg",
+      "title": "Ejisu Bebease Shrine 4.jpg",
+      "author": "Joy Agyepong",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ejisu Bebease Shrine 4.jpg — Joy Agyepong, CC BY-SA 4.0",
+      "features": [
+        "steep thatched eaves",
+        "white earthen walls over red relief base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Besease_Shrine_%285%29.jpg",
+      "title": "Besease Shrine (5).jpg",
+      "author": "Noahalorwu",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Besease Shrine (5).jpg — Noahalorwu, CC BY-SA 4.0",
+      "features": [
+        "steep thatched eaves",
+        "courtyard posts"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Besease_Shrine_%288%29.jpg",
+      "title": "Besease Shrine (8).jpg",
+      "author": "Noahalorwu",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Besease Shrine (8).jpg — Noahalorwu, CC BY-SA 4.0",
+      "features": [
+        "white earthen walls over red relief base",
+        "courtyard posts"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

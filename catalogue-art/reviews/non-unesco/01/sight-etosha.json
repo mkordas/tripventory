@@ -2,10 +2,10 @@
   "schemaVersion": 2,
   "artKey": "sight-etosha",
   "placeSha256": "8dd783252ec5a7ed3f51752e589607095ab32bcb8a0f7156b51c94ae61f6255a",
-  "briefSha256": "8f6f7b82b41217419b1319051347cdec663a0fe30b126f45abcf51406de6afec",
+  "briefSha256": "a7b15ae124795fab2d211e06788d2f092d3f396a166b5e87df6aa5b9fd0d9a80",
   "author": "Codex TV-837",
-  "reviewer": "Codex factual_review",
-  "reviewedOn": "2026-12-30",
+  "reviewer": "Codex /root/check TV-837-r5-brief",
+  "reviewedOn": "2026-12-31",
   "sources": [
     {
       "url": "https://commons.wikimedia.org/wiki/File:Dust_Cloud_in_Etosha_National_Park.jpg",

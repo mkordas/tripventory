@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1694",
+    "svgSha256": "50ff5161187603f1f67420d71a387aa4e96e70297fca25cbdd0936c944be7072",
+    "placeSha256": "f3a7552bbb3843208585b8983e82e6ecfc6d3b90caaff22cdaaa56bde781c29d",
+    "briefSha256": "6dcfc081e973871f255d1dee1087392eca65db0384b5d7aa03c526a2afca43d8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "09b8e68c77a80826c6581426d2d56fee4ce4506348ea5762a4c37852dfb161be",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7648305084745762,
+        "nearestArtKey": "unesco-1422",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "receding rows of round wooden posts",
+            "flared faceted capitals",
+            "flat timber ceiling with parallel joists"
+        ],
+        "notes": "Pairs of shaded timber posts diminish along the aisle. Flared angular capitals meet parallel ceiling joists above the large foreground posts on stone feet.",
+        "inputBinding": [
+            "50ff5161187603f1f67420d71a387aa4e96e70297fca25cbdd0936c944be7072",
+            "f3a7552bbb3843208585b8983e82e6ecfc6d3b90caaff22cdaaa56bde781c29d",
+            "6dcfc081e973871f255d1dee1087392eca65db0384b5d7aa03c526a2afca43d8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "09b8e68c77a80826c6581426d2d56fee4ce4506348ea5762a4c37852dfb161be",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "compact adjoining flat mudbrick roofs at different levels",
+                    "receding rows of round wooden posts",
+                    "two thick stone gate flanks with exposed rubble cores",
+                    "stepped white houses with dark window grids and tiled hipped roofs",
+                    "inward leaning stone jambs around an open passage"
+                ],
+                "selectedCandidate": "receding rows of round wooden posts",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "receding rows of round wooden posts",
+                "inputBinding": [
+                    "50ff5161187603f1f67420d71a387aa4e96e70297fca25cbdd0936c944be7072",
+                    "f3a7552bbb3843208585b8983e82e6ecfc6d3b90caaff22cdaaa56bde781c29d",
+                    "6dcfc081e973871f255d1dee1087392eca65db0384b5d7aa03c526a2afca43d8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "09b8e68c77a80826c6581426d2d56fee4ce4506348ea5762a4c37852dfb161be",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c11f0ce46982aa3d6be74d849c16005ee7d2c9ba567d0f1ea5512f633edac630"
+            }
+        ]
+    }
+}

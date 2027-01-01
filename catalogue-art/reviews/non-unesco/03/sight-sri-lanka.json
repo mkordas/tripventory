@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sri-lanka",
+  "placeSha256": "449cfb3a9a1893e36a057e3271d2f77740859b00e38e8d0a73b9a363b0eae25a",
+  "briefSha256": "f2c72733cb986663d21c30d6ba43c56f237f204bdd9b2a5b0635262a868e9112",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/pacific3",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tea_plantation_Haputale.jpg",
+      "title": "Tea plantation Haputale.jpg",
+      "author": "Adbar",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tea plantation Haputale.jpg — Adbar, CC BY-SA 3.0",
+      "features": [
+        "curved rows of clipped tea bushes",
+        "earthen path through the tea",
+        "scattered tall shade trees against hazy hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sri_Lanka%2C_Tea_plantations%2C_Nuwara_Eliya.jpg",
+      "title": "Sri Lanka, Tea plantations, Nuwara Eliya.jpg",
+      "author": "Vyacheslav Argenberg",
+      "licence": "CC BY 4.0",
+      "attribution": "Sri Lanka, Tea plantations, Nuwara Eliya.jpg — Vyacheslav Argenberg, CC BY 4.0",
+      "features": [
+        "curved rows of clipped tea bushes",
+        "scattered tall shade trees against hazy hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

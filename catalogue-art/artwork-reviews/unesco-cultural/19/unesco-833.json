@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-833",
+    "svgSha256": "ab9894c7e57f5b6ac772c0870aa6428d85e2d41bf869f31ee4e16eda907b7392",
+    "placeSha256": "ae1ae4f77f463afd2bd52bd8fe7ae5423808412fbcd05d32cc9bf4ce56dd12ac",
+    "briefSha256": "6d453dce7877d0c0ee0244c5da440fd31c6f6b6334e3b5b02a36cc2d5c0a2cb8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3dabfc4918e7228802a573f635d8dc2e63c20457ade7edce7ab8dea6824b11ca",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8311688311688312,
+        "nearestArtKey": "sight-lofoten",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad truncated mass of the nuraghe",
+            "uneven courses of large stone blocks",
+            "low circular hut foundations"
+        ],
+        "notes": "Large irregular blocks form uneven courses on the broad truncated ruin. Three low circular foundations lie in front with a wider ring nearest the viewer.",
+        "inputBinding": [
+            "ab9894c7e57f5b6ac772c0870aa6428d85e2d41bf869f31ee4e16eda907b7392",
+            "ae1ae4f77f463afd2bd52bd8fe7ae5423808412fbcd05d32cc9bf4ce56dd12ac",
+            "6d453dce7877d0c0ee0244c5da440fd31c6f6b6334e3b5b02a36cc2d5c0a2cb8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3dabfc4918e7228802a573f635d8dc2e63c20457ade7edce7ab8dea6824b11ca",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Funerary Tradition in the Prehistory of Sardinia – The domus de janas",
+                    "Etruscan Necropolises of Cerveteri and Tarquinia",
+                    "Colosseum",
+                    "Trevi Fountain",
+                    "Su Nuraxi di Barumini"
+                ],
+                "selectedCandidate": "Su Nuraxi di Barumini",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Su Nuraxi di Barumini",
+                "inputBinding": [
+                    "ab9894c7e57f5b6ac772c0870aa6428d85e2d41bf869f31ee4e16eda907b7392",
+                    "ae1ae4f77f463afd2bd52bd8fe7ae5423808412fbcd05d32cc9bf4ce56dd12ac",
+                    "6d453dce7877d0c0ee0244c5da440fd31c6f6b6334e3b5b02a36cc2d5c0a2cb8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3dabfc4918e7228802a573f635d8dc2e63c20457ade7edce7ab8dea6824b11ca",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dace8a37fd240595356a259cd1c431d1eaf04dcaf3a4c1d0a5eb47b16c34e8ad"
+            }
+        ]
+    }
+}

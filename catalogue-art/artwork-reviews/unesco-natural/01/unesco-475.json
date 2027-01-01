@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-475",
+    "svgSha256": "2ed2d2a118f4e1ea355d0c853df73bfe8e88ed3a11942d94ce1566c2ef30123d",
+    "placeSha256": "b103ce45630723db34697a1848b8d33b82346081efd2364cee1b52475500e97b",
+    "briefSha256": "2591792325999dd37be8b43686d0b4e1763f763d906dbcdac2e522cf954400f3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "702b98344f9c31ebd6dbe4a898a6a6626bb2f0681c07361550fce8d195dbe2a9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5734767025089605,
+        "nearestArtKey": "unesco-718",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "slender backward swept horns above pointed ears",
+            "dark eye stripe and pale cheek",
+            "light belly above savanna grass"
+        ],
+        "notes": "Two swept horns rise above pointed ears. A dark stripe crosses the pale cheek and a white belly stands above grass tufts.",
+        "inputBinding": [
+            "2ed2d2a118f4e1ea355d0c853df73bfe8e88ed3a11942d94ce1566c2ef30123d",
+            "b103ce45630723db34697a1848b8d33b82346081efd2364cee1b52475500e97b",
+            "2591792325999dd37be8b43686d0b4e1763f763d906dbcdac2e522cf954400f3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "702b98344f9c31ebd6dbe4a898a6a6626bb2f0681c07361550fce8d195dbe2a9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lakes of Ounianga",
+                    "Garamba National Park",
+                    "Manovo-Gounda St Floris National Park",
+                    "Sangha Trinational",
+                    "Okapi Wildlife Reserve"
+                ],
+                "selectedCandidate": "Manovo-Gounda St Floris National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Manovo-Gounda St Floris National Park",
+                "inputBinding": [
+                    "2ed2d2a118f4e1ea355d0c853df73bfe8e88ed3a11942d94ce1566c2ef30123d",
+                    "b103ce45630723db34697a1848b8d33b82346081efd2364cee1b52475500e97b",
+                    "2591792325999dd37be8b43686d0b4e1763f763d906dbcdac2e522cf954400f3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "702b98344f9c31ebd6dbe4a898a6a6626bb2f0681c07361550fce8d195dbe2a9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4eae6ba7422bdad36ba2110980f0d7d368f004da166df723f3c492882836d7b1"
+            }
+        ]
+    }
+}

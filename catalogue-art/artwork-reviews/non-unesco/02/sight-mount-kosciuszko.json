@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-kosciuszko",
+    "svgSha256": "b06a7d9142e5c674298f8a90867f47376336bd6ec007afb7ee3cd8f15e8de7d3",
+    "placeSha256": "9854e1871f98fcd7a7c76f6010a3010e368174a630b67eefb401b8d81f264298",
+    "briefSha256": "726417fc979e4c3144c600775ab6b4c81406f9965186a2254f5950108bae0a1d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e30c36fdc6726cc9f9afff617e419de1d82b74639203388ade659c1adee3ce21",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8453947368421053,
+        "nearestArtKey": "sight-tasmania",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad white summit",
+            "shallow alpine saddles",
+            "dark rock outcrops"
+        ],
+        "notes": "The broad white rise has gently dipping saddles like the snow and track views. Angular dark outcrops break up the near snowfield and remain separate from the skyline at icon size.",
+        "inputBinding": [
+            "b06a7d9142e5c674298f8a90867f47376336bd6ec007afb7ee3cd8f15e8de7d3",
+            "9854e1871f98fcd7a7c76f6010a3010e368174a630b67eefb401b8d81f264298",
+            "726417fc979e4c3144c600775ab6b4c81406f9965186a2254f5950108bae0a1d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e30c36fdc6726cc9f9afff617e419de1d82b74639203388ade659c1adee3ce21",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Puncak Jaya",
+                    "Aoraki / Mount Cook",
+                    "Kangchenjunga",
+                    "Makalu",
+                    "Mount Kosciuszko"
+                ],
+                "selectedCandidate": "Mount Kosciuszko",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Mount Kosciuszko",
+                "inputBinding": [
+                    "b06a7d9142e5c674298f8a90867f47376336bd6ec007afb7ee3cd8f15e8de7d3",
+                    "9854e1871f98fcd7a7c76f6010a3010e368174a630b67eefb401b8d81f264298",
+                    "726417fc979e4c3144c600775ab6b4c81406f9965186a2254f5950108bae0a1d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e30c36fdc6726cc9f9afff617e419de1d82b74639203388ade659c1adee3ce21",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "26fd4b3e47f26bbe5843dca71e213af6f4450efb8eb4ff93b9aae0ab41964565"
+            }
+        ]
+    }
+}
