@@ -109,6 +109,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-dream-map-populated-phone")
     }
 
+    // Artwork arrives asynchronously. Pagination must preserve the exact member,
+    // and loading its illustration alone must never count as a page change.
+    private fun memberIdentity(row: Locator): Pattern {
+        val id = requireNotNull(row.getAttribute("id")).removeSuffix("-published")
+        return Pattern.compile("^" + Pattern.quote(id) + "(?:-published)?$")
+    }
+
     private fun openCollectionDeepLink() {
         page.navigate("$webBaseUrl/#/explore/collections")
         waitForCollectionsAnchor(page)
@@ -138,7 +145,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             captureEvidence("collections-unesco-phone")
         }
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
-        val firstUnesco = requireNotNull(unescoRows.first().getAttribute("id"))
+        val firstUnesco = memberIdentity(unescoRows.first())
         val nextUnesco = page.locator("#world-set-more-unesco-heritage")
         // The DOM viewport resizes before Compose lays out its semantics tree.
         // Wait for the phone-width control before scrolling or sending a pointer click.
@@ -178,7 +185,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         }
         val personalFitLens = page.locator("#world-set-personal-fit-unesco-sights")
         assertThat(personalFitLens).isVisible()
-        val firstIconIdBefore = requireNotNull(iconRows.first().getAttribute("id"))
+        val firstIconIdBefore = memberIdentity(iconRows.first())
         val ratedIcon = iconRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         val scorePill = ratedIcon.locator("[id^=world-set-member-personal-fit-]")
         // The curated roster can arrive before its independently verified score snapshot.
@@ -363,7 +370,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("collections-members-phone")
         // Exercise the pager before resizing. A control can be within the browser viewport
         // but clipped by the Compose main list while the responsive layout is settling.
-        val firstPark = requireNotNull(rows.first().getAttribute("id"))
+        val firstPark = memberIdentity(rows.first())
         val nextMembers = page.locator("#collection-more-members")
         val previousMembers = page.locator("#collection-previous-members")
         nextMembers.clickComposeInMainList()
@@ -401,7 +408,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
         assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest"))).hasCount(1)
-        val firstPark = requireNotNull(rows.first().getAttribute("id"))
+        val firstPark = memberIdentity(rows.first())
         val nextMembers = page.locator("#collection-more-members")
         val previousMembers = page.locator("#collection-previous-members")
         var rejectedPath: String? = null
