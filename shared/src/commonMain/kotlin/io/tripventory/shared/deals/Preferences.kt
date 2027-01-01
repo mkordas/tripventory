@@ -14,8 +14,13 @@ data class DealPreferences(
     val digest: Boolean = true,
     val quietStart: Int = 22,
     val quietEnd: Int = 7,
+    val saved: Set<String> = emptySet(),
+    val availability: Availability? = null,
+    val calendarDismissed: Boolean = false,
 ) {
     fun valid(): Boolean {
+        if (saved.size > 500 || saved.any { !it.matches(Regex("[a-zA-Z0-9_-]{1,64}")) } ||
+            availability?.valid() == false) return false
         if (version !in 0..9_000_000_000L || quietStart !in 0..23 || quietEnd !in 0..23 ||
             hidden.size > 500 || hidden.distinct().size != hidden.size ||
             hidden.any { !it.matches(Regex("[A-Z]{2,3}|[0-9a-f-]{36}")) }) return false

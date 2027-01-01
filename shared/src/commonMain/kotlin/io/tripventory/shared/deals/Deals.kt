@@ -7,7 +7,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
-const val DEAL_RANK_VERSION = 2
+const val DEAL_RANK_VERSION = 3
 val pilotOrigins = setOf("KRK", "KTW")
 
 @Serializable
@@ -36,6 +36,7 @@ data class Deal(
     val destinationCity: String? = null,
     val countryId: String? = null, val island: Boolean? = null, val continent: String? = null,
     val clubEvidence: ClubEvidence? = null,
+    val originZoneId: String? = null,
 ) {
     val origin get() = outbound.first().from
     val destination get() = outbound.last().to
@@ -83,7 +84,7 @@ enum class Order { MATCH, PRICE, DATE }
 data class DealHistory(
     val countries: Set<String>? = null, val airports: Set<String>? = null,
     val places: Set<String>? = null, val wanted: Set<String> = emptySet(),
-    val hidden: Set<String> = emptySet(),
+    val hidden: Set<String> = emptySet(), val saved: Set<String> = emptySet(),
 )
 
 @Serializable
@@ -97,6 +98,8 @@ data class DealFilter(
     val islandsOnly: Boolean = false, val continents: Set<String> = emptySet(),
     val startDate: String? = null, val endDate: String? = null,
     val connectionsOnly: Boolean = false,
+    val wholeTrip: Boolean = false, val leave: Leave = Leave.ANY,
+    val charterOnly: Boolean = false, val savedOnly: Boolean = false,
     val budgetCurrency: String? = null, val budgetMajor: Long? = null,
 ) {
     fun withBudget(amount: Long?, fx: DealFx) = copy(
@@ -111,17 +114,38 @@ data class DealFilter(
         return copy(budget = if (budgetCurrency == fx.currency) fx.groszForBudget(budgetMajor) else 0L)
     }
 
-    fun select(rows: List<Deal>, now: Instant, history: DealHistory = DealHistory()): List<Deal> {
+    fun select(rows: List<Deal>, now: Instant, history: DealHistory = DealHistory(),
+               availability: AvailabilityIndex? = null, limits: Map<String,Limit> = emptyMap()): List<Deal> {
+        val fits = mutableMapOf<String, Fit>()
+        fun matchesTime(d: Deal): Boolean {
+            if (availability == null && !wholeTrip) return leave == Leave.ANY
+            val fit = availability?.evaluate(d)
+            if (availability != null && fit == null || fit?.blocked == true) return false
+            if (fit != null) fits[d.id] = fit
+            if (wholeTrip) {
+                if (!d.roundTrip || fit == null) return false
+                val zone = DealZone(fit.zoneId)
+                val first = zone.local(fit.trip.start).date.toString()
+                val last = zone.local(Instant.fromEpochSeconds(fit.trip.end.epochSeconds,fit.trip.end.nanosecondsOfSecond.toLong()-1)).date.toString()
+                if (startDate != null && first < startDate || endDate != null && last > endDate) return false
+            }
+            return when (leave) {
+                Leave.ANY -> true
+                Leave.NONE -> fit?.workMinutes?.isEmpty() == true
+                Leave.ONE -> (fit?.workMinutes?.size ?: 2) <= 1
+                Leave.LONG_WEEKEND -> fit?.longWeekend == true
+            }
+        }
         fun country(d: Deal) = history.countries?.contains(d.country) == false
         fun airport(d: Deal) = history.airports?.contains(d.destination) == false
         fun place(d: Deal) = d.placeId != null && history.places?.contains(d.placeId) == false
-        fun saved(d: Deal) = d.placeId != null && d.placeId in history.wanted
+        fun saved(d: Deal) = d.id in history.saved
         fun score(d: Deal): Int {
-            val cap = budget ?: 0L
+            val cap = budget ?: limits[d.region]?.let { if (d.roundTrip) it.rt else it.ow } ?: 0L
             val price = d.price(wdc)!!
-            return (if (price >= cap) 0 else ((cap - price) / (cap / 40).coerceAtLeast(1)).coerceAtMost(40).toInt()) +
+            return (if (price >= cap) 0 else ((cap - price) * 40 / cap).toInt()) +
                 (if (country(d)) 20 else 0) + (if (place(d)) 15 else 0) + (if (airport(d)) 10 else 0) +
-                (10 - 5 * d.stops).coerceAtLeast(0) + (if (saved(d)) 5 else 0)
+                (10 - 5 * d.stops).coerceAtLeast(0) + (if (d.placeId in history.wanted) 5 else 0) - (if (fits[d.id]?.flexible == true) 15 else 0)
         }
         val comparator = when (order) {
             Order.MATCH -> compareByDescending<Deal> { score(it) }
@@ -134,7 +158,8 @@ data class DealFilter(
                 (d.price(wdc) ?: return@filter false) > (budget ?: Long.MAX_VALUE)) return@filter false
             val departure = d.outbound.first().localStart.date
             val nights = d.inbound.firstOrNull()?.let { d.outbound.last().localEnd.date.daysUntil(it.localStart.date) }
-            (startDate == null || departure.toString() >= startDate) &&
+            matchesTime(d) && (!savedOnly || saved(d)) && (!charterOnly || d.charter) &&
+                (startDate == null || departure.toString() >= startDate) &&
                 (endDate == null || departure.toString() <= endDate) &&
                 (!connectionsOnly || d.stops > 0) && (!islandsOnly || d.island == true) &&
                 (continents.isEmpty() || d.continent in continents) &&
@@ -170,4 +195,4 @@ fun Deal.qualifyingFares(policy: RadarPolicy): Deal? {
 }
 
 @Serializable
-data class DealPage(val rows: List<Deal>, val status: String, val next: String? = null)
+data class DealPage(val rows: List<Deal>, val status: String, val next: String? = null, val limits: Map<String,Limit> = emptyMap(), val calendarEnabled: Boolean = false)
