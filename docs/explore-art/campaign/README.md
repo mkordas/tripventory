@@ -49,7 +49,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 37 | TV-876 | unesco-cultural/23 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-876.md) |
 | 38 | TV-877 | unesco-cultural/24 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-877.md) |
 | 39 | TV-878 | unesco-cultural/25 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-878.md) |
-| 40 | TV-879 | unesco-cultural/26 | 39 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-879.md) |
+| 40 | TV-879 | unesco-cultural/26 | 39 | 39 | 39 | 39 | 1 | [Awaiting owner review](../../implementation/status/TV-879.md) |
 
 TV-901 remains open until all 40 shards pass the final audit. At G5-02 preparation, TV-817 PRs #1261 and #1267 had merged and #1268 remained open. The ledger’s publication flag refers to release packaging. The draft PR is the review channel. Preserve the approved release pack until the publication gate passes.
 
@@ -586,4 +586,11 @@ Factual reinspection confirmed the dark gun barrels in the restored Fort Charles
 
 ## TV-879
 
-Preparing 38 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/f9fbd3fd1f5a594bdafa4defa21cfcfe31258f99) adds 38 drawings with 80 source citations. Queued for combined G5 review.
+
+- [app](40/app.png) · [comparison-1](40/comparison-1.png) · [comparison-2](40/comparison-2.png) · [comparison-3](40/comparison-3.png) · [dark-1](40/dark-1.png) · [dark-2](40/dark-2.png) · [dark-3](40/dark-3.png) · [detail](40/detail.png) · [map](40/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/26) cover 41 blind answers. The first reviewer matched 35 of 38 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/26/contact-sheet.png) has SHA-256 `db76e7266feabea0cab5c476f9309d7df06393688f0e915333f00f42d62f6ec2`. The preview uses 43,102 bytes plus a 905-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 1468 keys and opens 171 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv879-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Kept Machu Picchu unchanged. Revised Puebla's forecourt, the shallow Hospicio Cabañas dome, Portobelo's wooded backdrop and the vaulted crest of Dieste's church after factual comparison. G4 missed three of the 38 new drawings. A second independent reviewer recognized the oblique balconies in Lima, two excavated chambers at Joya de Cerén and the bridge and gateway of Colonia del Sacramento. The prior misses remain in the evidence. All 39 earlier shards passed. The JVM preview loaded 1,468 keys and exercised 171 map and detail pairs, including the Barragán house, Teotihuacan, Chankillo and the Nazca Lines.
