@@ -60,7 +60,7 @@ internal val FINGERPRINT_MATERIALS = listOf(
 /** Everything here is drawn on this device by the renderer of the screen; the preview is the file at a smaller size. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun FingerprintShare(piece: TravelFingerprint) {
+internal fun FingerprintShare(piece: TravelFingerprint, stillAuthorized: () -> Boolean) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val exportMeasurer = rememberTextMeasurer(cacheSize = 8)
@@ -75,12 +75,12 @@ internal fun FingerprintShare(piece: TravelFingerprint) {
     fun choose(next: FingerprintPosterSpec) { spec = next; loop = false; status = null }
 
     fun deliver(name: String, type: String, share: Boolean, done: String, make: suspend () -> ByteArray?) {
-        if (working) return
+        if (working || !stillAuthorized()) return
         working = true; status = UiTextFingerprint.SHARE_PREPARING
         scope.launch {
             status = try {
                 val bytes = make()
-                if (bytes != null && save(name, type, bytes, share)) done else UiTextFingerprint.SHARE_FAILED
+                if (bytes != null && stillAuthorized() && save(name, type, bytes, share)) done else UiTextFingerprint.SHARE_FAILED
             } catch (e: CancellationException) { throw e } catch (_: Exception) { UiTextFingerprint.SHARE_FAILED } finally { working = false }
         }
     }

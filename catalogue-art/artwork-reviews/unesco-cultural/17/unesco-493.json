@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-493",
+    "svgSha256": "f3f112cce692eb770f7fb85d58798b94dd689d053209d681a69a2283ec897315",
+    "placeSha256": "6bd178a9df29cf42916eaf82ec41c5315ff1724700a40f7efc2c6c5d9a73c816",
+    "briefSha256": "83bd9ffd02e64d7579403ce352271b75d4dd0056f07a2860c2a8746f40ec481a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8a112e4ea3aefc7e305fb2c6d0f25467ef35b64b76840ec262439c79fd81c78c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7359601449275361,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8227272727272728,
+        "nearestArtKey": "sight-senso-ji",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "twin round towers flanking a narrow arch",
+            "overhanging crenellated crowns on rows of corbels",
+            "pointed relief panel above the entrance"
+        ],
+        "notes": "Two round towers with overhanging battlements and rows of corbels flank a narrow arch topped by a pointed relief panel.",
+        "inputBinding": [
+            "f3f112cce692eb770f7fb85d58798b94dd689d053209d681a69a2283ec897315",
+            "6bd178a9df29cf42916eaf82ec41c5315ff1724700a40f7efc2c6c5d9a73c816",
+            "83bd9ffd02e64d7579403ce352271b75d4dd0056f07a2860c2a8746f40ec481a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8a112e4ea3aefc7e305fb2c6d0f25467ef35b64b76840ec262439c79fd81c78c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Medieval City of Rhodes",
+                    "Oia, Santorini",
+                    "Pythagoreion and Heraion of Samos",
+                    "Delos",
+                    "The Historic Centre (Chorá) with the Monastery of Saint-John the Theologian and the Cave of the Apocalypse on the Island of Pátmos"
+                ],
+                "selectedCandidate": "Medieval City of Rhodes",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "Medieval City of Rhodes",
+                "inputBinding": [
+                    "f3f112cce692eb770f7fb85d58798b94dd689d053209d681a69a2283ec897315",
+                    "6bd178a9df29cf42916eaf82ec41c5315ff1724700a40f7efc2c6c5d9a73c816",
+                    "83bd9ffd02e64d7579403ce352271b75d4dd0056f07a2860c2a8746f40ec481a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8a112e4ea3aefc7e305fb2c6d0f25467ef35b64b76840ec262439c79fd81c78c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4b8064912b550244fec5af820b4a761e9093db5f65ecb9214441f098e04553b1"
+            }
+        ]
+    }
+}

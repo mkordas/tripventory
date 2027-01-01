@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-brandenburg-gate",
+    "svgSha256": "42bf9330caadd8975381ff62cb10386679770334a200611710e839601dca3836",
+    "placeSha256": "62a5a3128b36af882dda428b242e4515d0e1f53e451d5efad85e84cca8b4cbb8",
+    "briefSha256": "c4380d63ce99de55c9b64934677842ffb372c15c16803ea45d63b3493c64f5a2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "643eff8917da7b916f24bd0e8bba4317737f755ce5f69345d100b0bfad15975d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/med5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6113636363636363,
+        "nearestArtKey": "sight-masai-mara",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "six-column gateway with a quadriga crowning the flat attic",
+            "five openings with a wider central passage"
+        ],
+        "notes": "Six columns separate five openings with a visibly broader middle passage. The quadriga crowns a flat attic. The four horses are easier to distinguish on the plate.",
+        "inputBinding": [
+            "42bf9330caadd8975381ff62cb10386679770334a200611710e839601dca3836",
+            "62a5a3128b36af882dda428b242e4515d0e1f53e451d5efad85e84cca8b4cbb8",
+            "c4380d63ce99de55c9b64934677842ffb372c15c16803ea45d63b3493c64f5a2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "643eff8917da7b916f24bd0e8bba4317737f755ce5f69345d100b0bfad15975d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Museumsinsel (Museum Island), Berlin",
+                    "Palaces and Parks of Potsdam and Berlin",
+                    "Garden Kingdom of Dessau-Wörlitz",
+                    "Berlin Modernism Housing Estates",
+                    "Brandenburg Gate"
+                ],
+                "selectedCandidate": "Brandenburg Gate",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Brandenburg Gate",
+                "inputBinding": [
+                    "42bf9330caadd8975381ff62cb10386679770334a200611710e839601dca3836",
+                    "62a5a3128b36af882dda428b242e4515d0e1f53e451d5efad85e84cca8b4cbb8",
+                    "c4380d63ce99de55c9b64934677842ffb372c15c16803ea45d63b3493c64f5a2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "643eff8917da7b916f24bd0e8bba4317737f755ce5f69345d100b0bfad15975d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9ece5009f90ff0c6553c804df3f94e3526b443d38f37619282a5ca1d88569fe2"
+            }
+        ]
+    }
+}

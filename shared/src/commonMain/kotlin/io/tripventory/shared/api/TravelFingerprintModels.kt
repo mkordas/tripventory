@@ -42,3 +42,8 @@ data class TravelFingerprintDto(
     val countries: List<TravelFingerprintCountryDto> = emptyList(),
     val countingVersion: String = "",
 )
+
+
+/** Persisted private fingerprint response, replaced durably before any authoritative refusal clears. */
+@Serializable
+data class TravelFingerprintCacheDto(val fetchedAt: String, val result: TravelFingerprintDto)

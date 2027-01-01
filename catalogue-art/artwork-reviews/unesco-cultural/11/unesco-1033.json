@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1033",
+    "svgSha256": "47b31aeb22921e433213b07a9bdcc42c34958438bf06307704c92ab763ee9670",
+    "placeSha256": "fe0f7aa95d3ab4887fd9ac356ab94e07b555754b1c105dbe7319b5c582954f21",
+    "briefSha256": "bc180950a394e45141c8f72b124e40ee0ffb58941627cefad66fe37972095252",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "960e51f9df831fe7f9320346a748bd166c8326f4fb24f6bc432245ed334e1576",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8076923076923077,
+        "nearestArtKey": "unesco-1407",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single tall Gothic south spire",
+            "steep chevron tile roof",
+            "two shorter western towers"
+        ],
+        "notes": "One tall Gothic spire rises on the right, with a pair of shorter western towers facing left. The steep nave roof retains bold repeating chevrons.",
+        "inputBinding": [
+            "47b31aeb22921e433213b07a9bdcc42c34958438bf06307704c92ab763ee9670",
+            "fe0f7aa95d3ab4887fd9ac356ab94e07b555754b1c105dbe7319b5c582954f21",
+            "bc180950a394e45141c8f72b124e40ee0ffb58941627cefad66fe37972095252",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "960e51f9df831fe7f9320346a748bd166c8326f4fb24f6bc432245ed334e1576",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wachau Cultural Landscape",
+                    "Semmering Railway",
+                    "Historic Centre of Vienna",
+                    "Fertö / Neusiedlersee Cultural Landscape",
+                    "Schönbrunn Palace"
+                ],
+                "selectedCandidate": "Historic Centre of Vienna",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Historic Centre of Vienna",
+                "inputBinding": [
+                    "47b31aeb22921e433213b07a9bdcc42c34958438bf06307704c92ab763ee9670",
+                    "fe0f7aa95d3ab4887fd9ac356ab94e07b555754b1c105dbe7319b5c582954f21",
+                    "bc180950a394e45141c8f72b124e40ee0ffb58941627cefad66fe37972095252",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "960e51f9df831fe7f9320346a748bd166c8326f4fb24f6bc432245ed334e1576",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8d8a0af7d2149791858c0e2c289ca382f8749b064697a7f33ece4381727d6f99"
+            }
+        ]
+    }
+}

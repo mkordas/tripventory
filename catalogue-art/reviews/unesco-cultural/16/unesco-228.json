@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-228",
+  "placeSha256": "a8bcf132d2c6614f867808b7930c5b2f6fc713717c5f967e6200fe4cbf869ff9",
+  "briefSha256": "53479d5180692314365ec727e8429e2be68b306381b42569dcca9970d4febd69",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Avignon%2C_Palais_des_Papes_by_JM_Rosier.jpg",
+      "title": "Avignon, Palais des Papes by JM Rosier.jpg",
+      "author": "Jean-Marc Rosier",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Avignon, Palais des Papes by JM Rosier.jpg — Jean-Marc Rosier, CC BY-SA 3.0",
+      "features": [
+        "crenellated square tower at the left of a recessed court",
+        "twin pointed turrets above the entrance",
+        "tall blind arches along the walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MK53831-32_Palais_des_Papes_d%27Avignon.jpg",
+      "title": "MK53831-32 Palais des Papes d'Avignon.jpg",
+      "author": "Martin Kraft",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "MK53831-32 Palais des Papes d'Avignon.jpg — Martin Kraft, CC BY-SA 3.0",
+      "features": [
+        "tall blind arches along the walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

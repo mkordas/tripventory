@@ -315,6 +315,8 @@ if (!iosSimOnly && !jvmOnly) {
                     .filter {
                         it == "index.html" || it == "composeApp.js" || it.endsWith(".wasm") ||
                             it.contains("/files/i18n/") || it.endsWith("/files/country/choices.tsv") ||
+                            it.endsWith("/files/map/world_territories.bin") ||
+                            it.endsWith("/files/map/offline_countries.json") || it.contains("/files/territories/") ||
                             it.contains("/font/inter_") || it.endsWith("/font/atlas_flags.ttf")
                     }.sorted().toList()
                 require("index.html" in assets && "composeApp.js" in assets && assets.any { it.endsWith(".wasm") })

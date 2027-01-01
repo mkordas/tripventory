@@ -68,6 +68,7 @@ import io.tripventory.shared.domain.SavedFlightFilter
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.ui.platform.UriHandler
 import io.tripventory.compose.explore.ExploreStateStore
 import io.tripventory.compose.explore.ExploreSection
@@ -109,7 +110,7 @@ internal fun AppRouteHost(
     dashboardState: DashboardUiState,
     displayLanguage: UiLanguage,
     exploreStore: ExploreStateStore,
-    flightHistoryAvailability: FlightHistoryAvailability,
+    flightHistoryAvailabilityState: State<FlightHistoryAvailability>,
     funnelTelemetry: FunnelTelemetryController,
     briefingAccessAllowed: Boolean,
     briefingMutations: Set<String>,
@@ -162,6 +163,7 @@ internal fun AppRouteHost(
     showQuickCaptureState: MutableState<Boolean>,
     wrappedStudioOpenState: MutableState<Boolean>
 ) {
+    val flightHistoryAvailability by flightHistoryAvailabilityState
     var captureCheckInEntity by captureCheckInEntityState
     var captureFocus by captureFocusState
     var countryPrefsVersion by countryPrefsVersionState
@@ -210,6 +212,14 @@ internal fun AppRouteHost(
         rememberLostToTimeShelf(activeAirportDirectoryApi, accountNamespace)
     } else null
     val selectedDestination = route.destination()
+    // One read: headline, sheet, All time.
+    val overviewLifetime = rememberOverviewLifetime(activeTravelDataApi, readCache, accountNamespace,
+        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
+        listOf(overviewRefreshKey, countryPrefsVersion, overviewVisitRevision))
+    val toggleOverviewSection: (OverviewSection) -> Unit = { section ->
+        overviewPrefs = overviewPrefs.toggled(section)
+        overviewPrefsStore.save(accountNamespace, overviewPrefs)
+    }
     val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
         selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
         googleAuthProvider, googleAccountState)
@@ -480,25 +490,18 @@ internal fun AppRouteHost(
                 io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
             val overviewAirportRankingVisible = !isFirstRunOverview && !showFirstAtlasFirst
             val showOverviewFingerprint = !isFirstRunOverview && overviewPrefs.showTravelFingerprint
-            val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
-                (if (dashboardOverviewPanelVisible(dashboardState, disconnected)) 1 else 0) +
-                (if (!isFirstRunOverview) 1 else 0) +
-                (if (showOverviewFingerprint) 1 else 0) +
-                (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0) +
-                (if (overviewAirportRankingVisible) 1 else 0)
+            val overviewItemsBeforeWidgets = overviewAnchorOffset(chrome.showGlobalHeader,
+                dashboardOverviewPanelVisible(dashboardState, disconnected), !isFirstRunOverview,
+                showOverviewFingerprint, !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, overviewAirportRankingVisible)
             val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 rememberOverviewLedgerDemand(route, mainListState, accountNamespace)
             } else false
             val overviewAnchorModifier = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             } else Modifier
-            // The browser accessibility scroller keeps its own native scroll offset and
-            // last-applied Compose position. Reusing its node for Overview and a detail
-            // route can reset only the native offset while leaving the restored canvas
-            // unchanged. Give the two surfaces independent composition identities, but
-            // keep their LazyListState and navigation gesture guards outside this boundary.
-            // Retain saveable disclosures and nested lazy-item state on both surfaces;
-            // the holder itself belongs exclusively to this account.
+            // Browser Overview/detail scrollers need separate composition identities:
+            // a reused native offset can disagree with the restored canvas. Keep shared
+            // LazyListState and gestures outside; retain saveable items per account.
             androidx.compose.runtime.key(accountNamespace) {
             val scrollSurfaceState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             val scrollSurface = if (route == AppRoute.Overview || !platformNeedsOverviewSemanticsRebind()) "overview" else "other"
@@ -542,7 +545,10 @@ internal fun AppRouteHost(
                         }
           if (isOverviewPage && route !is AppRoute.TravelStory && !isFirstRunOverview) {
                             // The welcome hero already shows the tagline.
-                            if (!showFirstAtlasFirst) io.tripventory.compose.wrapped.OverviewTitle {
+                            if (!showFirstAtlasFirst) io.tripventory.compose.wrapped.OverviewTitle(
+                                headline = if (dashboardState.summary?.isGenuinelyEmpty == false) overviewHeadline(strings, overviewLifetime, compact = !expandedLayout).orEmpty() else null,
+                                edit = { OverviewSectionMenu(overviewPrefs, toggleOverviewSection) },
+                            ) {
                                 if (route != AppRoute.Trash) {
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
                                         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
@@ -636,12 +642,11 @@ internal fun AppRouteHost(
                   sectionPrefs = overviewPrefs,
                   onVisitsChanged = { overviewVisitRevision++ },
                   funnelTelemetry = funnelTelemetry,
-                  onToggleSection = { section ->
-                      overviewPrefs = overviewPrefs.toggled(section)
-                      overviewPrefsStore.save(accountNamespace, overviewPrefs)
-                  },
+                  onToggleSection = toggleOverviewSection,
                   placeCatalogue = placeCatalogue,
-                  onOpenMarginNoteRoute = { navigate(it) }
+                  onOpenMarginNoteRoute = { navigate(it) },
+                  lifetime = overviewLifetime,
+                  emptyAccount = dashboardState.summary?.isGenuinelyEmpty == true, onCapture = { showQuickCapture = true },
               )
           }
           overviewFingerprint(showOverviewFingerprint)
@@ -748,7 +753,7 @@ internal fun AppRouteHost(
                 } else if (flightHistory != null) {
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
-                        FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
+                        FlightHistoryHeader(state.savedFlights, flightHistoryAvailabilityState, showFlightEditor, showFlightTools, strings,
                             onRetry = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
                             onAddOrClose = {
                                 focus.clearFocus(force = true)

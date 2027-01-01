@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-422",
+  "placeSha256": "73972db2322b1a607f4cf8f8e3eba584ba0944d1af5480f464f5183306aacc64",
+  "briefSha256": "903d232ad8eb2011e3a84a710908843594bdbecf306583b14ebd27ebd4026aec",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cat_Bells_and_Friars_Crag.jpg",
+      "title": "Cat Bells and Friars Crag.jpg",
+      "author": "Mick Knapton at en.wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cat Bells and Friars Crag.jpg — Mick Knapton at en.wikipedia, CC BY-SA 3.0",
+      "features": [
+        "two uneven summits along the Cat Bells ridge",
+        "wooded promontory at right",
+        "reflection in the lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Catbells_and_Friars_Crag_-_geograph.org.uk_-_3634667.jpg",
+      "title": "Catbells and Friars Crag - geograph.org.uk - 3634667.jpg",
+      "author": "Chris Denny",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Catbells and Friars Crag - geograph.org.uk - 3634667.jpg — Chris Denny, CC BY-SA 2.0",
+      "features": [
+        "two uneven summits along the Cat Bells ridge",
+        "wooded promontory at right",
+        "reflection in the lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

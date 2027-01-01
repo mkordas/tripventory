@@ -213,6 +213,7 @@ internal fun overviewAirportCounts(flightRead: CountryFlightOverview, period: An
             // The full reader's effective range starts at the earliest dated endpoint,
             // so no known endpoint can start earlier than that bound.
             is AnalyticsPeriod.Through -> end.year <= period.year
+            is AnalyticsPeriod.Range -> start.toKotlinLocalDate() >= period.from && end.toKotlinLocalDate() <= period.to
             else -> error("Unsupported Overview period")
         }
         if (inside) movements[id] = (movements[id] ?: 0) + 1

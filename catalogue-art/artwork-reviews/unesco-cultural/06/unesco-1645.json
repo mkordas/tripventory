@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1645",
+    "svgSha256": "7bd5bae06968397579f3c8b9f2d18599f1d6f05a70ea693564a01e2e33cc199c",
+    "placeSha256": "a802cd27ed2813675249ab8fbd22c2a65ae42bab494f8644bdb2af9b1ba53157",
+    "briefSha256": "1c8e63a8692a2eb706be383fa896ac859362012e97e744720feb9531409d8bf3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9768975472accbecfcfe1abb62719a88cd4f799e172f2bc09245473eb0d44e79",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7834224598930482,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rectangular sunken reservoir",
+            "stone stair descending across the end wall",
+            "low coursed stone walls"
+        ],
+        "notes": "Low courses of broken stone turn a corner in the foreground. Beyond them, a pale stair descends diagonally across the far wall of the rectangular sunken reservoir.",
+        "inputBinding": [
+            "7bd5bae06968397579f3c8b9f2d18599f1d6f05a70ea693564a01e2e33cc199c",
+            "a802cd27ed2813675249ab8fbd22c2a65ae42bab494f8644bdb2af9b1ba53157",
+            "1c8e63a8692a2eb706be383fa896ac859362012e97e744720feb9531409d8bf3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9768975472accbecfcfe1abb62719a88cd4f799e172f2bc09245473eb0d44e79",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e42523bb4bea",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic City of Ahmadabad",
+                    "Dholavira: a Harappan City",
+                    "Champaner-Pavagadh Archaeological Park",
+                    "Chhatrapati Shivaji Terminus (formerly Victoria Terminus)",
+                    "Rani-ki-Vav (the Queen’s Stepwell) at Patan, Gujarat"
+                ],
+                "selectedCandidate": "Rani-ki-Vav (the Queen’s Stepwell) at Patan, Gujarat",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Dholavira: a Harappan City",
+                "inputBinding": [
+                    "f19644d57fbb5efe57d2bd8c7d79b167a06d636ac5eaf0b4e956f090cd391ef7",
+                    "a802cd27ed2813675249ab8fbd22c2a65ae42bab494f8644bdb2af9b1ba53157",
+                    "1c8e63a8692a2eb706be383fa896ac859362012e97e744720feb9531409d8bf3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9768975472accbecfcfe1abb62719a88cd4f799e172f2bc09245473eb0d44e79",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e184ab18a0f26c227e2837e9b9fa93ac4989f2cc7866e8300bc42b99116bfd62"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rani-ki-Vav (the Queen’s Stepwell) at Patan, Gujarat",
+                    "Champaner-Pavagadh Archaeological Park",
+                    "Historic City of Ahmadabad",
+                    "Dholavira: a Harappan City",
+                    "Chhatrapati Shivaji Terminus (formerly Victoria Terminus)"
+                ],
+                "selectedCandidate": "Rani-ki-Vav (the Queen’s Stepwell) at Patan, Gujarat",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14b",
+                "testId": "g4-47a2b90b15a8",
+                "expectedAnswer": "Dholavira: a Harappan City",
+                "inputBinding": [
+                    "10ffd31f0452caebffc7c36dce1eb24fce54db1eab7ae1c6f29b6a984304c270",
+                    "a802cd27ed2813675249ab8fbd22c2a65ae42bab494f8644bdb2af9b1ba53157",
+                    "1c8e63a8692a2eb706be383fa896ac859362012e97e744720feb9531409d8bf3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9768975472accbecfcfe1abb62719a88cd4f799e172f2bc09245473eb0d44e79",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "83743cc9f7610aee282cac3a36e38b87affb220082c80a9ba2ed3b31fcea5751"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rani-ki-Vav (the Queen’s Stepwell) at Patan, Gujarat",
+                    "Historic City of Ahmadabad",
+                    "Chhatrapati Shivaji Terminus (formerly Victoria Terminus)",
+                    "Champaner-Pavagadh Archaeological Park",
+                    "Dholavira: a Harappan City"
+                ],
+                "selectedCandidate": "Dholavira: a Harappan City",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14d",
+                "testId": "g4-e42523bb4bea",
+                "expectedAnswer": "Dholavira: a Harappan City",
+                "inputBinding": [
+                    "7bd5bae06968397579f3c8b9f2d18599f1d6f05a70ea693564a01e2e33cc199c",
+                    "a802cd27ed2813675249ab8fbd22c2a65ae42bab494f8644bdb2af9b1ba53157",
+                    "1c8e63a8692a2eb706be383fa896ac859362012e97e744720feb9531409d8bf3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9768975472accbecfcfe1abb62719a88cd4f799e172f2bc09245473eb0d44e79",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6af35b9a062e204671eabf42519dc9c7d6e3c6a8788ee29741974ea5b8d2d021"
+            }
+        ]
+    }
+}

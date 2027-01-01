@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1209",
+  "placeSha256": "d2a7fde0e2f380e68eb71c5b6d50c57639448aee8fb20b3c8b4f423a8002ff65",
+  "briefSha256": "25f637c3388380ce7450aaad7dab745e62a9097ed12d7c615b38bbf25963ad47",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1209-001",
+    "rationale": "Zona nucleo 01, Valle de Tequila y Amatitán — The repeated crowns draw the eye across the cultivated valley."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paisaje_agavero_de_Jose_Cuervo_en_Tequila%2C_Jalisco.jpg",
+      "title": "Paisaje agavero de Jose Cuervo en Tequila, Jalisco.jpg",
+      "author": "T2O media México",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Paisaje agavero de Jose Cuervo en Tequila, Jalisco.jpg — T2O media México, CC BY-SA 4.0",
+      "features": [
+        "parallel planting rows crossing a dirt track in perspective",
+        "low distant hill line"
+      ],
+      "representativeComponent": "Zona nucleo 01, Valle de Tequila y Amatitán",
+      "componentScope": "COMPONENT",
+      "componentRef": "1209-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Campo_y_cerro.jpg",
+      "title": "Campo y cerro.jpg",
+      "author": "Thomassin Mickaël",
+      "licence": "CC BY 2.0",
+      "attribution": "Campo y cerro.jpg — Thomassin Mickaël, CC BY 2.0",
+      "features": [
+        "large blue agave rosette of pointed blades",
+        "low distant hill line"
+      ],
+      "representativeComponent": "Zona nucleo 01, Valle de Tequila y Amatitán",
+      "componentScope": "COMPONENT",
+      "componentRef": "1209-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Agave_tequila.jpg",
+      "title": "Agave tequila.jpg",
+      "author": "Hispanoamerikano",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Agave tequila.jpg — Hispanoamerikano, CC BY-SA 4.0",
+      "features": [
+        "large blue agave rosette of pointed blades"
+      ],
+      "representativeComponent": "Zona nucleo 01, Valle de Tequila y Amatitán",
+      "componentScope": "COMPONENT",
+      "componentRef": "1209-001"
+    }
+  ]
+}

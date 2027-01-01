@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1498",
+  "placeSha256": "ce348571fe1ddcf3d25e40741ef4397c28ef8096f30ff39c5e18eb2bf725a1ab",
+  "briefSha256": "8037e8078922660c31f4e14136bd2999fc1be3e92537d70af4f66dd5d2d73a82",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1498-004",
+    "rationale": "Dosan-seowon (1498-004) — A raised porch opens towards the wooded hillside at Dosan-seowon."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dosanseowon3.jpg",
+      "title": "Dosanseowon3.jpg",
+      "author": "Uriah923 at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Dosanseowon3.jpg — Uriah923 at English Wikipedia, Public Domain",
+      "features": [
+        "open veranda turning a corner",
+        "timber posts and low railing",
+        "sweeping tiled roof"
+      ],
+      "representativeComponent": "Dosan-seowon (1498-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1498-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dosanseowon1.jpg",
+      "title": "Dosanseowon1.jpg",
+      "author": "Uriah923 at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Dosanseowon1.jpg — Uriah923 at English Wikipedia, Public Domain",
+      "features": [
+        "sweeping tiled roof"
+      ],
+      "representativeComponent": "Dosan-seowon (1498-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1498-004"
+    }
+  ]
+}

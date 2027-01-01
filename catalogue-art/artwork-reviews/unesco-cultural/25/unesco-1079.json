@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1079",
+    "svgSha256": "7a230fb3fe9d8332168b335a2e4d0995af22f9ed38dcf8c24c1ed9edfa7a4c07",
+    "placeSha256": "3e20b68324128ccede784b2764a1e9606a2d3907c113b402e8b98684cdbeaccd",
+    "briefSha256": "6641ab31bdf001b57a6f4e3d485cbdd6accf3fdf1665ba87d197ef59f3f6e212",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7b41535ea8c8c93ee47619bbc1ec6dcc7336c08973fdc61bfddac14c51bb5b52",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8005952380952381,
+        "nearestArtKey": "unesco-271",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "scalloped relief façade with diamond window below round clock",
+            "one tiered bell tower on the left",
+            "arched central portal"
+        ],
+        "notes": "A round clock above a diamond opening and arched portal marks the scalloped facade. The single tiered tower stands on the left.",
+        "inputBinding": [
+            "7a230fb3fe9d8332168b335a2e4d0995af22f9ed38dcf8c24c1ed9edfa7a4c07",
+            "3e20b68324128ccede784b2764a1e9606a2d3907c113b402e8b98684cdbeaccd",
+            "6641ab31bdf001b57a6f4e3d485cbdd6accf3fdf1665ba87d197ef59f3f6e212",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7b41535ea8c8c93ee47619bbc1ec6dcc7336c08973fdc61bfddac14c51bb5b52",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single high arcade on slender masonry piers",
+                    "pink neo-Gothic San Miguel church spires with central tall pinnacled tower",
+                    "broad stepped Pyramid of the Sun",
+                    "scalloped relief façade with diamond window below round clock",
+                    "long Querétaro stone aqueduct arches"
+                ],
+                "selectedCandidate": "scalloped relief façade with diamond window below round clock",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "scalloped relief façade with diamond window below round clock",
+                "inputBinding": [
+                    "7a230fb3fe9d8332168b335a2e4d0995af22f9ed38dcf8c24c1ed9edfa7a4c07",
+                    "3e20b68324128ccede784b2764a1e9606a2d3907c113b402e8b98684cdbeaccd",
+                    "6641ab31bdf001b57a6f4e3d485cbdd6accf3fdf1665ba87d197ef59f3f6e212",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7b41535ea8c8c93ee47619bbc1ec6dcc7336c08973fdc61bfddac14c51bb5b52",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "603d23d8aa3c1d878437b463f349f85ea4174c47855eb9b12cc55919aaf9b2b1"
+            }
+        ]
+    }
+}

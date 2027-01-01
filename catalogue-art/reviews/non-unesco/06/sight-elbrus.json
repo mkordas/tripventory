@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-elbrus",
+  "placeSha256": "dec0b7de8effa5597358ab1d1ae4cd2262e5df2c2381f802bab3dc4969fa11b2",
+  "briefSha256": "3fda27a7f697c0b85869ac329bb3764f1bc738e011f37568077b5729e0cd7495",
+  "author": "Codex /root/peaks6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Elbrus_south_route_%28en%29.jpg",
+      "title": "Elbrus south route (en).jpg",
+      "author": "Dmitry A. Mottl",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Elbrus south route (en).jpg — Dmitry A. Mottl, CC BY-SA 4.0",
+      "features": [
+        "two rounded snow-covered summits",
+        "broad glaciated flanks",
+        "dark exposed lower ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Elbrus_%28cropped%29.jpg",
+      "title": "Mount Elbrus (cropped).jpg",
+      "author": "Aleksandr Markin",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Mount Elbrus (cropped).jpg — Aleksandr Markin, CC BY-SA 2.0",
+      "features": [
+        "two rounded snow-covered summits",
+        "broad glaciated flanks",
+        "dark exposed lower ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

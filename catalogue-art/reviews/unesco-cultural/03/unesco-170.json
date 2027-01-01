@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-170",
+  "placeSha256": "a3b203e92f6b1866ff24953cb60ec09718a547601eab77a66735dcb39dff5442",
+  "briefSha256": "b2a253fc151db240b11160e28749d96cb881632c4bb9a4f0fb5717ccb2f9449b",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "170-001",
+    "rationale": "Fès El Bali (170-001) — Pale and red-brown basins pack the space between the courtyard buildings."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chouara_Tannery_-_154_-_Marokko_Handybilder_2018_-_Fes_%2827347707917%29.jpg",
+      "title": "Chouara Tannery - 154 - Marokko Handybilder 2018 - Fes (27347707917).jpg",
+      "author": "Uwe Brodrecht",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Chouara Tannery - 154 - Marokko Handybilder 2018 - Fes (27347707917).jpg — Uwe Brodrecht, CC BY-SA 2.0",
+      "features": [
+        "dense round tanning vats",
+        "straight narrow dividing aisles",
+        "pale flat-roofed buildings"
+      ],
+      "representativeComponent": "Fès El Bali (170-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "170-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Leather_tanning%2C_Fes.jpg",
+      "title": "Leather tanning, Fes.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Leather tanning, Fes.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "dense round tanning vats",
+        "straight narrow dividing aisles"
+      ],
+      "representativeComponent": "Fès El Bali (170-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "170-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chouara_Tannery_-_156_-_Marokko_Handybilder_2018_-_Fes_%2841497450044%29.jpg",
+      "title": "Chouara Tannery - 156 - Marokko Handybilder 2018 - Fes (41497450044).jpg",
+      "author": "Uwe Brodrecht",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Chouara Tannery - 156 - Marokko Handybilder 2018 - Fes (41497450044).jpg — Uwe Brodrecht, CC BY-SA 2.0",
+      "features": [
+        "dense round tanning vats",
+        "straight narrow dividing aisles"
+      ],
+      "representativeComponent": "Fès El Bali (170-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "170-001"
+    }
+  ]
+}

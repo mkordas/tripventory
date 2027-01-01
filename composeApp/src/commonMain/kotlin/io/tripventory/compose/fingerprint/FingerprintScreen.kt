@@ -86,20 +86,21 @@ private const val SCRUB = 1000
 @Composable
 internal fun TravelFingerprintScreen(modifier: Modifier = Modifier) {
     val host = LocalTravelFingerprint.current ?: return
+    val authorized = host.observeAuthorization()
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     fun back() { focus.clearFocus(force = true); host.navigate(AppRoute.Overview) }
     DisposableEffect(host) { onDispose { host.view.focusOn(-1); host.view.seek(1f); host.view.reset() } }
     Box(modifier.fillMaxSize().testTag("travel-fingerprint-screen")
         .onKeyEvent { if (it.type == KeyEventType.KeyDown && it.key == Key.Escape) { back(); true } else false }.safeDrawingPadding()) {
-        val piece = host.piece
+        val piece = host.piece.takeIf { authorized }
         if (piece != null && piece.size > 0) Piece(host, piece, ::back)
         else Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             StudioIconAction(Icons.AutoMirrored.Filled.ArrowBack, strings.text(UiTextFingerprint.BACK), "travel-fingerprint-back", ::back)
             Text(strings.text(UiTextFingerprint.TITLE), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             when {
-                host.source?.countries?.isEmpty() == true -> Text(strings.text(UiTextFingerprint.EMPTY), modifier = Modifier.testTag("travel-fingerprint-empty"))
-                host.loading || host.source != null -> LoadingState(tag = "travel-fingerprint-loading")
+                authorized && host.source?.countries?.isEmpty() == true -> Text(strings.text(UiTextFingerprint.EMPTY), modifier = Modifier.testTag("travel-fingerprint-empty"))
+                host.loading || authorized && host.source != null -> LoadingState(tag = "travel-fingerprint-loading")
                 else -> FingerprintFailure(host)
             }
         }
@@ -155,7 +156,7 @@ private fun Piece(host: TravelFingerprintHost, piece: TravelFingerprint, onBack:
     fun Below(wide: Boolean) {
         val chosen = view.focus
         if (chosen >= 0) Info(piece, chosen, { view.focusOn(-1) }, ::step)
-        if (panel == Panel.SHARE) FingerprintShare(piece)
+        if (panel == Panel.SHARE) FingerprintShare(piece, stillAuthorized = { host.canExport(piece) })
         else if (chosen < 0 || wide) {
             host.latest?.let { FingerprintNewsText(host, piece, it, Alignment.CenterHorizontally) }
             Timeline(host, piece)

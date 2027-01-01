@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1113",
+    "svgSha256": "d20b5465b91cbb9498aa075612b7f6e9a6c1cc25a7d0918c336ef95243038939",
+    "placeSha256": "b3942976160ecca55f69173b05d828f27d46e39150aaba71ccccf6318734a184",
+    "briefSha256": "590dcb55544572b7579d0a9a100160582568ddedbc8aa51c626222368070fe05",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "78c697fb38efd5d489dcd6a2f613f7bc74d61f1d02728982db25aa700b7d35f0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.82560706401766,
+        "nearestArtKey": "sight-niagara-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "round earth house with an open ring of tiled eaves",
+            "small high windows around a framed portal",
+            "nested roofs in the courtyard"
+        ],
+        "notes": "An open ring of tiled eaves reveals nested courtyard roofs. Small windows sit high in the round earth wall on both sides of the framed entrance.",
+        "inputBinding": [
+            "d20b5465b91cbb9498aa075612b7f6e9a6c1cc25a7d0918c336ef95243038939",
+            "b3942976160ecca55f69173b05d828f27d46e39150aaba71ccccf6318734a184",
+            "590dcb55544572b7579d0a9a100160582568ddedbc8aa51c626222368070fe05",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "78c697fb38efd5d489dcd6a2f613f7bc74d61f1d02728982db25aa700b7d35f0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "round earth house with an open ring of tiled eaves",
+                    "long stone Luoyang Bridge deck on repeated piers",
+                    "winding Nine-Bend River between steep rounded rock cliffs",
+                    "tall square diaolou with a projecting rooftop balcony",
+                    "domed mansion on a windowed polygonal drum"
+                ],
+                "selectedCandidate": "round earth house with an open ring of tiled eaves",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "round earth house with an open ring of tiled eaves",
+                "inputBinding": [
+                    "d20b5465b91cbb9498aa075612b7f6e9a6c1cc25a7d0918c336ef95243038939",
+                    "b3942976160ecca55f69173b05d828f27d46e39150aaba71ccccf6318734a184",
+                    "590dcb55544572b7579d0a9a100160582568ddedbc8aa51c626222368070fe05",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "78c697fb38efd5d489dcd6a2f613f7bc74d61f1d02728982db25aa700b7d35f0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "084c1ddc6f1ad06399231b3fa048810b1031da9d507e7dd2c8880e99913376f5"
+            }
+        ]
+    }
+}

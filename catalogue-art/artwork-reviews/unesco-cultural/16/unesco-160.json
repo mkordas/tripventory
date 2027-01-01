@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-160",
+    "svgSha256": "0d7b21ea29e0d6308a455e8af9832e950975ff0e1b9c51ca15654435f563604a",
+    "placeSha256": "d8e982cbfa7cb6ffb2c341555f9afbc4ebf7b405ce1f54afe7e76e5c4acb2d4c",
+    "briefSha256": "ffe7a343fb1b90fc7633cdc089763f4bcef1bdeb4f8e10638a041b7281e43ffe",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0dc735ee780b398f5b20fbab56faa52280949d2c1cdaeccf7fd562684a875d3d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7769423558897243,
+        "nearestArtKey": "sight-schonbrunn",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired horseshoe flights curling around an arched opening",
+            "raised central doorway",
+            "palace walls with tall window bays"
+        ],
+        "notes": "Twin stair flights curl around the lower arch and meet at the raised central door. Tall window bays flank the landing.",
+        "inputBinding": [
+            "0d7b21ea29e0d6308a455e8af9832e950975ff0e1b9c51ca15654435f563604a",
+            "d8e982cbfa7cb6ffb2c341555f9afbc4ebf7b405ce1f54afe7e76e5c4acb2d4c",
+            "ffe7a343fb1b90fc7633cdc089763f4bcef1bdeb4f8e10638a041b7281e43ffe",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0dc735ee780b398f5b20fbab56faa52280949d2c1cdaeccf7fd562684a875d3d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Palace and Park of Fontainebleau",
+                    "Notre-Dame de Paris",
+                    "Provins, Town of Medieval Fairs",
+                    "Paris, Banks of the Seine",
+                    "Louvre Museum"
+                ],
+                "selectedCandidate": "Palace and Park of Fontainebleau",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Palace and Park of Fontainebleau",
+                "inputBinding": [
+                    "0d7b21ea29e0d6308a455e8af9832e950975ff0e1b9c51ca15654435f563604a",
+                    "d8e982cbfa7cb6ffb2c341555f9afbc4ebf7b405ce1f54afe7e76e5c4acb2d4c",
+                    "ffe7a343fb1b90fc7633cdc089763f4bcef1bdeb4f8e10638a041b7281e43ffe",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0dc735ee780b398f5b20fbab56faa52280949d2c1cdaeccf7fd562684a875d3d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2ca0353646b9cc5aaeb9166bdada83272b93bd897617806506c304eb754749da"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1466",
+    "svgSha256": "899ea50d9ac49da3a06b761008bed99945dbbd7391dee8a443d65f294af1b321",
+    "placeSha256": "44044445a9676d31041e636ed2d1c640ba5bc999c85170c0c8b1008779c31dc7",
+    "briefSha256": "8643f1c890eab90035cfec0882e9aec2a0f63d972105a40705ef5e55f60cff14",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7df30d528ce85d442e0670cbd85ba2b9badf7f8417fdd086633d3e3bf7e9fc87",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8422535211267606,
+        "nearestArtKey": "unesco-1424",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single square tower with open bell arches",
+            "ornate arched portal",
+            "low dome and adjoining masonry wall"
+        ],
+        "notes": "A single square corner tower has open bell arches. A layered arched portal sits to its left and a low dome rises behind the adjoining wall.",
+        "inputBinding": [
+            "899ea50d9ac49da3a06b761008bed99945dbbd7391dee8a443d65f294af1b321",
+            "44044445a9676d31041e636ed2d1c640ba5bc999c85170c0c8b1008779c31dc7",
+            "8643f1c890eab90035cfec0882e9aec2a0f63d972105a40705ef5e55f60cff14",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7df30d528ce85d442e0670cbd85ba2b9badf7f8417fdd086633d3e3bf7e9fc87",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "six concentric C-shaped earthen ridges",
+                    "broad rock overhang above clustered sandstone rooms",
+                    "single square tower with open bell arches",
+                    "stepped red adobe dwellings",
+                    "D-shaped great house ruins"
+                ],
+                "selectedCandidate": "single square tower with open bell arches",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "single square tower with open bell arches",
+                "inputBinding": [
+                    "899ea50d9ac49da3a06b761008bed99945dbbd7391dee8a443d65f294af1b321",
+                    "44044445a9676d31041e636ed2d1c640ba5bc999c85170c0c8b1008779c31dc7",
+                    "8643f1c890eab90035cfec0882e9aec2a0f63d972105a40705ef5e55f60cff14",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7df30d528ce85d442e0670cbd85ba2b9badf7f8417fdd086633d3e3bf7e9fc87",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a5aac8ac2b42d847811f0948037568d1314c03f7b8f3663ff3f5f2bda1c26565"
+            }
+        ]
+    }
+}

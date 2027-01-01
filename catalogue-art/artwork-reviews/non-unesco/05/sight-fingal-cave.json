@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-fingal-cave",
+    "svgSha256": "195d9a3d3979d81b96f9cb1de3f8a03f221d41812dd7c9b24a6a41afe626994f",
+    "placeSha256": "39a0dcce98d49a7a8904f07b144f172ecf134df9876799d3a7252b03fa1bbc4d",
+    "briefSha256": "4ffb4a0f5cb99ca3f7da250452ac614d98432b17214f37093dc92b1a6153dc35",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "de29a589f5b281199e70135f29dbf0b973733bb189dfbceaa911fe0aa2f37253",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8402489626556017,
+        "nearestArtKey": "sight-tiger-nest-monastery",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "regular vertical basalt columns",
+            "high cave entrance arch",
+            "waves entering the sea cave"
+        ],
+        "notes": "Rows of vertical basalt pillars step down beside the tall irregular cave arch. Pale wave crests lead into the dark opening.",
+        "inputBinding": [
+            "195d9a3d3979d81b96f9cb1de3f8a03f221d41812dd7c9b24a6a41afe626994f",
+            "39a0dcce98d49a7a8904f07b144f172ecf134df9876799d3a7252b03fa1bbc4d",
+            "4ffb4a0f5cb99ca3f7da250452ac614d98432b17214f37093dc92b1a6153dc35",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "de29a589f5b281199e70135f29dbf0b973733bb189dfbceaa911fe0aa2f37253",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Škocjan Caves",
+                    "Fingal's Cave",
+                    "Eisriesenwelt",
+                    "Dachstein Giant Ice Cave",
+                    "Postojna Cave"
+                ],
+                "selectedCandidate": "Fingal's Cave",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Fingal's Cave",
+                "inputBinding": [
+                    "195d9a3d3979d81b96f9cb1de3f8a03f221d41812dd7c9b24a6a41afe626994f",
+                    "39a0dcce98d49a7a8904f07b144f172ecf134df9876799d3a7252b03fa1bbc4d",
+                    "4ffb4a0f5cb99ca3f7da250452ac614d98432b17214f37093dc92b1a6153dc35",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "de29a589f5b281199e70135f29dbf0b973733bb189dfbceaa911fe0aa2f37253",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e5ab78a7dd448d0a473463189b1dcbdf41c1e36b25aa439182293947cdfded1f"
+            }
+        ]
+    }
+}

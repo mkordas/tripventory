@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-9",
+    "svgSha256": "c1f6480aac595b1406476debfbe4e392cbc437e1379ca5b6b7f257497353c729",
+    "placeSha256": "8585e3cf7ea1d86220e4026d5282e3ffc493e34fe1a61956f1c20363743e794b",
+    "briefSha256": "7cf425389aceb8d33447433984c9d8c3185450969dbad02585d1657fed0cb75f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fec941230071575c1f67e1c1069ebe5da66834ee1c58b6cc5b32f13360aa5fb4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7723004694835681,
+        "nearestArtKey": "sight-gasherbrum-i",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "male gelada with a shaggy mantle",
+            "bare chest patch",
+            "steep broken cliff edge"
+        ],
+        "notes": "The seated male shows a jagged mantle around a red bare chest patch, with a steep broken rock edge behind him.",
+        "inputBinding": [
+            "c1f6480aac595b1406476debfbe4e392cbc437e1379ca5b6b7f257497353c729",
+            "8585e3cf7ea1d86220e4026d5282e3ffc493e34fe1a61956f1c20363743e794b",
+            "7cf425389aceb8d33447433984c9d8c3185450969dbad02585d1657fed0cb75f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fec941230071575c1f67e1c1069ebe5da66834ee1c58b6cc5b32f13360aa5fb4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lake Turkana National Parks",
+                    "Garamba National Park",
+                    "Boma–Badingilo Migratory Landscape",
+                    "Bale Mountains National Park",
+                    "Simien National Park"
+                ],
+                "selectedCandidate": "Simien National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Simien National Park",
+                "inputBinding": [
+                    "c1f6480aac595b1406476debfbe4e392cbc437e1379ca5b6b7f257497353c729",
+                    "8585e3cf7ea1d86220e4026d5282e3ffc493e34fe1a61956f1c20363743e794b",
+                    "7cf425389aceb8d33447433984c9d8c3185450969dbad02585d1657fed0cb75f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fec941230071575c1f67e1c1069ebe5da66834ee1c58b6cc5b32f13360aa5fb4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "15602ddd2362b893330b99e06f300bdc9d8968515dc80193d38e8747e5fe6db0"
+            }
+        ]
+    }
+}

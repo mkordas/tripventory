@@ -63,7 +63,8 @@ internal fun fingerprintBarBelongsOn(route: AppRoute): Boolean = when (route) {
 @Composable
 internal fun FingerprintNewsBar(route: AppRoute, dockHeight: Dp, waiting: Boolean) {
     val host = LocalTravelFingerprint.current ?: return
-    val offer = host.offer ?: return
+    val authorized = host.observeAuthorization()
+    val offer = host.offer.takeIf { authorized } ?: return
     val piece = host.piece
     if (waiting || !fingerprintBarBelongsOn(route) || piece == null || piece.source !== host.source) return
     var due by remember(offer) { mutableStateOf(false) }

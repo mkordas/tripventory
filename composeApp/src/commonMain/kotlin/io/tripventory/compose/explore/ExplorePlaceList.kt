@@ -460,7 +460,7 @@ private fun ExplorePlaceRow(
                 // the generic landmark/set line under a recognisable UNESCO label in the map list.
                 val unescoKind = place.unescoKind
                 if (unescoKind != null) UnescoKindLabel(unescoKind)
-                else UnescoAttractionMetadata(place.categoryCode, place.setCodes)
+                else UnescoAttractionMetadata(place.categoryCode, place.setCodes, place.artKey)
                 val secondaryMeta = buildList {
                     if (unmapped) add(strings.text(UiTextWorld.EXPLORE_UNMAPPED_HEADING))
                     if (place.componentCount > 1) add(strings.text(UiTextWorld.EXPLORE_COMPONENTS_COUNT, place.componentCount))

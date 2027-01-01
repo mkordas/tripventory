@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-498",
+    "svgSha256": "d89c3ec99f28e1185b6c9bbe0af55b649ae40433ed03c62e2a6d2f5f19841b00",
+    "placeSha256": "ad79781befe1895989b0a832f2fb942495e81f9f08bb27320f59d14197cdacd0",
+    "briefSha256": "e69a0b1d23e83954275248ca6632294a11ab5142a8b0f3516491a8f13d5c915c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f3282b2b83685b5295b6992834d478e03027f93d62bd2bb9cdbf926ffd1f9179",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7885572139303483,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "cylindrical watchtower on a square corner",
+            "round crenellated bastion",
+            "projecting arched gateway"
+        ],
+        "notes": "A cylindrical watch shaft with a curved band stands on the square right corner. A projecting arched entrance and round crenellated bastion flank the curtain.",
+        "inputBinding": [
+            "d89c3ec99f28e1185b6c9bbe0af55b649ae40433ed03c62e2a6d2f5f19841b00",
+            "ad79781befe1895989b0a832f2fb942495e81f9f08bb27320f59d14197cdacd0",
+            "e69a0b1d23e83954275248ca6632294a11ab5142a8b0f3516491a8f13d5c915c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f3282b2b83685b5295b6992834d478e03027f93d62bd2bb9cdbf926ffd1f9179",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ruins of Carthage",
+                    "Kairouan",
+                    "Amphitheatre of El Jem",
+                    "Medina of Sousse",
+                    "Medina of Tunis"
+                ],
+                "selectedCandidate": "Medina of Sousse",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Medina of Sousse",
+                "inputBinding": [
+                    "d89c3ec99f28e1185b6c9bbe0af55b649ae40433ed03c62e2a6d2f5f19841b00",
+                    "ad79781befe1895989b0a832f2fb942495e81f9f08bb27320f59d14197cdacd0",
+                    "e69a0b1d23e83954275248ca6632294a11ab5142a8b0f3516491a8f13d5c915c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f3282b2b83685b5295b6992834d478e03027f93d62bd2bb9cdbf926ffd1f9179",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fe0612b88b187180257a42468f68a82c8159927e58b605ee94caf0de40580d7d"
+            }
+        ]
+    }
+}

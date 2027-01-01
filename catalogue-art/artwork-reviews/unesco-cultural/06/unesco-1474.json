@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1474",
+    "svgSha256": "2397c52b16c221cbc1a9f6c4290d6da11bd4d59a4bc4eb9d9f70f88577fb748d",
+    "placeSha256": "79120b44896e531764d31919c57e5dfe4e2cae69b0a1e10e59ff86eacf44e558",
+    "briefSha256": "43e40f07417d1b1e7b365f976b85cf1604cdaa25bd6f0d94d17536e7f8d716f1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "36ae42b441a8ff457bb500f78abb76a34d10300aa9be96fe76dac5446f6a4340",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.836104513064133,
+        "nearestArtKey": "sight-detian-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "high masonry gateway with one narrow arched passage",
+            "broken battlements above the wooded slope",
+            "short flights of approach steps"
+        ],
+        "notes": "Short offset flights lead uphill to one narrow arch in a tall masonry corner. Broken battlements emerge above the greenery to the left.",
+        "inputBinding": [
+            "2397c52b16c221cbc1a9f6c4290d6da11bd4d59a4bc4eb9d9f70f88577fb748d",
+            "79120b44896e531764d31919c57e5dfe4e2cae69b0a1e10e59ff86eacf44e558",
+            "43e40f07417d1b1e7b365f976b85cf1604cdaa25bd6f0d94d17536e7f8d716f1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "36ae42b441a8ff457bb500f78abb76a34d10300aa9be96fe76dac5446f6a4340",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high masonry gateway with one narrow arched passage",
+                    "narrow stone stair on a cliff ledge rising under tiled eaves",
+                    "recessed row of standing guardian reliefs under a continuous rock shelf",
+                    "colossal seated Buddha between red cliff walls",
+                    "pointed river divider splitting the Min into two channels"
+                ],
+                "selectedCandidate": "high masonry gateway with one narrow arched passage",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "high masonry gateway with one narrow arched passage",
+                "inputBinding": [
+                    "2397c52b16c221cbc1a9f6c4290d6da11bd4d59a4bc4eb9d9f70f88577fb748d",
+                    "79120b44896e531764d31919c57e5dfe4e2cae69b0a1e10e59ff86eacf44e558",
+                    "43e40f07417d1b1e7b365f976b85cf1604cdaa25bd6f0d94d17536e7f8d716f1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "36ae42b441a8ff457bb500f78abb76a34d10300aa9be96fe76dac5446f6a4340",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "94cddb4479db671cac1c4707a283010c3d49053991033b5b401801ac596ccb39"
+            }
+        ]
+    }
+}

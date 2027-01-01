@@ -37,6 +37,8 @@ import io.tripventory.shared.api.TravelFingerprintDto
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -168,6 +170,64 @@ class FingerprintScreenTest {
     }
 
     @Test
+    fun authoritativeRefusalRemovesPreviouslyVisibleArtworkAndExportAuthorization() = panel(
+        390, 844, history(41), full = true,
+    ) {
+        until("travel-fingerprint-canvas")
+        val previous = assertNotNull(host.piece)
+        assertTrue(host.canExport(previous))
+        runBlocking { host.load(api { throw ApiCallException(403, "synthetic refusal") }, false) }
+        assertNull(host.source)
+        assertNull(host.piece)
+        assertTrue(!host.canExport(previous))
+        untilGone("travel-fingerprint-canvas")
+        until("travel-fingerprint-failed")
+        runBlocking { host.load(api { history(40) }, false); host.build(UiStrings(UiLanguages.fromTag("en"))) }
+        assertTrue(!host.canExport(previous))
+        assertEquals(40, host.piece?.size)
+        assertNull(host.news, "recovery starts a new quiet ledger baseline")
+        until("travel-fingerprint-canvas")
+    }
+
+    @Test
+    fun retiredLoginCannotRenderExportOrPersistItsLateFingerprint() = runBlocking {
+        val cache = OfflineReadCache(MapSettings(), "same-subject-login")
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        var ownerCurrent = true
+        val host = TravelFingerprintHost(cache, ownerCurrent = { ownerCurrent })
+        host.load(api { history(40) }, false)
+        host.build(strings)
+        val previous = assertNotNull(host.piece)
+        assertTrue(host.canExport(previous))
+        val entered = CompletableDeferred<Unit>()
+        val late = CompletableDeferred<TravelFingerprintDto>()
+        val pending = async {
+            host.load(object : TravelDataApi by nothing {
+                override suspend fun travelFingerprint(): TravelFingerprintDto {
+                    entered.complete(Unit)
+                    return late.await()
+                }
+            }, false)
+        }
+        entered.await()
+        ownerCurrent = false // generation changed before account UI is recomposed
+        assertNull(host.source)
+        assertNull(host.piece)
+        assertTrue(!host.canExport(previous))
+        late.complete(history(41)); pending.await()
+        val retained = cache.load(OfflineReadCache.KEY_TRAVEL_FINGERPRINT,
+            io.tripventory.shared.api.TravelFingerprintCacheDto.serializer())
+        assertEquals(40, retained?.result?.countries?.size, "Late retired response must not enter the same-account cache")
+        assertNull(host.news)
+        assertNull(host.latest)
+        val renewedHost = TravelFingerprintHost(cache, ownerCurrent = { true })
+        renewedHost.load(api { history(42) }, false)
+        renewedHost.build(strings)
+        assertEquals(42, renewedHost.piece?.size)
+        assertTrue(!host.canExport(previous))
+    }
+
+    @Test
     fun aNewCountryIsRevealedOnceAndCanBeWatchedAgain() = panel(390, 860, history(41), before = history(41).let { it.copy(countries = it.countries.dropLast(1)) }) {
         assertEquals(listOf("id-CHN").size, host.news?.countryIds?.size)
         until("travel-fingerprint-news")
@@ -283,7 +343,7 @@ class FingerprintScreenTest {
             assertTrue(texts("travel-fingerprint-bar-text").startsWith("New country: "), texts("travel-fingerprint-bar-text")); save("bar-one")
             click("travel-fingerprint-bar-open")
             assertEquals(listOf<AppRoute>(AppRoute.TravelFingerprint), routes)
-            host.reveal(reducedMotion = false); frames(3)
+            runBlocking { host.reveal(reducedMotion = false) }; frames(3)
             assertNull(find("travel-fingerprint-bar"), "watching the reveal takes the offer back")
         }
         panel(360, 760, history(41), before = without(12), bar = AppRoute.FlightImport, scale = 2f, locale = "pl") {

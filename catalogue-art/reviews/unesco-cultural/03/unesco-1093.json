@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1093",
+  "placeSha256": "287224ef82d15254ef2ae0e43d65259b0374fc18c4451141fefce4eaab69bdab",
+  "briefSha256": "7e0efb122fedac352b3060d931c69382ab5f2e7eb0e378149ef6d9c77cda45d2",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1093-002",
+    "rationale": "Tower (1093-002) — The stylite tower rises alone over the level ground of the Tower component."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Umm_ar-Rasas_-_Stylite_tower.jpg",
+      "title": "Umm ar-Rasas - Stylite tower.jpg",
+      "author": "Bashar Tabbah",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Umm ar-Rasas - Stylite tower.jpg — Bashar Tabbah, CC BY-SA 4.0",
+      "features": [
+        "isolated slender square stone tower",
+        "projecting ledge below a broken crown",
+        "low excavated walls"
+      ],
+      "representativeComponent": "Tower (1093-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1093-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Um_er-Rasas_%28Kastrom_Mefa%27a%29-114809.jpg",
+      "title": "Um er-Rasas (Kastrom Mefa'a)-114809.jpg",
+      "author": "Maria Gropa",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Um er-Rasas (Kastrom Mefa'a)-114809.jpg — Maria Gropa, CC BY-SA 3.0 IGO",
+      "features": [
+        "isolated slender square stone tower",
+        "projecting ledge below a broken crown"
+      ],
+      "representativeComponent": "Tower (1093-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1093-002"
+    }
+  ]
+}

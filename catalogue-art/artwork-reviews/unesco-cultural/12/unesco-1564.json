@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1564",
+    "svgSha256": "5d44e97930673af639f377d6c3cf58f4dbd7d347e858e42fb0b2712b7b2f2bcc",
+    "placeSha256": "b97aab4ac29fdd227461522312995dceac47c78132292bd21509f8a69c7976f8",
+    "briefSha256": "6142c3a1577897e27d958dc54339678cef8e4edd78dfae31da66d457fa900f71",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6f55cf45a945bf64f44c3d395b726fcad7aa340d076834b1d1cb5b10e8f0fb22",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8242280285035629,
+        "nearestArtKey": "unesco-231",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "timber storefronts facing across a broad street",
+            "projecting two storey veranda on the corner",
+            "steep wooded hillside beyond town"
+        ],
+        "notes": "Opposing storefronts frame a broad street. The white-railed upper veranda turns around the red corner above open posts. The steep hillside behind is clear, with woodland reduced to a green band and angular treetops.",
+        "inputBinding": [
+            "5d44e97930673af639f377d6c3cf58f4dbd7d347e858e42fb0b2712b7b2f2bcc",
+            "b97aab4ac29fdd227461522312995dceac47c78132292bd21509f8a69c7976f8",
+            "6142c3a1577897e27d958dc54339678cef8e4edd78dfae31da66d457fa900f71",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6f55cf45a945bf64f44c3d395b726fcad7aa340d076834b1d1cb5b10e8f0fb22",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "abrupt broken sandstone escarpment",
+                    "irregular sandstone hoodoos with projecting caps",
+                    "timber storefronts facing across a broad street",
+                    "conifers rooted above a fractured rock wall",
+                    "low rocky tidal flats"
+                ],
+                "selectedCandidate": "timber storefronts facing across a broad street",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "timber storefronts facing across a broad street",
+                "inputBinding": [
+                    "5d44e97930673af639f377d6c3cf58f4dbd7d347e858e42fb0b2712b7b2f2bcc",
+                    "b97aab4ac29fdd227461522312995dceac47c78132292bd21509f8a69c7976f8",
+                    "6142c3a1577897e27d958dc54339678cef8e4edd78dfae31da66d457fa900f71",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6f55cf45a945bf64f44c3d395b726fcad7aa340d076834b1d1cb5b10e8f0fb22",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "33c2a972b82642a351fe6035b7fdd075276a03e55fae17d68e2612e5422d3ba2"
+            }
+        ]
+    }
+}

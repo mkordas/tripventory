@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1401",
+    "svgSha256": "b1f8371c67e745f29ff1677a5eeb325532fbbde88b43e04ff5789736d51d6af5",
+    "placeSha256": "47ae9c645d47ccd16fdc682038753df77d971a3459b09d67f72709d0521949c5",
+    "briefSha256": "dceb097b88246bdb763188323e781b67317d591ea75428ef17059410592cf5aa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "22d4aa971d75fc8385c78afd70eb1dde98f5142182eab2b701c76c8d6a8b273b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7558139534883721,
+        "nearestArtKey": "unesco-102",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "flat unfinished square tower",
+            "diamond lattice above recessed arches",
+            "rows of truncated columns"
+        ],
+        "notes": "The square Hassan Tower ends flat above a diamond screen and inset arches. Short column stumps flank its base in rows.",
+        "inputBinding": [
+            "b1f8371c67e745f29ff1677a5eeb325532fbbde88b43e04ff5789736d51d6af5",
+            "47ae9c645d47ccd16fdc682038753df77d971a3459b09d67f72709d0521949c5",
+            "dceb097b88246bdb763188323e781b67317d591ea75428ef17059410592cf5aa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "22d4aa971d75fc8385c78afd70eb1dde98f5142182eab2b701c76c8d6a8b273b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "central horseshoe gateway",
+                    "receding round-arched arcade",
+                    "flat unfinished square tower",
+                    "dense round tanning vats",
+                    "single tall square minaret"
+                ],
+                "selectedCandidate": "flat unfinished square tower",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "flat unfinished square tower",
+                "inputBinding": [
+                    "b1f8371c67e745f29ff1677a5eeb325532fbbde88b43e04ff5789736d51d6af5",
+                    "47ae9c645d47ccd16fdc682038753df77d971a3459b09d67f72709d0521949c5",
+                    "dceb097b88246bdb763188323e781b67317d591ea75428ef17059410592cf5aa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "22d4aa971d75fc8385c78afd70eb1dde98f5142182eab2b701c76c8d6a8b273b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9a93e4107f1b3d8491ce00056bf07b9cdf9b3ae9cf6b262682ff448bee4992fb"
+            }
+        ]
+    }
+}

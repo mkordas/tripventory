@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-936",
+  "placeSha256": "e62c4104a42fd156efe331bcb8809b84ec2a6f23d1a4d874a5cc750b4064132a",
+  "briefSha256": "b71599992bc696a5602ba89144dee7a6686c6097064e4577c99215788c1a5ed0",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SantaCruz-CuevaManos-P2210651b.jpg",
+      "title": "SantaCruz-CuevaManos-P2210651b.jpg",
+      "author": "Marianocecowski (photograph), unknown artists",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "SantaCruz-CuevaManos-P2210651b.jpg — Marianocecowski (photograph), unknown artists, CC BY-SA 3.0",
+      "features": [
+        "single pale hand in a sprayed pigment field",
+        "uneven layered rock face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SantaCruz-CuevaManos-P2210063b.jpg",
+      "title": "SantaCruz-CuevaManos-P2210063b.jpg",
+      "author": "Marianocecowski (photograph), unknown artists",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "SantaCruz-CuevaManos-P2210063b.jpg — Marianocecowski (photograph), unknown artists, CC BY-SA 3.0",
+      "features": [
+        "single pale hand in a sprayed pigment field",
+        "uneven layered rock face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

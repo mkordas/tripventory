@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-36",
+  "placeSha256": "a3b5f32fd1e72a15e318fc6e81314b41c14815286b84b513d5d4f08d74ecc768",
+  "briefSha256": "2a59813956b4692da7b0c91ca199cc23d6771e4d0b91a8a20b3bdb55c45f5d73",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Minaret_et_patio_de_la_mosqu%C3%A9e_Zitouna_au_centre_de_la_M%C3%A9dina_de_Tunis.jpg",
+      "title": "Minaret et patio de la mosquée Zitouna au centre de la Médina de Tunis.jpg",
+      "author": "T A",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Minaret et patio de la mosquée Zitouna au centre de la Médina de Tunis.jpg — T A, CC BY-SA 2.0",
+      "features": [
+        "tall square minaret with a diamond lattice panel",
+        "band of narrow arches below the crown",
+        "courtyard arcades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tunis_Zitouna-Moschee_Minarett.JPG",
+      "title": "Tunis Zitouna-Moschee Minarett.JPG",
+      "author": "BishkekRocks",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tunis Zitouna-Moschee Minarett.JPG — BishkekRocks, CC BY-SA 3.0",
+      "features": [
+        "tall square minaret with a diamond lattice panel",
+        "band of narrow arches below the crown",
+        "courtyard arcades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

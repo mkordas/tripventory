@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1236",
+  "placeSha256": "6aace3c33062df25df2d26f20c1c2abd5fe0317464e13f765cc57d2a246fe52c",
+  "briefSha256": "b4e11022aa761fd5dac43c374464287379fa94f88ecafeecfdfedd123f97e431",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nicaragua_2017-03-13_%2833663091692%29.jpg",
+      "title": "Nicaragua 2017-03-13 (33663091692).jpg",
+      "author": "Guillaume Baviere from Uppsala, Sweden",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Nicaragua 2017-03-13 (33663091692).jpg — Guillaume Baviere from Uppsala, Sweden, CC BY-SA 2.0",
+      "features": [
+        "pair of squat white bell towers with pointed caps",
+        "curved central parapet between open bays",
+        "three entrance portals"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Cathedral_from_Roof_-_Leon_-_Nicaragua_%2831548746806%29.jpg",
+      "title": "View of Cathedral from Roof - Leon - Nicaragua (31548746806).jpg",
+      "author": "Adam Jones from Kelowna, BC, Canada",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "View of Cathedral from Roof - Leon - Nicaragua (31548746806).jpg — Adam Jones from Kelowna, BC, Canada, CC BY-SA 2.0",
+      "features": [
+        "pair of squat white bell towers with pointed caps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

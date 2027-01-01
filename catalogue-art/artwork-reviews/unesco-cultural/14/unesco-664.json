@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-664",
+    "svgSha256": "c3c2b34138b28ab84561e12ab96eba1e13e9b0f3d0bdd283d393cb70f39f475e",
+    "placeSha256": "5d2cdc7f724e18b83e8779c474dc2c30a9ee9b05707891be1c2d84dedfa5e698",
+    "briefSha256": "2fc9a2c4e718275a178fb82dcd4ff23037c3d706139781c647ecbe2df9ad4d8a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cb8f2f53954b500853e0e48421ef462374e4ca85dbbeb99dd9ad396da8ca3707",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8081534772182254,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two levels of freestanding columns against the stage wall",
+            "gaps across the upper colonnade",
+            "curved tiers of seating"
+        ],
+        "notes": "Two tiers of freestanding columns project from the stage facade. Stubs and gaps break the upper row above curved seating tiers.",
+        "inputBinding": [
+            "c3c2b34138b28ab84561e12ab96eba1e13e9b0f3d0bdd283d393cb70f39f475e",
+            "5d2cdc7f724e18b83e8779c474dc2c30a9ee9b05707891be1c2d84dedfa5e698",
+            "2fc9a2c4e718275a178fb82dcd4ff23037c3d706139781c647ecbe2df9ad4d8a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cb8f2f53954b500853e0e48421ef462374e4ca85dbbeb99dd9ad396da8ca3707",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square Giralda shaft with a stepped belfry at right",
+                    "square defensive towers",
+                    "two levels of freestanding columns against the stage wall",
+                    "fortified Gothic-Mudéjar monastery with pointed arches",
+                    "three horseshoe openings carried on two slender columns"
+                ],
+                "selectedCandidate": "two levels of freestanding columns against the stage wall",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "two levels of freestanding columns against the stage wall",
+                "inputBinding": [
+                    "c3c2b34138b28ab84561e12ab96eba1e13e9b0f3d0bdd283d393cb70f39f475e",
+                    "5d2cdc7f724e18b83e8779c474dc2c30a9ee9b05707891be1c2d84dedfa5e698",
+                    "2fc9a2c4e718275a178fb82dcd4ff23037c3d706139781c647ecbe2df9ad4d8a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cb8f2f53954b500853e0e48421ef462374e4ca85dbbeb99dd9ad396da8ca3707",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "216b3d7a5ddb715c615ecde3a1e577c6a104caceb7616d22863d6a777e3e79a1"
+            }
+        ]
+    }
+}

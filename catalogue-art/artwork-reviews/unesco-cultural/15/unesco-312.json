@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-312",
+    "svgSha256": "83df5861019bf4c1135b123d513aba38501dcd81585d588fa2e4ec0343f79cba",
+    "placeSha256": "b769391177502f338ce6e51706d2c741162ced63219c028ee85a868ef1f7fd10",
+    "briefSha256": "af7e86cc766cbf786abbbd41120d6a43c331979dd5266b35496bcc8707d85aef",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ddbac49b5ac07fd2fd875aa1b9a9d3ba57d54840fee8cc332900558f281dda2c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8393285371702638,
+        "nearestArtKey": "unesco-449",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three tall loggia arches under a small triple opening",
+            "shallow gable over a two-storey stone hall",
+            "narrow projecting side buttresses"
+        ],
+        "notes": "Three tall loggia arches sit below a smaller triple opening in the gable. Narrow buttresses divide the two-storey hall’s receding flank.",
+        "inputBinding": [
+            "83df5861019bf4c1135b123d513aba38501dcd81585d588fa2e4ec0343f79cba",
+            "b769391177502f338ce6e51706d2c741162ced63219c028ee85a868ef1f7fd10",
+            "af7e86cc766cbf786abbbd41120d6a43c331979dd5266b35496bcc8707d85aef",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ddbac49b5ac07fd2fd875aa1b9a9d3ba57d54840fee8cc332900558f281dda2c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "deep irregular tunnel mouth beneath a limestone ridge",
+                    "three tall loggia arches under a small triple opening",
+                    "right-facing red bison with high shoulders and lowered head",
+                    "ragged red mining pinnacles with deeply cut saddles",
+                    "receding sequence of round Roman wall towers"
+                ],
+                "selectedCandidate": "three tall loggia arches under a small triple opening",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "three tall loggia arches under a small triple opening",
+                "inputBinding": [
+                    "83df5861019bf4c1135b123d513aba38501dcd81585d588fa2e4ec0343f79cba",
+                    "b769391177502f338ce6e51706d2c741162ced63219c028ee85a868ef1f7fd10",
+                    "af7e86cc766cbf786abbbd41120d6a43c331979dd5266b35496bcc8707d85aef",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ddbac49b5ac07fd2fd875aa1b9a9d3ba57d54840fee8cc332900558f281dda2c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e66b5885c803a906879ebb7e2c916f8bee8f56c3a7c30dacaab9d46871b4b197"
+            }
+        ]
+    }
+}

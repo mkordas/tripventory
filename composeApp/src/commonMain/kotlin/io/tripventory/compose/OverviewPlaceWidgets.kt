@@ -37,6 +37,9 @@ internal fun mayReanchorOverviewWidget(retired: Boolean, anchored: Boolean, prev
     (!anchored || (count != previousCount && !targetVisible))
 
 /** Legacy links address the Overview widget items using the exact preceding item count. */
+/** One lazy item for each visible band preceding the personal collection widget anchor. */
+internal fun overviewAnchorOffset(vararg precedingItems: Boolean): Int = precedingItems.count { it }
+
 @Composable
 internal fun OverviewAnchor(route: AppRoute, list: LazyListState, itemsBeforeWidgets: Int): Modifier {
     val target = route.overviewWidget() ?: return Modifier

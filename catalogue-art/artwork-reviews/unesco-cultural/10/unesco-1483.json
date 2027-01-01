@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1483",
+    "svgSha256": "ee47a21e9a7ef44cbb40b088cb323ca78e8e1510feb0b0100c8eb32128150466",
+    "placeSha256": "37cf55e89ac7ecbb632c78bdc0edc20259cd0827444adcbc75b2eb61235cebb0",
+    "briefSha256": "73b1402710d36505de8d5d84de19a78d4dd40cfe392a60c4bc44de3a1b078a6d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d75df174292526bf7abeb73bab6820152e15829f39b43fdb5f4fd82c6443360c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6186868686868687,
+        "nearestArtKey": "unesco-1423",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "spray of ruffled orchids",
+            "open white bandstand with a steep faceted roof",
+            "broad tropical leaves"
+        ],
+        "notes": "Two irregular lobed blooms with prominent contrasting lips rise over broad leaves. The open white bandstand at right carries a steep faceted roof.",
+        "inputBinding": [
+            "ee47a21e9a7ef44cbb40b088cb323ca78e8e1510feb0b0100c8eb32128150466",
+            "37cf55e89ac7ecbb632c78bdc0edc20259cd0827444adcbc75b2eb61235cebb0",
+            "73b1402710d36505de8d5d84de19a78d4dd40cfe392a60c4bc44de3a1b078a6d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d75df174292526bf7abeb73bab6820152e15829f39b43fdb5f4fd82c6443360c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Marina Bay Sands",
+                    "Gardens by the Bay",
+                    "Petronas Towers",
+                    "Singapore Botanic Gardens",
+                    "Forest Research Institute Malaysia Forest Park Selangor"
+                ],
+                "selectedCandidate": "Singapore Botanic Gardens",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "Singapore Botanic Gardens",
+                "inputBinding": [
+                    "ee47a21e9a7ef44cbb40b088cb323ca78e8e1510feb0b0100c8eb32128150466",
+                    "37cf55e89ac7ecbb632c78bdc0edc20259cd0827444adcbc75b2eb61235cebb0",
+                    "73b1402710d36505de8d5d84de19a78d4dd40cfe392a60c4bc44de3a1b078a6d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d75df174292526bf7abeb73bab6820152e15829f39b43fdb5f4fd82c6443360c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ea8aa87159ee35de39054f2371d3efece83af741c03062cd2b01a69bade470ab"
+            }
+        ]
+    }
+}

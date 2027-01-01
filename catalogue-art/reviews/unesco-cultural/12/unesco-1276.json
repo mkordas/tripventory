@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1276",
+  "placeSha256": "e6a690e7e3d388ab29934805fd9a149d15f14c73085f0ca2c5a3bdf4569aa15c",
+  "briefSha256": "78fad888cf70e0140db90a09ad06078e9971950608bf8986456a520f2d36478d",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RhB_Ge_4-4_III_UNESCO_Weltkulturerbe_auf_Landwasserviadukt.jpg",
+      "title": "RhB Ge 4-4 III UNESCO Weltkulturerbe auf Landwasserviadukt.jpg",
+      "author": "Kabelleger / David Gubler (http://www.bahnbilder.ch)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "RhB Ge 4-4 III UNESCO Weltkulturerbe auf Landwasserviadukt.jpg — Kabelleger / David Gubler (http://www.bahnbilder.ch), CC BY-SA 3.0",
+      "features": [
+        "train rounding a high curved deck",
+        "tall round arches on tapered masonry piers",
+        "steep wooded rock faces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RhB_Ge_4-4_II_614_Glacier_Express_on_Landwasser_Viaduct.jpg",
+      "title": "RhB Ge 4-4 II 614 Glacier Express on Landwasser Viaduct.jpg",
+      "author": "Kabelleger / David Gubler",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "RhB Ge 4-4 II 614 Glacier Express on Landwasser Viaduct.jpg — Kabelleger / David Gubler, CC BY-SA 4.0",
+      "features": [
+        "train rounding a high curved deck",
+        "tall round arches on tapered masonry piers",
+        "steep wooded rock faces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Viadukt_Landwasser.jpg",
+      "title": "Viadukt Landwasser.jpg",
+      "author": "Adrian Michael",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Viadukt Landwasser.jpg — Adrian Michael, CC BY-SA 3.0",
+      "features": [
+        "tall round arches on tapered masonry piers",
+        "steep wooded rock faces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

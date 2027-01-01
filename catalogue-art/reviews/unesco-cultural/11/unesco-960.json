@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-960",
+  "placeSha256": "bc3a9e59238351dfe247344df7ea431bf4011f349eaf15f4f5e4b7da86292bff",
+  "briefSha256": "ba09d6a3e277dc4e8cebc6ac075665efedf443274f80182ed1cb559353ec2293",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monasterio_de_Geghard%2C_Armenia%2C_2016-10-02%2C_DD_63.jpg",
+      "title": "Monasterio de Geghard, Armenia, 2016-10-02, DD 63.jpg",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Monasterio de Geghard, Armenia, 2016-10-02, DD 63.jpg — Diego Delso, delso.photo, CC BY-SA 4.0",
+      "features": [
+        "steep conical church roof directly below fractured cliffs",
+        "low perimeter wall with round towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Geghard_Armenia_msu-2018-3632.jpg",
+      "title": "Geghard Armenia msu-2018-3632.jpg",
+      "author": "User:Matthias Süßen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Geghard Armenia msu-2018-3632.jpg — User:Matthias Süßen, CC BY-SA 4.0",
+      "features": [
+        "steep conical church roof directly below fractured cliffs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

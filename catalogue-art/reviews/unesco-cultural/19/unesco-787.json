@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-787",
+  "placeSha256": "7515fdfbd6138bf365f8087b1492ce32b92082015bc4b45ca0019765885854aa",
+  "briefSha256": "efea8f064aa251bc0cec80cbefcdbd988191694ee94003bdd637c4c48a288067",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "787-006",
+    "rationale": "Quartiere Monti (787-006) — White peaks cap the layered stone roofs of Alberobello."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alberobello_-_Trulli_del_Rione_Monti_-_03.jpg",
+      "title": "Alberobello - Trulli del Rione Monti - 03.jpg",
+      "author": "Benjamin Smith",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Alberobello - Trulli del Rione Monti - 03.jpg — Benjamin Smith, CC BY-SA 4.0",
+      "features": [
+        "overlapping steep conical stone roofs on whitewashed trulli",
+        "rounded white finials"
+      ],
+      "representativeComponent": "Quartiere Monti (787-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "787-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alberobello_-_Trulli_del_Rione_Monti_-_05.jpg",
+      "title": "Alberobello - Trulli del Rione Monti - 05.jpg",
+      "author": "Benjamin Smith",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Alberobello - Trulli del Rione Monti - 05.jpg — Benjamin Smith, CC BY-SA 4.0",
+      "features": [
+        "overlapping steep conical stone roofs on whitewashed trulli",
+        "recessed arched entrance"
+      ],
+      "representativeComponent": "Quartiere Monti (787-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "787-006"
+    }
+  ]
+}

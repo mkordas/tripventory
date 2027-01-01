@@ -31,7 +31,7 @@ class SearchPlacesTool(
 ) : McpToolHandler {
     override val name = "search_places"
     override val title = "Search Destinations, Cities & Curated Attractions"
-    override val description = "Search Tripventory's canonical places snapshot by name, country ISO3, minimum experience score (0-10), UNESCO membership, or unvisited status."
+    override val description = "Use before planning sightseeing. Resolve a city by query and countryIso3, then pass its CITY geoEntityId as cityId alone to inspect linked attractions. Use visitedOnly for prior visits or unvisitedOnly for new ideas. Page via offset. Missing links or results do not prove a place is new."
     override val requiredScopes = setOf(ConnectScope.DISCOVERY_READ.value)
     override val uiResourceUri = "ui://tripventory/recommendations"
     override val inputSchema = mapOf(
@@ -41,6 +41,8 @@ class SearchPlacesTool(
             "countryIso3" to mapOf("type" to "string"),
             "minScore" to mapOf("type" to "number", "minimum" to 0, "maximum" to 10),
             "unescoOnly" to mapOf("type" to "boolean"),
+            "cityId" to mapOf("type" to "string", "format" to "uuid", "description" to "Return attractions linked to this city only."),
+            "visitedOnly" to mapOf("type" to "boolean"),
             "unvisitedOnly" to mapOf("type" to "boolean"),
             "limit" to mapOf("type" to "integer", "minimum" to 1, "maximum" to 50),
             "offset" to mapOf("type" to "integer", "minimum" to 0)
@@ -58,15 +60,18 @@ class SearchPlacesTool(
         val offset = McpArgs.offset(arguments)
 
         val places = placeSnapshot.snapshot().places
-        val visited = if (unvisitedOnly || principal.hasScope(ConnectScope.TRAVEL_READ.value)) {
-            footprint.visitedEntityIds(principal.userId)
-        } else emptySet()
+        val cityId = McpArgs.string(arguments, "cityId", maxLen = 36)?.let { UUID.fromString(it) }
+        val visits = PlaceVisitFilter(
+            visitedOnly = McpArgs.boolean(arguments, "visitedOnly"),
+            unvisitedOnly = unvisitedOnly,
+            canRead = principal.hasScope(ConnectScope.TRAVEL_READ.value)
+        ) { footprint.visitedEntityIds(principal.userId) }
 
         val candidates = places.filter { p ->
             val qOk = query == null || p.name.lowercase().contains(query) || p.countryName?.lowercase()?.contains(query) == true
             val cOk = countryIso3 == null || p.countryIso3.equals(countryIso3, ignoreCase = true)
             val uOk = !unescoOnly || p.explore?.unescoKind != null
-            val vOk = !unvisitedOnly || !visited.contains(p.geoEntityId)
+            val vOk = visits.matches(p.geoEntityId, p.withinCityBoundaryParentId, cityId)
             qOk && cOk && uOk && vOk
         }
 
@@ -93,7 +98,7 @@ class SearchPlacesTool(
                 put("rarityTier", p.rarityTier?.name)
                 put("unescoKind", p.explore?.unescoKind)
                 put("worldSetCodes", p.worldSetCodes)
-                put("visited", visited.contains(p.geoEntityId))
+                visits.status(p.geoEntityId)?.let { put("visited", it) }
                 if (score != null) {
                     put("experienceScore", score)
                     put("scoreRank", pub?.rank)
@@ -103,6 +108,7 @@ class SearchPlacesTool(
         }
         val payload = mapOf(
             "dataAuthority" to "AUTHORITATIVE_TRIPVENTORY",
+            "visitHistoryAvailable" to principal.hasScope(ConnectScope.TRAVEL_READ.value),
             "totalMatches" to scored.size,
             "returnedCount" to page.size,
             "offset" to offset,
@@ -202,7 +208,7 @@ class GetVisitRecommendationsTool(
     override val name = "get_visit_recommendations"
     override val title = "Get Personalized Visit Recommendations"
     override val description = "Recommend unvisited high-value places using authoritative Tripventory experience scores, experience guides, and almost-complete collection opportunities."
-    override val requiredScopes = setOf(ConnectScope.DISCOVERY_READ.value)
+    override val requiredScopes = setOf(ConnectScope.DISCOVERY_READ.value, ConnectScope.TRAVEL_READ.value)
     override val uiResourceUri = "ui://tripventory/recommendations"
     override val inputSchema = mapOf(
         "type" to "object",
@@ -223,9 +229,8 @@ class GetVisitRecommendationsTool(
         val locale = McpArgs.string(arguments, "locale", maxLen = 16) ?: "en"
         val limit = McpArgs.limit(arguments, default = 8, max = 25)
 
-        val visited = if (principal.hasScope(ConnectScope.TRAVEL_READ.value)) {
-            footprint.visitedEntityIds(principal.userId)
-        } else emptySet()
+        require(principal.hasScope(ConnectScope.TRAVEL_READ.value)) { "Recommendations require travel:read" }
+        val visited = footprint.visitedEntityIds(principal.userId)
         val almostCompleteIds = if (principal.hasScope(ConnectScope.TRAVEL_READ.value)) {
             runCatching { collections.lastMembers(principal.userId, locale).mapTo(mutableSetOf()) { it.geoEntityId } }.getOrDefault(emptySet())
         } else emptySet()
@@ -359,5 +364,28 @@ class ListTripsTool(
             "Returned ${trips.size} trip(s) and ${upcomingFlights.size} upcoming planned flight(s).\n${objectMapper.writeValueAsString(payload)}",
             payload
         )
+    }
+}
+
+internal class PlaceVisitFilter(
+    private val visitedOnly: Boolean,
+    private val unvisitedOnly: Boolean,
+    canRead: Boolean,
+    load: () -> Set<UUID>
+) {
+    init {
+        require(!(visitedOnly && unvisitedOnly)) { "Choose only one visit filter" }
+        require(canRead || !(visitedOnly || unvisitedOnly)) { "Visit filters require travel:read" }
+    }
+
+    private val ids = if (canRead) load() else null
+
+    fun status(id: UUID): Boolean? = ids?.contains(id)
+
+    fun matches(id: UUID, parentCity: UUID?, cityId: UUID?): Boolean = when {
+        cityId != null && parentCity != cityId -> false
+        visitedOnly -> status(id) == true
+        unvisitedOnly -> status(id) == false
+        else -> true
     }
 }

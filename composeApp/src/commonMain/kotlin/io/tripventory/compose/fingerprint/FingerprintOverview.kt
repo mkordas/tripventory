@@ -67,11 +67,12 @@ internal fun LazyListScope.travelFingerprintItem() = item(key = "travel-fingerpr
 @Composable
 private fun TravelFingerprintSection() {
     val host = LocalTravelFingerprint.current ?: return
-    val known = host.source
+    val authorized = host.observeAuthorization()
+    val known = host.source.takeIf { authorized }
     // An empty history has its own beginning on the Overview; a verified zero needs no second one.
     if (host.unsupported || known != null && known.countries.isEmpty()) return
     val strings = LocalUiStrings.current
-    val piece = host.piece
+    val piece = host.piece.takeIf { authorized }
     Column(Modifier.fillMaxWidth().testTag(OverviewSection.TRAVEL_FINGERPRINT.bandTestTag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (piece == null || piece.size == 0) {
             Heading()

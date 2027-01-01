@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1681",
+    "svgSha256": "378d3d7ac94147dd9404fe86191f8cd3fb35653f9fc6c87d25747c21717acd6b",
+    "placeSha256": "7aeff67b33f387ee4c81b9450ad53ad9cddbc69e265b424e31a926535d9b9124",
+    "briefSha256": "d84cd70fb787f8acc9e8aaaeb83c3e7513c041b74f8fff8be95fe6fe21e97841",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "81f2e256444127800423c894342b5b485e2f38ce840a832ceec59d1a02510b87",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8272921108742004,
+        "nearestArtKey": "unesco-1642",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pale ESMA museum wings with arched ground floor openings",
+            "central brick strips and glass entrance screen",
+            "tree shaded approach"
+        ],
+        "notes": "Arches open through both pale wings. Brick strips flank the raised bay above a gridded glass entrance, with trunks and tree crowns framing the path.",
+        "inputBinding": [
+            "378d3d7ac94147dd9404fe86191f8cd3fb35653f9fc6c87d25747c21717acd6b",
+            "7aeff67b33f387ee4c81b9450ad53ad9cddbc69e265b424e31a926535d9b9124",
+            "d84cd70fb787f8acc9e8aaaeb83c3e7513c041b74f8fff8be95fe6fe21e97841",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "81f2e256444127800423c894342b5b485e2f38ce840a832ceec59d1a02510b87",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cueva de las Manos, Río Pinturas",
+                    "Quebrada de Humahuaca",
+                    "Jesuit Missions of the Guaranis: San Ignacio Mini, Santa Ana, Nuestra Señora de Loreto and Santa Maria Mayor (Argentina), Ruins of Sao Miguel das Missoes (Brazil)",
+                    "ESMA Museum and Site of Memory – Former Clandestine Centre of Detention, Torture and Extermination",
+                    "Jesuit Block and Estancias of Córdoba"
+                ],
+                "selectedCandidate": "ESMA Museum and Site of Memory – Former Clandestine Centre of Detention, Torture and Extermination",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "ESMA Museum and Site of Memory – Former Clandestine Centre of Detention, Torture and Extermination",
+                "inputBinding": [
+                    "378d3d7ac94147dd9404fe86191f8cd3fb35653f9fc6c87d25747c21717acd6b",
+                    "7aeff67b33f387ee4c81b9450ad53ad9cddbc69e265b424e31a926535d9b9124",
+                    "d84cd70fb787f8acc9e8aaaeb83c3e7513c041b74f8fff8be95fe6fe21e97841",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "81f2e256444127800423c894342b5b485e2f38ce840a832ceec59d1a02510b87",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5187b3c30629b248e306db7a7c0f2388f74547f6ffe147d13f6921b71df6bbf2"
+            }
+        ]
+    }
+}

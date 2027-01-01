@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1442",
+  "placeSha256": "772896cc3a5e562d8b63799394c9cc96f8092ba3a86138663234f5314cc585dc",
+  "briefSha256": "a3d07a13e603c5fa43d82bb2eed71f200286e2c30a01bd122fc7a8c3057c1917",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1442-022",
+    "rationale": "Site of Yumen Pass (1442-022) — The surviving earth block stands alone on the gravel plain."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dunhuang.yumenguan.jpg",
+      "title": "Dunhuang.yumenguan.jpg",
+      "author": "Popolon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dunhuang.yumenguan.jpg — Popolon, CC BY-SA 3.0",
+      "features": [
+        "battered earthen walls with eroded crest",
+        "small irregular opening",
+        "flat desert floor"
+      ],
+      "representativeComponent": "Site of Yumen Pass (1442-022)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1442-022"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Yumenguan.jpg",
+      "title": "Yumenguan.jpg",
+      "author": "张骐",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Yumenguan.jpg — 张骐, CC BY-SA 3.0",
+      "features": [
+        "battered earthen walls with eroded crest",
+        "small irregular opening",
+        "flat desert floor"
+      ],
+      "representativeComponent": "Site of Yumen Pass (1442-022)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1442-022"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Yumen_Pass_in_China.jpg",
+      "title": "Yumen Pass in China.jpg",
+      "author": "Tim Wang",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Yumen Pass in China.jpg — Tim Wang, CC BY-SA 2.0",
+      "features": [
+        "battered earthen walls with eroded crest",
+        "small irregular opening",
+        "flat desert floor"
+      ],
+      "representativeComponent": "Site of Yumen Pass (1442-022)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1442-022"
+    }
+  ]
+}

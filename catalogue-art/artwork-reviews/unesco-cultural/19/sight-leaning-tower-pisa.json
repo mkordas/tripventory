@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-leaning-tower-pisa",
+    "svgSha256": "5e0bc02e8b8e19b0226ba76705d09e6c9d9ae5ef89caeece1c082e73d78ae7d5",
+    "placeSha256": "bc95d8fa133dbed9978f7dace77def911ce4ba243ab5fb61cfc9db81613948c8",
+    "briefSha256": "4f6553f9aed2ba4840ec87fda4e80ae911cb9b02816239372bbb445c18fa7099",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "14be5cbe6a8fea36978f3ab5d22eb61c1849a3f8bf51cf964834392ff8fc53e9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7642857142857142,
+        "nearestArtKey": "unesco-976",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tilted cylindrical marble shaft",
+            "six stacked open arcaded galleries",
+            "narrower round belfry"
+        ],
+        "notes": "Six distinct open galleries lean together above the level base of the round tower. A narrower curved bell stage caps the shaft.",
+        "inputBinding": [
+            "5e0bc02e8b8e19b0226ba76705d09e6c9d9ae5ef89caeece1c082e73d78ae7d5",
+            "bc95d8fa133dbed9978f7dace77def911ce4ba243ab5fb61cfc9db81613948c8",
+            "4f6553f9aed2ba4840ec87fda4e80ae911cb9b02816239372bbb445c18fa7099",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "14be5cbe6a8fea36978f3ab5d22eb61c1849a3f8bf51cf964834392ff8fc53e9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Leaning Tower of Pisa",
+                    "Historic Centre of San Gimignano",
+                    "Florence Cathedral",
+                    "Portovenere, Cinque Terre, and the Islands (Palmaria, Tino and Tinetto)",
+                    "Medici Villas and Gardens in Tuscany"
+                ],
+                "selectedCandidate": "Leaning Tower of Pisa",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Leaning Tower of Pisa",
+                "inputBinding": [
+                    "5e0bc02e8b8e19b0226ba76705d09e6c9d9ae5ef89caeece1c082e73d78ae7d5",
+                    "bc95d8fa133dbed9978f7dace77def911ce4ba243ab5fb61cfc9db81613948c8",
+                    "4f6553f9aed2ba4840ec87fda4e80ae911cb9b02816239372bbb445c18fa7099",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "14be5cbe6a8fea36978f3ab5d22eb61c1849a3f8bf51cf964834392ff8fc53e9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "48ddbb7913f9d793261c0ecc0dd4a62aab0bf0c11f5a22bb297b722f209dab9b"
+            }
+        ]
+    }
+}

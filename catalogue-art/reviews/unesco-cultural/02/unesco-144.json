@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-144",
+  "placeSha256": "7b8fc48745c77af60a85eadca7f43c1ac057811c6d5ea2d183d0178409131fe1",
+  "briefSha256": "1c7c3423b090c56751f5dd8d3b58ad7a2340503a7fcb7d57372333505776a1df",
+  "author": "Codex /root/east10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "144-001",
+    "rationale": "Great Mosque of Kilwa Kisiwani — Sunlight from above cuts between the remaining vaults."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Inside_the_great_mosque_of_Kilwa.jpg",
+      "title": "Inside the great mosque of Kilwa.jpg",
+      "author": "Robin Chew",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Inside the great mosque of Kilwa.jpg — Robin Chew, CC BY-SA 4.0",
+      "features": [
+        "intersecting pointed arches",
+        "massive stone piers",
+        "open roof bay"
+      ],
+      "representativeComponent": "Great Mosque of Kilwa Kisiwani",
+      "componentScope": "COMPONENT",
+      "componentRef": "144-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_Mosque_Kilwa_Interior.jpg",
+      "title": "Great Mosque Kilwa Interior.jpg",
+      "author": "Khalidsalewa",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Great Mosque Kilwa Interior.jpg — Khalidsalewa, CC BY-SA 4.0",
+      "features": [
+        "intersecting pointed arches",
+        "massive stone piers"
+      ],
+      "representativeComponent": "Great Mosque of Kilwa Kisiwani",
+      "componentScope": "COMPONENT",
+      "componentRef": "144-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_Mosque_Kilwa_Kisiwani.jpg",
+      "title": "Great Mosque Kilwa Kisiwani.jpg",
+      "author": "Halidtz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Great Mosque Kilwa Kisiwani.jpg — Halidtz, CC BY-SA 4.0",
+      "features": [
+        "intersecting pointed arches",
+        "massive stone piers"
+      ],
+      "representativeComponent": "Great Mosque of Kilwa Kisiwani",
+      "componentScope": "COMPONENT",
+      "componentRef": "144-001"
+    }
+  ]
+}

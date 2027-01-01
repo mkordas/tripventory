@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-852",
+    "svgSha256": "52339d10ca46ccfbbdb861ffea74a9f7e4c39cf22f08aaee33f448bfd5fc96bc",
+    "placeSha256": "e5aa335f0e80337d1c46fb7760b8c2383dc583d810aeff9c8ea5820895cecd16",
+    "briefSha256": "170c5353e3c0a2c4809bd4e846c155896f56b17d4f525115f86497a009f05c21",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "92086ddafd380bd71938c952d5732a7c9176d43a8a3a91f42f649fe1c9fb927a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8126463700234192,
+        "nearestArtKey": "unesco-1379",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "ornamental Riga attic with open arches",
+            "long red vertical insets between windows",
+            "sculpted masks below the openings"
+        ],
+        "notes": "An ornate open arcade crowns the tilted facade. Carved faces sit below the arches and long red strips separate the window stacks.",
+        "inputBinding": [
+            "52339d10ca46ccfbbdb861ffea74a9f7e4c39cf22f08aaee33f448bfd5fc96bc",
+            "e5aa335f0e80337d1c46fb7760b8c2383dc583d810aeff9c8ea5820895cecd16",
+            "170c5353e3c0a2c4809bd4e846c155896f56b17d4f525115f86497a009f05c21",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "92086ddafd380bd71938c952d5732a7c9176d43a8a3a91f42f649fe1c9fb927a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Old town of Kuldīga",
+                    "Modernist Kaunas: Architecture of Optimism, 1919-1939",
+                    "Kernavė Archaeological Site (Cultural Reserve of Kernavė)",
+                    "Struve Geodetic Arc",
+                    "Historic Centre of Riga"
+                ],
+                "selectedCandidate": "Historic Centre of Riga",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Historic Centre of Riga",
+                "inputBinding": [
+                    "52339d10ca46ccfbbdb861ffea74a9f7e4c39cf22f08aaee33f448bfd5fc96bc",
+                    "e5aa335f0e80337d1c46fb7760b8c2383dc583d810aeff9c8ea5820895cecd16",
+                    "170c5353e3c0a2c4809bd4e846c155896f56b17d4f525115f86497a009f05c21",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "92086ddafd380bd71938c952d5732a7c9176d43a8a3a91f42f649fe1c9fb927a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d27eb0cd924abadc97b2d0120f1dfe6131095d255914993d2d89751db88c71af"
+            }
+        ]
+    }
+}

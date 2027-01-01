@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-broad-peak",
+  "placeSha256": "3d7702b85b7da8cce6e06a19ab0c6ba945f3531b46b2bd6d1d8cc841a77c9ada",
+  "briefSha256": "73d00edfd279ad65e3ba5e2acb67b6ad82b43520eaa811ff0dfe1eb8af2790aa",
+  "author": "Codex /root/peaks4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Broad_Peak_from_Concordia.jpg",
+      "title": "Broad Peak from Concordia.jpg",
+      "author": "Sallahuddin shah",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Broad Peak from Concordia.jpg — Sallahuddin shah, CC BY-SA 4.0",
+      "features": [
+        "long high crest with successive summit points",
+        "steep snow slopes",
+        "dark triangular ribs meeting the ice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Broad_Peak_from_Godwin-Austen_Glacier.jpg",
+      "title": "Broad Peak from Godwin-Austen Glacier.jpg",
+      "author": "Maria Ly",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Broad Peak from Godwin-Austen Glacier.jpg — Maria Ly, CC BY-SA 2.0",
+      "features": [
+        "long high crest with successive summit points"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Broad_Peak_Illuminated_at_Daybreak%2C_from_Concordia_Camp%2C_Pakistan.jpg",
+      "title": "Broad Peak Illuminated at Daybreak, from Concordia Camp, Pakistan.jpg",
+      "author": "Anne Dirkse",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Broad Peak Illuminated at Daybreak, from Concordia Camp, Pakistan.jpg — Anne Dirkse, CC BY-SA 4.0",
+      "features": [
+        "steep snow slopes",
+        "dark triangular ribs meeting the ice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

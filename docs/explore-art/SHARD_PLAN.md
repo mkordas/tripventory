@@ -1,10 +1,12 @@
 # Living Atlas Place-Art Registry, Briefs & Shard Plan (TV-812)
 
-**Current concept coverage: 1,480 / 1,480 individual editorial drafts across 40 shards.** The visual and factual readiness gate is separate: all remain DRAFT. All 487 serial-property drafts now have named representative proposals; 277 are recorded in the source research ledger. Bosra's stale pinned Area 1 coordinate has been corrected against the current WHC table; the full two-component sequence now reconciles. All proposals still require visual and rights verification; none is READY. The historical editorial-pass counts below describe intermediate milestones, not the current remaining concept backlog.
+**Active edition** · See the [campaign ledger](campaign/README.md) for all 1,474 canonical places, current storage shard sizes and approvals. The [manifest](../../catalogue-art/manifest.json) defines the edition. Six former UNESCO rows are aliases. TV-890 and TV-837 together account for 50 READY briefs and REVIEWED drawings at campaign start.
+
+**Historical TV-812 concept coverage: 1,480 / 1,480 individual editorial drafts across 40 shards.** The visual and factual readiness gate is separate: all remain DRAFT. All 487 serial-property drafts now have named representative proposals; 277 are recorded in the source research ledger. Bosra's stale pinned Area 1 coordinate has been corrected against the current WHC table; the full two-component sequence now reconciles. All proposals still require visual and rights verification; none is READY. The historical editorial-pass counts below describe intermediate milestones, not the current remaining concept backlog.
 
 Contract: [`docs/architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs`](../architecture/EXPLORE_ARCHITECTURE.md#registry-and-briefs).
 
-## Pinned Canonical Edition
+## Original pinned edition (historical)
 
 - **Edition SHA-256:** `dc4d0c65641c9718d7aa1da9184332cff10dfd25e2abb2d521aa418a173bf94b`
 - **Generator & offline verifier:** `python3 scripts/generate-art-registry.py --check`
@@ -143,4 +145,4 @@ The [complete icon concept pass](audit/ICON_REVIEW_COMPLETE.md) covers all 1,480
 
 ## Pre-release canonical identity correction (PR #263)
 
-The current edition supersedes the earlier numerical snapshots above: 1,474 canonical places (201 non-UNESCO, 240 UNESCO natural, 1,033 UNESCO cultural/mixed), 100 aliases and 40 reserved shards. The six retired duplicate UNESCO keys remain reserved, not active registry rows. Everest is independent of Sagarmatha National Park (UNESCO 120). Seven canonical curated keys acquired a UNESCO designation and Everest lost the incorrect designation. Their exact eight classification changes preserve each existing storage shard and pack assignment, as required by the trusted-base ownership check. For these explicit exceptions, a physical storage shard's group need not match the current semantic UNESCO group; the manifest's `countsByGroup` counts semantic classification. No protected approved illustration is changed. The affected briefs remain DRAFT and must pass the normal factual and visual gates before drawing.
+The current edition supersedes the earlier numerical snapshots above: 1,474 canonical places (201 non-UNESCO, 240 UNESCO natural, 1,033 UNESCO cultural/mixed), 100 aliases and 40 reserved shards. The six retired duplicate UNESCO keys remain reserved, not active registry rows. Everest is independent of Sagarmatha National Park (UNESCO 120). Seven canonical curated keys acquired a UNESCO designation and Everest lost the incorrect designation. Their exact eight classification changes preserve each existing storage shard and pack assignment, as required by the trusted-base ownership check. For these explicit exceptions, a physical storage shard's group need not match the current semantic UNESCO group; the manifest's `countsByGroup` counts semantic classification. No protected approved illustration is changed. Consult the current brief rows for readiness. Each draft must pass the factual gate before drawing.

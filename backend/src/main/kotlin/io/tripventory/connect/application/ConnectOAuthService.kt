@@ -54,11 +54,14 @@ class ConnectOAuthService(
     private val profiles: UserProfileService,
     private val clock: Clock = Clock.systemUTC()
 ) {
+    private fun supportedScopes() = ConnectScope.allSupportedValues() +
+        if (properties.browserConsentEnabled()) listOf(ConnectScope.VISIT_REQUEST.value) else emptyList()
+
     /** RFC 9728 Protected Resource Metadata document. */
     fun protectedResourceMetadata(): Map<String, Any> = mapOf(
         "resource" to properties.normalizedResource(),
         "authorization_servers" to listOf(properties.normalizedIssuer()),
-        "scopes_supported" to ConnectScope.allSupportedValues(),
+        "scopes_supported" to supportedScopes(),
         "bearer_methods_supported" to listOf("header"),
         "resource_name" to "Tripventory Connect",
         "resource_documentation" to "${properties.normalizedWebBase()}/docs/connect"
@@ -74,7 +77,7 @@ class ConnectOAuthService(
             put("revocation_endpoint", "$issuer/oauth2/revoke")
             put("userinfo_endpoint", "$issuer/oauth2/userinfo")
             if (localAuthorizationHarness && properties.dcrEnabled) put("registration_endpoint", "$issuer/oauth2/register")
-            put("scopes_supported", ConnectScope.allSupportedValues())
+            put("scopes_supported", supportedScopes())
             put("response_types_supported", if (localAuthorizationHarness) listOf("code") else emptyList<String>())
             put("grant_types_supported", if (localAuthorizationHarness) listOf("authorization_code", "refresh_token") else listOf("refresh_token"))
             if (localAuthorizationHarness) put("code_challenge_methods_supported", listOf("S256"))
@@ -157,7 +160,9 @@ class ConnectOAuthService(
     ): String {
         val client = requireRegisteredRedirect(clientId, redirectUri)
         val (challenge, expectedAudience) = validateAuthorizationParameters(codeChallenge, codeChallengeMethod, resource)
-        val grantedScopes = ConnectScope.parseReadOnlyRequest(rawScope)
+        val grantedScopes = if (properties.browserConsentEnabled() && redirectUri == properties.chatgptRedirectUri) {
+            ConnectScope.parseBrowserRequest(rawScope)
+        } else ConnectScope.parseReadOnlyRequest(rawScope)
         val rawCode = ConnectTokenCrypto.generateToken(ConnectTokenCrypto.AUTH_CODE_PREFIX)
         val now = clock.instant()
         repo.saveAuthorizationCode(

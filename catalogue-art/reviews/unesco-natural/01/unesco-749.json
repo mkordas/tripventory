@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-749",
+  "placeSha256": "d8c2407d011d96ba0765ee15e34551ea1b10e7ab3aee7ff2461f3dce1d088e38",
+  "briefSha256": "644f544a2db2a395c8a052bbaa538afc0160f20de7921cb60fd73d20d7c81249",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "749-001",
+    "rationale": "W National Park of Niger (749-001) — The river gives the Niger park its name where it doubles back around fingers of savanna."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bends_in_the_River_Niger_which_give_W_National_Park_its_distinctive_name.jpg",
+      "title": "Bends in the River Niger which give W National Park its distinctive name.jpg",
+      "author": "Júlio Reis (User:Tintazul)",
+      "licence": "Public Domain",
+      "attribution": "Bends in the River Niger which give W National Park its distinctive name.jpg — Júlio Reis (User:Tintazul), Public domain",
+      "features": [
+        "paired deep bends of the Niger forming a loose W",
+        "dry savanna spurs between the bends"
+      ],
+      "representativeComponent": "W National Park of Niger (749-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "749-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gazelle_big_road_park_w_niger_2006148670716_94d943892c_b.jpg",
+      "title": "Gazelle big road park w niger 2006148670716 94d943892c b.jpg",
+      "author": "Roland Hunziker",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Gazelle big road park w niger 2006148670716 94d943892c b.jpg — Roland Hunziker, CC BY-SA 2.0",
+      "features": [
+        "dry savanna spurs between the bends"
+      ],
+      "representativeComponent": "W National Park of Niger (749-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "749-001"
+    }
+  ]
+}

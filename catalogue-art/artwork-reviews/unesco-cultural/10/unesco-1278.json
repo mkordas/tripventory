@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1278",
+    "svgSha256": "f1e9ba2fc098a599cba315da1fb93ba617175857cb47a04a304a5b3928e92e05",
+    "placeSha256": "8813b3a709cfd9e20b66181a09e3299f838538e706353060d826397e71df5982",
+    "briefSha256": "f0453c6c8d5573260dd71688b1832c28f38a87b3ece33a6e389b7b4546a41f40",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "46180be02037c4faa829621c4cb0d597d6e1d3de681022d24ff0e2648702caec",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6400862068965517,
+        "nearestArtKey": "sight-senso-ji",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "wide curved tiled roof over open timber bays",
+            "stone base with one round arch",
+            "upright end ridges"
+        ],
+        "notes": "The broad roof shows tile ribs, raised ridge tips and a curved eave extending beyond four bracketed timber posts. The wider central bay aligns with a single round arch in the coursed stone base.",
+        "inputBinding": [
+            "f1e9ba2fc098a599cba315da1fb93ba617175857cb47a04a304a5b3928e92e05",
+            "8813b3a709cfd9e20b66181a09e3299f838538e706353060d826397e71df5982",
+            "f0453c6c8d5573260dd71688b1832c28f38a87b3ece33a6e389b7b4546a41f40",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "46180be02037c4faa829621c4cb0d597d6e1d3de681022d24ff0e2648702caec",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e7bb2a299474",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wide raised Korean throne hall with a prominent double-tier tiled roof",
+                    "jagged pale granite spires above wooded slopes",
+                    "grassy domed mound on a stone plinth",
+                    "wide curved tiled roof over open timber bays",
+                    "two tiers of flared tiled eaves"
+                ],
+                "selectedCandidate": "two tiers of flared tiled eaves",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "wide curved tiled roof over open timber bays",
+                "inputBinding": [
+                    "7b9265ece00e03401a4a71ac4116672f88c29d3568f0adc4a4275dd1c6e5c011",
+                    "8813b3a709cfd9e20b66181a09e3299f838538e706353060d826397e71df5982",
+                    "f0453c6c8d5573260dd71688b1832c28f38a87b3ece33a6e389b7b4546a41f40",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "46180be02037c4faa829621c4cb0d597d6e1d3de681022d24ff0e2648702caec",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e04e4b669e3d69fcad1831dbdce9585d58fcf869177e58759e8fc3c84fda52c6"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two tiers of flared tiled eaves",
+                    "jagged pale granite spires above wooded slopes",
+                    "wide curved tiled roof over open timber bays",
+                    "wide raised Korean throne hall with a prominent double-tier tiled roof",
+                    "grassy domed mound on a stone plinth"
+                ],
+                "selectedCandidate": "two tiers of flared tiled eaves",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18b",
+                "testId": "g4-5e5295cce8ce",
+                "expectedAnswer": "wide curved tiled roof over open timber bays",
+                "inputBinding": [
+                    "9894d4a0f37e7e94e4d50b17d60843b159699c7d5c145113e5c7a23cbdcfa213",
+                    "8813b3a709cfd9e20b66181a09e3299f838538e706353060d826397e71df5982",
+                    "f0453c6c8d5573260dd71688b1832c28f38a87b3ece33a6e389b7b4546a41f40",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "46180be02037c4faa829621c4cb0d597d6e1d3de681022d24ff0e2648702caec",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5509103840fa8b4426d12bf2dd5e8ba308d26457cf78ecfd9318149f7ac1ce29"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two tiers of flared tiled eaves",
+                    "wide curved tiled roof over open timber bays",
+                    "wide raised Korean throne hall with a prominent double-tier tiled roof",
+                    "jagged pale granite spires above wooded slopes",
+                    "grassy domed mound on a stone plinth"
+                ],
+                "selectedCandidate": "wide curved tiled roof over open timber bays",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18c",
+                "testId": "g4-e7bb2a299474",
+                "expectedAnswer": "wide curved tiled roof over open timber bays",
+                "inputBinding": [
+                    "f1e9ba2fc098a599cba315da1fb93ba617175857cb47a04a304a5b3928e92e05",
+                    "8813b3a709cfd9e20b66181a09e3299f838538e706353060d826397e71df5982",
+                    "f0453c6c8d5573260dd71688b1832c28f38a87b3ece33a6e389b7b4546a41f40",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "46180be02037c4faa829621c4cb0d597d6e1d3de681022d24ff0e2648702caec",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a377d9eaafae1c784f221f97dde775181f9cd60f8b089fb9b5295d8f9bd7c56a"
+            }
+        ]
+    }
+}

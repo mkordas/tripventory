@@ -66,9 +66,10 @@ private fun rangePick(from: String, to: String): WhenPick {
 @Composable
 private fun StepDateHeader(
     label: String, summary: String?, tag: String, open: Boolean, modifier: Modifier,
-    enabled: Boolean = true, compact: Boolean = false, onToggle: () -> Unit
+    enabled: Boolean = true, compact: Boolean = false, singleDay: Boolean = false, onToggle: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
+    val calendar = if (singleDay) StatIcons.CalendarMonth else Icons.Default.DateRange
     if (compact) {
         Surface(
             onClick = onToggle, enabled = enabled, shape = RoundedCornerShape(12.dp),
@@ -80,7 +81,7 @@ private fun StepDateHeader(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp), tint = scheme.primary)
+                Icon(calendar, contentDescription = null, modifier = Modifier.size(18.dp), tint = scheme.primary)
                 Text(summary ?: label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
                 Text(if (open) "▴" else "▾", color = scheme.onSurfaceVariant)
             }
@@ -97,7 +98,7 @@ private fun StepDateHeader(
                 Text(label, style = if (summary == null) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall, color = if (open) scheme.primary else scheme.onSurfaceVariant)
                 if (summary != null) Text(summary, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             }
-            Icon(Icons.Default.DateRange, contentDescription = null, tint = if (open) scheme.primary else scheme.onSurfaceVariant)
+            Icon(calendar, contentDescription = null, tint = if (open) scheme.primary else scheme.onSurfaceVariant)
         }
     }
 }
@@ -121,7 +122,7 @@ internal fun StepDateField(
     LaunchedEffect(enabled) { if (!enabled && open) collapse() }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         StepDateHeader(label, value.takeIf { it.isNotBlank() }?.let(strings::date), tag, open && enabled, Modifier,
-            compact = compact, enabled = enabled) { focus.clearFocus(force = true); open = !open }
+            compact = compact, enabled = enabled, singleDay = true) { focus.clearFocus(force = true); open = !open }
         if (open && enabled) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (showToday) FilterChip(

@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -30,6 +32,32 @@ class OverviewDisclosurePaintTest {
         // the 48px action region wraps a 40px painted outline, at row 4 and 43.
         assertTrue(hasOverviewDisclosureOutline(crop("desktop")))
         assertTrue(hasOverviewDisclosureOutline(crop("phone")))
+        // Screenshot render 52898131192, head 176d56c: both actual
+        // controls proved identical inclusive-rim geometry (40 luma).
+        assertTrue(hasOverviewDisclosureOutline(crop("desktop-1174")))
+        assertTrue(hasOverviewDisclosureOutline(crop("phone-1174")))
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `last paint and click use actual Compose frame even if native mirror is stale`() {
+        val target = OverviewDisclosureRect(20.0, 684.0, 350.0, 48.0)
+        val list = OverviewDisclosureRect(0.0, 32.0, 390.0, 732.0)
+        val clip = OverviewDisclosureRect(0.0, 40.0, 390.0, 716.0)
+        val before = OverviewDisclosureWitness("#/overview", target, target, list, clip, true)
+        // The logged actual rectangle is from the exact screenshot crop; the
+        // stale mirror offset is synthetic, because that artifact lacks a trace.
+        val current = before.copy(mirror = target.copy(y = 1869.0))
+        assertEquals(target, revalidateOverviewDisclosure(before, current))
+        assertEquals(target, revalidateOverviewDisclosure(before, current.copy(mirror = null)))
+        assertNull(revalidateOverviewDisclosure(before, current.copy(actual = null)))
+        assertNull(revalidateOverviewDisclosure(before, current.copy(actual = target.copy(y = 674.0))))
+        assertNull(revalidateOverviewDisclosure(before, current.copy(clip = clip.copy(height = 690.0))))
+        assertNull(revalidateOverviewDisclosure(before, current.copy(list = list.copy(y = 60.0))))
+        assertNull(revalidateOverviewDisclosure(before, current.copy(enabled = false)))
+        assertNull(revalidateOverviewDisclosure(before, current.copy(route = "#/explore")))
+        val clipped = before.copy(actual = target.copy(y = 740.0))
+        assertNull(revalidateOverviewDisclosure(clipped, clipped))
     }
 
     @Test

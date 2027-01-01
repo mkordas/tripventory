@@ -6,6 +6,10 @@ import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.serialization.Serializable
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Countries that joined and were not shown yet.
@@ -57,27 +61,43 @@ internal data class FingerprintLedger(
 
 /** Account-scoped, because [cache] is. Everything here is written before anything is shown. */
 internal class FingerprintLedgerStore(private val cache: OfflineReadCache) {
-    fun load(): FingerprintLedger? = cache.load(OfflineReadCache.KEY_TRAVEL_FINGERPRINT_LEDGER, FingerprintLedger.serializer())
+    private val lock = Mutex()
+    private val key = OfflineReadCache.KEY_TRAVEL_FINGERPRINT_LEDGER
+    private val codec = FingerprintLedger.serializer()
+    fun load(): FingerprintLedger? = cache.load(key, codec)
 
-    /** News are returned only when they are safely recorded: showing them again after every start would be worse than never. */
-    fun observe(current: TravelFingerprintDto, today: LocalDate): FingerprintNews? {
-        val before = load()
-        val after = FingerprintLedger.next(before, current, today)
-        if (after != before && !save(after)) return null
-        return after.pending
-    }
+    /** News are returned only after durable readback; an optimistic browser write is not a receipt. */
+    suspend fun observe(current: TravelFingerprintDto, today: LocalDate, stillCurrent: () -> Boolean = { true }): FingerprintNews? =
+        lock.withLock {
+            if (!stillCurrent()) return@withLock null
+            val loaded = load()
+            // An unconfirmed older ledger cannot define already-seen countries.
+            val before = loaded?.takeIf { confirmed(it, stillCurrent) }
+            if (!stillCurrent()) return@withLock null
+            val after = FingerprintLedger.next(before, current, today)
+            if (after != before && cache.save(key, codec, after) != LocalWriteResult.Stored) return@withLock null
+            if (!confirmed(after, stillCurrent)) return@withLock null
+            after.pending.takeIf { stillCurrent() }
+        }
 
     /** Called when the reveal starts, not when it ends: leaving halfway counts as seen. */
-    fun shown(news: FingerprintNews): Boolean {
-        val ledger = load() ?: return false
-        if (ledger.pending != news) return false
-        return save(ledger.copy(pending = null, latest = news))
+    suspend fun shown(news: FingerprintNews, stillCurrent: () -> Boolean = { true }): Boolean = lock.withLock {
+        if (!stillCurrent()) return@withLock false
+        val ledger = load() ?: return@withLock false
+        if (ledger.pending != news) return@withLock false
+        val updated = ledger.copy(pending = null, latest = news)
+        cache.save(key, codec, updated) == LocalWriteResult.Stored && confirmed(updated, stillCurrent)
     }
 
     fun waiting(): FingerprintNews? = load()?.pending
 
     fun latest(): FingerprintNews? = load()?.latest
 
-    private fun save(ledger: FingerprintLedger): Boolean =
-        cache.save(OfflineReadCache.KEY_TRAVEL_FINGERPRINT_LEDGER, FingerprintLedger.serializer(), ledger) == LocalWriteResult.Stored
+    private suspend fun confirmed(ledger: FingerprintLedger, stillCurrent: () -> Boolean): Boolean = try {
+        withTimeoutOrNull(2_000L) { cache.confirmsPersisted(key, codec, ledger) } == true && stillCurrent()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Throwable) {
+        false
+    }
 }
