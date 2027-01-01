@@ -1,5 +1,6 @@
 package io.tripventory.publicweb.web
 
+import io.tripventory.briefing.AirportBriefingCatalogueSource
 import io.tripventory.publicweb.catalogue.PublicCatalogueFacade
 import io.tripventory.publicweb.catalogue.PublicLocale
 import io.tripventory.publicweb.catalogue.PublicWebI18n
@@ -12,6 +13,7 @@ import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.util.concurrent.TimeUnit
 
@@ -22,6 +24,7 @@ class PublicAviationController(
     private val i18n: PublicWebI18n,
     private val canonicalizer: PublicUrlCanonicalizer,
     private val properties: PublicWebProperties,
+    private val briefingSource: AirportBriefingCatalogueSource? = null,
 ) {
     @GetMapping("/airports/map", "/pl/airports/map")
     fun mapAlias(): ResponseEntity<Void> =
@@ -56,12 +59,18 @@ class PublicAviationController(
     }
 
     @GetMapping("/airports/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
-    fun airportEn(@PathVariable slug: String): ResponseEntity<String> = renderAirport(PublicLocale.EN, slug)
+    fun airportEn(
+        @PathVariable slug: String,
+        @RequestParam(name = "terminal", defaultValue = "all") terminal: String = "all",
+    ): ResponseEntity<String> = renderAirport(PublicLocale.EN, slug, terminal)
 
     @GetMapping("/pl/airports/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
-    fun airportPl(@PathVariable slug: String): ResponseEntity<String> = renderAirport(PublicLocale.PL, slug)
+    fun airportPl(
+        @PathVariable slug: String,
+        @RequestParam(name = "terminal", defaultValue = "all") terminal: String = "all",
+    ): ResponseEntity<String> = renderAirport(PublicLocale.PL, slug, terminal)
 
-    private fun renderAirport(loc: PublicLocale, slug: String): ResponseEntity<String> {
+    private fun renderAirport(loc: PublicLocale, slug: String, terminalParam: String = "all"): ResponseEntity<String> {
         val a = catalogue.airportsBySlug[slug.lowercase()] ?: return notFound(loc)
         val pfx = loc.pathPrefix
         val canonicalUrl = canonicalizer.canonicalUrl(canonicalizer.localizedPath(loc, "/airports/${a.slug}"))
@@ -106,6 +115,7 @@ class PublicAviationController(
         val scoreHtml = a.score?.let { s ->
             """<div class="score-panel card-surface"><div class="score-big tnum">${"%.1f".format(s.totalOutOf100)}<span>/100</span></div><p class="muted small">${layout.escapeHtml(s.rationaleEn)}</p><p class="micro muted">${layout.escapeHtml(i18n.get(loc, "aviation.score_label"))} (v0.4) — <a href="$pfx/methodology">${layout.escapeHtml(i18n.get(loc, "common.methodology_link"))}</a></p></div>"""
         }.orEmpty()
+        val briefingHtml = renderPublicBriefingSection(loc, a.slug, a.iata, terminalParam)
         val body = """
         <section class="page-head">
           ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), i18n.get(loc, "nav.aviation") to "$pfx/airports", a.iata to null))}
@@ -119,6 +129,7 @@ class PublicAviationController(
           <div>$scoreHtml</div>
           <div class="card-surface"><h2>${layout.escapeHtml(i18n.get(loc, "aviation.terminal_heading"))}</h2>$locationHtml$factsHtml</div>
         </section>
+        $briefingHtml
         """.trimIndent()
         return okHtml(
             layout.render(
@@ -133,6 +144,105 @@ class PublicAviationController(
                 body,
             )
         )
+    }
+
+    private fun renderPublicBriefingSection(loc: PublicLocale, slug: String, iata: String, terminalParam: String): String {
+        val briefing = briefingSource?.briefingFor(iata) ?: return ""
+        val pfx = loc.pathPrefix
+        val isPl = loc == PublicLocale.PL
+        val activeTerm = terminalParam.trim().lowercase().takeIf { it.isNotEmpty() } ?: "all"
+        val terminals = briefing.terminals.filter { it.active && it.id != "unspecified" }
+        val allLabel = if (isPl) "Wszystkie terminale" else "All terminals"
+        val heading = if (isPl) "Przewodnik po lotnisku" else "Airport Briefing"
+        val flightCta = if (isPl) "Pokaż dla mojego lotu" else "Show for my flight"
+        val resetLabel = if (isPl) "Resetuj filtr" else "Reset filter"
+
+        fun matchesTerm(term: String?): Boolean =
+            activeTerm == "all" || term.isNullOrBlank() || term.equals(activeTerm, ignoreCase = true) || term.equals("all", ignoreCase = true)
+
+        val security = briefing.securityRules.filter { matchesTerm(it.terminal) }
+        val lounges = briefing.loungeProfiles.filter { matchesTerm(it.terminal) }
+        val wifi = briefing.wifiNetworks.filter { matchesTerm(it.terminal) }
+        val transfers = briefing.terminalTransfers.filter { activeTerm == "all" || it.fromTerminal.equals(activeTerm, true) || it.toTerminal.equals(activeTerm, true) }
+        val placesById = briefing.places.associateBy { it.id }
+        val services = briefing.services.filter { svc ->
+            val p = svc.placeId?.let { placesById[it] }
+            matchesTerm(p?.terminal)
+        }
+        val totalItems = security.size + lounges.size + wifi.size + transfers.size + services.size + briefing.journeys.size
+
+        val navLinks = buildString {
+            val clsAll = if (activeTerm == "all") "chip-link active" else "chip-link"
+            append("""<a class="$clsAll" href="$pfx/airports/$slug#briefing">${layout.escapeHtml(allLabel)}</a>""")
+            for (t in terminals) {
+                val cls = if (activeTerm.equals(t.id, true)) "chip-link active" else "chip-link"
+                append("""<a class="$cls" href="$pfx/airports/$slug?terminal=${layout.escapeHtml(t.id)}#briefing">${layout.escapeHtml(t.id.uppercase())}</a>""")
+            }
+            if (activeTerm != "all") {
+                append("""<a class="chip-link" href="$pfx/airports/$slug#briefing">${layout.escapeHtml(resetLabel)}</a>""")
+            }
+        }
+
+        val sections = buildString {
+            if (security.isNotEmpty()) {
+                append("""<details open><summary><strong>${if (isPl) "Kontrola i płyny" else "Security & liquids"} (${security.size})</strong></summary><div class="list-rows">""")
+                for (r in security) {
+                    val lim = r.containerLimitMl?.let { if (it >= 1000 && it % 1000 == 0) "${it / 1000} L" else "$it ml" } ?: (if (isPl) "Nie ustalono" else "Unknown")
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(r.terminal.uppercase())}</strong> · ${layout.escapeHtml(r.queue)}</span><span class="tnum">${layout.escapeHtml(lim)}</span></div>""")
+                }
+                append("</div></details>")
+            }
+            if (lounges.isNotEmpty()) {
+                append("""<details open><summary><strong>${if (isPl) "Saloniki" else "Lounges"} (${lounges.size})</strong></summary><div class="list-rows">""")
+                for (l in lounges) {
+                    val zone = "${l.terminal.uppercase()} · ${l.zone} · ${l.borderZone}"
+                    val hrs = l.hoursLocal ?: (if (isPl) "Godziny nieustalone" else "Hours unknown")
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(l.name)}</strong> <span class="muted small">(${layout.escapeHtml(zone)})</span></span><span class="small tnum">${layout.escapeHtml(hrs)}</span></div>""")
+                }
+                append("</div></details>")
+            }
+            if (wifi.isNotEmpty()) {
+                append("""<details open><summary><strong>Wi-Fi (${wifi.size})</strong></summary><div class="list-rows">""")
+                for (w in wifi) {
+                    val ssidLabel = w.ssid ?: (w.networkLabel ?: w.networkId)
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(ssidLabel)}</strong></span><span class="small muted">${if (w.isFree == true) (if (isPl) "Bezpłatne" else "Free") else (if (isPl) "Sprawdź warunki" else "Check terms")}</span></div>""")
+                }
+                append("</div></details>")
+            }
+            if (transfers.isNotEmpty()) {
+                append("""<details><summary><strong>${if (isPl) "Przejścia między terminalami" else "Terminal transfers"} (${transfers.size})</strong></summary><div class="list-rows">""")
+                for (tr in transfers) {
+                    val freq = tr.frequencyDayMin?.let { "${it} min" } ?: tr.status
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(tr.fromTerminal.uppercase())} → ${layout.escapeHtml(tr.toTerminal.uppercase())}</strong> · ${layout.escapeHtml(tr.mode)}</span><span class="small tnum">${layout.escapeHtml(freq)}</span></div>""")
+                }
+                append("</div></details>")
+            }
+            if (services.isNotEmpty()) {
+                append("""<details><summary><strong>${if (isPl) "Usługi i udogodnienia" else "Services & amenities"} (${services.size})</strong></summary><div class="list-rows">""")
+                for (s in services) {
+                    val p = s.placeId?.let { placesById[it] }
+                    val locText = listOfNotNull(p?.terminal?.uppercase(), p?.securitySide, p?.gateOrLandmark).joinToString(" · ")
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(s.category.replace('_', ' '))}</strong></span><span class="small muted">${layout.escapeHtml(locText)}</span></div>""")
+                }
+                append("</div></details>")
+            }
+            if (briefing.journeys.isNotEmpty()) {
+                append("""<details><summary><strong>${if (isPl) "Dojazd do miasta" else "City transit"} (${briefing.journeys.size})</strong></summary><div class="list-rows">""")
+                for (j in briefing.journeys) {
+                    val modes = j.modes.joinToString(" + ")
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(j.destination)}</strong> <span class="muted small">(${layout.escapeHtml(modes)})</span></span><span class="small muted">${layout.escapeHtml(j.frequency.orEmpty())}</span></div>""")
+                }
+                append("</div></details>")
+            }
+        }
+
+        return """
+        <section id="briefing" class="story-section card-surface">
+          <div class="card-top"><h2>${layout.escapeHtml(heading)} ($totalItems)</h2><a class="chip-link" href="/app/">${layout.escapeHtml(flightCta)} →</a></div>
+          <div class="chip-grid">$navLinks</div>
+          $sections
+        </section>
+        """.trimIndent()
     }
 
     @GetMapping("/airlines", produces = [MediaType.TEXT_HTML_VALUE])

@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -469,6 +470,96 @@ private fun AirportKnowledgeValueBadge(fact: AirportKnowledgeFactModel) {
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+        }
+    }
+}
+
+/**
+ * Optional detailed Airport Briefing block for Airport Passport slot 5 (TV-1198).
+ * Groups structured records into Before flight, At the airport, Rest & lounges, and Transit & connections.
+ */
+@Composable
+internal fun AirportBriefingDetailsBlock(
+    briefing: io.tripventory.shared.api.AirportBriefingDto?,
+    modifier: Modifier = Modifier,
+) {
+    if (briefing == null) return
+    val hasDetails = briefing.securityRules.isNotEmpty() ||
+        briefing.loungeProfiles.isNotEmpty() ||
+        briefing.wifiNetworks.isNotEmpty() ||
+        briefing.terminalTransfers.isNotEmpty() ||
+        briefing.baggageForumSignals.isNotEmpty()
+    if (!hasDetails) return
+
+    var selectedTerminal by remember(briefing.iata) { mutableStateOf("all") }
+    val terminals = briefing.terminals.filter { it.active && it.id != "unspecified" }.map { it.id }
+
+    fun matches(t: String?): Boolean =
+        selectedTerminal == "all" || t.isNullOrBlank() || t.equals(selectedTerminal, ignoreCase = true) || t.equals("all", ignoreCase = true)
+
+    Surface(
+        modifier = modifier.fillMaxWidth().testTag("airport-briefing-details"),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = "Airport Briefing · ${briefing.iata}",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (terminals.size > 1) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    (listOf("all") + terminals).forEach { term ->
+                        val active = term.equals(selectedTerminal, ignoreCase = true)
+                        Text(
+                            text = if (term == "all") "All" else term.uppercase(),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .semantics { this.selected = active }
+                                .clickable(role = Role.Button) { selectedTerminal = term }
+                                .padding(horizontal = 8.dp, vertical = 12.dp),
+                        )
+                    }
+                }
+            }
+            val sec = briefing.securityRules.filter { matches(it.terminal) }
+            if (sec.isNotEmpty()) {
+                Text("Before flight · Security", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                sec.forEach { r ->
+                    val lim = r.containerLimitMl?.let { if (it >= 1000 && it % 1000 == 0) "${it / 1000} L" else "$it ml" } ?: "Unknown"
+                    Text("${r.terminal.uppercase()} · ${r.queue}: $lim", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+            val wifi = briefing.wifiNetworks.filter { matches(it.terminal) }
+            if (wifi.isNotEmpty()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                Text("At the airport · Wi-Fi", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                wifi.forEach { w ->
+                    Text(w.ssid ?: (w.networkLabel ?: w.networkId), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+            val lounges = briefing.loungeProfiles.filter { matches(it.terminal) }
+            if (lounges.isNotEmpty()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                Text("Rest & lounges", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                lounges.forEach { l ->
+                    Text("${l.name} (${l.terminal.uppercase()} · ${l.borderZone})", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+            val trs = briefing.terminalTransfers.filter { selectedTerminal == "all" || it.fromTerminal.equals(selectedTerminal, true) || it.toTerminal.equals(selectedTerminal, true) }
+            if (trs.isNotEmpty()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                Text("Transit & connections", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                trs.forEach { tr ->
+                    val freq = tr.frequencyDayMin?.let { "every $it min" } ?: tr.status
+                    Text("${tr.fromTerminal.uppercase()} → ${tr.toTerminal.uppercase()} · ${tr.mode} ($freq)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
         }
     }
 }

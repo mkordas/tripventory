@@ -52,6 +52,7 @@ internal fun DashboardOverviewPanel(
     onStartVoiceStory: (() -> Unit)? = null,
     onStartTextStory: (() -> Unit)? = null,
     viewportHeight: androidx.compose.ui.unit.Dp = 844.dp,
+    nextFlightSlot: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val disconnected = OfflineMode.disconnected.collectAsState().value
@@ -59,6 +60,7 @@ internal fun DashboardOverviewPanel(
         modifier = modifier.fillMaxWidth().testTag("dashboard-overview"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        nextFlightSlot()
         if (disconnected && dashboardState.summary == null) {
             Text(strings.text(UiText.STATE_NO_COPY), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column
