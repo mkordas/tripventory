@@ -45,7 +45,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 33 | TV-872 | unesco-cultural/19 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-872.md) |
 | 34 | TV-873 | unesco-cultural/20 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-873.md) |
 | 35 | TV-874 | unesco-cultural/21 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-874.md) |
-| 36 | TV-875 | unesco-cultural/22 | 39 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-875.md) |
+| 36 | TV-875 | unesco-cultural/22 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-875.md) |
 | 37 | TV-876 | unesco-cultural/23 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 38 | TV-877 | unesco-cultural/24 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 39 | TV-878 | unesco-cultural/25 | 39 | 0 | 0 | 0 | 0 | Pending |
@@ -542,4 +542,11 @@ Independent comparison led to a blunter isolated rock pillar in the Marquesas an
 
 ## TV-875
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/17921034b54eb0b66837e57db791d36937989f83) adds 39 drawings with 93 source citations. Queued for combined G5 review.
+
+- [app](36/app.png) · [comparison-1](36/comparison-1.png) · [comparison-2](36/comparison-2.png) · [comparison-3](36/comparison-3.png) · [comparison-4](36/comparison-4.png) · [dark-1](36/dark-1.png) · [dark-2](36/dark-2.png) · [dark-3](36/dark-3.png) · [detail](36/detail.png) · [map](36/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/22) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/22/contact-sheet.png) has SHA-256 `f698b5b441952a52a67355906b4bd4ed43e92274ca15ac393ae0cb8ec08ef88f`. The preview uses 46,178 bytes plus a 916-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 1312 keys and opens 155 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv875-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+The revised Kenozero meadow, Ljubljana balusters and braided Rapa channels passed factual reinspection. Drottningholm now presents the main palace from the lake after the pavilion's gilding proved illegible with two accents. All 39 passed the blind test. Reviewed JVM markers and details for Kazan, Kizhi, Vlkolínec and Visby. All 35 earlier shards validated.

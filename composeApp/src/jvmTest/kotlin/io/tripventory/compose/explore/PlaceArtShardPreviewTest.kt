@@ -73,7 +73,7 @@ class PlaceArtShardPreviewTest {
                 .filter { it.startsWith("sight-") }.map { it.split('\t') }
                 .also { assertEquals(if (shard == "08") 25 else 26, it.size, "non-unesco/$shard") }
                 .filterNot { it.first() in excluded }
-        } + (1..21).flatMap { number ->
+        } + (1..22).flatMap { number ->
             val shard = number.toString().padStart(2, '0')
             File(root, "catalogue-art/registry/unesco-cultural-$shard.tsv").readLines()
                 .filter { it.startsWith("unesco-") || it.startsWith("sight-") }.map { it.split('\t') }
@@ -84,7 +84,7 @@ class PlaceArtShardPreviewTest {
                 .filter { it.startsWith("unesco-") || it.startsWith("sight-") }.map { it.split('\t') }
                 .also { assertEquals(if (number in setOf(1, 5)) 38 else 40, it.size, "unesco-natural/$shard") }
         }
-        assertEquals(1273, registry.size)
+        assertEquals(1312, registry.size)
         val pack = PlaceArtPack.write(registry.map { row ->
             val key = row.first()
             val directory = when (key) {
@@ -261,6 +261,10 @@ class PlaceArtShardPreviewTest {
         checkPlace("564", "Stare Miasto w Zamościu", "LANDMARK", GeoPoint(50.71694, 23.25278))
         checkPlace("755", "Historyczne centrum Porto", "LANDMARK", GeoPoint(41.14167, -8.61667))
         checkPlace("1590", "Bom Jesus do Monte", "LANDMARK", GeoPoint(41.55494, -8.37703))
+        checkPlace("980", "Kreml kazański", "LANDMARK", GeoPoint(55.79945, 49.10646))
+        checkPlace("544", "Pogost w Kiży", "LANDMARK", GeoPoint(62.06758, 35.22436))
+        checkPlace("622", "Vlkolínec", "LANDMARK", GeoPoint(49.03917, 19.27833))
+        checkPlace("731", "Hanzeatyckie miasto Visby", "LANDMARK", GeoPoint(57.64167, 18.29583))
     }
 
     private fun openFromMap(
