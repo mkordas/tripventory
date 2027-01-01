@@ -72,7 +72,24 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
         assertThat(invitation).isVisible()
         assertThat(page.locator("#overview-stats-flights")).hasCount(0)
         assertThat(page.locator("#overview-stats-airports")).hasCount(0)
-        page.locator("#overview-empty-capture").scrollComposeInMainList(verticalInset = 24.0)
+        // A busy runner can spend seconds per separate geometry RPC even though the
+        // invitation is already fully visible. Read the target and pane together and
+        // require its actual primary button ink before using the screenshot as evidence.
+        page.locator("#overview-empty-capture").requireStablePaintedBounds(verticalInset = 24.0,
+            minimumTargetHeight = 47.5, reframeOnShift = true, paintReady = { image ->
+                var matching = 0
+                var samples = 0
+                for (y in image.height / 4 until image.height * 3 / 4 step 2) {
+                    for (x in image.width / 5 until image.width * 4 / 5 step 2) {
+                        val rgb = image.getRGB(x, y)
+                        if (kotlin.math.abs((rgb shr 16 and 255) - 135) <= 5 &&
+                            kotlin.math.abs((rgb shr 8 and 255) - 156) <= 5 &&
+                            kotlin.math.abs((rgb and 255) - 243) <= 5) matching++
+                        samples++
+                    }
+                }
+                samples > 0 && matching * 2 > samples
+            })
         assertThat(page.getByText("Your saved flight and visit history is incomplete")).hasCount(0)
         assertThat(page.getByText("Standout airports from your travels")).hasCount(0)
         assertThat(page.getByText("Top Sights Collection")).hasCount(0)

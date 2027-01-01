@@ -45,6 +45,7 @@ import io.tripventory.compose.FlightLocalTimePicker
 import io.tripventory.compose.LocalAirportPicker
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StepDateField
+import io.tripventory.compose.StepYearField
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiText
@@ -89,7 +90,7 @@ internal fun StoryFlightCard(
     val focus = LocalFocusManager.current
     var editing by remember { mutableStateOf(false) }
     val needsTimes = flight.included && flight.needsTimes
-    val warn = needsTimes || flight.needsPassengerConfirmation
+    val warn = needsTimes || (flight.included && flight.invalidFlightDate) || flight.needsAirportChoice || flight.needsPassengerConfirmation
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = scheme.surfaceContainerHigh,
@@ -115,7 +116,7 @@ internal fun StoryFlightCard(
                         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         Text(flight.destinationIata ?: flight.destinationLabel ?: unknown, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     }
-                    val date = flight.departureDate?.takeIf { flight.timePrecision == "DATE_ONLY" || flight.timePrecision == "EXACT_INSTANT" }
+                    val date = flight.knownMonthDay?.let(strings::flightMonthDay) ?: if (flight.invalidFlightDate) unknown else flight.departureDate?.takeIf { flight.timePrecision == "DATE_ONLY" || flight.timePrecision == "EXACT_INSTANT" }
                         ?.let(strings::date)
                         ?: flight.knownYear?.toString()
                         ?: flight.departureDate?.take(7)
@@ -132,6 +133,18 @@ internal fun StoryFlightCard(
                         color = scheme.onSurfaceVariant
                     )
                 }
+            }
+            if (flight.included && flight.invalidFlightDate && !editing) {
+                Text(strings.text(UiTextAviation.MF_P_DATE_MISSING, strings.text(UiTextAviation.MF_DEPARTURE_DATE)),
+                    style = MaterialTheme.typography.labelMedium, color = TripventorySemanticColors.warning)
+            }
+            if (flight.needsAirportChoice && !editing) {
+                Text(
+                    strings.text(UiTextStory.FLIGHT_PICK),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TripventorySemanticColors.warning,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
             }
             if (needsTimes && !editing) {
                 Text(
@@ -172,12 +185,14 @@ internal fun StoryFlightCard(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFlightDraftDto) -> Unit, onCancel: () -> Unit) {
+internal fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFlightDraftDto) -> Unit, onCancel: () -> Unit) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val today = rememberToday()
     val tag = "story-flight-${flight.clientKey}"
-    val exactDate = flight.departureDate?.takeIf { flight.timePrecision == "DATE_ONLY" || flight.timePrecision == "EXACT_INSTANT" }
+    val exactDate = flight.departureDate?.takeIf {
+        !flight.invalidFlightDate && (flight.timePrecision == "DATE_ONLY" || flight.timePrecision == "EXACT_INSTANT")
+    }
     var number by remember { mutableStateOf(storyFlightNumber(flight.flightNumber).orEmpty()) }
     var date by remember { mutableStateOf(exactDate.orEmpty()) }
     var departure by remember { mutableStateOf(flight.departureTime.orEmpty()) }
@@ -192,8 +207,21 @@ private fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFlight
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         StoryFlightAirport(strings.text(UiTextAviation.MF_ORIGIN), "$tag-origin", origin, flight.originOptions) { origin = it }
         StoryFlightAirport(strings.text(UiTextAviation.MF_DESTINATION), "$tag-destination", destination, flight.destinationOptions) { destination = it }
+        var year by remember(flight.clientKey) { mutableStateOf("") }
+        flight.knownMonthDay?.let { monthDay ->
+            StepYearField(
+                value = year,
+                onValueChange = { year = it; date = completeFlightDate(it, monthDay).orEmpty() },
+                label = strings.text(UiText.YEAR) + " · " + strings.flightMonthDay(monthDay),
+                tag = "$tag-year"
+            )
+            if (year.isNotEmpty() && date.isEmpty()) {
+                Text(strings.text(UiTextAviation.MF_P_DATE_MISSING, strings.text(UiTextAviation.MF_DEPARTURE_DATE)),
+                    color = TripventorySemanticColors.warning)
+            }
+        }
         StepDateField(
-            value = date, onValueChange = { date = it }, label = strings.text(UiTextStory.FLIGHT_DATE),
+            value = date, onValueChange = { date = it; year = "" }, label = strings.text(UiTextAviation.MF_DEPARTURE_DATE),
             tag = "$tag-date", allowFuture = true, optional = false
         )
         if (date.isNotBlank()) {
@@ -232,7 +260,8 @@ private fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFlight
                         )
                     )
                 },
-                enabled = numberValid && problem == null,
+                enabled = numberValid && problem == null && origin.first != null && destination.first != null &&
+                    (date.isNotBlank() || (!flight.invalidFlightDate && (flight.timePrecision in setOf("YEAR", "MONTH") || flight.originAirportId != null || flight.needsAirportChoice))),
                 modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-apply")
             ) { Text(strings.text(UiText.COMMON_OK)) }
         }
@@ -261,8 +290,8 @@ private fun StoryFlightAirport(
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val choices: List<Pair<String?, String?>> =
-                options.map { Pair<String?, String?>(it.id, it.code) }.ifEmpty { listOf(selected) }
-            (if (choices.any { it.first == selected.first }) choices else listOf(selected) + choices).forEach { choice ->
+                options.map { Pair<String?, String?>(it.id, it.code) }
+            (if (selected.first == null || choices.any { it.first == selected.first }) choices else listOf(selected) + choices).forEach { choice ->
                 FilterChip(
                     selected = choice.first == selected.first,
                     onClick = { focus.clearFocus(force = true); searching = false; onSelect(choice.first to choice.second) },
@@ -271,7 +300,7 @@ private fun StoryFlightAirport(
             }
             if (catalogue != null) {
                 TextButton(onClick = { focus.clearFocus(force = true); searching = !searching }, modifier = Modifier.testTag("$tag-change")) {
-                    Text(strings.text(UiTextStory.FLIGHT_OTHER_AIRPORT))
+                    Text(strings.text(if (selected.first == null) UiTextStory.FLIGHT_PICK else UiTextStory.FLIGHT_OTHER_AIRPORT))
                 }
             }
         }

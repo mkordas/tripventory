@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-okavango-delta",
+    "svgSha256": "ff464bf6145d769faa4eeb3c9f474fbd1b8c74981d8ac48a5e251e322b40f805",
+    "placeSha256": "c2ab496de206bd0e8b5c65f83f8906dde88d97ee0a8c173621863617a3a555af",
+    "briefSha256": "6f31c887941b2dccb57176dc72d9109090c0d50c6f3a9aca7003778b44c89e76",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5b942cbce33c657402f7a1a3a81b93ff6a5b3f09c6165f3f10bd07dad5d5e088",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8266666666666667,
+        "nearestArtKey": "unesco-1592",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "forking channels around low floodplain islands",
+            "pools opening along narrow channels"
+        ],
+        "notes": "A broad upper-left pool drains into branching channels that enclose low green islands, including the long central one.",
+        "inputBinding": [
+            "ff464bf6145d769faa4eeb3c9f474fbd1b8c74981d8ac48a5e251e322b40f805",
+            "c2ab496de206bd0e8b5c65f83f8906dde88d97ee0a8c173621863617a3a555af",
+            "6f31c887941b2dccb57176dc72d9109090c0d50c6f3a9aca7003778b44c89e76",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5b942cbce33c657402f7a1a3a81b93ff6a5b3f09c6165f3f10bd07dad5d5e088",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Okavango Delta",
+                    "Vredefort Dome",
+                    "Chobe National Park",
+                    "Mana Pools National Park, Sapi and Chewore Safari Areas",
+                    "Etosha National Park"
+                ],
+                "selectedCandidate": "Okavango Delta",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Okavango Delta",
+                "inputBinding": [
+                    "ff464bf6145d769faa4eeb3c9f474fbd1b8c74981d8ac48a5e251e322b40f805",
+                    "c2ab496de206bd0e8b5c65f83f8906dde88d97ee0a8c173621863617a3a555af",
+                    "6f31c887941b2dccb57176dc72d9109090c0d50c6f3a9aca7003778b44c89e76",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5b942cbce33c657402f7a1a3a81b93ff6a5b3f09c6165f3f10bd07dad5d5e088",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "64e347f6040027d0941da65e884203db778fa4a6c8b3106e0871f57aafb69f56"
+            }
+        ]
+    }
+}

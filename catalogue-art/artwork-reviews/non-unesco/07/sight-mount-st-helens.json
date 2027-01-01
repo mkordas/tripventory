@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-st-helens",
+    "svgSha256": "34d3706e9dac23e61be35c45cbbbfb7e3b991ccaf719c0cf6a30a5f9e1ae1c05",
+    "placeSha256": "0d7fcec6fa1fc698fac57ad27782a22c4ea21a75c331ecf4f9d2e059c5a58659",
+    "briefSha256": "594c0da3a7caf735f04fe12ec12ae7d429efe5304accaca8202b03714bcffa19",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "87bd02a8d9b1a51e615b9ccde8d7623633df748a118ceaef175aa2f20e24ce08",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/cities7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7472826086956521,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8239795918367347,
+        "nearestArtKey": "sight-blue-grotto",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "open horseshoe crater",
+            "truncated volcanic summit",
+            "inner lava dome"
+        ],
+        "notes": "The truncated summit has a steep horseshoe wall open toward the foreground. A rounded inner dome rises separately from the shadowed crater floor.",
+        "inputBinding": [
+            "34d3706e9dac23e61be35c45cbbbfb7e3b991ccaf719c0cf6a30a5f9e1ae1c05",
+            "0d7fcec6fa1fc698fac57ad27782a22c4ea21a75c331ecf4f9d2e059c5a58659",
+            "594c0da3a7caf735f04fe12ec12ae7d429efe5304accaca8202b03714bcffa19",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "87bd02a8d9b1a51e615b9ccde8d7623633df748a118ceaef175aa2f20e24ce08",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kīlauea",
+                    "Mount St. Helens",
+                    "Hekla",
+                    "Eyjafjallajökull",
+                    "Mauna Kea"
+                ],
+                "selectedCandidate": "Mount St. Helens",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Mount St. Helens",
+                "inputBinding": [
+                    "34d3706e9dac23e61be35c45cbbbfb7e3b991ccaf719c0cf6a30a5f9e1ae1c05",
+                    "0d7fcec6fa1fc698fac57ad27782a22c4ea21a75c331ecf4f9d2e059c5a58659",
+                    "594c0da3a7caf735f04fe12ec12ae7d429efe5304accaca8202b03714bcffa19",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "87bd02a8d9b1a51e615b9ccde8d7623633df748a118ceaef175aa2f20e24ce08",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4240927675a9aa41087a09168c760b461346dc3442898a8195624b226ed7473e"
+            }
+        ]
+    }
+}

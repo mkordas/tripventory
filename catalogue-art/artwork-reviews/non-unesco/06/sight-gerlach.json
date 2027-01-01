@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-gerlach",
+    "svgSha256": "22732d2d9c03e19b8196a1080d48f3d68ea64ff7f4cdf34e41a21f731421b371",
+    "placeSha256": "4ceca3c918901ea30c17b861ff7509dd675ee72f49bccdf9ae0bdb297cb0f309",
+    "briefSha256": "9c43bb694b633b790da911adaf13be98edd7e257cc537ca808e726c7075254ed",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ee8c56aa97f16daadbd035f65fbc5149218b5e7d883cbf3f84eb409b7842b373",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7359601449275361,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8115015974440895,
+        "nearestArtKey": "sight-broad-peak",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad crenellated granite crest",
+            "dark rocky gullies",
+            "buttress below the crest"
+        ],
+        "notes": "Dark gullies break the broad jagged granite crest into distinct blocks. A projecting triangular buttress stands forward of the main wall.",
+        "inputBinding": [
+            "22732d2d9c03e19b8196a1080d48f3d68ea64ff7f4cdf34e41a21f731421b371",
+            "4ceca3c918901ea30c17b861ff7509dd675ee72f49bccdf9ae0bdb297cb0f309",
+            "9c43bb694b633b790da911adaf13be98edd7e257cc537ca808e726c7075254ed",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ee8c56aa97f16daadbd035f65fbc5149218b5e7d883cbf3f84eb409b7842b373",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jungfrau",
+                    "Gerlach Peak",
+                    "Eiger",
+                    "Grossglockner",
+                    "Rysy"
+                ],
+                "selectedCandidate": "Grossglockner",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Gerlach Peak",
+                "inputBinding": [
+                    "ed993fb00f235453d5e3115e0c1ef51d2a32bdd160047ea74999bdc10aaf4935",
+                    "4ceca3c918901ea30c17b861ff7509dd675ee72f49bccdf9ae0bdb297cb0f309",
+                    "9c43bb694b633b790da911adaf13be98edd7e257cc537ca808e726c7075254ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ee8c56aa97f16daadbd035f65fbc5149218b5e7d883cbf3f84eb409b7842b373",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "92a61370aa7d02525b8b8bebf145b2578d94ff3d6c6c376eda07bcc39044db31"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Grossglockner",
+                    "Rysy",
+                    "Jungfrau",
+                    "Eiger",
+                    "Gerlach Peak"
+                ],
+                "selectedCandidate": "Gerlach Peak",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06b",
+                "testId": "g4-1f5c549deb4e",
+                "expectedAnswer": "Gerlach Peak",
+                "inputBinding": [
+                    "b0e59e9b022eb0297c6362fc096a210e767c5fd07ae90f7d707d0dcce13e3692",
+                    "4ceca3c918901ea30c17b861ff7509dd675ee72f49bccdf9ae0bdb297cb0f309",
+                    "9c43bb694b633b790da911adaf13be98edd7e257cc537ca808e726c7075254ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ee8c56aa97f16daadbd035f65fbc5149218b5e7d883cbf3f84eb409b7842b373",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a243b5d97b847fe8e86b329c7852ba5044843f10f61fd8cf6e1d6f292afb28d8"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jungfrau",
+                    "Gerlach Peak",
+                    "Rysy",
+                    "Eiger",
+                    "Grossglockner"
+                ],
+                "selectedCandidate": "Gerlach Peak",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Gerlach Peak",
+                "inputBinding": [
+                    "22732d2d9c03e19b8196a1080d48f3d68ea64ff7f4cdf34e41a21f731421b371",
+                    "4ceca3c918901ea30c17b861ff7509dd675ee72f49bccdf9ae0bdb297cb0f309",
+                    "9c43bb694b633b790da911adaf13be98edd7e257cc537ca808e726c7075254ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ee8c56aa97f16daadbd035f65fbc5149218b5e7d883cbf3f84eb409b7842b373",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "be7ab8e7eacb31349202195f3de10f5796e49a258528e3e98b13e3cde4553d75"
+            }
+        ]
+    }
+}

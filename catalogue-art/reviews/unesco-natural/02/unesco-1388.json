@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1388",
+  "placeSha256": "ee95cf80b31bb93df603dbd43a4baa6cf188d7651ec2a5f6363f163e28a1acc5",
+  "briefSha256": "60ac8647f42cbb3ba1804de75be041b895911fd65385fa3a405b27c4196cf74b",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Leanchoilia_illecebrosa.jpg",
+      "title": "Leanchoilia illecebrosa.jpg",
+      "author": "Dwergenpaartje",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Leanchoilia illecebrosa.jpg — Dwergenpaartje, CC BY-SA 3.0",
+      "features": [
+        "curved segmented Leanchoilia impression",
+        "fringe of preserved appendages"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maotianshan_shale_outcrop.JPG",
+      "title": "Maotianshan shale outcrop.JPG",
+      "author": "Martin Smith",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Maotianshan shale outcrop.JPG — Martin Smith, CC BY-SA 4.0",
+      "features": [
+        "layered broken shale"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

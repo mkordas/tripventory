@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1270",
+  "placeSha256": "dfb2c14345b8f206b108fadaaf7899c5c0defbfaada488618c35e7fdc1429226",
+  "briefSha256": "4b9d3abcd158f115895378da592c1febbadc3c460dc1586c86d723e5a0de3bc2",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iglesia_de_la_Merced_frente_a_la_plaza_del_mismo_nombre_en_Ciudad_Camag%C3%BCey_Cuba.jpg",
+      "title": "Iglesia de la Merced frente a la plaza del mismo nombre en Ciudad Camagüey Cuba.jpg",
+      "author": "Carlos Eralio",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Iglesia de la Merced frente a la plaza del mismo nombre en Ciudad Camagüey Cuba.jpg — Carlos Eralio, CC BY-SA 4.0",
+      "features": [
+        "tall square La Merced bell tower",
+        "swept shoulders over the three entrances",
+        "lower neighbouring facade along the plaza"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iglesia_de_Nuestra_Se%C3%B1ora_de_la_Merced_%28Camag%C3%BCey%29_-_01.jpg",
+      "title": "Iglesia de Nuestra Señora de la Merced (Camagüey) - 01.jpg",
+      "author": "Maesi64",
+      "licence": "CC0",
+      "attribution": "Iglesia de Nuestra Señora de la Merced (Camagüey) - 01.jpg — Maesi64, CC0",
+      "features": [
+        "tall square La Merced bell tower",
+        "swept shoulders over the three entrances",
+        "lower neighbouring facade along the plaza"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

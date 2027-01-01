@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1686",
+  "placeSha256": "4f8e2719691eacea9d7f812a33215782a002dcfe9c66b8b713b8ed886ba33e6e",
+  "briefSha256": "17db452dbe125198aee53186c36f8102ead5aa206a24d89b606eb93f8e0305ae",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Anticosti_fossiles_006.jpg",
+      "title": "Anticosti fossiles 006.jpg",
+      "author": "Nichole Ouellette (ouellette001.com)",
+      "licence": "CC BY 4.0",
+      "attribution": "Anticosti fossiles 006.jpg — Nichole Ouellette (ouellette001.com), CC BY 4.0",
+      "features": [
+        "curved fan of fossil ribs in broken stone"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Baie_de_la_Tour_-_Anticosti.jpg",
+      "title": "Baie de la Tour - Anticosti.jpg",
+      "author": "Thosetimes",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Baie de la Tour - Anticosti.jpg — Thosetimes, CC BY-SA 4.0",
+      "features": [
+        "flat topped coastal rock wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

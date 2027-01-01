@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-186",
+  "placeSha256": "18c6db4b87fe17c81cbb8d14d81fb469d6ee7bc727dad6e7ed813eafde86891b",
+  "briefSha256": "ea70ad52597af7302a5ff328187c3cdd1a9c6f0da2932f7e1fdced7b3aa6e74d",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lord_Howe_Island_from_North.jpg",
+      "title": "Lord Howe Island from North.jpg",
+      "author": "Fanny Schertzer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lord Howe Island from North.jpg — Fanny Schertzer, CC BY-SA 3.0",
+      "features": [
+        "stepped Mount Lidgbird beside flat-topped Mount Gower",
+        "deep saddle between the mountains",
+        "lagoon below the cliffs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Lidgebird_and_Mount_Gower.JPG",
+      "title": "Mount Lidgebird and Mount Gower.JPG",
+      "author": "EmGer7",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mount Lidgebird and Mount Gower.JPG — EmGer7, CC BY-SA 3.0",
+      "features": [
+        "stepped Mount Lidgbird beside flat-topped Mount Gower",
+        "deep saddle between the mountains",
+        "lagoon below the cliffs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

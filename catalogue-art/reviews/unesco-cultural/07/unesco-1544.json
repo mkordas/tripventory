@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1544",
+  "placeSha256": "d9fd0d90c2fd3e18b154a5f6c1c96ba0580f3d0b5aee9922e1ea146381a9fc90",
+  "briefSha256": "d4d1419353efe3d5aa5594170efe0cd99cd7cc33320b1f226e8869f1eef0662e",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1544-001",
+    "rationale": "Area 1 (1544-001) — The upright windcatchers break the low roofline of the historic core."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Early_morning_view_of_Yazd._many_wind_catchers_and_domes_are_visible.jpg",
+      "title": "Early morning view of Yazd. many wind catchers and domes are visible.jpg",
+      "author": "Andrehmarouti",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Early morning view of Yazd. many wind catchers and domes are visible.jpg — Andrehmarouti, CC BY-SA 4.0",
+      "features": [
+        "rectangular windcatchers with deep vertical air slots",
+        "low earthen parapets and rounded roofs"
+      ],
+      "representativeComponent": "Area 1 (1544-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1544-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Facade_in_Old_City_-_Yazd_-_Central_Iran_-_01_%287429747598%29_%282%29.jpg",
+      "title": "Facade in Old City - Yazd - Central Iran - 01 (7429747598) (2).jpg",
+      "author": "Adam Jones from Kelowna, BC, Canada",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Facade in Old City - Yazd - Central Iran - 01 (7429747598) (2).jpg — Adam Jones from Kelowna, BC, Canada, CC BY-SA 2.0",
+      "features": [
+        "rectangular windcatchers with deep vertical air slots",
+        "projecting flat cornices"
+      ],
+      "representativeComponent": "Area 1 (1544-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1544-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lariha_house_%2820421570513%29.jpg",
+      "title": "Lariha house (20421570513).jpg",
+      "author": "s1ingshot from Berlin, Germany",
+      "licence": "CC BY 2.0",
+      "attribution": "Lariha house (20421570513).jpg — s1ingshot from Berlin, Germany, CC BY 2.0",
+      "features": [
+        "rectangular windcatchers with deep vertical air slots",
+        "projecting flat cornices"
+      ],
+      "representativeComponent": "Area 1 (1544-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1544-001"
+    }
+  ]
+}

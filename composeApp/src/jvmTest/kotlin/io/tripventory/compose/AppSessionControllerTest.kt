@@ -98,6 +98,7 @@ class AppSessionControllerTest {
         var dashboardResponse: (suspend (Int?) -> DashboardSummaryDto)? = null
         var flightsGate: CompletableDeferred<Unit>? = null
         var dateOnlyGate: CompletableDeferred<Unit>? = null
+        var dateOnlyNonCooperative: CompletableDeferred<Unit>? = null
         var dateOnlyCalls = 0
         val airportGates = mutableMapOf<String, CompletableDeferred<List<AirportDto>>>()
 
@@ -119,6 +120,12 @@ class AppSessionControllerTest {
         }
         override suspend fun myDateOnlyFlights(): List<DateOnlyFlightDto> {
             dateOnlyCalls++
+            // Snapshot an old result before the non-cooperative platform callback.
+            dateOnlyNonCooperative?.let { gate ->
+                val old = dateOnlyFlights
+                withContext(NonCancellable) { gate.await() }
+                return old
+            }
             dateOnlyGate?.await()
             dateOnlyError?.let { throw it }
             if (dateOnlyFailure) throw kotlinx.io.IOException("offline")
@@ -478,6 +485,71 @@ class AppSessionControllerTest {
         assertEquals(listOf("myFlights", "myFlights"), s.api.calls)
         assertEquals(2, s.api.dateOnlyCalls)
         s.controller.close()
+    }
+
+    @Test
+    fun `noncooperative history body cannot block UI or cause another same-source GET`() = runTest {
+        val s = setup()
+        val late = CompletableDeferred<Unit>()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "old"))
+        s.api.dateOnlyNonCooperative = late
+        try {
+            val load = launch { s.controller.loadMyFlights() }
+            runCurrent()
+            assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+            assertEquals(1, s.api.dateOnlyCalls)
+            advanceTimeBy(FLIGHT_HISTORY_SOURCE_TIMEOUT_MS); runCurrent()
+            assertTrue(load.isCompleted, "Foreground may not join a noncooperative transport callback")
+            assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+            assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+            assertFalse(s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)())
+
+            s.controller.loadMyFlights()
+            assertEquals(1, s.api.dateOnlyCalls, "Do not duplicate a still-retiring GET")
+            late.complete(Unit); runCurrent()
+            assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+            assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+
+            s.api.dateOnlyNonCooperative = null
+            s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "fresh"))
+            s.controller.loadMyFlights()
+            assertEquals(2, s.api.dateOnlyCalls)
+            assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+            assertEquals(setOf("timed", "fresh"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        } finally {
+            late.complete(Unit)
+            s.controller.close()
+        }
+    }
+
+    @Test
+    fun `closing a session retires its stalled history before a new session can load`() = runTest {
+        val s = setup()
+        val late = CompletableDeferred<Unit>()
+        s.api.flights = listOf(flight("old-timed"))
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "old-date"))
+        s.api.dateOnlyNonCooperative = late
+        try {
+            val old = launch { s.controller.loadMyFlights() }
+            runCurrent()
+            assertEquals(1, s.api.dateOnlyCalls)
+            s.controller.close()
+            runCurrent()
+            assertTrue(old.isCompleted, "Closing a session releases the old foreground wait")
+
+            s.api.dateOnlyNonCooperative = null
+            s.api.flights = listOf(flight("new-timed"))
+            s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "new-date"))
+            s.controller.start()
+            assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+            assertEquals(setOf("new-timed", "new-date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+            late.complete(Unit); runCurrent()
+            assertEquals(setOf("new-timed", "new-date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        } finally {
+            late.complete(Unit)
+            s.controller.close()
+        }
     }
 
     @Test

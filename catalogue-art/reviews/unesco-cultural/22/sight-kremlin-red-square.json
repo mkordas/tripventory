@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-kremlin-red-square",
+  "placeSha256": "d46cd1f5294510e2b5bdb5b6be7c087f62e48f32e9df534d094994266ddf5efa",
+  "briefSha256": "9856f232f9fa8a7fd4a41877ae8fbcf49282890d51bcf5cb1c921a97ff6562c3",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kremlin_and_Red_Square.1.jpg",
+      "title": "Kremlin and Red Square.1.jpg",
+      "author": "mos.ru",
+      "licence": "CC BY 4.0",
+      "attribution": "Kremlin and Red Square.1.jpg — mos.ru, CC BY 4.0",
+      "features": [
+        "Saint Basil’s patterned onion domes around a tall tent roof",
+        "Kremlin clock tower with tapering spire",
+        "battlement wall extending left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_Saint_Basils_Cathedral.jpg",
+      "title": "1 Saint Basils Cathedral.jpg",
+      "author": "Julius Silver",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 Saint Basils Cathedral.jpg — Julius Silver, CC BY-SA 4.0",
+      "features": [
+        "Saint Basil’s patterned onion domes around a tall tent roof"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%A1%D0%BF%D0%B0%D1%81%D1%81%D0%BA%D1%83%D1%8E_%D0%B1%D0%B0%D1%88%D0%BD%D1%8E_%D0%BE%D1%82_%D0%98%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BC%D1%83%D0%B7%D0%B5%D1%8F.jpg",
+      "title": "Вид на Спасскую башню от Исторического музея.jpg",
+      "author": "Valeriy1960",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Вид на Спасскую башню от Исторического музея.jpg — Valeriy1960, CC BY-SA 4.0",
+      "features": [
+        "Kremlin clock tower with tapering spire",
+        "battlement wall extending left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

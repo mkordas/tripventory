@@ -444,6 +444,28 @@ class AutopilotBackendIntegrationTest {
     }
 
     @Test
+    fun topologyUndoPreservesPrivacyEditsOnExistingSegmentIds() {
+        val trip = createTrip(owner)
+        val right = RoadTripSegmentDto(
+            id = UUID.randomUUID().toString(), tripId = trip.toString(), mode = "CAR", confidence = 0.9,
+            reason = "ROAD", rulesVersion = "v1", provenance = "MANUAL_OVERRIDE",
+            startEpochMillis = 1000L, endEpochMillis = 2000L, startZoneId = "UTC", endZoneId = "UTC",
+            startLocalDate = "2026-07-10", endLocalDate = "2026-07-10", startSequenceNo = 1, endSequenceNo = 2,
+            distanceMeters = 100.0, manualOverride = true
+        )
+        segments.upsertSegments(owner, trip, listOf(right))
+        val split = segments.splitTrip(owner, trip, SplitRoadTripRequestDto(0, 500L, "Part two", UUID.randomUUID().toString()))
+        val destination = UUID.fromString(split.getValue("secondTripId"))
+        // Same segment ID, new explicit privacy intent. An ownership-only snapshot
+        // cannot detect that the mask was edited after splitting.
+        segments.upsertSegments(owner, destination, listOf(right.copy(tripId = destination.toString(), isPrivate = true)))
+        val stale = assertThrows(io.tripventory.common.ConflictException::class.java) { segments.undoLastOp(owner, trip) }
+        assertEquals("TRIP_SEGMENT_OWNERSHIP_CONFLICT", stale.kind)
+        assertTrue(segments.listSegments(owner, destination).single().isPrivate)
+        assertTrue(segments.listSegments(owner, trip).isEmpty())
+    }
+
+    @Test
     fun staleSplitUndoRejectsMissingSnapshotAndExtraDestinationSegments() {
         val trip = createTrip(owner)
         val segment = RoadTripSegmentDto(

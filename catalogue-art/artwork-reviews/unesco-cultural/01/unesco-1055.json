@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1055",
+    "svgSha256": "4266160751ed66acffa7657ee3198710d2cb1363d93812ccd65ee701dece9574",
+    "placeSha256": "6fc0b71a36f650769d362342d70aceacb17f1e436a447689e5f701b4d3662ecb",
+    "briefSha256": "561b7ed991a2c896736d9442732c597850ea172d96a1dc07266fd03859078354",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e03338cc57e2d8f065fd23d24158352a07fe75840eef9bbd246d424ef401f8a1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/coast9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8363273453093812,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "narrow street",
+            "carved wooden double door",
+            "light coral walls"
+        ],
+        "notes": "A studded wooden double door with a patterned carved lintel fills the near wall. A narrow lane recedes between pale coral walls beside it.",
+        "inputBinding": [
+            "4266160751ed66acffa7657ee3198710d2cb1363d93812ccd65ee701dece9574",
+            "6fc0b71a36f650769d362342d70aceacb17f1e436a447689e5f701b4d3662ecb",
+            "561b7ed991a2c896736d9442732c597850ea172d96a1dc07266fd03859078354",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e03338cc57e2d8f065fd23d24158352a07fe75840eef9bbd246d424ef401f8a1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sacred Mijikenda Kaya Forests",
+                    "Lamu Old Town",
+                    "The Historic Town and Archaeological Site of Gedi",
+                    "Fort Jesus, Mombasa",
+                    "Thimlich Ohinga Archaeological Site"
+                ],
+                "selectedCandidate": "Lamu Old Town",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Lamu Old Town",
+                "inputBinding": [
+                    "4266160751ed66acffa7657ee3198710d2cb1363d93812ccd65ee701dece9574",
+                    "6fc0b71a36f650769d362342d70aceacb17f1e436a447689e5f701b4d3662ecb",
+                    "561b7ed991a2c896736d9442732c597850ea172d96a1dc07266fd03859078354",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e03338cc57e2d8f065fd23d24158352a07fe75840eef9bbd246d424ef401f8a1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a16bf923971135f9521c34de423c35d9a569f84c5ff16ae4a69ceb417c4ab528"
+            }
+        ]
+    }
+}

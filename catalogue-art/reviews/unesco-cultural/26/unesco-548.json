@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-548",
+  "placeSha256": "851f29ccdc2d391a13874f311c42dc43009460782b0c46023b3ff85e88c94e2c",
+  "briefSha256": "834e1becd1bb2036d07c386f8fb55302b0b9feeb29758b29623a8ca46531c6db",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gran_Pajat%C3%A9n.jpg",
+      "title": "Gran Pajatén.jpg",
+      "author": "Warren Church",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gran Pajatén.jpg — Warren Church, CC BY-SA 4.0",
+      "features": [
+        "rounded masonry front",
+        "broad flight of steps on the right",
+        "projecting stone courses under leafy growth"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grand_Pajaten_Aerea.jpg",
+      "title": "Grand Pajaten Aerea.jpg",
+      "author": "Dravinia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Grand Pajaten Aerea.jpg — Dravinia, CC BY-SA 4.0",
+      "features": [
+        "rounded masonry front"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

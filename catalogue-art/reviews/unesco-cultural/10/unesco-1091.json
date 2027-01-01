@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1091",
+  "placeSha256": "72c83115551376a40f5ec422acbcf6fde64f077438e6095c3815996ce3a86395",
+  "briefSha256": "9ad7e964862830e5a24d9115100c0b51b4ea097e3c33acd9aa0411b7a25e9322",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1091-001",
+    "rationale": "Tomb of King Tongmyong and Jinpha-ri group of tombs (1091-001) — The sculpted approach leads directly to King Tongmyong’s tumulus."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tomb_of_King_Tongmyong.jpg",
+      "title": "Tomb of King Tongmyong.jpg",
+      "author": "Sgnpkd",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tomb of King Tongmyong.jpg — Sgnpkd, CC BY-SA 4.0",
+      "features": [
+        "grassy domed mound on a stone plinth",
+        "broad frontal steps",
+        "paired ranks of stone guardians"
+      ],
+      "representativeComponent": "Tomb of King Tongmyong and Jinpha-ri group of tombs (1091-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1091-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tomb_of_King_Tongmyong%2C_Pyongyang.jpg",
+      "title": "Tomb of King Tongmyong, Pyongyang.jpg",
+      "author": "yeowatzup",
+      "licence": "CC BY 2.0",
+      "attribution": "Tomb of King Tongmyong, Pyongyang.jpg — yeowatzup, CC BY 2.0",
+      "features": [
+        "paired ranks of stone guardians"
+      ],
+      "representativeComponent": "Tomb of King Tongmyong and Jinpha-ri group of tombs (1091-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1091-001"
+    }
+  ]
+}

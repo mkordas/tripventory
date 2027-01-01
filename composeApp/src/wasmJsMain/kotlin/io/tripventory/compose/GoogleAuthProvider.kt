@@ -108,7 +108,7 @@ private fun renderGoogleIdentityButton(
 
 private fun disableGoogleAutoSelect(): Unit = js("globalThis.google?.accounts?.id?.disableAutoSelect?.()")
 
-private fun postSessionJsonWithCredentials(
+internal fun postSessionJsonWithCredentials(
     url: String,
     bodyJson: String,
     bearerToken: String,
@@ -123,6 +123,7 @@ private fun postSessionJsonWithCredentials(
     if (bearerToken) headers['Authorization'] = 'Bearer ' + bearerToken;
     fetch(url, {
         method: 'POST',
+        redirect: 'error',
         credentials: 'include',
         headers,
         body: bodyJson
@@ -136,6 +137,7 @@ private fun postSessionJsonWithCredentials(
 
 private fun maybeReturnToPendingPublicImport(): Unit = js("""(() => {
     try {
+        if (document.querySelector('main[data-connect-consent]')) return;
         const key = 'tripventory.pending_import.v1';
         const raw = localStorage.getItem(key);
         if (!raw) return;

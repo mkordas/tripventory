@@ -129,6 +129,7 @@ class RoadTripTopologyService(
         val isGps = row["captureMode"] == "GPS_RECORDING"
         val origEndedAt = row["endedAt"]?.takeIf { it.isNotBlank() }?.let(Instant::parse)
 
+        val hiddenBefore = privatePointIds(userId, tripId)
         val allPoints = if (isGps) loadPoints(userId, tripId) else emptyList()
         val rightPoints = allPoints.filter { it.seq > request.splitSequenceNo }
         val leftPoints = allPoints.filter { it.seq <= request.splitSequenceNo }
@@ -248,7 +249,9 @@ class RoadTripTopologyService(
             }
         }
 
+        requirePrivatePointsStillHidden(hiddenBefore, userId, tripId, newTripId)
         val snapshot = linkedMapOf<String, Any?>(
+            "postSegmentVersions" to segmentVersions(userId, tripId, newTripId),
             "splitTripId" to newTripId.toString(),
             "splitSequenceNo" to request.splitSequenceNo,
             "seqShift" to seqShift,
@@ -306,6 +309,7 @@ class RoadTripTopologyService(
             throw ConflictException("Second road trip version conflict", kind = "ROW_VERSION_CONFLICT")
         }
 
+        val hiddenBefore = privatePointIds(userId, firstId, secondId)
         val firstPoints = loadPoints(userId, firstId)
         val secondPoints = loadPoints(userId, secondId)
         val maxFirstPointSeq = firstPoints.maxOfOrNull { it.seq } ?: -1L
@@ -377,9 +381,11 @@ class RoadTripTopologyService(
             )
         }
 
+        requirePrivatePointsStillHidden(hiddenBefore, userId, firstId, secondId)
         recordEditOp(
             userId, firstId, mutationId, "MERGE",
             linkedMapOf(
+                "postSegmentVersions" to segmentVersions(userId, firstId, secondId),
                 "mergedSecondTripId" to secondId.toString(),
                 "movedSegmentIds" to movedIds,
                 "movedPointIds" to secondPoints.map { it.id.toString() },
@@ -430,6 +436,8 @@ class RoadTripTopologyService(
         val moved = snapshotSegmentIds(node)
         if (secondId == tripId) throw staleTopology("Invalid merge history")
         ensureNotActivelyRecording(userId, tripId, secondId)
+        requireUnchangedSegmentVersions(node, userId, tripId, secondId)
+        val hiddenBefore = privatePointIds(userId, tripId, secondId)
         val expectedPointIds = optionalUuidList(node.get("movedPointIds"))
         val seqOffset = node.get("seqOffset")?.asLong() ?: 0L
         if (expectedPointIds == null && hasAnyPoints(userId, tripId, secondId)) {
@@ -480,6 +488,7 @@ class RoadTripTopologyService(
             secondId, userId
         )
         if (restored != 1) throw staleTopology("The merged trip has already been changed")
+        requirePrivatePointsStillHidden(hiddenBefore, userId, tripId, secondId)
     }
 
     private fun undoSplit(userId: UUID, tripId: UUID, node: JsonNode) {
@@ -487,6 +496,8 @@ class RoadTripTopologyService(
         val moved = snapshotSegmentIds(node)
         if (splitId == tripId) throw staleTopology("Invalid split history")
         ensureNotActivelyRecording(userId, tripId, splitId)
+        requireUnchangedSegmentVersions(node, userId, tripId, splitId)
+        val hiddenBefore = privatePointIds(userId, tripId, splitId)
         val expectedPointIds = optionalUuidList(node.get("movedPointIds"))
         val seqShift = node.get("seqShift")?.asLong() ?: 0L
         if (expectedPointIds == null && hasAnyPoints(userId, tripId, splitId)) {
@@ -563,6 +574,7 @@ class RoadTripTopologyService(
             splitId, userId
         )
         if (deleted != 1) throw staleTopology("The split trip has already been changed")
+        requirePrivatePointsStillHidden(hiddenBefore, userId, tripId, splitId)
     }
 
     private fun ensureNotActivelyRecording(userId: UUID, vararg tripIds: UUID) {
@@ -636,6 +648,51 @@ class RoadTripTopologyService(
         points.zipWithNext().sumOf { (a, b) ->
             if (b.discontinuityBefore) 0.0 else AutopilotGeo.distanceMeters(a.lat, a.lon, b.lat, b.lon)
         }
+
+    /** Snapshot every segment, including the unmoved half. A privacy or bounds
+     * edit between topology and undo is a new intent that undo must not erase. */
+    private fun segmentVersions(userId: UUID, vararg tripIds: UUID): List<Map<String, Any>> =
+        tripIds.sorted().flatMap { tripId ->
+            jdbc.query(
+                "SELECT id, row_version FROM road_trip_segment WHERE user_id = ? AND trip_id = ? ORDER BY id FOR UPDATE",
+                { rs, _ -> mapOf("id" to rs.getObject("id", UUID::class.java).toString(),
+                    "trip" to tripId.toString(), "version" to rs.getLong("row_version")) },
+                userId, tripId
+            )
+        }
+
+    private fun requireUnchangedSegmentVersions(node: JsonNode, userId: UUID, vararg tripIds: UUID) {
+        val expected = node.get("postSegmentVersions")?.takeIf { it.isArray }?.values()?.map { item ->
+            val id = snapshotUuid(item.get("id"))
+            val trip = snapshotUuid(item.get("trip"))
+            val version = item.get("version")?.takeIf { it.isIntegralNumber }?.asLong()
+                ?: throw staleTopology("Incomplete segment version history")
+            mapOf("id" to id.toString(), "trip" to trip.toString(), "version" to version)
+        } ?: throw staleTopology("Trip topology history lacks exact segment versions")
+        if (expected != segmentVersions(userId, *tripIds)) throw staleTopology("Trip segments changed since the topology edit")
+    }
+
+    /** The same sequence-and-time privacy predicates used by the public track
+     * projection. Track ownership changes must not turn a hidden fix public. */
+    private fun privatePointIds(userId: UUID, vararg tripIds: UUID): Set<UUID> =
+        tripIds.flatMap { tripId ->
+            jdbc.query(
+                """SELECT p.id FROM road_trip_track_point p
+                   WHERE p.user_id = ? AND p.road_trip_id = ? AND EXISTS (
+                       SELECT 1 FROM road_trip_segment s
+                       WHERE s.user_id = p.user_id AND s.trip_id = p.road_trip_id AND s.is_private
+                         AND (p.sequence_no BETWEEN s.start_sequence_no AND s.end_sequence_no
+                           OR floor(extract(epoch FROM p.recorded_at) * 1000) BETWEEN s.start_epoch_ms AND s.end_epoch_ms)
+                   )""",
+                { rs, _ -> rs.getObject("id", UUID::class.java) }, userId, tripId
+            )
+        }.toSet()
+
+    private fun requirePrivatePointsStillHidden(before: Set<UUID>, userId: UUID, vararg tripIds: UUID) {
+        if (before.isNotEmpty() && !privatePointIds(userId, *tripIds).containsAll(before)) {
+            throw staleTopology("The topology edit would disclose protected track points")
+        }
+    }
 
     private fun lockedSegmentIds(userId: UUID, tripId: UUID): Set<UUID> = jdbc.query(
         "SELECT id FROM road_trip_segment WHERE user_id = ? AND trip_id = ? FOR UPDATE",

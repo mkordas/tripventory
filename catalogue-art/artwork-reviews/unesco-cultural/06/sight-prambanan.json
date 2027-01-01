@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-prambanan",
+    "svgSha256": "d2cc1546bcf8a5dd9e48de0f7cb930e85767531630062208e58a54358eb6c2a4",
+    "placeSha256": "b1d332e38433407a882ae53d47cca0e780a4caed7271effd5eea47c513ae6083",
+    "briefSha256": "93e347fe563abe3366c281a2879228611c6b8ae3d175536db9e978f5d65a04d4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "652cef691310bc9b7afb5ff65dbe3cbbcd50a9895b1b40d1667b98234a73ad3b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.843501326259947,
+        "nearestArtKey": "sight-greenland",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "high pointed temple between two smaller spires",
+            "dense stepped tiers of stone pinnacles",
+            "stair rising to a recessed doorway"
+        ],
+        "notes": "Two smaller spires flank the high pointed central temple. Small pinnacles break up the stacked stone tiers and the foreground steps climb to a dark recessed door.",
+        "inputBinding": [
+            "d2cc1546bcf8a5dd9e48de0f7cb930e85767531630062208e58a54358eb6c2a4",
+            "b1d332e38433407a882ae53d47cca0e780a4caed7271effd5eea47c513ae6083",
+            "93e347fe563abe3366c281a2879228611c6b8ae3d175536db9e978f5d65a04d4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "652cef691310bc9b7afb5ff65dbe3cbbcd50a9895b1b40d1667b98234a73ad3b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Prambanan",
+                    "The Cosmological Axis of Yogyakarta and its Historic Landmarks",
+                    "Sangiran Early Man Site",
+                    "Borobudur",
+                    "Cultural Landscape of Bali Province: the Subak System as a Manifestation of the Tri Hita Karana Philosophy"
+                ],
+                "selectedCandidate": "Prambanan",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Prambanan",
+                "inputBinding": [
+                    "d2cc1546bcf8a5dd9e48de0f7cb930e85767531630062208e58a54358eb6c2a4",
+                    "b1d332e38433407a882ae53d47cca0e780a4caed7271effd5eea47c513ae6083",
+                    "93e347fe563abe3366c281a2879228611c6b8ae3d175536db9e978f5d65a04d4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "652cef691310bc9b7afb5ff65dbe3cbbcd50a9895b1b40d1667b98234a73ad3b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "01f891bfbe1d91378eac3e1cf0688cb1b1deadeffab130ecad50d116c45bddf3"
+            }
+        ]
+    }
+}

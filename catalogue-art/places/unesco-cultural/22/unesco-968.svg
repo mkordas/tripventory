@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="olive,ochre">
+  <g id="backdrop">
+    <path d="M 3 36 Q 22 33 41 33 L 62 32 L 78 33 L 92 31 V 69 L 81 75 L 45 80 L 21 80 L 4 71 Z" class="t-light" />
+    <path d="M 7 20 Q 13 14 20 16 Q 30 8 42 17 L 53 20 Z M 68 20 Q 80 13 88 21 Z" class="t-shade" />
+    <path d="M 61 34 Q 63 29 68 31 Q 74 29 77 34 Z M 27 33 Q 32 29 37 33 Z" class="t-foliage" />
+  </g>
+  <g id="subject">
+    <path d="M 7 39 L 41 38 L 68 39 L 89 37 L 86 59 L 77 69 L 25 72 L 8 58 Z" class="t-a1" />
+    <path d="M 7 46 Q 27 40 56 41 L 37 45 L 89 43 L 84 52 L 47 53 L 8 51 Z" class="t-a2" />
+    <path d="M 10 53 L 69 43 L 89 44 V 49 L 51 53 L 10 63 Z" class="t-light" />
+    <path d="M 8 49 L 16 47 L 20 48 L 23 45 L 31 46 L 35 44 L 42 45 L 47 43 L 57 43 L 60 42 L 88 42 L 88 45 Q 61 45 8 56 Z" class="t-ink" />
+    <path d="M 8 56 L 50 47 L 86 44 L 86 48 L 52 51 L 8 62 Z" class="t-mid" />
+    <path d="M 15 63 L 37 55 L 47 57 L 64 54 L 78 58 L 84 68 L 67 79 L 42 83 L 18 77 Z" class="t-paper" />
+    <path d="M 15 63 L 32 58 L 43 59 L 38 64 L 46 65 L 35 72 L 14 70 Z M 50 59 L 64 55 L 79 59 L 73 65 L 55 68 L 44 64 Z M 44 71 L 68 68 L 81 66 L 75 72 L 58 79 L 34 80 Z" class="t-ink" />
+    <path d="M 14 70 L 35 72 L 32 79 L 19 77 Z M 34 80 L 57 77 L 76 71 L 68 79 L 41 84 Z" class="t-shade" />
+  </g>
+  <g id="detail">
+    <path d="M 13 49 L 21 50 L 24 47 M 29 46 L 34 48 L 30 51 M 40 46 L 43 48 L 50 46 M 14 54 L 18 58 M 24 53 L 29 56 M 36 51 L 40 54 M 55 46 L 58 49 M 67 45 L 69 47" class="t-light" fill="none" stroke-width="2" />
+    <path d="M 25 66 L 35 63 L 30 66 L 35 68 Z M 56 61 L 72 59 L 64 62 Z M 47 75 L 57 71 L 65 72 Z" class="t-mid" />
+    <path d="M 8 40 Q 13 34 16 36 Q 21 30 24 37 L 29 40 Z M 46 39 Q 50 35 56 38 Z" class="t-shade" />
+    <path d="M 19 60 L 8 55 L 18 57 L 13 48 L 21 57 L 24 50 L 23 58 L 29 57 Z M 69 58 L 62 52 L 69 55 L 71 50 L 72 56 L 80 50 L 76 58 Z" class="t-a2" />
+  </g>
+  <g id="accent">
+    <path d="M 24 78 L 12 72 L 20 73 L 11 64 L 24 71 L 24 64 L 28 73 L 34 68 L 31 77 Z M 76 74 L 75 62 L 80 67 L 87 54 L 85 65 L 90 62 L 85 71 Z" class="t-foliage" />
+  </g>
+</svg>

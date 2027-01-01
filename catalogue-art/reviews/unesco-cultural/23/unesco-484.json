@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-484",
+  "placeSha256": "4999132cb696523b18eb6620d1dd2ade04249ed932efbc2fa529cf688369d57c",
+  "briefSha256": "b608591225b8257c48429285207998498156abafcedf7c80b6ea58b1873d1022",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "484-001",
+    "rationale": "Xanthos (484-001) — The two Lycian tomb profiles overlook the theatre at Xanthos."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Xanthos_Harpy_tomb_and_the_pillared_sarcophagus_7320.jpg",
+      "title": "Xanthos Harpy tomb and the pillared sarcophagus 7320.jpg",
+      "author": "Dosseman",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Xanthos Harpy tomb and the pillared sarcophagus 7320.jpg — Dosseman, CC BY-SA 4.0",
+      "features": [
+        "tall square pillar tomb with broad flat cap and block base",
+        "shorter vaulted sarcophagus on a pedestal"
+      ],
+      "representativeComponent": "Xanthos (484-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "484-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lycian_monumental_tombs%2C_the_Harpy_tomb_and_the_pillared_sarcophagus%2C_Xanthos%2C_Lycia%2C_Turkey_%288814486391%29.jpg",
+      "title": "Lycian monumental tombs, the Harpy tomb and the pillared sarcophagus, Xanthos, Lycia, Turkey (8814486391).jpg",
+      "author": "Carole Raddato from FRANKFURT, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Lycian monumental tombs, the Harpy tomb and the pillared sarcophagus, Xanthos, Lycia, Turkey (8814486391).jpg — Carole Raddato from FRANKFURT, Germany, CC BY-SA 2.0",
+      "features": [
+        "tall square pillar tomb with broad flat cap and block base",
+        "shorter vaulted sarcophagus on a pedestal",
+        "stepped stone seating"
+      ],
+      "representativeComponent": "Xanthos (484-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "484-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Xanthos_Roman_Theatre_2019.jpg",
+      "title": "Xanthos Roman Theatre 2019.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Xanthos Roman Theatre 2019.jpg — Bjørn Christian Tørrissen, CC BY-SA 4.0",
+      "features": [
+        "stepped stone seating"
+      ],
+      "representativeComponent": "Xanthos (484-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "484-001"
+    }
+  ]
+}

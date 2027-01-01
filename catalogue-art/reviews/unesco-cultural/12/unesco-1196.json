@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1196",
+  "placeSha256": "131dce2b8f9fb0187b70cd8246e1d48dfa15b30303c0c88b46af8fb4a6a8e21c",
+  "briefSha256": "0f43b3887007f2833e1789d4c1a3f5b7a186601ee0f292132d424de4362ae09d",
+  "author": "Codex /root/west20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Belarus-Niasvizh-Radziwill_Castle-13.Jpg",
+      "title": "Belarus-Niasvizh-Radziwill Castle-13.Jpg",
+      "author": "J10a1h8o15r18",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Belarus-Niasvizh-Radziwill Castle-13.Jpg — J10a1h8o15r18, CC BY-SA 3.0",
+      "features": [
+        "tall tiered tower behind a pedimented gateway",
+        "arched access bridge",
+        "grassy fortification above the moat"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B5%D1%81%D0%B2%D0%B8%D0%B6-2012-1.jpg",
+      "title": "Несвиж-2012-1.jpg",
+      "author": "Alena by",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Несвиж-2012-1.jpg — Alena by, CC BY-SA 3.0",
+      "features": [
+        "arched access bridge",
+        "grassy fortification above the moat"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Belarus-Niasvizh-Radziwill_Castle-14.Jpg",
+      "title": "Belarus-Niasvizh-Radziwill Castle-14.Jpg",
+      "author": "J10a1h8o15r18",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Belarus-Niasvizh-Radziwill Castle-14.Jpg — J10a1h8o15r18, CC BY-SA 3.0",
+      "features": [
+        "tall tiered tower behind a pedimented gateway",
+        "arched access bridge",
+        "grassy fortification above the moat"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

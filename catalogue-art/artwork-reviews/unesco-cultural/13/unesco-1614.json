@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1614",
+    "svgSha256": "e2c81f62b2d4135ae43cc1e8224b11f7e63cc69dd2afba06ce649b2eea6dac51",
+    "placeSha256": "182565cd40e7c6e67021f018eeefcec130d52382719bdfda30dff2a3be01d750",
+    "briefSha256": "99fdf77559887159980b863b62c9fe1f95d03f5248ea0e6f28a4425d63964a89",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "103582072c2241ffc67848cbb86dfd33e1383d20602ec9ea73b4fe6a60a0ef73",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.776566757493188,
+        "nearestArtKey": "unesco-1293",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "five rounded copper roof fingers stepping up to a tall centre",
+            "tall brick shaft with corner window bands",
+            "square sundial panel on the narrow face"
+        ],
+        "notes": "Five rounded fingers rise to a high centre above the brick shaft. Two narrow window bands turn the corner. A diagonal mark now picks out the sundial on the square gold panel on the narrow face.",
+        "inputBinding": [
+            "e2c81f62b2d4135ae43cc1e8224b11f7e63cc69dd2afba06ce649b2eea6dac51",
+            "182565cd40e7c6e67021f018eeefcec130d52382719bdfda30dff2a3be01d750",
+            "99fdf77559887159980b863b62c9fe1f95d03f5248ea0e6f28a4425d63964a89",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "103582072c2241ffc67848cbb86dfd33e1383d20602ec9ea73b4fe6a60a0ef73",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "five rounded copper roof fingers stepping up to a tall centre",
+                    "massive Romanesque cathedral with four towers",
+                    "documented medieval synagogue stone arch or ritual bath entrance",
+                    "steep Rhine river bend with hilltop castle",
+                    "three open round arches"
+                ],
+                "selectedCandidate": "five rounded copper roof fingers stepping up to a tall centre",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "five rounded copper roof fingers stepping up to a tall centre",
+                "inputBinding": [
+                    "e2c81f62b2d4135ae43cc1e8224b11f7e63cc69dd2afba06ce649b2eea6dac51",
+                    "182565cd40e7c6e67021f018eeefcec130d52382719bdfda30dff2a3be01d750",
+                    "99fdf77559887159980b863b62c9fe1f95d03f5248ea0e6f28a4425d63964a89",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "103582072c2241ffc67848cbb86dfd33e1383d20602ec9ea73b4fe6a60a0ef73",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9ea392795f4122d81748ec9eb2b9a0319d3f8d248b075a7ebb336753eedd90e7"
+            }
+        ]
+    }
+}

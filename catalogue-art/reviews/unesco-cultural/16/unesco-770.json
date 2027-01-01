@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-770",
+  "placeSha256": "8c711de3692f913a66642adb7d62ca31fc4bbd83196fa4f1d5c1c373825f3db3",
+  "briefSha256": "43b5724c4efe21ff815c57b18b942f0e2348fca0cd61def3632003a1fc19fba4",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Beziers_Fonseranes.jpg",
+      "title": "Beziers Fonseranes.jpg",
+      "author": "Dedounet",
+      "licence": "CC BY-SA 1.0",
+      "attribution": "Beziers Fonseranes.jpg — Dedounet, CC BY-SA 1.0",
+      "features": [
+        "stepped spill of water down a narrow lock",
+        "paired upper gates",
+        "flanking masonry walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fonserannes_Locks.jpg",
+      "title": "Fonserannes Locks.jpg",
+      "author": "Pavel Goncharuk",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Fonserannes Locks.jpg — Pavel Goncharuk, CC BY-SA 4.0",
+      "features": [
+        "flanking masonry walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

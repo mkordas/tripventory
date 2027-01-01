@@ -16,6 +16,7 @@ enum class ConnectScope(
     FLIGHTS_READ("flights:read", "flights", false, true, "Read flight history, upcoming flights, and aviation statistics"),
     DISCOVERY_READ("discovery:read", "discovery", false, true, "Search curated destinations, experience scores, airport intelligence, and recommendations"),
     TRIPS_READ("trips:read", "trips", false, true, "Read planned trips and upcoming itineraries"),
+    VISIT_REQUEST("visits:request", "travel_history", true, false, "Propose visits for separate approval in Tripventory"),
     TRIPS_WRITE("trips:write", "trips", true, false, "Create and update planned trip drafts and record confirmed visits"),
     FLIGHTS_WRITE("flights:write", "flights", true, false, "Preview and confirm flight imports"),
     OPENID("openid", "identity", false, false, "Standard OpenID Connect identifier"),
@@ -29,6 +30,16 @@ enum class ConnectScope(
         fun allSupportedValues(): List<String> = entries.filter { !it.isWrite && it != OPENID && it != EMAIL }.map { it.value }
 
         fun defaultScopes(): List<String> = entries.filter { it.defaultGranted }.map { it.value }
+
+        fun parseBrowserRequest(raw: String?): List<String> {
+            if (raw.isNullOrBlank()) return listOf(DISCOVERY_READ.value, TRAVEL_READ.value)
+            val requested = raw.trim().split(Regex("\\s+")).distinct()
+            parseReadOnlyRequest(requested.filterNot { it == VISIT_REQUEST.value }.joinToString(" "))
+            if (VISIT_REQUEST.value in requested && TRAVEL_READ.value !in requested) {
+                throw ConnectOAuthException("invalid_scope", "Visit requests require travel:read")
+            }
+            return requested
+        }
 
         fun parseReadOnlyRequest(raw: String?): List<String> {
             if (raw.isNullOrBlank()) return defaultScopes()

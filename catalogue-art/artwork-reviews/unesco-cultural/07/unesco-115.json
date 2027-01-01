@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-115",
+    "svgSha256": "bcf91729babe324cf122c953ad5c08035eba41333b88c3c43ef83896054825aa",
+    "placeSha256": "9e2f05c57763e4d686dabcc7868a418afafb171dbfa974af0165b7af8bffbfd0",
+    "briefSha256": "f254ab0c7fcef57d76d938c7b0d8f91ea0c4aed56102309d115672087a389c91",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cedeb480f61682a2e07a18980df20a76a787d6c0c00dd8436416bef00aee50fd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8134831460674158,
+        "nearestArtKey": "unesco-1480",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long open rectangle framed by converging arcades",
+            "mosque dome and paired portal minarets at the far end",
+            "axial paths dividing lawns"
+        ],
+        "notes": "Converging arcades flank a long rectangular square divided by axial walks through the lawns. A dome sits left of the paired portal minarets at the far end.",
+        "inputBinding": [
+            "bcf91729babe324cf122c953ad5c08035eba41333b88c3c43ef83896054825aa",
+            "9e2f05c57763e4d686dabcc7868a418afafb171dbfa974af0165b7af8bffbfd0",
+            "f254ab0c7fcef57d76d938c7b0d8f91ea0c4aed56102309d115672087a389c91",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cedeb480f61682a2e07a18980df20a76a787d6c0c00dd8436416bef00aee50fd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Persian Garden",
+                    "Meidan Emam, Esfahan",
+                    "Masjed-e Jāmé of Isfahan",
+                    "The Persian Caravanserai",
+                    "Historic City of Yazd"
+                ],
+                "selectedCandidate": "Meidan Emam, Esfahan",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Meidan Emam, Esfahan",
+                "inputBinding": [
+                    "bcf91729babe324cf122c953ad5c08035eba41333b88c3c43ef83896054825aa",
+                    "9e2f05c57763e4d686dabcc7868a418afafb171dbfa974af0165b7af8bffbfd0",
+                    "f254ab0c7fcef57d76d938c7b0d8f91ea0c4aed56102309d115672087a389c91",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cedeb480f61682a2e07a18980df20a76a787d6c0c00dd8436416bef00aee50fd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "124fd2d3360a674528658b050182dd52245c9e45c58c4b4715849344f7a2924f"
+            }
+        ]
+    }
+}

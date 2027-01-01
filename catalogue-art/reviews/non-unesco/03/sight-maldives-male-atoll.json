@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-maldives-male-atoll",
+  "placeSha256": "f80a2ab0848f890b4a34cff8309331d892c93000bda2931607f8de9e1f0a39d6",
+  "briefSha256": "a5b890980730dac49f6e2af3f902354dad9da04e1dce0abc1997a173a94baf39",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/pacific3",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nord-Male-Atoll_%28Landsat%29.jpg",
+      "title": "Nord-Male-Atoll (Landsat).jpg",
+      "author": "NASA",
+      "licence": "Public Domain",
+      "attribution": "Nord-Male-Atoll (Landsat).jpg — NASA, Public domain",
+      "features": [
+        "elongated broken ring of reef with an eastern point",
+        "shallow turquoise patches across the lagoon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Malediven_Aarah.jpg",
+      "title": "Malediven Aarah.jpg",
+      "author": "Mekzholan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Malediven Aarah.jpg — Mekzholan, CC BY-SA 4.0",
+      "features": [
+        "shallow turquoise patches across the lagoon",
+        "small low islands on the rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

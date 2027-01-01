@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1770",
+    "svgSha256": "1da50bf119a53e2836fbd1d51f42f8c4c5886aec7914a092e33030f5e9afad65",
+    "placeSha256": "0a4cccfad7c4e90773f2e760f04937974f821a6a11914f6818ec848cbcd63c2d",
+    "briefSha256": "8e40b895febffbe4638809858087c98241b4e2bbe8b79f1882f989646bbddd4c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e9f9daff9bd06e7b03d9494f3702c74b48f9ef65abedc507ed09196a14c72a7d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8147058823529412,
+        "nearestArtKey": "sight-yosemite",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broken masonry on the crest of a steep rock fin",
+            "smooth sloping rock spur",
+            "folds of the mountain valley"
+        ],
+        "notes": "Broken masonry sits high on a steep rock fin. A smooth spur falls away to the left between angular folds of the mountain valley.",
+        "inputBinding": [
+            "1da50bf119a53e2836fbd1d51f42f8c4c5886aec7914a092e33030f5e9afad65",
+            "0a4cccfad7c4e90773f2e760f04937974f821a6a11914f6818ec848cbcd63c2d",
+            "8e40b895febffbe4638809858087c98241b4e2bbe8b79f1882f989646bbddd4c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e9f9daff9bd06e7b03d9494f3702c74b48f9ef65abedc507ed09196a14c72a7d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "huge turquoise double-shell dome above octagonal brick mausoleum",
+                    "broken masonry on the crest of a steep rock fin",
+                    "three rounded openings within a single decorated arch",
+                    "small train crossing high arched mountain viaduct",
+                    "long straight passage dividing low mudbrick room walls"
+                ],
+                "selectedCandidate": "broken masonry on the crest of a steep rock fin",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "broken masonry on the crest of a steep rock fin",
+                "inputBinding": [
+                    "1da50bf119a53e2836fbd1d51f42f8c4c5886aec7914a092e33030f5e9afad65",
+                    "0a4cccfad7c4e90773f2e760f04937974f821a6a11914f6818ec848cbcd63c2d",
+                    "8e40b895febffbe4638809858087c98241b4e2bbe8b79f1882f989646bbddd4c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e9f9daff9bd06e7b03d9494f3702c74b48f9ef65abedc507ed09196a14c72a7d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9ea59096bb738bad9009b5c49fb6ff8ab8cd954bc84dd863bedac4ef9a013d9e"
+            }
+        ]
+    }
+}

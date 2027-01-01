@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1632",
+  "placeSha256": "7884ffc08f6fc754495a38a27244eee660a8c9046ea9203a4362542282c66e74",
+  "briefSha256": "853328d371c84d6cdb25a3ca291b968454326a7bbe2839708996c63e1a705baa",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1632-007",
+    "rationale": "Sannai Maruyama Site (1632-007) — The reconstruction pairs an exceptionally low roof with open wooden platforms high above the clearing."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SannaiCommun.jpg",
+      "title": "SannaiCommun.jpg",
+      "author": "Perezoso",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "SannaiCommun.jpg — Perezoso, CC BY-SA 3.0",
+      "features": [
+        "long thatched reconstruction with a deep triangular vent",
+        "low side entrance",
+        "open six-post timber tower"
+      ],
+      "representativeComponent": "Sannai Maruyama Site (1632-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1632-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:140913_Sannai-Maruyama_site_Aomori_Japan01bs6bs6.jpg",
+      "title": "140913 Sannai-Maruyama site Aomori Japan01bs6bs6.jpg",
+      "author": "663highland",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "140913 Sannai-Maruyama site Aomori Japan01bs6bs6.jpg — 663highland, CC BY-SA 3.0",
+      "features": [
+        "long thatched reconstruction with a deep triangular vent",
+        "open six-post timber tower"
+      ],
+      "representativeComponent": "Sannai Maruyama Site (1632-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1632-007"
+    }
+  ]
+}

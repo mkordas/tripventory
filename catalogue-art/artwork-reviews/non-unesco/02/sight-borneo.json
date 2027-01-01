@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-borneo",
+    "svgSha256": "4c8594e80594e1c0c800050e5877c69b3a939c5afff075b60fb09133f40ac682",
+    "placeSha256": "ee0b2e2073f7e2c46b67d66daf2a8560d6afd429550fdf631886098d930c38d2",
+    "briefSha256": "51c7442d016c3064f5dc529325bffdadf5cbc8a9118bad5afee414490a4bcc46",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "54ebf56edd038a4a1706be2c9a855813ba2b9e70a58f7070d292cc06f88f0396",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6882217090069284,
+        "nearestArtKey": "sight-colosseum",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long-armed orangutan reaching overhead",
+            "rust-coloured shaggy coat and dark face",
+            "branches among broad tropical leaves"
+        ],
+        "notes": "One long arm reaches to an overhead branch as in Tanjung Puting30477, with the other braced below. Jagged rust fur frames a dark face against the large green leaves seen in both orangutan photographs.",
+        "inputBinding": [
+            "4c8594e80594e1c0c800050e5877c69b3a939c5afff075b60fb09133f40ac682",
+            "ee0b2e2073f7e2c46b67d66daf2a8560d6afd429550fdf631886098d930c38d2",
+            "51c7442d016c3064f5dc529325bffdadf5cbc8a9118bad5afee414490a4bcc46",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "54ebf56edd038a4a1706be2c9a855813ba2b9e70a58f7070d292cc06f88f0396",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "eleven stacked roofs of the tall meru",
+                    "long-armed orangutan reaching overhead",
+                    "towering limestone cliffs",
+                    "Komodo dragon silhouette",
+                    "vertical limestone karst cliffs"
+                ],
+                "selectedCandidate": "long-armed orangutan reaching overhead",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "long-armed orangutan reaching overhead",
+                "inputBinding": [
+                    "4c8594e80594e1c0c800050e5877c69b3a939c5afff075b60fb09133f40ac682",
+                    "ee0b2e2073f7e2c46b67d66daf2a8560d6afd429550fdf631886098d930c38d2",
+                    "51c7442d016c3064f5dc529325bffdadf5cbc8a9118bad5afee414490a4bcc46",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "54ebf56edd038a4a1706be2c9a855813ba2b9e70a58f7070d292cc06f88f0396",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3e52b38e95cc3fd69ebb0dd7db12fad37907738df0d2e461a85cefce54de8637"
+            }
+        ]
+    }
+}

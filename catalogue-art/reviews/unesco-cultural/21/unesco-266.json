@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-266",
+  "placeSha256": "31b0bcd48cd2f097449df26f57764e491f71b4f2739c4e5d419455dc669c95be",
+  "briefSha256": "62785e93c0143d18a3bcaec6567ad2e1451232ebd6672c1427d0c68373d0b938",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "266-001",
+    "rationale": "Castillo San Felipe del Morro in La Fortaleza and San Juan NHS (266bis-001) — El Morro guards the entrance to San Juan Bay from several levels."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:El_Morro_Castle%2C_San_Juan%2C_Puerto_Rico.jpg",
+      "title": "El Morro Castle, San Juan, Puerto Rico.jpg",
+      "author": "Mtmdfan at en.wikipedia",
+      "licence": "Public Domain",
+      "attribution": "El Morro Castle, San Juan, Puerto Rico.jpg — Mtmdfan at en.wikipedia, Public domain",
+      "features": [
+        "stepped El Morro ramparts on the rocky point",
+        "square lighthouse above"
+      ],
+      "representativeComponent": "Castillo San Felipe del Morro in La Fortaleza and San Juan NHS (266bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "266-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bartizan_of_Castillo_San_Felipe_del_Morro%2C_San_Juan_and_the_Atlantic.jpg",
+      "title": "Bartizan of Castillo San Felipe del Morro, San Juan and the Atlantic.jpg",
+      "author": "MusikAnimal",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bartizan of Castillo San Felipe del Morro, San Juan and the Atlantic.jpg — MusikAnimal, CC BY-SA 4.0",
+      "features": [
+        "domed sentry box"
+      ],
+      "representativeComponent": "Castillo San Felipe del Morro in La Fortaleza and San Juan NHS (266bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "266-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Castillo_San_Felipe_del_Morro_aerial%2C_May_2024_-_01.jpg",
+      "title": "Castillo San Felipe del Morro aerial, May 2024 - 01.jpg",
+      "author": "Nils Huenerfuerst",
+      "licence": "CC BY 4.0",
+      "attribution": "Castillo San Felipe del Morro aerial, May 2024 - 01.jpg — Nils Huenerfuerst, CC BY 4.0",
+      "features": [
+        "stepped El Morro ramparts on the rocky point",
+        "square lighthouse above"
+      ],
+      "representativeComponent": "Castillo San Felipe del Morro in La Fortaleza and San Juan NHS (266bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "266-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:USA-2016-Puerto_Rico-San_Juan-Castillo_San_Felipe_del_Morro_%28and_lighthouse%29_03.jpg",
+      "title": "USA-2016-Puerto Rico-San Juan-Castillo San Felipe del Morro (and lighthouse) 03.jpg",
+      "author": "Godot13",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "USA-2016-Puerto Rico-San Juan-Castillo San Felipe del Morro (and lighthouse) 03.jpg — Godot13, CC BY-SA 4.0",
+      "features": [
+        "square lighthouse above"
+      ],
+      "representativeComponent": "Castillo San Felipe del Morro in La Fortaleza and San Juan NHS (266bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "266-001"
+    }
+  ]
+}

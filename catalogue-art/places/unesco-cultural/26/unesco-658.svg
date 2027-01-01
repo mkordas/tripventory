@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,teal">
+  <g id="backdrop">
+    <path class="t-light" d="M4 53L22 46L37 52Q46 40 56 52L91 53L93 78L60 88L18 85Z"/>
+    <path class="t-mid" d="M4 75L44 57L92 73L89 85L47 89L19 83Z"/>
+    <path class="t-shade" d="M25 85L42 60L48 60L43 70L61 82Z"/>
+    <path class="t-ink" d="M31 87L43 63L37 82Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a1" d="M37 61L37 32L40 25L42 32L47 8L52 32L55 25L57 33L57 61Z"/>
+    <path class="t-ink" d="M42 34L47 8L52 34Z M36 31L58 31L58 34L36 34Z M36 42L58 42L58 45L36 45Z"/>
+    <path class="t-paper" d="M41 41L41 37Q43 33 45 37L45 41Z M49 41L49 37Q51 33 53 37L53 41Z M44 55L44 49Q47 44 50 49L50 55Z"/>
+    <path class="t-a1" d="M7 29L26 29L39 49L39 63L26 76L7 76Z"/>
+    <path class="t-shade" d="M26 31L39 49L39 63L26 76Z"/>
+    <path class="t-ink" d="M5 27L26 27L41 48L38 50L25 32L5 32Z"/>
+    <path class="t-ink" d="M53 53L79 30L89 31L89 76L79 76L53 64Z"/>
+    <path class="t-a2" d="M52 51L79 26L91 27L91 32L79 31L52 55Z M52 60L79 68L89 68L89 76L79 76L52 64Z"/>
+    <path class="t-light" d="M58 54L62 51L62 61L58 60Z M67 47L74 42L74 64L67 62Z M29 43L33 49L33 65L29 69Z"/>
+    <path class="t-mid" d="M29 77L40 61L52 61L76 77L56 80L37 80Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-paper" d="M58 55L61 53L61 60L58 59Z M68 48L73 45L73 62L68 61Z M36 51L38 53L38 60L36 62Z"/>
+    <path class="t-ink" fill="none" stroke-width="2" d="M70 46L70 62M66 52L75 50M66 57L75 56"/>
+    <path class="t-a2" d="M56 54L63 49L63 52L56 56Z M65 46L75 38L75 42L65 49Z"/>
+    <path class="t-shade" d="M79 32L89 33L89 36L79 35Z M44 62L52 62L63 71L48 70Z M30 75L39 66L37 74Z"/>
+    <path class="t-ink" d="M35 76L44 75L44 77L36 78Z M50 72L60 73L61 75L50 74Z M46 78L55 78L57 80L44 80Z"/>
+    <path class="t-a1" d="M6 25L9 22L12 25L15 22L18 25L21 22L25 25L26 28L6 28Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-brick" d="M7 69L26 69L26 76L7 76Z M26 69L39 59L39 63L26 76Z"/>
+    <path class="t-a2" d="M5 31L26 31L26 34L5 34Z"/>
+  </g>
+</svg>

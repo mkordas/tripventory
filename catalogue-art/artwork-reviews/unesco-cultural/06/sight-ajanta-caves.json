@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-ajanta-caves",
+    "svgSha256": "338e8041c7d7dea4648f9941c944b5f09f8d1a764ebbd29ec3e42b50f6b2b515",
+    "placeSha256": "5a8e0de46a42763ad375baf9e2c0b80196478527ca2d20b68fcb76690a420323",
+    "briefSha256": "86cd80bb61e2d7b50d0101ad04476f6cbae7937cf3d4a6aa3dcb9ca650bf4c5c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d6a46b6b64989d61c70eef520f0494c7cb043ba918f0699fadfee679095260cf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8342857142857143,
+        "nearestArtKey": "sight-uluru",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "arc of dark cave entrances",
+            "layered rock face around a horseshoe bend",
+            "vegetation filling the valley"
+        ],
+        "notes": "A curved row of dark openings follows the layered rock face around the bend, enclosing the green canopy of the valley.",
+        "inputBinding": [
+            "338e8041c7d7dea4648f9941c944b5f09f8d1a764ebbd29ec3e42b50f6b2b515",
+            "5a8e0de46a42763ad375baf9e2c0b80196478527ca2d20b68fcb76690a420323",
+            "86cd80bb61e2d7b50d0101ad04476f6cbae7937cf3d4a6aa3dcb9ca650bf4c5c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d6a46b6b64989d61c70eef520f0494c7cb043ba918f0699fadfee679095260cf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rock Shelters of Bhimbetka",
+                    "Ajanta Caves",
+                    "Elephanta Caves",
+                    "Ellora Caves",
+                    "Champaner-Pavagadh Archaeological Park"
+                ],
+                "selectedCandidate": "Ajanta Caves",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Ajanta Caves",
+                "inputBinding": [
+                    "338e8041c7d7dea4648f9941c944b5f09f8d1a764ebbd29ec3e42b50f6b2b515",
+                    "5a8e0de46a42763ad375baf9e2c0b80196478527ca2d20b68fcb76690a420323",
+                    "86cd80bb61e2d7b50d0101ad04476f6cbae7937cf3d4a6aa3dcb9ca650bf4c5c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d6a46b6b64989d61c70eef520f0494c7cb043ba918f0699fadfee679095260cf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "36011bd1d808dbbd331d05a71577a8ba6c3cee21d873f6216849317b7372da92"
+            }
+        ]
+    }
+}

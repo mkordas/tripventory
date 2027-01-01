@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1416",
+  "placeSha256": "9b02e0ae97610ee18f7bd9b1f00a3b9661f5e6d3dd0369058a12a39731449cd7",
+  "briefSha256": "37e321b53a44f74a499be58250db04acd0d677a0426aaa16e6c9a98c78e6f71f",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stevns_Klint_chalk_cliffs_4.jpg",
+      "title": "Stevns Klint chalk cliffs 4.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stevns Klint chalk cliffs 4.jpg — kallerna, CC BY-SA 4.0",
+      "features": [
+        "old Højerup church on a chalk precipice",
+        "banded undercut pale rock above the sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:H%C3%B8jerup_Gamle_Kirke_Stevns_1.jpg",
+      "title": "Højerup Gamle Kirke Stevns 1.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Højerup Gamle Kirke Stevns 1.jpg — kallerna, CC BY-SA 4.0",
+      "features": [
+        "old Højerup church on a chalk precipice",
+        "stepped tower gables"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-398",
+  "placeSha256": "7f4594529dc206e627b756b6bdd0bebd129c121d2934142b7fbcf85adb6b765d",
+  "briefSha256": "42db2773cb90933d7581ddb33d49344dc935602823566607ae2bebf565cce81d",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Castel_del_Monte_%28view_from_the_south%29.jpg",
+      "title": "Aerial image of Castel del Monte (view from the south).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of Castel del Monte (view from the south).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "octagonal Castel del Monte around an open octagonal court",
+        "eight projecting polygonal towers",
+        "sloping grassy crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Castel_del_Monte%2C_Italy_03.jpg",
+      "title": "Castel del Monte, Italy 03.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC0",
+      "attribution": "Castel del Monte, Italy 03.jpg — Bernard Gagnon, CC0",
+      "features": [
+        "eight projecting polygonal towers",
+        "sloping grassy crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

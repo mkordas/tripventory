@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-ngorongoro",
+    "svgSha256": "7b36d087bd1cb44f7b0b0a6f1554bf4160e3b6c37b6e7fe9c57400d94a953716",
+    "placeSha256": "d436e4491690aa2e5a4234f2ce36ad8062cd8129b69d4328f6b9ac670a7753ee",
+    "briefSha256": "1527f741ba908093f151d19482eae4c93565a3deb12a310e432f9087ff313309",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "54e9833e9f12ebf64a32b92424a784656c958098d138647bab5ec2cd7b6e0f3d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7019927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8088235294117647,
+        "nearestArtKey": "sight-nanga-parbat",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "wide caldera floor",
+            "continuous curved crater rim",
+            "shallow lake"
+        ],
+        "notes": "A curved rim encloses a broad green basin with a thin blue lake below the far wall.",
+        "inputBinding": [
+            "7b36d087bd1cb44f7b0b0a6f1554bf4160e3b6c37b6e7fe9c57400d94a953716",
+            "d436e4491690aa2e5a4234f2ce36ad8062cd8129b69d4328f6b9ac670a7753ee",
+            "1527f741ba908093f151d19482eae4c93565a3deb12a310e432f9087ff313309",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "54e9833e9f12ebf64a32b92424a784656c958098d138647bab5ec2cd7b6e0f3d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Amboseli National Park",
+                    "Selous Game Reserve",
+                    "Ngorongoro Crater",
+                    "Serengeti National Park",
+                    "Maasai Mara National Reserve"
+                ],
+                "selectedCandidate": "Ngorongoro Crater",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Ngorongoro Crater",
+                "inputBinding": [
+                    "7b36d087bd1cb44f7b0b0a6f1554bf4160e3b6c37b6e7fe9c57400d94a953716",
+                    "d436e4491690aa2e5a4234f2ce36ad8062cd8129b69d4328f6b9ac670a7753ee",
+                    "1527f741ba908093f151d19482eae4c93565a3deb12a310e432f9087ff313309",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "54e9833e9f12ebf64a32b92424a784656c958098d138647bab5ec2cd7b6e0f3d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "478a7a9d081f692b4848167c5ce428beefe149d86ccf98138cd1a00151282445"
+            }
+        ]
+    }
+}

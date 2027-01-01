@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1170",
+    "svgSha256": "3738c78ca9318a2fc9ac7ec5451da93dff0bd58226f2d9beaebc4046abfd358e",
+    "placeSha256": "fa60793d21814f08097ddcaa627204b15d6b73604c86ea745e4819b7eb95d1d9",
+    "briefSha256": "1c973cbfa45050e20f3536b8b0a62f3c7fe5564d197ef08be72ab8067a86aa42",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3917c65baf15da379fe63389842d1200e345e330d9979afa8a52cd79efbd14a9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8302872062663186,
+        "nearestArtKey": "sight-prambanan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "green onion dome cluster above the white church",
+            "open bell tent opposite a slender solid chapel tent"
+        ],
+        "notes": "Green onion domes cluster on the white church between a left tent with open bell bays and a taller solid right tent.",
+        "inputBinding": [
+            "3738c78ca9318a2fc9ac7ec5451da93dff0bd58226f2d9beaebc4046abfd358e",
+            "fa60793d21814f08097ddcaa627204b15d6b73604c86ea745e4819b7eb95d1d9",
+            "1c973cbfa45050e20f3536b8b0a62f3c7fe5564d197ef08be72ab8067a86aa42",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3917c65baf15da379fe63389842d1200e345e330d9979afa8a52cd79efbd14a9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "White Monuments of Vladimir and Suzdal",
+                    "Historical Centre of the City of Yaroslavl",
+                    "Architectural Ensemble of the Trinity Sergius Lavra in Sergiev Posad",
+                    "Red Square and the Kremlin",
+                    "Ensemble of the Novodevichy Convent"
+                ],
+                "selectedCandidate": "Historical Centre of the City of Yaroslavl",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Historical Centre of the City of Yaroslavl",
+                "inputBinding": [
+                    "3738c78ca9318a2fc9ac7ec5451da93dff0bd58226f2d9beaebc4046abfd358e",
+                    "fa60793d21814f08097ddcaa627204b15d6b73604c86ea745e4819b7eb95d1d9",
+                    "1c973cbfa45050e20f3536b8b0a62f3c7fe5564d197ef08be72ab8067a86aa42",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3917c65baf15da379fe63389842d1200e345e330d9979afa8a52cd79efbd14a9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "59bf2afc0c6673696981ef6160e70ddb1e7a45ae4b866310a67888484c36dfd2"
+            }
+        ]
+    }
+}

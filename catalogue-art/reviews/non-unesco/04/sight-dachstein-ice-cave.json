@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-dachstein-ice-cave",
+  "placeSha256": "344f6491c7be4447aea7d4e2bc9bb83105de1c1551440aaabd649b0c7e9d6386",
+  "briefSha256": "2dc54c3466532e4673c0b913d33ac3d8978b453b30ba48441b39804e256b9519",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/north4",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dachstein_Rieseneish%C3%B6hle_Tristandom_H%C3%A4ngebr%C3%BCcke_20210918.jpg",
+      "title": "Dachstein Rieseneishöhle Tristandom Hängebrücke 20210918.jpg",
+      "author": "Tigerente",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dachstein Rieseneishöhle Tristandom Hängebrücke 20210918.jpg — Tigerente, CC BY-SA 4.0",
+      "features": [
+        "pink-lit ice towers",
+        "suspended walkway above ice",
+        "rough rock vault"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dachstein_Rieseneish%C3%B6hle_Parzifaldom_20210918.jpg",
+      "title": "Dachstein Rieseneishöhle Parzifaldom 20210918.jpg",
+      "author": "Tigerente",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dachstein Rieseneishöhle Parzifaldom 20210918.jpg — Tigerente, CC BY-SA 4.0",
+      "features": [
+        "rough rock vault"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

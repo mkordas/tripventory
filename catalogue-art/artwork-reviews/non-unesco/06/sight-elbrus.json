@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-elbrus",
+    "svgSha256": "4cb5919971d139eadc38653265d12437f0d402005b64d7f80954e7ab86befaa3",
+    "placeSha256": "dec0b7de8effa5597358ab1d1ae4cd2262e5df2c2381f802bab3dc4969fa11b2",
+    "briefSha256": "3fda27a7f697c0b85869ac329bb3764f1bc738e011f37568077b5729e0cd7495",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6a0d39481cec8fc76fc60028d3571571cee5e7caf3758314649991e70951763f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8492753623188406,
+        "nearestArtKey": "sight-broad-peak",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two rounded snow-covered summits",
+            "broad glaciated flanks",
+            "dark exposed lower ridges"
+        ],
+        "notes": "Two rounded snowy summits share a wide glaciated apron. Dark ridges cut across the lower slopes below the ice.",
+        "inputBinding": [
+            "4cb5919971d139eadc38653265d12437f0d402005b64d7f80954e7ab86befaa3",
+            "dec0b7de8effa5597358ab1d1ae4cd2262e5df2c2381f802bab3dc4969fa11b2",
+            "3fda27a7f697c0b85869ac329bb3764f1bc738e011f37568077b5729e0cd7495",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6a0d39481cec8fc76fc60028d3571571cee5e7caf3758314649991e70951763f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gerlach Peak",
+                    "Mount Olympus",
+                    "Mount Elbrus",
+                    "Rysy",
+                    "Grossglockner"
+                ],
+                "selectedCandidate": "Mount Elbrus",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Mount Elbrus",
+                "inputBinding": [
+                    "2b0d122d0171c85c1119c473d71a6c441a00a643cbd7959d94165bf97e4317fe",
+                    "dec0b7de8effa5597358ab1d1ae4cd2262e5df2c2381f802bab3dc4969fa11b2",
+                    "3fda27a7f697c0b85869ac329bb3764f1bc738e011f37568077b5729e0cd7495",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6a0d39481cec8fc76fc60028d3571571cee5e7caf3758314649991e70951763f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "68da057e7817b278cc9f28a587237982b03e0fb73b46bc9472ece52b9c01284c"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gerlach Peak",
+                    "Rysy",
+                    "Grossglockner",
+                    "Mount Olympus",
+                    "Mount Elbrus"
+                ],
+                "selectedCandidate": "Mount Elbrus",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Mount Elbrus",
+                "inputBinding": [
+                    "4cb5919971d139eadc38653265d12437f0d402005b64d7f80954e7ab86befaa3",
+                    "dec0b7de8effa5597358ab1d1ae4cd2262e5df2c2381f802bab3dc4969fa11b2",
+                    "3fda27a7f697c0b85869ac329bb3764f1bc738e011f37568077b5729e0cd7495",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6a0d39481cec8fc76fc60028d3571571cee5e7caf3758314649991e70951763f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cf409671cb9b868e07e001c9b1265c8b9ed038222fd163f3c7f00f048ebfde4a"
+            }
+        ]
+    }
+}

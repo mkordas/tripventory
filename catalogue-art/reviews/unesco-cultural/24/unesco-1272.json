@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1272",
+  "placeSha256": "8fca3a0637f23788eefc532a022ca5080965d00887792127affdcaab5cf39b46",
+  "briefSha256": "baeafe9e9d8ce003c1a114cacbdfac628f1f484cee93749e3af3ed2eb6e24024",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Flickr_-_Minist%C3%A9rio_da_Cultura_-_Pra%C3%A7a_S%C3%A3o_Francisco_-_S%C3%A3o_Crist%C3%B3v%C3%A3o_%28SE%29_%286%29.jpg",
+      "title": "Flickr - Ministério da Cultura - Praça São Francisco - São Cristóvão (SE) (6).jpg",
+      "author": "Anderson Schneider/IPHAN via Ministério da Cultura",
+      "licence": "CC BY 2.0",
+      "attribution": "Flickr - Ministério da Cultura - Praça São Francisco - São Cristóvão (SE) (6).jpg — Anderson Schneider/IPHAN via Ministério da Cultura, CC BY 2.0",
+      "features": [
+        "freestanding cross on a tiered stone pedestal",
+        "white church with three entrance arches and one square bell tower",
+        "open paving flanked by low tiled wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sobrado_rua_castro_alves-7925.jpg",
+      "title": "Sobrado rua castro alves-7925.jpg",
+      "author": "Paul R. Burley",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sobrado rua castro alves-7925.jpg — Paul R. Burley, CC BY-SA 4.0",
+      "features": [
+        "open paving flanked by low tiled wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

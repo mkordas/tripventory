@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1678",
+  "placeSha256": "59188c5b3f9ab02c1113501109f20ac71812f56569b468c307e108c6b4087c38",
+  "briefSha256": "17e7257be859f130e41001390817a394ac7eabbb140f50f45e8eb1ee6877aba0",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1678-002",
+    "rationale": "Engelhardt Astronomical Observatory — The refractor dome projects over a low observatory wing."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Engelgardt_observatory.JPG",
+      "title": "Engelgardt observatory.JPG",
+      "author": "Winer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Engelgardt observatory.JPG — Winer, CC BY-SA 3.0",
+      "features": [
+        "slit dome on a round end tower",
+        "low wing with arched windows",
+        "projecting entrance"
+      ],
+      "representativeComponent": "Engelhardt Astronomical Observatory",
+      "componentScope": "COMPONENT",
+      "componentRef": "1678-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:V._P._Engel%27gardt_Astronomical_Observatory%2C_before_1909.jpg",
+      "title": "V. P. Engel'gardt Astronomical Observatory, before 1909.jpg",
+      "author": "Unknown photographer",
+      "licence": "Public Domain",
+      "attribution": "V. P. Engel'gardt Astronomical Observatory, before 1909.jpg — Unknown photographer, Public Domain",
+      "features": [
+        "slit dome on a round end tower",
+        "low wing with arched windows",
+        "projecting entrance"
+      ],
+      "representativeComponent": "Engelhardt Astronomical Observatory",
+      "componentScope": "COMPONENT",
+      "componentRef": "1678-002"
+    }
+  ]
+}

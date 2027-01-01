@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-818",
+  "placeSha256": "e3d23221a3b5d3c97f577155f66f1df1287ec4b8e8504d89a4b80d27a8f00649",
+  "briefSha256": "8af953da3a0f92616d6d06f7ffba9f7ef435cc4c16f030e3dddfe580ad409f29",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:KinderdijkWindmills.jpg",
+      "title": "KinderdijkWindmills.jpg",
+      "author": "Willard84",
+      "licence": "CC BY 3.0",
+      "attribution": "KinderdijkWindmills.jpg — Willard84, CC BY 3.0",
+      "features": [
+        "receding row of windmills on one canal bank",
+        "four sails on each tapered mill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:KinderdijkMolens02.jpg",
+      "title": "KinderdijkMolens02.jpg",
+      "author": "Lucas Hirschegger",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "KinderdijkMolens02.jpg — Lucas Hirschegger, CC BY-SA 3.0",
+      "features": [
+        "receding row of windmills on one canal bank",
+        "four sails on each tapered mill",
+        "reeds at the flat water edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

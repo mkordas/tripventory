@@ -464,6 +464,13 @@ internal object PlaceArtRecognitionEngine {
         return targetObj.entries.associate { (k, v) -> k to v.jsonPrimitive.content }
     }
 
+    // Two catalogue records depict the same park. Keep both artworks, but offer
+    // only one name per question even when both records are distractors.
+    private fun nameIdentity(key: String) = when (key) {
+        "sight-vatnajokull" -> "unesco-1604"
+        else -> key
+    }
+
     internal fun selectNearestDistractors(
         target: ArtPlaceRecord,
         allPlaces: List<ArtPlaceRecord>,
@@ -509,8 +516,11 @@ internal object PlaceArtRecognitionEngine {
         )
 
         val picked = mutableListOf<String>()
+        val seenPlaces = mutableSetOf(nameIdentity(target.artKey))
         for ((_, _, pair) in candidates) {
+            if (promptMode == "NAME" && nameIdentity(pair.first) in seenPlaces) continue
             if (seenLabels.add(pair.second)) {
+                seenPlaces += nameIdentity(pair.first)
                 picked += pair.second
                 if (picked.size == 4) break
             }

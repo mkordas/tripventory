@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-890",
+  "placeSha256": "8034beb787c0ab5d99809c405d2990cb1a23bdc61a4a7d2d00853ac277d862be",
+  "briefSha256": "7bca80261812d17770477bd1de993b37f96a8b35bfcfec93873f9071e64fc520",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PedroVilela_Casa_da_Gl%C3%B3ria_Diamantina_MG_%2840824753132%29.jpg",
+      "title": "PedroVilela Casa da Glória Diamantina MG (40824753132).jpg",
+      "author": "Pedro Vilela/MTur",
+      "licence": "Public Domain",
+      "attribution": "PedroVilela Casa da Glória Diamantina MG (40824753132).jpg — Pedro Vilela/MTur, Public domain",
+      "features": [
+        "enclosed blue bridge with a shallow arched underside",
+        "white houses with dark trim",
+        "steep stone lane"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PedroVilela_Casa_da_Gl%C3%B3ria_Diamantina_MG_%2839056321960%29.jpg",
+      "title": "PedroVilela Casa da Glória Diamantina MG (39056321960).jpg",
+      "author": "Pedro Vilela/MTur",
+      "licence": "Public Domain",
+      "attribution": "PedroVilela Casa da Glória Diamantina MG (39056321960).jpg — Pedro Vilela/MTur, Public domain",
+      "features": [
+        "enclosed blue bridge with a shallow arched underside",
+        "white houses with dark trim",
+        "steep stone lane"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

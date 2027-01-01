@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="teal,amber">
+  <g id="backdrop">
+    <path class="t-light" d="M3 66L8 57H86L93 70L82 81L59 88L37 89L9 79Z"/>
+    <path class="t-foliage" d="M4 55Q2 41 12 38L17 58L11 69L4 66ZM81 62L86 32Q97 44 91 61L87 69Z"/>
+    <path class="t-mid" d="M15 71L79 69L66 82L58 89L32 88L37 80L21 80Z"/>
+    <path class="t-shade" d="M24 82H35V85H24ZM68 82H78V85H68Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" d="M9 15H87V67H9Z"/>
+    <path class="t-shade" d="M9 15H17V65H9ZM79 15H87V67H79ZM23 65V55Q23 31 48 31Q73 31 73 55V65Z"/>
+    <path class="t-paper" d="M26 67V58Q26 47 37 53Q48 37 59 53Q70 47 70 58V67Z"/>
+    <path class="t-ink" d="M35 67V55Q30 49 27 56Q30 46 37 52Q48 37 59 52Q65 47 69 55Q65 50 61 55V67H57V55Q48 40 39 55V67Z"/>
+    <path class="t-shade" d="M8 64H88V68H8Z"/>
+    <path class="t-mid" d="M7 12H89V15H7Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-mid" d="M18 32V23Q23 15 28 23V32ZM31 32V23Q36 15 41 23V32ZM43 32V23Q48 15 53 23V32ZM55 32V23Q60 15 65 23V32ZM68 32V23Q73 15 78 23V32Z"/>
+    <path class="t-light" d="M21 29V24L23 22L25 24V29ZM34 29V24L36 22L38 24V29ZM46 29V24L48 22L50 24V29ZM58 29V24L60 22L62 24V29ZM71 29V24L73 22L75 24V29Z"/>
+    <path class="t-a1" d="M11 36H24V63H11ZM72 36H85V63H72Z"/>
+    <path class="t-ink" d="M17 38L22 49L17 60L13 49ZM78 38L83 49L78 60L74 49Z"/>
+    <path class="t-a2" d="M17 44L20 49L17 54L15 49ZM78 44L81 49L78 54L76 49Z"/>
+    <path class="t-ink" d="M35 53H39V56H35ZM57 53H61V56H57ZM44 40Q48 36 52 40Q48 44 44 40Z"/>
+    <path class="t-foliage" d="M8 72Q7 57 13 54Q19 63 17 74ZM79 74Q77 61 83 54Q89 61 88 71Z"/>
+    <path class="t-a1" d="M37 70H59L69 85H27Z"/>
+    <path class="t-shade" d="M42 71H54L57 78L48 82L39 78Z"/>
+    <path class="t-ink" d="M32 79H45L39 81H31ZM51 75H60L61 77H55Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" d="M9 15H87V18H9ZM23 62V54Q23 33 48 33Q73 33 73 54V62H70V54Q68 37 48 37Q28 37 26 54V62Z"/>
+    <path class="t-a2" d="M9 32H87V35H9ZM32 43L36 39L40 43L36 47ZM56 43L60 39L64 43L60 47ZM33 63H41V66H33ZM55 63H63V66H55Z"/>
+  </g>
+</svg>

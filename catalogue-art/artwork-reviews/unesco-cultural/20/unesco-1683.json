@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1683",
+    "svgSha256": "c378da8a8dd859915065c54658443f6641430fd93ac857ed68d2860154bc97ef",
+    "placeSha256": "011dd25b45bda5c0e871010820a775d36ac5d094efed64d787b33113d390fcd9",
+    "briefSha256": "ada1d1816d099942e742adb9ce4c5a817dffd93da6c11a4097434d6407d7e239",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c439c9208986879103502e148d41d87c197bfc14e6e2badb348fea9a429df785",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7919320594479831,
+        "nearestArtKey": "unesco-1113",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "blue ceiling with concentric orbital tracks",
+            "hanging golden sun",
+            "small round dials below the ceiling model"
+        ],
+        "notes": "Concentric orbital rings recede across a blue ceiling above a suspended gold sun. Three small circular dials line the lower wall.",
+        "inputBinding": [
+            "c378da8a8dd859915065c54658443f6641430fd93ac857ed68d2860154bc97ef",
+            "011dd25b45bda5c0e871010820a775d36ac5d094efed64d787b33113d390fcd9",
+            "ada1d1816d099942e742adb9ce4c5a817dffd93da6c11a4097434d6407d7e239",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c439c9208986879103502e148d41d87c197bfc14e6e2badb348fea9a429df785",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Schokland and Surroundings",
+                    "Eisinga Planetarium in Franeker",
+                    "Droogmakerij de Beemster (Beemster Polder)",
+                    "Ir.D.F. Woudagemaal (D.F. Wouda Steam Pumping Station)",
+                    "Colonies of Benevolence"
+                ],
+                "selectedCandidate": "Eisinga Planetarium in Franeker",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Eisinga Planetarium in Franeker",
+                "inputBinding": [
+                    "c378da8a8dd859915065c54658443f6641430fd93ac857ed68d2860154bc97ef",
+                    "011dd25b45bda5c0e871010820a775d36ac5d094efed64d787b33113d390fcd9",
+                    "ada1d1816d099942e742adb9ce4c5a817dffd93da6c11a4097434d6407d7e239",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c439c9208986879103502e148d41d87c197bfc14e6e2badb348fea9a429df785",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6082ed7e50f5fa46937ec60944f5276f6067c8194621bc1b2edfe71af80baa99"
+            }
+        ]
+    }
+}

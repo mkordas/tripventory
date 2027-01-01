@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-450",
+  "placeSha256": "19e9f75febbe2540a7f8fb1ac2e68d053559c847626a40f8cf0d6cfcdc3ad1c6",
+  "briefSha256": "7238e2599540ef838d492013a15b12cf8e60e42a7014e6684a8dfdb430dabf11",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Patthirippua_At_Sri_Dalada_Maligawa_Kandy_Srilanka.jpg",
+      "title": "Patthirippua At Sri Dalada Maligawa Kandy Srilanka.jpg",
+      "author": "MediaJet",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Patthirippua At Sri Dalada Maligawa Kandy Srilanka.jpg — MediaJet, CC BY-SA 3.0",
+      "features": [
+        "octagonal pavilion with red flared roof",
+        "open gallery between pale pillars",
+        "layered white base beside a scalloped wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sri_Dalada_Maligawa_%28Patthirippua%29.jpg",
+      "title": "Sri Dalada Maligawa (Patthirippua).jpg",
+      "author": "Dan arndt",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sri Dalada Maligawa (Patthirippua).jpg — Dan arndt, CC BY-SA 4.0",
+      "features": [
+        "octagonal pavilion with red flared roof",
+        "open gallery between pale pillars",
+        "layered white base beside a scalloped wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

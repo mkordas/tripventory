@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-712",
+    "svgSha256": "83691e6fae5a32ce69b716d4c6eb327851c23e19e053a4ba11e38bd1491dac5e",
+    "placeSha256": "af65d90979da84112914b7bcf7538a96d216bb7000747937649702a59a38ac40",
+    "briefSha256": "cbd3b85d787d939e327173d1f8bfb4d67c5a2a4cc1c284f5a1ec2d86c50b719a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "29cc7c146671d8d5a2f562f933678b6625478796689ab13c80985f64fb936d55",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.828752642706131,
+        "nearestArtKey": "unesco-1581",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two visible pedimented porticoes of Villa Almerico Capra",
+            "shallow central dome over a square block",
+            "tree-lined lawn"
+        ],
+        "notes": "Two columned triangular fronts meet across the villa corner beneath a low central dome. Trees flank the green lawn.",
+        "inputBinding": [
+            "83691e6fae5a32ce69b716d4c6eb327851c23e19e053a4ba11e38bd1491dac5e",
+            "af65d90979da84112914b7bcf7538a96d216bb7000747937649702a59a38ac40",
+            "cbd3b85d787d939e327173d1f8bfb4d67c5a2a4cc1c284f5a1ec2d86c50b719a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "29cc7c146671d8d5a2f562f933678b6625478796689ab13c80985f64fb936d55",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two visible pedimented porticoes of Villa Almerico Capra",
+                    "curved Venetian gondola silhouette with high ferro prow",
+                    "low curving double arcade of Verona Arena",
+                    "blue barrel vault with gold roundels",
+                    "round garden wall around four geometric planting quarters"
+                ],
+                "selectedCandidate": "two visible pedimented porticoes of Villa Almerico Capra",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "two visible pedimented porticoes of Villa Almerico Capra",
+                "inputBinding": [
+                    "83691e6fae5a32ce69b716d4c6eb327851c23e19e053a4ba11e38bd1491dac5e",
+                    "af65d90979da84112914b7bcf7538a96d216bb7000747937649702a59a38ac40",
+                    "cbd3b85d787d939e327173d1f8bfb4d67c5a2a4cc1c284f5a1ec2d86c50b719a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "29cc7c146671d8d5a2f562f933678b6625478796689ab13c80985f64fb936d55",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "caaebb49587dc9527d242583e0c6fa768bdc0291a38ebefd4f2e041160740651"
+            }
+        ]
+    }
+}

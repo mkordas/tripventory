@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1382",
+    "svgSha256": "e6ebd1ff4ab9ac3b5e29f10b97cda8364f1d876a3d8435c5c659fa65ba002e04",
+    "placeSha256": "6f81ffa8a26e12d03b4818a6a691a2fa602fa94cbbb64718b9ab3c9f053c5e6d",
+    "briefSha256": "4218d1fb6ce1aa2f5bdeb75862fc4feff30271022f577c7c817f787cdfd25bbf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4be08c7cb363b6239649a706f7c49d95e6a412c455bd871ef1bdb60f35d58996",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8115942028985508,
+        "nearestArtKey": "unesco-1339",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "dark sloping slab with a long pale animal engraving",
+            "smaller animal profiles",
+            "diagonal rock seams"
+        ],
+        "notes": "An elongated pale animal runs diagonally down the dark slab. Smaller outlines sit beneath it among slanting seams.",
+        "inputBinding": [
+            "e6ebd1ff4ab9ac3b5e29f10b97cda8364f1d876a3d8435c5c659fa65ba002e04",
+            "6f81ffa8a26e12d03b4818a6a691a2fa602fa94cbbb64718b9ab3c9f053c5e6d",
+            "4218d1fb6ce1aa2f5bdeb75862fc4feff30271022f577c7c817f787cdfd25bbf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4be08c7cb363b6239649a706f7c49d95e6a412c455bd871ef1bdb60f35d58996",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad snow-covered crown with a long right shoulder",
+                    "dark sloping slab with a long pale animal engraving",
+                    "slender round-topped stele with a shallow carved face",
+                    "antlered animal in profile on a warm textile field",
+                    "tight river bend around a broad steppe spur"
+                ],
+                "selectedCandidate": "dark sloping slab with a long pale animal engraving",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "dark sloping slab with a long pale animal engraving",
+                "inputBinding": [
+                    "e6ebd1ff4ab9ac3b5e29f10b97cda8364f1d876a3d8435c5c659fa65ba002e04",
+                    "6f81ffa8a26e12d03b4818a6a691a2fa602fa94cbbb64718b9ab3c9f053c5e6d",
+                    "4218d1fb6ce1aa2f5bdeb75862fc4feff30271022f577c7c817f787cdfd25bbf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4be08c7cb363b6239649a706f7c49d95e6a412c455bd871ef1bdb60f35d58996",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a71eae2231fdee6e9389adc7477ceea99007ab5678ea08a3337b109917d21384"
+            }
+        ]
+    }
+}

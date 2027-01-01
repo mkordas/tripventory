@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mezquita-cordoba",
+    "svgSha256": "0271ce8f03f5bc37eefa195436d95240fecb48e2a3f9dc56e7991f7ea9d12ce0",
+    "placeSha256": "df416c20ca1106b378930d1c2c1ce351c44efce58e71e185bb436dfd02a80dfc",
+    "briefSha256": "76cdb043232986e3b74e3bce1604cba557c8f1328f9ae2b0c67cdbc6e64fbabf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "644cca9db89529a77a2d2511e1932af50ff1ea94ff994cbb446953defd46b276",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.4358974358974359,
+        "nearestArtKey": "unesco-1618",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "double tiers of striped arches",
+            "horseshoe curves on slender columns",
+            "timber ceiling panels"
+        ],
+        "notes": "Slender shafts support two tiers of alternating red and pale arches. The lower curves turn inward as horseshoes and timber ceiling panels show through the upper spans.",
+        "inputBinding": [
+            "0271ce8f03f5bc37eefa195436d95240fecb48e2a3f9dc56e7991f7ea9d12ce0",
+            "df416c20ca1106b378930d1c2c1ce351c44efce58e71e185bb436dfd02a80dfc",
+            "76cdb043232986e3b74e3bce1604cba557c8f1328f9ae2b0c67cdbc6e64fbabf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "644cca9db89529a77a2d2511e1932af50ff1ea94ff994cbb446953defd46b276",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mosque-Cathedral of Córdoba",
+                    "Renaissance Monumental Ensembles of Úbeda and Baeza",
+                    "Caliphate City of Medina Azahara",
+                    "Cathedral, Alcázar and Archivo de Indias in Seville",
+                    "Antequera Dolmens Site"
+                ],
+                "selectedCandidate": "Mosque-Cathedral of Córdoba",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Mosque-Cathedral of Córdoba",
+                "inputBinding": [
+                    "0271ce8f03f5bc37eefa195436d95240fecb48e2a3f9dc56e7991f7ea9d12ce0",
+                    "df416c20ca1106b378930d1c2c1ce351c44efce58e71e185bb436dfd02a80dfc",
+                    "76cdb043232986e3b74e3bce1604cba557c8f1328f9ae2b0c67cdbc6e64fbabf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "644cca9db89529a77a2d2511e1932af50ff1ea94ff994cbb446953defd46b276",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "88340f1501aebb0c5277e7e25fe5b90db7c7bae27f928ed5d864af584e14fa2e"
+            }
+        ]
+    }
+}

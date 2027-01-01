@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1483",
+  "placeSha256": "37cf55e89ac7ecbb632c78bdc0edc20259cd0827444adcbc75b2eb61235cebb0",
+  "briefSha256": "73b1402710d36505de8d5d84de19a78d4dd40cfe392a60c4bc44de3a1b078a6d",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Orchids-NationalOrchidGarden-20041025.jpg",
+      "title": "Orchids-NationalOrchidGarden-20041025.jpg",
+      "author": "Velela at en.wikipedia.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Orchids-NationalOrchidGarden-20041025.jpg — Velela at en.wikipedia., CC BY-SA 3.0",
+      "features": [
+        "spray of ruffled orchids",
+        "broad tropical leaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bandstand%2C_Singapore_Botanic_Gardens_-_20060805.jpg",
+      "title": "Bandstand, Singapore Botanic Gardens - 20060805.jpg",
+      "author": "Calvin Teo.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bandstand, Singapore Botanic Gardens - 20060805.jpg — Calvin Teo., CC BY-SA 3.0",
+      "features": [
+        "open white bandstand with a steep faceted roof"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-gasherbrum-i",
+    "svgSha256": "ebc7a6632b8db59e18849ebc6571bdf3ede4a0425a2098c67d001c8a9c324e10",
+    "placeSha256": "121e521b7e12b25abb412ebd6d1f52c1f99cc9241bd037f26de2794cea77d25d",
+    "briefSha256": "7656152600996416ee56a08ef13aac8924eb04926b71edd406004afc12bafb3c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "84582bbccd967e808993f43db80f36188a8e16f8fea2281da617c78094882f34",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8412322274881516,
+        "nearestArtKey": "sight-seychelles-la-digue",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "angular summit on an uneven ridgeline",
+            "exposed dark rock buttresses",
+            "pale icefall between foreground crags"
+        ],
+        "notes": "The angular summit breaks an uneven skyline above exposed rock buttresses. A lower left spur and tall dark right crag frame the pale descending icefall at both sizes.",
+        "inputBinding": [
+            "ebc7a6632b8db59e18849ebc6571bdf3ede4a0425a2098c67d001c8a9c324e10",
+            "121e521b7e12b25abb412ebd6d1f52c1f99cc9241bd037f26de2794cea77d25d",
+            "7656152600996416ee56a08ef13aac8924eb04926b71edd406004afc12bafb3c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "84582bbccd967e808993f43db80f36188a8e16f8fea2281da617c78094882f34",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04ra",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-7cfa75d2b079",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Broad Peak",
+                    "Gasherbrum I",
+                    "Nanga Parbat",
+                    "K2",
+                    "Gasherbrum II"
+                ],
+                "selectedCandidate": "Gasherbrum I",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Gasherbrum I",
+                "inputBinding": [
+                    "7d3afc7b2f4a941c5757bdf6719fcbca558d9d2b6e61c9186abf02918c0be5bb",
+                    "121e521b7e12b25abb412ebd6d1f52c1f99cc9241bd037f26de2794cea77d25d",
+                    "7656152600996416ee56a08ef13aac8924eb04926b71edd406004afc12bafb3c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "84582bbccd967e808993f43db80f36188a8e16f8fea2281da617c78094882f34",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "16efe0626e943e3683ff53bb4fff56f1efad1a8a552803ebe0084b8d1ed377f2"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gasherbrum I",
+                    "Nanga Parbat",
+                    "Gasherbrum II",
+                    "Broad Peak",
+                    "K2"
+                ],
+                "selectedCandidate": "Gasherbrum I",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04ra",
+                "testId": "g4-7cfa75d2b079",
+                "expectedAnswer": "Gasherbrum I",
+                "inputBinding": [
+                    "ebc7a6632b8db59e18849ebc6571bdf3ede4a0425a2098c67d001c8a9c324e10",
+                    "121e521b7e12b25abb412ebd6d1f52c1f99cc9241bd037f26de2794cea77d25d",
+                    "7656152600996416ee56a08ef13aac8924eb04926b71edd406004afc12bafb3c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "84582bbccd967e808993f43db80f36188a8e16f8fea2281da617c78094882f34",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bf9d4b3273f50de6846b0d04e8b6fb987afb939d58aaafeb65829e7a79fc1444"
+            }
+        ]
+    }
+}

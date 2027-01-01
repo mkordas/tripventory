@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1153",
+  "placeSha256": "38052661970dbd9d3b9157efd960ef6700e65902c3f3d5a8bb71109a7ac1b1a9",
+  "briefSha256": "d91741e6715a4efad7e1d2801cad059fd5145f71e60e0693976528d9dea1fcf4",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lavogne_sur_les_causses_du_Larzac.JPG",
+      "title": "Lavogne sur les causses du Larzac.JPG",
+      "author": "Toutaitanous",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lavogne sur les causses du Larzac.JPG — Toutaitanous, CC BY-SA 3.0",
+      "features": [
+        "broad sloping ring of stone surrounding a shallow watering pond",
+        "rough grazing broken by low shrubs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Brebis_%C3%A0_la_lavogne_-_SLH_-_P1020437.jpg",
+      "title": "Brebis à la lavogne - SLH - P1020437.jpg",
+      "author": "PicPatrimoineSLH",
+      "licence": "CC BY 4.0",
+      "attribution": "Brebis à la lavogne - SLH - P1020437.jpg — PicPatrimoineSLH, CC BY 4.0",
+      "features": [
+        "sheep lowering their heads to the rim",
+        "rough grazing broken by low shrubs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:France_Loz%C3%A8re_Drigas_Lavogne.jpg",
+      "title": "France Lozère Drigas Lavogne.jpg",
+      "author": "Ancalagon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "France Lozère Drigas Lavogne.jpg — Ancalagon, CC BY-SA 3.0",
+      "features": [
+        "broad sloping ring of stone surrounding a shallow watering pond",
+        "rough grazing broken by low shrubs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Causse_Mejean_Lacaune_ovins.jpg",
+      "title": "Causse Mejean Lacaune ovins.jpg",
+      "author": "Myrabella",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Causse Mejean Lacaune ovins.jpg — Myrabella, CC BY-SA 3.0",
+      "features": [
+        "rough grazing broken by low shrubs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

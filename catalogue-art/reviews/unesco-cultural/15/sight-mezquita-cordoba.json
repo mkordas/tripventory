@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mezquita-cordoba",
+  "placeSha256": "df416c20ca1106b378930d1c2c1ce351c44efce58e71e185bb436dfd02a80dfc",
+  "briefSha256": "76cdb043232986e3b74e3bce1604cba557c8f1328f9ae2b0c67cdbc6e64fbabf",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mezquita-catedral_de_C%C3%B3rdoba_interior_4.jpg",
+      "title": "Mezquita-catedral de Córdoba interior 4.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mezquita-catedral de Córdoba interior 4.jpg — kallerna, CC BY-SA 4.0",
+      "features": [
+        "double tiers of striped arches",
+        "horseshoe curves on slender columns",
+        "timber ceiling panels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mezquita_restored_ceiling_DSCF5369.jpg",
+      "title": "Mezquita restored ceiling DSCF5369.jpg",
+      "author": "R Prazeres",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mezquita restored ceiling DSCF5369.jpg — R Prazeres, CC BY-SA 4.0",
+      "features": [
+        "timber ceiling panels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
