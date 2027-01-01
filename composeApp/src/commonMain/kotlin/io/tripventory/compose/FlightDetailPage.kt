@@ -211,18 +211,20 @@ internal fun FlightDetailPage(
                 }
                 if (!briefingBlockedByPendingCorrection) {
                     FlightProviderTimes(flight, api, strings, canReadBriefing)
-                    FlightPulseSummary(flight, pulseHistory, strings)
-                    PulseOnward(flight, strings, pulseOpen)
-                    FlightPulseDeadline(flight, strings)
-                    PulseRotation(flight, airports, strings, radarOpen, toggleRadar, pulseOpen)
                 }
-                if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
                 androidx.compose.runtime.key(flight.id, api, travelApi) {
                     io.tripventory.compose.live.FlightLiveStateCard(
                         flight, api, strings, onFlightLiveUpdated, travelApi = travelApi,
                         departureAirportZone = airports[origin]?.timeZoneId,
                     )
                 }
+                if (!briefingBlockedByPendingCorrection) {
+                    FlightPulseSummary(flight, pulseHistory, strings)
+                    PulseOnward(flight, strings, pulseOpen)
+                    FlightPulseDeadline(flight, strings)
+                    PulseRotation(flight, airports, strings, radarOpen, toggleRadar, pulseOpen)
+                }
+                if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
                 val wide = contentWidth >= 900.dp * scale
                 // Measure the columns directly: weighted FlowRow children can request intrinsics
                 // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).
