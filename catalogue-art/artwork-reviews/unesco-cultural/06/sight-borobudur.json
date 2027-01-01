@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-borobudur",
+    "svgSha256": "3843b7204b903d2fb43a9384d8013c2c215d91e2aa3cf55a4ca5eefb5be99b39",
+    "placeSha256": "efde73bc983dd4592c3f7af0cf91aa0f3cd9c595b97fe7482032a7f2caa11eb5",
+    "briefSha256": "239c76158c9dfa2469858fb88c328653f6e2afccfab304a3a2ce176f3457f6ce",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1ed450e4f3aac09487e89b667a519aaa32d4a4e8c89c20ae077556ee6d9fda47",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8329466357308585,
+        "nearestArtKey": "sight-k2",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "bell-shaped stupas with diamond perforations and tapering pinnacles",
+            "rounded stepped plinths",
+            "larger central solid stupa behind"
+        ],
+        "notes": "The nearer bells on rounded tiered plinths have diamond openings and tapered pinnacles. The larger stupa behind them has a solid face.",
+        "inputBinding": [
+            "3843b7204b903d2fb43a9384d8013c2c215d91e2aa3cf55a4ca5eefb5be99b39",
+            "efde73bc983dd4592c3f7af0cf91aa0f3cd9c595b97fe7482032a7f2caa11eb5",
+            "239c76158c9dfa2469858fb88c328653f6e2afccfab304a3a2ce176f3457f6ce",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1ed450e4f3aac09487e89b667a519aaa32d4a4e8c89c20ae077556ee6d9fda47",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "bell-shaped stupas with diamond perforations and tapering pinnacles",
+                    "high pointed temple between two smaller spires",
+                    "elongated Stegodon molar with transverse ridges",
+                    "white tapered shaft with a pointed gold finial",
+                    "broad rolling hillside of curving stepped rice terrace contours"
+                ],
+                "selectedCandidate": "bell-shaped stupas with diamond perforations and tapering pinnacles",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "bell-shaped stupas with diamond perforations and tapering pinnacles",
+                "inputBinding": [
+                    "3843b7204b903d2fb43a9384d8013c2c215d91e2aa3cf55a4ca5eefb5be99b39",
+                    "efde73bc983dd4592c3f7af0cf91aa0f3cd9c595b97fe7482032a7f2caa11eb5",
+                    "239c76158c9dfa2469858fb88c328653f6e2afccfab304a3a2ce176f3457f6ce",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1ed450e4f3aac09487e89b667a519aaa32d4a4e8c89c20ae077556ee6d9fda47",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ad90873bf1366a8673daa678bdd0f7efddfb132a1b3df3d0c75b933661d09b27"
+            }
+        ]
+    }
+}

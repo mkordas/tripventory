@@ -40,10 +40,13 @@ class GuestFlightShareService(
     private val clock: Clock = Clock.systemUTC(),
 ) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    fun getPublicShare(rawToken: String, rawGuestToken: String? = null): PublicFlightShareDto {
+    fun getPublicShare(rawToken: String, rawGuestToken: String? = null, viewerUserId: UUID? = null): PublicFlightShareDto {
         val resolved = resolveSessionWithRotation(rawToken) ?: return unavailable("UNAVAILABLE")
         val session = resolved.session
         val now = clock.instant()
+        // Signed-in previews must honor the same account block decision as
+        // claimPublicShare. The deliberately public bearer-link page is unchanged.
+        if (viewerUserId != null && audience.isBlockedEitherWay(session.hostUserId, viewerUserId)) return unavailable("UNAVAILABLE")
         if (session.status == "REVOKED") return unavailable("REVOKED")
         if (session.accessExpiresAt != null && !session.accessExpiresAt.isAfter(now)) return unavailable("EXPIRED")
 

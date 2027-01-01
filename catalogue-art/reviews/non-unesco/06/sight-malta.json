@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-malta",
+  "placeSha256": "d52ef2c653798a659de6f30f8a3c8a4a50bd5b9bf8cabde750bc200530b9031b",
+  "briefSha256": "42777bdb592305b58199b96a6654020f33524536d9147ad68e726933dda279d8",
+  "author": "Codex /root/north41",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blue_Grotto_Malta.jpg",
+      "title": "Blue Grotto Malta.jpg",
+      "author": "Joonas L.",
+      "licence": "CC BY 2.0",
+      "attribution": "Blue Grotto Malta.jpg — Joonas L., CC BY 2.0",
+      "features": [
+        "sweeping limestone arch with a narrow foot in the sea",
+        "recessed rock wall under the span",
+        "blue water around the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Malta_-_Qrendi_-_Blue_Grotto_%28Blue_Grotto_tour_boat%29_18_ies.jpg",
+      "title": "Malta - Qrendi - Blue Grotto (Blue Grotto tour boat) 18 ies.jpg",
+      "author": "Frank Vincentz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Malta - Qrendi - Blue Grotto (Blue Grotto tour boat) 18 ies.jpg — Frank Vincentz, CC BY-SA 3.0",
+      "features": [
+        "sweeping limestone arch with a narrow foot in the sea",
+        "blue water around the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

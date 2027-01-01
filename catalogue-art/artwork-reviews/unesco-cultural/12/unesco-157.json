@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-157",
+    "svgSha256": "1ab03263ac478cb400ba4eaa86c24d42fe6128251d6b0b4df49d2342ab8da20f",
+    "placeSha256": "8b9eb6046a20bc35fe177b5fc2030d3d0f243e793d8e57195a726df839eb4348",
+    "briefSha256": "6ffb080a5bd2bf564b7b385438f232d1bd9392f6bf3b495d81d4eb02ce8eec80",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d336755c4b5b4d5db38c670d374275cd350ca05084143b75de7a453259753bcf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.835,
+        "nearestArtKey": "sight-palawan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low rocky tidal flats",
+            "small grassy opening at the forest edge",
+            "dense rainforest with spreading lower branches"
+        ],
+        "notes": "Low scattered rocks cover the exposed tidal flat. Spreading lower boughs and thick forest frame a small green opening in the center.",
+        "inputBinding": [
+            "1ab03263ac478cb400ba4eaa86c24d42fe6128251d6b0b4df49d2342ab8da20f",
+            "8b9eb6046a20bc35fe177b5fc2030d3d0f243e793d8e57195a726df839eb4348",
+            "6ffb080a5bd2bf564b7b385438f232d1bd9392f6bf3b495d81d4eb02ce8eec80",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d336755c4b5b4d5db38c670d374275cd350ca05084143b75de7a453259753bcf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Writing-on-Stone / Áísínai’pi",
+                    "Pimachiowin Aki",
+                    "SGang Gwaay",
+                    "Tr’ondëk-Klondike",
+                    "Head-Smashed-In Buffalo Jump"
+                ],
+                "selectedCandidate": "SGang Gwaay",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "SGang Gwaay",
+                "inputBinding": [
+                    "1ab03263ac478cb400ba4eaa86c24d42fe6128251d6b0b4df49d2342ab8da20f",
+                    "8b9eb6046a20bc35fe177b5fc2030d3d0f243e793d8e57195a726df839eb4348",
+                    "6ffb080a5bd2bf564b7b385438f232d1bd9392f6bf3b495d81d4eb02ce8eec80",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d336755c4b5b4d5db38c670d374275cd350ca05084143b75de7a453259753bcf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c861ce88678dabbdd1404ce3d8891dead906b74c342d530db2cee96d6a7052a9"
+            }
+        ]
+    }
+}

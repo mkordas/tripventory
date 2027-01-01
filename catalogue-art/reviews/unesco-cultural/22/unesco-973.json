@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-973",
+  "placeSha256": "8003643e8afe10883c2162b71f808046f6b73a0713dbe000a1b6b16bf6dae318",
+  "briefSha256": "db5ad53aaebfcf2404f859cf5a1dc9df0bdf1b3c46c7513f40977c3dad90c545",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Market_Square_of_Bardejov.jpg",
+      "title": "Market Square of Bardejov.jpg",
+      "author": "Michał Rawlik",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Market Square of Bardejov.jpg — Michał Rawlik, CC BY-SA 4.0",
+      "features": [
+        "free-standing hall with a tall triangular end and steep roof",
+        "line of smaller gabled houses",
+        "broad paved market square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bardejov%2C_rynek_%28HB1%29.jpg",
+      "title": "Bardejov, rynek (HB1).jpg",
+      "author": "Henryk Bielamowicz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bardejov, rynek (HB1).jpg — Henryk Bielamowicz, CC BY-SA 4.0",
+      "features": [
+        "free-standing hall with a tall triangular end and steep roof",
+        "line of smaller gabled houses",
+        "broad paved market square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

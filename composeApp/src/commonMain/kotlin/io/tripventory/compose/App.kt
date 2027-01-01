@@ -202,10 +202,14 @@ fun App(
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
             TripventoryTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    io.tripventory.compose.flight.share.FlyTogetherRouteScreen(
-                        token = fly.token, api = shareApi, signedIn = signedIn, strings = uiStrings,
-                        onDone = { platformSetRouteHash(AppRoutes.toHash(AppRoute.Flights)); publicFly = null },
-                    )
+                    // A change of login generation/account or route cancels all in-flight
+                    // preview/claim effects and destroys their account-specific UI state.
+                    androidx.compose.runtime.key(fly.token, shareApi, signedIn) {
+                        io.tripventory.compose.flight.share.FlyTogetherRouteScreen(
+                            token = fly.token, api = shareApi, signedIn = signedIn, strings = uiStrings,
+                            onDone = { platformSetRouteHash(AppRoutes.toHash(AppRoute.Flights)); publicFly = null },
+                        )
+                    }
                 }
             }
         }
@@ -381,6 +385,15 @@ fun App(
         else previewAccountNamespace(platformApiBaseUrl()) ?: "local"
     LaunchedEffect(motionExportController, motionAccount, googleAuthRestoring, accountCleanupWarning) {
         if (!googleAuthRestoring && !accountCleanupWarning) motionExportController.syncAccount(motionAccount)
+    }
+    LaunchedEffect(motionAccount, loginGeneration, googleAuthRestoring, accountCleanupWarning) {
+        if (!googleAuthRestoring) {
+            cancellableRunCatching {
+                io.tripventory.compose.explore.map.OfflineRegionsRuntime.syncAccount(
+                    motionAccount.takeUnless { accountCleanupWarning }, loginGeneration,
+                )
+            }
+        }
     }
     if (accountCleanupWarning && googleAuthProvider == null) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
@@ -600,7 +613,7 @@ fun App(
         }
     }
     val state by controller.state.collectAsState()
-    val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
+    val flightHistoryAvailability by controller.flightHistoryAvailability
     val briefingAccessAllowed by controller.briefingAccessAllowed.collectAsState()
     val briefingMutations by controller.briefingMutations.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
@@ -870,10 +883,13 @@ fun App(
         LocalAutoVisitEngine provides autoVisit,
         LocalOverviewReceiptScope provides scope,
         LocalOffline provides (disconnected || unreachable),
+        io.tripventory.compose.explore.map.LocalOfflineRegionAccount provides accountNamespace.takeUnless { demoRestricted },
+        io.tripventory.compose.explore.map.LocalOfflineRegionGeneration provides loginGeneration,
         LocalDemoPrivateActionsBlocked provides demoRestricted,
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
         io.tripventory.compose.story.LocalStoryScope provides storyScope,
     ) {
+    io.tripventory.compose.explore.map.OfflineMapsForTrips(state.savedFlights.takeIf { flightHistoryAvailability.hasKnownTotal }, airportCatalogue, airportRevision)
     Column(Modifier.fillMaxSize()) {
     if (googleAccount?.isDemo == true && signOutProvider != null) {
         TripventoryTheme {
@@ -921,7 +937,7 @@ fun App(
         dashboardState = dashboardState,
         displayLanguage = displayLanguage,
         exploreStore = exploreStore,
-        flightHistoryAvailability = flightHistoryAvailability,
+        flightHistoryAvailabilityState = controller.flightHistoryAvailability,
         funnelTelemetry = funnelTelemetry,
         briefingAccessAllowed = briefingAccessAllowed,
         briefingMutations = briefingMutations,

@@ -18,6 +18,7 @@ import io.tripventory.shared.api.MyPairingCodeDto
 import io.tripventory.shared.api.NearbySessionStateDto
 import io.tripventory.shared.api.PersonalArrivalConfirmationDto
 import io.tripventory.shared.api.PersonalArrivalRequestDto
+import io.tripventory.shared.api.PublicFlightShareDto
 import io.tripventory.shared.api.RecurringExclusionRequestDto
 import io.tripventory.shared.api.ResolvedPairingPeerDto
 import io.tripventory.shared.api.RespondFlightInvitationRequestDto
@@ -34,6 +35,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
@@ -148,6 +150,14 @@ class FlightShareController(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun rejectJoinRequest(@PathVariable requestId: UUID) =
         service.decideJoinRequest(currentUser.requireUserId(), requestId, approve = false)
+
+    /** Authenticated preview: never downgrade a blocked account to anonymous access. */
+    @GetMapping("/api/v1/flight-shares/preview/{token}")
+    fun preview(
+        @PathVariable token: String,
+        @RequestHeader(name = "Tripventory-Guest-Token", required = false) guestToken: String?,
+    ): ResponseEntity<PublicFlightShareDto> =
+        ok(guestService.getPublicShare(token, guestToken, viewerUserId = currentUser.requireUserId()))
 
     @PostMapping("/api/v1/flight-shares/claim")
     fun claimPublic(@RequestBody request: ClaimPublicFlightShareRequestDto): ResponseEntity<RespondFlightInvitationResponseDto> =

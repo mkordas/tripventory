@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-st-peters-basilica",
+  "placeSha256": "9c1952b1a28b08270cd0fdbcc9baa347bcd424940aab1c8e6ffbec10c0bd0fc5",
+  "briefSha256": "a7c70158981bf3a4fdd11809df4398a0041e38d11312d86903ea87cf62427672",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/cities7",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg",
+      "title": "Basilica di San Pietro in Vaticano September 2015-1a.jpg",
+      "author": "Alvesgaspar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Basilica di San Pietro in Vaticano September 2015-1a.jpg — Alvesgaspar, CC BY-SA 4.0",
+      "features": [
+        "large ribbed Renaissance dome",
+        "wide basilica façade",
+        "curved Bernini colonnade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:046CupolaSPietro.jpg",
+      "title": "046CupolaSPietro.jpg",
+      "author": "MarkusMark",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "046CupolaSPietro.jpg — MarkusMark, CC BY-SA 3.0",
+      "features": [
+        "large ribbed Renaissance dome"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Saint_Peter%27s_Basilica_facade%2C_Rome%2C_Italy.jpg",
+      "title": "Saint Peter's Basilica facade, Rome, Italy.jpg",
+      "author": "Jebulon",
+      "licence": "CC0",
+      "attribution": "Saint Peter's Basilica facade, Rome, Italy.jpg — Jebulon, CC0",
+      "features": [
+        "large ribbed Renaissance dome",
+        "wide basilica façade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:St_Peter%27s_Square%2C_Vatican_City_-_April_2007.jpg",
+      "title": "St Peter's Square, Vatican City - April 2007.jpg",
+      "author": "Diliff",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "St Peter's Square, Vatican City - April 2007.jpg — Diliff, CC BY-SA 3.0",
+      "features": [
+        "curved Bernini colonnade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1761",
+  "placeSha256": "a5027bf1b1761ea91513d56d940c27f28e150bb12581ad0ea58e6535f2f96722",
+  "briefSha256": "3a1add9957003613f50d8a651f192b60641fe5cd012a54d6f1cb36d258055ce1",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Mahathat_Woramahawihan%2C_Nakhon_Si_Thammarat.jpg",
+      "title": "Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat.jpg",
+      "author": "Preecha.MJ",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat.jpg — Preecha.MJ, CC BY-SA 4.0",
+      "features": [
+        "white bell beneath a long gold tipped spire",
+        "square collar below the spire",
+        "smaller stupas beside low tiled roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Mahathat_Woromaha_Vihan.JPG",
+      "title": "Wat Phra Mahathat Woromaha Vihan.JPG",
+      "author": "SuwanneeP",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Wat Phra Mahathat Woromaha Vihan.JPG — SuwanneeP, CC BY-SA 3.0",
+      "features": [
+        "square collar below the spire"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%98%E0%B8%B2%E0%B8%95%E0%B8%B8%E0%B8%A7%E0%B8%A3%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B8%AB%E0%B8%B2%E0%B8%A3.jpg",
+      "title": "วัดพระมหาธาตุวรมหาวิหาร.jpg",
+      "author": "Suwannee.payne",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "วัดพระมหาธาตุวรมหาวิหาร.jpg — Suwannee.payne, CC BY-SA 3.0",
+      "features": [
+        "white bell beneath a long gold tipped spire",
+        "smaller stupas beside low tiled roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

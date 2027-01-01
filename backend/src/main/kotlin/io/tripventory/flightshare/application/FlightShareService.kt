@@ -751,12 +751,10 @@ class FlightShareService(
             val session = sessions.findSessionById(p.sessionId) ?: return@mapNotNull null
             val blocked = audience.isBlockedEitherWay(userId, session.hostUserId)
             val allLegs = sessions.loadSessionLegs(p.sessionId)
-            val scopedLegs = if (p.acceptedLegKeys.isEmpty()) {
-                allLegs
-            } else {
-                val allowed = p.acceptedLegKeys.toSet()
-                allLegs.filter { it.canonicalKey in allowed }
-            }
+            // The participant's persisted scope is authoritative. A missing or
+            // corrupt scope must never widen a previously scoped authorization.
+            val allowed = p.acceptedLegKeys.toSet()
+            val scopedLegs = allLegs.filter { it.canonicalKey in allowed }
             val hostName = audience.userDisplayName(session.hostUserId)
             val revokedOrExpired = blocked ||
                 p.status == "REVOKED" ||
@@ -1194,9 +1192,10 @@ class FlightShareService(
     }
 
     internal fun selectValidatedLegs(legs: List<SessionLegRow>, requestedIds: List<String>): List<SessionLegRow> {
+        require(legs.isNotEmpty()) { "Flight share has no selectable legs." }
         if (requestedIds.isEmpty()) return legs
-        val distinct = requestedIds.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-        require(distinct.isNotEmpty()) { "Explicit flight leg selection must not be blank." }
+        val distinct = requestedIds.map { it.trim() }.distinct()
+        require(distinct.none { it.isEmpty() }) { "Explicit flight leg selection must not contain blank IDs." }
         return distinct.map { id ->
             legs.firstOrNull { it.id.toString() == id || it.hostFlightId?.toString() == id || it.canonicalKey == id }
                 ?: throw IllegalArgumentException("One or more selected flight legs do not belong to this share session.")

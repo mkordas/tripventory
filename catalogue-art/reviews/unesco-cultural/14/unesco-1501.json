@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1501",
+  "placeSha256": "70c06ad802cb82c4d5dfafce049cc578f08bd2797c710d2b0f8f30b32fb00da9",
+  "briefSha256": "2e6e0aac6ef8baa403a9a8ee5528b808ed790ec64780ac193b59fe4bcf0ff1aa",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1501-001",
+    "rationale": "The Menga Dolmen and The Viera Dolmen (1501-001), Menga entrance — The earthen slope opens around one immense slab and a narrow shadowed passage."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dolmen_and_Torcal-008.jpg",
+      "title": "Dolmen and Torcal-008.jpg",
+      "author": "Tony Makepeace",
+      "licence": "CC BY 2.0",
+      "attribution": "Dolmen and Torcal-008.jpg — Tony Makepeace, CC BY 2.0",
+      "features": [
+        "massive irregular lintel over a dark portal",
+        "upright support slabs",
+        "low earth banks flanking the passage"
+      ],
+      "representativeComponent": "The Menga Dolmen and The Viera Dolmen (1501-001), Menga entrance",
+      "componentScope": "COMPONENT",
+      "componentRef": "1501-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dolmen_de_Menga_Antequera.JPG",
+      "title": "Dolmen de Menga Antequera.JPG",
+      "author": "Grez",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dolmen de Menga Antequera.JPG — Grez, CC BY-SA 3.0",
+      "features": [
+        "massive irregular lintel over a dark portal",
+        "upright support slabs",
+        "low earth banks flanking the passage"
+      ],
+      "representativeComponent": "The Menga Dolmen and The Viera Dolmen (1501-001), Menga entrance",
+      "componentScope": "COMPONENT",
+      "componentRef": "1501-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dolmen_de_Menga_01.jpg",
+      "title": "Dolmen de Menga 01.jpg",
+      "author": "Olaf Tausch",
+      "licence": "CC BY 3.0",
+      "attribution": "Dolmen de Menga 01.jpg — Olaf Tausch, CC BY 3.0",
+      "features": [
+        "massive irregular lintel over a dark portal",
+        "upright support slabs",
+        "low earth banks flanking the passage"
+      ],
+      "representativeComponent": "The Menga Dolmen and The Viera Dolmen (1501-001), Menga entrance",
+      "componentScope": "COMPONENT",
+      "componentRef": "1501-001"
+    }
+  ]
+}

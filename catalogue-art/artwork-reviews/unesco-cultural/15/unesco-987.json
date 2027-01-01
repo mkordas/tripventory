@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-987",
+    "svgSha256": "4bd0d3d7013383c4f7a0abcee3ad79841bcad02c32ea7f7fcd62f78aaa3e61b8",
+    "placeSha256": "a0744cf851d8f09aa1daf8e381c9efce378067886d8665d7ee785af5c906fb83",
+    "briefSha256": "f58ab8bb2bcd697244580789938972115a17e585c56cf2c52701f2cd6a0342a9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bbcc0009b267683ec531be798ff8dc0c1b9bb965c70e9d01db99def7599699ef",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8186274509803921,
+        "nearestArtKey": "unesco-240",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "receding sequence of round Roman wall towers",
+            "broken upper arcade on the nearest tower",
+            "continuous stone curtains"
+        ],
+        "notes": "The nearest round tower retains a solitary broken upper arch. Continuous masonry links progressively smaller drums to the right.",
+        "inputBinding": [
+            "4bd0d3d7013383c4f7a0abcee3ad79841bcad02c32ea7f7fcd62f78aaa3e61b8",
+            "a0744cf851d8f09aa1daf8e381c9efce378067886d8665d7ee785af5c906fb83",
+            "f58ab8bb2bcd697244580789938972115a17e585c56cf2c52701f2cd6a0342a9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bbcc0009b267683ec531be798ff8dc0c1b9bb965c70e9d01db99def7599699ef",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Monuments of Oviedo and the Kingdom of the Asturias",
+                    "Roman Walls of Lugo",
+                    "Santiago de Compostela (Old Town)",
+                    "Tower of Hercules",
+                    "Las Médulas"
+                ],
+                "selectedCandidate": "Roman Walls of Lugo",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Roman Walls of Lugo",
+                "inputBinding": [
+                    "4bd0d3d7013383c4f7a0abcee3ad79841bcad02c32ea7f7fcd62f78aaa3e61b8",
+                    "a0744cf851d8f09aa1daf8e381c9efce378067886d8665d7ee785af5c906fb83",
+                    "f58ab8bb2bcd697244580789938972115a17e585c56cf2c52701f2cd6a0342a9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bbcc0009b267683ec531be798ff8dc0c1b9bb965c70e9d01db99def7599699ef",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "251812cf37a73e0c3e8e77b613327cff80a0367e894d6b453480f35c03d124bc"
+            }
+        ]
+    }
+}

@@ -71,7 +71,7 @@ interface FlightShareApi {
     suspend fun revokePairingCode()
     suspend fun resolvePairingCode(code: String): ResolvedPairingPeerDto
     suspend fun confirmArrival(flightId: String, request: PersonalArrivalRequestDto): PersonalArrivalConfirmationDto
-    suspend fun publicShare(token: String, guestToken: String? = null): PublicFlightShareDto
+    suspend fun publicShare(token: String, guestToken: String? = null, signedIn: Boolean = false): PublicFlightShareDto
     suspend fun guestJoin(token: String, request: GuestJoinRequestDto, existingGuestToken: String? = null): GuestJoinResponseDto
     suspend fun guestLeave(token: String, guestToken: String)
     suspend fun claimPublic(request: ClaimPublicFlightShareRequestDto): RespondFlightInvitationResponseDto
@@ -277,11 +277,15 @@ class KtorFlightShareApi(
         }.body()
     }
 
-    override suspend fun publicShare(token: String, guestToken: String?): PublicFlightShareDto =
-        http.get("$baseUrl/api/v1/public/flights/$token") {
+    override suspend fun publicShare(token: String, guestToken: String?, signedIn: Boolean): PublicFlightShareDto {
+        val auth = if (signedIn) authToken() else null
+        val path = if (signedIn) "/api/v1/flight-shares/preview/$token" else "/api/v1/public/flights/$token"
+        return http.get("$baseUrl$path") {
+            auth?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             guestToken?.let { header("Tripventory-Guest-Token", it) }
             header(HttpHeaders.AcceptLanguage, languageTag)
         }.body()
+    }
 
     override suspend fun guestJoin(token: String, request: GuestJoinRequestDto, existingGuestToken: String?): GuestJoinResponseDto =
         http.post("$baseUrl/api/v1/public/flights/$token/guest-join") {

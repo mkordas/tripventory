@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1030",
+  "placeSha256": "389aa7fb32a92d58c0907698bb8115f6726edbfe6c90c3103ca5ba4a0974fc7a",
+  "briefSha256": "6ed5ea3bc78ebbf2a2855fc1a183f343d2990cf44fcec58016c53d766c14d3c0",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arkwright%27s_first_mill%2C_Cromford.jpg",
+      "title": "Arkwright's first mill, Cromford.jpg",
+      "author": "Alethe",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Arkwright's first mill, Cromford.jpg — Alethe, CC BY-SA 3.0",
+      "features": [
+        "three-storey stone frontage of the first mill",
+        "regular pale window surrounds",
+        "low circular opening in the wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arkright%27s_Mill_-_Cromford_29-04-06.jpg",
+      "title": "Arkright's Mill - Cromford 29-04-06.jpg",
+      "author": "Gregory Deryckère",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Arkright's Mill - Cromford 29-04-06.jpg — Gregory Deryckère, CC BY-SA 3.0",
+      "features": [
+        "three-storey stone frontage of the first mill",
+        "regular pale window surrounds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

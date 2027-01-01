@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1707",
+  "placeSha256": "aad2d7f60364fc4a0830fab45170c3ccacabb34ae5a677322c27cc914978c0b3",
+  "briefSha256": "ade801cfb09118f9cd88feababb641dd88d88a5f0175c19a4947ed8f2226156d",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1707-003",
+    "rationale": "Ensemble mixte de Ua Pou — A deep notch separates the last great volcanic pillar from its neighbours."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ua_Pou_-_Tapageuse.jpg",
+      "title": "Ua Pou - Tapageuse.jpg",
+      "author": "Sardon",
+      "licence": "CC BY 3.0",
+      "attribution": "Ua Pou - Tapageuse.jpg — Sardon, CC BY 3.0",
+      "features": [
+        "clustered volcanic needles and a separate blunt pillar on Ua Pou",
+        "green folded slopes"
+      ],
+      "representativeComponent": "Ensemble mixte de Ua Pou",
+      "componentScope": "COMPONENT",
+      "componentRef": "1707-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Baie_d%27Hakahau_%28Ua_Pou%29%2C_vue_du_nord-ouest.jpg",
+      "title": "Baie d'Hakahau (Ua Pou), vue du nord-ouest.jpg",
+      "author": "Sardon",
+      "licence": "CC BY 3.0",
+      "attribution": "Baie d'Hakahau (Ua Pou), vue du nord-ouest.jpg — Sardon, CC BY 3.0",
+      "features": [
+        "green folded slopes",
+        "blue bay"
+      ],
+      "representativeComponent": "Ensemble mixte de Ua Pou",
+      "componentScope": "COMPONENT",
+      "componentRef": "1707-003"
+    }
+  ]
+}

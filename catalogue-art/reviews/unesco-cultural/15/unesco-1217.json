@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1217",
+  "placeSha256": "8b9f9651e95897af9f30da98bfe8ba8e020e1ca7ebe51a2d3f6b457eefc263d9",
+  "briefSha256": "f09ab365a412e859d831f946cf0722f5529cbf03d193f91c5d66f56bbe822631",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zubia_jun.jpg",
+      "title": "Zubia jun.jpg",
+      "author": "Javier Mediavilla Ezquibela",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Zubia jun.jpg — Javier Mediavilla Ezquibela, CC BY-SA 2.0",
+      "features": [
+        "high level truss joining two slender towers",
+        "cables descending from tower heads"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Transbordador_puente_vizcaya.jpg",
+      "title": "Transbordador puente vizcaya.jpg",
+      "author": "Fernando Pascullo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Transbordador puente vizcaya.jpg — Fernando Pascullo, CC BY-SA 3.0",
+      "features": [
+        "gondola suspended just above the water",
+        "cables descending from tower heads"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Puentecolgante.JPG",
+      "title": "Puentecolgante.JPG",
+      "author": "Loggie-log (aka Loggie)",
+      "licence": "Public Domain",
+      "attribution": "Puentecolgante.JPG — Loggie-log (aka Loggie), Public Domain",
+      "features": [
+        "high level truss joining two slender towers",
+        "cables descending from tower heads"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

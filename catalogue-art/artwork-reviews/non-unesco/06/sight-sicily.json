@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-sicily",
+    "svgSha256": "6d9312ff52cb8b8b5651cc2128886a1c0aa89a9d438f4fa2e5153e1058d8f499",
+    "placeSha256": "d1fe4391d03f8e504c292819b721c4ea0eaace131838cccf7b371f0fe34bb303",
+    "briefSha256": "ae4d1ea92a124e823e53d6845810325d15fa3840af43e5a66f1d79c88c03919f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e44652c026e3f5daba6d2c83439f5d9f0247af53e6177f3efa8ea31b16560941",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/italy6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8439716312056738,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curving tiered seats",
+            "ruined stage openings",
+            "distant Mount Etna"
+        ],
+        "notes": "Concentric seating tiers curve toward broken stage walls pierced by arches. Etna rises in the distance behind gaps in the masonry.",
+        "inputBinding": [
+            "6d9312ff52cb8b8b5651cc2128886a1c0aa89a9d438f4fa2e5153e1058d8f499",
+            "d1fe4391d03f8e504c292819b721c4ea0eaace131838cccf7b371f0fe34bb303",
+            "ae4d1ea92a124e823e53d6845810325d15fa3840af43e5a66f1d79c88c03919f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e44652c026e3f5daba6d2c83439f5d9f0247af53e6177f3efa8ea31b16560941",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall natural coastal sea arch above luminous blue water",
+                    "jagged red-rock coastal pinnacle above blue sea",
+                    "curving tiered seats",
+                    "limestone needle",
+                    "steep Serra de Tramuntana ridge"
+                ],
+                "selectedCandidate": "curving tiered seats",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "curving tiered seats",
+                "inputBinding": [
+                    "8d7c9f817979129d71a9e3e87841774b46d967cb9b5dddcc7d53ccfdcb8d4d4a",
+                    "d1fe4391d03f8e504c292819b721c4ea0eaace131838cccf7b371f0fe34bb303",
+                    "ae4d1ea92a124e823e53d6845810325d15fa3840af43e5a66f1d79c88c03919f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e44652c026e3f5daba6d2c83439f5d9f0247af53e6177f3efa8ea31b16560941",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3bfa3b59504effb2d06ce6db19385a3909ad46ef019fb4fa8e38e10dbf3178cb"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "jagged red-rock coastal pinnacle above blue sea",
+                    "limestone needle",
+                    "tall natural coastal sea arch above luminous blue water",
+                    "curving tiered seats",
+                    "steep Serra de Tramuntana ridge"
+                ],
+                "selectedCandidate": "curving tiered seats",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "curving tiered seats",
+                "inputBinding": [
+                    "6d9312ff52cb8b8b5651cc2128886a1c0aa89a9d438f4fa2e5153e1058d8f499",
+                    "d1fe4391d03f8e504c292819b721c4ea0eaace131838cccf7b371f0fe34bb303",
+                    "ae4d1ea92a124e823e53d6845810325d15fa3840af43e5a66f1d79c88c03919f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e44652c026e3f5daba6d2c83439f5d9f0247af53e6177f3efa8ea31b16560941",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "64e30824cb12a70625481672c0df6ee55e66c82ce2d284aa42e0733c74858c7f"
+            }
+        ]
+    }
+}

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
@@ -43,7 +44,7 @@ class AndroidBackAndInsetsSmokeTest {
         repeat(2) { attempt ->
             rule.onNodeWithTag("navigation-options").assertIsDisplayed().performClick()
             rule.onNodeWithTag("settings-screen").assertIsDisplayed()
-            if (attempt == 0) pressSystemBack()
+            if (attempt == 0) pressSystemBack(requireAppWindowFocus = true)
             else rule.onNodeWithTag("settings-back").assertIsDisplayed().performClick()
             // Key injection may return before Android dispatches Back to the Compose owner.
             // Observe the actual transition without sending another Back or bypassing the UI.
@@ -129,11 +130,35 @@ class AndroidBackAndInsetsSmokeTest {
         }
     }
 
-    private fun pressSystemBack() {
-        // Inject the Android key through Instrumentation, never call a Compose
+    private fun pressSystemBack(requireAppWindowFocus: Boolean = false) {
+        val activity = rule.activity
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        if (requireAppWindowFocus) {
+            // Compose semantics being displayed does not establish that the real
+            // Activity owns Android input. Wait only for native foreground/focus;
+            // a missing enabled application callback is itself a regression.
+            rule.waitUntil(timeoutMillis = 5_000) {
+                var focused = false
+                instrumentation.runOnMainSync {
+                    focused = activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                        activity.hasWindowFocus() && !activity.isFinishing && !activity.isDestroyed
+                }
+                focused
+            }
+        }
+        rule.runOnIdle {
+            assertTrue("System Back must have an enabled application callback before the key",
+                activity.onBackPressedDispatcher.hasEnabledCallbacks())
+        }
+        // Inject exactly one Android key through Instrumentation, never call a Compose
         // destination callback or its in-app Back button.
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         rule.waitForIdle()
+        instrumentation.runOnMainSync {
+            assertTrue("System Back must keep MainActivity alive while route history exists",
+                !activity.isFinishing && !activity.isDestroyed &&
+                    activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+        }
     }
 
     private fun assertSafeViewport(): Rect {

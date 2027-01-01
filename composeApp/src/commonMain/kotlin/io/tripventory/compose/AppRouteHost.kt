@@ -65,6 +65,7 @@ import io.tripventory.shared.domain.SavedFlightFilter
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.ui.platform.UriHandler
 import io.tripventory.compose.explore.ExploreStateStore
 import io.tripventory.compose.explore.ExploreSection
@@ -107,7 +108,7 @@ internal fun AppRouteHost(
     dashboardState: DashboardUiState,
     displayLanguage: UiLanguage,
     exploreStore: ExploreStateStore,
-    flightHistoryAvailability: FlightHistoryAvailability,
+    flightHistoryAvailabilityState: State<FlightHistoryAvailability>,
     funnelTelemetry: FunnelTelemetryController,
     briefingAccessAllowed: Boolean,
     briefingMutations: Set<String>,
@@ -160,6 +161,7 @@ internal fun AppRouteHost(
     showQuickCaptureState: MutableState<Boolean>,
     wrappedStudioOpenState: MutableState<Boolean>
 ) {
+    val flightHistoryAvailability by flightHistoryAvailabilityState
     var captureCheckInEntity by captureCheckInEntityState
     var captureFocus by captureFocusState
     var countryPrefsVersion by countryPrefsVersionState
@@ -496,8 +498,7 @@ internal fun AppRouteHost(
             val overviewAnchorModifier = if (overviewVisible) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             } else Modifier
-            // Separate web scroll nodes prevent native and Compose offsets from diverging.
-            // Keep list state outside and save each surface's disclosures per account.
+            // Separate scroll composition identities prevent native/canvas offset drift; retain state per account.
             androidx.compose.runtime.key(accountNamespace) {
             val scrollSurfaceState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             val scrollSurface = if (route == AppRoute.Overview || !platformNeedsOverviewSemanticsRebind()) "overview" else "other"
@@ -750,7 +751,7 @@ internal fun AppRouteHost(
                 } else if (flightHistory != null) {
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
-                        FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
+                        FlightHistoryHeader(state.savedFlights, flightHistoryAvailabilityState, showFlightEditor, showFlightTools, strings,
                             onRetry = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
                             onAddOrClose = {
                                 focus.clearFocus(force = true)

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-55",
+  "placeSha256": "50c869208a787f9a859e4fd04670181dd61f7798928e70c7e75f4e46aedcdb9e",
+  "briefSha256": "f0232668025f128de286390f7f15da4d5f9681a98f90f5f1fea8992bbde9ad37",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "55-001",
+    "rationale": "Røros Mining Town (55bis-001, catalogue 55-001) — The mining town climbs to its church along the line of timber eaves."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:R%C3%B8ros_-_Kjerkgata_%28736986804%29.jpg",
+      "title": "Røros - Kjerkgata (736986804).jpg",
+      "author": "Randi Hausken from Bærum, Norway",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Røros - Kjerkgata (736986804).jpg — Randi Hausken from Bærum, Norway, CC BY-SA 2.0",
+      "features": [
+        "square pale church tower with dark framing and needle spire",
+        "stepped timber street fronts with chimneys",
+        "clock above arched opening"
+      ],
+      "representativeComponent": "Røros Mining Town (55bis-001, catalogue 55-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "55-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roeros_church.jpg",
+      "title": "Roeros church.jpg",
+      "author": "User:Mahlum",
+      "licence": "Public Domain",
+      "attribution": "Roeros church.jpg — User:Mahlum, Public Domain",
+      "features": [
+        "square pale church tower with dark framing and needle spire",
+        "clock above arched opening"
+      ],
+      "representativeComponent": "Røros Mining Town (55bis-001, catalogue 55-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "55-001"
+    }
+  ]
+}

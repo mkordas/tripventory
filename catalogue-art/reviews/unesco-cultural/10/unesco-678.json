@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-678",
+  "placeSha256": "5b6248a2a8fd3d7b14ff0a4f319c100c4b96add32ca5e79cf19da4b696c58f5a",
+  "briefSha256": "77f350ccfb42cc2419ed8e1f70da263e14fa2385d4e07a89f0437de012677181",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "678-001",
+    "rationale": "Citadel of Hué including Imperial City (678-001), Ngo Mon Gate — The wings of the imperial gate reach toward the moat in Hue."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hu%E1%BA%BF_%282024%29_-_Meridian_Gate_-_Ng%E1%BB%8D_M%C3%B4n_%28Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF%29_-_img_02.jpg",
+      "title": "Huế (2024) - Meridian Gate - Ngọ Môn (Hoàng thành Huế) - img 02.jpg",
+      "author": "Chainwit.",
+      "licence": "CC BY 4.0",
+      "attribution": "Huế (2024) - Meridian Gate - Ngọ Môn (Hoàng thành Huế) - img 02.jpg — Chainwit., CC BY 4.0",
+      "features": [
+        "golden central roof above a red gallery",
+        "paired projecting wings with darker stacked roofs",
+        "bridge crossing to the central gates"
+      ],
+      "representativeComponent": "Citadel of Hué including Imperial City (678-001), Ngo Mon Gate",
+      "componentScope": "COMPONENT",
+      "componentRef": "678-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ng%E1%BB%8D_m%C3%B4n%2C_Hu%E1%BA%BF.jpg",
+      "title": "Ngọ môn, Huế.jpg",
+      "author": "Bùi Thụy Đào Nguyên",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ngọ môn, Huế.jpg — Bùi Thụy Đào Nguyên, CC BY-SA 3.0",
+      "features": [
+        "golden central roof above a red gallery",
+        "bridge crossing to the central gates"
+      ],
+      "representativeComponent": "Citadel of Hué including Imperial City (678-001), Ngo Mon Gate",
+      "componentScope": "COMPONENT",
+      "componentRef": "678-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF.jpg",
+      "title": "Hoàng thành Huế.jpg",
+      "author": "Bùi Thụy Đào Nguyên",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hoàng thành Huế.jpg — Bùi Thụy Đào Nguyên, CC BY-SA 3.0",
+      "features": [
+        "golden central roof above a red gallery",
+        "paired projecting wings with darker stacked roofs"
+      ],
+      "representativeComponent": "Citadel of Hué including Imperial City (678-001), Ngo Mon Gate",
+      "componentScope": "COMPONENT",
+      "componentRef": "678-001"
+    }
+  ]
+}

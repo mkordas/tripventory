@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1010",
+    "svgSha256": "145902b28d6091f30462a3b1fba8c0b61514384e7fa29b21f86dd2e25f92691f",
+    "placeSha256": "c9a04901f42afd074f7b5640f977fc4a18beb9a4c919dcd7b78eefc759b94a59",
+    "briefSha256": "3eacc836aee4b389908cf0c339070b04a72ae5ff2a3cf2c6092477ed55253b1c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e51e5d3fb14a285e8598a5c779a38704777fcda1385bb470359b22e2870074c6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6299435028248588,
+        "nearestArtKey": "sight-white-desert",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "frankincense tree branching from a tight base",
+            "wide sparse fan of twigs and foliage",
+            "dry stony ground"
+        ],
+        "notes": "Several stems spring from one close root cluster and fan into widely spaced twigs with small leaf clusters above scattered stones.",
+        "inputBinding": [
+            "145902b28d6091f30462a3b1fba8c0b61514384e7fa29b21f86dd2e25f92691f",
+            "c9a04901f42afd074f7b5640f977fc4a18beb9a4c919dcd7b78eefc759b94a59",
+            "3eacc836aee4b389908cf0c339070b04a72ae5ff2a3cf2c6092477ed55253b1c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e51e5d3fb14a285e8598a5c779a38704777fcda1385bb470359b22e2870074c6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three parallel open watercourses",
+                    "frankincense tree branching from a tight base",
+                    "blunt tapering dry-stone tombs",
+                    "square mausoleum with broken upper wall",
+                    "tall tapering round tower beside high earthen curtain"
+                ],
+                "selectedCandidate": "frankincense tree branching from a tight base",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "frankincense tree branching from a tight base",
+                "inputBinding": [
+                    "145902b28d6091f30462a3b1fba8c0b61514384e7fa29b21f86dd2e25f92691f",
+                    "c9a04901f42afd074f7b5640f977fc4a18beb9a4c919dcd7b78eefc759b94a59",
+                    "3eacc836aee4b389908cf0c339070b04a72ae5ff2a3cf2c6092477ed55253b1c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e51e5d3fb14a285e8598a5c779a38704777fcda1385bb470359b22e2870074c6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2ab380de0339923c4d91946555c319e5b8cd1bde10d0b55a38abd0fe7b1aa5e2"
+            }
+        ]
+    }
+}

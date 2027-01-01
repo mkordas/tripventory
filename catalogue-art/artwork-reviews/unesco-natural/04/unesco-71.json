@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-71",
+    "svgSha256": "ca9c4e953203f8c876c16d39f42db534f332fabb273ad10aa8b0a18d23b4a45a",
+    "placeSha256": "3d67cd851dd0b18f18e58a77e2dbcc70896f1836a3657c96a266f94d494b3418",
+    "briefSha256": "40ee2766d7ec139946f2a1cb5e2981da646c428b8e1d66391ae1714c44412c99",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f036efd91248f3ef8663290aea001c94fcee8fe5715a6d6a4e260ac12bfaab65",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7409638554216867,
+        "nearestArtKey": "unesco-686",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Centrosaurus skull with pierced frill and tall nasal horn",
+            "eroded fluted badland slopes"
+        ],
+        "notes": "The tall nasal horn and pierced frill match the skull profile. Fluted badland slopes extend beneath the rear of the skull.",
+        "inputBinding": [
+            "ca9c4e953203f8c876c16d39f42db534f332fabb273ad10aa8b0a18d23b4a45a",
+            "3d67cd851dd0b18f18e58a77e2dbcc70896f1836a3657c96a266f94d494b3418",
+            "40ee2766d7ec139946f2a1cb5e2981da646c428b8e1d66391ae1714c44412c99",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f036efd91248f3ef8663290aea001c94fcee8fe5715a6d6a4e260ac12bfaab65",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dinosaur Provincial Park",
+                    "Banff National Park",
+                    "Jasper National Park",
+                    "Canadian Rocky Mountain Parks",
+                    "Wood Buffalo National Park"
+                ],
+                "selectedCandidate": "Dinosaur Provincial Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Dinosaur Provincial Park",
+                "inputBinding": [
+                    "ca9c4e953203f8c876c16d39f42db534f332fabb273ad10aa8b0a18d23b4a45a",
+                    "3d67cd851dd0b18f18e58a77e2dbcc70896f1836a3657c96a266f94d494b3418",
+                    "40ee2766d7ec139946f2a1cb5e2981da646c428b8e1d66391ae1714c44412c99",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f036efd91248f3ef8663290aea001c94fcee8fe5715a6d6a4e260ac12bfaab65",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f1982f1f15d2e877d2f76030626f7294807e3c420348d48e2cfaa5e9e9b51a6d"
+            }
+        ]
+    }
+}

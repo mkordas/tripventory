@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1702",
+  "placeSha256": "10b3aaef03074f3fa4866f1625ecee4bb66188d4f31eab8f15ee696769a4171f",
+  "briefSha256": "f5c3d395aeac44debdaf493f4f56e4416012b880f62fdeda10152a9597906152",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:TripoliLebanonFair_OscarNiemeyer_OpenAirTheatre_HeliPort-RomanDeckert14102018.jpg",
+      "title": "TripoliLebanonFair OscarNiemeyer OpenAirTheatre HeliPort-RomanDeckert14102018.jpg",
+      "author": "RomanDeckert",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "TripoliLebanonFair OscarNiemeyer OpenAirTheatre HeliPort-RomanDeckert14102018.jpg — RomanDeckert, CC BY-SA 4.0",
+      "features": [
+        "slim soaring concrete arch",
+        "broad flight of steps",
+        "flared circular helipad"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:TripoliLebanonFair_OscarNiemeyer_OpenAirTheatre6-RomanDeckert14102018.jpg",
+      "title": "TripoliLebanonFair OscarNiemeyer OpenAirTheatre6-RomanDeckert14102018.jpg",
+      "author": "RomanDeckert",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "TripoliLebanonFair OscarNiemeyer OpenAirTheatre6-RomanDeckert14102018.jpg — RomanDeckert, CC BY-SA 4.0",
+      "features": [
+        "slim soaring concrete arch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

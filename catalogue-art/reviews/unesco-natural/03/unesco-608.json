@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-608",
+  "placeSha256": "adf27d649e5130dd7b6fc8a771d2dbc2d37a83b1ba7ffbbb97494d666ee04f05",
+  "briefSha256": "ba0c46f63d9ecca97afafc86e300036f6a371bf4b22bd850f5f5f477c7585f75",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Ujung Kulon National Park as a whole — An archival view of a bull on open ground and the park’s palms inform this emblem of Ujung Kulon as a whole."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:COLLECTIE_TROPENMUSEUM_Een_bantengstier_en_een_kalf_op_een_moerasweide_in_het_wildreservaat_Udjung_Kulon_op_West-Java_TMnr_10006631.jpg",
+      "title": "COLLECTIE TROPENMUSEUM Een bantengstier en een kalf op een moerasweide in het wildreservaat Udjung Kulon op West-Java TMnr 10006631.jpg",
+      "author": "Unidentified photographer, Tropenmuseum collection TMnr 10006631",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "COLLECTIE TROPENMUSEUM Een bantengstier en een kalf op een moerasweide in het wildreservaat Udjung Kulon op West-Java TMnr 10006631.jpg — Unidentified photographer, Tropenmuseum collection TMnr 10006631, CC BY-SA 3.0",
+      "features": [
+        "banteng bull with upturned horns and pale rump patch"
+      ],
+      "representativeComponent": "Ujung Kulon National Park as a whole",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1975-7-9_Ujung_Kulon_-_oerbos%2C_Arenga.jpg",
+      "title": "1975-7-9 Ujung Kulon - oerbos, Arenga.jpg",
+      "author": "Guus Gorter",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1975-7-9 Ujung Kulon - oerbos, Arenga.jpg — Guus Gorter, CC BY-SA 4.0",
+      "features": [
+        "palm fronds at the forest edge"
+      ],
+      "representativeComponent": "Ujung Kulon National Park as a whole",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

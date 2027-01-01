@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-902",
+    "svgSha256": "862fa3f7b19413d118a03982c1fdc2121d327cb1fdab9506cee876a84525a23f",
+    "placeSha256": "6f5af2852dbfc71a6cef59b0fd293b22f348d5c6e49a93b61aa7879b0b66d5af",
+    "briefSha256": "008a2206d718c7a4f6c5f6779b586560e5ca453149281b3dd62ed30a5e681114",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c33708d5f27fd8f8ac32b153771693e201e04cb3c1e56201d25ec000e736fa82",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8393234672304439,
+        "nearestArtKey": "unesco-3",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Sighișoara clock face below a gallery and pinnacled roof",
+            "colourful historic houses",
+            "arched gateway and cobbled approach"
+        ],
+        "notes": "A clock sits below the gallery and pinnacled roof. Bright houses flank the cobbled approach to an arched gate.",
+        "inputBinding": [
+            "862fa3f7b19413d118a03982c1fdc2121d327cb1fdab9506cee876a84525a23f",
+            "6f5af2852dbfc71a6cef59b0fd293b22f348d5c6e49a93b61aa7879b0b66d5af",
+            "008a2206d718c7a4f6c5f6779b586560e5ca453149281b3dd62ed30a5e681114",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c33708d5f27fd8f8ac32b153771693e201e04cb3c1e56201d25ec000e736fa82",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Frontiers of the Roman Empire – Dacia",
+                    "Roșia Montană Mining Landscape",
+                    "Historic Centre of Sighişoara",
+                    "Villages with Fortified Churches in Transylvania",
+                    "Hurezi Monastery"
+                ],
+                "selectedCandidate": "Historic Centre of Sighişoara",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Historic Centre of Sighişoara",
+                "inputBinding": [
+                    "862fa3f7b19413d118a03982c1fdc2121d327cb1fdab9506cee876a84525a23f",
+                    "6f5af2852dbfc71a6cef59b0fd293b22f348d5c6e49a93b61aa7879b0b66d5af",
+                    "008a2206d718c7a4f6c5f6779b586560e5ca453149281b3dd62ed30a5e681114",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c33708d5f27fd8f8ac32b153771693e201e04cb3c1e56201d25ec000e736fa82",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9f491ebc929eac018ae3ef574e39a5935db64a8433a5490409f72a555ef4990e"
+            }
+        ]
+    }
+}

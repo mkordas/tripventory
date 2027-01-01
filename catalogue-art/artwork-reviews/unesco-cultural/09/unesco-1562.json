@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1562",
+    "svgSha256": "a7a14df8cf00600bae129636a1e3de8bbd2070daebf47786b3e90fe11394a431",
+    "placeSha256": "df64559bc8658b7ec8729ad5f7e94ea9fb82a8741448834439b7af2d8f539993",
+    "briefSha256": "b1e63c7f68e3d5542e769228179dcc01c0994f23f173c4b5cf9034a64f4e1b1e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b7990feaa0e44645a386896a5d7248172908cd840c9b391d9fa34dfb50faa3b8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8444444444444444,
+        "nearestArtKey": "unesco-1348",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "asymmetric roof with an off-centre triangular gable",
+            "timber doors on a low stone platform",
+            "freestanding stone lantern"
+        ],
+        "notes": "The gable rises off centre to the right above a low row of timber doors. A freestanding lantern overlaps the stone platform.",
+        "inputBinding": [
+            "a7a14df8cf00600bae129636a1e3de8bbd2070daebf47786b3e90fe11394a431",
+            "df64559bc8658b7ec8729ad5f7e94ea9fb82a8741448834439b7af2d8f539993",
+            "b1e63c7f68e3d5542e769228179dcc01c0994f23f173c4b5cf9034a64f4e1b1e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b7990feaa0e44645a386896a5d7248172908cd840c9b391d9fa34dfb50faa3b8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "chain of rounded burial mounds along a rising ridge",
+                    "open veranda turning a corner",
+                    "asymmetric roof with an off-centre triangular gable",
+                    "three deep rows of upright printing blocks",
+                    "low grassy burial mound"
+                ],
+                "selectedCandidate": "asymmetric roof with an off-centre triangular gable",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "asymmetric roof with an off-centre triangular gable",
+                "inputBinding": [
+                    "a7a14df8cf00600bae129636a1e3de8bbd2070daebf47786b3e90fe11394a431",
+                    "df64559bc8658b7ec8729ad5f7e94ea9fb82a8741448834439b7af2d8f539993",
+                    "b1e63c7f68e3d5542e769228179dcc01c0994f23f173c4b5cf9034a64f4e1b1e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b7990feaa0e44645a386896a5d7248172908cd840c9b391d9fa34dfb50faa3b8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ce457fe70aebdc54cade79980f2f348c9ae814b74eec4939ac99daae0ad1e8b3"
+            }
+        ]
+    }
+}

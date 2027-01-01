@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1618",
+    "svgSha256": "f3dec3b680e58b60701628375853b4ce6ceddf2ceef2c0e6a52db7533e042ff4",
+    "placeSha256": "7cc758fd7853cb3fe0c5a2d1f17767a7aaaf620f1eeed560e0829eb237d4ab76",
+    "briefSha256": "51b93eb98b1611e6f63dec6f3390837ea399cc1eec84e3f4f32a10ee058ddba1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c0fdd373a81dc8769825b7e94151c6d6647a397d9c16c95482dd106d6fd23348",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8414376321353065,
+        "nearestArtKey": "unesco-217",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "six-column entrance beneath a rectangular relief panel",
+            "long wings with two tiers of windows",
+            "clipped planting beside the paved approach"
+        ],
+        "notes": "Six shafts stand beneath the rectangular relief panel. Two levels of windows flank them, and clipped greenery borders the straight approach.",
+        "inputBinding": [
+            "f3dec3b680e58b60701628375853b4ce6ceddf2ceef2c0e6a52db7533e042ff4",
+            "7cc758fd7853cb3fe0c5a2d1f17767a7aaaf620f1eeed560e0829eb237d4ab76",
+            "51b93eb98b1611e6f63dec6f3390837ea399cc1eec84e3f4f32a10ee058ddba1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c0fdd373a81dc8769825b7e94151c6d6647a397d9c16c95482dd106d6fd23348",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "University and Historic Precinct of Alcalá de Henares",
+                    "Historic City of Toledo",
+                    "Monastery and Site of the Escurial, Madrid",
+                    "Aranjuez Cultural Landscape",
+                    "Paseo del Prado and Buen Retiro, a landscape of Arts and Sciences"
+                ],
+                "selectedCandidate": "Paseo del Prado and Buen Retiro, a landscape of Arts and Sciences",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Paseo del Prado and Buen Retiro, a landscape of Arts and Sciences",
+                "inputBinding": [
+                    "f3dec3b680e58b60701628375853b4ce6ceddf2ceef2c0e6a52db7533e042ff4",
+                    "7cc758fd7853cb3fe0c5a2d1f17767a7aaaf620f1eeed560e0829eb237d4ab76",
+                    "51b93eb98b1611e6f63dec6f3390837ea399cc1eec84e3f4f32a10ee058ddba1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c0fdd373a81dc8769825b7e94151c6d6647a397d9c16c95482dd106d6fd23348",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "230749020416ef6ba04a106f4847879d40b85bfc87f8f46a37805b5e7836a82e"
+            }
+        ]
+    }
+}

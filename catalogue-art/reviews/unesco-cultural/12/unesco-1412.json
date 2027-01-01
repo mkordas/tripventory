@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1412",
+  "placeSha256": "3cee89967eca4aa2565d94d1516864fbac93cd3b693c83a11a66fe1686f0401c",
+  "briefSha256": "ac7cb3623acfba278a801315c723212fe1dcb347809c4642560ba4a25831b4bc",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RedBayNL_BasqueChalupa.JPG",
+      "title": "RedBayNL BasqueChalupa.JPG",
+      "author": "Magicpiano",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "RedBayNL BasqueChalupa.JPG — Magicpiano, CC BY-SA 3.0",
+      "features": [
+        "open tapered Basque chalupa remains",
+        "exposed curved ribs inside the hull"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RedBay-Labrador.jpg",
+      "title": "RedBay-Labrador.jpg",
+      "author": "NorthernLight",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "RedBay-Labrador.jpg — NorthernLight, CC BY-SA 3.0",
+      "features": [
+        "low rocky harbour shore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

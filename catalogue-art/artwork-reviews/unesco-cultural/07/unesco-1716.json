@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1716",
+    "svgSha256": "af06c56471753d957abd14883875f96bfee3f940d5981ebae8fd53e70e43ed8f",
+    "placeSha256": "4e86db7a84d4b9b58241c621e9503544e167a449c4504540d9aee21c64bb7e46",
+    "briefSha256": "942cd7dc448e424bd671aa8a2bc2aa5b85ee7f11af7df9b34a082abd5ebac5fd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "08681961651bb1323d73f51a5617891de7d41ddc5cec004efcfba1f2bbc2bf5c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8485576923076923,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long straight passage dividing low mudbrick room walls",
+            "cross walls enclosing recessed rectangular floors",
+            "worn broken wall tops"
+        ],
+        "notes": "A long straight open passage divides the low mudbrick remains. Uneven wall tops and transverse partitions outline sunken rectangular rooms on both sides.",
+        "inputBinding": [
+            "af06c56471753d957abd14883875f96bfee3f940d5981ebae8fd53e70e43ed8f",
+            "4e86db7a84d4b9b58241c621e9503544e167a449c4504540d9aee21c64bb7e46",
+            "942cd7dc448e424bd671aa8a2bc2aa5b85ee7f11af7df9b34a082abd5ebac5fd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "08681961651bb1323d73f51a5617891de7d41ddc5cec004efcfba1f2bbc2bf5c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Prehistoric Sites of the Khorramabad Valley",
+                    "Bisotun",
+                    "Cultural Landscape of Hawraman/Uramanat",
+                    "Hegmataneh",
+                    "Soltaniyeh"
+                ],
+                "selectedCandidate": "Hegmataneh",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Hegmataneh",
+                "inputBinding": [
+                    "af06c56471753d957abd14883875f96bfee3f940d5981ebae8fd53e70e43ed8f",
+                    "4e86db7a84d4b9b58241c621e9503544e167a449c4504540d9aee21c64bb7e46",
+                    "942cd7dc448e424bd671aa8a2bc2aa5b85ee7f11af7df9b34a082abd5ebac5fd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "08681961651bb1323d73f51a5617891de7d41ddc5cec004efcfba1f2bbc2bf5c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c28876b51f105aed028620ae09022ae3158597cc2e45400ea1376c96a1490279"
+            }
+        ]
+    }
+}

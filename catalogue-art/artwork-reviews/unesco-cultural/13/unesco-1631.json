@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1631",
+    "svgSha256": "2f8fe71aabcb04db8d2269d2a71af20e8fdf246cc7199840667f4480f910ab4b",
+    "placeSha256": "68c0d6be98da9e69ccbdfbd79d03865877ad6d8790b38754c0782c0e62cb6ee5",
+    "briefSha256": "5b1dadbb4b4f85d8388a6eabaa742da9d36df4dbc0efd55d671bbe42031cf54b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9626aa3dc61289307cde9f0f17906387458101c799e71a9a188b19096f423ff9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8478802992518704,
+        "nearestArtKey": "unesco-38",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pair of deep rounded lime kiln pits at Iversheim",
+            "shared strip of rough masonry",
+            "irregular dark inner linings"
+        ],
+        "notes": "Two deep rounded openings share a rough masonry divider. The smaller rear mouth and uneven dark rings inside both pits reproduce the excavated kiln arrangement.",
+        "inputBinding": [
+            "2f8fe71aabcb04db8d2269d2a71af20e8fdf246cc7199840667f4480f910ab4b",
+            "68c0d6be98da9e69ccbdfbd79d03865877ad6d8790b38754c0782c0e62cb6ee5",
+            "5b1dadbb4b4f85d8388a6eabaa742da9d36df4dbc0efd55d671bbe42031cf54b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9626aa3dc61289307cde9f0f17906387458101c799e71a9a188b19096f423ff9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "pair of deep rounded lime kiln pits at Iversheim",
+                    "faceted cupola with a small lantern above gabled drum",
+                    "twin openwork Gothic spires",
+                    "tall red twin-legged Zollverein shaft headframe",
+                    "yellow Augustusburg palace with dark mansard roof"
+                ],
+                "selectedCandidate": "pair of deep rounded lime kiln pits at Iversheim",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "pair of deep rounded lime kiln pits at Iversheim",
+                "inputBinding": [
+                    "2f8fe71aabcb04db8d2269d2a71af20e8fdf246cc7199840667f4480f910ab4b",
+                    "68c0d6be98da9e69ccbdfbd79d03865877ad6d8790b38754c0782c0e62cb6ee5",
+                    "5b1dadbb4b4f85d8388a6eabaa742da9d36df4dbc0efd55d671bbe42031cf54b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9626aa3dc61289307cde9f0f17906387458101c799e71a9a188b19096f423ff9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "40e6548b710dd04507436cf9cbbca0ea17807e9e4d6a2f1c240ef0cd4ff57ebd"
+            }
+        ]
+    }
+}

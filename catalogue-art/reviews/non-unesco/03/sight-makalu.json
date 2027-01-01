@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-makalu",
+  "placeSha256": "c7a6f2f2fe4b4259c3ab83c335e2af79a747d018c486213020b4447e740f38b8",
+  "briefSha256": "05b010202b183d985a413856b75af4ca5e155411b3c22eb8616d20b68564154b",
+  "author": "Codex /root/himal3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:7th_Day._Makalu_is_the_fifth_highest_peak_in_the_world_%288485m%29._View_from_the_Mera_pass._-_panoramio.jpg",
+      "title": "7th Day. Makalu is the fifth highest peak in the world (8485m). View from the Mera pass. - panoramio.jpg",
+      "author": "Sergey Pashko",
+      "licence": "CC BY 3.0",
+      "attribution": "7th Day. Makalu is the fifth highest peak in the world (8485m). View from the Mera pass. - panoramio.jpg — Sergey Pashko, CC BY 3.0",
+      "features": [
+        "angular pyramidal upper peak",
+        "intersecting rock and snow planes",
+        "steep ice wall across the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Makalu.jpg",
+      "title": "Makalu.jpg",
+      "author": "Ben Tubby",
+      "licence": "CC BY 2.0",
+      "attribution": "Makalu.jpg — Ben Tubby, CC BY 2.0",
+      "features": [
+        "angular pyramidal upper peak",
+        "intersecting rock and snow planes",
+        "steep ice wall across the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

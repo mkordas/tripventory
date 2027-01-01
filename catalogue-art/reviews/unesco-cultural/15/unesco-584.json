@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-584",
+  "placeSha256": "94debbaf87e0c9d7c15af09451a1e2740412640003858cb787a305e5c778545b",
+  "briefSha256": "b0e8f5173acc8e11746208689b975e6ae2c302ccfb5e0b62ce771ff1ce4cfa52",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pet%C3%A4j%C3%A4vesi_Old_Church_2018.jpg",
+      "title": "Petäjävesi Old Church 2018.jpg",
+      "author": "Tiia Monto",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Petäjävesi Old Church 2018.jpg — Tiia Monto, CC BY-SA 4.0",
+      "features": [
+        "tapered bell tower with a pale upper stage at left",
+        "intersecting steep shingle roofs on a dark log church",
+        "low covered link between the two"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pet%C3%A4j%C3%A4vesi_-_Pet%C3%A4j%C3%A4vesi_Old_Church_-_20200509155436.jpg",
+      "title": "Petäjävesi - Petäjävesi Old Church - 20200509155436.jpg",
+      "author": "Mikko.Tenhunen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Petäjävesi - Petäjävesi Old Church - 20200509155436.jpg — Mikko.Tenhunen, CC BY-SA 4.0",
+      "features": [
+        "intersecting steep shingle roofs on a dark log church",
+        "low covered link between the two"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pet%C3%A4j%C3%A4veden_vanha_kirkko_talviaamuna.jpg",
+      "title": "Petäjäveden vanha kirkko talviaamuna.jpg",
+      "author": "Teuvo Salmenjoki",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Petäjäveden vanha kirkko talviaamuna.jpg — Teuvo Salmenjoki, CC BY-SA 4.0",
+      "features": [
+        "tapered bell tower with a pale upper stage at left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

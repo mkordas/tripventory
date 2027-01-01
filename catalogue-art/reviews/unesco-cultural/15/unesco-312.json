@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-312",
+  "placeSha256": "b769391177502f338ce6e51706d2c741162ced63219c028ee85a868ef1f7fd10",
+  "briefSha256": "af7e86cc766cbf786abbbd41120d6a43c331979dd5266b35496bcc8707d85aef",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "312-002",
+    "rationale": "Santa María del Naranco (312-002) — The three openings repeat at two scales on the elevated end of Santa María del Naranco."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SaintMaryOfNaranco.jpg",
+      "title": "SaintMaryOfNaranco.jpg",
+      "author": "Radiostud484",
+      "licence": "CC0",
+      "attribution": "SaintMaryOfNaranco.jpg — Radiostud484, CC0",
+      "features": [
+        "three tall loggia arches under a small triple opening",
+        "shallow gable over a two-storey stone hall",
+        "narrow projecting side buttresses"
+      ],
+      "representativeComponent": "Santa María del Naranco (312-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "312-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Santa_Mar%C3%ADa_del_Naranco_2021%2C_lar.jpg",
+      "title": "Santa María del Naranco 2021, lar.jpg",
+      "author": "Fernando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Santa María del Naranco 2021, lar.jpg — Fernando, CC BY-SA 4.0",
+      "features": [
+        "three tall loggia arches under a small triple opening",
+        "shallow gable over a two-storey stone hall"
+      ],
+      "representativeComponent": "Santa María del Naranco (312-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "312-002"
+    }
+  ]
+}

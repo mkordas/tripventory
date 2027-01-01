@@ -210,6 +210,10 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
         val card = shareService.getInbox(parent).followingFlights.single()
         assertTrue(card.revoked)
         assertTrue(card.legs.isEmpty())
+        jdbc.update("UPDATE flight_share_participant SET accepted_leg_keys = ARRAY[]::text[] WHERE id = ?", UUID.fromString(resp.participantId!!))
+        val missingScope = shareService.getInbox(parent).followingFlights.single()
+        assertTrue(missingScope.revoked)
+        assertTrue(missingScope.legs.isEmpty())
     }
 
     @Test
@@ -563,8 +567,17 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
         val s2 = shareService.sendDirectInvitations(host, f2, SendFlightInvitationsRequestDto(listOf(parent.toString()), listOf(f2.toString()), idempotencyKey = "blk-2"))
         val pendingBeforeBlock = UUID.fromString(s2.outcomes.single().invitationId!!)
 
+        val openLink = shareService.createShareSession(host, f2, CreateFlightShareSessionRequestDto(FlightShareSessionMode.PUBLIC_LINK, listOf(f2.toString())))
+        val token = openLink.shareUrl!!.substringAfter("/f/")
+        assertTrue(guestService.getPublicShare(token, viewerUserId = parent).available)
         // Parent blocks host -> cancels pending invite, revokes follower access, blocks alerts & arrival notifications.
         shareService.blockPeer(parent, host)
+        val blockedPreview = guestService.getPublicShare(token, viewerUserId = parent)
+        assertFalse(blockedPreview.available)
+        assertTrue(blockedPreview.legs.isEmpty())
+        assertNull(blockedPreview.senderDisplayName)
+        assertTrue(guestService.getPublicShare(token, viewerUserId = stranger).available)
+        assertEquals("EXPIRED_OR_REVOKED", guestService.claimPublicShare(parent, ClaimPublicFlightShareRequestDto(token, "FOLLOWER", emptyList(), null, "blocked-preview")).status)
         assertTrue(shareService.getInbox(parent).pendingInvitations.isEmpty())
         assertTrue(shareService.getInbox(parent).followingFlights.single().revoked)
         assertEquals("EXPIRED_OR_REVOKED", shareService.respondToInvitation(parent, pendingBeforeBlock, RespondFlightInvitationRequestDto("FOLLOWER", emptyList(), "late")).status)

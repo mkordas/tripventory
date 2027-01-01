@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mauna-kea",
+  "placeSha256": "55b0a6257d8e95f3ba58e6d92fc928cd425a6110e8c2a8d2623373f47ebfcd8e",
+  "briefSha256": "f994cbc355ec78637cd927a515ba2d31035d7aded0e7d1bc896c5873a32ad138",
+  "author": "Codex /root/south7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mauna_Kea_Summit_2021-06-16_33_%28cropped%29.jpg",
+      "title": "Mauna Kea Summit 2021-06-16 33 (cropped).jpg",
+      "author": "Leijurv",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mauna Kea Summit 2021-06-16 33 (cropped).jpg — Leijurv, CC BY-SA 4.0",
+      "features": [
+        "white telescope domes",
+        "rounded cinder hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panoroma_of_Mauna_Kea_Observatories.jpg",
+      "title": "Panoroma of Mauna Kea Observatories.jpg",
+      "author": "Frank Ravizza",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Panoroma of Mauna Kea Observatories.jpg — Frank Ravizza, CC BY-SA 4.0",
+      "features": [
+        "white telescope domes",
+        "rounded cinder hills",
+        "winding summit road"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

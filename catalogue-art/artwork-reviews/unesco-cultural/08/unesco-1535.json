@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1535",
+    "svgSha256": "4e1c4f288ed0f48893be9b5b598b92e1c97c096d23c627349df9b2acac26512b",
+    "placeSha256": "53e10ab885aa169b2021d107a1be7c11138f823578af13c0644a755019634921",
+    "briefSha256": "bd612c71d66c0df789982d932904b456dd45583216ab6e41bf6fb04670ed25b3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "334f6382cb241636ffc4c73a82bf572aad83fb9e2abb9b64248113950d530ab1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8285714285714286,
+        "nearestArtKey": "sight-mount-kosciuszko",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "wooded island rising gradually to an off-centre crest",
+            "abrupt pale rock ribs at the steep end",
+            "open sea"
+        ],
+        "notes": "The wooded profile climbs gently from the left shore to a crest right of centre. Pale exposed ribs interrupt the steep descent to open water.",
+        "inputBinding": [
+            "4e1c4f288ed0f48893be9b5b598b92e1c97c096d23c627349df9b2acac26512b",
+            "53e10ab885aa169b2021d107a1be7c11138f823578af13c0644a755019634921",
+            "bd612c71d66c0df789982d932904b456dd45583216ab6e41bf6fb04670ed25b3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "334f6382cb241636ffc4c73a82bf572aad83fb9e2abb9b64248113950d530ab1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wooded island rising gradually to an off-centre crest",
+                    "exposed iron dome ribs above the drum",
+                    "broad upturned cap over vermilion uprights",
+                    "narrow pointed steeple above a pale stepped facade",
+                    "stepped skyline of abandoned concrete apartment blocks"
+                ],
+                "selectedCandidate": "wooded island rising gradually to an off-centre crest",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "wooded island rising gradually to an off-centre crest",
+                "inputBinding": [
+                    "4e1c4f288ed0f48893be9b5b598b92e1c97c096d23c627349df9b2acac26512b",
+                    "53e10ab885aa169b2021d107a1be7c11138f823578af13c0644a755019634921",
+                    "bd612c71d66c0df789982d932904b456dd45583216ab6e41bf6fb04670ed25b3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "334f6382cb241636ffc4c73a82bf572aad83fb9e2abb9b64248113950d530ab1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a6ea274a64f000fca3272140f3fa9d2a2dfb72eac0ace2f689d1d861ac467bf0"
+            }
+        ]
+    }
+}

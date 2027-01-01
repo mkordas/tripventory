@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1485",
+  "placeSha256": "b84c8191a8c6cd8daa3d68524908078981ccb31e753ac0cb938b309a8923252d",
+  "briefSha256": "88e83356b6328b84823304e543f589326b41fe6223738adb32c116c9ef330d18",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Forth_Bridge_2022.jpg",
+      "title": "Forth Bridge 2022.jpg",
+      "author": "MrMasterKeyboard",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Forth Bridge 2022.jpg — MrMasterKeyboard, CC BY-SA 4.0",
+      "features": [
+        "three open red cantilever trusses",
+        "level rail deck",
+        "piers in the Firth of Forth"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%2B2015_wurde_die_Forth_Bridge_in_die_Liste_des_Welterbes_eingetragen._02.jpg",
+      "title": "+2015 wurde die Forth Bridge in die Liste des Welterbes eingetragen. 02.jpg",
+      "author": "Holger Uwe Schmitt",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "+2015 wurde die Forth Bridge in die Liste des Welterbes eingetragen. 02.jpg — Holger Uwe Schmitt, CC BY-SA 4.0",
+      "features": [
+        "level rail deck",
+        "piers in the Firth of Forth"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

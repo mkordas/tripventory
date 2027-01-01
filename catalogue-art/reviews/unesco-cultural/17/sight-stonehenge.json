@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-stonehenge",
+  "placeSha256": "729b044f3aed4a94b2e030f0b610f276fdd0a4e0640d88912512d6969d6604f0",
+  "briefSha256": "c43015b77e0b5e962c250766eae89ef11af8d2529d8309a08c86278809a85792",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "373-001",
+    "rationale": "Stonehenge and Associated Monuments (373bis-001; pinned 373-001) — The surviving joints and gaps identify the Stonehenge circle on the open plain."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stonehenge2007_07_30.jpg",
+      "title": "Stonehenge2007 07 30.jpg",
+      "author": "garethwiscombe",
+      "licence": "CC BY 2.0",
+      "attribution": "Stonehenge2007 07 30.jpg — garethwiscombe, CC BY 2.0",
+      "features": [
+        "broad upright sarsens carrying horizontal lintels",
+        "separate stones with uneven tops",
+        "open grassland"
+      ],
+      "representativeComponent": "Stonehenge and Associated Monuments (373bis-001; pinned 373-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "373-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stonehenge_on_27.01.08.jpg",
+      "title": "Stonehenge on 27.01.08.jpg",
+      "author": "Mavratti",
+      "licence": "Public Domain",
+      "attribution": "Stonehenge on 27.01.08.jpg — Mavratti, Public domain",
+      "features": [
+        "broad upright sarsens carrying horizontal lintels",
+        "separate stones with uneven tops",
+        "open grassland"
+      ],
+      "representativeComponent": "Stonehenge and Associated Monuments (373bis-001; pinned 373-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "373-001"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-351",
+    "svgSha256": "05597e05d5510abc65b835925c4185311616c1fb03e87e27fee712d10c7e1239",
+    "placeSha256": "e0a3d2e1214fd5bc09c3fba9255a5b985fd02d04f1751186a815901174461fff",
+    "briefSha256": "1f81a909add049bad9ab4930f5800aa44948a3e27dae48495935b7facfe42744",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a01e79281236864ecc18624f0d651fb02d337599f22412768c5fefdedc1517fe",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8236775818639799,
+        "nearestArtKey": "unesco-362",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad sloping roof with a low overhanging eave",
+            "arched opening under the left end",
+            "paired ground-level doorways in a mottled stone wall"
+        ],
+        "notes": "The long sloping roof overhangs the pale flecked wall. A large shadowed arch at left sits above the level of two separate ground doors.",
+        "inputBinding": [
+            "05597e05d5510abc65b835925c4185311616c1fb03e87e27fee712d10c7e1239",
+            "e0a3d2e1214fd5bc09c3fba9255a5b985fd02d04f1751186a815901174461fff",
+            "1f81a909add049bad9ab4930f5800aa44948a3e27dae48495935b7facfe42744",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a01e79281236864ecc18624f0d651fb02d337599f22412768c5fefdedc1517fe",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "cluster of round stone foundations",
+                    "curving mosaic bands turning back at a radial junction",
+                    "massive stone sea walls and old Acre rooftops",
+                    "schematic cluster of flat-roofed adjoining mudbrick dwellings with roof access",
+                    "broad sloping roof with a low overhanging eave"
+                ],
+                "selectedCandidate": "broad sloping roof with a low overhanging eave",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "broad sloping roof with a low overhanging eave",
+                "inputBinding": [
+                    "05597e05d5510abc65b835925c4185311616c1fb03e87e27fee712d10c7e1239",
+                    "e0a3d2e1214fd5bc09c3fba9255a5b985fd02d04f1751186a815901174461fff",
+                    "1f81a909add049bad9ab4930f5800aa44948a3e27dae48495935b7facfe42744",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a01e79281236864ecc18624f0d651fb02d337599f22412768c5fefdedc1517fe",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3f85e3942941f265dd1e9951f016d75cfe08ca041e1d53a268c935415cf56810"
+            }
+        ]
+    }
+}

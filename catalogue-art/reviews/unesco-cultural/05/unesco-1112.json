@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1112",
+  "placeSha256": "0df7958c6f375c5bdf91634d45ec4984939ac2e9ebe31c4d355b6f053df97ece",
+  "briefSha256": "8a60e9a620afc9d6761365199f1404b9889289406a46efd46c3ae572dfa9418c",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1112-002",
+    "rationale": "Yunhuan Lou in Zili Village and the Fang Clan Watch Tower (1112-002) — The ornamented open lookout rises above a plain tower house in Zili Village."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zili_Village_Yunhuan_Lou_0016.jpg",
+      "title": "Zili Village Yunhuan Lou 0016.jpg",
+      "author": "Stefan Fussan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Zili Village Yunhuan Lou 0016.jpg — Stefan Fussan, CC BY-SA 3.0",
+      "features": [
+        "tall square diaolou with a projecting rooftop balcony",
+        "large central arch below a raised crest",
+        "three bays of shutters above fields"
+      ],
+      "representativeComponent": "Yunhuan Lou in Zili Village and the Fang Clan Watch Tower (1112-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1112-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:18562-Kaiping_%2830390617527%29.jpg",
+      "title": "18562-Kaiping (30390617527).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "18562-Kaiping (30390617527).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "tall square diaolou with a projecting rooftop balcony",
+        "large central arch below a raised crest",
+        "three bays of shutters above fields"
+      ],
+      "representativeComponent": "Yunhuan Lou in Zili Village and the Fang Clan Watch Tower (1112-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1112-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zili_Village_Yunhuan_Lou_0005.jpg",
+      "title": "Zili Village Yunhuan Lou 0005.jpg",
+      "author": "Stefan Fussan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Zili Village Yunhuan Lou 0005.jpg — Stefan Fussan, CC BY-SA 3.0",
+      "features": [
+        "tall square diaolou with a projecting rooftop balcony",
+        "large central arch below a raised crest",
+        "three bays of shutters above fields"
+      ],
+      "representativeComponent": "Yunhuan Lou in Zili Village and the Fang Clan Watch Tower (1112-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1112-002"
+    }
+  ]
+}

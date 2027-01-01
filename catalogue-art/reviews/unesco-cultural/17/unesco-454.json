@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-454",
+  "placeSha256": "7cc1255dcd82ccf8dde1f8245b7715404a75c53dbe2038b84164b14f00732be2",
+  "briefSha256": "541346e340c3f1a74c6519f7465fcde8712a6663337dc2d4586f3eaa693fb220",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Simonos_petras_1.jpg",
+      "title": "Simonos petras 1.jpg",
+      "author": "Christis:Diderot",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Simonos petras 1.jpg — Christis:Diderot, CC BY-SA 3.0",
+      "features": [
+        "high monastery block projecting over a rocky spur",
+        "stacked timber balconies above sheer masonry",
+        "sea beyond the cliff"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Simonopetra_Aug2006.jpg",
+      "title": "Simonopetra Aug2006.jpg",
+      "author": "Original uploader was Michalis Famelis at en.wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Simonopetra Aug2006.jpg — Original uploader was Michalis Famelis at en.wikipedia, CC BY-SA 3.0",
+      "features": [
+        "high monastery block projecting over a rocky spur",
+        "stacked timber balconies above sheer masonry"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Simonopetra_Monastery.jpg",
+      "title": "Simonopetra Monastery.jpg",
+      "author": "Karayan74",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Simonopetra Monastery.jpg — Karayan74, CC BY-SA 4.0",
+      "features": [
+        "high monastery block projecting over a rocky spur",
+        "stacked timber balconies above sheer masonry"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

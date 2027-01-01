@@ -2914,9 +2914,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LO3003", "KRK", "FRA", "2025-03-09T08:00", "2025-03-09T09:45")
         seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-history-header").waitFor()
-        // The loaded history moves Airport tools above the flight search. Wait for
-        // the actual saved flight count and a row before clicking, not just for the shell.
+        // The history list can already contain seeded rows while its authoritative
+        // availability is still LOADING. The header deliberately displays a dash
+        // until the complete-history receipt arrives. Wait for the same readiness
+        // contract as the other header interactions, then assert the exact total.
+        page.waitForReadyFlightHistory(java.util.regex.Pattern.compile("^4 flights$"))
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
             page.locator("#flight-history-total")
         ).hasText("4 flights")
@@ -3037,14 +3039,28 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        // At 390 x 844 the 717 px passport has 15 px of spare list height.
-        // Leave room for rounding on both edges and verify the actual fixed navigation below.
-        passport.scrollComposeInMainList(verticalInset = 4.0)
+        // The responsive layout can still expose wide semantic bounds shortly
+        // after resize. Wait for the actual phone column and fixed navigation
+        // before framing the complete passport, then require stable bounds.
+        page.waitForCondition {
+            val listBounds = page.locator("#main-scroll-list").boundingBox()
+            val navBounds = page.locator("#main-bottom-navigation").boundingBox()
+            val headerBounds = header.boundingBox()
+            val visitBounds = visits.boundingBox()
+            val stripBounds = strip.boundingBox()
+            listBounds != null && navBounds != null && headerBounds != null &&
+                visitBounds != null && stripBounds != null && right.count() == 0 &&
+                listBounds.width <= 390.0 && navBounds.y >= listBounds.y + listBounds.height - 1.0 &&
+                visitBounds.y >= headerBounds.y + headerBounds.height - 1 &&
+                stripBounds.y >= visitBounds.y + visitBounds.height - 1
+        }
+        passport.scrollComposeInMainList(verticalInset = 4.0, minimumStableMillis = 350L)
         val phonePassport = checkNotNull(passport.boundingBox())
         val phoneList = checkNotNull(page.locator("#main-scroll-list").boundingBox())
         val phoneNav = checkNotNull(page.locator("#main-bottom-navigation").boundingBox())
         assertTrue(phonePassport.y >= phoneList.y &&
-            phonePassport.y + phonePassport.height <= minOf(phoneList.y + phoneList.height, phoneNav.y))
+            phonePassport.y + phonePassport.height <= minOf(phoneList.y + phoneList.height, phoneNav.y),
+            "The complete phone passport must fit the scroll viewport: passport=$phonePassport, list=$phoneList, nav=$phoneNav")
         page.waitForCondition {
             val headerBounds = header.boundingBox()
             val visitBounds = visits.boundingBox()

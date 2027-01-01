@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1500",
+  "placeSha256": "f2162f53f53a69624177166952addd99b3e6017eaa9ccdef115e68c4808395e7",
+  "briefSha256": "bf34c20cf553dd38652b8a324f573e5a30977f47a3dd2f6e3a083a4dc9e56b1a",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gorham%27s_Cave.jpg",
+      "title": "Gorham's Cave.jpg",
+      "author": "Gibmetal77",
+      "licence": "CC BY 3.0",
+      "attribution": "Gorham's Cave.jpg — Gibmetal77, CC BY 3.0",
+      "features": [
+        "asymmetric dark cave mouth in a steep cliff",
+        "boulders at the entrance",
+        "sea at the cliff foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:View_from_Gorham%27s_Cave%2C_Gibraltar.JPG",
+      "title": "View from Gorham's Cave, Gibraltar.JPG",
+      "author": "John Cummings",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "View from Gorham's Cave, Gibraltar.JPG — John Cummings, CC BY-SA 3.0",
+      "features": [
+        "boulders at the entrance",
+        "sea at the cliff foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

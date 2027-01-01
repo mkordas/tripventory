@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1703",
+  "placeSha256": "b3875f0d0059442d6584dc597645748c6b1f4242fd67cee10a1f4ba1a655ba4a",
+  "briefSha256": "40c56dad779cb18352db714930960628d6e49d4b34608a737d05c67c28007bbb",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Odessa_Treppe.JPG",
+      "title": "Odessa Treppe.JPG",
+      "author": "Julian Nyča",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Odessa Treppe.JPG — Julian Nyča, CC BY-SA 4.0",
+      "features": [
+        "broad stone staircase narrowing sharply uphill",
+        "stepped parapets and flanking trees",
+        "small ducal monument at the summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D1%82%D1%8C%D0%BE%D0%BC%D0%BA%D1%96%D0%BD%D1%81%D1%8C%D0%BA%D1%96_%D1%81%D1%85%D0%BE%D0%B4%D0%B8_11.jpg",
+      "title": "Потьомкінські сходи 11.jpg",
+      "author": "Oleksandr Malyon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Потьомкінські сходи 11.jpg — Oleksandr Malyon, CC BY-SA 4.0",
+      "features": [
+        "broad stone staircase narrowing sharply uphill",
+        "stepped parapets and flanking trees",
+        "small ducal monument at the summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

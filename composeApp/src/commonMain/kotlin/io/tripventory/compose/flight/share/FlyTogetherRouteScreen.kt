@@ -72,9 +72,9 @@ internal fun FlyTogetherRouteScreen(
     var resultIsError by remember(token) { mutableStateOf(false) }
     var busy by remember(token) { mutableStateOf(false) }
 
-    LaunchedEffect(token, api) {
+    LaunchedEffect(token, api, signedIn) {
         loading = true
-        val loaded = runShareCall { api.publicShare(token, guestToken) }.getOrNull()
+        val loaded = runShareCall { api.publicShare(token, guestToken, signedIn) }.getOrNull()
         state = loaded
         if (loaded != null && loaded.available) {
             if (guestToken != null && loaded.guestRole == null) {
@@ -225,12 +225,12 @@ internal fun FlyTogetherRouteScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            val chosenLegIds = selectedLegs.toList().ifEmpty { share.legs.map { it.legId } }
+            val chosenLegIds = share.legs.filter { it.legId in selectedLegs }.map { it.legId }
             val admissionsOpen = share.state == "ACTIVE" || (!signedIn && share.guestRole != null)
             if (admissionsOpen) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
-                        enabled = !busy,
+                        enabled = !busy && chosenLegIds.isNotEmpty(),
                         onClick = {
                             busy = true
                             scope.launch {
@@ -239,9 +239,18 @@ internal fun FlyTogetherRouteScreen(
                                         api.claimPublic(ClaimPublicFlightShareRequestDto(token, "CO_TRAVELLER", chosenLegIds, guestToken, Uuid.random().toString()))
                                     }
                                     res.onSuccess {
-                                        if (guestToken != null) { FlightGuestTokenStore.remove(token); guestToken = null }
-                                        resultIsError = it.status == "EXPIRED_OR_REVOKED"
-                                        resultText = if (resultIsError) strings.text(UiTextFlyTogether.FOLLOWING_REVOKED) else strings.text(UiTextFlyTogether.GUEST_JOIN_DONE)
+                                        if (it.status in setOf("ACCEPTED_JOINED", "ACCEPTED_LINKED")) {
+                                            if (guestToken != null) { FlightGuestTokenStore.remove(token); guestToken = null }
+                                            resultIsError = false
+                                            resultText = strings.text(UiTextFlyTogether.GUEST_JOIN_DONE)
+                                        } else {
+                                            // A denied, revoked, or unknown result invalidates the displayed preview.
+                                            state = null
+                                            selectedLegs = emptySet()
+                                            nickname = ""
+                                            resultIsError = true
+                                            resultText = strings.text(UiTextFlyTogether.FOLLOWING_REVOKED)
+                                        }
                                     }.onFailure { resultIsError = true; resultText = strings.text(UiTextFlyTogether.ACTION_FAILED) }
                                 } else {
                                     val res = runShareCall {
@@ -261,7 +270,7 @@ internal fun FlyTogetherRouteScreen(
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-route-join"),
                     ) { Text(strings.text(UiTextFlyTogether.INBOX_JOIN)) }
                     OutlinedButton(
-                        enabled = !busy,
+                        enabled = !busy && chosenLegIds.isNotEmpty(),
                         onClick = {
                             busy = true
                             scope.launch {
@@ -270,9 +279,18 @@ internal fun FlyTogetherRouteScreen(
                                         api.claimPublic(ClaimPublicFlightShareRequestDto(token, "FOLLOWER", chosenLegIds, guestToken, Uuid.random().toString()))
                                     }
                                     res.onSuccess {
-                                        if (guestToken != null) { FlightGuestTokenStore.remove(token); guestToken = null }
-                                        resultIsError = it.status == "EXPIRED_OR_REVOKED"
-                                        resultText = if (resultIsError) strings.text(UiTextFlyTogether.FOLLOWING_REVOKED) else strings.text(UiTextFlyTogether.GUEST_FOLLOW_DONE)
+                                        if (it.status in setOf("ACCEPTED_FOLLOWING")) {
+                                            if (guestToken != null) { FlightGuestTokenStore.remove(token); guestToken = null }
+                                            resultIsError = false
+                                            resultText = strings.text(UiTextFlyTogether.GUEST_FOLLOW_DONE)
+                                        } else {
+                                            // A denied, revoked, or unknown result invalidates the displayed preview.
+                                            state = null
+                                            selectedLegs = emptySet()
+                                            nickname = ""
+                                            resultIsError = true
+                                            resultText = strings.text(UiTextFlyTogether.FOLLOWING_REVOKED)
+                                        }
                                     }.onFailure { resultIsError = true; resultText = strings.text(UiTextFlyTogether.ACTION_FAILED) }
                                 } else {
                                     val res = runShareCall {

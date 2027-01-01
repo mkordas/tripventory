@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-814",
+  "placeSha256": "69df6b14f7a1bcfae91fe7f0740766f0ff70de750e8b468316c4419aaa259a70",
+  "briefSha256": "c7950a617d3b470516e3af592cd71e0513280422c7428116f186f250ca708216",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dominica_Boiling_Lake.jpg",
+      "title": "Dominica Boiling Lake.jpg",
+      "author": "Bayukjdr",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dominica Boiling Lake.jpg — Bayukjdr, CC BY-SA 4.0",
+      "features": [
+        "steaming crater lake with pale bubbling centre",
+        "exposed rocky inner wall",
+        "forested ridge above the rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dominica_Hiking_Path.JPG",
+      "title": "Dominica Hiking Path.JPG",
+      "author": "Aneil Lutchman",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Dominica Hiking Path.JPG — Aneil Lutchman, CC BY-SA 2.0",
+      "features": [
+        "forested ridge above the rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

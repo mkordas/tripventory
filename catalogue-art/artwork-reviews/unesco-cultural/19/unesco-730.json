@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-730",
+    "svgSha256": "0c1080f817e2030b6b4c87879186ad38da43fab6a422f722738e72992de11283",
+    "placeSha256": "64bb553634c5414f93b187eff24db13f5333ec51604a7400d27af02275cf14fa",
+    "briefSha256": "8e2cc1ccc786a2f5809503bea36198dd250ed239b8c6cb7eabfa8e4c155beb85",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d55dab9fe5f9b9974043d8f7672b187b76b8e30b650048c990851a5fd1953cbf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7774869109947644,
+        "nearestArtKey": "unesco-1725",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "repeated two-storey houses with hipped roofs at Crespi d’Adda",
+            "tall slender factory chimneys",
+            "octagonal church lantern"
+        ],
+        "notes": "Three two-storey homes with hipped roofs lead back to two narrow mill chimneys. The faceted church dome and lantern rise at right.",
+        "inputBinding": [
+            "0c1080f817e2030b6b4c87879186ad38da43fab6a422f722738e72992de11283",
+            "64bb553634c5414f93b187eff24db13f5333ec51604a7400d27af02275cf14fa",
+            "8e2cc1ccc786a2f5809503bea36198dd250ed239b8c6cb7eabfa8e4c155beb85",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d55dab9fe5f9b9974043d8f7672b187b76b8e30b650048c990851a5fd1953cbf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rhaetian Railway in the Albula / Bernina Landscapes",
+                    "Church and Dominican Convent of Santa Maria delle Grazie with “The Last Supper” by Leonardo da Vinci",
+                    "Rock Drawings in Valcamonica",
+                    "Crespi d'Adda",
+                    "Sacri Monti of Piedmont and Lombardy"
+                ],
+                "selectedCandidate": "Crespi d'Adda",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Crespi d'Adda",
+                "inputBinding": [
+                    "0c1080f817e2030b6b4c87879186ad38da43fab6a422f722738e72992de11283",
+                    "64bb553634c5414f93b187eff24db13f5333ec51604a7400d27af02275cf14fa",
+                    "8e2cc1ccc786a2f5809503bea36198dd250ed239b8c6cb7eabfa8e4c155beb85",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d55dab9fe5f9b9974043d8f7672b187b76b8e30b650048c990851a5fd1953cbf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d515091a6403cc4959cc0eb0cab223a3e7fd0c341ed85ecf564029ebf2e4bb4f"
+            }
+        ]
+    }
+}

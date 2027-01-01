@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-ajanta-caves",
+  "placeSha256": "5a8e0de46a42763ad375baf9e2c0b80196478527ca2d20b68fcb76690a420323",
+  "briefSha256": "86cd80bb61e2d7b50d0101ad04476f6cbae7937cf3d4a6aa3dcb9ca650bf4c5c",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ajanta_caves_full_panorama_with_cave_numbers.jpg",
+      "title": "Ajanta caves full panorama with cave numbers.jpg",
+      "author": "Freakyyash",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ajanta caves full panorama with cave numbers.jpg — Freakyyash, CC BY-SA 3.0",
+      "features": [
+        "arc of dark cave entrances",
+        "layered rock face around a horseshoe bend",
+        "vegetation filling the valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ajanta_viewpoint.jpg",
+      "title": "Ajanta viewpoint.jpg",
+      "author": "Freakyyash",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ajanta viewpoint.jpg — Freakyyash, CC BY-SA 3.0",
+      "features": [
+        "arc of dark cave entrances",
+        "layered rock face around a horseshoe bend",
+        "vegetation filling the valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ajanta_Caves_130.jpg",
+      "title": "Ajanta Caves 130.jpg",
+      "author": "Anupamg",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ajanta Caves 130.jpg — Anupamg, CC BY-SA 4.0",
+      "features": [
+        "arc of dark cave entrances"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

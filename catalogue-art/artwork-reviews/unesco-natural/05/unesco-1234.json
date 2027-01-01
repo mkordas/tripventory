@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1234",
+    "svgSha256": "d854680dbbe559ae348858a4bf1f121ed89557ab109dece2aa3b6d262961e6b7",
+    "placeSha256": "c545d33f077b057e4f76d4f33cd2eec94f71b7a372ceaa8eaff3d02e2dc56481",
+    "briefSha256": "9eab146094db527e25a7232856784794c19e199cd1c496933148a767520583a3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "da2bc5ec848236f77e22288fe30719bf35120d80c44b9a14fc3e5f1c5a54b59d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7868852459016393,
+        "nearestArtKey": "unesco-1581",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "flat-topped stepped basalt walls",
+            "long thin waterfall in a deep cleft",
+            "lake with low wooded islet"
+        ],
+        "notes": "Stepped horizontal rock beds flank a deep slot crossed by a slender white fall. A low green islet separates the near and far water.",
+        "inputBinding": [
+            "d854680dbbe559ae348858a4bf1f121ed89557ab109dece2aa3b6d262961e6b7",
+            "c545d33f077b057e4f76d4f33cd2eec94f71b7a372ceaa8eaff3d02e2dc56481",
+            "9eab146094db527e25a7232856784794c19e199cd1c496933148a767520583a3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "da2bc5ec848236f77e22288fe30719bf35120d80c44b9a14fc3e5f1c5a54b59d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Virgin Komi Forests",
+                    "Lake Baikal",
+                    "Uvs Nuur Basin",
+                    "Putorana Plateau",
+                    "Lena Pillars Nature Park"
+                ],
+                "selectedCandidate": "Putorana Plateau",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Putorana Plateau",
+                "inputBinding": [
+                    "d854680dbbe559ae348858a4bf1f121ed89557ab109dece2aa3b6d262961e6b7",
+                    "c545d33f077b057e4f76d4f33cd2eec94f71b7a372ceaa8eaff3d02e2dc56481",
+                    "9eab146094db527e25a7232856784794c19e199cd1c496933148a767520583a3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "da2bc5ec848236f77e22288fe30719bf35120d80c44b9a14fc3e5f1c5a54b59d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4d16f3c0bf96c9c83562a082b2aef1269afbaacd0cc0a0bf610d486dd178653a"
+            }
+        ]
+    }
+}

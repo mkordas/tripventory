@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1464",
+    "svgSha256": "5e5600aa214b631ef0304e9a1a2c7602cbe5332bbe8c01871d337ec27622cbba",
+    "placeSha256": "e26471b2d635b79e0fc7e1b88795b218e5cf03704fd6e05b69f76f3227298580",
+    "briefSha256": "213ef8e99fcef8615c65b5344fa13a7286bd06b7f07c6974508c603a0d4b9120",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "afb5a785d42f3bc1865c9babb583872cc4833bfe99b328d30beab4b9daa077d1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8056537102473498,
+        "nearestArtKey": "unesco-1535",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall brick smokestack",
+            "cluster of industrial roofs and window bays",
+            "massive pale cold store"
+        ],
+        "notes": "A tall off-centre brick chimney rises over several workshop roofs and repeated window bays. A large pale block stands behind them.",
+        "inputBinding": [
+            "5e5600aa214b631ef0304e9a1a2c7602cbe5332bbe8c01871d337ec27622cbba",
+            "e26471b2d635b79e0fc7e1b88795b218e5cf03704fd6e05b69f76f3227298580",
+            "213ef8e99fcef8615c65b5344fa13a7286bd06b7f07c6974508c603a0d4b9120",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "afb5a785d42f3bc1865c9babb583872cc4833bfe99b328d30beab4b9daa077d1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Quarter of the City of Colonia del Sacramento",
+                    "The work of engineer Eladio Dieste: Church of Atlántida",
+                    "ESMA Museum and Site of Memory – Former Clandestine Centre of Detention, Torture and Extermination",
+                    "Fray Bentos Industrial Landscape",
+                    "Jesuit Block and Estancias of Córdoba"
+                ],
+                "selectedCandidate": "Fray Bentos Industrial Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Fray Bentos Industrial Landscape",
+                "inputBinding": [
+                    "5e5600aa214b631ef0304e9a1a2c7602cbe5332bbe8c01871d337ec27622cbba",
+                    "e26471b2d635b79e0fc7e1b88795b218e5cf03704fd6e05b69f76f3227298580",
+                    "213ef8e99fcef8615c65b5344fa13a7286bd06b7f07c6974508c603a0d4b9120",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "afb5a785d42f3bc1865c9babb583872cc4833bfe99b328d30beab4b9daa077d1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e2f7f1954dd5e66694abb73740cf757ea6f0bcd5b5e18288a1ff49bc34c3404c"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1202",
+    "svgSha256": "36f8c9d9b426b6d9016680cb016139f41c466cb17d051d5f005183ab50112ba1",
+    "placeSha256": "c4c90cbe2f168f6e07aa712a329360312899617dc96ffabb05d14d28b8ecaf63",
+    "briefSha256": "56f47f9cb0172fc7c94fe397039588ce7c41ecffe3b2d9ae781b26afb112c48e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "88014f0fea1cc9ebc7a3f498665a44cbba0c5b604c13103e49ecdc4284bea786",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7891891891891892,
+        "nearestArtKey": "unesco-20",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "five round arches of Teatro Tomás Terry",
+            "three arched panels along the attic",
+            "five tall upper openings"
+        ],
+        "notes": "Five ground arches line up below five tall windows and a three-panel arched crest. The arch crowns are slightly angular at icon size.",
+        "inputBinding": [
+            "36f8c9d9b426b6d9016680cb016139f41c466cb17d051d5f005183ab50112ba1",
+            "c4c90cbe2f168f6e07aa712a329360312899617dc96ffabb05d14d28b8ecaf63",
+            "56f47f9cb0172fc7c94fe397039588ce7c41ecffe3b2d9ae781b26afb112c48e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "88014f0fea1cc9ebc7a3f498665a44cbba0c5b604c13103e49ecdc4284bea786",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Viñales Valley",
+                    "Trinidad and the Valley de los Ingenios",
+                    "Historic Centre of Camagüey",
+                    "Urban Historic Centre of Cienfuegos",
+                    "Old Havana and its Fortification System"
+                ],
+                "selectedCandidate": "Urban Historic Centre of Cienfuegos",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Urban Historic Centre of Cienfuegos",
+                "inputBinding": [
+                    "36f8c9d9b426b6d9016680cb016139f41c466cb17d051d5f005183ab50112ba1",
+                    "c4c90cbe2f168f6e07aa712a329360312899617dc96ffabb05d14d28b8ecaf63",
+                    "56f47f9cb0172fc7c94fe397039588ce7c41ecffe3b2d9ae781b26afb112c48e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "88014f0fea1cc9ebc7a3f498665a44cbba0c5b604c13103e49ecdc4284bea786",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "aa996c44738196c11eb617c9b696785564e6dc5c909a432f23bad4403934dfd9"
+            }
+        ]
+    }
+}

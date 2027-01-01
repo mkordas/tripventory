@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-saint-lucia",
+    "svgSha256": "c058513952289a1280fe658e9abf6ac1c3651a63647093f11aabff7277515179",
+    "placeSha256": "36b04ee526f073cfd51c3d13a0a4cfa75cc9f01e818544ad69da45874758ce24",
+    "briefSha256": "21f46f1b71eddb6eb997959cde0a90249606070fbd940b482f5f85bbd2204e9a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e0a4fd8157013a420aa640dd61f742be5e038d15ec5d3fd7085bd01836d4e1a5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south42",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8436657681940701,
+        "nearestArtKey": "unesco-364",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch42",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep angular Petit Piton on the left",
+            "broader rounded Gros Piton across a deep saddle",
+            "forested headland projecting into the bay"
+        ],
+        "notes": "Both views preserve the offshore photograph’s steep, pointed Petit Piton on the left and lower-looking, broader Gros Piton with a rounded crown to the right of a deep saddle. A dark, green-topped headland projects from the left into the bay in front of Petit Piton.",
+        "inputBinding": [
+            "c058513952289a1280fe658e9abf6ac1c3651a63647093f11aabff7277515179",
+            "36b04ee526f073cfd51c3d13a0a4cfa75cc9f01e818544ad69da45874758ce24",
+            "21f46f1b71eddb6eb997959cde0a90249606070fbd940b482f5f85bbd2204e9a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e0a4fd8157013a420aa640dd61f742be5e038d15ec5d3fd7085bd01836d4e1a5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind42a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a9cca3a4d417",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cuba",
+                    "Saint Lucia",
+                    "Easter Island",
+                    "Galápagos Islands",
+                    "Jamaica"
+                ],
+                "selectedCandidate": "Saint Lucia",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind42a",
+                "testId": "g4-a9cca3a4d417",
+                "expectedAnswer": "Saint Lucia",
+                "inputBinding": [
+                    "c058513952289a1280fe658e9abf6ac1c3651a63647093f11aabff7277515179",
+                    "36b04ee526f073cfd51c3d13a0a4cfa75cc9f01e818544ad69da45874758ce24",
+                    "21f46f1b71eddb6eb997959cde0a90249606070fbd940b482f5f85bbd2204e9a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e0a4fd8157013a420aa640dd61f742be5e038d15ec5d3fd7085bd01836d4e1a5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "30e2419154bf3ee761c58b2a2bc1c389674aae400ed453b5791d079fb8ec69c9"
+            }
+        ]
+    }
+}

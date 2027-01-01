@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1604",
+    "svgSha256": "1ef01e550401af20007af51aab77f1acc963d07fd80ccc967eb045875aabcade",
+    "placeSha256": "4c36c8c36a198f6334b39c48c651756b25c649f5a2047b120c0977f14a22dac8",
+    "briefSha256": "a2a5803c4ebcebf041129b265d78343ab3a4faaa8f873c56d743e96e8c84c0e0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b67afe45d9cc036686e5f58ffdcb7fb21518265e5128b1c3f902a8d9c8346bd5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8343815513626834,
+        "nearestArtKey": "unesco-43",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "forked icefall feeding a ribbon of glacier",
+            "dark central rock buttress",
+            "long debris stripe curving down the ice"
+        ],
+        "notes": "White branches diverge around a dark central buttress and rejoin in a narrow leftward tongue with a continuous curving dark stripe.",
+        "inputBinding": [
+            "1ef01e550401af20007af51aab77f1acc963d07fd80ccc967eb045875aabcade",
+            "4c36c8c36a198f6334b39c48c651756b25c649f5a2047b120c0977f14a22dac8",
+            "a2a5803c4ebcebf041129b265d78343ab3a4faaa8f873c56d743e96e8c84c0e0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b67afe45d9cc036686e5f58ffdcb7fb21518265e5128b1c3f902a8d9c8346bd5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Giant's Causeway and Causeway Coast",
+                    "Surtsey",
+                    "Vatnajökull National Park - Dynamic Nature of Fire and Ice",
+                    "The Flow Country",
+                    "West Norwegian Fjords – Geirangerfjord and Nærøyfjord"
+                ],
+                "selectedCandidate": "Vatnajökull National Park - Dynamic Nature of Fire and Ice",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Vatnajökull National Park - Dynamic Nature of Fire and Ice",
+                "inputBinding": [
+                    "1ef01e550401af20007af51aab77f1acc963d07fd80ccc967eb045875aabcade",
+                    "4c36c8c36a198f6334b39c48c651756b25c649f5a2047b120c0977f14a22dac8",
+                    "a2a5803c4ebcebf041129b265d78343ab3a4faaa8f873c56d743e96e8c84c0e0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b67afe45d9cc036686e5f58ffdcb7fb21518265e5128b1c3f902a8d9c8346bd5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "695a50947eb9a949e688ee1ad7d9c7230a7085d729e80b4e30902de8b95ebbed"
+            }
+        ]
+    }
+}

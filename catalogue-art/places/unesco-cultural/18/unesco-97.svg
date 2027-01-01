@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,terracotta">
+  <g id="backdrop">
+    <path class="t-light" d="M5 75L9 47L27 44L31 18L49 13L61 19L73 44L73 56L88 66L88 81L62 88L19 83Z"/>
+    <path class="t-mid" d="M6 65L17 55L37 57L65 64L83 63L87 81L67 86Z"/>
+    <path class="t-a2" d="M6 62L22 53L40 57L21 58Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a1" d="M30 58V28L34 25V18L40 15L40 11L50 6L58 11V17L63 20V27L68 30L70 71Z"/>
+    <path class="t-shade" d="M30 59V27L35 24V18L40 15V11L50 7V68Z"/>
+    <path class="t-paper" d="M42 20V14Q45 9 47 12V18Z M35 32V24Q38 18 41 22V29Z M43 28V20Q46 15 48 19V26Z M53 26V19Q57 16 59 23V29Z"/>
+    <path class="t-light" d="M34 46V39Q37 30 40 35V44Z M42 43V35Q46 26 48 34V41Z M53 41V33Q56 28 59 36V44Z M61 45V37Q64 32 66 40V48Z"/>
+    <path class="t-ink" d="M31 32L50 24L66 32V36L50 29L30 37Z M28 47L49 39L69 48V53L49 44L29 52Z"/>
+    <path class="t-mid" d="M35 54V49L45 46V60Z M53 62V50Q59 45 62 56V64Z"/>
+    <path class="t-a2" d="M9 78V38L23 34L93 61V82L73 88Z"/>
+    <path class="t-ink" d="M17 79V38L92 65V83L77 87L25 82Z"/>
+    <path class="t-paper" d="M24 80V57C24 39 40 48 40 62V82Z M47 82V64C47 50 61 57 61 69V83Z M67 85V71C67 59 83 65 83 75V85Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-shade" d="M37 28L38 22L40 27Z M53 18L56 14L56 19Z M37 44L38 37L40 43Z M55 42L56 35L58 43Z"/>
+    <path class="t-light" d="M17 58L20 57V76L17 77Z M47 13L49 11L51 13Z"/>
+    <path class="t-a2" d="M39 45L48 43L66 50L49 47Z"/>
+    <path class="t-light" d="M11 42L17 39V79L11 77Z M41 81V61L44 62V82Z M62 82V69L64 70V83Z"/>
+    <path class="t-shade" d="M17 40L92 68V70L17 43Z M38 58L49 61V65L38 62Z M59 66L69 69V72L59 70Z M15 55L26 57V60L15 59Z"/>
+    <path class="t-ink" d="M37 85L39 78L47 79L49 85ZM59 86L61 80L68 81L69 86Z"/>
+    <path class="t-ink" d="M34 20L49 13L64 21L62 23L50 17L34 24Z"/>
+    <path class="t-a2" d="M40 11L50 5L58 11L50 9Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-shade" d="M8 37L23 32L94 60V64L23 37L9 43Z"/>
+  </g>
+</svg>

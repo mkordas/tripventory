@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-323",
+  "placeSha256": "11bf422e9fd07c723c75fde23fbe9ad515a40815110b45efc5c21283f9a19b51",
+  "briefSha256": "5b172a77418aa0810d4a746b61095f8c80c5c3c186643fe0e57639ae3a357f19",
+  "author": "Codex /root/west9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "323-002",
+    "rationale": "Main royal palace area (including Ghezo and Glele) — A shaded entrance separates low bands of courtyard reliefs."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Abomey_2006_1.jpg",
+      "title": "Abomey 2006 1.jpg",
+      "author": "Joachim Huber",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Abomey 2006 1.jpg — Joachim Huber, CC BY-SA 2.0",
+      "features": [
+        "low red earthen enclosure",
+        "wide rectangular gateway under a hipped roof",
+        "small relief panels"
+      ],
+      "representativeComponent": "Main royal palace area (including Ghezo and Glele)",
+      "componentScope": "COMPONENT",
+      "componentRef": "323-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Abomey-K%C3%B6nigspalast3.jpg",
+      "title": "Abomey-Königspalast3.jpg",
+      "author": "Dominik Schwarz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Abomey-Königspalast3.jpg — Dominik Schwarz, CC BY-SA 3.0",
+      "features": [
+        "low red earthen enclosure",
+        "wide rectangular gateway under a hipped roof",
+        "small relief panels"
+      ],
+      "representativeComponent": "Main royal palace area (including Ghezo and Glele)",
+      "componentScope": "COMPONENT",
+      "componentRef": "323-002"
+    }
+  ]
+}

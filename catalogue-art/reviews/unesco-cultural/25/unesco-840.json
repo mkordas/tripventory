@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-840",
+  "placeSha256": "e7bc7852d80c0320d549f217580eb15aab1c88ef10e118013c4938481f47d67b",
+  "briefSha256": "dd564c5392dca4196a8c6c8b98f4605f6c111a8c750b2bc3e0f63c3b9fdee5e9",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vi%C3%B1ales_Valley.jpg",
+      "title": "Viñales Valley.jpg",
+      "author": "Severin.stalder",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Viñales Valley.jpg — Severin.stalder, CC BY-SA 3.0",
+      "features": [
+        "rounded limestone mogotes with steep sides",
+        "cultivated valley floor",
+        "red earth between green fields"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Valle_Vi%C3%B1ales_in_Cuba.jpg",
+      "title": "Valle Viñales in Cuba.jpg",
+      "author": "Baldo Simone",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Valle Viñales in Cuba.jpg — Baldo Simone, CC BY-SA 4.0",
+      "features": [
+        "rounded limestone mogotes with steep sides",
+        "cultivated valley floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MRO_Cuba_Harvest_01.jpg",
+      "title": "MRO Cuba Harvest 01.jpg",
+      "author": "Manuel Rivera-Ortiz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "MRO Cuba Harvest 01.jpg — Manuel Rivera-Ortiz, CC BY-SA 3.0",
+      "features": [
+        "rounded limestone mogotes with steep sides",
+        "cultivated valley floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

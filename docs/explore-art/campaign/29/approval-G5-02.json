@@ -1,0 +1,31 @@
+{
+  "ticket": "TV-865",
+  "shard": "unesco-natural/03",
+  "revision": 1,
+  "artworkCommit": "d1a6cc103eb7c9252c8ca6abe327947962747068",
+  "evidenceCommit": "3394a9422c0f77fb89025cf48b3c2c03407c8b55",
+  "approvedBy": "owner",
+  "decision": "Akceptuję",
+  "reviewedCommit": "4ecd4a5d9e5131e818d4999c404c4dc63ce768f0",
+  "campaignPR": 1269,
+  "manifest": "G5-02.tsv",
+  "manifestSha256": "f253491b188ff67797f77a48f2cd10659961e0f7d1e9f54ad164bf23295adb1f",
+  "svgSha256": {
+    "unesco-577": "725ea0ce5f2d22a5f7386af51078a57b2c4d5560b621a24d7d9ab8bc9e29f3c8",
+    "sight-komodo": "6b63e8011cd2cd7eecb07e63e8fc0769d6e00142423237938443873f65b6beb1",
+    "unesco-955": "45b30a3f42b8d7804a72751d226bf2fa2aee17a09b5d1019fdf01ec991cd0bc3",
+    "unesco-1167": "d8b052dfcc065169b6f99e5a55487687fbea35b1981590cb8826e6f61a73acd2",
+    "unesco-608": "9ad3e0c564efd4554e2ce4a3800dcf05592043dc6189d706d37e0d7e8b333884",
+    "unesco-1406": "e07bf22e0796c62251de2f216b1af9a4088064de5ee95cbe134e394f758c1596",
+    "unesco-337": "8592e3b61d4a69a33ddd4dd019e067ebfe6fc45bf1bad553c06bef5bb28fa18b",
+    "unesco-340": "b7f8611ab1ddc9df0f58ceca09d4d9a374a3956b26d76c9d91119b4021db91e8",
+    "unesco-338": "8072319969d42e7e642ffc74174c91c60af09561240adbbc13c69a48f2541e46",
+    "unesco-335": "d097a9b1af4637ca34e32cf2867db213fbcd024aa70cf6ca5e9eb90c9e7de0a6",
+    "unesco-452": "9f9e644cafec32624aa3f0ad0117d96068e435aae9f445a5f9832ee811c2c945",
+    "unesco-1342": "8a2914bf23357a5b82e30bd38a076c2dddca1ab4c0812bf490e69979379ef2f1",
+    "unesco-1505": "3be46fd476cc78c9c92280bae5d2fbfd6e8e8f5f942db535fc08af2115832994",
+    "unesco-1574": "9376722796267b77cbfa43c1f90ca5818bc430dabf5795d801090a9c952b50d5",
+    "unesco-1362": "b7845d11045546a5c3775e0e0da33546ef620a980f0e044d3df9b34214d1c684",
+    "unesco-663": "765a499dde920b0d256f2f812a198f51d841c0d07b2df6235aef6733c5e57666"
+  }
+}
