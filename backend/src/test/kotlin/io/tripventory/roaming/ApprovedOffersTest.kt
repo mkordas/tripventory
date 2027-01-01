@@ -11,12 +11,23 @@ class ApprovedOffersTest {
         "2027-01-02T00:00:00Z,2027-01-05T00:00:00Z,2027-01-04T00:00:00Z,2027-01-06T00:00:00Z"
     private fun pin(raw: String) = java.util.HexFormat.of().formatHex(
         java.security.MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()))
-    private fun read(data: String, rights: Boolean = true) = ApprovedOffers.parse(
+    private val other = row.replace("AIRALO", "MOBIMATTER").replace("airalo.example", "mobi.example")
+    private fun proof(data: String) = ApprovedOffers.rowPin(data.split(','))
+    private fun read(data: String, rights: Boolean = true, approved: String = row) = ApprovedOffers.parse(
         ApprovedOffers.header + "\n" + data, setOf("SABA", "BES", "BONAIRE"), hosts,
         if (rights) setOf("AIRALO.PL.WEB/TEST") else emptySet(),
         setOf("AIRALO.PL.WEB=sig", "AIRALO.PL.WEB=lang", "MOBIMATTER.PL.WEB=sig", "MOBIMATTER.PL.WEB=lang"),
         setOf("AIRALO.PL.WEB/TEST=" + pin(url), "MOBIMATTER.PL.WEB/TEST=" + pin(url.replace("airalo.", "mobi."))),
+        setOf(proof(approved), proof(other)),
     ).single().offer
+
+    @Test fun changingAnIslandAndInventingEvidenceCannotReuseAnApprovedLink() {
+        val bonaire = row.replace("SABA", "BONAIRE")
+        assertEquals(setOf("BONAIRE"), read(bonaire, approved = bonaire).destinations)
+        assertThrows(IllegalArgumentException::class.java) { read(row, approved = bonaire) }
+        assertThrows(IllegalArgumentException::class.java) { read(row.replace("2027", "2030")) }
+        assertThrows(IllegalArgumentException::class.java) { read(row.replace("1234", "9999")) }
+    }
 
     @Test fun rightsAndExpiry() {
         val offer = read(row)
@@ -44,12 +55,28 @@ class ApprovedOffersTest {
         fun catalogue(enabled: Boolean) = MobileCatalogue(
             io.tripventory.countryprofile.CountryProfileCatalogue(), path.toString(), hosts.joinToString(","),
             "AIRALO.PL.WEB=sig,AIRALO.PL.WEB=lang", "AIRALO.PL.WEB/TEST=" + pin(url),
-            "AIRALO.PL.WEB/TEST", enabled, "",
+            "AIRALO.PL.WEB/TEST", enabled, "", proof(row),
         )
         val now = Instant.parse("2027-01-01T00:00:00Z").epochSecond
         val live = catalogue(true)
         assertEquals("INVALID", live.status())
         java.nio.file.Files.writeString(path, ApprovedOffers.header + "\n" + row)
+        val manager = MobilePublication(live, path.toString(), true)
+        val original = ApprovedOffers.header + "\n" + row
+        live.refresh()
+        val peer = catalogue(true)
+        repeat(10_000) { assertEquals(1, live.list("WEB", now).size) }
+        assertThrows(IllegalArgumentException::class.java) {
+            manager.update("publish", original.replace("SABA", "BONAIRE"))
+        }
+        assertEquals("STOPPED", manager.update("disable", key = "SABA"))
+        assertTrue(live.list("WEB", now).isEmpty())
+        assertTrue(peer.verify("WEB", now).isEmpty())
+        assertEquals("LOADED", manager.update("rollback"))
+        assertEquals(1, peer.verify("WEB", now).size)
+        assertThrows(IllegalArgumentException::class.java) {
+            MobilePublication(live, path.toString(), false).update("stop")
+        }
         val disabled = catalogue(false)
         disabled.refresh()
         assertTrue(disabled.list("WEB", now).isEmpty())

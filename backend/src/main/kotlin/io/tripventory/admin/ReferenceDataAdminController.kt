@@ -26,7 +26,15 @@ class ReferenceDataAdminController(
     private val airports: OurAirportsImportService,
     private val jdbc: JdbcTemplate,
     private val mobile: MobileCatalogue,
+    private val publication: io.tripventory.roaming.MobilePublication,
 ) {
+    @org.springframework.web.bind.annotation.GetMapping("/mobile", produces = ["text/html;charset=UTF-8"])
+    fun mobilePanel() = org.springframework.http.ResponseEntity.ok()
+        .cacheControl(org.springframework.http.CacheControl.noStore())
+        .header("Referrer-Policy", "no-referrer")
+        .header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        .body(requireNotNull(javaClass.getResource("/admin/mobile.html")).readText())
+
     @org.springframework.web.bind.annotation.GetMapping("/mobile-offers")
     fun mobileStatus(): Map<String, Any> {
         val now = java.time.Instant.now().epochSecond
@@ -43,7 +51,33 @@ class ReferenceDataAdminController(
             )
         }
 
-    /** Caller-supplied records only. Never fetch or persist partner transactions here. */
+    @PostMapping("/mobile-offers/update")
+    fun updateMobileOffers(@Valid @RequestBody request: MobileUpdateRequest): Map<String, String> =
+        try {
+            mapOf("state" to publication.update(request.action, request.csvText, request.key))
+        } catch (_: IllegalArgumentException) {
+            throw org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "Publication disabled or unapproved change",
+            )
+        }
+
+    private val ledger = io.tripventory.roaming.RevenueLedger(jdbc)
+
+    @org.springframework.web.bind.annotation.GetMapping("/affiliate-revenue")
+    fun revenueSummary() = ledger.summary()
+
+    @PostMapping("/affiliate-revenue/import")
+    @Transactional
+    fun importAffiliateRevenue(@Valid @RequestBody request: AffiliatePreviewRequest) =
+        try {
+            ledger.save(request.csvText, request.columns)
+        } catch (_: IllegalArgumentException) {
+            throw org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid settlement data",
+            )
+        }
+
+    /** Caller-supplied records only. No writes in preview. */
     @PostMapping("/affiliate-revenue/preview")
     fun previewAffiliateRevenue(@Valid @RequestBody request: AffiliatePreviewRequest) =
         try {
@@ -115,3 +149,9 @@ data class AffiliatePreviewRequest(
 )
 
 data class MobilePreviewRequest(@field:NotBlank @field:Size(max = 1_000_000) val csvText: String)
+
+data class MobileUpdateRequest(
+    @field:NotBlank val action: String,
+    @field:Size(max = 1_000_000) val csvText: String = "",
+    @field:Size(max = 128) val key: String = "",
+)

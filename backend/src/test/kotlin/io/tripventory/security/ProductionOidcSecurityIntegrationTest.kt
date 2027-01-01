@@ -66,6 +66,33 @@ class ProductionOidcSecurityIntegrationTest {
     }
 
     @Test
+    fun `mobile administration rejects travellers and reconciles reviewed commissions`() {
+        val root = "/api/v1/admin/reference"
+        val admin = "catalogue-test-token"
+        assertEquals(401, get("$root/mobile").statusCode())
+        assertEquals(403, get("$root/mobile", "user-a-token").statusCode())
+        assertEquals(403, post("$root/mobile-offers/update", """{"action":"stop"}""", "user-b-token").statusCode())
+        val panel = get("$root/mobile", admin)
+        assertEquals(200, panel.statusCode())
+        assertTrue(panel.body().contains("Affiliate Revenue"))
+        assertTrue(panel.headers().firstValue("cache-control").orElse("").contains("no-store"))
+        jdbc.execute(requireNotNull(javaClass.getResource("/fixtures/mobile-ledger.sql")).readText())
+        val csv = "partner,transaction,item,revision,stage,minor,currency\n" +
+            "AIRALO,SYNTH,TEST,1,APPROVED,800,PLN\nAIRALO,SYNTH,TEST,2,PAID,800,PLN\nAIRALO,SYNTH,TEST,3,REVERSED,300,PLN"
+        val payload = objectMapper.writeValueAsString(mapOf("csvText" to csv))
+        val path = "$root/affiliate-revenue"
+        assertEquals(403, post("$path/import", payload, "user-a-token").statusCode())
+        assertEquals(200, post("$path/preview", payload, admin).statusCode())
+        assertEquals("[]", get(path, admin).body())
+        repeat(2) { assertEquals(200, post("$path/import", payload, admin).statusCode()) }
+        val summary = get(path, admin)
+        assertEquals(200, summary.statusCode())
+        assertFalse(summary.body().contains("SYNTH"))
+        assertTrue(summary.body().contains("\"netMinor\":500"))
+        assertTrue(summary.body().contains("\"outstandingMinor\":-300"))
+    }
+
+    @Test
     fun `private memories bind every operation to the signed in account`() {
         val root = "/api/v1/account/memories"
         val path = "$root/${UUID.randomUUID()}"
@@ -768,6 +795,7 @@ class ProductionOidcSecurityIntegrationTest {
             val subject = when (token) {
                 "user-a-token", "user-a-alternate-issuer-token" -> "subject-a"
                 "user-b-token" -> "subject-b"
+                "catalogue-test-token" -> "subject-admin"
                 "wrong-issuer-token" -> "subject-injected"
                 "wrong-audience-token" -> "subject-wrong-audience"
                 else -> throw BadJwtException("Unknown integration test token")
@@ -790,6 +818,7 @@ class ProductionOidcSecurityIntegrationTest {
                 .audience(if (token == "wrong-audience-token") listOf("another-api") else listOf("tripventory-web-client.apps.googleusercontent.com"))
                 .issuedAt(now.minusSeconds(1))
                 .expiresAt(now.plusSeconds(60))
+            if (token == "catalogue-test-token") builder.claim("scope", "tripventory.catalogue.write")
             email?.let { builder.claim("email", it) }
             name?.let { builder.claim("name", it) }
             builder.build()

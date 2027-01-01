@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Affiliate Revenue · Tripventory</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 system-ui;background:#101421;color:#edf1ff}
+body{max-width:64rem;margin:2rem auto;padding:0 1rem}
+section{background:#1a2234;border-radius:1rem;padding:1rem;margin:1.25rem 0;overflow:auto}
+p,small{color:#becbea}h1,h2{margin:.3rem 0}h2{font-size:1.15rem}
+textarea,input,select,button{border:1px solid #8293b6;border-radius:.5rem;padding:.7rem;font:inherit;max-width:100%;box-sizing:border-box}
+textarea{width:100%;font:14px monospace}button{cursor:pointer;background:#b6c7ff;color:#102047;margin:.3rem .25rem .3rem 0}
+button:disabled{opacity:.48;cursor:default}button.danger{background:#ffcbad}
+table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:.65rem;border-bottom:1px solid #35415a}th:first-child,td:first-child{text-align:left}
+output,pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#8ce0c4}
+</style>
+<main>
+<small>Tripventory / Reference data</small><h1>Affiliate Revenue</h1>
+<p>Statement amounts by programme and currency. Revenue remains unattributed without a verified click reference.</p>
+<section><h2>Settlement</h2><div id="ledger" aria-live="polite">Loading…</div>
+<button id="reload">Refresh</button></section>
+<section><h2>Offer publication</h2><pre id="status"></pre>
+<label>Product, partner, channel or territory <input id="block" placeholder="AIRALO/TEST"></label>
+<button id="disable" class="danger">Disable</button>
+<button id="stop" class="danger">Stop all offers</button>
+<button id="rollback">Restore previous version</button></section>
+<section><h2>Review import</h2>
+<label>Source <select id="kind"><option value="affiliate-revenue">Commission statement</option><option value="mobile-offers">Approved catalogue</option></select></label>
+<p>Paste normalized CSV. Preview the exact version before saving.</p>
+<textarea id="csv" rows="7" aria-label="CSV" autocomplete="off" spellcheck="false"></textarea>
+<button id="preview">Preview</button><button id="commit" disabled>Confirm import</button>
+<output id="result" aria-live="polite"></output></section></main>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+async function request(path, data) {
+  const response = await fetch('./' + path, {method:data?'POST':'GET', cache:'no-store', redirect:'error',
+    headers:{'Content-Type':'application/json'}, body:data ? JSON.stringify(data) : undefined})
+  if (!response.ok) throw new Error(response.status === 503 ? 'Settlement schema unavailable' : 'Request rejected (' + response.status + ')')
+  return response.json()
+}
+function render(rows) {
+  if (!rows.length) return 'No statements imported'
+  const table = document.createElement('table')
+  function row(values,tag) {
+    const tr = table.insertRow()
+    for (const value of values) {
+      const cell = document.createElement(tag)
+      cell.textContent = value
+      tr.append(cell)
+    }
+  }
+  row(['Partner','Unit','Pending','Approved','Reversed','Net','Paid','Outstanding'],'th')
+  for (const r of rows) {
+    const fmt = new Intl.NumberFormat('en',{style:'currency',currency:r.currency})
+    const scale = 10 ** fmt.resolvedOptions().maximumFractionDigits
+    row([r.partner,r.currency,...[r.pendingMinor,r.approvedMinor,r.reversedMinor,r.netMinor,r.paidMinor,r.outstandingMinor]
+      .map(n => Number.isSafeInteger(n) ? fmt.format(n/scale) : 'Unavailable')],'td')
+  }
+  return table
+}
+function refresh() {
+  request('affiliate-revenue').then(rows=>el('ledger').replaceChildren(render(rows))).catch(e=>el('ledger').textContent=e.message)
+  request('mobile-offers').then(data=>el('status').textContent=JSON.stringify(data,null,2)).catch(e=>el('status').textContent=e.message)
+}
+let version = 0
+function invalidate() { version++; el('commit').disabled=true }
+el('csv').oninput = el('kind').onchange = invalidate
+async function run(action) {
+  const kind = el('kind').value
+  const csvText = el('csv').value
+  const key = el('block').value.trim()
+  if (action !== 'preview' && !confirm('Confirm ' + action + ' ' + (action==='disable'?key:'') + '?')) return
+  invalidate()
+  const current = version
+  try {
+    const preview = action === 'preview'
+    const response = preview ? await request(kind+'/preview',{csvText}) :
+      action==='import' && kind==='affiliate-revenue' ? await request(kind+'/import',{csvText}) :
+      await request('mobile-offers/update',{action:action==='import'?'publish':action,key,csvText:action==='import'?csvText:''})
+    if (current===version) {
+      el('result').textContent=JSON.stringify(response,null,2)
+      el('commit').disabled=!preview
+    }
+    if (!preview) refresh()
+  } catch(e) { el('result').textContent=e.message }
+}
+for (const name of ['preview','disable','stop','rollback']) el(name).onclick=()=>run(name)
+el('commit').onclick=()=>run('import')
+el('reload').onclick=refresh
+refresh()
+</script></html>

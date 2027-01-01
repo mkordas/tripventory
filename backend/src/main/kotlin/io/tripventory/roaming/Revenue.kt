@@ -14,11 +14,14 @@ data class RevenuePreview(
 
 /** Normalized v1 events. Approval replaces the gross amount, payments and reversals are deltas. */
 object Revenue {
-    private data class Line(val partner: Partner, val transaction: String, val item: String)
-    private data class Event(val line: Line, val revision: Long, val stage: Stage, val amount: Long, val currency: String)
+    internal data class Line(val partner: Partner, val transaction: String, val item: String)
+    internal data class Event(val line: Line, val revision: Long, val stage: Stage, val amount: Long, val currency: String)
     private val id = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 
-    fun preview(csv: String, columns: Map<String, String> = emptyMap()): List<RevenuePreview> {
+    fun preview(csv: String, columns: Map<String, String> = emptyMap()): List<RevenuePreview> =
+        summarize(parse(csv, columns))
+
+    internal fun parse(csv: String, columns: Map<String, String>): List<Event> {
         require(csv.length in 1..2_000_000)
         val rows = Rfc4180Parser.parse(csv.removePrefix("\uFEFF"))
         require(rows.size in 2..20001)
@@ -27,7 +30,7 @@ object Revenue {
         val keys = listOf("partner", "transaction", "item", "revision", "stage", "minor", "currency")
         val mapped = keys.map { columns[it] ?: it }
         require(mapped.distinct().size == keys.size && mapped.toSet() == header.toSet())
-        val events = rows.drop(1).map { row ->
+        return rows.drop(1).map { row ->
             require(row.values.size == header.size)
             val fields = header.zip(row.values).toMap()
             fun field(key: String) = fields.getValue(columns[key] ?: key)
@@ -38,6 +41,9 @@ object Revenue {
             Event(line, field("revision").toLong().also { require(it >= 0) }, Stage.valueOf(field("stage")),
                 field("minor").toLong().also { require(it in 0..1_000_000_000_000) }, currency.currencyCode)
         }.distinct()
+    }
+
+    internal fun summarize(events: List<Event>): List<RevenuePreview> {
         val totals = events.groupBy { it.line }.map { (line, history) ->
             val unit = history.map { it.currency }.distinct().single()
             require(history.distinctBy { it.revision }.size == history.size)
@@ -50,16 +56,16 @@ object Revenue {
                     Stage.APPROVED -> { gross = event.amount; pending = 0 }
                     Stage.PENDING -> { require(gross == 0L); pending = event.amount }
                     Stage.REJECTED -> { require(gross == 0L); pending = 0 }
-                    Stage.PAID -> paid += event.amount
-                    Stage.REVERSED -> reversed += event.amount
+                    Stage.PAID -> paid = Math.addExact(paid, event.amount)
+                    Stage.REVERSED -> reversed = Math.addExact(reversed, event.amount)
                 }
                 require(reversed <= gross && paid <= gross)
             }
             RevenuePreview(line.partner, unit, gross, reversed, paid, pending)
         }
         return totals.groupBy { it.partner to it.currency }.map { (key, values) ->
-            RevenuePreview(key.first, key.second, values.sumOf { it.approvedMinor }, values.sumOf { it.reversedMinor },
-                values.sumOf { it.paidMinor }, values.sumOf { it.pendingMinor })
+            RevenuePreview(key.first, key.second, values.fold(0L) { a, v -> Math.addExact(a, v.approvedMinor) }, values.fold(0L) { a, v -> Math.addExact(a, v.reversedMinor) },
+                values.fold(0L) { a, v -> Math.addExact(a, v.paidMinor) }, values.fold(0L) { a, v -> Math.addExact(a, v.pendingMinor) })
         }
     }
 }

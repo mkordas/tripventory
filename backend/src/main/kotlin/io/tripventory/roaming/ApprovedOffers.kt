@@ -26,9 +26,15 @@ internal object ApprovedOffers {
     private val param = Regex("[a-zA-Z0-9_~-]+")
     private val channels = setOf("ANDROID", "IOS", "WEB")
 
+    fun rowPin(fields: List<String>): String {
+        require(fields.none { '\u0000' in it })
+        val bytes = fields.joinToString("\u0000").toByteArray(Charsets.UTF_8)
+        return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes))
+    }
+
     fun parse(
         csv: String, canonical: Set<String>, approvedHosts: Set<String>, priceRights: Set<String>,
-        parameters: Set<String>, approvedDestinations: Set<String>,
+        parameters: Set<String>, approvedDestinations: Set<String>, approvedRows: Set<String>,
     ): List<OfferRow> {
         require(csv.length in 1..1_000_000)
         val rows = Rfc4180Parser.parse(csv.removePrefix("\uFEFF"))
@@ -62,6 +68,9 @@ internal object ApprovedOffers {
             val fingerprint = java.util.HexFormat.of().formatHex(
                 java.security.MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8)))
             require("$scope/$sku=$fingerprint" in approvedDestinations)
+            // Pin all sixteen bytestrings independently of the incoming file, including
+            // every evidence ID, the commercial terms and all four UTC deadlines.
+            require(rowPin(fields) in approvedRows)
             val gb = fields[7].takeIf(String::isNotEmpty)?.toInt()
             val days = fields[8].takeIf(String::isNotEmpty)?.toInt()
             require((gb == null && days == null) || (gb != null && days != null && gb in 1..1000 && days in 1..365))
@@ -90,10 +99,28 @@ class MobileCatalogue(
     @Value("\${tripventory.mobile.prices:}") private val prices: String,
     @Value("\${tripventory.mobile.enabled:false}") private val enabled: Boolean,
     @Value("\${tripventory.mobile.block:}") block: String,
+    @Value("\${tripventory.mobile.approvals:}") approvals: String,
 ) {
+    private val approvedRows = approvals.split(',').toSet()
     private val denied = block.split(',').map(String::trim).toSet()
     private fun parse(csv: String) = ApprovedOffers.parse(csv, countries.byMapKey.keys, hosts.split(',').toSet(),
-        prices.split(',').toSet(), parameters.split(',').toSet(), destinations.split(',').toSet())
+        prices.split(',').toSet(), parameters.split(',').toSet(), destinations.split(',').toSet(), approvedRows)
+
+    internal fun without(csv: String, key: String): String {
+        val rows = parse(csv)
+        val keep = rows.indices.filter { i ->
+            val row = rows[i]
+            key != row.offer.id && key != row.offer.partner && key != row.channel && key !in row.offer.destinations
+        }
+        require(keep.size < rows.size)
+        if (keep.isEmpty()) return ""
+        val fields = Rfc4180Parser.parse(csv.removePrefix("\uFEFF"))
+        val next = (listOf(0) + keep.map { it + 1 }).joinToString("\n") { i ->
+            fields[i].values.joinToString(",") { value -> "\"" + value.replace("\"", "\"\"") + "\"" }
+        }
+        parse(next)
+        return next
+    }
 
     fun preview(csv: String): Map<String, Int> {
         val candidate = parse(csv)
@@ -118,6 +145,7 @@ class MobileCatalogue(
             require(path.isAbsolute && Files.isRegularFile(path))
             val bytes = Files.newInputStream(path).use { it.readNBytes(1_000_001) }
             require(bytes.size <= 1_000_000)
+            if (bytes.isEmpty()) return Snapshot("STOPPED", now)
             Snapshot("LOADED", now, parse(bytes.decodeToString(throwOnInvalidSequence = true)))
         } catch (_: Exception) {
             // A missing or malformed replacement can be an urgent revocation. Never serve stale links.
@@ -128,6 +156,7 @@ class MobileCatalogue(
     @Volatile private var manifest = load()
 
     @Scheduled(initialDelay = 60_000L, fixedDelay = 60_000L)
+    @Synchronized
     fun refresh() {
         if (enabled && file.isNotBlank()) manifest = load()
     }
@@ -150,6 +179,9 @@ class MobileCatalogue(
 
     fun list(channel: String, now: Long) = manifest.visible(channel, now)
 
+    // A click checks the currently mounted approvals, even between scheduler runs.
+    fun verify(channel: String, now: Long) = load().visible(channel, now)
+
     private fun Snapshot.visible(channel: String, now: Long): List<MobileOffer> =
         rows.filter { row ->
             row.channel == channel && "PL" !in denied && channel !in denied && row.offer.partner !in denied &&
@@ -160,6 +192,9 @@ class MobileCatalogue(
 @RestController
 class MobileOffersController(private val catalogue: MobileCatalogue) {
     @GetMapping("/api/v1/countries/mobile-offers")
-    fun list(@RequestParam channel: String): ResponseEntity<List<MobileOffer>> =
-        ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(catalogue.list(channel, Instant.now().epochSecond))
+    fun list(@RequestParam channel: String, @RequestParam(defaultValue = "false") verify: Boolean): ResponseEntity<List<MobileOffer>> {
+        val now = Instant.now().epochSecond
+        val rows = if (verify) catalogue.verify(channel, now) else catalogue.list(channel, now)
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(rows)
+    }
 }
