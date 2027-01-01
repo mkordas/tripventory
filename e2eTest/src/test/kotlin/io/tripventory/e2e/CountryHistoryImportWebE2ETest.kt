@@ -246,7 +246,8 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             earlier.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
             val choice = page.locator("#$tag-year-$year")
             if (choice.count() == 0) {
-                if (earlier.getAttribute("aria-checked") != "true") earlier.clickComposeInMainList()
+                val expanded = earlier.getAttribute("aria-selected") == "true" || earlier.getAttribute("aria-checked") == "true"
+                if (!expanded) earlier.clickComposeInMainList()
                 page.locator("#$tag-decade-${year / 10 * 10}").clickComposeInMainList()
             }
             choice.clickComposeInMainList()

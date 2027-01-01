@@ -44,14 +44,19 @@ class ExploreExperienceFiltersWebE2ETest : WebE2ESupport() {
         // Opening a fresh picker activates the current local month. In January,
         // clicking January immediately clears it and closes the picker. First
         // choose another month in that case, then actually select January.
-        if (month1.getAttribute("aria-checked") == "true") {
+        // FilterChip uses selectable semantics in Compose Web (aria-selected),
+        // even though its mirrored DOM role is checkbox. Also accept the native
+        // checked representation, as other Compose interaction tests do.
+        fun selected(chip: Locator): Boolean = chip.getAttribute("aria-selected") == "true" ||
+            chip.getAttribute("aria-checked") == "true"
+        if (selected(month1)) {
             val month2 = page.locator("#explore-experience-month-2")
             month2.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
-            assertThat(month2).hasAttribute("aria-checked", "true")
+            page.waitForCondition { selected(month2) && !selected(month1) }
         }
-        assertThat(month1).hasAttribute("aria-checked", "false")
+        assertTrue(!selected(month1), "January must be unselected before its real click")
         month1.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
-        assertThat(month1).hasAttribute("aria-checked", "true")
+        page.waitForCondition { selected(month1) }
         page.locator("#explore-experience-month-done").clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         assertThat(page.locator("#explore-experience-month-picker")).hasCount(0)
 
