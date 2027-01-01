@@ -2,6 +2,7 @@ package io.tripventory.compose.countryprofile
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -134,7 +135,7 @@ internal fun MobileDataCard(
             delay(60_000)
         }
     }
-    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val pageFocus = androidx.compose.ui.platform.LocalFocusManager.current
     val visit = state.visit(mapKey, today, item?.completed == true)
     val advice = state.rules.decide(visit, today)
     val color = if (advice.verdict == Verdict.INCLUDED) MaterialTheme.colorScheme.primary
@@ -178,68 +179,72 @@ internal fun MobileDataCard(
     }
     if (!open) return
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = { focus.clearFocus(force = true); open = false }, sheetState = sheet) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp).testTag("cp-mobile-details"),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text("$title · $name", style = MaterialTheme.typography.titleLarge)
-            Text("SIM · ${line ?: "?"} · $today")
-            Text(verdict, color = color)
-            if (advice.verdict != Verdict.INCLUDED) Text(warning)
-            if (regional != null && !state.onboard) {
-                Text(strings.text("cp.net." + regional.label))
-                TextButton({ uri.openUri(regional.source) }) {
-                    Text("${regional.publisher} · ${regional.reviewed}")
-                }
-            }
-            var query by remember { mutableStateOf("") }
-            Row {
-                TextButton({ focus.clearFocus(force = true); state.choose("POL"); query = "" }, Modifier.testTag("cp-mobile-pl")) {
-                    Text(strings.text("cp.net.polish"))
-                }
-                TextButton({ focus.clearFocus(force = true); state.choose(null); query = "" }) { Text(strings.text("cp.net.reset")) }
-            }
-            OutlinedTextField(query, { query = it }, label = { Text(strings.text("cp.net.line")) },
-                singleLine = true, modifier = Modifier.fillMaxWidth())
-            if (query.isNotBlank()) {
-                directory.countries.filter { it.name.contains(query.trim(), true) || it.iso.equals(query.trim(), true) }
-                    .take(5).forEach { country ->
-                        TextButton({ focus.clearFocus(force = true); state.choose(country.key); query = "" }) { Text(country.name) }
-                    }
-            }
-            FilterChip(state.onboard, { state.toggleOnboard() },
-                label = { Text(strings.text("cp.net.onboard")) }, modifier = Modifier.testTag("cp-mobile-onboard"))
-            FilterChip(state.alternative, { state.toggleAlternative() },
-                label = { Text(strings.text("cp.net.alternative")) })
-            if (item != null && toggle != null) {
-                FilterChip(item.completed, { toggle(item.key, !item.completed) },
-                    label = { Text(strings.text("cp.net.done")) }, modifier = Modifier.testTag("cp-mobile-done"))
-            }
-            if (state.line != null && !state.onboard) {
-                MobileAllowanceFields(state, today)
-                if (state.line == "POL" && state.esim == true && !visit.alreadyConnected && state.api != null) {
-                    MobileComparison(state.api, state, mapKey, directory, advice)
-                }
-            }
-            Text(strings.text("cp.net.calls"))
-            if (!state.onboard) Text(strings.text("cp.net.ship"))
-            if (mapKey == "SABA") Text(strings.text("cp.net.saba"))
-            if (state.line == "POL") {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    carriers.forEach { (name, url) ->
-                        TextButton({ uri.openUri(url) }) { Text(name) }
+    // Web renders the sheet in a separate layout tree from the page selection registrar.
+    DisableSelection {
+        ModalBottomSheet(onDismissRequest = { pageFocus.clearFocus(force = true); open = false }, sheetState = sheet) {
+            val focus = androidx.compose.ui.platform.LocalFocusManager.current
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp).testTag("cp-mobile-details"),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text("$title · $name", style = MaterialTheme.typography.titleLarge)
+                Text("SIM · ${line ?: "?"} · $today")
+                Text(verdict, color = color)
+                if (advice.verdict != Verdict.INCLUDED) Text(warning)
+                if (regional != null && !state.onboard) {
+                    Text(strings.text("cp.net." + regional.label))
+                    TextButton({ uri.openUri(regional.source) }) {
+                        Text("${regional.publisher} · ${regional.reviewed}")
                     }
                 }
+                var query by remember { mutableStateOf("") }
+                Row {
+                    TextButton({ focus.clearFocus(force = true); state.choose("POL"); query = "" }, Modifier.testTag("cp-mobile-pl")) {
+                        Text(strings.text("cp.net.polish"))
+                    }
+                    TextButton({ focus.clearFocus(force = true); state.choose(null); query = "" }) { Text(strings.text("cp.net.reset")) }
+                }
+                OutlinedTextField(query, { query = it }, label = { Text(strings.text("cp.net.line")) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (query.isNotBlank()) {
+                    directory.countries.filter { it.name.contains(query.trim(), true) || it.iso.equals(query.trim(), true) }
+                        .take(5).forEach { country ->
+                            TextButton({ focus.clearFocus(force = true); state.choose(country.key); query = "" }) { Text(country.name) }
+                        }
+                }
+                FilterChip(state.onboard, { state.toggleOnboard() },
+                    label = { Text(strings.text("cp.net.onboard")) }, modifier = Modifier.testTag("cp-mobile-onboard"))
+                FilterChip(state.alternative, { state.toggleAlternative() },
+                    label = { Text(strings.text("cp.net.alternative")) })
+                if (item != null && toggle != null) {
+                    FilterChip(item.completed, { toggle(item.key, !item.completed) },
+                        label = { Text(strings.text("cp.net.done")) }, modifier = Modifier.testTag("cp-mobile-done"))
+                }
+                if (state.line != null && !state.onboard) {
+                    MobileAllowanceFields(state, today)
+                    if (state.line == "POL" && state.esim == true && !visit.alreadyConnected && state.api != null) {
+                        MobileComparison(state.api, state, mapKey, directory, advice)
+                    }
+                }
+                Text(strings.text("cp.net.calls"))
+                if (!state.onboard) Text(strings.text("cp.net.ship"))
+                if (mapKey == "SABA") Text(strings.text("cp.net.saba"))
+                if (state.line == "POL") {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        carriers.forEach { (name, url) ->
+                            TextButton({ uri.openUri(url) }) { Text(name) }
+                        }
+                    }
+                }
+                if (state.esim != false) Text(strings.text("cp.net.setup"))
+                Text(strings.text("cp.net.return"))
+                Text(strings.text("cp.net.other"))
+                TextButton({ uri.openUri(state.rules.source(mapKey)) }) {
+                    Text("European Commission · $CHECKED")
+                }
+                Text("Tripventory Connect", style = MaterialTheme.typography.labelSmall)
+                TextButton({ focus.clearFocus(force = true); open = false }) { Text(strings.text("country.close")) }
             }
-            if (state.esim != false) Text(strings.text("cp.net.setup"))
-            Text(strings.text("cp.net.return"))
-            Text(strings.text("cp.net.other"))
-            TextButton({ uri.openUri(state.rules.source(mapKey)) }) {
-                Text("European Commission · $CHECKED")
-            }
-            Text("Tripventory Connect", style = MaterialTheme.typography.labelSmall)
-            TextButton({ focus.clearFocus(force = true); open = false }) { Text(strings.text("country.close")) }
         }
     }
 }

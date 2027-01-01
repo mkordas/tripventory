@@ -58,7 +58,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         stubFreshFxFixture()
         page.navigate("$webBaseUrl/#/country/ISL")
         val screen = page.locator("#country-profile-screen")
-        assertThat(screen).isVisible()
+        screen.waitFor()
         assertThat(page.locator("#cp-score-value")).isVisible()
         assertThat(screen).containsText("4–14 days")
         assertThat(page.locator("#cp-plan-cta")).hasCount(0)
