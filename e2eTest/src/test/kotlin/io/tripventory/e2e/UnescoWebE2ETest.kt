@@ -391,36 +391,56 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
         openCollectionDeepLink()
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
-        parks.clickComposeInMainList()
+        // The collection chooser follows an asynchronously painted shelf. A stale
+        // canvas coordinate can close the chooser by selecting a different set.
+        parks.scrollComposeInMainList(minimumStableMillis = 350L)
+        parks.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         parks.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        val selected = page.locator("#collection-picker")
+        assertThat(selected).containsText("National Parks & Nature Reserves")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
+        assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest"))).hasCount(1)
         val firstPark = requireNotNull(rows.first().getAttribute("id"))
-        var rejected = false
+        val nextMembers = page.locator("#collection-more-members")
+        val previousMembers = page.locator("#collection-previous-members")
+        var rejectedPath: String? = null
         var restarted = false
+        page.onResponse { response ->
+            if (response.status() == 200 && response.url().substringBefore("?") == rejectedPath &&
+                !response.url().contains("cursor=")) restarted = true
+        }
         page.route(Pattern.compile(".*/api/v1/collections/[^/]+/members[?].*")) { route ->
             val url = route.request().url()
-            if (!rejected && url.contains("cursor=")) {
-                rejected = true
+            if (rejectedPath == null && url.contains("cursor=")) {
+                rejectedPath = url.substringBefore("?")
                 route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
                     .setStatus(400).setContentType("application/problem+json")
                     .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                     .setBody("""{"status":400,"code":"bad_request","detail":"Bad request","reason":"cursor is stale: the collection changed, restart from the first page"}"""))
             } else {
-                if (rejected && !url.contains("cursor=")) restarted = true
                 route.resume()
             }
         }
-        page.locator("#collection-more-members").clickComposeInMainList()
+        nextMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        // Observe the actual successful restart response for the rejected collection,
+        // not just the request being issued while the old rows are still painted.
         page.waitForCondition { restarted }
+        assertThat(selected).containsText("National Parks & Nature Reserves")
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
+        assertThat(previousMembers).isDisabled()
+        assertThat(nextMembers).isEnabled()
         // The rejected request is deliberate; do not hide any other browser errors.
         consoleErrors.removeAll { it.contains("400") && it.contains("Failed to load resource") }
-        page.locator("#collection-more-members").clickComposeInMainList()
+        nextMembers.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(rows).hasCount(2)
-        page.locator("#collection-previous-members").clickComposeInMainList()
+        assertThat(rows.first()).not().hasAttribute("id", firstPark)
+        assertThat(nextMembers).isDisabled()
+        previousMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
+        assertThat(previousMembers).isDisabled()
     }
 
     @Test
