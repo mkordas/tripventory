@@ -13,8 +13,16 @@ import kotlinx.serialization.Serializable
 data class AirportKnowledgeDto(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     val facts: List<AirportFactDto> = emptyList(),
-    /** Canonical physical airport identity when facts exist; absent for empty results. */
+    /** Canonical physical airport identity when facts exist (or when includeDetails=true and briefing exists). */
     val airportId: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val catalogueVersion: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val briefing: AirportBriefingDto? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val baggageAggregates: List<BaggageCheckAggregateDto>? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val wifiAggregates: List<WifiQualityAggregateDto>? = null,
 )
 
 /**

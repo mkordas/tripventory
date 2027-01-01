@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "bb23099d-4561-3ef3-9090-07854630ddf3",
+  "iata": "SZZ",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Szczecin-Goleniów Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-szz-official",
+      "url": "https://www.airport.com.pl/",
+      "publisher": "Szczecin-Goleniów Airport",
+      "locator": "Official SZZ airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+    }
+  ]
+}

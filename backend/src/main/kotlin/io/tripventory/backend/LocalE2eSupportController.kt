@@ -76,6 +76,13 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM user_saved_countries WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_country_checklist_state WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_traveller_settings WHERE user_id = ?", userId)
+        // TV-1198 Airport Briefing account-scoped state (shared catalogue shards stay intact).
+        jdbc.update("DELETE FROM user_lounge_visits WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_lounge_access WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_terminal_alert_prefs WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM baggage_check_reports WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM wifi_speed_reports WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM briefing_moderation_audit WHERE moderator_user_id = ?", userId)
     }
 
     /** Test shortcut for toggling local deterministic Travel Story availability and one-shot 503 retry recovery. */

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "65cfa052-9bc6-36e5-bfdd-d5ed98f617ed",
+  "iata": "GDN",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Gdańsk Lech Wałęsa Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-gdn-official",
+      "url": "https://www.airport.gdansk.pl/",
+      "publisher": "Gdańsk Airport",
+      "locator": "Official GDN airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+    }
+  ]
+}

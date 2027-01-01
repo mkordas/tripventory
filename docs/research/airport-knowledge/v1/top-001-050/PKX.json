@@ -79,7 +79,7 @@
       "amount": "35.00",
       "currency": "CNY",
       "unit": "PER_PERSON",
-      "conditions": "Normal one-way fare is CNY 35.00. Through 2026-12-31, eligible China Southern, China Eastern, Air China and Xiamen Airlines passengers may qualify for free or discounted tickets (Xiamen Airlines 20% discount: CNY 28.00 standard / CNY 40.00 business)."
+      "conditions": "Normal one-way fare is CNY 35.00 to Caoqiao (CNY 50.00 business class). Previous airline promo ended 2026-12-31."
     }
   ],
   "evidence": [
@@ -87,10 +87,10 @@
       "id": "ev-pkx-express-fare",
       "url": "https://english.beijing.gov.cn/livinginbeijing/transportation/airport/202610/t20261027_4919736.html",
       "publisher": "Beijing Municipal Government",
-      "locator": "Daxing Airport Express normal fare CNY 35 & airline promo through 2026-12-31 (2026-10-27)",
+      "locator": "Daxing Airport Express normal fare CNY 35 (2026 airline promo expired 2026-12-31)",
       "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-01-01"
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-01-31"
     },
     {
       "id": "ev-pkx-rest",
@@ -123,23 +123,48 @@
   "claims": [
     {
       "subjectId": "jrn-pkx-daxing-express",
-      "fields": ["origin", "destination", "modes", "legs"],
-      "evidenceIds": ["ev-pkx-rail", "ev-pkx-express-fare"]
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-pkx-rail",
+        "ev-pkx-express-fare"
+      ]
     },
     {
       "subjectId": "off-pkx-express-standard",
-      "fields": ["priceType", "amount", "currency", "conditions"],
-      "evidenceIds": ["ev-pkx-express-fare"]
+      "fields": [
+        "priceType",
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-pkx-express-fare"
+      ]
     },
     {
       "subjectId": "svc-pkx-sleep",
-      "fields": ["category", "placeId"],
-      "evidenceIds": ["ev-pkx-rest"]
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-pkx-rest"
+      ]
     },
     {
       "subjectId": "svc-pkx-wifi",
-      "fields": ["category", "placeId"],
-      "evidenceIds": ["ev-pkx-wifi"]
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-pkx-wifi"
+      ]
     }
   ],
   "copyEn": {
@@ -149,23 +174,47 @@
   },
   "coverage": [
     {
-      "terminals": ["main"],
-      "scenarios": ["city_arrival"],
-      "topics": ["rail_to_city"],
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
       "status": "PARTIAL",
       "note": "Official Beijing Municipal Government confirms Daxing Airport Express normal one-way fare CNY 35 (plus airline promos through 2026-12-31); exact first/last train clock times pending."
     },
     {
-      "terminals": ["main"],
-      "scenarios": ["transit"],
-      "topics": ["rest_area", "wifi"],
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "rest_area",
+        "wifi"
+      ],
       "status": "PARTIAL",
       "note": "Confirmed by official sources; exact gate locations pending."
     },
     {
-      "terminals": ["main"],
-      "scenarios": ["city_arrival", "transit", "overnight"],
-      "topics": ["water_refill", "shower", "lounges", "last_service"],
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "lounges",
+        "last_service"
+      ],
       "status": "NO_PUBLIC_DETAIL",
       "note": "Not yet verified in readable official English pages."
     }

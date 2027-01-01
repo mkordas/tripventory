@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "db7204db-3f0d-3afa-9434-e15a99216bd4",
+  "iata": "LUZ",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Lublin Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-luz-official",
+      "url": "https://www.airport.lublin.pl/",
+      "publisher": "Lublin Airport",
+      "locator": "Official LUZ airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+    }
+  ]
+}

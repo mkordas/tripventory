@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e2aa85b5-df4f-3e54-8d90-23c32ea41056",
+  "iata": "BZG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Bydgoszcz Ignacy Jan Paderewski Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bzg-official",
+      "url": "https://plb.pl/",
+      "publisher": "Bydgoszcz Airport",
+      "locator": "Official BZG airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+    }
+  ]
+}

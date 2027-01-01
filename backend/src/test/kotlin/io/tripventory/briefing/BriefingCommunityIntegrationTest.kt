@@ -1,0 +1,192 @@
+package io.tripventory.briefing
+
+import com.sun.net.httpserver.HttpServer
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.common.ConflictException
+import io.tripventory.shared.api.BaggageCheckReportRequestDto
+import io.tripventory.shared.api.BriefingModerationActionDto
+import io.tripventory.shared.api.FlightTerminalAlertPrefDto
+import io.tripventory.shared.api.UserLoungeAccessDto
+import io.tripventory.shared.api.UserLoungeVisitDto
+import io.tripventory.shared.api.WifiSpeedReportRequestDto
+import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.springframework.transaction.annotation.Transactional
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.net.InetSocketAddress
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
+
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class])
+@ActiveProfiles("local")
+@Transactional
+class BriefingCommunityIntegrationTest {
+    @Autowired private lateinit var jdbc: JdbcTemplate
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun registerDatabase(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_briefing_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+
+    @Test
+    fun `speedtest adapter makes 0 calls when disabled and parses redirect plus og image on local synthetic server`() {
+        val hitCount = AtomicInteger(0)
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        val port = server.address.port
+        val resultId = "12345678901234567890"
+        server.createContext("/my-result/a/$resultId") { ex ->
+            hitCount.incrementAndGet()
+            ex.responseHeaders.add("Location", "http://127.0.0.1:$port/result/a/$resultId")
+            ex.sendResponseHeaders(302, -1)
+            ex.close()
+        }
+        server.createContext("/result/a/$resultId") { ex ->
+            hitCount.incrementAndGet()
+            val html = """<html><head><meta property="og:image" content="http://127.0.0.1:$port/result/a/$resultId.png"/></head></html>""".toByteArray()
+            ex.sendResponseHeaders(200, html.size.toLong())
+            ex.responseBody.use { it.write(html) }
+        }
+        server.start()
+        try {
+            val adapter = SpeedtestImportAdapter(BriefingFeatureFlags(speedtestExternalImport = false))
+            // Disabled by default: 0 network requests!
+            val disabled = adapter.inspectSharedText("Check http://127.0.0.1:$port/my-result/a/$resultId", allowedHosts = setOf("127.0.0.1"), allowLoopbackForTest = true)
+            assertEquals("DISABLED_BY_POLICY", disabled.status)
+            assertEquals(0, disabled.requestsMade)
+            assertEquals(0, hitCount.get())
+
+            // Enabled against local synthetic server: follows redirect & extracts og:image matching String ID.
+            val ok = adapter.inspectSharedText(
+                sharedText = "My result http://127.0.0.1:$port/my-result/a/$resultId done",
+                allowExternalOverride = true,
+                allowedHosts = setOf("127.0.0.1"),
+                allowLoopbackForTest = true,
+            )
+            assertEquals("FETCHED_CARD", ok.status)
+            assertEquals(resultId, ok.resultId)
+            assertEquals("http://127.0.0.1:$port/result/a/$resultId.png", ok.ogImageUrl)
+            assertEquals(2, ok.requestsMade)
+
+            // Disallowed host rejected with 0 requests.
+            val blocked = adapter.inspectSharedText(
+                sharedText = "http://evil.example/my-result/a/$resultId",
+                allowExternalOverride = true,
+                allowedHosts = setOf("127.0.0.1"),
+                allowLoopbackForTest = true,
+            )
+            assertEquals("INVALID_URL", blocked.status)
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    @Test
+    fun `end-to-end lounge CRUD, baggage upsert and privacy gate, wifi owner pin, and moderation optimistic locking`() {
+        val ownerId = UUID.randomUUID()
+        val normalUser = UUID.randomUUID()
+        val clock = Clock.fixed(Instant.parse("2027-01-01T12:00:00Z"), ZoneOffset.UTC)
+        val flags = BriefingFeatureFlags(ownerUserIdsRaw = ownerId.toString())
+        val svc = BriefingCommunityService(jdbc, flags, clock)
+
+        // 1. Lounge Access CRUD & visit confirm/undo
+        val created = svc.upsertLoungeAccess(normalUser, UserLoungeAccessDto(program = "PRIORITY_PASS", alias = "My PP", visitsLimit = 5))
+        assertEquals(1, svc.listLoungeAccess(normalUser).size)
+        val visit = svc.recordLoungeVisit(normalUser, UserLoungeVisitDto(accessId = created.id!!, airportIata = "KRK", branchId = "krk-t1-business-lounge", visitedAt = "2027-01-01T10:00:00Z"))
+        assertEquals(1, svc.listLoungeAccess(normalUser).single().visitsUsed)
+        svc.undoLoungeVisit(normalUser, UUID.fromString(visit.id!!))
+        assertEquals(0, svc.listLoungeAccess(normalUser).single().visitsUsed)
+        svc.deleteLoungeAccess(normalUser, UUID.fromString(created.id!!))
+        assertTrue(svc.listLoungeAccess(normalUser).isEmpty())
+
+        // 2. Alert prefs
+        val savedPrefs = svc.saveAlertPrefs(normalUser, FlightTerminalAlertPrefDto(enabled = true, leadMinutesBeforeDeparture = 180, gateReminderBufferMinutes = 15))
+        assertEquals(180, savedPrefs.leadMinutesBeforeDeparture)
+        assertEquals(15, svc.getAlertPrefs(normalUser).gateReminderBufferMinutes)
+
+        // 3. Baggage report upsert idempotency & <5 privacy gate vs 5+ publishable
+        val u1 = UUID.randomUUID()
+        val reportId = svc.upsertBaggageReport(u1, BaggageCheckReportRequestDto("KRK", "FR", "2027-01-01", "FR1234", dimensionChecked = "YES", weightChecked = "NO"))
+        val sameId = svc.upsertBaggageReport(u1, BaggageCheckReportRequestDto("KRK", "FR", "2027-01-01", "FR1234", dimensionChecked = "NO", weightChecked = "NO"))
+        assertEquals(reportId, sameId)
+        val under5 = svc.getBaggageAggregates("KRK").single()
+        assertFalse(under5.publishable)
+        assertNull(under5.dimensionYes)
+
+        repeat(4) { i ->
+            svc.upsertBaggageReport(UUID.randomUUID(), BaggageCheckReportRequestDto("KRK", "FR", "2027-01-01", "FR123$i", dimensionChecked = "YES", weightChecked = "NO"))
+        }
+        val over5 = svc.getBaggageAggregates("KRK").single()
+        assertTrue(over5.publishable)
+        assertEquals(4, over5.dimensionYes)
+        assertEquals(1, over5.dimensionNo)
+
+        // 4. Wi-Fi report with exact 64-bit Speedtest String ID dedup + Owner pinning
+        svc.submitWifiReport(
+            ownerId,
+            WifiSpeedReportRequestDto(
+                airportIata = "MXP",
+                networkId = "mxp-public-free",
+                downloadMbps = 16.5,
+                uploadMbps = 17.3,
+                pingIdleMs = 18.0,
+                latencyDownMs = 329.0,
+                latencyUpMs = 1002.0,
+                jitterMs = 15.0,
+                externalProvider = "speedtest",
+                externalPlatform = "a",
+                externalResultId = "99999999999999999999",
+                measuredAt = "2026-12-28T10:00:00Z",
+            ),
+        )
+        assertThrows(ConflictException::class.java) {
+            svc.submitWifiReport(
+                normalUser,
+                WifiSpeedReportRequestDto(
+                    airportIata = "MXP",
+                    networkId = "mxp-public-free",
+                    downloadMbps = 16.5,
+                    externalProvider = "speedtest",
+                    externalPlatform = "a",
+                    externalResultId = "99999999999999999999",
+                ),
+            )
+        }
+        val wifiAgg = svc.getWifiAggregates("MXP").single()
+        assertNotNull(wifiAgg.ownerPinnedReport)
+        assertEquals(16.5, wifiAgg.ownerPinnedReport?.downloadMbps)
+        assertFalse(wifiAgg.ownerPinnedReport!!.measurementExpired)
+
+        // 5. Moderation: non-owner denied, owner succeeds with optimistic locking
+        assertThrows(BriefingForbiddenException::class.java) {
+            svc.listModerationQueue(normalUser)
+        }
+        val queue = svc.listModerationQueue(ownerId, "KRK")
+        val target = queue.first { it.id == reportId.toString() }
+        assertThrows(ConflictException::class.java) {
+            svc.moderateItem(ownerId, "BAGGAGE_REPORT", reportId, BriefingModerationActionDto("RETRACT", expectedVersion = target.version + 99))
+        }
+        val retracted = svc.moderateItem(ownerId, "BAGGAGE_REPORT", reportId, BriefingModerationActionDto("RETRACT", expectedVersion = target.version, note = "synthetic test"))
+        assertEquals("RETRACTED", retracted.status)
+    }
+}

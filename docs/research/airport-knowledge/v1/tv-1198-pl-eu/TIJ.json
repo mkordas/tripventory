@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "bb5a1c57-732b-3e82-aaf7-3492093721e9",
+  "iata": "TIJ",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Tijuana International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-tij-cbx",
+      "airportId": "bb5a1c57-732b-3e82-aaf7-3492093721e9",
+      "terminal": "t1",
+      "gateOrLandmark": "Cross Border Xpress (CBX) bridge connector (ticketed passengers with paid pass only)",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tij-official",
+      "url": "https://www.aeropuertosgap.com.mx/es/tijuana.html",
+      "publisher": "GAP (Grupo Aeroportuario del Pacífico)",
+      "locator": "Official TIJ airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "es",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "tij-gap-free",
+      "terminal": "t1",
+      "zone": "MIXED",
+      "networkLabel": "GAP FREE",
+      "ssid": "GAP FREE",
+      "operator": "GAP",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-tij-official"
+      ]
+    }
+  ]
+}

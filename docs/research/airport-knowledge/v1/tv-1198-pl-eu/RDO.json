@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d101071b-9ca5-3c5b-a93f-7b0f79b1f8c4",
+  "iata": "RDO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Warsaw-Radom Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-rdo-official",
+      "url": "https://www.lotniskowarszawa-radom.pl/",
+      "publisher": "Warsaw-Radom Airport",
+      "locator": "Official RDO airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+    }
+  ]
+}

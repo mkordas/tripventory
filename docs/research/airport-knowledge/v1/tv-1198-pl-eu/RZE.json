@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "bb5c8342-86c8-393d-b57f-11f04089d096",
+  "iata": "RZE",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Rzeszów-Jasionka Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-rze-official",
+      "url": "https://www.rzeszowairport.pl/",
+      "publisher": "Rzeszów-Jasionka Airport",
+      "locator": "Official RZE airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+    }
+  ]
+}

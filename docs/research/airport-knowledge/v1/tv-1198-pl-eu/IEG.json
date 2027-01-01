@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9af69819-bc8a-3350-a33f-ea7b3581401b",
+  "iata": "IEG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Zielona Góra-Babimost Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ieg-official",
+      "url": "https://lotnisko.lubuskie.pl/",
+      "publisher": "Zielona Góra Airport",
+      "locator": "Official IEG airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+    }
+  ]
+}

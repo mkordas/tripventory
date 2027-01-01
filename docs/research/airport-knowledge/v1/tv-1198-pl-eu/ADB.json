@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1",
+  "airportId": "1ba6a570-29c8-3384-a56c-c150a45ef207",
+  "iata": "ADB",
+  "terminals": [
+    {
+      "id": "dom",
+      "name": "Domestic Terminal",
+      "active": true
+    },
+    {
+      "id": "int",
+      "name": "International Terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-adb-official",
+      "url": "https://adnanmenderesairport.com/",
+      "publisher": "TAV Airports",
+      "locator": "Official ADB airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "dom",
+        "int"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "adb-public-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "ADB Free Wi-Fi (SSID unconfirmed: ADB-Free-WiFi vs TAV-FREE-WIFI)",
+      "ssid": null,
+      "operator": "TAV Airports",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-adb-official"
+      ]
+    }
+  ]
+}
