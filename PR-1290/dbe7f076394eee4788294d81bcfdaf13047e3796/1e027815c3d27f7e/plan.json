@@ -1,0 +1,53 @@
+{
+  "pr": 1290,
+  "head": "dbe7f076394eee4788294d81bcfdaf13047e3796",
+  "revision": "dbe7f076394eee4788294d81bcfdaf13047e3796",
+  "spec": "auto",
+  "views": [
+    "airport-card-jewel-phone",
+    "airport-card-jewel-wide",
+    "airport-jewel-shelf-phone",
+    "airport-card-wide",
+    "airport-card-phone",
+    "airport-details-phone",
+    "airport-knowledge-lounges-wide",
+    "airport-knowledge-lounges-phone",
+    "airport-knowledge-rail-wide",
+    "airport-knowledge-rail-phone",
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-empty-phone",
+    "overview-period-sheet-phone",
+    "overview-year-phone",
+    "overview-range-phone",
+    "overview-first-atlas-phone",
+    "overview-collected-emblem-wide-dark"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/briefing/BriefingAlertScheduler.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/briefing/BriefingCommunitySheets.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/briefing/BriefingFlightComponents.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/briefing/BriefingVectorIcons.kt"
+  ],
+  "viewports": {
+    "airport-card-jewel-phone": "mobile",
+    "airport-card-jewel-wide": "desktop",
+    "airport-jewel-shelf-phone": "mobile",
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile",
+    "airport-details-phone": "mobile",
+    "airport-knowledge-lounges-wide": "desktop",
+    "airport-knowledge-lounges-phone": "mobile",
+    "airport-knowledge-rail-wide": "desktop",
+    "airport-knowledge-rail-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "overview-period-sheet-phone": "mobile",
+    "overview-year-phone": "mobile",
+    "overview-range-phone": "mobile",
+    "overview-first-atlas-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop"
+  },
+  "key": "1e027815c3d27f7e"
+}
