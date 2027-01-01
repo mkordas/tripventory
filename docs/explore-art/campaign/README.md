@@ -41,7 +41,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 29 | TV-865 | unesco-natural/03 | 40 | 40 | 40 | 40 | 16 | [16 approved, 24 pending](29/approval-G5-02.json) · [Ticket](../../implementation/status/TV-865.md) |
 | 30 | TV-866 | unesco-natural/04 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-866.md) |
 | 31 | TV-867 | unesco-natural/05 | 38 | 38 | 38 | 38 | 3 | [Awaiting owner review](../../implementation/status/TV-867.md) |
-| 32 | TV-868 | unesco-natural/06 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-868.md) |
+| 32 | TV-868 | unesco-natural/06 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-868.md) |
 | 33 | TV-872 | unesco-cultural/19 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 34 | TV-873 | unesco-cultural/20 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 35 | TV-874 | unesco-cultural/21 | 39 | 0 | 0 | 0 | 0 | Pending |
@@ -498,4 +498,11 @@ Reworked Salina’s broken crest, the dark surface of Black Lake and the mist at
 
 ## TV-868
 
-Preparing 40 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/dafd5fed01d12e9e02f91b1dfed000630ac0edcc) adds 40 drawings with 102 source citations. Queued for combined G5 review.
+
+- [app](32/app.png) · [comparison-1](32/comparison-1.png) · [comparison-2](32/comparison-2.png) · [comparison-3](32/comparison-3.png) · [dark-1](32/dark-1.png) · [dark-2](32/dark-2.png) · [dark-3](32/dark-3.png) · [detail](32/detail.png) · [map](32/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-natural/06) cover 41 blind answers. The first reviewer matched 39 of 40 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-natural/06/contact-sheet.png) has SHA-256 `6b70895f9e6b6b63ddc2736ba4119df96acf402c12659f0497e44b5b912228e6`. The preview uses 43,163 bytes plus a 903-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 1155 keys and opens 139 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv868-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+The Argentine and Brazilian falls use different viewpoints, a cataract overlook and a coati before a cascade panorama. Los Katíos follows the Atrato’s sandbars. Reworked the termite mound and capuchin crown after factual review. The first Cuban mangrove scene was mistaken for Sian Ka’an. The replacement Cuban tody passed independent factual and blind review. Earlier 31 shards passed. JVM scenes cover Valdés, Lençóis Maranhenses, Galápagos and Canaima. The January screenshot test from main compiled with :e2eTest:compileTestKotlin.

@@ -3716,7 +3716,7 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 
 ### TV-868 - Draw UNESCO natural miniatures, shard 06/6
 **IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-06
-- **Evidence:** [TV-868](status/TV-868.md) · [Campaign](../explore-art/campaign/README.md#tv-868).
+- **Evidence:** [TV-868](status/TV-868.md) · [40 awaiting G5](../explore-art/campaign/README.md#tv-868).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-natural/06`.
 - **Accept:** every place of `unesco-natural/06` is `REVIEWED` (G1–G4), contact sheet in each PR.
