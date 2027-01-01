@@ -30,11 +30,7 @@ class ReferenceDataAdminController(
     @org.springframework.web.bind.annotation.GetMapping("/mobile-offers")
     fun mobileStatus(): Map<String, Any> {
         val now = java.time.Instant.now().epochSecond
-        return mapOf("state" to mobile.status(), "channels" to listOf("ANDROID", "IOS", "WEB").associateWith { channel ->
-            mobile.list(channel, now).groupBy { it.partner }.mapValues { (_, offers) ->
-                mapOf("links" to offers.size, "prices" to offers.count { it.priceMinor != null })
-            }
-        })
+        return mobile.report(now)
     }
 
     @PostMapping("/mobile-offers/preview")

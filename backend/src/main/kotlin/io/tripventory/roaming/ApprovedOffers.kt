@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.CacheControl
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
+import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
@@ -82,7 +83,7 @@ internal object ApprovedOffers {
 @Service
 class MobileCatalogue(
     private val countries: CountryProfileCatalogue,
-    @Value("\${tripventory.mobile.file:}") file: String,
+    @Value("\${tripventory.mobile.file:}") private val file: String,
     @Value("\${tripventory.mobile.hosts:}") private val hosts: String,
     @Value("\${tripventory.mobile.parameters:}") private val parameters: String,
     @Value("\${tripventory.mobile.destinations:}") private val destinations: String,
@@ -96,7 +97,7 @@ class MobileCatalogue(
 
     fun preview(csv: String): Map<String, Int> {
         val candidate = parse(csv)
-        val before = manifest.getOrNull().orEmpty().associateBy { it.channel to it.offer.id }
+        val before = manifest.rows.associateBy { it.channel to it.offer.id }
         val after = candidate.associateBy { it.channel to it.offer.id }
         return mapOf(
             "added" to (after.keys - before.keys).size,
@@ -106,22 +107,51 @@ class MobileCatalogue(
         )
     }
 
-    private val manifest = runCatching {
-        if (!enabled || file.isBlank()) return@runCatching emptyList()
-        val path = Path.of(file)
-        require(path.isAbsolute && Files.isRegularFile(path) && Files.size(path) <= 1_000_000)
-        parse(Files.readString(path))
+    private data class Snapshot(val state: String, val checked: Long?, val rows: List<OfferRow> = emptyList())
+
+    private fun load(): Snapshot {
+        if (!enabled) return Snapshot("DISABLED", null)
+        if (file.isBlank()) return Snapshot("UNCONFIGURED", null)
+        val now = Instant.now().epochSecond
+        return try {
+            val path = Path.of(file)
+            require(path.isAbsolute && Files.isRegularFile(path))
+            val bytes = Files.newInputStream(path).use { it.readNBytes(1_000_001) }
+            require(bytes.size <= 1_000_000)
+            Snapshot("LOADED", now, parse(bytes.decodeToString(throwOnInvalidSequence = true)))
+        } catch (_: Exception) {
+            // A missing or malformed replacement can be an urgent revocation. Never serve stale links.
+            Snapshot("INVALID", now)
+        }
     }
 
-    fun status() = when {
-        !enabled -> "DISABLED"
-        manifest.isFailure -> "INVALID"
-        manifest.getOrNull().isNullOrEmpty() -> "UNCONFIGURED"
-        else -> "LOADED"
+    @Volatile private var manifest = load()
+
+    @Scheduled(initialDelay = 60_000L, fixedDelay = 60_000L)
+    fun refresh() {
+        if (enabled && file.isNotBlank()) manifest = load()
     }
 
-    fun list(channel: String, now: Long): List<MobileOffer> =
-        manifest.getOrNull().orEmpty().filter { row ->
+    fun status() = manifest.state
+    fun lastCheck() = manifest.checked
+
+    fun report(now: Long): Map<String, Any> {
+        val snapshot = manifest
+        return buildMap {
+            put("state", snapshot.state)
+            snapshot.checked?.let { put("lastCheckEpochSeconds", it) }
+            put("channels", listOf("ANDROID", "IOS", "WEB").associateWith { channel ->
+                snapshot.visible(channel, now).groupBy { it.partner }.mapValues { (_, offers) ->
+                    mapOf("links" to offers.size, "prices" to offers.count { it.priceMinor != null })
+                }
+            })
+        }
+    }
+
+    fun list(channel: String, now: Long) = manifest.visible(channel, now)
+
+    private fun Snapshot.visible(channel: String, now: Long): List<MobileOffer> =
+        rows.filter { row ->
             row.channel == channel && "PL" !in denied && channel !in denied && row.offer.partner !in denied &&
                 row.offer.id !in denied && row.offer.destinations.none(denied::contains)
         }.mapNotNull { it.offer.current(now) }

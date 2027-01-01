@@ -38,4 +38,31 @@ class ApprovedOffersTest {
             assertThrows(IllegalArgumentException::class.java) { read(invalid) }
         }
     }
+
+    @Test fun replacementRevocationAndRecovery(@org.junit.jupiter.api.io.TempDir dir: java.nio.file.Path) {
+        val path = dir.resolve("approved.csv")
+        fun catalogue(enabled: Boolean) = MobileCatalogue(
+            io.tripventory.countryprofile.CountryProfileCatalogue(), path.toString(), hosts.joinToString(","),
+            "AIRALO.PL.WEB=sig,AIRALO.PL.WEB=lang", "AIRALO.PL.WEB/TEST=" + pin(url),
+            "AIRALO.PL.WEB/TEST", enabled, "",
+        )
+        val now = Instant.parse("2027-01-01T00:00:00Z").epochSecond
+        val live = catalogue(true)
+        assertEquals("INVALID", live.status())
+        java.nio.file.Files.writeString(path, ApprovedOffers.header + "\n" + row)
+        val disabled = catalogue(false)
+        disabled.refresh()
+        assertTrue(disabled.list("WEB", now).isEmpty())
+        assertNull(disabled.lastCheck())
+        repeat(2) {
+            live.refresh()
+            assertEquals(1234L, live.list("WEB", now).single().priceMinor)
+            assertNotNull(live.lastCheck())
+            java.nio.file.Files.writeString(path, "invalid")
+            live.refresh()
+            assertTrue(live.list("WEB", now).isEmpty())
+            assertEquals("INVALID", live.status())
+            java.nio.file.Files.writeString(path, ApprovedOffers.header + "\n" + row)
+        }
+    }
 }
