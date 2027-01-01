@@ -190,7 +190,8 @@ internal fun FlightFirstTimeMarks(flight: SavedFlightOption, strings: UiStrings,
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
         }
         if (flight.firstTimeAirport) {
-            Text(strings.text(UiTextAviation.FLIGHT_NEW_AIRPORT), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FlightVisitLabel(strings.text(UiTextAviation.FLIGHT_NEW_AIRPORT), Modifier,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
         }
     }
 }
