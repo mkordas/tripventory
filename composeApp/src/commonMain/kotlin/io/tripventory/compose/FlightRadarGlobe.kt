@@ -168,11 +168,13 @@ internal fun RadarMap(
     var flat by remember { mutableStateOf(false) }
     var full by remember { mutableStateOf(false) }
     val expandFocus = remember { FocusRequester() }
-    var restoreFocus by remember { mutableStateOf(false) }
+    val manager = androidx.compose.ui.platform.LocalFocusManager.current
+    val flatFocus = remember { FocusRequester() }
+    var restoreFocus by remember { mutableStateOf<FocusRequester?>(null) }
     LaunchedEffect(full, flat) {
-        if (!full && !flat && restoreFocus) {
-            expandFocus.requestFocus()
-            restoreFocus = false
+        if (!full && !flat) {
+            restoreFocus?.requestFocus()
+            restoreFocus = null
         }
     }
     Column(Modifier.fillMaxWidth().testTag("radar-map-${focused.first}-${focused.second}"),
@@ -191,11 +193,19 @@ internal fun RadarMap(
         if (ahead.isNotEmpty()) Text(label("ahead") + "  " + ahead.joinToString(" – "), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary)
         if (full) {
-            FlightRouteGlobe(map, description + " · " + position, radarScene = scene) { restoreFocus = true; full = false }
+            FlightRouteGlobe(map, description + " · " + position, radarScene = scene) {
+                manager.clearFocus(force = true)
+                restoreFocus = expandFocus
+                full = false
+            }
         } else if (flat) {
             FlightZoomedRouteMap(map, description + " · " + position, focus = focused,
                 measurement = fix?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
-                heading = scene.aircraft?.headingDegrees, openGlobe = { flat = false })
+                heading = scene.aircraft?.headingDegrees, openGlobe = {
+                    manager.clearFocus(force = true)
+                    restoreFocus = flatFocus
+                    flat = false
+                })
         } else {
             val camera = remember(map, focused) { GlobeCameraState() }
             var mode by remember(camera) { mutableStateOf(GlobeCameraMode.FIT) }
@@ -208,12 +218,18 @@ internal fun RadarMap(
                     Modifier.align(Alignment.TopStart).size(48.dp).testTag("radar-locate")) {
                     Icon(TripventoryIcons.Flight, position, Modifier.graphicsLayer { rotationZ = 45f })
                 }
-                FilledTonalIconButton({ full = true }, Modifier.align(Alignment.TopEnd).size(48.dp).focusRequester(expandFocus).testTag("radar-expand")) {
+                FilledTonalIconButton({
+                    manager.clearFocus(force = true)
+                    full = true
+                }, Modifier.align(Alignment.TopEnd).size(48.dp).focusRequester(expandFocus).testTag("radar-expand")) {
                     Icon(TripventoryIcons.Expand, strings.text("flight.radar_full"))
                 }
                 Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalButton({ flat = true }, Modifier.heightIn(min = 48.dp).testTag("radar-flat")) { Text("2D") }
+                    FilledTonalButton({
+                        manager.clearFocus(force = true)
+                        flat = true
+                    }, Modifier.heightIn(min = 48.dp).focusRequester(flatFocus).testTag("radar-flat")) { Text("2D") }
                     FlightMapZoom("radar-zoom", { if (camera.zoom(it)) mode = GlobeCameraMode.FREE },
                         { mode = GlobeCameraMode.FIT })
                 }

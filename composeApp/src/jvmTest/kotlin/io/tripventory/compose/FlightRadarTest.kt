@@ -168,7 +168,7 @@ class FlightRadarTest {
                     val shots = when (width) {
                         320 -> setOf("closed", "open", "map", "bottom")
                         360 -> setOf("flat", "swap", "uncertain", "no-model", "parked")
-                        390 -> setOf("offline", "cached", "pending", "error", "unknown", "disputed", "old-fix", "closed", "open", "stale-status", "old", "conflict", "history")
+                        390 -> setOf("waiting", "offline", "cached", "pending", "error", "unknown", "disputed", "old-fix", "closed", "open", "stale-status", "old", "conflict", "history")
                         412 -> setOf("open")
                         else -> setOf("open")
                     }
@@ -311,8 +311,12 @@ class FlightRadarTest {
                 disconnected = false
                 session.fail(flight.id)
                 render("error")
-                session.record(flight, FlightDetailTimesDto(radarPending = true))
+                session.manualPending(flight, FlightDetailTimesDto(radarPending = true))
                 render("pending")
+                assertTrue(session.pending(flight.id))
+                assertTrue(nodes().any { node -> node.config.getOrNull(SemanticsProperties.Text)?.any {
+                    it.text == strings.text("flight.radar_pending")
+                } == true })
                 session.record(flight, data.copy(radar = null, rotations = emptyList()))
                 click("pulse-rotation")
                 render("unknown")
@@ -323,7 +327,7 @@ class FlightRadarTest {
             } finally { scene.close() }
         }
         if (report != null) {
-            assertEquals(24, gallery.distinct().size)
+            assertEquals(25, gallery.distinct().size)
             File(report, "index.html").writeText(
                 """<!doctype html><meta charset="utf-8"><title>Aircraft Radar · Compose JVM</title>
                 <style>body{background:#121928;color:white;font:16px system-ui}a{color:#ade}img{max-width:100%}</style>
