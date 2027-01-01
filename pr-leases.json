@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1195": {
-      "owner": "dot-a2349-airport-calendar",
-      "expectedHead": "5e558c5d1065a48f967106c0916bdfbd59b43f4f",
-      "baseHead": "93e17b2c8802dec24bde635588bfb72ccc740742",
-      "leaseUntil": "2027-01-01T23:00:13.169Z"
-    }
-  }
+  "leases": {}
 }
