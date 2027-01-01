@@ -181,13 +181,14 @@ internal fun EntityGeometryMap(
             kotlin.math.abs(it.lon - landmarkAnchor.longitude) <= 0.095
     }
     val revision = catalogue?.snapshotUpdates?.collectAsState()?.value
-    var landmarks by remember(catalogue, landmarkAnchor, entityId, revision) {
+    val languageCode = LocalUiStrings.current.language.code
+    var landmarks by remember(catalogue, landmarkAnchor, entityId, revision, languageCode) {
         mutableStateOf(emptyList<LocalLandmark>())
     }
-    LaunchedEffect(catalogue, landmarkAnchor, entityId, revision) {
+    LaunchedEffect(catalogue, landmarkAnchor, entityId, revision, languageCode) {
         if (catalogue != null && landmarkAnchor != null && entityId != null) {
             landmarks = cancellableRunCatching {
-                nearbyLandmarks(catalogue.all(), landmarkAnchor, entityId)
+                nearbyLandmarks(catalogue.all(), landmarkAnchor, entityId, languageCode)
             }.getOrNull().orEmpty()
         }
     }
@@ -420,7 +421,9 @@ internal fun EntityGeometryMap(
 
 internal data class LocalLandmark(val name: String, val lon: Double, val lat: Double)
 
-internal fun nearbyLandmarks(entries: List<PlaceSnapshotEntryDto>, anchor: UnwrappedPoint, id: String): List<LocalLandmark> =
+internal fun nearbyLandmarks(
+    entries: List<PlaceSnapshotEntryDto>, anchor: UnwrappedPoint, id: String, language: String = "en",
+): List<LocalLandmark> =
     entries.asSequence().filter { it.geoEntityId != id && it.lifecycleStatus == "ACTIVE" &&
         (it.entityType == "ATTRACTION" || it.isCuratedCity) && it.name.isNotBlank() }
         .mapNotNull { entry ->
@@ -429,7 +432,7 @@ internal fun nearbyLandmarks(entries: List<PlaceSnapshotEntryDto>, anchor: Unwra
             if (lat !in -90.0..90.0 || lon !in -180.0..180.0 || kotlin.math.abs(lat - anchor.latitude) > 1.0) return@mapNotNull null
             val unwrapped = lon + 360.0 * kotlin.math.round((anchor.longitude - lon) / 360.0)
             if (kotlin.math.abs(unwrapped - anchor.longitude) > 2.0) return@mapNotNull null
-            LocalLandmark(entry.name, unwrapped, lat)
+            LocalLandmark(entry.explore?.localizedNames?.get(language) ?: entry.name, unwrapped, lat)
         }.sortedBy { kotlin.math.abs(it.lon - anchor.longitude) + kotlin.math.abs(it.lat - anchor.latitude) }
         .take(64).toList()
 
