@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1277": {
+      "owner": "dot-p1277-jackson-arrival",
+      "expectedHead": "4b6f097375894240a7f377622f4d71005641515c",
+      "baseHead": "06b8d20559220c70e7ae1958512dc8223e2e4e28",
+      "leaseUntil": "2027-01-01T17:57:56.551Z"
+    }
+  }
 }
