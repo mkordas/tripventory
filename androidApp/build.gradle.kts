@@ -136,7 +136,7 @@ if (mp4Preview) {
 
 // Keep synthetic device captures alongside the existing Android instrumentation reports.
 val collectRadarStills = tasks.register<Sync>("collectRadarStills") {
-    from(layout.buildDirectory.dir("outputs/connected_android_test_additional_output/debug")) {
+    from(layout.buildDirectory.dir("outputs/connected_android_test_additional_output/debugAndroidTest/connected")) {
         include("**/radar-*.png")
     }
     into(layout.buildDirectory.dir("reports/radar"))
