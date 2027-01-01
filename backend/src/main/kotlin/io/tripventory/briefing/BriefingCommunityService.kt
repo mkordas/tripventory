@@ -144,11 +144,10 @@ class BriefingCommunityService(
     @Transactional
     fun undoLoungeVisit(userId: UUID, visitId: UUID) {
         val accessId = jdbc.query(
-            "SELECT access_id FROM user_lounge_visits WHERE id = ? AND user_id = ?",
+            "DELETE FROM user_lounge_visits WHERE id = ? AND user_id = ? RETURNING access_id",
             { rs, _ -> rs.getObject("access_id", UUID::class.java) },
             visitId, userId,
         ).firstOrNull() ?: throw NotFoundException("Lounge visit not found")
-        jdbc.update("DELETE FROM user_lounge_visits WHERE id = ? AND user_id = ?", visitId, userId)
         jdbc.update(
             "UPDATE user_lounge_access SET visits_used = GREATEST(0, visits_used - 1), updated_at = ? WHERE id = ? AND user_id = ?",
             Timestamp.from(clock.instant()), accessId, userId,
@@ -279,24 +278,20 @@ class BriefingCommunityService(
     fun submitWifiReport(userId: UUID, req: WifiSpeedReportRequestDto): UUID {
         val iata = req.airportIata.trim().uppercase()
         require(iata.matches(Regex("[A-Z0-9]{3}"))) { "Invalid airport IATA" }
-        // Deduplicate external Speedtest results using exact String ID (exceeds 32-bit Int).
-        if (!req.externalProvider.isNullOrBlank() && !req.externalResultId.isNullOrBlank()) {
-            val platform = req.externalPlatform ?: "a"
-            val existing = jdbc.query(
-                """
-                SELECT id FROM wifi_speed_reports
-                WHERE external_provider = ? AND external_platform = ? AND external_result_id = ? AND NOT retracted
-                """.trimIndent(),
-                { rs, _ -> rs.getObject("id", UUID::class.java) },
-                req.externalProvider, platform, req.externalResultId,
-            ).firstOrNull()
-            if (existing != null) throw ConflictException("This Speedtest result has already been submitted")
-        }
+        // Normalize the same identity for validation, persistence and the unique index.
+        val provider = req.externalProvider?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+        val resultId = req.externalResultId?.trim()?.takeIf { it.isNotEmpty() }
+        require((provider == null) == (resultId == null)) { "External provider and result ID must be supplied together" }
+        val platform = if (provider == null) null else req.externalPlatform?.trim()?.lowercase()
+            ?.takeIf { it.isNotEmpty() } ?: "a"
+        require(provider == null || provider.length <= 32) { "External provider too long" }
+        require(platform == null || platform.length <= 16) { "External platform too long" }
+        require(resultId == null || resultId.length <= 64) { "External result ID too long" }
         val id = UUID.randomUUID()
         val now = Timestamp.from(clock.instant())
         val measured = req.measuredAt?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: clock.instant()
         val isOwnerVerified = flags.isOwner(userId.toString())
-        jdbc.update(
+        val inserted = jdbc.update(
             """
             INSERT INTO wifi_speed_reports (
                 id, user_id, airport_iata, network_id, terminal, zone,
@@ -305,6 +300,10 @@ class BriefingCommunityService(
                 manual_override, is_owner_verified, ads_type, login_notes, measured_at, client_mutation_id,
                 moderation_status, version, retracted, created_at, updated_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'APPROVED', 1, FALSE, ?, ?)
+            ON CONFLICT (external_provider, external_platform, external_result_id)
+                WHERE external_provider IS NOT NULL AND external_platform IS NOT NULL
+                  AND external_result_id IS NOT NULL AND NOT retracted
+            DO NOTHING
             """.trimIndent(),
             id, userId, iata, req.networkId.take(120), req.terminal?.take(32), req.zone?.take(32),
             req.downloadMbps?.let { BigDecimal.valueOf(it) }, req.uploadMbps?.let { BigDecimal.valueOf(it) },
@@ -312,10 +311,11 @@ class BriefingCommunityService(
             req.latencyUpMs?.let { BigDecimal.valueOf(it) }, req.jitterMs?.let { BigDecimal.valueOf(it) },
             req.packetLossPct?.let { BigDecimal.valueOf(it) },
             req.isVpn, req.isCellularExcluded,
-            req.externalProvider?.take(32), req.externalPlatform?.take(16), req.externalResultId?.take(64),
+            provider, platform, resultId,
             req.manualOverride, isOwnerVerified, req.adsType?.take(32), req.loginNotes?.take(500),
             Timestamp.from(measured), req.clientMutationId?.take(120), now, now,
         )
+        if (inserted == 0) throw ConflictException("This Speedtest result has already been submitted")
         return id
     }
 

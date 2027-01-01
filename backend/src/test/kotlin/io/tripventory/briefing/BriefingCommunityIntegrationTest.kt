@@ -24,6 +24,9 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.TransactionDefinition
+import org.springframework.transaction.support.TransactionTemplate
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.net.InetSocketAddress
 import java.time.Clock
@@ -31,6 +34,10 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
 
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class])
@@ -38,6 +45,7 @@ import java.util.concurrent.atomic.AtomicInteger
 @Transactional
 class BriefingCommunityIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var transactionManager: PlatformTransactionManager
 
     companion object {
         @JvmStatic
@@ -98,6 +106,79 @@ class BriefingCommunityIntegrationTest {
             assertEquals("INVALID_URL", blocked.status)
         } finally {
             server.stop(0)
+        }
+    }
+
+    @Test
+    fun `omitted Speedtest platform and explicit default share one atomic result identity`() {
+        val user = UUID.randomUUID()
+        val svc = BriefingCommunityService(jdbc, BriefingFeatureFlags(), Clock.systemUTC())
+        val req = WifiSpeedReportRequestDto("KRK", "synthetic", externalProvider = "Speedtest",
+            externalResultId = "98765432109876543210")
+        svc.submitWifiReport(user, req)
+        assertThrows(ConflictException::class.java) { svc.submitWifiReport(user, req) }
+        assertThrows(ConflictException::class.java) {
+            svc.submitWifiReport(UUID.randomUUID(), req.copy(externalProvider = "speedtest", externalPlatform = "a"))
+        }
+        assertEquals(1, svc.getWifiAggregates("KRK").single().reportCount)
+    }
+
+    @Test
+    fun `concurrent undo removes only one visit and cannot decrement another visit`() {
+        val user = UUID.randomUUID()
+        val svc = BriefingCommunityService(jdbc, BriefingFeatureFlags(), Clock.systemUTC())
+        val transactions = TransactionTemplate(transactionManager).apply {
+            propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
+        }
+        lateinit var accessId: UUID
+        lateinit var visitId: UUID
+        transactions.executeWithoutResult {
+            val access = svc.upsertLoungeAccess(user, UserLoungeAccessDto(program = "PRIORITY_PASS", alias = "Synthetic"))
+            accessId = UUID.fromString(access.id!!)
+            val visit = UserLoungeVisitDto(accessId = access.id!!, airportIata = "KRK", branchId = "one", visitedAt = "2027-01-01T10:00:00Z")
+            visitId = UUID.fromString(svc.recordLoungeVisit(user, visit).id!!)
+            svc.recordLoungeVisit(user, visit.copy(branchId = "two"))
+        }
+        val executor = Executors.newSingleThreadExecutor()
+        val started = CountDownLatch(1)
+        val contenderPid = AtomicInteger()
+        try {
+            lateinit var contender: Future<Boolean>
+            transactions.executeWithoutResult {
+                // Both requests target the same row. The second must wait on
+                // the row lock before deleting; the first owns it throughout.
+                jdbc.queryForObject("SELECT id FROM user_lounge_visits WHERE id = ? FOR UPDATE", UUID::class.java, visitId)
+                contender = executor.submit<Boolean> {
+                    try {
+                        transactions.executeWithoutResult {
+                            contenderPid.set(checkNotNull(jdbc.queryForObject("SELECT pg_backend_pid()", Int::class.javaObjectType)))
+                            started.countDown()
+                            svc.undoLoungeVisit(user, visitId)
+                        }
+                        false
+                    } catch (_: io.tripventory.common.NotFoundException) {
+                        true
+                    }
+                }
+                assertTrue(started.await(10, TimeUnit.SECONDS), "Second transaction did not start")
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+                var blocked = false
+                while (System.nanoTime() < deadline) {
+                    if (jdbc.queryForObject("SELECT cardinality(pg_blocking_pids(?)) > 0", Boolean::class.javaObjectType, contenderPid.get()) == true) {
+                        blocked = true
+                        break
+                    }
+                    Thread.sleep(25)
+                }
+                assertTrue(blocked, "Second transaction did not reach the contested row")
+                svc.undoLoungeVisit(user, visitId)
+            }
+            assertTrue(contender.get(10, TimeUnit.SECONDS), "The second undo must reject a deleted row")
+            assertEquals(1, transactions.execute { svc.listLoungeAccess(user).single().visitsUsed })
+        } finally {
+            executor.shutdownNow()
+            executor.awaitTermination(10, TimeUnit.SECONDS)
+            transactions.executeWithoutResult { svc.deleteLoungeAccess(user, accessId) }
         }
     }
 
