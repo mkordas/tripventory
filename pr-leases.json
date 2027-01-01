@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1239": {
-      "owner": "dot-b0012-gps-stop",
-      "expectedHead": "fc132bd7ebf9c3d99703ba52e9ed6be5f4d64b04",
-      "baseHead": "c5f49848befb9ff6a99161c344826ed3b20f658e",
-      "leaseUntil": "2027-01-01T23:26:35.566Z"
-    }
-  }
+  "leases": {}
 }
