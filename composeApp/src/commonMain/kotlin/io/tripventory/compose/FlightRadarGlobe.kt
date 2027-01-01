@@ -6,6 +6,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
@@ -138,29 +140,39 @@ internal fun RadarMap(
     val fixTime = legs.singleOrNull { it.status == "DEPARTED" }?.position?.reportedAt
     val clock = LocalPulseNow.current
     val foreground = rememberMotionAppLifecycle().current
-    val expires = listOfNotNull(fixTime, assignedAt).minOrNull()?.plus(300000L)
-    var expired by remember(expires, foreground) { mutableStateOf(expires == null || clock() >= expires) }
-    LaunchedEffect(expires, foreground) {
-        if (expires != null && foreground.inForeground) {
-            delay((expires - clock()).coerceAtLeast(0L))
-            expired = true
+    // Wake again for the fix if assignment freshness expires first.
+    var measuredNow by remember(fixTime, assignedAt, foreground) { mutableLongStateOf(clock()) }
+    LaunchedEffect(fixTime, assignedAt, foreground) {
+        if (foreground.inForeground) for (deadline in listOfNotNull(fixTime, assignedAt).distinct().sorted()) {
+            delay((deadline + 300000L - clock()).coerceAtLeast(0L))
+            measuredNow = clock()
         }
     }
-    val flying = if (fresh && !expired && foreground.inForeground) currentRadarLeg(legs, now) else null
-    val ahead = if (routeFresh) radarAhead(legs, own, start, now) else emptyList()
+    val at = maxOf(now, measuredNow)
+    val assigned = assignedAt != null && at - assignedAt in 0 until 300000L
+    val flying = if (fresh && assigned && foreground.inForeground) currentRadarLeg(legs, at) else null
+    val ahead = if (routeFresh && assigned) radarAhead(legs, own, start, at) else emptyList()
     val scene = remember(map, focused, flying, code, airspace, ahead) {
         radarGlobeScene(map, focused, flying, code, airspace, ahead)
     }
     val fix = flying?.position
     val position = when {
         fix != null -> label("fix") + "  " + pulseTime(fix.reportedAt, "UTC").takeLast(5) + " UTC  ·  " + flying.number
-        fixTime != null && fixTime <= now && now - fixTime >= 300000 ->
+        fixTime != null && fixTime <= at && at - fixTime >= 300000 ->
             label("old_fix") + "  " + pulseTime(fixTime, zone)
         else -> label("no_fix")
     }
     val description = occurrence + "  ·  " + focused.first + " > " + focused.second
     var flat by remember { mutableStateOf(false) }
     var full by remember { mutableStateOf(false) }
+    val expandFocus = remember { FocusRequester() }
+    var restoreFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(full, flat) {
+        if (!full && !flat && restoreFocus) {
+            expandFocus.requestFocus()
+            restoreFocus = false
+        }
+    }
     Column(Modifier.fillMaxWidth().testTag("radar-map-${focused.first}-${focused.second}"),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(description, style = MaterialTheme.typography.titleSmall)
@@ -170,7 +182,7 @@ internal fun RadarMap(
         if (ahead.isNotEmpty()) Text(label("ahead") + "  " + ahead.joinToString("  >  "), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary)
         if (full) {
-            FlightRouteGlobe(map, description + " · " + position, radarScene = scene) { full = false }
+            FlightRouteGlobe(map, description + " · " + position, radarScene = scene) { restoreFocus = true; full = false }
         } else if (flat) {
             FlightZoomedRouteMap(map, description + " · " + position, focus = focused,
                 measurement = fix?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
@@ -187,7 +199,7 @@ internal fun RadarMap(
                     Modifier.align(Alignment.TopStart).size(48.dp).testTag("radar-locate")) {
                     Icon(TripventoryIcons.Flight, position, Modifier.graphicsLayer { rotationZ = 45f })
                 }
-                FilledTonalIconButton({ full = true }, Modifier.align(Alignment.TopEnd).size(48.dp).testTag("radar-expand")) {
+                FilledTonalIconButton({ full = true }, Modifier.align(Alignment.TopEnd).size(48.dp).focusRequester(expandFocus).testTag("radar-expand")) {
                     Icon(TripventoryIcons.Expand, strings.text("flight.radar_full"))
                 }
                 Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp),

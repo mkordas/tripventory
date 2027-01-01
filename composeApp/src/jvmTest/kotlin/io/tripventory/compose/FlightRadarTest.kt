@@ -215,6 +215,28 @@ class FlightRadarTest {
                         stand = now - 120000, position = null)), 30)
                     render("parked")
                 }
+                if (width == 1024) {
+                    // Two visits to the same route must keep distinct selection and time.
+                    val five = listOf("BIO", "MXP", "BIO", "MXP", "BIO", "MXP").zipWithNext().mapIndexed { i, (from, to) ->
+                        val dep = now - (5 - i) * 7200000L
+                        RadarLegDto("ZZ101", from, to, dep, stand = dep + 5400000, status = "ARRIVED")
+                    }
+                    session.record(flight, data.copy(receivedAtUtc = Instant.fromEpochMilliseconds(now - 2000).toString(),
+                        radar = data.radar!!.copy(legs = five, predecessor = 4, active = null)))
+                    render("five-available")
+                    click("radar-range-5")
+                    render("five-visible")
+                    click("radar-leg-4")
+                    render("repeat-pair")
+                    assertEquals(listOf("radar-leg-4"), selectedRoutes())
+                    assertTrue(nodes().any { node -> node.config.getOrNull(SemanticsProperties.Text)?.any {
+                        it.text.contains("07:35 UTC")
+                    } == true })
+                    click("radar-range-1")
+                    render("one-visible")
+                    assertEquals(listOf("radar-leg-0"), selectedRoutes())
+                    assertFalse(nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-leg-1" })
+                }
                 val stale = data.copy(receivedAtUtc = Instant.fromEpochMilliseconds(now - 1000).toString(),
                     radar = data.radar!!.copy(inbound = false, reason = "STALE", predecessor = null,
                         legs = older + active.copy(updated = now - 23 * 60000)))

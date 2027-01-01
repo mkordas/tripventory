@@ -302,9 +302,9 @@ internal fun PulseRotation(
                             Text(history.size.toString() + if (show) "  -" else "  +")
                         }
                     }
-                    if (show) history.forEach { past ->
+                    if (show) history.forEachIndexed { index, past ->
                         TextButton({ open?.invoke(past.id) }, enabled = open != null, shape = MaterialTheme.shapes.small,
-                            modifier = Modifier.heightIn(min = 48.dp)) {
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("radar-history-row-$index")) {
                             Text(past.flightNumber + " · " + past.routeLabel + " · " + past.scheduledDepartureLocal.orEmpty().take(10),
                                 color = if (open == null) colors.onSurfaceVariant else colors.primary)
                         }
