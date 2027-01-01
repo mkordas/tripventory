@@ -13,7 +13,7 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `mobile revenue reconciles both programmes`() = withFailureArtifact {
         page.setViewportSize(390, 844)
-        reconcile()
+        reconcile(phone = true)
         captureEvidence("mobile-revenue-corrected-phone", stable = true)
     }
 
@@ -21,11 +21,11 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `desktop revenue reconciles both programmes`() = withFailureArtifact {
         page.setViewportSize(1440, 1000)
-        reconcile()
+        reconcile(phone = false)
         captureEvidence("mobile-revenue-corrected-wide", stable = true)
     }
 
-    private fun reconcile() {
+    private fun reconcile(phone: Boolean) {
         val root = "$webBaseUrl/api/v1/admin/reference"
         val panel = File("../backend/src/main/resources/admin/mobile.html").readText()
         var saved = false
@@ -88,6 +88,17 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
         assertThat(rates).containsText("20.00%")
         page.locator("#figures select").selectOption("visits")
         assertThat(rates).containsText("eligible visits")
+        rates.evaluate("e => { document.activeElement.blur(); e.scrollIntoView({block:'end'}) }")
+        check(rates.evaluate("e => e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().bottom <= innerHeight + 1") == true)
+        check(page.locator("#figures").evaluate("e => e.scrollWidth <= e.clientWidth") == true)
+        if (phone) {
+            captureEvidence("mobile-campaign-phone", stable = true)
+        } else {
+            captureEvidence("mobile-campaign-wide", stable = true)
+        }
+        page.locator("#figures [name=eligible]").fill("2000")
+        page.locator("#figures [name=approved]").fill("835")
+        assertThat(rates).containsText("PLN 2.68")
         page.locator("#figures button").click()
         assertThat(rates).containsText("eligible trips   —")
         page.locator("#cohort summary").click()

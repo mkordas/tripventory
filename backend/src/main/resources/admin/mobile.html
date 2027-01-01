@@ -11,9 +11,10 @@ textarea{width:100%;font:14px monospace}button{cursor:pointer;background:#b6c7ff
 button:disabled{opacity:.48;cursor:default}button.danger{background:#ffcbad}
 table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:.65rem;border-bottom:1px solid #35415a}th:first-child,td:first-child{text-align:left}
 output,pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#8ce0c4}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.8rem}
-.metrics input,.metrics select{display:block;width:100%;margin-top:.25rem}
-#rates{margin-top:1rem;font-variant-numeric:tabular-nums}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.8rem}
+.metrics label{min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.metrics input,.metrics select{min-width:0;display:block;width:100%;margin-top:.25rem}
+#rates{scroll-margin-bottom:1rem;margin-top:1rem;font-variant-numeric:tabular-nums}
 summary{cursor:pointer}
 @media(max-width:980px){
   body{margin:1rem auto}h1{font-size:1.55rem}
@@ -49,9 +50,9 @@ summary{cursor:pointer}
 <button id="preview">Preview</button><button id="commit" disabled>Confirm import</button>
 <output id="result" aria-live="polite"></output></section>
 <section><details id="cohort"><summary>Campaign performance</summary>
-<p>Use one mature campaign from a partner report. Count eligible trips or visits before exposure. Leave unknowns blank. These figures stay in this tab and never change settlement.</p>
+<p>Use one settled campaign. Count eligibility before exposure. Leave unknowns blank. Local calculation only.</p>
 <form class="metrics" id="figures" autocomplete="off">
-<label>Audience<select name="audience"><option value="trips">Eligible trips</option><option value="visits">Eligible public visits</option></select></label>
+<label>Audience<select name="audience"><option value="trips">Trips</option><option value="visits">Public visits</option></select></label>
 <label>Eligible total<input name="eligible" inputmode="numeric"></label>
 <label>Impressions<input name="impressions" inputmode="numeric"></label>
 <label>Clicks<input name="clicks" inputmode="numeric"></label>
@@ -66,6 +67,15 @@ summary{cursor:pointer}
 <script>
 'use strict'
 const el = id => document.getElementById(id)
+// Round the exact minor-unit ratio once. Ties round away from zero.
+function decimalRatio(amount, factor, denominator, digits) {
+  const divisor = BigInt(denominator)
+  const scaled = BigInt(Math.abs(amount))*BigInt(factor)
+  const rounded = (2n*scaled+divisor)/(2n*divisor)
+  const raw = rounded.toString().padStart(digits+1,'0')
+  const sign = amount < 0 && rounded !== 0n ? '-' : ''
+  return sign + (digits ? raw.slice(0,-digits)+'.'+raw.slice(-digits) : raw)
+}
 function campaign(values) {
   const count = key => {
     const value = values[key].trim()
@@ -76,16 +86,17 @@ function campaign(values) {
   const eligible = count('eligible'), impressions = count('impressions'), clicks = count('clicks')
   const orders = count('orders'), approved = count('approved'), reversed = count('reversed')
   const currency = values.unit.trim().toUpperCase()
-  const ratio = (a,b) => a === null || !b ? '—' : (100*a/b).toFixed(2)+'%'
+  const ratio = (a,b) => a === null || !b ? '—' : decimalRatio(a,10000,b,2)+'%'
   let perThousand = '—', epc = '—'
   if (approved !== null && reversed !== null && currency) {
     if (!/^[A-Z]{3}$/.test(currency) || (Intl.supportedValuesOf && !Intl.supportedValuesOf('currency').includes(currency))) {
       throw new Error('Enter a valid currency code.')
     }
     const digits = new Intl.NumberFormat('en',{style:'currency',currency}).resolvedOptions().maximumFractionDigits
-    const net = (approved-reversed) / 10**digits
-    if (eligible) perThousand = currency+' '+(net*1000/eligible).toFixed(digits)
-    if (clicks) epc = currency+' '+(net/clicks).toFixed(Math.max(digits,4))
+    const net = approved-reversed
+    const precision = Math.max(digits,4)
+    if (eligible) perThousand = currency+' '+decimalRatio(net,1000,eligible,digits)
+    if (clicks) epc = currency+' '+decimalRatio(net,10**(precision-digits),clicks,precision)
   }
   return ['Net per 1,000 eligible '+values.audience+'   '+perThousand,
     'Earnings per click   '+epc,'CTR   '+ratio(clicks,impressions),'CVR   '+ratio(orders,clicks)].join('\n')
