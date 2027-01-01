@@ -281,29 +281,20 @@ class FlightPulseIntegrationTest {
     @Autowired private lateinit var flights: io.tripventory.aviation.application.FlightActivityRepository
 
     @Test
-    fun coldConcurrentWatchersUseOneHttpPair() {
-        val cfg = PulseConfig().apply {
-            monitoring = true
-            sharedUseApproved = true
-            retentionHours = 2
-            entitlement = true
-            scope = "test-" + UUID.randomUUID().toString().take(12)
-            daily = 100
-            billing = 200
-            background = 60
-            perEndpoint = 50
-            perFlight = 20
-            manual = 10
-            radarBudget = 30
-            radarUnits = 2
-            tierTwoUnits = 2
-            radar = true
-        }
+    fun coldConcurrentWatchersUseOneHttpPair() = coldWatchers(false)
+
+    @Test
+    fun slowLeaderDoesNotHoldFiftyOwners() = coldWatchers(true)
+
+    private fun coldWatchers(slow: Boolean) {
+        val cfg = radarConfig().apply { radar = true }
         val env = MockEnvironment().withProperty("tripventory.flight.aerodatabox.enabled", "true")
         val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
         val start = now.plusSeconds(7200).truncatedTo(ChronoUnit.MINUTES)
         val end = start.plusSeconds(5400)
-        val watchers = listOf(user, otherUser).map { owner ->
+        val owners = listOf(user, otherUser) + List(if (slow) 48 else 0) { UUID.randomUUID() }
+        val watchers = owners.map { owner ->
+            jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT DO NOTHING", owner)
             val id = createTimedFlight(owner, departureInstant = start, arrivalInstant = end)
             val version = store.detail(owner, id, null).segmentVersion
             store.save(owner, id, PulseSaveDto(version, 0, PulsePreferencesDto(enabled = true)))
@@ -312,6 +303,14 @@ class FlightPulseIntegrationTest {
         val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
         val number = java.util.concurrent.atomic.AtomicInteger()
         val registration = java.util.concurrent.atomic.AtomicInteger()
+        val upstream = java.util.concurrent.CountDownLatch(1)
+        val alias = if (slow) UUID.randomUUID().also { jdbc.update("INSERT INTO app_user(id) VALUES (?)", it) } else null
+        val second = alias?.let {
+            val id = createTimedFlight(it, departureInstant = start.plusSeconds(300), arrivalInstant = end.plusSeconds(300))
+            val version = store.detail(it, id, null).segmentVersion
+            store.save(it, id, PulseSaveDto(version, 0, PulsePreferencesDto(enabled = true)))
+            requireNotNull(worker.claim(it, id))
+        }
         server.createContext("/flights/") { exchange ->
             val body = when {
                 exchange.requestURI.path.startsWith("/flights/number/LH1363/") -> {
@@ -322,7 +321,8 @@ class FlightPulseIntegrationTest {
                 }
                 exchange.requestURI.path.startsWith("/flights/reg/SYNTH/") -> {
                     registration.incrementAndGet()
-                    Thread.sleep(250)
+                    upstream.countDown()
+                    Thread.sleep(if (slow) 4300 else 250)
                     """[{"number":"ZZ111","aircraft":{"reg":"SYNTH"},"status":"EnRoute",
                         "location":{"lat":50.1,"lon":12.3,"reportedAtUtc":"${now.minusSeconds(8)}"},
                         "lastUpdatedUtc":"${now.minusSeconds(1380)}","departure":{"airport":{"iata":"FRA"},"scheduledTime":{"utc":"${now.minusSeconds(2000)}"}},
@@ -336,56 +336,167 @@ class FlightPulseIntegrationTest {
         }
         server.start()
         try {
+            val sql = java.util.concurrent.atomic.AtomicInteger()
+            val counted = JdbcTemplate(object : org.springframework.jdbc.datasource.DelegatingDataSource(jdbc.dataSource!!) {
+                override fun getConnection(): java.sql.Connection {
+                    val connection = super.getConnection()
+                    return java.lang.reflect.Proxy.newProxyInstance(javaClass.classLoader, arrayOf(java.sql.Connection::class.java)) { _, method, args ->
+                        if (method.name in setOf("prepareStatement", "createStatement")) sql.incrementAndGet()
+                        try { method.invoke(connection, *args.orEmpty()) }
+                        catch (e: java.lang.reflect.InvocationTargetException) { throw e.targetException }
+                    } as java.sql.Connection
+                }
+            })
+            val manager = org.springframework.jdbc.datasource.DataSourceTransactionManager(counted.dataSource!!)
             val readers = List(2) {
-                val quota = PulseQuota(cfg, jdbc, transactionManager, env)
+                val quota = PulseQuota(cfg, counted, manager, env)
                 val api = fakeAeroDataBoxClient(RestClient.builder().baseUrl("http://127.0.0.1:${server.address.port}").build())
                 api.sharedBudget = quota::reserve
                 val provider = AeroDataBoxDetailTimes(api) { ZoneId.of("Europe/Warsaw") to ZoneId.of("Europe/Berlin") }
-                PulseWorker(jdbc, org.springframework.transaction.support.TransactionTemplate(transactionManager), cfg, quota,
+                PulseWorker(counted, org.springframework.transaction.support.TransactionTemplate(manager), cfg, quota,
                     io.tripventory.aviation.application.FlightDetailTimes(flights, listOf(provider)),
-                    PulseRadar(jdbc, cfg, io.micrometer.core.instrument.simple.SimpleMeterRegistry(), api))
+                    PulseRadar(counted, cfg, io.micrometer.core.instrument.simple.SimpleMeterRegistry(), api))
             }
+            val shared = FlightPulseStore(counted, flights, cfg, PulseQuota(cfg, counted, manager, env))
             val barrier = java.util.concurrent.CyclicBarrier(50)
+            val elapsed = LongArray(50)
             val results = Executors.newFixedThreadPool(50).use { pool ->
-                List(50) { index -> pool.submit<FlightDetailTimesDto> {
-                    val (owner, id) = watchers[index % 2]
+                val calls = List(50) { index -> pool.submit<FlightDetailTimesDto> {
+                    val (owner, id) = watchers[index % watchers.size]
                     barrier.await(20, java.util.concurrent.TimeUnit.SECONDS)
-                    readers[index % 2].manual(owner, id)
-                } }.map { it.get(30, java.util.concurrent.TimeUnit.SECONDS) }
+                    val begin = System.nanoTime()
+                    readers[index % 2].manual(owner, id).also { elapsed[index] = (System.nanoTime() - begin) / 1000000 }
+                } }
+                if (second != null) {
+                    assertTrue(upstream.await(10, java.util.concurrent.TimeUnit.SECONDS))
+                    val api = fakeAeroDataBoxClient(RestClient.builder().baseUrl("http://127.0.0.1:${server.address.port}").build())
+                    val service = PulseRadar(counted, cfg, io.micrometer.core.instrument.simple.SimpleMeterRegistry(), api)
+                    val stamp = Instant.now()
+                    val data = FlightDetailTimesDto(segmentVersion = second.version, registration = "SYN-TH",
+                        scheduledDeparture = start.atZone(ZoneId.of("Europe/Warsaw")).toLocalDateTime().toString(),
+                        providerDepartureUtc = start.toString(), radarMatch = "MATCH", receivedAtUtc = stamp.toString())
+                    val pending = service.enrich(second, data, true, stamp)
+                    assertTrue(pending.radarPending)
+                    assertTrue(readers.last().finish(second, pending)!!.radarPending)
+                    assertTrue(shared.batch(second.owner).flights.single().reading!!.radarPending)
+                }
+                calls.map { it.get(30, java.util.concurrent.TimeUnit.SECONDS) }
             }
             assertEquals(1, number.get())
             assertEquals(1, registration.get())
-            assertEquals(50, results.count { it.radar?.reason == "STALE" && it.forecast == null &&
+            val p95 = elapsed.sorted()[46]
+            val initialSql = sql.get()
+            val after = System.nanoTime()
+            // The fake Direct client enforces 1s between HTTP starts even for the 250ms fixture.
+            val resolved = results.mapIndexed { index, result ->
+                if (!result.radarPending) result else shared.batch(watchers[index % watchers.size].first).flights.single().reading!!
+            }
+            if (second != null) {
+                val row = shared.batch(second.owner).flights.single().reading!!
+                assertFalse(row.radarPending)
+                assertEquals("STALE", row.radar?.reason)
+                readers.last().settlePending()
+                jdbc.update("DELETE FROM pulse_radar_cache WHERE cache_key LIKE ?", "adb:${cfg.scope}:%")
+                assertEquals(row.radar?.legs, shared.batch(second.owner).flights.single().reading?.radar?.legs)
+            }
+            println("SQL before convergence=$initialSql convergenceMs=${(System.nanoTime() - after) / 1000000}")
+            println("Radar slow=$slow SQL(worker+quota+cache)=${sql.get()} p95=$p95 ms leader=${elapsed.max()} ms HTTP=${number.get() + registration.get()}")
+            if (slow) {
+                assertTrue(p95 < 1000)
+                assertEquals(49, results.count { it.radarPending })
+                assertTrue(initialSql < 260)
+            }
+            assertEquals(50, resolved.count { it.radar?.reason == "STALE" && it.forecast == null &&
                 it.radar?.legs?.singleOrNull()?.position?.reportedAt == now.minusSeconds(8).toEpochMilli() })
             assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM pulse_attempt WHERE scope=?", Int::class.java, cfg.scope))
             assertEquals(4, jdbc.queryForObject("SELECT sum(units) FROM pulse_attempt WHERE scope=?", Int::class.java, cfg.scope))
             jdbc.update("UPDATE pulse_occurrence SET valid_until=now()-interval '1 second'")
             val history = store.batch(otherUser).flights.single().reading
             assertEquals("HISTORY", history?.radar?.reason)
-            assertEquals(results.first().radar?.observed, history?.radar?.observed)
+            assertEquals(resolved.first().radar?.observed, history?.radar?.observed)
             assertNull(history?.forecast)
             assertNull(history?.departure)
         } finally { server.stop(0) }
     }
 
+    private fun radarConfig() = PulseConfig().apply {
+        monitoring = true
+        sharedUseApproved = true
+        retentionHours = 2
+        entitlement = true
+        scope = "test-" + UUID.randomUUID().toString().take(12)
+        daily = 100
+        billing = 200
+        background = 60
+        perEndpoint = 50
+        perFlight = 20
+        manual = 10
+        radarBudget = 30
+        radarUnits = 2
+        tierTwoUnits = 2
+    }
+
+    @Test
+    fun loopbackErrorsAndDenialsChargeOnlyAdmittedAttempts() {
+        val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+        val requests = java.util.concurrent.atomic.AtomicInteger()
+        val codes = listOf(401, 403, 429, 503, 200, 408)
+        server.createContext("/flights/reg/") { exchange ->
+            val code = codes[requests.getAndIncrement()]
+            if (code == 429) exchange.responseHeaders.set("Retry-After", "120")
+            if (code == 408) Thread.sleep(1200)
+            exchange.responseHeaders.set("Content-Type", "application/json")
+            try {
+                exchange.sendResponseHeaders(code, 1)
+                exchange.responseBody.use { it.write('{'.code) }
+            } catch (_: java.io.IOException) {
+                check(code == 408) // The timeout fixture deliberately disconnects first.
+            } finally { exchange.close() }
+        }
+        server.start()
+        try {
+            val env = MockEnvironment().withProperty("tripventory.flight.aerodatabox.enabled", "true")
+            val cfg = radarConfig().apply {
+                radar = true
+                radarBudget = 12
+            }
+            val quota = PulseQuota(cfg, jdbc, transactionManager, env)
+            val date = java.time.LocalDate.of(2030, 1, 3)
+            fun failRead(id: UUID, budget: PulseQuota, code: Int) {
+                val clock = AeroDataBoxTestClock(Instant.now())
+                val factory = org.springframework.http.client.SimpleClientHttpRequestFactory().apply {
+                    setReadTimeout(if (code == 408) 300 else 3000)
+                }
+                val api = fakeAeroDataBoxClient(RestClient.builder().requestFactory(factory)
+                    .baseUrl("http://127.0.0.1:${server.address.port}").build(), clock)
+                api.sharedBudget = budget::reserve
+                budget.monitor(id) {
+                    repeat(2) {
+                        assertThrows(io.tripventory.common.ServiceUnavailableException::class.java) {
+                            api.movements("SYNTH", date) {}
+                        }
+                        if (code == 429) clock.advanceSeconds(61)
+                    }
+                }
+            }
+            codes.forEachIndexed { index, code ->
+                failRead(UUID.randomUUID(), quota, code)
+                assertEquals(index + 1, requests.get())
+            }
+            failRead(UUID.randomUUID(), quota, 0)
+            val unavailable = JdbcTemplate(object : org.springframework.jdbc.datasource.AbstractDataSource() {
+                override fun getConnection(): java.sql.Connection = throw java.sql.SQLException("synthetic outage")
+                override fun getConnection(username: String, password: String) = getConnection()
+            })
+            failRead(UUID.randomUUID(), PulseQuota(cfg, unavailable, transactionManager, env), 0)
+            assertEquals(6, requests.get())
+            assertEquals(12, jdbc.queryForObject("SELECT sum(units) FROM pulse_attempt WHERE scope=?", Int::class.java, cfg.scope))
+        } finally { server.stop(0) }
+    }
+
     @Test
     fun numberToRegistrationToSharedReading() {
-        val cfg = PulseConfig().apply {
-            monitoring = true
-            sharedUseApproved = true
-            retentionHours = 2
-            entitlement = true
-            scope = "test-" + UUID.randomUUID().toString().take(12)
-            daily = 100
-            billing = 200
-            background = 60
-            perEndpoint = 50
-            perFlight = 20
-            manual = 10
-            radarBudget = 30
-            radarUnits = 2
-            tierTwoUnits = 2
-        }
+        val cfg = radarConfig()
         val env = MockEnvironment().withProperty("tripventory.flight.aerodatabox.enabled", "true")
         val replicas = List(2) { PulseQuota(cfg, jdbc, transactionManager, env) }
         val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
@@ -441,7 +552,33 @@ class FlightPulseIntegrationTest {
         assertEquals(result.radar, store.detail(user, flight, null).reading?.radar)
         assertEquals(result.radar, reader.manual(user, flight).radar)
         server.verify()
-        jdbc.update("""UPDATE pulse_occurrence SET reading=jsonb_set(reading,'{radar,observed}','0'::jsonb)
+        // The last displayed row is cancelled. Only the indexed arrival proves parking.
+        val parked = result.radar!!.legs.single().copy(status = "ARRIVED", stand = now.minusSeconds(120).toEpochMilli(), position = null)
+        val cancelled = parked.copy(number = "ZZ222", status = "CANCELLED", stand = null, departure = start.minusSeconds(900).toEpochMilli())
+        val prior = result.copy(radar = result.radar!!.copy(legs = listOf(parked, cancelled), active = null, predecessor = 0,
+            observed = now.minusSeconds(600).toEpochMilli()))
+        jdbc.update("UPDATE pulse_occurrence SET valid_until=now(),reading=?::jsonb WHERE occurrence_id=?",
+            pulseJson.encodeToString(prior), occurrence)
+        jdbc.update("DELETE FROM pulse_radar_cache WHERE cache_key LIKE ?", "adb:${cfg.scope}:%")
+        val job = requireNotNull(reader.claim(user, flight))
+        val numberOnly = result.copy(radar = null, rotations = emptyList(), forecast = null)
+        assertEquals(0, radar.enrich(job, numberOnly, true, Instant.now()).radar?.predecessor)
+        server.verify()
+        val swapBuilder = RestClient.builder().baseUrl("https://example.test")
+        val swapServer = MockRestServiceServer.bindTo(swapBuilder).build()
+        swapServer.expect(requestTo("https://example.test/flights/reg/SYNB/$date?dateLocalRole=Both&withLocation=true"))
+            .andRespond(withSuccess("""[{"number":"ZZ222","aircraft":{"reg":"SYN-B"},"status":"Arrived",
+                "lastUpdatedUtc":"$now","departure":{"airport":{"iata":"FRA"},"scheduledTime":{"utc":"${now.minusSeconds(5000)}"}},
+                "arrival":{"airport":{"iata":"KRK"},"scheduledTime":{"utc":"${now.minusSeconds(500)}"}}}]""", MediaType.APPLICATION_JSON))
+        val swapApi = fakeAeroDataBoxClient(swapBuilder.build()).apply { sharedBudget = replicas.first()::reserve }
+        val swapRadar = PulseRadar(jdbc, cfg, io.micrometer.core.instrument.simple.SimpleMeterRegistry(), swapApi)
+        val swapped = replicas.first().monitor(occurrence) {
+            swapRadar.enrich(job, numberOnly.copy(registration = "SYN-B"), true, Instant.now())
+        }
+        assertEquals("ZZ222", swapped.radar?.legs?.single()?.number)
+        swapServer.verify()
+        jdbc.update("""UPDATE pulse_occurrence SET lease_id=NULL,leased_until=NULL,valid_until=now()+interval '1 minute',
+            reading=jsonb_set(reading,'{radar,observed}','0'::jsonb)
             WHERE occurrence_id=?""", occurrence)
         worker.expire()
         val expired = store.detail(user, flight, null).reading
@@ -454,7 +591,7 @@ class FlightPulseIntegrationTest {
                 val quota = replicas[index % 2]
                 quota.monitor(occurrence) { quota.reserve("RADAR", 1) }
             } }
-            assertEquals(4, attempts.count { it.get() })
+            assertEquals(3, attempts.count { it.get() })
         }
         val shifted = UUID.randomUUID()
         jdbc.update("""INSERT INTO pulse_occurrence(occurrence_id,leg_key,departure_at,arrival_at,due_at)
@@ -462,8 +599,30 @@ class FlightPulseIntegrationTest {
             FROM pulse_occurrence WHERE occurrence_id=?""", shifted, occurrence)
         val replica = replicas.first()
         assertFalse(replica.monitor(shifted) { replica.reserve("RADAR", 1) })
+        fun reimport(minutes: Long): UUID {
+            val owner = UUID.randomUUID()
+            jdbc.update("INSERT INTO app_user(id) VALUES (?)", owner)
+            val moved = createTimedFlight(owner, departureInstant = start.plusSeconds(minutes * 60),
+                arrivalInstant = end.plusSeconds(minutes * 60))
+            val v = store.detail(owner, moved, null).segmentVersion
+            store.save(owner, moved, PulseSaveDto(v, 0, PulsePreferencesDto(enabled = true)))
+            return jdbc.queryForObject("SELECT occurrence_id FROM pulse_watch WHERE flight_id=?", UUID::class.java, moved)!!
+        }
+        // All three imports match one exact provider schedule at +8, independent of watch IDs.
+        val matched = result.copy(providerDepartureUtc = start.plusSeconds(480).toString(),
+            scheduledArrival = end.plusSeconds(480).atZone(ZoneId.of("Europe/Berlin")).toLocalDateTime().toString())
+        fun radarDebit(id: UUID, evidence: FlightDetailTimesDto) = replica.monitor(id) {
+            replica.confirmSchedule(evidence)
+            replica.reserve("RADAR", 1)
+        }
+        // The original watch observes the corrected plan without spending another radar unit.
+        replica.monitor(occurrence) { replica.confirmSchedule(matched) }
+        assertFalse(radarDebit(reimport(8), matched))
+        assertFalse(radarDebit(reimport(16), matched))
         assertEquals(10, jdbc.queryForObject("SELECT sum(units) FROM pulse_attempt WHERE scope=? AND operation='RADAR'",
             Int::class.java, cfg.scope))
+        assertTrue(radarDebit(reimport(180), matched.copy(providerDepartureUtc = start.plusSeconds(10800).toString(),
+            scheduledArrival = end.plusSeconds(10800).atZone(ZoneId.of("Europe/Berlin")).toLocalDateTime().toString())))
     }
 
     companion object {

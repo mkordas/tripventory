@@ -43,11 +43,14 @@ fun FlightRadarSmokeHost(widthDp: Int? = null, scenario: String = "inbound") = T
                 turnLow = 30, turnTypical = 35, turnHigh = 40, decisionVersion = 1, predecessor = 0,
                 active = if (parked) null else 0)
             FlightPulseSession(if (scenario == "unknown") listOf(flight) else listOf(flight, past)).apply {
-                if (scenario != "offline") record(flight, FlightDetailTimesDto(
+                hydrated = true
+                if (scenario == "error") fail(flight.id)
+                if (scenario == "pending") record(flight, FlightDetailTimesDto(radarPending = true))
+                if (scenario !in setOf("offline", "disabled", "error", "pending")) record(flight, FlightDetailTimesDto(
                     registration = if (scenario == "swap") "SYN-B" else "SYN-TH", aircraftModel = "A320neo",
                     assignmentChanged = scenario == "swap", assignedAt = now - 60000,
                     receivedAtUtc = "2030-01-03T17:34:00Z",
-                    radar = radar.takeIf { scenario == "inbound" || parked }))
+                    radar = radar.takeIf { scenario in setOf("inbound", "cached") || parked }))
             }
         }
         val airports = remember {
@@ -63,7 +66,7 @@ fun FlightRadarSmokeHost(widthDp: Int? = null, scenario: String = "inbound") = T
             BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                 val native = LocalDensity.current
                 val density = if (widthDp == null) native else Density(constraints.maxWidth.toFloat() / widthDp, native.fontScale)
-                CompositionLocalProvider(LocalPulseNow provides { now }, LocalPulseSession provides session,
+                CompositionLocalProvider(LocalOffline provides (scenario in setOf("offline", "cached")), LocalPulseNow provides { now }, LocalPulseSession provides session,
                     LocalUiStrings provides strings, LocalDensity provides density) {
                     Column(Modifier.fillMaxSize().testTag("radar-test-$scenario").verticalScroll(rememberScrollState()).padding(8.dp)) {
                         PulseRotation(flight, airports, strings, expanded, { expanded = it }, null)

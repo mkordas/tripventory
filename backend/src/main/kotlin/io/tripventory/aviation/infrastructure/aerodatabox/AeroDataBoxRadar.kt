@@ -73,23 +73,31 @@ internal fun rotation(rows: List<RadarLegDto>, origin: String, start: Instant, f
         if (tied.map { it.copy(position = null, fetchedAt = null) }.distinct().size > 1) conflict = true
         val fix = versions.mapNotNull { it.position }.filter { it.reportedAt <= fetched }.maxByOrNull { it.reportedAt }
         newest.copy(position = fix.takeIf { newest.status == "DEPARTED" })
-    }.sortedBy { it.takeoff ?: it.departure }
+    }.sortedBy { it.departure }
     val chain = ordered.filter { it.status != "CANCELLED" }
     val last = chain.lastOrNull()
     val active = chain.filter { it.status == "DEPARTED" }
-    if (active.size > 1 || chain.zipWithNext().any { (a, b) ->
+    val measured = active.singleOrNull()
+    val relevant = if (measured == null) chain else chain.drop((chain.indexOf(measured) - 1).coerceAtLeast(0))
+    if (active.size > 1 || relevant.zipWithNext().any { (a, b) ->
             a.departure == b.departure || a.status == "DEPARTED" && b.status != "SCHEDULED" ||
-                (a.stand ?: a.runway ?: Long.MIN_VALUE) > requireNotNull(b.takeoff ?: b.departure)
+                a.status == "ARRIVED" && b.takeoff != null &&
+                (a.stand ?: a.runway ?: Long.MIN_VALUE) in (requireNotNull(b.takeoff) + 1)..fetched
         }) conflict = true
     val breakAt = chain.zipWithNext().indexOfLast { (a, b) -> a.to != b.from || a.status in setOf("DIVERTED", "RETURNED") }
-    val broken = breakAt >= 0 && (breakAt == chain.size - 2 || chain.take(breakAt + 1).any { it.status == "DEPARTED" })
+    val uncertain = relevant.zipWithNext().any { (a, b) ->
+        b.status == "SCHEDULED" && (a.stand ?: a.runway ?: Long.MIN_VALUE) > requireNotNull(b.departure)
+    } && last?.status == "SCHEDULED"
+    val broken = last?.status != "DEPARTED" && breakAt >= 0 && (breakAt == chain.size - 2 || chain.take(breakAt + 1).any { it.status == "DEPARTED" })
     val stamp = last?.fetchedAt ?: fetched
     val reason = when {
         conflict -> "CONFLICT"
         last == null -> if (ordered.isEmpty()) "EMPTY" else "STATUS"
+        uncertain -> "UNCERTAIN"
         broken || last.to != origin || last.from == origin -> "GAP"
         last.status !in setOf("DEPARTED", "ARRIVED", "SCHEDULED") -> "STATUS"
-        last.updated == null || fetched - requireNotNull(last.updated) !in 0L until 300000L -> "STALE"
+        (last.updated == null || fetched - requireNotNull(last.updated) !in 0L until 300000L) &&
+            !(last.status == "ARRIVED" && last.stand?.let { fetched - it in 0..21600000L } == true) -> "STALE"
         (last.stand ?: last.runway ?: last.scheduledArrival ?: requireNotNull(last.departure)) < fetched - 21600000L -> "HISTORY"
         else -> null
     }

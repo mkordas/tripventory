@@ -74,6 +74,31 @@ class FlightRadarTest {
         assertNull(session[flight])
     }
 
+    @Test fun pendingCanResolveAtTheSameNumberObservation() {
+        val flight = SavedFlightOption("flight", "ZZ102", "MXP – KRK", "PLANNED", departureZone = "Europe/Rome", arrivalZone = "Europe/Warsaw")
+        val session = FlightPulseSession(listOf(flight))
+        val data = FlightDetailTimesDto(segmentVersion = flight.rowVersion, registration = "SYN-TH",
+            receivedAtUtc = "2030-01-03T17:34:00Z", assignmentRevision = 3, radarPending = true)
+        val state = PulseStateDto(flight.id, flight.rowVersion, revision = 4,
+            preferences = PulsePreferencesDto(enabled = true), reading = data)
+        session.applyState(flight, state)
+        val before = session[flight]
+        assertTrue(session.pending(flight.id))
+        val result = data.copy(radarPending = false, radar = AircraftRadarDto("PULSE", 100, emptyList(), false))
+        session.applyBatchRow(flight, state.copy(reading = result), before)
+        session.applyBatchRow(flight, state, before)
+        assertFalse(session.pending(flight.id))
+        assertEquals(result, session[flight]?.detail)
+        session.record(flight, FlightDetailTimesDto(radarPending = true))
+        assertEquals(result, session[flight]?.detail)
+        session.applyState(flight, state.copy(reading = null))
+        assertTrue(session.failed(flight.id))
+        session.applyState(flight, state.copy(revision = 5, preferences = PulsePreferencesDto(), reading = null))
+        assertFalse(session.failed(flight.id))
+        assertFalse(session.pending(flight.id))
+        assertNull(session[flight])
+    }
+
     @Test fun openSelectAndCollapse() {
         kotlinx.coroutines.runBlocking { assertTrue(GlobeGeography.ensureLoaded().isNotEmpty()) }
         // Keep scene creation, pointer dispatch and disposal on the same UI thread.
@@ -94,8 +119,10 @@ class FlightRadarTest {
                 destinationIata = "KRK", scheduledDepartureInstant = Instant.fromEpochMilliseconds(out).toString(),
                 aircraftTypeCode = "A20N")
             val past = flight.copy(id = "past", status = "COMPLETED", actualAircraftRegistration = "SYN-TH",
-                scheduledDepartureLocal = "2024-01-02T09:00", routeLabel = "KRK > MXP")
-            val session = FlightPulseSession(listOf(flight, past))
+                scheduledDepartureLocal = "2024-01-02T09:00", routeLabel = "KRK – MXP")
+            val session = FlightPulseSession(listOf(flight, past, past.copy(id = "duplicate")))
+            assertEquals(past.radarEventKey(), past.copy(id = "duplicate").radarEventKey())
+            var disconnected by mutableStateOf(false)
             val stand = out - (if (width == 320) 25 else 54) * 60000L
             val older = listOf("LIS" to "MAD", "MAD" to "CDG", "CDG" to "BIO").mapIndexed { i, (from, to) ->
                 RadarLegDto("ZZ${98+i}", from, to, now - (4-i)*7200000L, stand = now - (4-i)*7200000L + 5400000, status = "ARRIVED")
@@ -118,7 +145,7 @@ class FlightRadarTest {
             var expanded by mutableStateOf(false)
             val scene = ImageComposeScene(width, if (width == 320) 940 else if (width == 1024) 1000 else 844, density) {
                 TripventoryTheme {
-                    CompositionLocalProvider(LocalPulseNow provides { clock }, LocalPulseSession provides session, LocalUiStrings provides strings, LocalDensity provides density) {
+                    CompositionLocalProvider(LocalOffline provides disconnected, LocalPulseNow provides { clock }, LocalPulseSession provides session, LocalUiStrings provides strings, LocalDensity provides density) {
                         Surface(Modifier.fillMaxSize()) {
                             Column(Modifier.verticalScroll(scroll).padding(8.dp)) {
                                 PulseRotation(flight, airports, strings, expanded, { expanded = it }, null)
@@ -135,7 +162,7 @@ class FlightRadarTest {
                     val shots = when (width) {
                         320 -> setOf("closed", "open", "map", "bottom")
                         360 -> setOf("flat", "swap", "uncertain", "no-model", "parked")
-                        390 -> setOf("closed", "open", "stale-status", "old", "conflict", "history")
+                        390 -> setOf("offline", "cached", "pending", "error", "unknown", "disputed", "old-fix", "closed", "open", "stale-status", "old", "conflict", "history")
                         412 -> setOf("open")
                         else -> setOf("open")
                     }
@@ -159,7 +186,7 @@ class FlightRadarTest {
                 }
                 render("closed")
                 assertTrue(nodes().any { node -> node.config.getOrNull(SemanticsProperties.Text)?.any {
-                    it.text.contains(if (width == 320) "10 min" else "19 min")
+                    it.text.replace('\u00a0', ' ').contains(if (width == 320) "10 min" else "19 min")
                 } == true })
                 click("pulse-rotation")
                 render("open")
@@ -237,6 +264,15 @@ class FlightRadarTest {
                     assertEquals(listOf("radar-leg-0"), selectedRoutes())
                     assertFalse(nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-leg-1" })
                 }
+                if (width == 390) {
+                    disconnected = true
+                    render("cached")
+                    disconnected = false
+                    session.record(flight, data.copy(radar = data.radar!!.copy(legs = older + active.copy(
+                        updated = now, position = active.position!!.copy(reportedAt = now - 300000))),
+                        receivedAtUtc = Instant.fromEpochMilliseconds(now - 3000).toString()))
+                    render("old-fix")
+                }
                 val stale = data.copy(receivedAtUtc = Instant.fromEpochMilliseconds(now - 1000).toString(),
                     radar = data.radar!!.copy(inbound = false, reason = "STALE", predecessor = null,
                         legs = older + active.copy(updated = now - 23 * 60000)))
@@ -264,11 +300,24 @@ class FlightRadarTest {
                     receivedAtUtc = Instant.fromEpochMilliseconds(now + 2).toString()))
                 render("waiting")
                 session.record(flight, null)
+                disconnected = true
                 render("offline")
+                disconnected = false
+                session.fail(flight.id)
+                render("error")
+                session.record(flight, FlightDetailTimesDto(radarPending = true))
+                render("pending")
+                session.record(flight, data.copy(radar = null, rotations = emptyList()))
+                click("pulse-rotation")
+                render("unknown")
+                assertFalse(has("radar-map-MXP-KRK"))
+                session.record(flight, data.copy(radarMatch = "SCHEDULE", receivedAtUtc = Instant.fromEpochMilliseconds(now).toString()))
+                render("disputed")
+                assertFalse(has("radar-locate"))
             } finally { scene.close() }
         }
         if (report != null) {
-            assertEquals(17, gallery.distinct().size)
+            assertEquals(24, gallery.distinct().size)
             File(report, "index.html").writeText(
                 """<!doctype html><meta charset="utf-8"><title>Aircraft Radar · Compose JVM</title>
                 <style>body{background:#121928;color:white;font:16px system-ui}a{color:#ade}img{max-width:100%}</style>

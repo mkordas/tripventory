@@ -156,13 +156,15 @@ internal fun RadarMap(
         radarGlobeScene(map, focused, flying, code, airspace, ahead)
     }
     val fix = flying?.position
+    fun age(stamp: Long) = if (at - stamp < 60000) strings.text("cp.time.now") else strings.text("flight.radar_age", (at - stamp) / 60000L)
     val position = when {
-        fix != null -> label("fix") + "  " + pulseTime(fix.reportedAt, "UTC").takeLast(5) + " UTC  ·  " + flying.number
+        fix != null -> label("fix") + "  " + pulseTime(fix.reportedAt, zone).takeLast(5) + " · " + age(fix.reportedAt) + " · " + flying.number
         fixTime != null && fixTime <= at && at - fixTime >= 300000 ->
-            label("old_fix") + "  " + pulseTime(fixTime, zone)
+            label("old_fix") + "  " + pulseTime(fixTime, zone).takeLast(5) + " · " + age(fixTime)
+        legs.none { it.status == "DEPARTED" } -> ""
         else -> label("no_fix")
     }
-    val description = occurrence + "  ·  " + focused.first + " > " + focused.second
+    val description = occurrence + "  ·  " + focused.first + " – " + focused.second
     var flat by remember { mutableStateOf(false) }
     var full by remember { mutableStateOf(false) }
     val expandFocus = remember { FocusRequester() }
@@ -175,11 +177,18 @@ internal fun RadarMap(
     }
     Column(Modifier.fillMaxWidth().testTag("radar-map-${focused.first}-${focused.second}"),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(description, style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(occurrence, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(focused.first, style = MaterialTheme.typography.titleSmall)
+                Icon(TripventoryIcons.Flight, null, Modifier.size(16.dp).graphicsLayer { rotationZ = 90f })
+                Text(focused.second, style = MaterialTheme.typography.titleSmall)
+            }
+        }
         Text(label("estimate"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(position, Modifier.testTag("radar-position"), style = MaterialTheme.typography.labelLarge,
+        if (position.isNotEmpty()) Text(position, Modifier.testTag("radar-position"), style = MaterialTheme.typography.labelLarge,
             color = if (fix == null) MaterialTheme.colorScheme.onSurfaceVariant else TripventorySemanticColors.onSuccessContainer)
-        if (ahead.isNotEmpty()) Text(label("ahead") + "  " + ahead.joinToString("  >  "), style = MaterialTheme.typography.bodySmall,
+        if (ahead.isNotEmpty()) Text(label("ahead") + "  " + ahead.joinToString(" – "), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary)
         if (full) {
             FlightRouteGlobe(map, description + " · " + position, radarScene = scene) { restoreFocus = true; full = false }
@@ -204,7 +213,7 @@ internal fun RadarMap(
                 }
                 Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalButton({ flat = true }, Modifier.testTag("radar-flat")) { Text("2D") }
+                    FilledTonalButton({ flat = true }, Modifier.heightIn(min = 48.dp).testTag("radar-flat")) { Text("2D") }
                     FlightMapZoom("radar-zoom", { if (camera.zoom(it)) mode = GlobeCameraMode.FREE },
                         { mode = GlobeCameraMode.FIT })
                 }

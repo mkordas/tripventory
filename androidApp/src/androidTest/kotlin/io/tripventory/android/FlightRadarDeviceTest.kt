@@ -18,10 +18,12 @@ class FlightRadarDeviceTest {
 
     @Test fun radarOnCompactAndWidePhones() {
         val state = mutableStateOf(360 to "inbound")
-        rule.setContent { FlightRadarSmokeHost(state.value.first, state.value.second) }
+        rule.setContent { FlightRadarSmokeHost(state.value.first.takeIf { it > 0 }, state.value.second) }
         val output = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")
-        for (width in listOf(360, 412)) {
-            for (scenario in listOf("inbound", "unknown", "swap", "offline", "parked")) {
+        for (width in listOf(360, 412, 0)) {
+            val scenarios = if (width == 0) listOf("inbound", "cached", "disabled", "error", "pending")
+                else listOf("inbound", "unknown", "swap", "offline", "parked")
+            for (scenario in scenarios) {
                 rule.runOnIdle { state.value = width to scenario }
                 val panel = rule.onNodeWithTag("radar-test-$scenario")
                 rule.waitUntil(timeoutMillis = 30_000) { panel.isDisplayed() }
@@ -42,7 +44,15 @@ class FlightRadarDeviceTest {
                         rule.onNodeWithTag("radar-locate").assertDoesNotExist()
                         shot("unknown-open")
                     }
-                    "offline" -> card.assertTextContains("No current data").assertIsNotEnabled()
+                    "offline" -> card.assertTextContains("You’re offline").assertIsNotEnabled()
+                    "disabled" -> card.assertTextContains("Monitoring is off")
+                    "pending" -> card.assertTextContains("Checking the assignment")
+                    "error" -> card.assertTextContains("Couldn’t update aircraft data")
+                    "cached" -> {
+                        card.assertTextContains("You’re offline").performClick()
+                        rule.onNodeWithTag("radar-locate").assertDoesNotExist()
+                        shot("cached-open")
+                    }
                     "swap" -> card.assertTextContains("Aircraft changed")
                 }
                 if (scenario == "inbound" || scenario == "parked") {

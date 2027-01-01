@@ -148,22 +148,21 @@ class FlightPulseStore(
         val args = if (id == null) arrayOf(user) else arrayOf(user, id)
         return jdbc.query(
             """SELECT a.id, a.row_version, w.revision, w.preferences, w.segment_version,
-               o.occurrence_id, o.suspended, o.reading, o.valid_until>now() AS current_reading, clock_timestamp() AS db_now
+               o.occurrence_id, o.suspended, o.reading, $RADAR_COLUMNS, o.valid_until>now() AS current_reading, clock_timestamp() AS db_now
                FROM pulse_watch w JOIN activity a ON w.flight_id=a.id AND a.user_id=w.user_id
                JOIN flight_activity f ON f.activity_id=a.id
                LEFT JOIN pulse_occurrence o ON w.occurrence_id=o.occurrence_id AND w.segment_version=a.row_version
+               $RADAR_JOIN
                WHERE w.user_id=? AND a.deleted_at IS NULL AND f.flight_status='PLANNED' $filter
                ORDER BY f.scheduled_departure_at LIMIT 256""", { rs, _ ->
                 val version = rs.getLong("row_version")
                 val valid = version == rs.getLong("segment_version")
                 val p = if (valid) pulseJson.decodeFromString<PulsePreferencesDto>(rs.getString("preferences")) else PulsePreferencesDto()
-                val reading = rs.getString("reading")?.takeIf { valid && config.storageAllowed && p.enabled }
-                    ?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it).copy(segmentVersion = version)
-                        .project(rs.getTimestamp("db_now").time, config.retentionHours, rs.getBoolean("current_reading")) }
+                val reading = if (valid && config.storageAllowed && p.enabled) rs.authorizedReading(config, version) else null
                 PulseStateDto(rs.getString("id"), version, rs.getLong("revision"), p,
                     (budget.available || config.feedAvailable) && (!p.enabled || rs.getObject("occurrence_id") != null), config.sends, reading,
                     suspended = rs.getBoolean("suspended"))
-            }, *args)
+            }, config.scope, *args)
     }
 
     fun batch(user: UUID) = PulseBatchDto(rows(user, null))

@@ -10,12 +10,13 @@ import java.sql.Timestamp
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.*
 import io.tripventory.shared.flight.registrationKey
 
 internal data class PulseLease(
     val occurrence: UUID, val lease: UUID, val owner: UUID, val flight: UUID, val version: Long,
     val watch: Long, val departure: Instant, val arrival: Instant, val failures: Int,
-    val origin: String? = null,
+    val origin: String? = null, val originZone: String? = null,
 )
 
 internal fun nextPulseCheck(now: Instant, departure: Instant, arrival: Instant, gate: String?, failures: Int): Instant? {
@@ -43,46 +44,74 @@ class PulseWorker(
 ) {
     internal fun claim(owner: UUID? = null, flight: UUID? = null): PulseLease? = jdbc.query(
         """WITH job AS (SELECT o.occurrence_id, pick.* FROM pulse_occurrence o CROSS JOIN LATERAL
-           (SELECT w.user_id,w.flight_id,w.segment_version,w.revision AS watch $ACTIVE AND (?::uuid IS NULL OR (w.user_id=? AND w.flight_id=?)) LIMIT 1) pick
+           (SELECT w.user_id,w.flight_id,w.segment_version,w.revision AS watch,f.scheduled_departure_zone AS zone $ACTIVE AND (?::uuid IS NULL OR (w.user_id=? AND w.flight_id=?)) LIMIT 1) pick
            WHERE (?::uuid IS NOT NULL OR (NOT o.suspended AND o.due_at<=now())) AND (o.leased_until IS NULL OR o.leased_until<=now())
            AND o.departure_at<=now()+interval '24 hours' AND o.arrival_at>now()-interval '30 minutes'
            AND (o.valid_until IS NULL OR o.valid_until<=now())
            ORDER BY o.due_at LIMIT 1 FOR UPDATE OF o SKIP LOCKED)
            UPDATE pulse_occurrence o SET lease_id=?,leased_until=now()+interval '3 minutes' FROM job
-           WHERE o.occurrence_id=job.occurrence_id RETURNING o.*,job.user_id,job.flight_id,job.segment_version,job.watch""",
+           WHERE o.occurrence_id=job.occurrence_id RETURNING o.*,job.user_id,job.flight_id,job.segment_version,job.watch,job.zone""",
         { rs, _ -> PulseLease(rs.getObject("occurrence_id", UUID::class.java), rs.getObject("lease_id", UUID::class.java),
             rs.getObject("user_id", UUID::class.java), rs.getObject("flight_id", UUID::class.java),
             rs.getLong("segment_version"), rs.getLong("watch"), rs.getTimestamp("departure_at").toInstant(),
-            rs.getTimestamp("arrival_at").toInstant(), rs.getInt("failures"), rs.getString("leg_key").substringAfter("|").substringBefore("|")) }, owner, owner, flight, owner, UUID.randomUUID()).singleOrNull()
+            rs.getTimestamp("arrival_at").toInstant(), rs.getInt("failures"), rs.getString("leg_key").substringAfter("|").substringBefore("|"),
+            rs.getString("zone")) }, owner, owner, flight, owner, UUID.randomUUID()).singleOrNull()
+
+    private val followers = ConcurrentHashMap<UUID, CompletableFuture<Unit>>()
+
+    // At most one short, connection-free wait between probes per replica and occurrence.
+    // The future carries no passenger data. Every waiter rechecks its own access on return.
+    private fun awaitPublication(id: UUID, deadline: Long) {
+        val signal = CompletableFuture<Unit>()
+        val existing = followers.putIfAbsent(id, signal)
+        try {
+            if (existing != null) {
+                existing.get(deadline - System.nanoTime(), TimeUnit.NANOSECONDS)
+            } else {
+                while (deadline - System.nanoTime() > 75000000L) {
+                    Thread.sleep(75)
+                    if (jdbc.queryForObject("""SELECT EXISTS(SELECT 1 FROM pulse_occurrence
+                        WHERE occurrence_id=? AND leased_until>now())""", Boolean::class.java, id) != true) break
+                }
+            }
+        } catch (_: TimeoutException) {
+            // The batch projection will pick up a later publication.
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        } finally {
+            if (existing == null) {
+                signal.complete(Unit)
+                followers.remove(id, signal)
+            }
+        }
+    }
+
+    private data class Snapshot(val value: FlightDetailTimesDto?, val valid: Boolean, val busy: Boolean, val id: UUID)
 
     fun manual(owner: UUID, flight: UUID): FlightDetailTimesDto {
         if (!config.storageAllowed) return times.refresh(owner, flight)
-        fun snapshot() = jdbc.query("""SELECT o.reading::text, w.segment_version, o.valid_until>now() AS valid,
-            o.leased_until>now() AS busy, clock_timestamp() AS db_now
+        val deadline = System.nanoTime() + 750000000L
+        fun snapshot() = jdbc.query("""SELECT o.reading, w.segment_version, o.valid_until>now() AS current_reading,
+            o.occurrence_id, $RADAR_COLUMNS, clock_timestamp() AS db_now
             FROM pulse_occurrence o JOIN pulse_watch w USING(occurrence_id)
             JOIN activity a ON a.id=w.flight_id AND a.user_id=w.user_id
             JOIN flight_activity f ON f.activity_id=a.id
+            $RADAR_JOIN
             WHERE w.enabled AND w.user_id=? AND w.flight_id=? AND w.segment_version=a.row_version
             AND a.deleted_at IS NULL AND f.flight_status='PLANNED' AND o.departure_at<=now()+interval '24 hours'
             AND o.arrival_at>now()-interval '30 minutes'""", { rs, _ ->
-            val value = rs.getString(1)?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) }
-                ?.copy(segmentVersion = rs.getLong(2))
-                ?.project(rs.getTimestamp("db_now").time, config.retentionHours, rs.getBoolean("valid"))
-            Triple(value, rs.getBoolean("valid"), rs.getBoolean("busy"))
-        }, owner, flight).singleOrNull()
+            Snapshot(rs.authorizedReading(config, rs.getLong(2)), rs.getBoolean("current_reading"),
+                rs.getBoolean("busy"), rs.getObject("occurrence_id", UUID::class.java))
+        }, config.scope, owner, flight).singleOrNull()
         val state = snapshot() ?: return times.refresh(owner, flight)
-        if (state.second && state.first != null) return requireNotNull(state.first)
-        val job = claim(owner, flight) ?: run {
-            // The owner publishes once. Never wait with a borrowed JDBC connection or call HTTP as a follower.
-            for (attempt in 1..40) {
-                val row = snapshot() ?: return FlightDetailTimesDto()
-                if (row.second || !row.third) return row.first ?: FlightDetailTimesDto()
-                Thread.sleep(100)
-            }
-            return FlightDetailTimesDto(radarPending = true)
+        if (state.valid && state.value != null) return state.value
+        val job = if (state.busy) null else claim(owner, flight)
+        if (job == null) {
+            awaitPublication(state.id, deadline)
+            return snapshot()?.value ?: FlightDetailTimesDto()
         }
         val data = if (budget.available) refresh(job, true) else times.refresh(owner, flight)
-        return finish(job, data) ?: snapshot()?.first ?: FlightDetailTimesDto()
+        return finish(job, data) ?: snapshot()?.value ?: FlightDetailTimesDto()
     }
 
     private fun refresh(job: PulseLease, manual: Boolean): FlightDetailTimesDto? =
@@ -90,6 +119,7 @@ class PulseWorker(
             if (!current(job)) return@monitor null
             val data = times.refresh(job.owner, job.flight)
             if (!current(job)) return@monitor null
+            budget.confirmSchedule(data)
             radar.enrich(job, data, manual, Instant.now())
         }
 
@@ -102,12 +132,34 @@ class PulseWorker(
     @Scheduled(fixedDelay = 60000, initialDelay = 60000)
     fun poll() {
         if (!budget.available) return
+        if (config.radarEnabled) settlePending()
         repeat(4) {
             val job = claim() ?: return
             val result = try {
                 refresh(job, false)
             } catch (_: io.tripventory.common.NotFoundException) { null }
             finish(job, result)
+        }
+    }
+
+    // Retain a completed cross-occurrence lookup for history after the public cache expires.
+    // The existing worker scans only pending rows. Publication is fenced by revision and access.
+    internal fun settlePending() {
+        val completed = jdbc.query("""SELECT o.occurrence_id, o.revision, o.reading, true AS current_reading,
+            clock_timestamp() AS db_now, $RADAR_COLUMNS FROM pulse_occurrence o $RADAR_JOIN
+            WHERE o.reading->>'radarPending'='true' AND o.valid_until>now() AND o.lease_id IS NULL
+            AND r.movements IS NOT NULL AND EXISTS (SELECT 1 $ACTIVE) LIMIT 128""", { rs, _ ->
+            val resolved = rs.authorizedReading(config, 0)
+            if (resolved == null || resolved.radarPending || resolved.radar?.legs.isNullOrEmpty()) null
+            else Triple(rs.getObject("occurrence_id", UUID::class.java), rs.getLong("revision"), resolved)
+        }, config.scope)
+        for ((id, revision, value) in completed.filterNotNull()) {
+            val radar = requireNotNull(value.radar)
+            val oldest = minOf(radar.observed, radar.legs.mapNotNull { it.fetchedAt }.minOrNull() ?: radar.observed)
+            val stored = value.copy(segmentVersion = null, radar = radar.copy(historyUntil = oldest + config.retentionHours * 3600000L))
+            jdbc.update("""UPDATE pulse_occurrence o SET reading=?::jsonb WHERE occurrence_id=? AND revision=?
+                AND o.lease_id IS NULL AND o.valid_until>now() AND o.reading->>'radarPending'='true'
+                AND EXISTS (SELECT 1 $ACTIVE)""", pulseJson.encodeToString(stored), id, revision)
         }
     }
 
@@ -216,6 +268,7 @@ class PulseWorker(
         jdbc.update("DELETE FROM pulse_radar_cache WHERE expires_at<=now()")
         jdbc.update("DELETE FROM pulse_delivery WHERE expires_at<=now()")
         jdbc.update("DELETE FROM pulse_device WHERE expires_at<=now() OR session_id IN (SELECT id FROM auth_session WHERE revoked_at IS NOT NULL)")
+        jdbc.update("DELETE FROM pulse_schedule_match WHERE matched_at<now()-interval '745 hours'")
         jdbc.update("DELETE FROM pulse_attempt WHERE attempted_at<now()-interval '745 hours'")
         val hours = if (config.storageAllowed) config.retentionHours else 0
         jdbc.update("DELETE FROM pulse_change WHERE occurred_at<=now()-? * interval '1 hour'", hours)

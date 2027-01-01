@@ -41,7 +41,7 @@ class PulseRadar(
                 return data.copy(radar = previous, rotations = prior.rotations,
                     forecast = prior.forecast?.takeIf { data.revisedDepartureUtc == prior.revisedDepartureUtc })
             }
-            val arrived = previous.inbound && previous.legs.lastOrNull()?.let {
+            val arrived = previous.inbound && previous.inboundLeg()?.let {
                 it.status == "ARRIVED" && it.stand != null
             } == true
             if (arrived || age < 300000 || (previous.source != "PULSE" && !manual && age < 3600000))
@@ -51,17 +51,18 @@ class PulseRadar(
         if (!manual && previous != null && previous.source != "PULSE" && job.departure > now.plusSeconds(5400)) return data.copy(radar = previous)
         var abandoned = false
         val current = read(job, client, tail, date) { abandoned = true }
-            ?: return if (abandoned) FlightDetailTimesDto(radarPending = true) else data
+            ?: return if (abandoned) data.copy(radarPending = true) else data
         // The matched provider time may precede the imported departure after a timetable correction.
         val cutoff = minOf(job.departure, data.providerDepartureUtc?.let(Instant::parse) ?: job.departure)
         var result = rotation(current.second, origin, cutoff, current.first)
-        if (result.reason in setOf("EMPTY", "GAP", "STATUS") && data.scheduledDeparture!!.substring(11, 13).toInt() < 6) {
-            read(job, client, tail, date.minusDays(1))?.let {
+        if (job.originZone != null && result.needsPreviousDate(date, java.time.ZoneId.of(job.originZone), now)) {
+            read(job, client, tail, date.minusDays(1)) { abandoned = true }?.let {
                 result = rotation(it.second + current.second, origin, cutoff, maxOf(it.first, current.first))
             }
         }
+        if (abandoned) return data.copy(radarPending = true)
         count(result.reason ?: "matched")
-        return data.withRotation(result, job.departure, origin, Instant.now(), config.turns)
+        return data.withRotation(result, job.departure, origin, maxOf(now, Instant.ofEpochMilli(result.observed)), config.turns)
     }
 
     private fun read(job: PulseLease, api: AeroDataBoxClient, tail: String, date: LocalDate, abandoned: () -> Unit = {}): Pair<Long, List<RadarLegDto>>? {
@@ -73,17 +74,6 @@ class PulseRadar(
             lease=excluded.lease,expires_at=excluded.expires_at,movements=NULL,fetched_at=NULL
             WHERE pulse_radar_cache.expires_at<=clock_timestamp()""", key, token)
         if (claimed == 0) {
-            // Wait outside any transaction. Cache and consent are checked again on every pass.
-            for (retry in 1..301) {
-                val waiting = jdbc.queryForObject("""SELECT EXISTS(SELECT 1 FROM pulse_radar_cache
-                    WHERE cache_key=? AND lease IS NOT NULL AND expires_at>now())""", Boolean::class.java, key)
-                if (waiting != true) break
-                if (jdbc.queryForObject("""SELECT EXISTS(SELECT 1 FROM pulse_occurrence o WHERE
-                        o.occurrence_id=? AND o.lease_id=? AND o.leased_until>now() AND EXISTS(SELECT 1 $ACTIVE
-                        AND w.user_id=? AND w.flight_id=? AND w.revision=? AND w.segment_version=?))""",
-                        Boolean::class.java, job.occurrence, job.lease, job.owner, job.flight, job.watch, job.version) != true) return null
-                Thread.sleep(500)
-            }
             val hit = jdbc.query("""SELECT fetched_at,movements::text FROM pulse_radar_cache
                 WHERE cache_key=? AND lease IS NULL AND movements IS NOT NULL AND expires_at>now()""",
                 { rs, _ -> rs.getTimestamp(1).time to pulseJson.decodeFromString<List<RadarLegDto>>(rs.getString(2)) },
@@ -136,7 +126,7 @@ class RadarTurn {
 internal fun FlightDetailTimesDto.withRotation(
     result: AircraftRadarDto, start: Instant, origin: String, now: Instant, cohorts: List<RadarTurn>,
 ): FlightDetailTimesDto {
-    val leg = result.predecessor?.let(result.legs::getOrNull) ?: result.legs.lastOrNull()
+    val leg = result.inboundLeg()
     val stand = leg?.stand
     if (!result.usableForForecast(now.toEpochMilli()) || !result.inbound || stand == null || registration == null || leg.to != origin ||
         now.toEpochMilli() - result.observed !in 0 until 300000L) return copy(radar = result)
@@ -178,9 +168,9 @@ internal fun FlightDetailTimesDto.keepFeedHistory(
     return copy(radar = evidence.copy(legs = history, inbound = false, reason = "HISTORY", turnLow = null, turnTypical = null, turnHigh = null, predecessor = null))
 }
 
-private fun AircraftRadarDto.usableForForecast(now: Long) = legs.none { leg ->
-    leg.status == "DEPARTED" && listOfNotNull(leg.updated, leg.position?.reportedAt).any { now - it !in 0 until 300000L }
-}
+private fun AircraftRadarDto.usableForForecast(now: Long) = inboundLeg()?.let { leg ->
+    leg.updated?.let { now - it in 0 until 300000L } ?: (decisionVersion == 0 || source == "PULSE")
+} ?: (decisionVersion == 0 || source == "PULSE")
 
 /** Never give a previous client expired operational fields in a freshly stamped reading. */
 internal fun FlightDetailTimesDto.project(now: Long, hours: Int, valid: Boolean): FlightDetailTimesDto? {
@@ -205,4 +195,52 @@ internal fun FlightDetailTimesDto.project(now: Long, hours: Int, valid: Boolean)
     val recent = evidence == null && radar == null || evidence != null && evidence.usableForForecast(now) && now - evidence.observed in 0 until 300000L
     return copy(radar = evidence, rotations = if (recent) rotations else emptyList(),
         forecast = forecast?.takeIf { recent && now - it.issued in 0 until 300000L })
+}
+
+// Both already covers arrivals on the local departure date. Only fill a missing
+// overnight connection inside the operational lookback, never extend a known chain for display.
+private fun AircraftRadarDto.missingConnection() = reason in setOf("EMPTY", "STATUS", "GAP") &&
+    active == null && legs.none { it.status in setOf("ARRIVED", "DEPARTED", "SCHEDULED") }
+
+internal fun AircraftRadarDto.needsPreviousDate(date: LocalDate, zone: java.time.ZoneId, now: Instant): Boolean =
+    missingConnection() && now.minusSeconds(21600) < date.atStartOfDay(zone).toInstant()
+
+// Project the shared public cache through the same authorized row as detail/batch.
+// Never copy a leader's private DTO, or fetch from the provider on this read path.
+internal const val RADAR_COLUMNS = """o.leased_until>now() AS busy, o.departure_at,
+    split_part(o.leg_key,'|',2) AS origin, r.fetched_at, r.movements, r.lease AS radar_lease,
+    y.fetched_at AS yesterday_at, y.movements AS yesterday, y.lease AS yesterday_lease"""
+internal const val RADAR_JOIN = """LEFT JOIN pulse_radar_cache r ON o.reading->>'radarPending'='true'
+    AND r.cache_key='adb:'||?||':'||translate(upper(o.reading->>'registration'),' -','')||':'||
+        left(o.reading->>'scheduledDeparture',10)||':both:location' AND r.expires_at>now()
+    LEFT JOIN pulse_radar_cache y ON r.movements IS NOT NULL AND y.expires_at>now()
+    AND y.cache_key=replace(r.cache_key,':'||left(o.reading->>'scheduledDeparture',10)||':both:',
+        ':'||to_char(left(o.reading->>'scheduledDeparture',10)::date-1,'YYYY-MM-DD')||':both:')"""
+
+internal fun java.sql.ResultSet.authorizedReading(config: PulseConfig, version: Long): FlightDetailTimesDto? {
+    val now = getTimestamp("db_now").toInstant()
+    val valid = getBoolean("current_reading")
+    val stored = getString("reading")?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) }
+        ?.copy(segmentVersion = version)
+    val reading = stored?.project(now.toEpochMilli(), config.retentionHours, valid)
+    if (getBoolean("busy")) return (reading ?: FlightDetailTimesDto(segmentVersion = version)).copy(radarPending = true)
+    if (reading?.radarPending != true) return reading
+    val cleared = reading.copy(radarPending = false)
+    if (!config.radarEnabled || !valid) return cleared
+    if (getObject("radar_lease") != null) return reading
+    val fetched = getTimestamp("fetched_at")?.time ?: return cleared
+    val rows = getString("movements")?.let { pulseJson.decodeFromString<List<RadarLegDto>>(it) } ?: return cleared
+    val start = getTimestamp("departure_at").toInstant()
+    val cutoff = minOf(start, reading.providerDepartureUtc?.let(Instant::parse) ?: start)
+    val origin = getString("origin")
+    var result = rotation(rows, origin, cutoff, fetched)
+    if (result.missingConnection()) {
+        if (getObject("yesterday_lease") != null) return reading
+        getString("yesterday")?.let {
+            result = rotation(pulseJson.decodeFromString<List<RadarLegDto>>(it) + rows, origin, cutoff,
+                maxOf(getTimestamp("yesterday_at").time, fetched))
+        }
+    }
+    if (result.legs.isEmpty() && cleared.radar != null) return cleared
+    return cleared.withRotation(result, start, origin, now, if (reading.assignmentChanged) emptyList() else config.turns)
 }

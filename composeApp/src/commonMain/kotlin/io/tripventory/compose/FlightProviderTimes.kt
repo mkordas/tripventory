@@ -37,20 +37,13 @@ internal fun FlightProviderTimes(
         val consent = session?.states?.get(flight.id)?.revision
         var times by remember(consent) { mutableStateOf<FlightDetailTimesDto?>(null) }
         val reading = session?.get(flight)
-        var waiting by remember(consent, reading?.received) { mutableStateOf(false) }
+        val waiting = session?.pending(flight.id) == true
         var loading by remember { mutableStateOf(false) }
         var unavailable by remember(consent, reading?.received) { mutableStateOf(false) }
         val changes = reading?.changes.orEmpty()
         val now = pulseClock()
         val watched = session?.states?.get(flight.id)
         val clock = LocalPulseNow.current
-        androidx.compose.runtime.LaunchedEffect(waiting, consent) {
-            if (waiting) {
-                kotlinx.coroutines.delay(60_000L)
-                waiting = false
-                unavailable = session?.get(flight)?.fresh(clock()) != true
-            }
-        }
         val data = times?.takeIf {
             if (watched?.preferences?.enabled == true) reading?.accepts(it) == true && reading.detail?.radar == it.radar
             else reading == null || reading.accepts(it)
@@ -74,8 +67,9 @@ internal fun FlightProviderTimes(
                     style = MaterialTheme.typography.titleLarge)
             }
             val caption = when {
-                waiting && reading?.fresh(now) != true -> strings.text("flight.radar_pending")
-                unavailable || data != null && flight.status == "PLANNED" && age == null -> strings.text(UiTextAviation.PULSE_UNAVAILABLE)
+                LocalOffline.current -> strings.text("flight.radar_offline")
+                waiting -> strings.text("flight.radar_pending")
+                session?.failed(flight.id) == true || unavailable || data != null && flight.status == "PLANNED" && age == null -> strings.text(UiTextAviation.PULSE_UNAVAILABLE)
                 reading != null && reading.fresh(now) && data == null ->
                     strings.text(UiTextAviation.PULSE_AGE, (now - reading.received) / 60_000)
                 age != null -> strings.text(UiTextAviation.PULSE_AGE, age)
@@ -83,9 +77,8 @@ internal fun FlightProviderTimes(
                 else -> strings.text(UiTextAviation.PULSE_MANUAL)
             }
             Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(enabled = !loading, modifier = Modifier.testTag("pulse-refresh"), onClick = {
+            TextButton(enabled = !loading && !waiting && !LocalOffline.current, modifier = Modifier.testTag("pulse-refresh"), onClick = {
                 if (loading || !canRead()) return@TextButton
-                waiting = false
                 loading = true
                 scope.launch {
                     try {
@@ -93,8 +86,6 @@ internal fun FlightProviderTimes(
                         ensureActive()
                         if (!canRead()) return@launch
                         if (session?.states?.get(flight.id)?.revision != consent) return@launch
-                        waiting = result?.radarPending == true
-                        if (waiting) return@launch
                         val version = result?.segmentVersion
                         if (version != null && version != flight.rowVersion) {
                             if (version > flight.rowVersion) {
@@ -104,16 +95,22 @@ internal fun FlightProviderTimes(
                             }
                             return@launch
                         }
+                        if (result?.radarPending == true && session != null) {
+                            session.manualPending(flight, result)
+                            times = null
+                            unavailable = false
+                            return@launch
+                        }
                         val next = result?.takeIf { it.scheduledDeparture != null }
                         val stamp = next?.receivedAtUtc?.let(::parseInstantMillis)
-                        val at = kotlin.time.Clock.System.now().toEpochMilliseconds()
+                        val at = clock()
                         val latest = listOfNotNull(received, reading?.received).maxOrNull()
                         if (stamp != null && latest != null && stamp < latest) return@launch
                         if (next != null && stamp != null && reading?.accepts(next) == false) return@launch
                         if (stamp != null && stamp == received && data != next) return@launch
                         unavailable = next == null || flight.status == "PLANNED" &&
                             (stamp == null || stamp > at || at - stamp >= 300_000)
-                        if (!unavailable) {
+                        if (unavailable) session?.fail(flight.id) else {
                             session?.record(flight, next)
                             times = next
                         }
@@ -122,6 +119,8 @@ internal fun FlightProviderTimes(
                     } catch (_: Exception) {
                         ensureActive()
                         if (!canRead()) return@launch
+                        if (session?.states?.get(flight.id)?.revision != consent) return@launch
+                        session?.fail(flight.id)
                         unavailable = true
                     } finally {
                         loading = false
@@ -137,7 +136,9 @@ internal fun FlightProviderTimes(
             }
         }
         if (data != null && !unavailable && (flight.status != "PLANNED" || age != null && age < 5)) {
-            FlightProviderTimePanel(data, strings) {
+            val display = if (flight.disputes(data)) data.copy(registration = null, aircraftModel = null,
+                photo = null, modeS = null) else data
+            FlightProviderTimePanel(display, strings) {
                 if (!canRead()) null else api.flightMedians(flight.id)?.takeIf { canRead() && it.delaysAvailable }?.delays
             }
         }

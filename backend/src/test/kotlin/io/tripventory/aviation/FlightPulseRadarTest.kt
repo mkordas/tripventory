@@ -29,7 +29,7 @@ class FlightPulseRadarTest {
         var at = departure.minusSeconds(21600)
         val stamp = at.toEpochMilli()
         val leg = RadarLegDto("ZZ123", "BIO", "MXP", stamp - 3600000, scheduledArrival = stamp + 600000,
-            stand = stamp + 600000, status = "DEPARTED", updated = stamp,
+            stand = departure.toEpochMilli() + 600000, status = "DEPARTED", updated = stamp,
             position = RadarPositionDto(44.0, 3.0, stamp - 300000))
         val decision = rotation(listOf(leg), "MXP", departure, stamp)
         val data = FlightDetailTimesDto(registration = "SYN-TH", assignedAt = stamp,
@@ -46,7 +46,12 @@ class FlightPulseRadarTest {
             high = 40
         }
         val value = data.withRotation(decision, departure, "MXP", at, listOf(turn))
-        assertTrue(value.rotations.isEmpty())
+        assertTrue(value.rotations.isNotEmpty())
+        assertNotNull(value.project(stamp + 299000, 7, true)?.forecast)
+        assertNull(value.project(stamp + 300000, 7, true)?.forecast)
+        val stale = leg.copy(updated = stamp - 300000, position = leg.position?.copy(reportedAt = stamp))
+        assertNull(data.withRotation(decision.copy(legs = listOf(stale)), departure, "MXP", at, listOf(turn)).forecast)
+        assertNull(data.withRotation(decision.copy(predecessor = null), departure, "MXP", at, listOf(turn)).forecast)
         val noFix = decision.copy(legs = listOf(leg.copy(position = null)))
         assertTrue(data.withRotation(noFix, departure, "MXP", at, listOf(turn)).rotations.isNotEmpty())
         turn.sample = 29
@@ -86,8 +91,38 @@ class FlightPulseRadarTest {
             start.minusSeconds(index * 7200L).toEpochMilli(), status = "DEPARTED", updated = fetched)
         fun radar(vararg rows: RadarLegDto) = rotation(rows.toList(), "MXP", start, fetched)
         assertEquals("EMPTY", radar().reason)
+        val date = java.time.LocalDate.parse("2030-10-27")
+        val zone = java.time.ZoneId.of("Europe/Rome")
+        val early = date.atTime(6, 10).atZone(zone).toInstant()
+        val check = early.minusSeconds(7200)
+        assertTrue(radar().needsPreviousDate(date, zone, check))
+        assertFalse(radar().needsPreviousDate(date, zone, early))
+        assertFalse(radar(leg(1)).needsPreviousDate(date, zone, check))
+        val arrival = date.minusDays(1).atTime(23, 55).atZone(zone).toInstant().toEpochMilli()
+        val previous = leg(2).copy(departure = arrival - 3600000, stand = arrival, status = "ARRIVED",
+            updated = arrival, fetchedAt = check.toEpochMilli() - 500)
+        val crossing = leg(1).copy(departure = arrival - 120000, stand = arrival + 3600000, status = "ARRIVED",
+            updated = check.toEpochMilli(), fetchedAt = check.toEpochMilli())
+        val both = rotation(listOf(crossing, crossing), "MXP", early, check.toEpochMilli())
+        assertFalse(both.needsPreviousDate(date, zone, check))
+        assertEquals(listOf(crossing), both.legs)
+        val overnight = rotation(listOf(previous), "MXP", early, check.toEpochMilli())
+        assertEquals(previous.fetchedAt, overnight.observed)
+        assertTrue(overnight.inbound)
         assertEquals("EMPTY", radar(leg(0), leg(-1), leg(25)).reason)
         assertEquals(1, radar(leg(1), leg(1)).legs.size)
+        val current = leg(2).copy(to = "FRA", stand = start.minusSeconds(600).toEpochMilli())
+        val onward = leg(1).copy(from = "FRA", status = "SCHEDULED")
+        val delayed = radar(current, onward)
+        assertEquals("UNCERTAIN", delayed.reason)
+        assertEquals(0, delayed.active)
+        assertEquals("UNCERTAIN", radar(current.copy(takeoff = fetched - 1000), onward).reason)
+        assertNull(delayed.predecessor)
+        assertEquals("CONFLICT", radar(current.copy(status = "ARRIVED", stand = fetched - 1),
+            onward.copy(takeoff = fetched - 1000, status = "DEPARTED")).reason)
+        val parked = radar(leg(2).copy(status = "ARRIVED", stand = fetched - 600000),
+            onward.copy(status = "CANCELLED"))
+        assertEquals(0, parked.predecessor)
         val rows = radar(*(1..8).map(::leg).toTypedArray())
         assertEquals((5 downTo 1).map(::leg), rows.legs)
         assertFalse(rows.inbound)

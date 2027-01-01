@@ -20,9 +20,30 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
     var hydrated by mutableStateOf(false)
     val states = mutableStateMapOf<String, PulseStateDto>()
 
+    private val waiting = mutableStateMapOf<String, kotlin.time.TimeMark>()
+    private val errors = mutableStateMapOf<String, Boolean>()
+
+    fun pending(id: String) = errors[id] != true && waiting[id]?.elapsedNow()?.inWholeMilliseconds?.let { it < 15000 } == true
+    fun failed(id: String) = errors[id] == true || (id in waiting && !pending(id))
+    fun retrySoon(): Boolean {
+        waiting.keys.filterNot(::pending).forEach { errors[it] = true }
+        return waiting.keys.any(::pending)
+    }
+
+    fun manualPending(flight: SavedFlightOption, data: FlightDetailTimesDto) {
+        waiting.remove(flight.id)
+        errors.remove(flight.id)
+        record(flight, data)
+        saved++
+    }
+    fun fail(id: String) {
+        waiting.remove(id)
+        errors[id] = true
+    }
+
     fun applyBatchRow(flight: SavedFlightOption, state: PulseStateDto, atRequest: PulseReading?) {
         // An empty response has no observation clock. Never let it erase a later manual refresh.
-        if (state.preferences.enabled && state.reading == null && get(flight) !== atRequest) return
+        if (state.preferences.enabled && (state.reading == null || state.reading?.radarPending == true) && get(flight) !== atRequest) return
         applyState(flight, state)
     }
 
@@ -34,6 +55,12 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
         val incoming = state.reading
         if (state.preferences.enabled && incoming != null && current != null &&
             incoming.assignmentRevision < (current.detail?.assignmentRevision ?: 0)) return
+        if (state.preferences.enabled && state.revision == prior?.revision && incoming == null && flight.id in waiting) {
+            fail(flight.id)
+        } else if (state.revision != prior?.revision || !state.preferences.enabled) {
+            waiting.remove(flight.id)
+            errors.remove(flight.id)
+        }
         states[flight.id] = state
         if (!state.preferences.enabled) {
             if (prior?.preferences?.enabled == true) byFlight.remove(flight.id)
@@ -70,16 +97,28 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
         val version = data?.segmentVersion
         if (version != null && version != flight.rowVersion) {
             // A newer server version invalidates this screen even before history reloads.
-            if (version > flight.rowVersion) byFlight.remove(flight.id)
+            if (version > flight.rowVersion) {
+                waiting.remove(flight.id)
+                errors.remove(flight.id)
+                byFlight.remove(flight.id)
+            }
             return
         }
         val received = (data?.observedAtUtc ?: data?.receivedAtUtc)?.let(::parseInstantMillis)
+        val prior = get(flight)
+        if (received != null && prior != null && received < prior.received) return
+        if (data?.radarPending == true) {
+            waiting.getOrPut(flight.id) { kotlin.time.TimeSource.Monotonic.markNow() }
+            if (received == null) return
+        } else {
+            waiting.remove(flight.id)
+            errors.remove(flight.id)
+        }
         if (data == null || received == null) {
             byFlight.remove(flight.id)
             return
         }
-        val prior = get(flight)
-        if (prior != null && (received <= prior.received ||
+        if (prior != null && (received == prior.received && !(prior.detail?.radarPending == true && !data.radarPending) ||
                 (prior.detail?.assignmentRevision ?: 0) > data.assignmentRevision)) return
         if (data.departure?.let { it.iata != flight.originIata } == true ||
             data.arrival?.let { it.iata != flight.destinationIata } == true) return
@@ -131,7 +170,11 @@ internal fun rememberPulseSession(account: String, allowed: Boolean, history: Li
     val session = remember(account, allowed, history, pending, api) {
         if (allowed && !pending) FlightPulseSession(history, api) else null
     }
-    LaunchedEffect(session, session?.saved) {
+    val offline = LocalOffline.current
+    val foreground = io.tripventory.compose.motion.rememberMotionAppLifecycle().current
+    LaunchedEffect(session, session?.saved, offline, foreground) {
+        if (offline || !foreground.inForeground) return@LaunchedEffect
+        var pause = 400L
         if (session != null && history.none { it.status == "PLANNED" }) session.hydrated = true
         if (session != null && history.any { it.status == "PLANNED" }) {
             val flights = history.associateBy { it.id }
@@ -139,8 +182,13 @@ internal fun rememberPulseSession(account: String, allowed: Boolean, history: Li
                 val revisions = session.states.mapValues { it.value.revision }
                 val before = flights.mapValues { session[it.value] }
                 val batch = try {
-                    api?.pulseBatch() ?: return@LaunchedEffect
-                } catch (e: CancellationException) { throw e } catch (_: Exception) { break }
+                    if (api == null) return@LaunchedEffect
+                    kotlinx.coroutines.withTimeoutOrNull(10000L) { api.pulseBatch() } ?: error("Pulse batch timeout")
+                } catch (e: CancellationException) { throw e } catch (_: Exception) {
+                    if (!session.retrySoon()) break
+                    kotlinx.coroutines.delay(1500L)
+                    continue
+                }
                 val rows = batch.flights.associateBy { it.flightId }
                 for ((id,revision) in revisions) {
                     if (rows[id] == null && session.states[id]?.revision == revision &&
@@ -153,8 +201,14 @@ internal fun rememberPulseSession(account: String, allowed: Boolean, history: Li
                     flights[state.flightId]?.let { session.applyBatchRow(it, state, before[it.id]) }
                 }
                 session.hydrated = true
-                if (rows.values.none { it.preferences.enabled && it.monitoringAvailable }) break
-                kotlinx.coroutines.delay(60_000L)
+                if (session.retrySoon()) {
+                    kotlinx.coroutines.delay(pause)
+                    pause = minOf(pause * 2, 2000L)
+                } else {
+                    if (rows.values.none { it.preferences.enabled && it.monitoringAvailable }) break
+                    kotlinx.coroutines.delay(60_000L)
+                    pause = 400L
+                }
             }
         }
     }

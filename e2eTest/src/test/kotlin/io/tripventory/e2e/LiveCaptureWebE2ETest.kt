@@ -342,7 +342,9 @@ class LiveCaptureWebE2ETest : WebE2ESupport() {
         createCircleWithConsents("Upcoming Friends", "UPCOMING")
         val flightId = seedLiveWindowPlannedFlight()
 
-        page.navigate("$webBaseUrl/#/flights/$flightId")
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#pulse-next").clickComposeInMainList()
+        page.waitForURL("**/#/flights/$flightId")
         page.locator("#flight-detail-header").waitFor()
         assertThat(page.locator("#flight-status-pill")).hasText("SCHEDULED")
 

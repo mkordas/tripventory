@@ -66,7 +66,7 @@ internal fun NextPulseFlight(history: List<SavedFlightOption>, strings: UiString
 internal fun FlightPulseSummary(flight: SavedFlightOption, history: List<SavedFlightOption>?, strings: UiStrings) {
     val outcome = remember(flight) { flight.pulseOutcome() }
     val reading = LocalPulseSession.current?.get(flight)
-    val tail = if (reading != null && reading.fresh(pulseClock())) reading.registration?.trim()?.uppercase() else null
+    val tail = if (reading != null && reading.fresh(pulseClock()) && !flight.disputes(reading.detail)) reading.registration?.trim()?.uppercase() else null
     // The existing potential card owns aircraft types and country previews.
     val preview = remember(history, tail) {
         history?.let { io.tripventory.shared.flight.newFleetTail(it, tail) }
