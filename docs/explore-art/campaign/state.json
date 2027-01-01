@@ -29,7 +29,7 @@
   "ownerReview": {
     "interval": 449,
     "unit": "new drawings",
-    "pending": 411,
+    "pending": 449,
     "queue": [
       {
         "ticket": "TV-865",
@@ -550,6 +550,54 @@
           "unesco-412",
           "unesco-585",
           "unesco-415"
+        ]
+      },
+      {
+        "ticket": "TV-879",
+        "shard": "unesco-cultural/26",
+        "artworkCommit": "f9fbd3fd1f5a594bdafa4defa21cfcfe31258f99",
+        "evidenceCommit": "a082f3f947badd3642d2648ec93ca49f77e71a49",
+        "revision": 1,
+        "newDrawings": 38,
+        "artKeys": [
+          "unesco-416",
+          "unesco-676",
+          "unesco-895",
+          "unesco-792",
+          "unesco-862",
+          "unesco-482",
+          "unesco-815",
+          "unesco-1136",
+          "unesco-411",
+          "unesco-791",
+          "unesco-1352",
+          "unesco-1274",
+          "unesco-714",
+          "unesco-1534",
+          "sight-teotihuacan",
+          "unesco-1704",
+          "unesco-1236",
+          "unesco-613",
+          "unesco-135",
+          "unesco-1582",
+          "unesco-366",
+          "unesco-1624",
+          "unesco-330",
+          "unesco-273",
+          "unesco-500",
+          "unesco-1016",
+          "sight-nazca-lines",
+          "unesco-548",
+          "unesco-1269",
+          "unesco-648",
+          "unesco-675",
+          "unesco-940",
+          "unesco-1680",
+          "unesco-1464",
+          "unesco-747",
+          "unesco-1612",
+          "unesco-986",
+          "unesco-658"
         ]
       }
     ],
