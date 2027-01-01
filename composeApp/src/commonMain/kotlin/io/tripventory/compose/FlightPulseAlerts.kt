@@ -21,15 +21,16 @@ internal fun PulseSettings(
     deadlines: List<PulseDeadlineDto>?, valid: Boolean,
 ) {
     val api = session.api ?: return
+    val epoch = session.accessEpoch
     val state = session.states[flight.id]
     val scope = rememberCoroutineScope()
-    var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    var attempt by remember { mutableIntStateOf(0) }
-    var pages by remember { mutableStateOf<List<PulseChangeDto>>(emptyList()) }
-    var more by remember { mutableStateOf(false) }
+    var busy by remember(epoch) { mutableStateOf(false) }
+    var failed by remember(epoch) { mutableStateOf(false) }
+    var attempt by remember(epoch) { mutableIntStateOf(0) }
+    var pages by remember(epoch) { mutableStateOf<List<PulseChangeDto>>(emptyList()) }
+    var more by remember(epoch) { mutableStateOf(false) }
     suspend fun sync(request: PulseSaveDto? = null, before: Long? = null) {
-        if (busy) return
+        if (busy || session.accessEpoch != epoch) return
         busy = true
         failed = false
         try {
@@ -40,7 +41,9 @@ internal fun PulseSettings(
             if (request?.preferences?.alerts == true && state?.preferences?.alerts != true) {
                 check(FlightPulseDevice.subscribe(api, strings.language.code))
             }
+            if (session.accessEpoch != epoch) return
             val result = checkNotNull(if (request == null) api.pulseDetail(flight.id, before) else api.savePulse(flight.id, request))
+            if (session.accessEpoch != epoch) return
             check(result.segmentVersion == flight.rowVersion && result.flightId == flight.id)
             session.applyState(flight, result)
             if (request != null) session.saved++
