@@ -47,7 +47,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 35 | TV-874 | unesco-cultural/21 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-874.md) |
 | 36 | TV-875 | unesco-cultural/22 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-875.md) |
 | 37 | TV-876 | unesco-cultural/23 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-876.md) |
-| 38 | TV-877 | unesco-cultural/24 | 39 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-877.md) |
+| 38 | TV-877 | unesco-cultural/24 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-877.md) |
 | 39 | TV-878 | unesco-cultural/25 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 40 | TV-879 | unesco-cultural/26 | 39 | 1 | 1 | 1 | 1 | Pending |
 
@@ -564,4 +564,11 @@ The diagonal Pueblo Bonito plan separates Chaco from other stepped terraces. The
 
 ## TV-877
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/8a7373893e1bc786eda80cc24be1af53c3b67d24) adds 39 drawings with 95 source citations. Queued for combined G5 review.
+
+- [app](38/app.png) · [comparison-1](38/comparison-1.png) · [comparison-2](38/comparison-2.png) · [comparison-3](38/comparison-3.png) · [dark-1](38/dark-1.png) · [dark-2](38/dark-2.png) · [dark-3](38/dark-3.png) · [detail](38/detail.png) · [map](38/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/24) cover 40 blind answers. The first reviewer matched 38 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/24/contact-sheet.png) has SHA-256 `4f1c386abdaca19dc8b71a7ed8bcc60856c1907dad3cc796504005624d4c50e9`. The preview uses 50,594 bytes plus a 929-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 1390 keys and opens 163 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv877-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Cerro Rico’s summit notch and the dark Corcovado pedestal passed repeat inspection. G4 first identified St Peter’s Basilica instead of the Vatican City UNESCO listing. A new aerial view of St Peter’s Square, framed by the colonnades around the obelisk and both fountains, passed independent factual and blind motif reviews. The first attempt remains in the history. Two overlapping Gradle writers conflicted on binary test output. The isolated rerun passed. Reviewed JVM markers and details for Cueva de las Manos, Tiwanaku, Brasília and Rapa Nui. All 37 earlier shards passed.
