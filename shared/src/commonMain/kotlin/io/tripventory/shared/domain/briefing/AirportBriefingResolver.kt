@@ -179,7 +179,8 @@ object LiquidsSecurityResolver {
 object TerminalTransferResolver {
     /**
      * Computes directional worst-case transfer time X to [targetTerminal] from all other active terminals.
-     * Uses upper bound (maxMinutes + maxWaitMinutes without double counting when maxMinutes already includes wait).
+     * Only an explicitly verified all-in [TerminalTransferDto.maxMinutes] is an upper bound.
+     * A typical ride duration or service frequency is not a worst-case passenger transfer time.
      * Never infers symmetry or invents missing upper bounds.
      */
     fun computeToTarget(
@@ -206,7 +207,7 @@ object TerminalTransferResolver {
                 unavailable.add(origin)
                 continue
             }
-            val bestUpper = active.mapNotNull { it.maxMinutes ?: it.typicalMinutes }.minOrNull()
+            val bestUpper = active.mapNotNull { it.maxMinutes }.minOrNull()
             perOrigin[origin] = bestUpper
             if (bestUpper == null) unavailable.add(origin)
         }

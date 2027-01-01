@@ -129,6 +129,20 @@ class AirportBriefingResolverTest {
     }
 
     @Test
+    fun typicalRideAndWaitCannotInventWorstCaseTerminalTransfer() {
+        // Actual BCN source gives a 14-minute ride and up-to-10-minute shuttle frequency.
+        // Baggage, walking and security may make the total much longer.
+        val route = TerminalTransferDto(fromTerminal = "t2", toTerminal = "t1", scenario = "PRE_CHECKIN",
+            typicalMinutes = 14, maxWaitMinutes = 10, frequencyDayMin = 7, frequencyNightMin = 10, status = "ACTIVE")
+        val unavailable = TerminalTransferResolver.computeToTarget(listOf(route), listOf("t1", "t2"), "t1")
+        assertNull(unavailable.maxOtherTerminalMinutes)
+        assertEquals(listOf("t2"), unavailable.unavailableOrigins)
+        assertEquals("transfer.warning.unavailable", unavailable.alertTextKey)
+        val verified = TerminalTransferResolver.computeToTarget(listOf(route.copy(maxMinutes = 50)), listOf("t1", "t2"), "t1")
+        assertEquals(50, verified.maxOtherTerminalMinutes)
+    }
+
+    @Test
     fun baggage100ReportFixtureAndPrivacyGate() {
         val reports = buildList {
             repeat(15) { add(RawBaggageReport("u$it", "d${it % 12}", "2027-01-0${(it % 6) + 1}", TriStateCheck.YES, TriStateCheck.YES)) }

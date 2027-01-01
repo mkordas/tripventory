@@ -10,8 +10,8 @@
     },
     {
       "id": "t2",
-      "name": "Terminal 2",
-      "active": true
+      "name": "Terminal 2 (closed to flights)",
+      "active": false
     },
     {
       "id": "t3",
@@ -179,10 +179,28 @@
     },
     {
       "id": "ev-fra-transfer",
-      "url": "https://www.frankfurt-airport.com/de/anreise-parken/tipps-und-infos/Transfer-Parkbereich-Terminal.html",
+      "url": "https://www.frankfurt-airport.com/en/transport-and-parking/tips-and-information/from-parking-areas-to-terminals.html",
       "publisher": "Frankfurt Airport (Fraport)",
-      "locator": "SkyLine T1-T3 (~8 min, 04:00-23:00 / night bus) & free 24/7 T1-T2 bus every 20 min",
-      "sourceLanguage": "de",
+      "locator": "SkyLine stations at T1 level 3 and directly outside T3; travel takes about 8 min. T2 Holiday Parking East shuttle is a parking transfer only.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-fra-terminal2-closed",
+      "url": "https://www.frankfurt-airport.com/en/at-the-airport/orientation/airport-map.html",
+      "publisher": "Frankfurt Airport (Fraport)",
+      "locator": "Current airport map: T1 and T3 handle flights; T2 is closed.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-fra-skyline-hours",
+      "url": "https://www.frankfurt-airport.com/en/flights-and-transfer/terminal-3.html",
+      "publisher": "Frankfurt Airport (Fraport)",
+      "locator": "SkyLine operating hours 04:00–23:00; shuttle bus outside these hours.",
+      "sourceLanguage": "en",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
     }
@@ -270,6 +288,20 @@
         "rail_to_city"
       ],
       "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t2"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "TERMINAL_TRANSFER"
+      ],
+      "status": "EXPLICIT_NO",
+      "notes": "Terminal 2 is closed to flights. Its remaining shuttle to T1 serves Holiday Parking East, not a passenger-terminal connection."
     }
   ],
   "terminalTransfers": [
@@ -278,14 +310,15 @@
       "toTerminal": "t3",
       "scenario": "TRANSIT",
       "mode": "PEOPLE_MOVER",
-      "boardingPoint": "T1 station Level 3",
+      "boardingPoint": "T1 SkyLine station, level 3",
       "typicalMinutes": 8,
       "nightWindowLocal": "23:00-04:00 (shuttle bus replacement)",
       "freeOfCharge": true,
       "status": "ACTIVE",
-      "notesEn": "SkyLine connects Terminal 1 (Level 3) and Terminal 3 in ~8 min (04:00–23:00); night shuttle bus operates 23:00–04:00.",
+      "notesEn": "SkyLine links T1 and T3 in around 8 minutes from 04:00 to 23:00; a shuttle bus replaces the train overnight. This is a ride time, not an all-in transfer guarantee.",
       "evidenceIds": [
-        "ev-fra-transfer"
+        "ev-fra-transfer",
+        "ev-fra-skyline-hours"
       ]
     },
     {
@@ -293,44 +326,15 @@
       "toTerminal": "t1",
       "scenario": "TRANSIT",
       "mode": "PEOPLE_MOVER",
-      "boardingPoint": "T1 station Level 3",
+      "boardingPoint": "SkyLine station directly outside the Terminal 3 building",
       "typicalMinutes": 8,
       "nightWindowLocal": "23:00-04:00 (shuttle bus replacement)",
       "freeOfCharge": true,
       "status": "ACTIVE",
-      "notesEn": "SkyLine connects Terminal 1 (Level 3) and Terminal 3 in ~8 min (04:00–23:00); night shuttle bus operates 23:00–04:00.",
+      "notesEn": "SkyLine links T1 and T3 in around 8 minutes from 04:00 to 23:00; a shuttle bus replaces the train overnight. This is a ride time, not an all-in transfer guarantee.",
       "evidenceIds": [
-        "ev-fra-transfer"
-      ]
-    },
-    {
-      "fromTerminal": "t1",
-      "toTerminal": "t2",
-      "scenario": "PRE_CHECKIN",
-      "mode": "SHUTTLE_BUS",
-      "boardingPoint": "T1 stop P29 Medical Center (Arrivals level)",
-      "frequencyDayMin": 20,
-      "frequencyNightMin": 20,
-      "freeOfCharge": true,
-      "status": "ACTIVE",
-      "notesEn": "Free 24/7 shuttle bus operates every 20 min between T1 (P29 Medical Center Arrivals) and T2.",
-      "evidenceIds": [
-        "ev-fra-transfer"
-      ]
-    },
-    {
-      "fromTerminal": "t2",
-      "toTerminal": "t1",
-      "scenario": "PRE_CHECKIN",
-      "mode": "SHUTTLE_BUS",
-      "boardingPoint": "T1 stop P29 Medical Center (Arrivals level)",
-      "frequencyDayMin": 20,
-      "frequencyNightMin": 20,
-      "freeOfCharge": true,
-      "status": "ACTIVE",
-      "notesEn": "Free 24/7 shuttle bus operates every 20 min between T1 (P29 Medical Center Arrivals) and T2.",
-      "evidenceIds": [
-        "ev-fra-transfer"
+        "ev-fra-transfer",
+        "ev-fra-skyline-hours"
       ]
     }
   ]

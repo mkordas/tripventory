@@ -13,11 +13,9 @@
     {
       "id": "p-svg-water-airside",
       "terminal": "t1",
-      "gateOrLandmark": "Airside water refill points (terminal-wide Avinor policy)",
       "flow": "MIXED",
       "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN",
-      "officialMapUrl": "https://www.avinor.no/en/airport/bergen/flight-times/flight-info/?flightid=wf630-bgo-tos-20260921",
       "airportId": "580dcdbf-fe08-39d8-a274-1c010b06dac4"
     }
   ],
@@ -51,13 +49,21 @@
     },
     {
       "id": "ev-svg-avinor-ops",
-      "url": "https://www.avinor.no/en/airport/bergen/flight-times/flight-info/?flightid=wf630-bgo-tos-20260921",
+      "url": "https://www.avinor.no/en/practical-info/travel-with-children/",
       "publisher": "Avinor AS",
-      "locator": "Network-wide Avinor notice: free 4h Wi-Fi SSID 'AIRPORT' & free water bottle refill at all Avinor airports",
+      "locator": "Operator-wide guidance: refill an empty bottle at multiple locations in the terminal after security; specific airport fountain locations not stated.",
       "sourceLanguage": "en",
       "verifiedOn": "2027-01-01",
-      "reviewDue": "2027-04-01",
-      "validFrom": "2026-09-21"
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-svg-avinor-wifi",
+      "url": "https://www.avinor.no/en/practical-info/wifi/",
+      "publisher": "Avinor AS",
+      "locator": "Operator-wide wireless internet: AIRPORT network, 4 hours free, log in again for more time.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -109,7 +115,7 @@
       "loginStepsEn": "Select the wireless network \"AIRPORT\" (free for 4 hours at all Avinor airports).",
       "adsType": "UNKNOWN",
       "evidenceIds": [
-        "ev-svg-avinor-ops"
+        "ev-svg-avinor-wifi"
       ]
     }
   ]

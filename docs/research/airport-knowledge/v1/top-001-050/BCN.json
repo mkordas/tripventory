@@ -170,10 +170,10 @@
     },
     {
       "id": "ev-bcn-bustransit",
-      "url": "https://www.aena.es/doc/detalleprensa/bcn-lanzaderas-t2c-200312.pdf",
+      "url": "https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/free-transport-between-terminals.html",
       "publisher": "Aena",
-      "locator": "Free Bustransit shuttle loop T2B Intermodal - T2C - T1 (6-7 min day / 25 min night)",
-      "sourceLanguage": "es",
+      "locator": "Current terminal shuttle: 5 min 08:00–20:00; 7 min 05:00–08:00 and 20:00–00:00; 10 min 00:00–05:00. T1→T2 B/C 10 min; T2→T1 14 min.",
+      "sourceLanguage": "en",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
     },
@@ -182,6 +182,15 @@
       "url": "https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/wi-fi.html",
       "publisher": "Aena",
       "locator": "Airport Free Wifi Aena (free email guest login)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-bcn-connecting",
+      "url": "https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/connecting-flights.html",
+      "publisher": "Aena",
+      "locator": "Terminal-changing passengers follow Free Bus Shuttle signs after exit and pass through security at departure terminal.",
       "sourceLanguage": "en",
       "verifiedOn": "2027-01-01",
       "reviewDue": "2027-04-01"
@@ -268,30 +277,38 @@
       "toTerminal": "t2",
       "scenario": "PRE_CHECKIN",
       "mode": "SHUTTLE_BUS",
-      "boardingPoint": "T2B (Intermodal) / T2C / T1 curbside stops",
+      "boardingPoint": "T1 exit, follow Free Bus Shuttle signs",
       "frequencyDayMin": 7,
-      "frequencyNightMin": 25,
+      "frequencyNightMin": 10,
       "freeOfCharge": true,
       "status": "ACTIVE",
-      "notesEn": "Free Bustransit shuttle runs T2B (Intermodal) ↔ T2C ↔ T1 ↔ T2B every 6–7 min by day and 25 min at night.",
+      "notesEn": "Free 24-hour shuttle: every 5 min (08:00–20:00), 7 min (05:00–08:00 and 20:00–00:00), 10 min (00:00–05:00). Published ride time T1→T2 B/C: 10 min. Allow extra time for baggage and security.",
       "evidenceIds": [
-        "ev-bcn-bustransit"
-      ]
+        "ev-bcn-bustransit",
+        "ev-bcn-connecting"
+      ],
+      "typicalMinutes": 10,
+      "nightWindowLocal": "00:00–05:00",
+      "requiresRecheckSecurity": true
     },
     {
       "fromTerminal": "t2",
       "toTerminal": "t1",
       "scenario": "PRE_CHECKIN",
       "mode": "SHUTTLE_BUS",
-      "boardingPoint": "T2B (Intermodal) / T2C / T1 curbside stops",
+      "boardingPoint": "T2B or T2C exit, follow Free Bus Shuttle signs",
       "frequencyDayMin": 7,
-      "frequencyNightMin": 25,
+      "frequencyNightMin": 10,
       "freeOfCharge": true,
       "status": "ACTIVE",
-      "notesEn": "Free Bustransit shuttle runs T2B (Intermodal) ↔ T2C ↔ T1 ↔ T2B every 6–7 min by day and 25 min at night.",
+      "notesEn": "Free 24-hour shuttle: every 5 min (08:00–20:00), 7 min (05:00–08:00 and 20:00–00:00), 10 min (00:00–05:00). Published ride time T2→T1: 14 min. Allow extra time for baggage and security.",
       "evidenceIds": [
-        "ev-bcn-bustransit"
-      ]
+        "ev-bcn-bustransit",
+        "ev-bcn-connecting"
+      ],
+      "typicalMinutes": 14,
+      "nightWindowLocal": "00:00–05:00",
+      "requiresRecheckSecurity": true
     }
   ],
   "wifiNetworks": [

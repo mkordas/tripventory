@@ -1,6 +1,7 @@
 import datetime as dt
 import contextlib
 import io
+import json
 import unittest
 
 import sys
@@ -197,6 +198,40 @@ class AirportBriefingValidatorTest(unittest.TestCase):
         self.assertTrue(any("private password" in e for e in errs))
         self.assertTrue(any("author" in e for e in errs))
         self.assertTrue(any("non-negative int" in e for e in errs))
+
+    def test_current_terminal_and_network_coverage_preserves_source_scope(self) -> None:
+        research = vab.REPO_ROOT / "docs/research/airport-knowledge/v1"
+        packaged = vab.REPO_ROOT / "backend/src/main/resources/catalogue/airport-briefing"
+        manifest = json.loads((packaged / "manifest.json").read_text())
+
+        def record(code):
+            record = json.loads(next(research.rglob(code + ".json")).read_text())
+            shard = manifest["airports"][code]["shard"]
+            self.assertEqual(json.loads((packaged / shard).read_text())["airports"][code], record)
+            return record
+
+        fra = record("FRA")
+        self.assertFalse(next(t for t in fra["terminals"] if t["id"] == "t2")["active"])
+        transfers = {(x["fromTerminal"], x["toTerminal"]): x for x in fra["terminalTransfers"]}
+        self.assertEqual(set(transfers), {("t1", "t3"), ("t3", "t1")})
+        self.assertIn("Terminal 3", transfers[("t3", "t1")]["boardingPoint"])
+        bcn = record("BCN")
+        transfers = {(x["fromTerminal"], x["toTerminal"]): x for x in bcn["terminalTransfers"]}
+        self.assertEqual(transfers[("t1", "t2")]["typicalMinutes"], 10)
+        self.assertEqual(transfers[("t2", "t1")]["typicalMinutes"], 14)
+        self.assertTrue(all(x["frequencyNightMin"] == 10 and x["requiresRecheckSecurity"] for x in transfers.values()))
+        for code in ("AES", "BGO", "BOO", "KRS", "OSL", "SVG", "SVJ", "TOS", "TRD"):
+            with self.subTest(airport=code):
+                doc = record(code)
+                water_place = next(p for p in doc["places"] if p["id"] == f"p-{code.lower()}-water-airside")
+                self.assertEqual(water_place["airportId"], doc["airportId"])
+                self.assertEqual(water_place["securitySide"], "AIRSIDE")
+                self.assertNotIn("officialMapUrl", water_place)
+                self.assertNotIn("gateOrLandmark", water_place)
+                evidence = {e["id"]: e["url"] for e in doc["evidence"]}
+                wifi = next(w for w in doc["wifiNetworks"] if w["networkId"] == f"{code.lower()}-avinor-airport")
+                self.assertEqual([evidence[eid] for eid in wifi["evidenceIds"]], ["https://www.avinor.no/en/practical-info/wifi/"])
+                self.assertEqual(evidence[f"ev-{code.lower()}-avinor-ops"], "https://www.avinor.no/en/practical-info/travel-with-children/")
 
     def test_scope_manifest_and_legal_lounge_importer(self) -> None:
         import importlib.util
