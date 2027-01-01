@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1766",
+  "placeSha256": "60c73a11375f9323334745d16313f112a0d5a5c605070577c5fee3cb7e6f61ff",
+  "briefSha256": "e26e015fe829a0fb6e5a6cd4b3ed311791b197af9dd68f90c5f9c983fac903bd",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1766-002",
+    "rationale": "State Museum of History (Lenin Museum) (1766-002) — The deep shade under the white screen makes the Tashkent museum appear suspended."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:History_Museum_%288145371419%29.jpg",
+      "title": "History Museum (8145371419).jpg",
+      "author": "David Stanley from Nanaimo, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "History Museum (8145371419).jpg — David Stanley from Nanaimo, Canada, CC BY 2.0",
+      "features": [
+        "projecting white box with vertical ribs",
+        "diamond lattice panels above recessed glazing",
+        "diagonal exterior stair"
+      ],
+      "representativeComponent": "State Museum of History (Lenin Museum) (1766-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1766-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:State_Museum_of_the_History_of_Uzbekistan2.jpg",
+      "title": "State Museum of the History of Uzbekistan2.jpg",
+      "author": "Panpanchik",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "State Museum of the History of Uzbekistan2.jpg — Panpanchik, CC BY-SA 4.0",
+      "features": [
+        "projecting white box with vertical ribs",
+        "diamond lattice panels above recessed glazing",
+        "diagonal exterior stair"
+      ],
+      "representativeComponent": "State Museum of History (Lenin Museum) (1766-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1766-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20141003_Uzbekistan_0877_Tashkent_%2816072380317%29.jpg",
+      "title": "20141003 Uzbekistan 0877 Tashkent (16072380317).jpg",
+      "author": "Dan Lundberg",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "20141003 Uzbekistan 0877 Tashkent (16072380317).jpg — Dan Lundberg, CC BY-SA 2.0",
+      "features": [
+        "projecting white box with vertical ribs",
+        "diamond lattice panels above recessed glazing"
+      ],
+      "representativeComponent": "State Museum of History (Lenin Museum) (1766-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1766-002"
+    }
+  ]
+}
