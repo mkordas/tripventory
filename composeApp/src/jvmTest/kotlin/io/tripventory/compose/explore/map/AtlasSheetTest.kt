@@ -3,11 +3,14 @@ package io.tripventory.compose.explore.map
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import io.tripventory.shared.explore.GeoPoint
@@ -26,6 +29,13 @@ class AtlasSheetTest {
     private class Map(val thread: OneThread, val camera: MapCameraState, val scene: ImageComposeScene, val sheet: () -> AtlasSheet, val store: () -> AtlasStore) {
         private var time = 0L
 
+        fun centerPixel(): Int = scene.render(time++ * 16_000_000L).use { image ->
+            val bitmap = image.toComposeImageBitmap()
+            val out = IntArray(1)
+            bitmap.readPixels(out, startX = bitmap.width / 2, startY = bitmap.height / 2, width = 1, height = 1, stride = 1)
+            out.single()
+        }
+
         /** Renders frames until [done] or, if it never is, for about [seconds]. */
         fun run(seconds: Int = 30, done: () -> Boolean): Boolean {
             val end = System.nanoTime() + seconds * 1_000_000_000L
@@ -39,22 +49,30 @@ class AtlasSheetTest {
         }
     }
 
-    private fun map(zoom: Double, width: Int, height: Int, budget: ImageBudget, read: suspend (String) -> ByteArray, test: Map.() -> Unit) {
-        val camera = MapCameraState(GeoPoint(50.0, 12.0), zoom).apply { updateViewport(IntSize(width, height), 2f) }
+    private fun map(zoom: Double, width: Int, height: Int, budget: ImageBudget, read: suspend (String) -> ByteArray, density: Float = 2f, test: Map.() -> Unit) {
+        overlay.value = nothing().copy(density = density)
+        val camera = MapCameraState(GeoPoint(50.0, 12.0), zoom).apply { updateViewport(IntSize(width, height), density) }
         lateinit var store: AtlasStore
         lateinit var sheet: AtlasSheet
         val thread = OneThread()
-        val scene = ImageComposeScene(width, height, Density(2f), coroutineContext = thread) {
+        val scene = ImageComposeScene(width, height, Density(density), coroutineContext = thread) {
             val scope = rememberCoroutineScope()
             remember { store = AtlasStore(scope, read, budget); sheet = AtlasSheet(store) }
+            DisposableEffect(Unit) { onDispose { sheet.clear(); store.close() } }
             LaunchedEffect(Unit) { sheet.followZoom(camera) }
             LaunchedEffect(overlay.value) { sheet.paint(camera, overlay.value) }
-            Canvas(Modifier.fillMaxSize()) { with(sheet) { drawSheet(AtlasFrame(camera), camera.covered) {} } }
+            Canvas(Modifier.fillMaxSize()) { with(sheet) { drawSheet(AtlasFrame(camera), camera.covered, overlay.value) { drawRect(Color.Magenta) } } }
         }
         try {
             Map(thread, camera, scene, { sheet }, { store }).test()
         } finally {
             scene.close()
+            val deadline = System.nanoTime() + 10_000_000_000L
+            while (budget.used > 0 && System.nanoTime() < deadline) {
+                thread.run()
+                Thread.sleep(4)
+            }
+            assertEquals(0L, budget.used, "All sheet and source reservations released on disposal")
         }
     }
 
@@ -64,13 +82,43 @@ class AtlasSheetTest {
         for (zoom in listOf(3.8, 4.85)) {
             val budget = ImageBudget(48L * 1024 * 1024)
             map(zoom, 2048, 2732, budget, { folder.resolve(it).readBytes() }) {
-                assertTrue(run { sheet().rests(camera) }, "zoom $zoom never becomes sharp")
+                assertTrue(run { sheet().rests(camera) }, "zoom $zoom never settles")
+                assertTrue(sheet().retainedPixelBytes > 0)
+                assertTrue(sheet().retainedPixelBytes <= store().sheetLimit)
+                assertTrue(budget.used >= sheet().retainedPixelBytes)
                 repeat(40) {
                     camera.panBy(androidx.compose.ui.geometry.Offset(-40f, 0f))
                     run(seconds = 1) { true }
                     assertTrue(store().painted && budget.used <= budget.limit)
+                    assertTrue(sheet().retainedPixelBytes <= store().sheetLimit)
+                    assertTrue(budget.used >= sheet().retainedPixelBytes)
                 }
                 assertTrue(run { sheet().rests(camera) }, "zoom $zoom stays unfinished after moving")
+            }
+        }
+    }
+
+    @Test
+    fun phoneAndDesktopBoundMemoryAcrossZoomAndRejectStaleOverlayPixels() {
+        for ((width, height, density) in listOf(Triple(390, 844, 3f), Triple(1440, 1000, 1f))) {
+            val budget = ImageBudget(48L * 1024 * 1024)
+            map(4.85, width, height, budget, { folder.resolve(it).readBytes() }, density) {
+                assertTrue(run { sheet().rests(camera) })
+                assertTrue(centerPixel() != 0xffff00ff.toInt(), "A settled center must contain real atlas pixels")
+                // Do not run pending background dispatches: the old pieces must be
+                // rejected synchronously on the next frame when the overlay changes.
+                overlay.value = overlay.value.copy(places = setOf("SYNTHETIC"))
+                assertEquals(0xffff00ff.toInt(), centerPixel(), "Old overlay cannot paint over the fallback")
+                assertTrue(run { sheet().rests(camera) })
+                assertTrue(camera.zoomBy(1.6))
+                assertTrue(run {
+                    assertTrue(budget.used <= budget.limit)
+                    assertTrue(sheet().retainedPixelBytes <= store().sheetLimit)
+                    sheet().rests(camera)
+                })
+                assertTrue(centerPixel() != 0xffff00ff.toInt())
+                camera.covered = true
+                assertTrue(run { sheet().retainedPixelBytes == 0L })
             }
         }
     }

@@ -76,8 +76,24 @@ internal interface AtlasTiles {
     fun absent(key: AtlasKey): Boolean
 }
 
+internal class AtlasSnapshot(
+    private var pictures: Map<AtlasKey, ImageBitmap>,
+    private var drawings: Map<AtlasKey, List<AtlasShape>>,
+    private val missing: Set<AtlasKey>,
+    private val leases: List<() -> Unit>,
+) : AtlasTiles {
+    override fun picture(key: AtlasKey) = pictures[key]
+    override fun lines(key: AtlasKey) = drawings[key]
+    override fun absent(key: AtlasKey) = key in missing
+    fun close() {
+        pictures = emptyMap()
+        drawings = emptyMap()
+        leases.forEach { it() }
+    }
+}
+
 /**
- * Reads and keeps the tiles of the bundled atlas. Nothing here touches the network. Pictures share the memory budget of all
+ * Reads and keeps bundled atlas tiles (same-origin resource fetches on web, never a provider). Pictures share the memory budget of all
  * maps; lines and points are small and the last [KEPT_DRAWINGS] stay.
  */
 @Stable
@@ -86,9 +102,10 @@ internal class AtlasStore(
     private val read: suspend (String) -> ByteArray = { readBundledResourceBytes("files/atlas/$it") },
     private val budget: ImageBudget = mapImages,
     private val needsNetwork: Boolean = bundledFilesNeedNetwork,
+    private val online: () -> Boolean = { !OfflineMode.disconnected.value },
 ) : AtlasTiles {
     /** Without a connection a browser can only fail, and it reports every failure. */
-    val reachable: Boolean get() = !needsNetwork || !OfflineMode.disconnected.value
+    val reachable: Boolean get() = !needsNetwork || online()
 
     /** Files as they came over the network, so places seen before can be painted again without a connection. */
     private val fetched = LinkedHashMap<String, ByteArray>()
@@ -96,8 +113,10 @@ internal class AtlasStore(
     private suspend fun file(path: String): ByteArray {
         if (!needsNetwork) return read(path)
         val bytes = fetched.remove(path) ?: if (reachable) read(path) else throw IOException("Browser offline")
-        fetched[path] = bytes
-        while (fetched.size > 1 && fetched.values.sumOf { it.size } > FETCHED_BYTES) fetched.remove(fetched.keys.first())
+        if (bytes.size <= FETCHED_BYTES) {
+            fetched[path] = bytes
+            while (fetched.values.sumOf { it.size } > FETCHED_BYTES) fetched.remove(fetched.keys.first())
+        }
         return bytes
     }
 
@@ -129,8 +148,12 @@ internal class AtlasStore(
     private var baseHeld: ImageBudget.Reservation? = null
     val painted: Boolean get() = base != null
 
-    /** So many pictures may be asked for at once. The rest of the memory is for the whole world and the other maps. */
-    val room: Int = ((budget.limit * 3 / 4) / PICTURE_BYTES).toInt().coerceAtLeast(8)
+    /** Reserve capacity for the painted sheet and base world before requesting detailed pictures.
+     * Each source picture is conservatively budgeted for the generator's largest dimension. */
+    val sheetLimit: Long = (budget.limit / 4).coerceAtLeast(4L)
+    val room: Int = ((budget.limit - sheetLimit - PICTURE_BYTES) / PICTURE_BYTES).toInt().coerceAtLeast(1)
+
+    fun reserveSheet(bytes: Long): ImageBudget.Reservation? = budget.reserve(bytes)
 
     override fun picture(key: AtlasKey): ImageBitmap? = if (key == BASE) base else pictures[key]
     override fun lines(key: AtlasKey): List<AtlasShape>? = lines[key]
@@ -138,7 +161,14 @@ internal class AtlasStore(
 
     override fun absent(key: AtlasKey): Boolean = index?.let { key.path !in it } ?: false
 
+    private var wasReachable = reachable
+
     suspend fun request(keys: Collection<AtlasKey>) {
+        // Cancel queued and in-flight uncached browser reads when connectivity
+        // changes, but keep the author's bounded offline source cache usable.
+        if (wasReachable && !reachable) loads.retain(emptySet())
+        if (!wasReachable && reachable) retry()
+        wasReachable = reachable
         val known = index ?: try {
             file("index.txt").decodeToString().lineSequence().filter { it.isNotBlank() }.toSet().also { index = it }
         } catch (cancelled: CancellationException) {
@@ -147,9 +177,10 @@ internal class AtlasStore(
             return // The flat drawing of the countries stays.
         }
         wanted = keys.filterTo(linkedSetOf(BASE)) { it.path in known }
-        loads.retain(wanted)
+        val readable = if (reachable) wanted else wanted.filterTo(linkedSetOf()) { it.path in fetched }
+        loads.retain(readable)
         missed.retainAll(wanted)
-        for (key in wanted) if (key.path !in broken && key !in missed && !ready(key)) {
+        for (key in readable) if (key.path !in broken && key !in missed && !ready(key)) {
             loads.start(key) {
                 load(key)
                 if (!ready(key)) {
@@ -171,18 +202,18 @@ internal class AtlasStore(
         if (waters.isEmpty()) optional("vector/waters.bin") { decodeAtlasWaters(it) }?.let { waters = it; version++ }
     }
 
-    /** What painting needs from [keys], fixed, so it can go on while other tiles come and go. */
-    fun copy(keys: Collection<AtlasKey>): AtlasTiles {
+    /** What painting needs from [keys], fixed, and budgeted until the graphics lane returns. */
+    fun copy(keys: Collection<AtlasKey>): AtlasSnapshot {
         val worlds = AtlasKind.entries.filter { it.picture && it != AtlasKind.SEA && it != AtlasKind.LAND }
         val standIns = keys.filter { it.kind.picture }.flatMap { key -> worlds.filter { it.grid <= key.kind.grid }.map { kind -> (key.kind.grid / kind.grid).let { AtlasKey(kind, key.column / it, key.row / it) } } }
-        val pictures = (keys.filter { it.kind.picture } + standIns).toSet().mapNotNull { key -> picture(key)?.let { key to it } }.toMap()
+        val leases = mutableListOf<() -> Unit>()
+        val snapshot = (keys.filter { it.kind.picture } + standIns).toSet().mapNotNull { key ->
+            val lease = if (key == BASE) base?.let { image -> baseHeld?.let { image to it.borrow() } } else pictures.borrow(key)
+            lease?.let { (image, release) -> leases += release; key to image }
+        }.toMap()
         val drawings = keys.mapNotNull { key -> lines[key]?.let { key to it } }.toMap()
         val missing = keys.filterTo(HashSet(), ::absent)
-        return object : AtlasTiles {
-            override fun picture(key: AtlasKey) = pictures[key]
-            override fun lines(key: AtlasKey) = drawings[key]
-            override fun absent(key: AtlasKey) = key in missing
-        }
+        return AtlasSnapshot(snapshot, drawings, missing, leases)
     }
 
     fun loading(key: AtlasKey): Boolean = loads.contains(key) && !ready(key) && key !in missed
@@ -201,14 +232,40 @@ internal class AtlasStore(
 
     private suspend fun load(key: AtlasKey) = permits.withPermit {
         when {
-            key.kind.picture -> optional(key.path) { it.decodeToImageBitmap() }?.let { image ->
-                val bytes = image.width.toLong() * image.height * 4
-                if (key == BASE) budget.reserve(bytes)?.let { baseHeld = it; base = image; version++ } else pictures.decode(key, bytes) { image }
-            }
+            key.kind.picture -> loadPicture(key)
             key.kind == AtlasKind.POINTS -> optional(key.path, ::decodeAtlasPoints)?.let { points.keep(key, it) }
             else -> optional(key.path, ::decodeAtlasLines)?.let { lines.keep(key, it) }
         }
         Unit
+    }
+
+    private suspend fun loadPicture(key: AtlasKey) {
+        val encoded = orNull { file(key.path) } ?: return
+        whenIdle(if (painted) 100 else 1000)
+        // Every bundled picture is either 512 or 1024 pixels square;
+        // the generator's certified maximum is reserved before decoding.
+        val held = budget.reserve(PICTURE_BYTES) ?: return
+        var transferred = false
+        try {
+            val image = orNull { withContext(Dispatchers.Default) { encoded.decodeToImageBitmap() } }
+            if (image == null || image.width !in 1..ATLAS_PICTURE_PX || image.height !in 1..ATLAS_PICTURE_PX) {
+                broken += key.path
+                return
+            }
+            held.shrinkTo(image.width.toLong() * image.height * 4)
+            if (key == BASE) {
+                baseHeld?.release()
+                baseHeld = held
+                base = image
+                transferred = true
+                version++
+            } else {
+                transferred = true
+                pictures.admitReserved(key, held) { image }
+            }
+        } finally {
+            if (!transferred) held.release()
+        }
     }
 
     private suspend fun <T> optional(path: String, decode: (ByteArray) -> T): T? {
