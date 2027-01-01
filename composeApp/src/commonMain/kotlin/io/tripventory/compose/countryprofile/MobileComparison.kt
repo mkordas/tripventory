@@ -136,6 +136,10 @@ internal fun MobileComparison(
         val date = requests.find { it.startHour == gap.start && it.key == gap.key }?.localDay
         (names[gap.key] ?: gap.key) + (date?.let { " · " + strings.date(it.toString()) } ?: "")
     }
+    if (route.size > 1 && chosen.isNotEmpty()) {
+        Text(strings.text("cp.net.matched") + " · ${route.size - gaps.size}/${route.size}",
+            style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("cp-mobile-matched"))
+    }
     if (gaps.isNotEmpty()) Text(strings.text("cp.net.gaps") + " · " + gaps.joinToString(),
         style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.tertiary,
         modifier = Modifier.testTag("cp-mobile-gaps"))
@@ -164,7 +168,8 @@ internal fun MobileComparison(
                 val scale = offer.decimals
                 if (price != null && code != null && scale != null) Text(amount(price, scale, code, strings.language.code), style = MaterialTheme.typography.headlineSmall)
             }
-            Text(strings.text("cp.net.disclose"), style = MaterialTheme.typography.bodySmall)
+            Text(strings.text("cp.net.disclose"), style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("cp-mobile-disclosure-${offer.partner}"))
             var broken by remember(offer) { mutableStateOf(false) }
             var checking by remember(offer) { mutableStateOf(false) }
             val scope = rememberCoroutineScope()
@@ -194,7 +199,8 @@ internal fun MobileComparison(
                     }
                 }
             }, enabled = !checking, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("cp-mobile-open-${offer.partner}")) {
-                Text(strings.text("cp.net.open") + " " + seller)
+                val destination = if (gaps.isNotEmpty()) covered.joinToString(" + ") { names[it.key] ?: it.key } else ""
+                Text(listOf(destination, strings.text("cp.net.open") + " " + seller).filter { it.isNotEmpty() }.joinToString(" · "))
             }
         }
     }

@@ -260,7 +260,10 @@ internal fun MobileDataCard(
                 }
                 if (!state.onboard) {
                     TextButton({ editTrip = !editTrip }, Modifier.testTag("cp-mobile-route")) {
-                        Text(strings.text("cp.net.period") + " · ${state.days} / ${state.planned} GB ▾")
+                        val period = if (state.days == 1)
+                            strings.text(io.tripventory.compose.UiTextAviation.FLIGHTD_AGE_DAY_ONE, 1)
+                        else "${state.days} ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}"
+                        Text(strings.text("cp.net.period") + " · $period · ${state.planned} GB ▾")
                     }
                     if (editTrip) {
                         MobileAllowanceFields(state, today, mapKey, visit.day)
