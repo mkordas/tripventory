@@ -80,7 +80,9 @@ internal class AtlasStore(
     private val pictures = ImageLru<AtlasKey, ImageBitmap>(budget, Long.MAX_VALUE, { 0L }, { it in wanted }) { version++ }
     private val lines = LinkedHashMap<AtlasKey, List<AtlasShape>>()
     private val points = LinkedHashMap<AtlasKey, AtlasPoints>()
-    private val failed = HashSet<AtlasKey>()
+
+    /** Files that were read but make no sense. One that could not be fetched is not here: in a browser the network comes back. */
+    private val broken = HashSet<String>()
     private var index: Set<String>? = null
 
     var labels: List<AtlasLabel> = emptyList()
@@ -109,7 +111,7 @@ internal class AtlasStore(
         }
         wanted = keys.filterTo(LinkedHashSet()) { it.path in known }
         loads.retain(wanted)
-        for (key in wanted) if (key !in failed && !ready(key)) loads.start(key) { load(key) }
+        for (key in wanted) if (key.path !in broken && !ready(key)) loads.start(key) { load(key) }
     }
 
     suspend fun loadLabels() {
@@ -133,13 +135,17 @@ internal class AtlasStore(
             }
             key.kind == AtlasKind.POINTS -> optional(key.path, ::decodeAtlasPoints)?.let { points.keep(key, it) }
             else -> optional(key.path, ::decodeAtlasLines)?.let { lines.keep(key, it) }
-        } ?: failed.add(key)
+        }
         Unit
     }
 
-    private suspend fun <T> optional(path: String, decode: (ByteArray) -> T): T? = try {
-        val bytes = read(path)
-        withContext(Dispatchers.Default) { decode(bytes) }
+    private suspend fun <T> optional(path: String, decode: (ByteArray) -> T): T? {
+        val bytes = orNull { read(path) } ?: return null
+        return orNull { withContext(Dispatchers.Default) { decode(bytes) } }.also { if (it == null) broken += path }
+    }
+
+    private suspend fun <T> orNull(block: suspend () -> T): T? = try {
+        block()
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: Throwable) {

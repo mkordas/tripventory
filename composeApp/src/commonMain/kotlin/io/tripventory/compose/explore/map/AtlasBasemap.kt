@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.rememberTextMeasurer
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.map.countryLabelRegions
@@ -196,7 +198,9 @@ fun AtlasBasemap(
     val store = remember { AtlasStore(scope) }
     DisposableEffect(store) { onDispose { store.close() } }
     if (!labelsOnly) {
-        LaunchedEffect(store, camera) {
+        // A browser fetches the tiles. When the connection returns it asks again for those it missed.
+        val disconnected by OfflineMode.disconnected.collectAsState()
+        LaunchedEffect(store, camera, disconnected) {
             snapshotFlow {
                 val size = camera.viewportSize
                 val plan = atlasPlan(camera)
@@ -204,8 +208,8 @@ fun AtlasBasemap(
                     .apply { add(AtlasKey(AtlasKind.WORLD_1, 0, 0)) } // always there to stand in
             }.distinctUntilChanged().collect { store.request(it) }
         }
-        LaunchedEffect(store) { store.loadLabels() }
-        LaunchedEffect(store, visitedPlaceIds.isEmpty()) { if (visitedPlaceIds.isNotEmpty()) store.loadWaters() }
+        LaunchedEffect(store, disconnected) { store.loadLabels() }
+        LaunchedEffect(store, visitedPlaceIds.isEmpty(), disconnected) { if (visitedPlaceIds.isNotEmpty()) store.loadWaters() }
     }
 
     Canvas(modifier = modifier) {
