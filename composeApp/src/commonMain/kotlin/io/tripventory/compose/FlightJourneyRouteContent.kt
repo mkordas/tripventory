@@ -2,6 +2,8 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -33,8 +35,11 @@ internal fun FlightJourneyRouteContent(
     }
     val pendingJourneyCorrection = journeyRoute.flightId in briefingMutations ||
         hasPendingBriefingCorrection(pendingMutations, journeyRoute.flightId)
+    val history by controller.state.collectAsState()
+    val savedFlight = history.savedFlights.singleOrNull { it.id == journeyRoute.flightId }
     io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
         flightId = journeyRoute.flightId,
+        savedFlight = savedFlight,
         readCache = readCache,
         placeCatalogue = placeCatalogue,
         api = journeyApi,

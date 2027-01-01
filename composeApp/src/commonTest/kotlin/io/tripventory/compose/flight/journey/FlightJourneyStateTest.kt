@@ -117,6 +117,42 @@ class FlightJourneyStateTest {
     }
 
     @Test
+    fun `prepared estimate restores confirmed personal arrival not the ETA`() {
+        val journey = FlightJourneyDto(
+            flightId = "test", flightNumber = "ZZ123", status = "PLANNED", positionSource = "ESTIMATED",
+            phase = "UNKNOWN",
+            origin = FlightJourneyAirportDto("AAA", "Start", latitude = 0.0, longitude = 0.0),
+            destination = FlightJourneyAirportDto("BBB", "End", latitude = 0.0, longitude = 20.0),
+            scheduledDepartureUtc = "2026-12-31T18:10:00Z", scheduledArrivalUtc = "2026-12-31T20:25:00Z",
+            revisedArrivalUtc = "2026-12-31T20:24:00Z",
+            evaluatedAtUtc = "2027-01-01T10:00:00Z",
+            progress = FlightJourneyProgressDto(distanceBasis = "SCHEDULE_ESTIMATE"),
+        )
+        val saved = io.tripventory.shared.domain.SavedFlightOption(
+            id = "test", flightNumber = "ZZ123", routeLabel = "AAA–BBB", status = "COMPLETED",
+            departureZone = "Europe/Madrid", arrivalZone = "Europe/Madrid",
+            actualDepartureLocal = "2026-12-31T19:29", actualDepartureOffset = "+01:00",
+            actualArrivalLocal = "2026-12-31T21:17", actualArrivalOffset = "+01:00",
+            originIata = "AAA", destinationIata = "BBB", scheduledDestinationIata = "BBB",
+            scheduledDepartureInstant = "2026-12-31T18:10:00Z", scheduledArrivalInstant = "2026-12-31T20:25:00Z",
+        )
+        val restored = journey.withSavedActualTimes(saved).advanceEstimate(0)
+        assertEquals("2026-12-31T20:17:00Z", restored.actualArrivalUtc)
+        assertEquals("2026-12-31T18:29:00Z", restored.actualDepartureUtc)
+        assertEquals("LANDED", restored.phase)
+        assertEquals("ESTIMATED", restored.positionSource)
+        assertTrue(restored.flownTrack.isEmpty())
+        assertEquals(null, journey.withSavedActualTimes(saved.copy(actualArrivalOffset = null)).actualArrivalUtc)
+        assertEquals(journey, journey.withSavedActualTimes(saved.copy(id = "different")))
+        assertEquals(journey, journey.withSavedActualTimes(saved.copy(scheduledDepartureInstant = "2026-12-30T18:10:00Z")))
+        assertEquals(journey, journey.withSavedActualTimes(saved.copy(status = "CANCELLED")))
+        assertEquals(journey, journey.withSavedActualTimes(saved.copy(actualDestinationIata = "CCC")))
+        assertEquals(null, journey.withSavedActualTimes(saved.copy(actualArrivalLocal = "2027-01-02T21:17")).actualArrivalUtc)
+        assertEquals(null, journey.withSavedActualTimes(saved.copy(actualArrivalLocal = "2026-12-31T18:17")).actualArrivalUtc)
+        assertEquals("UNKNOWN", journey.advanceEstimate(1).phase)
+    }
+
+    @Test
     fun `prepared flight follows revised and actual time instead of original schedule`() {
         val flight = FlightJourneyDto(
             flightId = "test", status = "PLANNED", positionSource = "ESTIMATED", phase = "SCHEDULED",

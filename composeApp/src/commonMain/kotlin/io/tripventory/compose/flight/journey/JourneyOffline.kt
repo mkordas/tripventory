@@ -26,6 +26,10 @@ import io.tripventory.shared.api.FlightJourneyDto
 import io.tripventory.shared.api.FlightJourneyPositionDto
 import io.tripventory.shared.api.FlightJourneyProgressDto
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.domain.SavedFlightOption
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.toInstant
 import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -195,6 +199,41 @@ internal fun FlightJourneyDto.offlineSnapshot(): FlightJourneyDto? {
         actualDepartureUtc = actualDepartureUtc,
         progress = FlightJourneyProgressDto(distanceBasis = "SCHEDULE_ESTIMATE"),
         evaluatedAtUtc = evaluatedAtUtc
+    )
+}
+
+/**
+ * A prepared estimate deliberately omits provider arrival times. Rejoin only
+ * durable, already-authorized personal flight history for the same timed leg.
+ * An ETA, missing UTC offset, changed itinerary or diversion is not proof.
+ */
+internal fun FlightJourneyDto.withSavedActualTimes(saved: SavedFlightOption?): FlightJourneyDto {
+    val from = origin?.iataCode ?: return this
+    val to = destination?.iataCode ?: return this
+    val number = flightNumber?.takeIf { it.isNotBlank() } ?: return this
+    if (positionSource != "ESTIMATED" || saved == null || saved.status != "COMPLETED" || status == "CANCELLED" ||
+        status == "DIVERTED" || saved.actualDestinationIata != null || actualDestination != null ||
+        saved.timePrecision != "EXACT_INSTANT" || flightId != saved.id ||
+        number.filterNot(Char::isWhitespace).uppercase() != saved.flightNumber.filterNot(Char::isWhitespace).uppercase() ||
+        from != saved.originIata || to != saved.scheduledDestinationIata || to != saved.destinationIata) return this
+    fun instant(value: String?) = value?.let { runCatching { Instant.parse(it) }.getOrNull() }
+    val start = instant(scheduledDepartureUtc) ?: return this
+    val end = instant(scheduledArrivalUtc) ?: return this
+    if (start != instant(saved.scheduledDepartureInstant) || end != instant(saved.scheduledArrivalInstant)) return this
+    val now = instant(evaluatedAtUtc) ?: return this
+    fun recorded(local: String?, offset: String?): Instant? {
+        if (local == null || offset == null) return null
+        return runCatching { LocalDateTime.parse(local).toInstant(UtcOffset.parse(offset)) }.getOrNull()
+            ?.takeIf { it <= now }
+    }
+    val departure = recorded(saved.actualDepartureLocal, saved.actualDepartureOffset)
+        ?: instant(actualDepartureUtc)
+    val arrival = recorded(saved.actualArrivalLocal, saved.actualArrivalOffset)
+        ?.takeIf { it > (departure ?: start) }
+    return copy(
+        actualDepartureUtc = departure?.toString(),
+        actualArrivalUtc = arrival?.toString() ?: actualArrivalUtc,
+        status = if (arrival != null) "COMPLETED" else status,
     )
 }
 

@@ -38,6 +38,9 @@ data class FlightDetailTimesDto(
     val confirmedOperator: String? = null,
     val radarMatch: String? = null,
     val radarPending: Boolean = false,
+    /** Exact schedule identity and confirmed runway arrival, never an ETA. */
+    val scheduledDepartureUtc: String? = null,
+    val confirmedRunwayArrivalUtc: String? = null,
 )
 
 @Serializable
