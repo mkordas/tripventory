@@ -89,11 +89,24 @@ internal data class YearMapCamera(val lon: Double, val lat: Double, val scale: D
     }
 }
 
+/**
+ * How closely an outline follows the source. A point that lies closer to the one before than [step] map units cannot be seen up to
+ * [most] pixels per unit, not even in the largest video; leaving it out makes the preview fast enough for a phone.
+ */
+internal enum class YearMapDetail(val most: Double, val step: Float) {
+    WORLD(300.0, 0.0032f), REGION(1_000.0, 0.0011f), CLOSE(Double.MAX_VALUE, 0f);
+    companion object { fun of(scale: Double) = entries.first { scale <= it.most } }
+}
+
+internal class YearMapShape { val path = Path(); val outline = Path(); val bounds: Rect by lazy { path.getBounds() } }
+
 /** One country on the map of the film. */
-internal class YearMapLand(val key: String, val path: Path, val outline: Path, /** The main body, without far islands and overseas parts. */ val main: Rect, val coast: Path) {
+internal class YearMapLand(val key: String, private val levels: List<YearMapShape>, /** The main body, without far islands and overseas parts. */ val main: Rect, val coast: Path) {
     /** Extent of the largest single piece; an archipelago of atolls is wide, yet none of its islands can be seen from afar. */
     val piece: Float = coast.getBounds().let { maxOf(it.width, it.height) }
-    val bounds: Rect = path.getBounds()
+    /** The outline for a picture of [scale] pixels per map unit. */
+    fun shape(scale: Double): YearMapShape = levels[YearMapDetail.of(scale).ordinal]
+    val bounds: Rect = levels.last().bounds
     val center: Offset get() = main.center
 }
 
@@ -104,9 +117,10 @@ internal class YearMapGeometry(rings: List<WorldMapRing>, film: YearMapFilmData)
     /** Longitude in the middle of the map. The usual one cuts through the Bering Strait; it moves only when the cut would hit a visited country. */
     val middle: Double
     val lands: Map<String, YearMapLand>
-    /** Countries under the coloured ones, drawn as one surface. */
-    val world = Path()
-    val worldOutline = Path()
+    private val tiles = YearMapDetail.entries.map { HashMap<Int, YearMapShape>() }
+
+    /** The quiet world under the coloured countries, for a picture of [scale] pixels per map unit. Parts outside [view] are not drawn at all. */
+    fun world(scale: Double, view: Rect): List<YearMapShape> = tiles[YearMapDetail.of(scale).ordinal].values.filter { it.bounds.overlaps(view) }
     val graticule = Path()
     /** Small countries drawn inside or over others, such as Kosovo or the Vatican, keep their own colour on top. */
     val order: List<YearMapLand>
@@ -123,7 +137,17 @@ internal class YearMapGeometry(rings: List<WorldMapRing>, film: YearMapFilmData)
         for ((key, parts) in byKey) {
             val land = land(key, parts)
             if (key in keys) lands[key] = land
-            if (key != "ATA" || key in keys) { world.addPath(land.path); worldOutline.addPath(land.outline) }
+            if (key != "ATA" || key in keys) for (ring in parts) {
+                if (ring.coordinates.size < 6) continue
+                for (part in cut(ring.coordinates)) {
+                    val points = part.map { (lon, lat) -> YearMapProjection.point(lon, lat) }
+                    val middle = points[points.size / 2]
+                    for (detail in YearMapDetail.entries) {
+                        val cell = if (detail == YearMapDetail.WORLD) 0 else ((middle.x + 3) / 0.55f).toInt() * 100 + ((middle.y + 2) / 0.55f).toInt()
+                        trace(part, points, detail.step, tiles[detail.ordinal].getOrPut(cell) { YearMapShape() })
+                    }
+                }
+            }
         }
         this.lands = lands
         order = lands.values.sortedBy { if (it.key in WorldMapData.PRIORITY_OVERLAY_KEYS) 1 else 0 }
@@ -141,12 +165,31 @@ internal class YearMapGeometry(rings: List<WorldMapRing>, film: YearMapFilmData)
         return at.x / YearMapProjection.x(1.0, lat) / YearMapProjection.RAD to lat / YearMapProjection.RAD
     }
 
+    /**
+     * Adds one ring as a surface and as a coast. The data cut countries at 180 degrees and the map cuts them at its edge; neither
+     * is a coast. Leaves out points closer than [step] to the one before.
+     */
+    private fun trace(part: List<Pair<Double, Double>>, points: List<Offset>, step: Float, into: YearMapShape) {
+        val (path, outline) = into.path to into.outline
+        val kept = ArrayList<Int>(points.size)
+        for (i in points.indices) if (i == 0 || step == 0f || onSeam(part[i].first) || (points[i] - points[kept.last()]).getDistance() >= step) kept += i
+        // Specks that vanish from afar: the countries of the film have signs for them.
+        if (kept.size < 3) return
+        kept.forEachIndexed { n, i -> if (n == 0) path.moveTo(points[i].x, points[i].y) else path.lineTo(points[i].x, points[i].y) }
+        path.close()
+        for (n in 0..kept.size) {
+            val i = kept[n % kept.size]
+            val before = part[kept[(n + kept.size - 1) % kept.size]].first
+            val seam = onSeam(part[i].first) && onSeam(before) && abs(part[i].first - before) < 0.01
+            if (n == 0 || seam) outline.moveTo(points[i].x, points[i].y) else outline.lineTo(points[i].x, points[i].y)
+        }
+    }
+
     private fun line(points: List<Offset>) = points.forEachIndexed { i, p -> if (i == 0) graticule.moveTo(p.x, p.y) else graticule.lineTo(p.x, p.y) }
 
     private fun land(key: String, rings: List<WorldMapRing>): YearMapLand {
-        val path = Path()
-        val outline = Path()
-        val coast = Path()
+        val levels = YearMapDetail.entries.map { YearMapShape() }
+        val coast = YearMapShape()
         val first = largest(rings)
         val midLon = (first.minLon + first.maxLon) / 2
         val midLat = (first.minLat + first.maxLat) / 2
@@ -158,26 +201,12 @@ internal class YearMapGeometry(rings: List<WorldMapRing>, film: YearMapFilmData)
             val near = abs((ring.minLon + ring.maxLon) / 2 - midLon) < reach && abs((ring.minLat + ring.maxLat) / 2 - midLat) < reach
             for (part in cut(c)) {
                 val points = part.map { (lon, lat) -> YearMapProjection.point(lon, lat) }
-                points.forEachIndexed { i, p -> if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y) }
-                path.close()
+                for (detail in YearMapDetail.entries) trace(part, points, detail.step, levels[detail.ordinal])
                 if (near) { points.forEachIndexed { i, p -> if (i == 0) body.moveTo(p.x, p.y) else body.lineTo(p.x, p.y) }; body.close() }
-                // The data cut countries at 180 degrees and the map cuts them at its edge; neither is a coast.
-                fun trace(into: Path) {
-                    var pen = false
-                    for (i in 0..part.size) {
-                        val (lon, lat) = part[i % part.size]
-                        val before = part[(i + part.size - 1) % part.size]
-                        val seam = i > 0 && onSeam(lon) && onSeam(before.first) && abs(lon - before.first) < 0.01
-                        val p = YearMapProjection.point(lon, lat)
-                        if (pen && !seam) into.lineTo(p.x, p.y) else into.moveTo(p.x, p.y)
-                        pen = true
-                    }
-                }
-                trace(outline)
-                if (ring === first) trace(coast)
+                if (ring === first) trace(part, points, 0f, coast)
             }
         }
-        return YearMapLand(key, path, outline, (if (body.isEmpty) path else body).getBounds(), coast)
+        return YearMapLand(key, levels, if (body.isEmpty) levels.last().bounds else body.getBounds(), coast.outline)
     }
 
     private fun onSeam(lon: Double) = abs(abs(lon) - 180) < 0.02 || abs(abs(lon + middle) - 180) < 0.02

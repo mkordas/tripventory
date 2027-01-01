@@ -52,7 +52,8 @@ class YearMapWebE2ETest : WebE2ESupport() {
         tap("year-map-figures")
         tap("year-map-play")
         page.locator("#year-map-pause").waitFor()
-        tap("year-map-pause")
+        // The button stands still while the film runs; waiting longer than other players do would only let the film end first.
+        page.locator("#year-map-pause").clickComposeInMainList(browserBottomInset = inset)
         page.locator("#year-map-play").waitFor()
         // The project for a computer names its size; on a phone it waits in a closed drawer.
         if (page.locator("#year-map-profile").count() == 0) tap("year-map-computer")

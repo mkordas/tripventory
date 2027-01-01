@@ -102,29 +102,29 @@ internal class YearMapPainter(
         val matrix = camera.matrix()
         // Light lies over the region that the film is about: where the camera looks, and over the countries of the year on the whole world.
         val lit = lerp(Offset(540f, camera.focusY.toFloat()), yearCenter?.let(matrix::map) ?: Offset(540f, camera.focusY.toFloat()), worldly(camera))
-        fun light(strength: Float) = drawRect(Brush.radialGradient(0f to P.light.copy(alpha = 0.24f * strength), 0.35f to P.light.copy(alpha = 0.12f * strength), 1f to Color.Transparent, center = lit, radius = 820f), size = PICTURE)
-        light(0.55f)
         val pixel = (1 / camera.scale).toFloat()
         val close = ((camera.scale - script.world.scale) / 900).coerceIn(0.0, 1.0).toFloat()
         val view = visible(matrix)
+        val world = geometry.world(camera.scale, view)
         withTransform({ transform(matrix) }) {
             drawPath(geometry.graticule, P.graticule.copy(alpha = 0.10f), style = Stroke(1.6f * pixel))
             // Relief: a shadow away from the light, a lit coast towards it.
-            translate((2.5f + 7 * close) * pixel, (3.5f + 10 * close) * pixel) { drawPath(geometry.world, Color.Black.copy(alpha = 0.34f)) }
-            drawPath(geometry.worldOutline, P.coast.copy(alpha = 0.75f), style = Stroke((1.4f + 3.2f * close) * pixel, join = StrokeJoin.Round))
-            drawPath(geometry.world, lerp(P.land, P.windowLand, cover))
-            drawPath(geometry.worldOutline, P.ink.copy(alpha = 0.42f + 0.15f * close), style = Stroke((0.7f + 0.7f * close) * pixel, join = StrokeJoin.Round))
+            translate((2.5f + 7 * close) * pixel, (3.5f + 10 * close) * pixel) { for (tile in world) drawPath(tile.path, Color.Black.copy(alpha = 0.34f)) }
+            for (tile in world) drawPath(tile.outline, P.coast.copy(alpha = 0.75f), style = Stroke((1.4f + 3.2f * close) * pixel, join = StrokeJoin.Round))
+            for (tile in world) drawPath(tile.path, lerp(P.land, P.windowLand, cover))
+            for (tile in world) drawPath(tile.outline, P.ink.copy(alpha = 0.42f + 0.15f * close), style = Stroke((0.7f + 0.7f * close) * pixel, join = StrokeJoin.Round))
         }
-        // The same light falls on the land, so a coast does not drown where the picture is brightest.
-        light(1f)
+        // It falls on the land and the sea alike, so a coast does not drown where the picture is brightest. Only its own circle is painted.
+        val glow = Rect(lit, LIGHT).intersect(Rect(Offset.Zero, PICTURE))
+        if (!glow.isEmpty) drawRect(Brush.radialGradient(0f to P.light.copy(alpha = 0.31f), 0.35f to P.light.copy(alpha = 0.155f), 1f to Color.Transparent, center = lit, radius = LIGHT), glow.topLeft, glow.size)
         withTransform({ transform(matrix) }) {
-            // From afar a soft light lifts the countries of the year off the quiet land around them.
+            // From afar a soft light lifts the smaller countries of the year off the quiet land around them; a large one needs none.
             for (land in geometry.order) {
                 val country = byKey.getValue(land.key)
-                if (!country.status.inYear || close > 0.6f) continue
-                drawPath(land.outline, color(country.status).copy(alpha = 0.26f * (1 - close / 0.6f) * fill(country, micros, cover)), style = Stroke(16f * pixel, join = StrokeJoin.Round))
+                if (!country.status.inYear || close > 0.6f || land.piece * camera.scale > 110) continue
+                drawPath(land.shape(camera.scale).outline, color(country.status).copy(alpha = 0.26f * (1 - close / 0.6f) * fill(country, micros, cover)), style = Stroke(16f * pixel, join = StrokeJoin.Round))
             }
-            for (land in geometry.order) if (land.bounds.overlaps(view)) drawCountry(land, pixel, close, micros, cover)
+            for (land in geometry.order) if (land.bounds.overlaps(view)) drawCountry(land, land.shape(camera.scale), pixel, close, micros, cover)
         }
         drawMarks(matrix, camera, micros, cover)
         drawStamps(matrix, camera, micros)
@@ -137,31 +137,31 @@ internal class YearMapPainter(
     private fun fill(country: YearMapCountry, micros: Long, cover: Float): Float =
         if (!country.status.inYear) 1f else max(cover, timeline.fill(country.key, micros))
 
-    private fun DrawScope.drawCountry(land: YearMapLand, pixel: Float, close: Float, micros: Long, cover: Float) {
+    private fun DrawScope.drawCountry(land: YearMapLand, shape: YearMapShape, pixel: Float, close: Float, micros: Long, cover: Float) {
         val country = byKey.getValue(land.key)
         val color = color(country.status)
         val amount = fill(country, micros, cover)
         if (amount <= 0f) return
-        if (cover > 0f || amount >= 1f) drawPath(land.path, color.copy(alpha = if (cover > 0f) max(cover, timeline.fill(country.key, micros)).coerceIn(0f, 1f).let { if (country.status.inYear) it else 1f } else 1f))
+        if (cover > 0f || amount >= 1f) drawPath(shape.path, color.copy(alpha = if (cover > 0f) max(cover, timeline.fill(country.key, micros)).coerceIn(0f, 1f).let { if (country.status.inYear) it else 1f } else 1f))
         else {
             // The colour runs in from the coast: a growing edge, kept inside the country.
             val reach = min(land.bounds.width, land.bounds.height) * 0.62f
-            clipPath(land.path) {
-                drawPath(land.path, color.copy(alpha = 0.25f * soft(amount)))
-                drawPath(land.path, color, style = Stroke(2 * reach * soft(amount), join = StrokeJoin.Round))
+            clipPath(shape.path) {
+                drawPath(shape.path, color.copy(alpha = 0.25f * soft(amount)))
+                drawPath(shape.path, color, style = Stroke(2 * reach * soft(amount), join = StrokeJoin.Round))
             }
         }
-        pulse(country, micros).takeIf { it > 0f }?.let { drawPath(land.path, Color.White.copy(alpha = 0.38f * it)) }
+        pulse(country, micros).takeIf { it > 0f }?.let { drawPath(shape.path, Color.White.copy(alpha = 0.38f * it)) }
         // Borders between coloured neighbours. Each kind also has an edge of its own, which stays on the poster and in a grey copy:
         // a light one inside a return, a dashed dark one inside a visit without certain history, a thin light one around the past.
-        drawPath(land.outline, P.ink.copy(alpha = 0.62f * amount), style = Stroke((1.1f + 1.3f * close) * pixel, join = StrokeJoin.Round))
+        drawPath(shape.outline, P.ink.copy(alpha = 0.62f * amount), style = Stroke((1.1f + 1.3f * close) * pixel, join = StrokeJoin.Round))
         when (country.status) {
-            YearMapStatus.RETURN -> clipPath(land.path) { drawPath(land.outline, P.returningEdge.copy(alpha = amount), style = Stroke((3.4f + 8f * close) * pixel, join = StrokeJoin.Round)) }
-            YearMapStatus.VISITED -> clipPath(land.path) {
+            YearMapStatus.RETURN -> clipPath(shape.path) { drawPath(shape.outline, P.returningEdge.copy(alpha = amount), style = Stroke((3.4f + 8f * close) * pixel, join = StrokeJoin.Round)) }
+            YearMapStatus.VISITED -> clipPath(shape.path) {
                 val dash = (4f + 12f * close) * pixel
-                drawPath(land.outline, P.ink.copy(alpha = 0.85f * amount), style = Stroke((3.4f + 8f * close) * pixel, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))))
+                drawPath(shape.outline, P.ink.copy(alpha = 0.85f * amount), style = Stroke((3.4f + 8f * close) * pixel, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))))
             }
-            YearMapStatus.EARLIER -> drawPath(land.outline, P.earlierEdge.copy(alpha = 0.55f), style = Stroke((0.8f + 1.2f * close) * pixel, join = StrokeJoin.Round))
+            YearMapStatus.EARLIER -> drawPath(shape.outline, P.earlierEdge.copy(alpha = 0.55f), style = Stroke((0.8f + 1.2f * close) * pixel, join = StrokeJoin.Round))
             YearMapStatus.NEW -> Unit
         }
     }
@@ -297,8 +297,8 @@ internal class YearMapPainter(
         // The words leave first; only the map goes back into the year.
         val closing = 1 - ramp(micros, timeline.closeMicros, 180_000)
         // Quiet ground for the words, top and bottom; the map stays clean between them.
-        drawRect(Brush.verticalGradient(0f to P.ink.copy(alpha = 0.94f * open), 0.18f to P.ink.copy(alpha = 0.74f * open), 0.31f to Color.Transparent, startY = 0f, endY = H), size = PICTURE)
-        drawRect(Brush.verticalGradient(0.53f to Color.Transparent, 0.62f to P.ink.copy(alpha = 0.74f * open), 1f to P.ink.copy(alpha = 0.97f * open), startY = 0f, endY = H), size = PICTURE)
+        drawRect(Brush.verticalGradient(0f to P.ink.copy(alpha = 0.94f * open), 0.58f to P.ink.copy(alpha = 0.74f * open), 1f to Color.Transparent, startY = 0f, endY = TOP_SHADE), size = Size(W, TOP_SHADE))
+        drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.19f to P.ink.copy(alpha = 0.74f * open), 1f to P.ink.copy(alpha = 0.97f * open), startY = BOTTOM_SHADE, endY = H), Offset(0f, BOTTOM_SHADE), Size(W, H - BOTTOM_SHADE))
         drawFigure(micros, open * closing, soft(finale))
         for (moment in timeline.moments) {
             val alpha = min(ramp(micros, moment.settledMicros + 120_000, 180_000), 1 - ramp(micros, moment.endMicros - 40_000, 160_000))
@@ -403,8 +403,8 @@ internal class YearMapPainter(
         drawPath(clip, P.ink.copy(alpha = 0.92f * alpha))
         clipPath(clip) {
             withTransform({ transform(matrix) }) {
-                drawPath(geometry.world, P.coast.copy(alpha = 0.62f * alpha))
-                for (land in geometry.order) drawPath(land.path, color(byKey.getValue(land.key).status).copy(alpha = alpha))
+                for (tile in geometry.world(0.0, Rect(-9f, -9f, 9f, 9f))) drawPath(tile.path, P.coast.copy(alpha = 0.62f * alpha))
+                for (land in geometry.order) drawPath(land.shape(0.0).path, color(byKey.getValue(land.key).status).copy(alpha = alpha))
             }
             yearCenter?.let { drawCircle(P.type.copy(alpha = alpha), 15f, matrix.map(it), style = Stroke(3f)) }
         }
@@ -494,6 +494,9 @@ internal class YearMapPainter(
         /** The scaled scope still reports the size of the output, so full rectangles name their own. */
         private val PICTURE = Size(W, H)
         private const val WIDTH = 832f
+        private const val TOP_SHADE = 595f
+        private const val BOTTOM_SHADE = 1018f
+        private const val LIGHT = 820f
         /** The figures stay this wide, so the buttons of Reels on the right leave them free. */
         private const val ROOM = 760f
         private const val GAP = 50f
