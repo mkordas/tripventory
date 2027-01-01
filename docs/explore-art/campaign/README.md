@@ -40,7 +40,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 28 | TV-864 | unesco-natural/02 | 40 | 40 | 40 | 40 | 40 | [Approved](28/approval.json) · [Ticket](../../implementation/status/TV-864.md) |
 | 29 | TV-865 | unesco-natural/03 | 40 | 40 | 40 | 40 | 16 | [16 approved, 24 pending](29/approval-G5-02.json) · [Ticket](../../implementation/status/TV-865.md) |
 | 30 | TV-866 | unesco-natural/04 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-866.md) |
-| 31 | TV-867 | unesco-natural/05 | 38 | 3 | 3 | 3 | 3 | [In progress](../../implementation/status/TV-867.md) |
+| 31 | TV-867 | unesco-natural/05 | 38 | 38 | 38 | 38 | 3 | [Awaiting owner review](../../implementation/status/TV-867.md) |
 | 32 | TV-868 | unesco-natural/06 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 33 | TV-872 | unesco-cultural/19 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 34 | TV-873 | unesco-cultural/20 | 39 | 0 | 0 | 0 | 0 | Pending |
@@ -487,4 +487,11 @@ The revised Pariou crater, solid basalt column caps, peat pool edges and Iluliss
 
 ## TV-867
 
-Preparing 35 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/191077e5018e568c83017ae1b961cf4033cb1cbe) adds 35 drawings with 79 source citations. Queued for combined G5 review.
+
+- [app](31/app.png) · [comparison-1](31/comparison-1.png) · [comparison-2](31/comparison-2.png) · [comparison-3](31/comparison-3.png) · [dark-1](31/dark-1.png) · [dark-2](31/dark-2.png) · [dark-3](31/dark-3.png) · [detail](31/detail.png) · [map](31/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-natural/05) cover 38 blind answers. The first reviewer matched 32 of 35 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-natural/05/contact-sheet.png) has SHA-256 `f53cd63f1e543ebe6c1453e9c94dff52ac3146eb55fee208e00d6ade1070ba9b`. The preview uses 43,921 bytes plus a 943-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 1115 keys and opens 135 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv867-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Reworked Salina’s broken crest, the dark surface of Black Lake and the mist at 48 dp. Reframed Madeira around an old laurel, restored the branching Danube beneath a pelican and added Etna’s drifting ash column from the documented 2021 eruption. All three passed on the second blind attempt. The earlier 30 shards passed validation. JVM map and detail cases cover Plitvice, Białowieża, Baikal and Redwood.
