@@ -3724,7 +3724,7 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 
 ### TV-872 - Draw UNESCO cultural and mixed miniatures, shard 19/26
 **IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-19
-- **Evidence:** [TV-872](status/TV-872.md) · [Campaign](../explore-art/campaign/README.md#tv-872).
+- **Evidence:** [TV-872](status/TV-872.md) · [39 awaiting G5](../explore-art/campaign/README.md#tv-872).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/19`.
 - **Accept:** every place of `unesco-cultural/19` is `REVIEWED` (G1–G4), contact sheet in each PR.
