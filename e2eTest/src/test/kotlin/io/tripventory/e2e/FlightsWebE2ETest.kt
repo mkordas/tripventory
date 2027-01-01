@@ -3110,6 +3110,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
                 kotlin.math.abs(headerBounds.x - stripBounds.x) <= 2
         }
+        // A compact passport keeps the visit dates once, under Your visits, instead
+        // of spending scarce viewport height on a duplicate in its identity card.
+        assertEquals(1, passport.locator("[id='airport-passport-dates']").count())
+        assertThat(visits.locator("#airport-passport-dates")).containsText("March 1, 2025")
+        assertThat(visits.locator("#airport-passport-dates")).containsText("March 12, 2025")
         captureEvidence("airport-card-phone")
 
         val detailsToggle = page.locator("#airport-passport-details-toggle")

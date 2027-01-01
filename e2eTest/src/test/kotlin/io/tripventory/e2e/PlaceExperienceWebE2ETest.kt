@@ -558,7 +558,17 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
             // Compose scroll can remain animated after three consecutive frames on either viewport.
             // Wait for continuous geometric stability, then deliver exactly one real click.
-            toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+            if (phone) {
+                toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+            } else {
+                // The old per-node RPC loop spent its entire 15 s in six slow geometry
+                // checks during software-rendered desktop frames. Read both rectangles
+                // atomically and require the actual painted disclosure before one click.
+                val painted = toggle.requireStablePaintedBounds(browserBottomInset = bottomInset,
+                    reframeOnShift = true, paintReady = ::hasPaintedCalendarDisclosure)
+                check(toggle.isEnabled()) { "Calendar disclosure is disabled" }
+                page.mouse().click(painted.x + painted.width / 2, painted.y + painted.height / 2)
+            }
             assertThat(opened).isVisible()
         }
         assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
