@@ -10,14 +10,18 @@ import org.junit.jupiter.api.Test
 class YearMapWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
-    fun `my year on the map plays from Wrapped Studio on a desktop`() = withFailureArtifact { watch("wide") }
+    fun `my year on the map plays from Wrapped Studio on a desktop`() = withFailureArtifact {
+        watch { captureEvidence("year-map-wide", stable = true) }
+    }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `my year on the map fits a phone above the navigation bar`() = withFailureArtifact { watch("phone") }
+    fun `my year on the map fits a phone above the navigation bar`() = withFailureArtifact {
+        watch { captureEvidence("year-map-phone", stable = true) }
+    }
 
-    private fun watch(size: String) {
+    private fun watch(capture: () -> Unit) {
         seedManualFlight("LH1363", "KRK", "FRA", "2024-05-01T08:00", "2024-05-01T09:40")
         seedManualFlight("LH1362", "FRA", "KRK", "2024-05-05T08:00", "2024-05-05T09:40")
         seedManualFlight("LH1363", "KRK", "FRA", "2025-05-01T08:00", "2025-05-01T09:40")
@@ -37,11 +41,11 @@ class YearMapWebE2ETest : WebE2ESupport() {
         // The newest year of the records opens by itself.
         assertThat(page.locator("#wrapped-period-2025[aria-selected=true]")).isVisible()
         val preview = page.locator("#year-map-preview")
-        assertThat(preview).hasAccessibleName(java.util.regex.Pattern.compile("My year on the map, 2025.*Germany.*France.*May, new.*"), com.microsoft.playwright.assertions.LocatorAssertions.HasAccessibleNameOptions().setTimeout(60_000.0))
+        assertThat(preview).hasAccessibleName(java.util.regex.Pattern.compile("My year on the map, 2025.*Germany.*France.*May, new.*"), LocatorAssertions.HasAccessibleNameOptions().setTimeout(60_000.0))
         assertThat(page.locator("#year-map-profile")).containsText("2160 × 3840")
         assertEquals(0, page.locator("#year-map-pause").count(), "The film must not start by itself")
         preview.scrollComposeIntoView()
-        captureEvidence("year-map-$size", stable = true)
+        capture()
         // Hiding the places takes them out of the spoken film at once.
         tap("year-map-figures")
         assertThat(preview).not().hasAccessibleName(java.util.regex.Pattern.compile(".*France.*"), LocatorAssertions.HasAccessibleNameOptions().setTimeout(30_000.0))
