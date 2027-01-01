@@ -408,7 +408,7 @@ internal fun CountryProfileVisitBar(
 }
 
 @Composable
-private fun QuickBarPill(
+internal fun QuickBarPill(
     icon: ImageVector,
     label: String,
     container: Color,

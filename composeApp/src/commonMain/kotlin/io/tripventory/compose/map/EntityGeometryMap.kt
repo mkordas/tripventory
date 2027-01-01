@@ -218,7 +218,7 @@ internal fun EntityGeometryMap(
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = if (dark) Color(0xFFE0EDF5) else Color(0xFF24384E))
     val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = if (regional) (maxWidth * 0.62f).coerceIn(208.dp, 300.dp)
+        val height = if (regional) (maxWidth * 0.6f).coerceIn(200.dp, 280.dp)
             else if (sidePanel) 248.dp else if (landmarkAnchor != null) (maxWidth * 0.6f).coerceIn(196.dp, 240.dp)
             else (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
         val density = LocalDensity.current

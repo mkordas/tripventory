@@ -125,7 +125,7 @@ class EntityShapeTest {
         val anchor = EntityShape.of(EntityGeometryDto(points = listOf(GeoPointDto(0.0, 0.0)))).points.single()
         val entry = PlaceSnapshotEntryDto(
             "near", "ATTRACTION", "Wawel Castle", latitude = 0.0, longitude = 0.1,
-            explore = ExploreMetadata(localizedNames = mapOf("pl" to "Zamek na Wawelu")),
+            explore = ExploreMetadata(prominence = 1, localizedNames = mapOf("pl" to "Zamek na Wawelu")),
         )
         assertEquals("Zamek na Wawelu", nearbyLandmarks(listOf(entry), anchor, "self", "pl").single().name)
         assertEquals("Wawel Castle", nearbyLandmarks(listOf(entry), anchor, "self", "de").single().name)

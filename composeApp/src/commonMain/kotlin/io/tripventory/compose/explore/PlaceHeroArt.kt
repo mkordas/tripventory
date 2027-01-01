@@ -102,7 +102,7 @@ internal fun SkylineArt(modifier: Modifier = Modifier) {
 @Composable
 internal fun EmptyStampArt(modifier: Modifier = Modifier) {
     val ink = MaterialTheme.colorScheme.primary
-    Canvas(modifier.size(56.dp)) {
+    Canvas(modifier.size(44.dp)) {
         val r = size.minDimension / 2
         rotate(-12f) {
             drawCircle(ink.copy(alpha = 0.55f), r - 1.dp.toPx(), style = Stroke(1.2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))

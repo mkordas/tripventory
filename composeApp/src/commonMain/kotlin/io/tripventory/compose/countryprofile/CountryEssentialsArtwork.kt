@@ -1,5 +1,7 @@
 package io.tripventory.compose.countryprofile
 
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.LocalUiStrings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -153,8 +155,9 @@ internal fun PowerSocketGraphic(
     val plateColor = Color(0xFF28344B)
     val rimColor = if (compatible) Color(0xFF48B591) else Color(0xFF9CAED2)
     val holeColor = Color(0xFF0A0F1A)
+    val description = LocalUiStrings.current.text(UiTextWorld.A11Y_SOCKET_TYPE, norm)
 
-    Canvas(modifier.semantics { contentDescription = "Type $norm socket" }) {
+    Canvas(modifier.semantics { contentDescription = description }) {
         val w = size.width
         val h = size.height
         val c = Offset(w / 2f, h / 2f)

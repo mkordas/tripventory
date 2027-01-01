@@ -481,8 +481,7 @@ internal fun EntityDetailPage(
                   }
                   Row(Modifier.align(Alignment.CenterVertically), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     // Derived rows are never listed here (RV-01); every row is a primary visit, so edit and delete always apply.
-                    TextButton(onClick = { focus.clearFocus(force = true); editing = visit }, modifier = Modifier.testTag("entity-visit-edit-${visit.id}"),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))) { Text(strings.text(UiText.EDIT)) }
+                    TextButton(onClick = { focus.clearFocus(force = true); editing = visit }, modifier = Modifier.testTag("entity-visit-edit-${visit.id}")) { Text(strings.text(UiText.EDIT)) }
                     TextButton(
                         onClick = {
                             focus.clearFocus(force = true)
@@ -495,8 +494,7 @@ internal fun EntityDetailPage(
                                     .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
                             }
                         },
-                        modifier = Modifier.testTag("entity-visit-delete-${visit.id}"),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
+                        modifier = Modifier.testTag("entity-visit-delete-${visit.id}")
                     ) { Text(strings.text(UiTextVisitEdit.DELETE), color = MaterialTheme.colorScheme.error) }
                   }
                 }
@@ -584,9 +582,7 @@ internal fun EntityDetailPage(
             TextButton(
                 onClick = { focus.clearFocus(force = true); onBack() },
                 modifier = back.heightIn(min = 48.dp).focusRequester(backRequester).onFocusChanged { backFocused = it.isFocused },
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp),
             ) {
                 Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -918,6 +914,7 @@ internal fun EntityDetailPage(
                                     PlaceHeroActions(
                                         visitLabel = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED)
                                             .takeIf { !sheetOpen && !wants && allowsManualVisit(card.entityType) },
+                                        visited = card.visited,
                                         onVisit = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
                                         mapLabel = strings.text(UiTextEntity.OPEN_IN_MAPS).takeIf { located },
                                         onMap = { if (latitude != null && longitude != null) openMap(latitude, longitude, card.name) },
