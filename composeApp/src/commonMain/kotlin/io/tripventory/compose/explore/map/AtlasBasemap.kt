@@ -239,8 +239,9 @@ fun AtlasBasemap(
                 drawCountryLabels(labelRegions, names, labelMeasurer, true, avoided, halo = null, outline = AtlasInk.halo, project = camera::project)
             } else emptyList()
             with(AtlasLettering(labelMeasurer, font, size, avoided + countries)) {
-                names(frame, store.labels, language.code, copies)
+                names(frame, store.labels, language.code, copies, water = true)
                 if (plan.points) places(frame, store, language.code)
+                names(frame, store.labels, language.code, copies, water = false)
             }
         } else if (showCountryLabels && camera.zoom in 3.0..8.0) {
             val controlsWidth = if (size.width < 520.dp.toPx()) 156.dp.toPx() else 60.dp.toPx()
@@ -266,7 +267,7 @@ private fun DrawScope.drawVisitedCountries(
     if (visited.isEmpty()) return
     val scale = (frame.world / ATLAS_BASE_WORLD).toFloat()
     val alpha = visitedTintAlpha(frame.zoom)
-    val line = Stroke(1.1.dp.toPx() / scale)
+    val line = Stroke(0.8.dp.toPx() / scale)
     val blend = if (onLand) BlendMode.SrcAtop else BlendMode.SrcOver
     for (copy in copies) withTransform({
         translate(frame.x(0.0, copy), frame.y(0.0))

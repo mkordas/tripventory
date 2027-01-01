@@ -118,6 +118,25 @@ class AtlasTilesTest {
     }
 
     @Test
+    fun riversComeUpGraduallyAndBigOnesFirst() {
+        val zooms = (10..120).map { it / 10.0 }
+        for (rank in 1..10) {
+            val strength = zooms.map { riverPresence(rank, it) }
+            assertEquals(0f, strength.first())
+            assertTrue(strength.last() >= 0.75f)
+            assertTrue(strength.zipWithNext().all { (a, b) -> b >= a && b - a < 0.15f }, "rank $rank must not pop in")
+        }
+        assertTrue(zooms.all { riverPresence(2, it) >= riverPresence(6, it) && riverPresence(6, it) >= riverPresence(9, it) })
+    }
+
+    @Test
+    fun aVisitedWaterKeepsItsColourAndStandsOutFromTheSameWaterAtRest() {
+        fun light(c: androidx.compose.ui.graphics.Color) = 0.2126f * c.red + 0.7152f * c.green + 0.0722f * c.blue
+        for (tone in WaterTone.entries) assertTrue(light(tone.lit) > light(tone.calm) + 0.1f, "$tone")
+        assertTrue(WaterTone.SILT.calm.red > WaterTone.BLUE.calm.red + 0.2f, "A silty river stays silty at night")
+    }
+
+    @Test
     fun fourCountriesHaveAFineNetwork() {
         for ((lat, lon) in listOf(51.0 to 20.0, 52.5 to -1.5, 44.5 to 11.0, 50.0 to 10.0)) {
             val x = (MapCameraState.lonToMercatorX(lon) * 16).toInt()

@@ -80,4 +80,17 @@ class AtlasBasemapRenderTest {
         val delta = render("nile-delta", 30.6, 31.2, 5.0, width = 500, height = 400, density = 1f).toPixelMap()
         assertTrue((150 until 350 step 4).any { x -> (120 until 280 step 4).any { y -> delta[x, y].let { it.red > 0.7f && it.red > it.blue + 0.2f } } }, "The delta shines gold")
     }
+
+    /** The equator is an edge of four kinds of tiles and runs through Lake Victoria. */
+    @Test
+    fun tilesMeetWithoutASeam() {
+        for (zoom in listOf(6.37, 7.53)) {
+            val lake = render("seam-$zoom", 0.0, 33.15, zoom, width = 300, height = 300).toPixelMap()
+            for (x in listOf(298, 301, 304)) for (y in 296..304) {
+                val a = lake[x, y]
+                val b = lake[x, 312]
+                assertTrue(kotlin.math.abs(a.red - b.red) + kotlin.math.abs(a.green - b.green) + kotlin.math.abs(a.blue - b.blue) < 0.03f, "zoom $zoom, $x/$y: $a beside $b")
+            }
+        }
+    }
 }

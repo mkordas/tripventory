@@ -865,7 +865,8 @@ internal object PlaceArtEditionLoader {
             val uRegion = meta.getValue("region").trim()
             require(uRegion in VALID_UNESCO_REGIONS) { "Unknown UNESCO region '$uRegion' for $ref" }
             val group = if (ucat == "Natural") "unesco-natural" else "unesco-cultural"
-            val mappedSlug = refToSlug[ref]
+            // A drawing approved for the UNESCO record before the place joined a set stays with that record, as in generate-art-registry.py.
+            val mappedSlug = refToSlug[ref]?.takeUnless { curated.getValue(it).illustrationKey == "unesco-$ref" }
             val artKey: String
             val canonicalId: String
             val nameEn: String

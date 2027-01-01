@@ -4,13 +4,13 @@ The world map that is always on the device. `AtlasBasemap` draws it in Explore, 
 
 ## What is in it
 
-`composeApp/src/commonMain/composeResources/files/atlas` holds 18.8 MB in 696 small tiles, none above 512 KB. Only tiles in view are read.
+`composeApp/src/commonMain/composeResources/files/atlas` holds 17.8 MB in 696 small tiles, none above 512 KB. Only tiles in view are read.
 
 | Part | Contents | Size |
 | :--- | :--- | ---: |
-| `relief/m1` `m2` `m4` `m8` | Painted land and sea together, 1,024 to 8,192 px around the world | 4.7 MB |
-| `relief/s4` | Sea floor alone, continued under the land | 1.0 MB |
-| `relief/l16` | Land alone, 16,384 px around the world, continued under the sea | 5.6 MB |
+| `relief/m1` `m2` `m4` `m8` | Painted land and sea together, 1,024 to 8,192 px around the world | 4.1 MB |
+| `relief/s4` | Sea floor alone, continued under the land | 0.9 MB |
+| `relief/l16` | Land alone, 16,384 px around the world, continued under the sea | 5.3 MB |
 | `vector/v4`, `v16` | Coasts, lakes, rivers, glaciers, towns, borders, first-level regions, roads, railways, reefs | 4.6 MB |
 | `vector/p16` | 103,090 cities, 48,102 airports, 17,307 runways, 632 peaks | 2.4 MB |
 | `vector/labels.bin` | Names of seas, ranges, deserts and islands in seven languages | 0.1 MB |
@@ -19,11 +19,23 @@ The world map that is always on the device. `AtlasBasemap` draws it in Explore, 
 ## How it stays small
 
 - **Two pictures and a knife.** Land is painted on under the sea and sea under the land. The vector coast cuts them apart on the device, so the shore is sharp at every zoom although the relief is soft. Sea tiles are four times coarser because depth is smooth.
-- **One theme.** The app is dark only, so the relief is painted dark: moonlit mountains, a deep sea floor and golden city lights from Black Marble. Above zoom 7 the picture sinks into graphite, because two kilometres a pixel would look like fog there, and the lines carry the map.
+- **One theme.** The app is dark only, so the relief is painted dark: moonlit mountains, a deep sea floor and fine warm city lights from Black Marble. Each light loses a share of its surroundings, which parts neighbouring towns, and the brightest centres are bent down so that names stay readable. Above zoom 7 the picture sinks into graphite, because two kilometres a pixel would look like fog there, and the lines carry the map.
 - **Visited countries end at the coast.** The tint is drawn only onto land that is already there (`SrcAtop`), so the coarse country shapes of `world_territories.bin` do not stick out into the sea.
 - **Lines** are whole steps of 1/16,384 tile, stored as differences in variable-length numbers. A tile edge is recognised by its coordinates and is not drawn as a coast.
 - **Names** are stored once, plus only those languages that differ.
 - **Flat country** gets its valleys from the height compared with its own neighbourhood, measured in its own roughness.
+
+## Look
+
+A quiet night atlas. First the eye finds the country, its main cities and the traveller's own things, then the ridges and rivers.
+
+- `AtlasInk` is a night version of the app colours: the sea lies below `background`, lines and quiet names are greys of `outline`, names are near `onSurface`. The atlas is darker and bluer than the app surfaces, because pins, names and routes need the contrast. The painted part has its colours in `STYLE` of `scripts/atlas/build-relief.py`.
+- Green, amber, gold and indigo belong to the traveller. Nothing on the ground uses them at full strength. City lights are the one warm exception.
+- A river at rest is calm water with a hint of its own colour and no glow. It comes up over most of a zoom step (`riverPresence`). That is about attention only and does not change its width.
+- A visited river is a band of its own colour with a fine bright thread, a dark seam and a narrow glow. A GPS track is a plain line, a flight a golden or dashed one. Both are drawn above it.
+- Order of names: countries, seas, capitals and big cities, airports, towns, landscapes. Each landscape name appears once.
+- Airports are a small grey aircraft from zoom 6.2. From zoom 9 their runways stand for them.
+- Three versions were compared with the same data and cameras (Poland, Alps, Cyclades, Tokyo): one with flat relief and faint lights, one with strong relief and broad lights, and this one. The first lost the cities, the second covered Silesia and Lombardy with a yellow stain.
 
 ## Rules
 

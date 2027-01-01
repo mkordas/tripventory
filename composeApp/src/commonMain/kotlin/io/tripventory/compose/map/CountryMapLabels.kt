@@ -144,7 +144,7 @@ internal fun DrawScope.drawCountryLabels(
         fontSize = 11.sp,
         fontWeight = FontWeight.Medium,
         shadow = halo,
-        letterSpacing = if (outline != null) 1.4.sp else TextUnit.Unspecified,
+        letterSpacing = if (outline != null) 1.8.sp else TextUnit.Unspecified,
     )
     var drawn = 0
     for (region in regions.sortedByDescending { it.key in priorityKeys }) {
@@ -184,7 +184,7 @@ internal fun DrawScope.drawCountryLabels(
                 val inkBounds = Rect(p.x - halfWidth - 1.dp.toPx(), p.y - halfHeight - 1.dp.toPx(),
                     p.x + halfWidth + 1.dp.toPx(), p.y + halfHeight + 1.dp.toPx())
                 if (safeRadius < requiredRadius && !countryLabelRectFits(inkBounds, shape)) continue
-                outline?.let { drawText(measured, it, Offset(p.x - halfWidth, p.y - halfHeight), drawStyle = Stroke(2.6.dp.toPx(), join = StrokeJoin.Round)) }
+                outline?.let { drawText(measured, it, Offset(p.x - halfWidth, p.y - halfHeight), drawStyle = Stroke(1.8.dp.toPx(), join = StrokeJoin.Round)) }
                 drawText(measured, topLeft = Offset(p.x - halfWidth, p.y - halfHeight))
                 occupied += rect
                 drawn++

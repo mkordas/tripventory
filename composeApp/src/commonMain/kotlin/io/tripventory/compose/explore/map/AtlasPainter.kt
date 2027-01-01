@@ -1,6 +1,5 @@
 package io.tripventory.compose.explore.map
 
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -28,56 +27,71 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.tripventory.compose.flight.journey.buildUnitAircraftPath
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.pow
+import kotlin.math.round
 import kotlin.math.roundToInt
 
-/** Inks of the drawn layers, made for the one dark theme of the app. The painted relief has its own colours. */
+/**
+ * Inks of the drawn layers, a night version of the app colours: the sea lies below `background`, lines and quiet names are greys of
+ * `outline`, names are near `onSurface`. The green, amber and gold of the app are left to what belongs to the traveller. The painted
+ * relief has its own colours in `scripts/atlas/build-relief.py`.
+ */
 internal object AtlasInk {
-    val sea = Color(0xFF07131F)
-    val shallows = Color(0xFF4FB3D9)
-    val coast = Color(0xCC86C9E0)
-    val lake = Color(0xFF11304A)
-    val ice = Color(0x24CFE2F5)
-    val reef = Color(0xFF2F8F8C)
-    val town = Color(0x38E8B568)
-    val road = Color(0x9EBA8A54)
-    val roadEdge = Color(0x730A1017)
-    val rail = Color(0x528FA0B5)
-    val border = Color(0xB8B7BACF)
-    val borderHalo = Color(0x1F9DA3CC)
-    val region = Color(0x4A9AA9BF)
-    val calm = Color(0xFF17232B)
-    val grid = Color(0x0FA9D4EE)
-    val visited = Color(0x3D2BC48E)
-    val visitedLine = Color(0xB36FE3B6)
-    val text = Color(0xFFF1EFE8)
-    val halo = Color(0xE6060D16)
-    val seaText = Color(0xFF79AECB)
-    val landText = Color(0xFFBDB39B)
-    val gold = Color(0xFFF0C878)
-    val airport = Color(0xFF9CC4F2)
-    val runway = Color(0xFFF4F7FC)
-    val runwayEdge = Color(0xD9060D16)
+    val sea = Color(0xFF071321)
+    val shallows = Color(0xFF3B7C98)
+    val coast = Color(0x94839FB3)
+    val lake = Color(0xFF0F2A40)
+    val water = Color(0xFF39788C)
+    val ice = Color(0x1ECFE2F5)
+    val reef = Color(0xFF26676B)
+    val town = Color(0x1FE9B878)
+    val road = Color(0xFF6F6B6C)
+    val roadEdge = Color(0x660A1119)
+    val rail = Color(0x4077899C)
+    val border = Color(0xD07F8FA9)
+    val borderHalo = Color(0x52060D18)
+    val region = Color(0x8C465A70)
+    val calm = Color(0xFF142130)
+    val grid = Color(0x0CA9C4DE)
+    val visited = Color(0x3334D399)
+    val visitedLine = Color(0x8034D399)
+    val text = Color(0xFFEDF3F7)
+    val minorText = Color(0xFFAFBFCE)
+    val halo = Color(0xE6081320)
+    val seaText = Color(0xFF7995AA)
+    val landText = Color(0xFF9AA6B2)
+    val capital = Color(0xFFFFE1AB)
+    val airport = Color(0xFF8FA6BC)
+    val runway = Color(0xFFCBD6E2)
+    val runwayEdge = Color(0xD9081320)
 }
 
-/** Water as it looks from a boat, calmed for the dark map: clear blue, lowland green, alpine emerald, rock flour, silt, loess, blackwater, salt. */
+/** Water as it looks from a boat: clear blue, lowland green, alpine emerald, rock flour, silt, loess, blackwater, salt. */
 internal val WaterTone.ink: Color
     get() = when (this) {
-        WaterTone.BLUE -> Color(0xFF4F8DB5)
-        WaterTone.GREEN -> Color(0xFF6BA88C)
-        WaterTone.EMERALD -> Color(0xFF35B595)
+        WaterTone.BLUE -> Color(0xFF4C8FBA)
+        WaterTone.GREEN -> Color(0xFF5E9C86)
+        WaterTone.EMERALD -> Color(0xFF2FB39A)
         WaterTone.MILKY -> Color(0xFF7FB3B5)
-        WaterTone.SILT -> Color(0xFFA48A5C)
-        WaterTone.OCHRE -> Color(0xFFBF8E3C)
-        WaterTone.TEA -> Color(0xFF96583A)
+        WaterTone.SILT -> Color(0xFFA98D60)
+        WaterTone.OCHRE -> Color(0xFFC18F3D)
+        WaterTone.TEA -> Color(0xFF9A5E42)
         WaterTone.ROSE -> Color(0xFFB9747E)
     }
 
+/** The same water at night, as the map draws it: calm enough to lie behind the names. Strong tones keep more of themselves. */
+internal val WaterTone.calm: Color
+    get() = when (this) {
+        WaterTone.BLUE, WaterTone.GREEN -> lerp(AtlasInk.water, ink, 0.3f)
+        else -> lerp(AtlasInk.water, ink, 0.72f)
+    }
+
 /** A visited water keeps its colour and only catches more light. */
-internal val WaterTone.lit: Color get() = lerp(ink, Color(0xFFF6F8F4), 0.22f)
+internal val WaterTone.lit: Color get() = lerp(ink, Color(0xFFF6F8F4), 0.38f)
 
 /** Where the world lies on the screen in this frame. Places are kept in Double until the last step, so high zooms do not shake. */
 internal class AtlasFrame(val camera: MapCameraState, val width: Float, val height: Float) {
@@ -136,10 +150,11 @@ private inline fun DrawScope.inTile(frame: AtlasFrame, key: AtlasKey, copy: Int,
             scale(scale, scale, pivot = Offset.Zero)
         }) { draw(1f / scale) }
     }
-    if (cut) clipRect(from.x, from.y, from.x + side, from.y + side, block = body) else body()
+    // Cut on whole pixels, as the pictures are, or both neighbours would leave half a pixel and a seam.
+    if (cut) clipRect(round(from.x), round(from.y), round(from.x + side), round(from.y + side), block = body) else body()
 }
 
-private fun round(width: Float) = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+private fun pen(width: Float) = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
 internal fun DrawScope.drawAtlasGround(frame: AtlasFrame, store: AtlasStore, plan: AtlasPlan, tint: DrawScope.() -> Unit) {
     drawRect(AtlasInk.sea)
@@ -158,7 +173,7 @@ internal fun DrawScope.drawAtlasGround(frame: AtlasFrame, store: AtlasStore, pla
     val px = density
     for ((key, copy) in coasts) for (shape in store.lines(key).orEmpty()) if (shape.layer == AtlasLayer.LAND) {
         inTile(frame, key, copy, cut = true) { unit ->
-            for ((width, alpha) in SHALLOWS) drawPath(shape.line, AtlasInk.shallows, alpha, round(width * px * unit))
+            for ((width, alpha) in SHALLOWS) drawPath(shape.line, AtlasInk.shallows, alpha, pen(width * px * unit))
         }
     }
     // Everything drawn with SrcAtop stays on the land: the relief, the visited countries, towns and ice end exactly at the coast.
@@ -181,23 +196,30 @@ internal fun DrawScope.drawAtlasGround(frame: AtlasFrame, store: AtlasStore, pla
     tint()
     canvas.restore()
     for ((key, copy) in coasts) for (shape in store.lines(key).orEmpty()) if (shape.layer == AtlasLayer.LAND) {
-        inTile(frame, key, copy, cut = true) { unit -> drawPath(shape.line, AtlasInk.coast, style = round(0.8f * px * unit)) }
+        inTile(frame, key, copy, cut = true) { unit -> drawPath(shape.line, AtlasInk.coast, style = pen(0.6f * px * unit)) }
     }
 }
 
-private val SHALLOWS = listOf(18f to 0.05f, 12f to 0.06f, 7f to 0.09f, 3.4f to 0.16f)
+private val SHALLOWS = listOf(16f to 0.035f, 9f to 0.05f, 4f to 0.07f)
 
 private const val EQUATOR_M = 40_075_016.7
 
-/** Lines from the widest view that shows them. The smaller the river, the closer one must look. */
-internal fun showsRiver(rank: Int, zoom: Double): Boolean = rank <= (zoom - 1.0) * 1.6
+/**
+ * Strength of a river, 0 to 1. The smaller the river, the closer one must look, and it comes up over most of a zoom step instead of
+ * popping in. This is only about attention: [riverWidth] says how wide a river is.
+ */
+internal fun riverPresence(rank: Int, zoom: Double): Float {
+    val appears = 1.5 + rank / 1.6
+    val grown = ((zoom - appears) / 0.9).coerceIn(0.0, 1.0)
+    return (grown * (if (rank <= 3) 0.95 else 0.8)).toFloat()
+}
 
 /**
  * Width of a river on the screen, in dp. Close by it is the true one. From afar a true river would be thinner than a hair, so a
  * symbol takes over that still grows with the river: a power of the width, as in the law the width itself comes from.
  */
 internal fun riverWidth(widthM: Float, zoom: Double, metresPerDp: Double): Float {
-    val symbol = (0.24 + 0.095 * zoom) * (widthM / 30.0).pow(0.38)
+    val symbol = (0.24 + 0.08 * zoom) * (widthM / 30.0).pow(0.38)
     return hypot(widthM / metresPerDp, symbol).coerceAtLeast(0.35).toFloat()
 }
 
@@ -215,35 +237,39 @@ internal fun DrawScope.drawAtlasLines(frame: AtlasFrame, store: AtlasStore, kind
         }
     }
     val growth = (0.5 + zoom / 9.0).toFloat().coerceAtMost(1.9f)
-    if (near) pass(AtlasLayer.REEF) { shape, dp -> drawPath(shape.line, AtlasInk.reef, style = round(0.8f * dp)) }
+    if (near) pass(AtlasLayer.REEF) { shape, dp -> drawPath(shape.line, AtlasInk.reef, style = pen(0.8f * dp)) }
     val metres = frame.metresPerDp(density)
     pass(AtlasLayer.RIVER) { shape, dp ->
-        if (showsRiver(shape.rank, zoom)) drawPath(shape.line, shape.tone.ink, style = round(riverWidth(shape.widthM, zoom, metres) * dp))
+        val presence = riverPresence(shape.rank, zoom)
+        if (presence > 0f) drawPath(shape.line, shape.tone.calm, presence, pen(riverWidth(shape.widthM, zoom, metres) * dp))
     }
+    if (zoom >= 4.4) pass(AtlasLayer.REGION) { shape, dp -> drawPath(shape.line, AtlasInk.region, style = pen(0.7f * dp)) }
     pass(AtlasLayer.LAKE) { shape, dp ->
         if (showsLake(shape.rank, zoom)) {
             // Far away the lakes are already in the picture; there only the shore line is added.
-            if (near) drawPath(checkNotNull(shape.fill), lerp(AtlasInk.lake, shape.tone.ink, 0.3f))
-            drawPath(shape.line, shape.tone.ink, alpha = if (near) 0.9f else 0.45f, style = round(0.55f * dp))
+            if (near) drawPath(checkNotNull(shape.fill), lerp(AtlasInk.lake, shape.tone.ink, 0.22f))
+            drawPath(shape.line, shape.tone.calm, alpha = if (near) 0.75f else 0.35f, style = pen(0.5f * dp))
         }
     }
-    if (near && zoom >= 7.0) pass(AtlasLayer.RAIL) { shape, dp -> drawPath(shape.line, AtlasInk.rail, style = round(0.7f * dp)) }
+    if (near && zoom >= 7.0) pass(AtlasLayer.RAIL) { shape, dp -> drawPath(shape.line, AtlasInk.rail, style = pen(0.7f * dp)) }
     if (near) {
-        val roadAlpha = ((zoom - 4.2) / 3.2).coerceIn(0.35, 1.0).toFloat()
-        pass(AtlasLayer.ROAD) { shape, dp -> if (showsRoad(shape.rank, zoom)) drawPath(shape.line, AtlasInk.roadEdge, style = round((2.2f - 0.45f * shape.rank) * growth * dp)) }
-        pass(AtlasLayer.ROAD) { shape, dp -> if (showsRoad(shape.rank, zoom)) drawPath(shape.line, AtlasInk.road, roadAlpha, round((1.15f - 0.28f * shape.rank) * growth * dp)) }
+        val roadAlpha = ((zoom - 4.2) / 3.2).coerceIn(0.35, 0.9).toFloat()
+        pass(AtlasLayer.ROAD) { shape, dp -> if (showsRoad(shape.rank, zoom)) drawPath(shape.line, AtlasInk.roadEdge, style = pen((1.8f - 0.4f * shape.rank) * growth * dp)) }
+        pass(AtlasLayer.ROAD) { shape, dp -> if (showsRoad(shape.rank, zoom)) drawPath(shape.line, AtlasInk.road, roadAlpha, pen((0.95f - 0.24f * shape.rank) * growth * dp)) }
     }
-    if (zoom >= 4.4) pass(AtlasLayer.REGION) { shape, dp -> drawPath(shape.line, AtlasInk.region, style = round(0.7f * dp)) }
     pass(AtlasLayer.BORDER) { shape, dp ->
         // A line that is not agreed upon is fainter, never missing and never equal to an agreed border.
         val weight = if (shape.rank == 0) 1f else 0.45f
-        drawPath(shape.line, AtlasInk.borderHalo, weight, round((if (near) 4f else 2.4f) * dp))
-        drawPath(shape.line, AtlasInk.border, weight, round((if (near) 1.1f else 0.7f) * dp))
+        drawPath(shape.line, AtlasInk.borderHalo, weight, pen((if (near) 2.8f else 1.8f) * dp))
+        drawPath(shape.line, AtlasInk.border, weight, pen((if (near) 1f else 0.65f) * dp))
     }
 }
 
 /** Dp added to the width, and the strength there. */
-private val GLOW = listOf(7f to 0.12f, 4.2f to 0.20f, 1.8f to 0.42f)
+private val GLOW = listOf(5f to 0.10f, 2.4f to 0.24f)
+
+/** Dark seam around a visited course, in dp, that sets it apart from a bare GPS line and keeps crossing routes readable. */
+private const val SEAM = 1.5f
 
 /** Lights up the rivers and lakes the traveller has visited, along their whole course. */
 internal fun DrawScope.drawVisitedWaters(frame: AtlasFrame, waters: List<AtlasWater>, visited: Set<String>, copies: List<Int>) {
@@ -262,15 +288,15 @@ internal fun DrawScope.drawVisitedWaters(frame: AtlasFrame, waters: List<AtlasWa
             val body = water.tone.ink
             val light = water.tone.lit
             // All light first: the brighter course on top hides the joints between the widths.
+            fun width(reach: AtlasReach) = if (water.lake) shore else riverWidth(reach.widthM, frame.zoom, metres) * 1.1f + 0.4f
             for (reach in water.reaches) {
-                val width = if (water.lake) shore else riverWidth(reach.widthM, frame.zoom, metres) * 1.25f + 0.5f
                 if (water.lake) drawPath(reach.path, body, 0.35f)
-                for ((spread, alpha) in GLOW) drawPath(reach.path, body, alpha, Stroke((width + spread) * unit, join = StrokeJoin.Round))
+                for ((spread, alpha) in GLOW) drawPath(reach.path, body, alpha, Stroke((width(reach) + spread) * unit, join = StrokeJoin.Round))
             }
-            for (reach in water.reaches) {
-                val width = if (water.lake) shore else riverWidth(reach.widthM, frame.zoom, metres) * 1.25f + 0.5f
-                drawPath(reach.path, light, style = round(width * unit))
-            }
+            for (reach in water.reaches) drawPath(reach.path, AtlasInk.halo, 0.55f, pen((width(reach) + SEAM) * unit))
+            // A band of the water's own colour with a fine bright thread in it: neither a bare GPS line nor a dashed or golden flight.
+            for (reach in water.reaches) drawPath(reach.path, body, style = pen(width(reach) * unit))
+            for (reach in water.reaches) drawPath(reach.path, light, style = pen(width(reach) * 0.42f * unit))
             for ((x, y) in water.points) {
                 for ((spread, alpha) in GLOW) drawCircle(body, (3f + spread) * unit, Offset(x, y), alpha)
                 drawCircle(light, 3f * unit, Offset(x, y))
@@ -285,7 +311,10 @@ internal fun cityWeightAt(zoom: Double): Int = (186 - (zoom - 3.0) * 13).roundTo
 internal fun showsCity(city: AtlasCity, zoom: Double): Boolean =
     city.weight >= cityWeightAt(zoom) || city.capital && zoom >= 3.4 && city.weight >= cityWeightAt(zoom) - 30
 
-internal fun showsAirport(rank: Int, zoom: Double): Boolean = zoom >= when (rank) { 0 -> 5.6; 1 -> 7.2; 2 -> 8.4; else -> 9.6 }
+/** Close enough for a runway to have a direction. From here it stands for its airport. */
+private const val RUNWAYS_FROM = 9.0
+
+internal fun showsAirport(rank: Int, zoom: Double): Boolean = zoom >= when (rank) { 0 -> 6.2; 1 -> 7.4; 2 -> 8.8; else -> 9.8 }
 
 /** Places names one after another and never over each other. */
 internal class AtlasLettering(private val measurer: TextMeasurer, private val font: FontFamily?, private val size: Size, taken: List<Rect>) {
@@ -298,23 +327,26 @@ internal class AtlasLettering(private val measurer: TextMeasurer, private val fo
         val layout = measurer.measure(text, style, softWrap = false, maxLines = 1)
         val box = Size(layout.size.width.toFloat(), layout.size.height.toFloat())
         val at = place(box).firstOrNull { free(Rect(it, box).inflate(pad)) } ?: return false
-        drawText(layout, AtlasInk.halo, at, drawStyle = Stroke(3.dp.toPx(), join = StrokeJoin.Round), alpha = 0.72f)
+        drawText(layout, AtlasInk.halo, at, drawStyle = Stroke(1.9.dp.toPx(), join = StrokeJoin.Round), alpha = 0.8f)
         drawText(layout, color, at)
         take(Rect(at, box).inflate(pad))
         return true
     }
 
-    fun DrawScope.names(frame: AtlasFrame, labels: List<AtlasLabel>, language: String, copies: List<Int>) {
+    private val said = HashSet<String>()
+
+    /** Names of seas, or of ranges, deserts and islands. Each name once: a second North Atlantic or a second half of a range adds nothing. */
+    fun DrawScope.names(frame: AtlasFrame, labels: List<AtlasLabel>, language: String, copies: List<Int>, water: Boolean) {
         val dp = density
         var written = 0
-        for (label in labels) {
+        for (label in labels) if ((label.kind <= 1) == water) {
             if (written >= 26) break
             val wide = (label.size * frame.world / dp).toFloat()
-            val water = label.kind <= 1
             // A name belongs to a view that shows a good part of the place, not to a corner of it.
             if (wide < (if (label.kind == 4) 46f else 74f) || wide > (if (label.kind == 0) 2600f else 1100f)) continue
             if (label.rank > frame.zoom * 1.25) continue
             val name = label.name.of(language)
+            if (name in said) continue
             val style = TextStyle(
                 fontFamily = font,
                 fontSize = (if (label.kind == 0) 15 else if (wide > 260f) 13 else 11).sp,
@@ -325,7 +357,11 @@ internal class AtlasLettering(private val measurer: TextMeasurer, private val fo
                 val x = frame.x(label.x.toDouble(), copy)
                 val y = frame.y(label.y.toDouble())
                 if (x < 0f || y < 0f || x > size.width || y > size.height) continue
-                if (write(name, style, if (water) AtlasInk.seaText else AtlasInk.landText, { listOf(Offset(x - it.width / 2, y - it.height / 2)) }, 5.dp.toPx())) written++
+                if (write(name, style, if (water) AtlasInk.seaText else AtlasInk.landText, { listOf(Offset(x - it.width / 2, y - it.height / 2)) }, 5.dp.toPx())) {
+                    written++
+                    said += name
+                    break
+                }
             }
         }
     }
@@ -339,7 +375,7 @@ internal class AtlasLettering(private val measurer: TextMeasurer, private val fo
             return Offset(from.x + x * scale, from.y + y * scale)
         }
         fun inside(p: Offset, margin: Float = 0f) = p.x in -margin..size.width + margin && p.y in -margin..size.height + margin
-        if (zoom >= 8.0) for ((key, copy, points) in tiles) for (strip in points.runways) {
+        if (zoom >= RUNWAYS_FROM) for ((key, copy, points) in tiles) for (strip in points.runways) {
             val a = spot(key, copy, strip.x, strip.y)
             val b = spot(key, copy, strip.endX, strip.endY)
             if (!inside(a, 200f) && !inside(b, 200f)) continue
@@ -358,16 +394,16 @@ internal class AtlasLettering(private val measurer: TextMeasurer, private val fo
         fun cities(cities: List<Pair<AtlasCity, Offset>>) {
             for ((city, at) in cities) {
                 if (written >= 48) return
-                val dot = (if (city.capital) 3.1f else if (city.weight > 150) 2.5f else 1.9f).dp.toPx()
+                val dot = (if (city.capital) 3.3f else if (city.weight > 150) 2.1f else 1.6f).dp.toPx()
                 val mark = Rect(at, dot + halo)
                 if (!free(mark)) continue
                 val style = TextStyle(
                 fontFamily = font,
-                    fontSize = (if (city.capital) 13.0 else (9.5 + (city.weight - 88) / 30.0).coerceIn(10.5, 13.0)).sp,
-                    fontWeight = if (city.capital) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = (if (city.capital) 13.0 else (9.5 + (city.weight - 88) / 30.0).coerceIn(10.0, 12.5)).sp,
+                    fontWeight = if (city.capital) FontWeight.SemiBold else if (city.weight > 132) FontWeight.Medium else FontWeight.Normal,
                 )
                 val gap = dot + 3.dp.toPx()
-                val fits = write(city.name.of(language), style, AtlasInk.text, { box ->
+                val fits = write(city.name.of(language), style, if (city.capital || city.weight > 132) AtlasInk.text else AtlasInk.minorText, { box ->
                     listOf(
                         Offset(at.x + gap, at.y - box.height / 2), Offset(at.x - gap - box.width, at.y - box.height / 2),
                         Offset(at.x - box.width / 2, at.y - gap - box.height), Offset(at.x - box.width / 2, at.y + gap),
@@ -377,8 +413,10 @@ internal class AtlasLettering(private val measurer: TextMeasurer, private val fo
                 written++
                 take(mark)
                 drawCircle(AtlasInk.halo, dot + halo, at)
-                drawCircle(if (city.capital) AtlasInk.gold else AtlasInk.text, dot, at)
-                if (city.capital) drawCircle(AtlasInk.halo, dot * 0.36f, at)
+                if (city.capital) {
+                    drawCircle(AtlasInk.capital, dot - 0.6.dp.toPx(), at, style = Stroke(1.2.dp.toPx()))
+                    drawCircle(AtlasInk.capital, dot * 0.34f, at)
+                } else drawCircle(if (city.weight > 132) AtlasInk.text else AtlasInk.minorText, dot, at)
             }
         }
         fun airports(ranks: IntRange) {
@@ -386,17 +424,15 @@ internal class AtlasLettering(private val measurer: TextMeasurer, private val fo
                 if (airport.rank !in ranks || !showsAirport(airport.rank, zoom)) continue
                 val at = spot(key, copy, airport.x, airport.y)
                 if (!inside(at)) continue
-                val r = (if (airport.rank <= 1) 3.6f else 2f).dp.toPx()
+                val r = (if (airport.rank == 0) 4.4f else if (airport.rank == 1) 3.8f else 1.3f).dp.toPx()
                 if (!free(Rect(at, r))) continue
                 take(Rect(at, r))
                 // Close by, the drawn runways say more than a sign on top of them.
-                if (zoom < 10.5) {
-                    drawCircle(AtlasInk.halo, r + halo, at)
-                    drawCircle(AtlasInk.airport, r, at)
-                    if (airport.rank <= 1) drawPlane(at, r * 1.25f, AtlasInk.halo)
+                if (zoom < RUNWAYS_FROM) {
+                    if (airport.rank <= 1) drawPlane(at, r) else drawCircle(AtlasInk.airport, r, at)
                 }
-                if (airport.code.isNotEmpty() && zoom >= 6.8) {
-                    write(airport.code, TextStyle(fontFamily = font, fontSize = 9.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.4.sp), AtlasInk.airport, { box ->
+                if (airport.code.isNotEmpty() && zoom >= 7.4) {
+                    write(airport.code, TextStyle(fontFamily = font, fontSize = 9.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.6.sp), AtlasInk.airport, { box ->
                         listOf(
                             Offset(at.x + r + 3.dp.toPx(), at.y - box.height / 2), Offset(at.x - box.width / 2, at.y + r + 1.dp.toPx()),
                             Offset(at.x - r - 3.dp.toPx() - box.width, at.y - box.height / 2), Offset(at.x - box.width / 2, at.y - r - 1.dp.toPx() - box.height),
@@ -426,15 +462,16 @@ internal class AtlasLettering(private val measurer: TextMeasurer, private val fo
     }
 }
 
-private fun DrawScope.drawPlane(at: Offset, r: Float, color: Color) {
-    drawRoundRect(color, Offset(at.x - r * 0.11f, at.y - r * 0.62f), Size(r * 0.22f, r * 1.2f), CornerRadius(r * 0.1f))
-    drawPath(
-        Path().apply {
-            moveTo(at.x, at.y - r * 0.2f); lineTo(at.x + r * 0.62f, at.y + r * 0.2f); lineTo(at.x, at.y + r * 0.08f); lineTo(at.x - r * 0.62f, at.y + r * 0.2f); close()
-            moveTo(at.x, at.y + r * 0.35f); lineTo(at.x + r * 0.28f, at.y + r * 0.6f); lineTo(at.x - r * 0.28f, at.y + r * 0.6f); close()
-        },
-        color,
-    )
+/** The aircraft of the flight map, small and quiet, heading north-east. */
+private val plane by lazy { buildUnitAircraftPath() }
+
+private fun DrawScope.drawPlane(at: Offset, r: Float) = withTransform({
+    translate(at.x, at.y)
+    rotate(45f, Offset.Zero)
+    scale(r, r, Offset.Zero)
+}) {
+    drawPath(plane, AtlasInk.halo, 0.8f, Stroke(1.6.dp.toPx() / r, join = StrokeJoin.Round))
+    drawPath(plane, AtlasInk.airport)
 }
 
 /** Fine meridians and parallels over the sea and a darker rim give the far view its depth. */

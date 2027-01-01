@@ -554,7 +554,7 @@ private fun buildGeodesicPath(
 }
 
 /** Prebuilt unit-radius commercial jet silhouette pointing north before scaling/rotation. */
-private fun buildUnitAircraftPath(): Path = Path().apply {
+internal fun buildUnitAircraftPath(): Path = Path().apply {
     moveTo(0f, -1.1f)
     cubicTo(0.16f, -0.85f, 0.18f, -0.45f, 0.18f, -0.25f)
     lineTo(0.98f, 0.18f)

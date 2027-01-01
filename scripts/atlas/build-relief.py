@@ -35,6 +35,17 @@ ICE = "ne_10m_glaciated_areas.zip"
 SRC = pathlib.Path(sys.argv[1])
 TMP = SRC / "atlas-cache"
 
+# Night colours near the app's own: its background #101522, the swatches of AtlasInk, and warm light kept for cities alone.
+STYLE = {
+    "sea": ((18, 44, 67), (16, 40, 62), (13, 34, 54), (11, 29, 47), (8, 22, 37), (7, 18, 31), (4, 11, 21)),
+    "land": ((21, 35, 48), (23, 38, 51), (29, 44, 57), (39, 54, 67), (51, 66, 81), (72, 88, 106), (112, 129, 151)),
+    "meadow": ((20, 38, 50), (22, 41, 52), (30, 48, 58), (48, 62, 74)),
+    "forest": ((18, 38, 45), (20, 41, 47), (28, 48, 54), (44, 60, 70)),
+    "dry": (47.0, 52, 60), "ice": (96.0, 114, 140), "silver": (70.0, 82, 92),
+    "amber": (208.0, 138, 62), "gold": (250.0, 208, 142), "haze": (30.0, 17, 5), "part": 0.5,
+    "lake": (16.0, 42, 64), "shelf": (34.0, 76, 100), "shore": (92.0, 128, 150),
+}
+
 
 def shapes(name):
     return shapely.from_wkb(pyogrio.raw.read(f"/vsizip/{SRC / name}", columns=[])[2])
@@ -105,7 +116,7 @@ def lit(colour, s, amount):
     """Shadows sink into cold blue, slopes towards the lamp catch a warm silver."""
     dark = (0.72 * np.tanh(np.clip(1 - s, 0, None) / 0.72))[..., None] * amount
     bright = np.tanh(np.clip(s - 1, 0, 1.5))[..., None] * amount
-    return colour * (1 - dark * np.array([1.0, 0.92, 0.80])) + bright * np.array([92, 90, 84.0])
+    return colour * (1 - dark * np.array([1.0, 0.92, 0.80])) + bright * np.array(STYLE["silver"])
 
 
 def paint(grid, kind, row):
@@ -139,7 +150,7 @@ def paint(grid, kind, row):
     if kind != "l":
         deep = np.minimum(h, 0)
         sea = ramp(-deep, (0, 40, 200, 1500, 3500, 5500, 9000),
-                   ((23, 54, 77), (19, 47, 69), (15, 39, 60), (12, 32, 53), (8, 23, 41), (6, 17, 32), (3, 9, 19)))
+                   STYLE["sea"])
         parts["sea"] = lit(sea, 1 + (shade(*slopes(deep), exaggeration) - 1) * 0.55, 0.62)
     if kind != "s":
         high = h
@@ -151,11 +162,11 @@ def paint(grid, kind, row):
             high = np.where(here > 128, h, np.maximum(h, 0))
         green, wood, dry, frozen = (sample(tint[i], 7200 / size * 0.35) / 255 for i in range(4))
         base = ramp(high, (-50, 250, 800, 1800, 3000, 4500, 6500),
-                    ((38, 47, 54), (41, 49, 55), (48, 53, 57), (58, 59, 62), (68, 71, 78), (84, 92, 107), (118, 131, 153)))
-        meadow = ramp(high, (0, 500, 1500, 3000), ((33, 50, 53), (35, 52, 54), (44, 56, 57), (60, 66, 69)))
-        forest = ramp(high, (0, 500, 1500, 3000), ((24, 43, 46), (26, 45, 47), (33, 49, 50), (50, 59, 62)))
+                    STYLE["land"])
+        meadow = ramp(high, (0, 500, 1500, 3000), STYLE["meadow"])
+        forest = ramp(high, (0, 500, 1500, 3000), STYLE["forest"])
         land = base
-        for colour, weight in ((meadow, green * 0.85), (forest, wood * 0.9), (np.array([67, 61, 56.0]), dry * 0.68), (np.array([98, 114, 138.0]), frozen)):
+        for colour, weight in ((meadow, green * 0.85), (forest, wood * 0.9), (np.array(STYLE["dry"]), dry * 0.68), (np.array(STYLE["ice"]), frozen)):
             land = land * (1 - weight[..., None]) + colour * weight[..., None]
         # Valleys of flat country: the height compared with its own neighbourhood, measured in its own roughness.
         mean = uniform_filter(high, 25)
@@ -163,11 +174,15 @@ def paint(grid, kind, row):
         local = np.tanh((high - mean) / (rough + 14)) * np.clip(1 - rough / 400, 0.15, 1)
         light = shade(*slopes(high), exaggeration) + 0.13 * local
         land = lit(land, light, 1.0)
-        # City lights: a wide amber haze and a bright core. Added like light, so the relief stays visible below.
+        # City lights: fine warm cores and only a breath of haze. Less of their surroundings parts neighbouring towns, and the
+        # curve bends the brightest centres down, so that a name stays readable on them.
         city = np.load(TMP / "lights.npy", mmap_mode="r")
-        core = (sample(city, 13500 / size * 0.35) / 255) ** 1.15
-        haze = (sample(city, max(13500 / size * 1.4, 3.2)) / 255) ** 0.9
-        land = land + haze[..., None] * np.array([92, 56, 18.0]) + core[..., None] * np.array([168, 124, 62.0])
+        core = sample(city, 13500 / size * 0.3) / 255
+        around = sample(city, max(13500 / size * 3.5, 4.0)) / 255
+        core = (1 - np.exp(-2.4 * np.clip(core - STYLE["part"] * around, 0, 1) ** 1.35))[..., None]
+        # Amber at the edge, pale gold in the middle, like a lamp. The ground gives way, or the blue below would turn the light grey.
+        glow = np.array(STYLE["amber"]) * (1 - core) + np.array(STYLE["gold"]) * core
+        land = (land + around[..., None] * np.array(STYLE["haze"])) * (1 - 0.8 * core) + glow * core * 0.8
         parts["land"] = np.clip(land, 0, 255)
     if kind == "m":
         def cover(name):
@@ -175,13 +190,13 @@ def paint(grid, kind, row):
             part = part.reshape(TILE, step, size, step).mean((1, 3)) / 255
             return np.pad(part, ((PAD, PAD), (PAD, PAD)), mode="edge")[..., None]
         coast, lake = cover("land.npy"), cover("lake.npy")
-        out = parts["land"] * (1 - lake) + np.array([17, 45, 68.0]) * lake
-        # A soft glow of shallow water and a thin bright shore line.
+        out = parts["land"] * (1 - lake) + np.array(STYLE["lake"]) * lake
+        # A breath of shallow water and a fine shore line.
         glow = gaussian_filter(coast[..., 0], 3.0)[..., None] * (1 - coast)
-        sea = parts["sea"] + (np.array([52, 118, 146.0]) - parts["sea"]) * np.clip(glow * 0.85, 0, 1)
+        sea = parts["sea"] + (np.array(STYLE["shelf"]) - parts["sea"]) * np.clip(glow * 0.6, 0, 1)
         out = sea * (1 - coast) + out * coast
-        edge = (4 * coast * (1 - coast)) * (0.55 if grid > 1 else 0.35)
-        out = out * (1 - edge) + np.array([104, 166, 192.0]) * edge
+        edge = (4 * coast * (1 - coast)) * (0.42 if grid > 1 else 0.25)
+        out = out * (1 - edge) + np.array(STYLE["shore"]) * edge
     else:
         out = parts["sea" if kind == "s" else "land"]
     return out[PAD:-PAD, PAD:-PAD]
@@ -230,7 +245,7 @@ def main():
     prepare()
     tasks = [(int(w[1:]), w[0], row, out) for w in wanted for row in range(int(w[1:]))]
     sums = {}
-    with ProcessPoolExecutor(3) as pool:
+    with ProcessPoolExecutor(2) as pool:
         for kind, grid, _, size in pool.map(job, tasks):
             sums[f"{kind}{grid}"] = sums.get(f"{kind}{grid}", 0) + size
     print(sums, sum(sums.values()))
