@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-859",
+    "svgSha256": "b15dbb2a50c6f72a3e37d7496393590a47a6bf7fd0fee574cdd7005d29fefb02",
+    "placeSha256": "5ca145c41786282d23550fa9985206e19e481177b51ccb0eaf21d3376ab11536",
+    "briefSha256": "19a1ade28cd39fcc3e6420db96b3d55e78e600c5187d128e3012c5af7b4d13a5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "71ba34274c15c04aab3fcc3ec6ddecfdc65e046e045d5079395c8cb9cd040bf3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8125,
+        "nearestArtKey": "unesco-276",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "gilded Trinity group with rays at the top of a slender shaft",
+            "tiers of statues widening toward the ground",
+            "arched door above broad steps"
+        ],
+        "notes": "A gold cluster with a cross and rays crowns the slim column. The figures at the summit are schematic. Paired statues step outward around an arched door and broad stairs.",
+        "inputBinding": [
+            "b15dbb2a50c6f72a3e37d7496393590a47a6bf7fd0fee574cdd7005d29fefb02",
+            "5ca145c41786282d23550fa9985206e19e481177b51ccb0eaf21d3376ab11536",
+            "19a1ade28cd39fcc3e6420db96b3d55e78e600c5187d128e3012c5af7b4d13a5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "71ba34274c15c04aab3fcc3ec6ddecfdc65e046e045d5079395c8cb9cd040bf3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Holy Trinity Column in Olomouc",
+                    "Tugendhat Villa in Brno",
+                    "Gardens and Castle at Kroměříž",
+                    "Lednice-Valtice Cultural Landscape",
+                    "Litomyšl Castle"
+                ],
+                "selectedCandidate": "Holy Trinity Column in Olomouc",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Holy Trinity Column in Olomouc",
+                "inputBinding": [
+                    "b15dbb2a50c6f72a3e37d7496393590a47a6bf7fd0fee574cdd7005d29fefb02",
+                    "5ca145c41786282d23550fa9985206e19e481177b51ccb0eaf21d3376ab11536",
+                    "19a1ade28cd39fcc3e6420db96b3d55e78e600c5187d128e3012c5af7b4d13a5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "71ba34274c15c04aab3fcc3ec6ddecfdc65e046e045d5079395c8cb9cd040bf3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5c6c9991abe19df402734b4d26f813cf913b6140822acd24ce68e0465865baf3"
+            }
+        ]
+    }
+}

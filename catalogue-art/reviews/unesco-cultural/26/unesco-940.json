@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-940",
+  "placeSha256": "326d992e83cd12cb83d7438fcf8f261b467023e3a7c7edc48b6011780cc7f9c7",
+  "briefSha256": "343bf5a8f5e2fab0a4473d9d4f5d321e28135bd44cbe00f73cfee69147604c50",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sint-Petrus-en-Pauluskathedraal.jpg",
+      "title": "Sint-Petrus-en-Pauluskathedraal.jpg",
+      "author": "Forrestjunky",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sint-Petrus-en-Pauluskathedraal.jpg — Forrestjunky, CC BY-SA 3.0",
+      "features": [
+        "twin pinnacled timber towers",
+        "large circular window in triangular gable front",
+        "three dark entrance arches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:St_Peter_and_Paul_Cathedral_2.jpg",
+      "title": "St Peter and Paul Cathedral 2.jpg",
+      "author": "Sn.fernandez",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "St Peter and Paul Cathedral 2.jpg — Sn.fernandez, CC BY-SA 4.0",
+      "features": [
+        "twin pinnacled timber towers",
+        "large circular window in triangular gable front",
+        "three dark entrance arches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

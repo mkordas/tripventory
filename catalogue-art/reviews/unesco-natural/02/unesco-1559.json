@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1559",
+  "placeSha256": "7c27510e5c9e1b2b071d9d019bb004f6e9554750c6a91d11ec5e1b06d3b93628",
+  "briefSha256": "645c1415bf490019fc7eec8814006b1b3d6cc76d309b016f0333ab139c42c95f",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%A2%B5%E6%B7%A8%E5%B1%B1%E7%B4%85%E9%9B%B2%E9%87%91%E9%A0%82%EF%BC%88%E6%96%B0%E9%87%91%E9%A0%82%EF%BC%89.jpg",
+      "title": "梵淨山紅雲金頂（新金頂）.jpg",
+      "author": "Mande5255881",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "梵淨山紅雲金頂（新金頂）.jpg — Mande5255881, CC BY-SA 3.0",
+      "features": [
+        "steep blunt tower rising from a spur",
+        "cloud around the lower slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jinding%2C_Mount_Fanjing%2C_31_March_2020e.jpg",
+      "title": "Jinding, Mount Fanjing, 31 March 2020e.jpg",
+      "author": "Huangdan2060",
+      "licence": "CC BY 3.0",
+      "attribution": "Jinding, Mount Fanjing, 31 March 2020e.jpg — Huangdan2060, CC BY 3.0",
+      "features": [
+        "steep blunt tower rising from a spur",
+        "tiny temple roof on the crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Buddhist_temple_on_Red_Clouds_Golden_Summit%2C_Mount_Fanjing%2C_31_March_2020h.jpg",
+      "title": "Buddhist temple on Red Clouds Golden Summit, Mount Fanjing, 31 March 2020h.jpg",
+      "author": "Huangdan2060",
+      "licence": "CC BY 3.0",
+      "attribution": "Buddhist temple on Red Clouds Golden Summit, Mount Fanjing, 31 March 2020h.jpg — Huangdan2060, CC BY 3.0",
+      "features": [
+        "tiny temple roof on the crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

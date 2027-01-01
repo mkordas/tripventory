@@ -63,10 +63,16 @@ internal fun runPackCommand(args: List<String>, repoRoot: File = File(".")): Int
         return 1
     }
 
-    val svgFiles = srcDir.walkTopDown()
-        .filter { it.isFile && it.extension.equals("svg", ignoreCase = true) }
-        .sortedBy { it.invariantSeparatorsPath }
-        .toList()
+    val svgFiles = if (srcDir.canonicalFile == productionSource) {
+        try {
+            productionPlaceArtFiles(productionSource)
+        } catch (e: Exception) {
+            System.err.println("Cannot load production artwork: ${e.message}")
+            return 1
+        }
+    } else {
+        srcDir.walkTopDown().filter { it.isFile && it.extension.equals("svg", true) }.toList()
+    }.sortedBy { it.invariantSeparatorsPath }
 
     if (svgFiles.isEmpty()) {
         System.err.println("No .svg files found under ${srcDir.path}")

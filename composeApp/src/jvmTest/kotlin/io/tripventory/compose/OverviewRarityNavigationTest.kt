@@ -269,6 +269,55 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
+    fun `unrepaired native origin tries one canonical repair and at most two bounded pulses`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var repairs = 0
+        var pulses = 0
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { true }, pulsePx = 2f,
+            move = { pulses++; assertEquals(2f, kotlin.math.abs(it)); 0f }, nextFrame = {},
+            repairMirror = { assertEquals(shelf, it); repairs++; false },
+        ))
+        assertEquals(1, repairs)
+        assertEquals(2, pulses)
+    }
+
+    @Test
+    fun `reflow after native mismatch observation never repairs the stale frame`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var actual = shelf
+        var first = true
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { actual }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = {
+                if (first) {
+                    first = false
+                    actual = shelf.copy(offset = 600)
+                    true
+                } else false
+            }, pulsePx = 2f,
+            move = { error("Already aligned new frame must not move") }, nextFrame = {},
+            repairMirror = { error("Obsolete frame must not authorize native repair") },
+        ))
+        assertEquals(600, actual.offset)
+    }
+
+    @Test
+    fun `a gesture after canonical native repair retires the round trip before any canvas pulse`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = true
+        var repairs = 0
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { current }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { true }, pulsePx = 2f,
+            move = { error("Retired return must leave the canvas still") }, nextFrame = {},
+            repairMirror = { repairs++; current = false; true },
+        ))
+        assertEquals(1, repairs)
+    }
+
+    @Test
     fun `only the same current round trip can be rearmed by Forward`() {
         assertTrue(mayRearmOverviewRarity(true, true, true, true))
         assertFalse(mayRearmOverviewRarity(false, true, true, true))

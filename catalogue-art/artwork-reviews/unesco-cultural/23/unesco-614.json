@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-614",
+    "svgSha256": "589d89edcc9870d35bb77c6a83d2322a28f587cb1f07a72263fbee320c92b99a",
+    "placeSha256": "6c63a7a572ccfcc37b88c75e8422fbdf9b8dfe6345e45c2356de17e83dffb4c2",
+    "briefSha256": "d957cf78c62ad1e845b028d7df9ac62136555a670350bbafb70f4c86bedd1c7a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "75f6fc441630329156ccd15ce39176a68969f12821a8e49d873f8b8e43b75360",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8126520681265207,
+        "nearestArtKey": "sight-detian-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped white houses with dark window grids and tiled hipped roofs",
+            "paired low tiled domes",
+            "slender pointed minaret"
+        ],
+        "notes": "Stepped white houses have gridded windows and hipped tile roofs. Two adjacent low domes rise below a single pointed minaret.",
+        "inputBinding": [
+            "589d89edcc9870d35bb77c6a83d2322a28f587cb1f07a72263fbee320c92b99a",
+            "6c63a7a572ccfcc37b88c75e8422fbdf9b8dfe6345e45c2356de17e83dffb4c2",
+            "d957cf78c62ad1e845b028d7df9ac62136555a670350bbafb70f4c86bedd1c7a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "75f6fc441630329156ccd15ce39176a68969f12821a8e49d873f8b8e43b75360",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "shallow ribbed dome above massive buttressed walls",
+                    "receding rows of round wooden posts",
+                    "inward leaning stone jambs around an open passage",
+                    "two thick stone gate flanks with exposed rubble cores",
+                    "stepped white houses with dark window grids and tiled hipped roofs"
+                ],
+                "selectedCandidate": "stepped white houses with dark window grids and tiled hipped roofs",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "stepped white houses with dark window grids and tiled hipped roofs",
+                "inputBinding": [
+                    "589d89edcc9870d35bb77c6a83d2322a28f587cb1f07a72263fbee320c92b99a",
+                    "6c63a7a572ccfcc37b88c75e8422fbdf9b8dfe6345e45c2356de17e83dffb4c2",
+                    "d957cf78c62ad1e845b028d7df9ac62136555a670350bbafb70f4c86bedd1c7a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "75f6fc441630329156ccd15ce39176a68969f12821a8e49d873f8b8e43b75360",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "144c46366a63eabd91c4bd5203d6eb6329f15798822a5606deb8dece06d98eb7"
+            }
+        ]
+    }
+}

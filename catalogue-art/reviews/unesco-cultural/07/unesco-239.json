@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-239",
+  "placeSha256": "fd450d8b4b34ebc3dcd21d0fdd97f1a9981c734c7ac010506e453cf66c8c2f5a",
+  "briefSha256": "a7615abde207b4742d451fb36503b6c857fddbf5dfa6c393fc750bdcb5b20139",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "239-001",
+    "rationale": "Temple Area (239rev-001; pinned 239-001) — Contrasting northern and southern roof forms share the same temple grounds."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pattakadal.jpg",
+      "title": "Pattakadal.jpg",
+      "author": "Shivajidesai29",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pattakadal.jpg — Shivajidesai29, CC BY-SA 4.0",
+      "features": [
+        "ribbed curving tower beside a stepped pyramid",
+        "separate low sandstone bases",
+        "grass verge"
+      ],
+      "representativeComponent": "Temple Area (239rev-001; pinned 239-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "239-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pattadakal_000.JPG",
+      "title": "Pattadakal 000.JPG",
+      "author": "Nithin bolar k",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pattadakal 000.JPG — Nithin bolar k, CC BY-SA 3.0",
+      "features": [
+        "separate low sandstone bases",
+        "grass verge"
+      ],
+      "representativeComponent": "Temple Area (239rev-001; pinned 239-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "239-001"
+    }
+  ]
+}

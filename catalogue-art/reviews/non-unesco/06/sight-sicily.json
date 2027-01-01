@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sicily",
+  "placeSha256": "d1fe4391d03f8e504c292819b721c4ea0eaace131838cccf7b371f0fe34bb303",
+  "briefSha256": "ae4d1ea92a124e823e53d6845810325d15fa3840af43e5a66f1d79c88c03919f",
+  "author": "Codex /root/italy6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ancient_Greek-Roman_theatre_%28Taormina%29_15.jpg",
+      "title": "Ancient Greek-Roman theatre (Taormina) 15.jpg",
+      "author": "Derbrauni",
+      "licence": "CC BY 4.0",
+      "attribution": "Ancient Greek-Roman theatre (Taormina) 15.jpg — Derbrauni, CC BY 4.0",
+      "features": [
+        "curving tiered seats",
+        "ruined stage openings",
+        "distant Mount Etna"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sicilia_Taormina2_tango7174.jpg",
+      "title": "Sicilia Taormina2 tango7174.jpg",
+      "author": "Tango7174",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sicilia Taormina2 tango7174.jpg — Tango7174, CC BY-SA 4.0",
+      "features": [
+        "curving tiered seats",
+        "ruined stage openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Greek_Roman_amphitheatre_Taormina_23-1-23.jpg",
+      "title": "Greek Roman amphitheatre Taormina 23-1-23.jpg",
+      "author": "Jeanne Griffin",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Greek Roman amphitheatre Taormina 23-1-23.jpg — Jeanne Griffin, CC BY-SA 4.0",
+      "features": [
+        "ruined stage openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

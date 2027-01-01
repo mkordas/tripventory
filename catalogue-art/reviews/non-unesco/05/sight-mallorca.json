@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mallorca",
+  "placeSha256": "3aadf67adefcdc92b9f9bc04077a7bd4d6853fa73d9be9cab3bb094d552eb11e",
+  "briefSha256": "08e0a3141af6d5f130eacc579ba94ed1a2cc5ebb84040f3aa66fd93a22e2cfd4",
+  "author": "Codex /root/med5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:CapFormentor-pjt2.jpg",
+      "title": "CapFormentor-pjt2.jpg",
+      "author": "pjt56",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "CapFormentor-pjt2.jpg — pjt56, CC BY-SA 3.0",
+      "features": [
+        "steep Serra de Tramuntana ridge",
+        "rocky cove",
+        "Mediterranean sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mallorca_Formentor_August08.jpg",
+      "title": "Mallorca Formentor August08.jpg",
+      "author": "Nicolai Schäfer, 'nize' 03:57, 6. Aug. 2008 (CEST)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mallorca Formentor August08.jpg — Nicolai Schäfer, 'nize' 03:57, 6. Aug. 2008 (CEST), CC BY-SA 3.0",
+      "features": [
+        "steep Serra de Tramuntana ridge",
+        "Mediterranean sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

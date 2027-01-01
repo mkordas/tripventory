@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-glacier-national-park",
+    "svgSha256": "abb3fe3661ae9c279018e4ad731fd9da1516a24690b49db51ad6b9161b3f35e3",
+    "placeSha256": "4ca06366ed9289d94ed65c4712c2c19059dab40511169c4772c15a846f1a8055",
+    "briefSha256": "bd4044253eefed3cf01ebf42ab07a5477af3ff129a229e87de68410239ed03ec",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "47fb495a8155fd87ed2513fd415c58d3eda8a23850a153c871fed76077d894af",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7472826086956521,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8388746803069054,
+        "nearestArtKey": "unesco-1575",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "elongated Lake McDonald widening toward its rounded near end",
+            "overlapping dark wooded shores",
+            "jagged chain of high peaks"
+        ],
+        "notes": "The narrow far reach opens into a broad rounded basin between overlapping wooded shores. A jagged lit range spans the horizon.",
+        "inputBinding": [
+            "abb3fe3661ae9c279018e4ad731fd9da1516a24690b49db51ad6b9161b3f35e3",
+            "4ca06366ed9289d94ed65c4712c2c19059dab40511169c4772c15a846f1a8055",
+            "bd4044253eefed3cf01ebf42ab07a5477af3ff129a229e87de68410239ed03ec",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "47fb495a8155fd87ed2513fd415c58d3eda8a23850a153c871fed76077d894af",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Old Faithful geyser plume",
+                    "elongated Lake McDonald widening toward its rounded near end",
+                    "towering straight coast redwood trunks",
+                    "forking moss-covered maple trunks",
+                    "freestanding red sandstone arch"
+                ],
+                "selectedCandidate": "elongated Lake McDonald widening toward its rounded near end",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "elongated Lake McDonald widening toward its rounded near end",
+                "inputBinding": [
+                    "abb3fe3661ae9c279018e4ad731fd9da1516a24690b49db51ad6b9161b3f35e3",
+                    "4ca06366ed9289d94ed65c4712c2c19059dab40511169c4772c15a846f1a8055",
+                    "bd4044253eefed3cf01ebf42ab07a5477af3ff129a229e87de68410239ed03ec",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "47fb495a8155fd87ed2513fd415c58d3eda8a23850a153c871fed76077d894af",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e8a9f2d81db9e3ff417b1247a1738586c50f7c8018c3611e221b8db44f2f20a7"
+            }
+        ]
+    }
+}

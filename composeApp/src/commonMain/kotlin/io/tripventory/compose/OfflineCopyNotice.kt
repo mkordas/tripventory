@@ -26,6 +26,8 @@ import io.tripventory.shared.offline.store.LocalWriteResult
 internal class OfflineCopyStatus {
     private val failures = mutableStateMapOf<String, LocalWriteResult>()
     private var dateOnlyReceipt by mutableStateOf(DateOnlyReceiptState())
+    private var overviewUnconfirmed by mutableStateOf(false)
+    fun recordOverviewUnconfirmed(value: Boolean) { overviewUnconfirmed = value }
     fun recordDateOnlyReceipt(receipt: DateOnlyReceiptState) { dateOnlyReceipt = receipt }
     var worldmarkRevision by mutableIntStateOf(0)
         private set
@@ -40,7 +42,7 @@ internal class OfflineCopyStatus {
         get() = when {
             LocalWriteResult.QuotaExceeded in failures.values -> UiText.OFFLINE_COPY_STORAGE_FULL
             failures.isNotEmpty() || dateOnlyReceipt.status == DateOnlyReceiptStatus.Failed -> UiText.OFFLINE_COPY_FAILED
-            dateOnlyReceipt.status == DateOnlyReceiptStatus.Unconfirmed -> UiText.OFFLINE_COPY_UNCONFIRMED
+            overviewUnconfirmed || dateOnlyReceipt.status == DateOnlyReceiptStatus.Unconfirmed -> UiText.OFFLINE_COPY_UNCONFIRMED
             dateOnlyReceipt.status == DateOnlyReceiptStatus.Pending -> UiText.OFFLINE_COPY_PENDING
             else -> null
         }
@@ -61,10 +63,12 @@ internal class OfflineCopyStatus {
 
     fun dismiss() {
         failures.clear()
+        overviewUnconfirmed = false
         dateOnlyReceipt = dateOnlyReceipt.copy(status = DateOnlyReceiptStatus.None)
     }
 }
 
+internal val LocalOverviewReceiptScope = compositionLocalOf<kotlinx.coroutines.CoroutineScope?> { null }
 internal val LocalOfflineCopyStatus = compositionLocalOf<OfflineCopyStatus?> { null }
 internal val LocalAccountReadCache = compositionLocalOf<Pair<String, OfflineReadCache>?> { null }
 

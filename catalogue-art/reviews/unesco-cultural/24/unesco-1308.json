@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1308",
+  "placeSha256": "f15bac5e87620651a1c6eb8756b73a02604dd66c711dc988397995fff1b2c26a",
+  "briefSha256": "94125bde32434644cd5064e7add7b6b29de3a8a95a60d2dc516c1cd6417a2fde",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1308-005",
+    "rationale": "Paraty Historic Center — The chapel and low waterfront buildings stand between a still bay and forested slopes."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Museu_de_Arte_Sacra_de_Paraty_01.jpg",
+      "title": "Museu de Arte Sacra de Paraty 01.jpg",
+      "author": "Ministério da Cultura",
+      "licence": "CC BY 2.0",
+      "attribution": "Museu de Arte Sacra de Paraty 01.jpg — Ministério da Cultura, CC BY 2.0",
+      "features": [
+        "white Santa Rita church with left belfry and circular oculus"
+      ],
+      "representativeComponent": "Paraty Historic Center",
+      "componentScope": "COMPONENT",
+      "componentRef": "1308-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paraty_05.JPG",
+      "title": "Paraty 05.JPG",
+      "author": "Vani Ribeiro",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Paraty 05.JPG — Vani Ribeiro, CC BY-SA 3.0",
+      "features": [
+        "white Santa Rita church with left belfry and circular oculus",
+        "low adjoining houses",
+        "mountain ridges above harbour water"
+      ],
+      "representativeComponent": "Paraty Historic Center",
+      "componentScope": "COMPONENT",
+      "componentRef": "1308-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Brazil_paraty_wide_street.jpg",
+      "title": "Brazil paraty wide street.jpg",
+      "author": "Florian Höfer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Brazil paraty wide street.jpg — Florian Höfer, CC BY-SA 3.0",
+      "features": [
+        "low adjoining houses"
+      ],
+      "representativeComponent": "Paraty Historic Center",
+      "componentScope": "COMPONENT",
+      "componentRef": "1308-005"
+    }
+  ]
+}

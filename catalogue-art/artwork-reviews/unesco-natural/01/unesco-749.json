@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-749",
+    "svgSha256": "fd0699290c86a3a809fcb7c12bfc4a6532f5405df23da82904881ba2c50b3372",
+    "placeSha256": "d8c2407d011d96ba0765ee15e34551ea1b10e7ab3aee7ff2461f3dce1d088e38",
+    "briefSha256": "644f544a2db2a395c8a052bbaa538afc0160f20de7921cb60fd73d20d7c81249",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4dd80e74e64ddf02aa440ef6e57518bda7ded97c4e9eaf4dcc3a75ab9197b872",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7246376811594202,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6230529595015576,
+        "nearestArtKey": "sight-white-house",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired deep bends of the Niger forming a loose W",
+            "dry savanna spurs between the bends"
+        ],
+        "notes": "Two deep returns in the turquoise river outline a W around long ochre and green land tips.",
+        "inputBinding": [
+            "fd0699290c86a3a809fcb7c12bfc4a6532f5405df23da82904881ba2c50b3372",
+            "d8c2407d011d96ba0765ee15e34551ea1b10e7ab3aee7ff2461f3dce1d088e38",
+            "644f544a2db2a395c8a052bbaa538afc0160f20de7921cb60fd73d20d7c81249",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4dd80e74e64ddf02aa440ef6e57518bda7ded97c4e9eaf4dcc3a75ab9197b872",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired deep bends of the Niger forming a loose W",
+                    "rounded blue marble outcrops",
+                    "long uneven ridge with a high rounded crest",
+                    "broad Comoé river tapering into gallery forest",
+                    "compact barrel body beneath a high rounded back"
+                ],
+                "selectedCandidate": "paired deep bends of the Niger forming a loose W",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "paired deep bends of the Niger forming a loose W",
+                "inputBinding": [
+                    "fd0699290c86a3a809fcb7c12bfc4a6532f5405df23da82904881ba2c50b3372",
+                    "d8c2407d011d96ba0765ee15e34551ea1b10e7ab3aee7ff2461f3dce1d088e38",
+                    "644f544a2db2a395c8a052bbaa538afc0160f20de7921cb60fd73d20d7c81249",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4dd80e74e64ddf02aa440ef6e57518bda7ded97c4e9eaf4dcc3a75ab9197b872",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "aaa5bc442dc03c66499218cb31c2369d88cb625a8930a4d2c3232dc64d2ca05c"
+            }
+        ]
+    }
+}

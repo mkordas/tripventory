@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-415",
+  "placeSha256": "800940a0ece47a6fd6a97afeaa825ba46ff2ce60f2433e225a7953e4e0fadd95",
+  "briefSha256": "39493a2739a28a3a359f14a516173de740e8724e59a8431ee7cc26c6b79c436c",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "415-002",
+    "rationale": "Archaeological Site of Monte Alban (415-002) — Wide stairs meet the open ground between platforms on the high ridge."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monte_Alban_West_Side_Platform.jpg",
+      "title": "Monte Alban West Side Platform.jpg",
+      "author": "nsaum75 !Dígame¡‎",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Monte Alban West Side Platform.jpg — nsaum75 !Dígame¡‎, CC BY-SA 3.0",
+      "features": [
+        "flat-topped stepped platforms on the plaza edge",
+        "broad stone stairways"
+      ],
+      "representativeComponent": "Archaeological Site of Monte Alban (415-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "415-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panoramica_Monte_Alban.JPG",
+      "title": "Panoramica Monte Alban.JPG",
+      "author": "DavidConFran",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Panoramica Monte Alban.JPG — DavidConFran, CC BY-SA 3.0",
+      "features": [
+        "flat-topped stepped platforms on the plaza edge",
+        "open plaza against a low mountain horizon"
+      ],
+      "representativeComponent": "Archaeological Site of Monte Alban (415-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "415-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monte-Alban-South-Platform.jpg",
+      "title": "Monte-Alban-South-Platform.jpg",
+      "author": "Uspn",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Monte-Alban-South-Platform.jpg — Uspn, CC BY-SA 3.0",
+      "features": [
+        "broad stone stairways"
+      ],
+      "representativeComponent": "Archaeological Site of Monte Alban (415-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "415-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Borrala.JPG",
+      "title": "Borrala.JPG",
+      "author": "DavidConFran",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Borrala.JPG — DavidConFran, CC BY-SA 3.0",
+      "features": [
+        "flat-topped stepped platforms on the plaza edge",
+        "open plaza against a low mountain horizon"
+      ],
+      "representativeComponent": "Archaeological Site of Monte Alban (415-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "415-002"
+    }
+  ]
+}

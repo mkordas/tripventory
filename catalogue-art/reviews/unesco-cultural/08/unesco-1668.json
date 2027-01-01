@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1668",
+  "placeSha256": "e749e919f9ac5988c6fbf663b771b85154f6e1887c52b916adb4869da99d8f25",
+  "briefSha256": "bce8028c8098196a31b339cbad42c1d49e1d2034acac1cecffcf26359295059b",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1668-028",
+    "rationale": "Zeynoddīn (1668-028) — A compact circular inn shelters its inner court in the open desert."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%82%D9%84%D8%B9%D9%87_%D8%B2%DB%8C%D9%86_%D8%A7%D9%84%D8%AF%DB%8C%D9%86.JPG",
+      "title": "قلعه زین الدین.JPG",
+      "author": "مهدی خبره دست",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "قلعه زین الدین.JPG — مهدی خبره دست, CC BY-SA 4.0",
+      "features": [
+        "round caravanserai with five projecting towers",
+        "open central courtyard",
+        "broad pale roof"
+      ],
+      "representativeComponent": "Zeynoddīn (1668-028)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1668-028"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zeinodin_Caravanserai.jpg",
+      "title": "Zeinodin Caravanserai.jpg",
+      "author": "David Stanley",
+      "licence": "CC BY 2.0",
+      "attribution": "Zeinodin Caravanserai.jpg — David Stanley, CC BY 2.0",
+      "features": [
+        "round caravanserai with five projecting towers"
+      ],
+      "representativeComponent": "Zeynoddīn (1668-028)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1668-028"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Caravanserai_Zein-o-din%2C_Yazd%2C_Iran_%281258978496%29.jpg",
+      "title": "Caravanserai Zein-o-din, Yazd, Iran (1258978496).jpg",
+      "author": "Fulvio Spada from Torino, Italy",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Caravanserai Zein-o-din, Yazd, Iran (1258978496).jpg — Fulvio Spada from Torino, Italy, CC BY-SA 2.0",
+      "features": [
+        "round caravanserai with five projecting towers"
+      ],
+      "representativeComponent": "Zeynoddīn (1668-028)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1668-028"
+    }
+  ]
+}

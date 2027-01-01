@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1131",
+    "svgSha256": "0ed0e43fbe39fe1eee374affbb78d75447ee2f50e9555c19996569b982e45cbb",
+    "placeSha256": "93d69c48f12ce42e6430051c5b5d6dcd19b9aa56cf8a14f92087a9f1962106f5",
+    "briefSha256": "190572865036981804248002fd0db7cd6996f3029a390870bcdc217e8fac8fbf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d1e336afda32b3d57fcc24fb12c5545e4e752379a086ac341bc3610642b4ddbe",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8341463414634146,
+        "nearestArtKey": "sight-k2",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "ribbed dome on a windowed drum",
+            "giant entrance arch between paired turrets",
+            "long lateral wings behind formal beds"
+        ],
+        "notes": "A ribbed dome sits on a pierced drum above the large entrance arch. Twin turrets flank the arch and low wings extend behind the garden beds.",
+        "inputBinding": [
+            "0ed0e43fbe39fe1eee374affbb78d75447ee2f50e9555c19996569b982e45cbb",
+            "93d69c48f12ce42e6430051c5b5d6dcd19b9aa56cf8a14f92087a9f1962106f5",
+            "190572865036981804248002fd0db7cd6996f3029a390870bcdc217e8fac8fbf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d1e336afda32b3d57fcc24fb12c5545e4e752379a086ac341bc3610642b4ddbe",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tasmanian Wilderness",
+                    "Royal Exhibition Building and Carlton Gardens",
+                    "Australian Convict Sites",
+                    "Willandra Lakes Region",
+                    "Budj Bim Cultural Landscape"
+                ],
+                "selectedCandidate": "Royal Exhibition Building and Carlton Gardens",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "Royal Exhibition Building and Carlton Gardens",
+                "inputBinding": [
+                    "0ed0e43fbe39fe1eee374affbb78d75447ee2f50e9555c19996569b982e45cbb",
+                    "93d69c48f12ce42e6430051c5b5d6dcd19b9aa56cf8a14f92087a9f1962106f5",
+                    "190572865036981804248002fd0db7cd6996f3029a390870bcdc217e8fac8fbf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d1e336afda32b3d57fcc24fb12c5545e4e752379a086ac341bc3610642b4ddbe",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "64527fb7c556be062718b1e7f5ec2c80f860474c64477f907737b5d9f0f231d8"
+            }
+        ]
+    }
+}

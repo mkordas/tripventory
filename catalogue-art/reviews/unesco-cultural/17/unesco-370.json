@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-370",
+  "placeSha256": "c3a32684aa22e1c61cabe35ee720a28d19ad886699bccd1db7639001c0b9f881",
+  "briefSha256": "1c1cfff26e11a21cb4381b5ff63e59a21c3846d6b71a3d93aca8b11f114d9ff9",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Durham_MMB_02_Cathedral.jpg",
+      "title": "Durham MMB 02 Cathedral.jpg",
+      "author": "mattbuck (category)",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Durham MMB 02 Cathedral.jpg — mattbuck (category), CC BY-SA 2.0",
+      "features": [
+        "broad flat-topped crossing tower",
+        "small pointed eastern turrets",
+        "paired square west towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Durham_Cathedral_from_Palace_Green.jpg",
+      "title": "Durham Cathedral from Palace Green.jpg",
+      "author": "TSP",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Durham Cathedral from Palace Green.jpg — TSP, CC BY-SA 4.0",
+      "features": [
+        "broad flat-topped crossing tower",
+        "small pointed eastern turrets",
+        "paired square west towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

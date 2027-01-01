@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-560",
+  "placeSha256": "01d347649c1ed8af73ca6a0dd8129801e9e70d93f20787fa8837343fbb27e356",
+  "briefSha256": "4bec02e4cdf84780618a16d5a67adc1dcabe2b430e11cf3964c02f0a2572bd37",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paquime1.jpg",
+      "title": "Paquime1.jpg",
+      "author": "HJPD",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Paquime1.jpg — HJPD, CC BY-SA 3.0",
+      "features": [
+        "interlocking adobe rooms with rounded weathered edges",
+        "flat open horizon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Casas_Grandes_T_Doorway.JPG",
+      "title": "Casas Grandes T Doorway.JPG",
+      "author": "DiSchamelrider (talk) (Uploads)",
+      "licence": "CC0",
+      "attribution": "Casas Grandes T Doorway.JPG — DiSchamelrider (talk) (Uploads), CC0",
+      "features": [
+        "interlocking adobe rooms with rounded weathered edges",
+        "doorway narrowing near the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

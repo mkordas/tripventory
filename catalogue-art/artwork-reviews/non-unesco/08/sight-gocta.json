@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-gocta",
+    "svgSha256": "7a9d9feb98b27302ba68c8ae5541902398c535c7beef1363403222848f1eaacb",
+    "placeSha256": "5a5893fcb51d97367a37b8eedc6d6bc6f7ed43ddc09610169ab56490b5be7e30",
+    "briefSha256": "b25c487c9bf6e4b4ceb7995401b3043bebaab75dc996088f276aa5760b47acc0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1021046f1407df86aec1c8d1a48d2ac90ea93783258e753fafbdb13f89215460",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peru8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8418079096045198,
+        "nearestArtKey": "sight-skogafoss",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two very tall waterfall drops",
+            "vertical green cliff",
+            "misty forest below"
+        ],
+        "notes": "A ledge on the vertical green cliff separates a short upper plunge from a longer lower drop set slightly to the right. Mist gathers among the trees at its foot.",
+        "inputBinding": [
+            "7a9d9feb98b27302ba68c8ae5541902398c535c7beef1363403222848f1eaacb",
+            "5a5893fcb51d97367a37b8eedc6d6bc6f7ed43ddc09610169ab56490b5be7e30",
+            "b25c487c9bf6e4b4ceb7995401b3043bebaab75dc996088f276aa5760b47acc0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1021046f1407df86aec1c8d1a48d2ac90ea93783258e753fafbdb13f89215460",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Niagara Falls",
+                    "Angel Falls",
+                    "Gocta Falls",
+                    "Iguazú Falls",
+                    "Kaieteur Falls"
+                ],
+                "selectedCandidate": "Gocta Falls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Gocta Falls",
+                "inputBinding": [
+                    "7a9d9feb98b27302ba68c8ae5541902398c535c7beef1363403222848f1eaacb",
+                    "5a5893fcb51d97367a37b8eedc6d6bc6f7ed43ddc09610169ab56490b5be7e30",
+                    "b25c487c9bf6e4b4ceb7995401b3043bebaab75dc996088f276aa5760b47acc0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1021046f1407df86aec1c8d1a48d2ac90ea93783258e753fafbdb13f89215460",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "09805864551919dac76c6daccf5852dce45488eed97d838f939dd9566e37c364"
+            }
+        ]
+    }
+}

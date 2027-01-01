@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-149",
+    "svgSha256": "e1f11653c779a526d0724e48fd8ad956afd909bdab20444144ea3645eed2023e",
+    "placeSha256": "0c8b660593beefe504c0f0ac8129434a0908e96309015f1b5920fe966557d29d",
+    "briefSha256": "751fc62ea4a2982e6c025878433ae995c324395bb3ae08a2d4d407968d43c763",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c768516136e361fe92298c5cf1d75ee2f6cecd582ed0f0a4dfe57d9cddf806be",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6226415094339622,
+        "nearestArtKey": "sight-christ-the-redeemer",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall narrow sandstone Stela E under thatch",
+            "recessed portrait with tall headdress",
+            "slender shelter posts on grass"
+        ],
+        "notes": "The tall narrow slab shows a recessed face under a high headdress. Thin posts carry a pitched thatch shelter above grass.",
+        "inputBinding": [
+            "e1f11653c779a526d0724e48fd8ad956afd909bdab20444144ea3645eed2023e",
+            "0c8b660593beefe504c0f0ac8129434a0908e96309015f1b5920fe966557d29d",
+            "751fc62ea4a2982e6c025878433ae995c324395bb3ae08a2d4d407968d43c763",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c768516136e361fe92298c5cf1d75ee2f6cecd582ed0f0a4dfe57d9cddf806be",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Antigua Guatemala",
+                    "National Archaeological Park Tak’alik Ab’aj",
+                    "Archaeological Park and Ruins of Quirigua",
+                    "Maya Site of Copan",
+                    "Tikal"
+                ],
+                "selectedCandidate": "Archaeological Park and Ruins of Quirigua",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Archaeological Park and Ruins of Quirigua",
+                "inputBinding": [
+                    "e1f11653c779a526d0724e48fd8ad956afd909bdab20444144ea3645eed2023e",
+                    "0c8b660593beefe504c0f0ac8129434a0908e96309015f1b5920fe966557d29d",
+                    "751fc62ea4a2982e6c025878433ae995c324395bb3ae08a2d4d407968d43c763",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c768516136e361fe92298c5cf1d75ee2f6cecd582ed0f0a4dfe57d9cddf806be",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d84996f5296a0998821fdee02f4b18c1bcd6dcb95f494960c630c7b1328dbb20"
+            }
+        ]
+    }
+}

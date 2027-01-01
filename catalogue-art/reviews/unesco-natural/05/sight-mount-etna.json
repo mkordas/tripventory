@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-etna",
+  "placeSha256": "9059311553526d4d772486603d14fd3bfdd9a3dcd41f639c7f0427af49f30bf2",
+  "briefSha256": "ecd5f69c8128459b36e255ec6ab0de5df740a7c55538e7223a6f73da440c1388",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mt_Etna_and_Catania1.jpg",
+      "title": "Mt Etna and Catania1.jpg",
+      "author": "BenAveling",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mt Etna and Catania1.jpg — BenAveling, CC BY-SA 4.0",
+      "features": [
+        "broad snow streaked Etna massif",
+        "uneven summit vents",
+        "dark lower foothill belt"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Etna_from_the_south_060313.JPG",
+      "title": "Mount Etna from the south 060313.JPG",
+      "author": "Wilson44691",
+      "licence": "CC0",
+      "attribution": "Mount Etna from the south 060313.JPG — Wilson44691, CC0",
+      "features": [
+        "uneven summit vents"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Etna_2021_eruption.jpg",
+      "title": "Mount Etna 2021 eruption.jpg",
+      "author": "Official U.S. Navy Page",
+      "licence": "CC BY 2.0",
+      "attribution": "Mount Etna 2021 eruption.jpg — Official U.S. Navy Page, CC BY 2.0",
+      "features": [
+        "uneven summit vents"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

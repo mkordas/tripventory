@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,teal">
+  <g id="backdrop">
+    <path class="t-light" d="M3 39L8 32L21 30V36H31L37 29L45 31V36L61 32L69 25L83 28L91 35V61L93 70L56 80L14 76L3 67Z"/>
+    <path class="t-mid" d="M4 47L15 41L32 46L61 39L79 36L92 38V49L4 53Z"/>
+    <path class="t-shade" d="M15 33H21V38H15ZM66 32H74V37H66ZM78 31H82V36H78Z"/>
+    <path class="t-a2" d="M4 66L19 59L89 56L94 71L54 81L16 76Z"/>
+    <path class="t-paper" d="M10 68V56.0C10 47.0 22 47.0 22 56.0V68ZM26 68V54.4C26 45.4 38 45.4 38 54.4V68ZM42 68V52.8C42 43.8 54 43.8 54 52.8V68ZM58 68V51.2C58 42.2 70 42.2 70 51.2V68ZM74 68V49.6C74 40.6 86 40.6 86 49.6V68Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" d="M8 39L88 31V59H86V50C86 41 74 41 74 50V59H70V51C70 42 58 42 58 51V61H54V53C54 44 42 44 42 53V62H38V54C38 45 26 45 26 54V64H22V56C22 47 10 47 10 56V66H8Z"/>
+    <path class="t-shade" d="M8 41L88 33V36L8 44Z"/>
+    <path class="t-a2" d="M7 65L88 57L87 64L69 69L76 70L52 76L11 72Z"/>
+    <path class="t-mid" d="M6 48L11 50V65L6 68Z"/>
+    <path class="t-ink" d="M6 46L13 48V51L6 49Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-mid" d="M10 63V55Q11 48 19 50Q13 51 13 58V62ZM26 61V53Q27 46 35 48Q29 49 29 56V60ZM42 60V52Q43 45 51 47Q45 48 45 55V59ZM58 58V50Q59 43 67 45Q61 46 61 53V57ZM74 57V49Q75 42 83 44Q77 45 77 52V56Z"/>
+    <path class="t-paper" d="M8 37L88 29V31L8 39Z"/>
+    <path class="t-light" d="M23 49L26 48V63L23 65ZM39 47L42 46V61L39 63ZM55 45L58 45V60L55 61ZM71 43L74 43V58L71 59Z"/>
+    <path class="t-mid" d="M21 65L31 64L28 67L34 68L23 70ZM36 64L45 62L41 68ZM55 61L63 60L59 65L63 68L55 67ZM71 59L79 58L75 65Z"/>
+    <path class="t-ink" d="M14 70L42 67L29 70ZM43 72L73 67L64 71ZM72 65L87 61L82 65Z"/>
+    <path class="t-shade" d="M7 56L10 55V60L7 62Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" d="M19 37l9 -1v5q-5 6 -9 1ZM35 35l9 -1v5q-5 6 -9 1ZM51 33l9 -1v5q-5 6 -9 1ZM67 32l9 -1v5q-5 6 -9 1Z"/>
+    <path class="t-shade" d="M20 44l8 -1l-4 5ZM36 42l8 -1l-4 5ZM52 40l8 -1l-4 5ZM68 39l8 -1l-4 5Z"/>
+  </g>
+</svg>

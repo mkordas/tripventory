@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-821",
+    "svgSha256": "e6c8213ff5988fb1ebabd90ed7235ad4ce290b7b1d126559d799830075207a24",
+    "placeSha256": "2e5a11cb56d06cda319a0b0b3f6342d191a2486869602271f0bb615df6e44d76",
+    "briefSha256": "ce6e5eec43a657c64202e59021daf7a8c901e759c3b5dd158f8ebf287230b986",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a1f5da6e09131a9187031bcd0f42d91168294875edb34db4597a25ea9063ac03",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8251533742331288,
+        "nearestArtKey": "sight-son-doong",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "patterned azulejo townhouse with arched ground floor",
+            "projecting iron balconies",
+            "paved lane beside the row"
+        ],
+        "notes": "Blue patterned tile fields surround arched doors below a projecting dark balcony rail. A paved strip follows the receding house fronts.",
+        "inputBinding": [
+            "e6c8213ff5988fb1ebabd90ed7235ad4ce290b7b1d126559d799830075207a24",
+            "2e5a11cb56d06cda319a0b0b3f6342d191a2486869602271f0bb615df6e44d76",
+            "ce6e5eec43a657c64202e59021daf7a8c901e759c3b5dd158f8ebf287230b986",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a1f5da6e09131a9187031bcd0f42d91168294875edb34db4597a25ea9063ac03",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of the Town of Olinda",
+                    "Historic Centre of São Luís",
+                    "São Francisco Square in the Town of São Cristóvão",
+                    "Amazonia Theaters",
+                    "Serra da Capivara National Park"
+                ],
+                "selectedCandidate": "Historic Centre of São Luís",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Historic Centre of São Luís",
+                "inputBinding": [
+                    "e6c8213ff5988fb1ebabd90ed7235ad4ce290b7b1d126559d799830075207a24",
+                    "2e5a11cb56d06cda319a0b0b3f6342d191a2486869602271f0bb615df6e44d76",
+                    "ce6e5eec43a657c64202e59021daf7a8c901e759c3b5dd158f8ebf287230b986",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a1f5da6e09131a9187031bcd0f42d91168294875edb34db4597a25ea9063ac03",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cf77f2b89fb32750ed1ea844c5a98be7ccfbadc40ed61eb8b759c1bddbd2ba03"
+            }
+        ]
+    }
+}

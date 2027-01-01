@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-810",
+  "placeSha256": "99e61d75f94a90d77a31e551deb0781497bc0e62a20ed23c25e35feb6373c129",
+  "briefSha256": "352b5927df8822d48470c19ceeecb2cec00e079528be23b6923e14c028382c1e",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Trogir_Kamerlengo_z_mo%C5%99e_1.jpg",
+      "title": "Trogir Kamerlengo z moře 1.jpg",
+      "author": "VitVit",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Trogir Kamerlengo z moře 1.jpg — VitVit, CC BY-SA 4.0",
+      "features": [
+        "tall polygonal tower with a projecting crown",
+        "long battlemented wall ending in a small square turret",
+        "harbour water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Trogir_BW_2024-10-02_14-59-25.jpg",
+      "title": "Trogir BW 2024-10-02 14-59-25.jpg",
+      "author": "Berthold Werner",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Trogir BW 2024-10-02 14-59-25.jpg — Berthold Werner, CC BY-SA 4.0",
+      "features": [
+        "tall polygonal tower with a projecting crown",
+        "long battlemented wall ending in a small square turret"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Kamerlengo.jpg",
+      "title": "Château de Kamerlengo.jpg",
+      "author": "Sebring12Hrs",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Château de Kamerlengo.jpg — Sebring12Hrs, CC BY-SA 4.0",
+      "features": [
+        "long battlemented wall ending in a small square turret"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

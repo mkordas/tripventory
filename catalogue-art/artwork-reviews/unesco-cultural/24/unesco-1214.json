@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1214",
+    "svgSha256": "67d057fa6df6c2c74845abde764a8fd34e24563832fd9bfaa287663145d1f355",
+    "placeSha256": "8d7c12e78a9217d12b7474fcb322eeec53e0f814950541c9faa3ac955029ff37",
+    "briefSha256": "f0df7d471c3dda0fdad640973c2f35f7b2429678ea8e28539879de1eacfcd364",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a7e5493fd70232fbbf665a60e34a69386a09298b14bb60b4662a50a6fb88b4c7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8372641509433962,
+        "nearestArtKey": "sight-krka-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "red multistorey block beside a blue gabled entrance",
+            "railed outdoor stair rising through snow",
+            "steep snowy Andes beneath an elevated industrial shed"
+        ],
+        "notes": "A snowy railed stair climbs toward the blue gabled porch beside the red multistorey block. An elevated shed sits against steep snowy peaks.",
+        "inputBinding": [
+            "67d057fa6df6c2c74845abde764a8fd34e24563832fd9bfaa287663145d1f355",
+            "8d7c12e78a9217d12b7474fcb322eeec53e0f814950541c9faa3ac955029ff37",
+            "f0df7d471c3dda0fdad640973c2f35f7b2429678ea8e28539879de1eacfcd364",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a7e5493fd70232fbbf665a60e34a69386a09298b14bb60b4662a50a6fb88b4c7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sewell Mining Town",
+                    "Humberstone and Santa Laura Saltpeter Works",
+                    "Settlement and Artificial Mummification of the Chinchorro Culture in the Arica and Parinacota Region",
+                    "Churches of Chiloé",
+                    "Historic Quarter of the Seaport City of Valparaíso"
+                ],
+                "selectedCandidate": "Sewell Mining Town",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Sewell Mining Town",
+                "inputBinding": [
+                    "67d057fa6df6c2c74845abde764a8fd34e24563832fd9bfaa287663145d1f355",
+                    "8d7c12e78a9217d12b7474fcb322eeec53e0f814950541c9faa3ac955029ff37",
+                    "f0df7d471c3dda0fdad640973c2f35f7b2429678ea8e28539879de1eacfcd364",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a7e5493fd70232fbbf665a60e34a69386a09298b14bb60b4662a50a6fb88b4c7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b1183fbdc8d0f3aabe7efcc1e2c29aed42e307a9b6fa28eb5e3d1ba1ffdaa2b7"
+            }
+        ]
+    }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-nanga-parbat",
+  "placeSha256": "77c217f07850a87c48e24cbc2b271b249878b1d031eb3ef3b3b6143e278111d1",
+  "briefSha256": "b1b8365265d1b97d8c9c0a749b6c956db12832b90403712f051f767cc43e19cd",
+  "author": "Codex /root/peaks4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nanga_Parbat_-_Rupal_Valley_Face.jpg",
+      "title": "Nanga Parbat - Rupal Valley Face.jpg",
+      "author": "Ahmad Omer",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nanga Parbat - Rupal Valley Face.jpg — Ahmad Omer, CC BY-SA 4.0",
+      "features": [
+        "immense continuous snow wall",
+        "dark triangular rock bands below the left summit",
+        "green slopes framing the valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nanga_Parbat_%28Diamir%29%2C_Base_Camp_Rupal_Face.jpg",
+      "title": "Nanga Parbat (Diamir), Base Camp Rupal Face.jpg",
+      "author": "Maariz Ansari",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nanga Parbat (Diamir), Base Camp Rupal Face.jpg — Maariz Ansari, CC BY-SA 4.0",
+      "features": [
+        "immense continuous snow wall",
+        "dark triangular rock bands below the left summit",
+        "green slopes framing the valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

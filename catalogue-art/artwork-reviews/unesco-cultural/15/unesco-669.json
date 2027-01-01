@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-669",
+    "svgSha256": "9bf2b5b38cf83a8a1ddce876e34013fa6cf35c9399e52a582a0e569c14f21b90",
+    "placeSha256": "d58fd073c824da702e260f8f978e1a3cfac5088bb9a01159eb7fc04cd8761696",
+    "briefSha256": "1891555d72b0cc44f30adc4634434921c06dd680c77c956bdb4bcd255efa24f1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f167c806dca0ee4366f95ab84ec5b7e13e5fba33b05e5a203da9ea0d7f32d92e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8479381443298969,
+        "nearestArtKey": "unesco-38",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "deep irregular tunnel mouth beneath a limestone ridge",
+            "stone wall with an arched gateway on the left",
+            "grassy approach"
+        ],
+        "notes": "A dark irregular opening cuts into the pale ridge. The smaller arch at the left of the barrier opens onto the grass slope.",
+        "inputBinding": [
+            "9bf2b5b38cf83a8a1ddce876e34013fa6cf35c9399e52a582a0e569c14f21b90",
+            "d58fd073c824da702e260f8f978e1a3cfac5088bb9a01159eb7fc04cd8761696",
+            "1891555d72b0cc44f30adc4634434921c06dd680c77c956bdb4bcd255efa24f1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f167c806dca0ee4366f95ab84ec5b7e13e5fba33b05e5a203da9ea0d7f32d92e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "right-facing red bison with high shoulders and lowered head",
+                    "deep irregular tunnel mouth beneath a limestone ridge",
+                    "three tall loggia arches under a small triple opening",
+                    "twin pierced stone spires on square towers",
+                    "red sediment face between pale rock shoulders"
+                ],
+                "selectedCandidate": "deep irregular tunnel mouth beneath a limestone ridge",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "deep irregular tunnel mouth beneath a limestone ridge",
+                "inputBinding": [
+                    "9bf2b5b38cf83a8a1ddce876e34013fa6cf35c9399e52a582a0e569c14f21b90",
+                    "d58fd073c824da702e260f8f978e1a3cfac5088bb9a01159eb7fc04cd8761696",
+                    "1891555d72b0cc44f30adc4634434921c06dd680c77c956bdb4bcd255efa24f1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f167c806dca0ee4366f95ab84ec5b7e13e5fba33b05e5a203da9ea0d7f32d92e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a03aefd060f5b4f78008e4a290801bd4b108040286e3ba7a54fb9301e782fc56"
+            }
+        ]
+    }
+}

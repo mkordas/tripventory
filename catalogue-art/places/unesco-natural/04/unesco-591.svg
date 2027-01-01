@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,forest">
+  <g id="backdrop">
+    <path class="t-light" d="M9 41Q5 21 29 24Q52 12 63 22Q90 17 89 43L77 74L49 86L13 68Z"/>
+    <path class="t-a2" d="M8 54L30 68L33 82L16 73ZM68 78Q76 64 91 61L85 74L71 84Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" d="M14 40Q7 28 11 15Q22 9 33 21Q48 16 63 21Q76 8 85 16Q89 27 82 39L89 59L82 57L85 69L75 67L77 75L61 74L56 85H40L35 74L19 75L21 67L11 69L14 56L7 60Z"/>
+    <path class="t-paper" d="M19 38Q7 14 21 18L32 28ZM77 38L64 28Q86 4 77 38Z"/>
+    <path class="t-a1" d="M15 50Q22 16 48 18Q73 16 82 50L66 47L57 53L59 62L48 70L37 62L39 53L30 47Z"/>
+    <path class="t-paper" d="M22 38L37 43L42 56L31 49ZM74 38L59 43L54 56L65 49ZM37 61L59 61L48 71Z"/>
+    <path class="t-paper" d="M30 19L45 25L42 29ZM66 19L54 29L51 25ZM29 30L46 34L43 39ZM67 30L53 39L50 34Z"/>
+    <path class="t-paper" d="M12 46L32 54L18 54ZM84 46L64 54L78 54ZM19 59L34 63L25 67ZM77 59L62 63L71 67Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-a2" d="M29 84Q10 79 5 54Q19 56 24 72Q24 62 32 59Q36 70 29 84ZM62 86Q60 76 68 64L71 73Q76 56 91 56Q89 76 62 86Z"/>
+    <path class="t-foliage" d="M32 85Q16 88 7 76Q21 74 32 85ZM65 86Q73 75 90 75Q81 85 65 86ZM11 57L7 43L16 51L19 62Z"/>
+    <path class="t-light" d="M13 63L22 75L18 73ZM84 62L72 78L79 73Z"/>
+    <path class="t-mid" d="M23 32L18 21L26 27ZM73 32L78 21L70 27Z"/>
+    <path class="t-paper" d="M45 18H51L48 31ZM18 38L20 31L31 37ZM78 38L76 31L65 37Z"/>
+    <path class="t-shade" d="M30 69L41 72L47 77L32 75ZM66 69L55 72L49 77L64 75Z"/>
+    <path class="t-ink" d="M28 44L36 45L37 49L32 48ZM68 44L60 45L59 49L64 48Z"/>
+    <path class="t-paper" d="M33 44H36V47H33ZM60 44H63V47H60Z"/>
+    <path class="t-ink" d="M40 59L48 55L56 59L48 58Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-paper" d="M46 67H50L51 72L63 70L57 76L48 74L39 76L33 70L45 72Z"/>
+  </g>
+</svg>

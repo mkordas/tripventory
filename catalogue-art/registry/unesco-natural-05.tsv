@@ -1,41 +1,41 @@
 # Living Atlas place-art registry shard unesco-natural/05 (TV-812; ticket TV-867).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-sight-plitvice-lakes	plitvice-lakes	unesco-natural/05	false	BRIEFED		
-unesco-725	725	unesco-natural/05	false	BRIEFED		
-unesco-1267	1267	unesco-natural/05	false	BRIEFED		
-unesco-1604	1604	unesco-natural/05	false	BRIEFED		
-unesco-1692	1692	unesco-natural/05	false	BRIEFED		
-unesco-908	908	unesco-natural/05	false	BRIEFED		
-sight-mount-etna	mount-etna	unesco-natural/05	false	BRIEFED		
-unesco-1237	1237	unesco-natural/05	false	BRIEFED		
-unesco-100	100	unesco-natural/05	false	BRIEFED		
-unesco-1657	1657	unesco-natural/05	false	BRIEFED		
-unesco-1115	1115	unesco-natural/05	false	BRIEFED		
-unesco-1195	1195	unesco-natural/05	false	BRIEFED		
-unesco-487	487	unesco-natural/05	false	BRIEFED		
-sight-bialowieza	bialowieza	unesco-natural/05	false	BRIEFED		
-unesco-934	934	unesco-natural/05	false	BRIEFED		
-unesco-1317	1317	unesco-natural/05	false	BRIEFED		
-unesco-588	588	unesco-natural/05	false	BRIEFED		
-unesco-766	766	unesco-natural/05	false	BRIEFED		
-unesco-768	768	unesco-natural/05	false	BRIEFED		
-unesco-754	754	unesco-natural/05	false	BRIEFED		
-unesco-1299	1299	unesco-natural/05	false	BRIEFED		
-unesco-1023	1023	unesco-natural/05	false	BRIEFED		
-unesco-1234	1234	unesco-natural/05	false	BRIEFED		
-unesco-719	719	unesco-natural/05	false	BRIEFED		
-unesco-765	765	unesco-natural/05	false	BRIEFED		
-unesco-900	900	unesco-natural/05	false	BRIEFED		
-unesco-740	740	unesco-natural/05	false	BRIEFED		
+sight-plitvice-lakes	plitvice-lakes	unesco-natural/05	false	REVIEWED	1eb62ba6c6ae383a12c10fb4c927118b22bc31412e0aeb4f1d7b9e5ada52072b	
+unesco-725	725	unesco-natural/05	false	REVIEWED	c3b11ac321c525e53256a35c23a7c70588fa0571d3b48619c41189e3b19aae29	
+unesco-1267	1267	unesco-natural/05	false	REVIEWED	0d1ec29873bc190c96917a5f997687befcbf59f29dc006e32dca80c93190859c	
+unesco-1604	1604	unesco-natural/05	false	REVIEWED	1ef01e550401af20007af51aab77f1acc963d07fd80ccc967eb045875aabcade	
+unesco-1692	1692	unesco-natural/05	false	REVIEWED	7af16247365140d86e95a1f65fa96e0f5eadde48ee5509fcd78668f557d0eab5	
+unesco-908	908	unesco-natural/05	false	REVIEWED	e4c2b14587cc3f5cbf48cba1728a96414a24abd7489ea54bdab10dfe507789e7	
+sight-mount-etna	mount-etna	unesco-natural/05	false	REVIEWED	d1987116a813c1ec2156d783ab1fd052f98b47a268c1b30438184f52bed6254e	
+unesco-1237	1237	unesco-natural/05	false	REVIEWED	32ed0f04538c655b5d0aa3e2b44062ffa86f55caa9121e924bcf18b2700ffd00	
+unesco-100	100	unesco-natural/05	false	REVIEWED	b24e7eaac7e8e39d718ecdbabaea0ae0bcd10f53a3ffdc3f2e5ddb735137797a	
+unesco-1657	1657	unesco-natural/05	false	REVIEWED	fd662e883c6b97a5e1c2fe2d29b9f142843d573ab075d4dca0c54792c2dd8dd4	
+unesco-1115	1115	unesco-natural/05	false	REVIEWED	517ca61f412b72f188f47c0d409230429e80054af6a15fb82760492ad81a6e3b	
+unesco-1195	1195	unesco-natural/05	false	REVIEWED	d691ce3ba864b0299f05d38a95489cebf599df20c0a24d08b7c0a9068164b35f	
+unesco-487	487	unesco-natural/05	false	REVIEWED	12b6e3ac22696f00b85d4ed187cde5c7c6092d84ec5557ac91ce013c975a0b94	
+sight-bialowieza	bialowieza	unesco-natural/05	false	REVIEWED	e720dc44c566fb5e690cf9e99a3f94679bcd03c30cf74e1d1e5ee52b0117714e	
+unesco-934	934	unesco-natural/05	false	REVIEWED	4639f968256b64d18f0b78f360d4b767ca90de9dc48551e757b1ca76236da00c	
+unesco-1317	1317	unesco-natural/05	false	REVIEWED	21f2eadaede2ba8368679d02f274e1571ed9b3bf6d456f7204a980a340779884	
+unesco-588	588	unesco-natural/05	false	REVIEWED	735e857b7d63c840bdef46516d7e1d40670ba5fe38d115119b37af432e908ec7	
+unesco-766	766	unesco-natural/05	false	REVIEWED	d178dacc44fd0799cade91682ae45a88ab560f86bc1ace85d3b3db7b8c23020d	
+unesco-768	768	unesco-natural/05	false	REVIEWED	070b4d98bff472fb9e58583748051b343587fa7e0deedc431b503358342c63fe	
+unesco-754	754	unesco-natural/05	false	REVIEWED	ae7db5a74f5d0ee27974040a7611e1d52cf6045736dffab65f9d1f7f5cd275f9	
+unesco-1299	1299	unesco-natural/05	false	REVIEWED	f9dbb14b4fc558ea495007d32bc71c5c02cb0ebe70e7853f1e7d4d3f41d5fbc6	
+unesco-1023	1023	unesco-natural/05	false	REVIEWED	13613a96aa9be2ac1eb43137f10fda7551ae95b3e174a294e23203a5eb7994f3	
+unesco-1234	1234	unesco-natural/05	false	REVIEWED	d854680dbbe559ae348858a4bf1f121ed89557ab109dece2aa3b6d262961e6b7	
+unesco-719	719	unesco-natural/05	false	REVIEWED	efc55923dec4aa0158182196dd22e61ffe8586e27d9e4f856718e80b0213ea03	
+unesco-765	765	unesco-natural/05	false	REVIEWED	3b01ef2e21b117e601bf23ad9b52a4fae63ca268a273fd2ef0c9e853bd262b04	
+unesco-900	900	unesco-natural/05	false	REVIEWED	3e20dea6a6513d8163e3412ca71e6cc23d510d0dcd4f1fc615f75d3040e36321	
+unesco-740	740	unesco-natural/05	false	REVIEWED	6f843e41abbe71f79c70cb046da19059c0d3dc89a81758600cb29289faf04f8c	
 sight-skocjan-caves	skocjan-caves	unesco-natural/05	true	REVIEWED	3a317ff58cc8be5625e14052129c62c8b48a8c63b3488077a226040e971f2feb	
-sight-carlsbad-caverns	carlsbad-caverns	unesco-natural/05	false	BRIEFED		
-sight-glacier-national-park	glacier-national-park	unesco-natural/05	false	BRIEFED		
+sight-carlsbad-caverns	carlsbad-caverns	unesco-natural/05	false	REVIEWED	9cfc1be482fe1426cdc6bb12d6eb923e0ad3ab6cfce0b75ba953c822766d430a	
+sight-glacier-national-park	glacier-national-park	unesco-natural/05	false	REVIEWED	abb3fe3661ae9c279018e4ad731fd9da1516a24690b49db51ad6b9161b3f35e3	
 sight-grand-canyon	grand-canyon	unesco-natural/05	true	REVIEWED	a4604669aeed2394f7ba0f71c428979e0a366a32bfaa19dd2b0c95cddac69095	
-unesco-259	259	unesco-natural/05	false	BRIEFED		
-sight-kilauea	kilauea	unesco-natural/05	false	BRIEFED		
-sight-mammoth-cave	mammoth-cave	unesco-natural/05	false	BRIEFED		
-unesco-1751	1751	unesco-natural/05	false	BRIEFED		
-unesco-151	151	unesco-natural/05	false	BRIEFED		
-unesco-134	134	unesco-natural/05	false	BRIEFED		
+unesco-259	259	unesco-natural/05	false	REVIEWED	48ffbd6274580d414cc95c10612ea438c4c0ed87ff0cd53282403486e211e385	
+sight-kilauea	kilauea	unesco-natural/05	false	REVIEWED	fd82b6a752ec4db1aa4ea3184e96f8cc9f9ee0014fe6fffba51aced817d9656a	
+sight-mammoth-cave	mammoth-cave	unesco-natural/05	false	REVIEWED	106062bc7f9a54f423075de1691bbb1c6bd22ef84d60d5413bfd833175fbf1e1	
+unesco-1751	1751	unesco-natural/05	false	REVIEWED	4388373d97673efa09f1143a0294982082a9a6b05613a7dd1ec59247067ef4fa	
+unesco-151	151	unesco-natural/05	false	REVIEWED	8083c871b148c882176c6980019888260e6d94b413baa9c0e72d67bf3cb14b25	
+unesco-134	134	unesco-natural/05	false	REVIEWED	481252f57c1d8795f8ddc65dd874a23aa31d6687c5e7cff01edcce94425bbac2	
 sight-yosemite	yosemite	unesco-natural/05	true	REVIEWED	897f1a2b29c30f03153c9996209e3644ba728265a3ca47b38c6763956e0fb7fe	

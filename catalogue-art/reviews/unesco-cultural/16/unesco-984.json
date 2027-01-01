@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-984",
+  "placeSha256": "9139bc924356612b4d65d6304506bda18c7a3c5d09f368736a3f10d918211b4d",
+  "briefSha256": "4909d3aa3cdf0772bc491d225774777c37c645d6248af9f0089a1d1683d8fd99",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blaenafon_Ironworks_-two_furnaces-24May2008.jpg",
+      "title": "Blaenafon Ironworks -two furnaces-24May2008.jpg",
+      "author": "Alan Stanton",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Blaenafon Ironworks -two furnaces-24May2008.jpg — Alan Stanton, CC BY-SA 2.0",
+      "features": [
+        "stepped masonry furnace with a deep arched mouth",
+        "adjacent rough block with a squared opening",
+        "grassy slope behind the retaining walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blaenafon_Ironworks-24May2008.jpg",
+      "title": "Blaenafon Ironworks-24May2008.jpg",
+      "author": "Alan Stanton",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Blaenafon Ironworks-24May2008.jpg — Alan Stanton, CC BY-SA 2.0",
+      "features": [
+        "grassy slope behind the retaining walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blaenavon_Ironworks_1.jpg",
+      "title": "Blaenavon Ironworks 1.jpg",
+      "author": "Brynnmarion",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Blaenavon Ironworks 1.jpg — Brynnmarion, CC BY-SA 4.0",
+      "features": [
+        "grassy slope behind the retaining walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

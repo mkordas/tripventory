@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-849",
+  "placeSha256": "79b3c47a11b23f644f8ae674f2f2d8d0e1d5edbd3d7ceb0d53cafe95fb564d7b",
+  "briefSha256": "5daf3355b4898e3f5f85eb03b8814d97e9af1285488ba819bb3dc82f2c51745e",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Troy_walls_VII_and_IX.jpg",
+      "title": "Troy walls VII and IX.jpg",
+      "author": "QuartierLatin1968",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Troy walls VII and IX.jpg — QuartierLatin1968, CC BY-SA 2.0",
+      "features": [
+        "long battered wall of small stone courses",
+        "short return of larger squared blocks",
+        "narrow curving path at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Walls_of_Troy_%282%29.jpg",
+      "title": "Walls of Troy (2).jpg",
+      "author": "CherryX",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Walls of Troy (2).jpg — CherryX, CC BY-SA 3.0",
+      "features": [
+        "long battered wall of small stone courses",
+        "narrow curving path at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

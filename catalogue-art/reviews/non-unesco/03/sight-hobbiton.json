@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-hobbiton",
+  "placeSha256": "59a5e52f1ac93c2b9612dd3057637c819172313563b30d64a8acd1872f6097d5",
+  "briefSha256": "f11c61b6b10e2d96e8b64309c5a927530887632cfccca3d8ed07f254b48c2e05",
+  "author": "Codex /root/pacific3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hobbiton%2C_Part_III_-_Hobbiton9730.jpg",
+      "title": "Hobbiton, Part III - Hobbiton9730.jpg",
+      "author": "lumoplank",
+      "licence": "CC0",
+      "attribution": "Hobbiton, Part III - Hobbiton9730.jpg — lumoplank, CC0",
+      "features": [
+        "round yellow door with diamond pane",
+        "brick chimney rising through turf",
+        "arched turf over a circular entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bag_End.jpg",
+      "title": "Bag End.jpg",
+      "author": "Rob Chandler (Rob & Jules)",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Bag End.jpg — Rob Chandler (Rob & Jules), CC BY-SA 2.0",
+      "features": [
+        "arched turf over a circular entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-764",
+  "placeSha256": "6fd789f441e705012be913bc0ff6d2d7a329398366a13571f2aaf9a4dbd43451",
+  "briefSha256": "36dd901881e7f31ad62bd9748236934acfc1ed09fc597c0dfb032a09f9187059",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "764-002",
+    "rationale": "Blue Hole Natural Monument — Deep water appears abruptly within the reef flat."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_Blue_Hole.jpg",
+      "title": "Great Blue Hole.jpg",
+      "author": "U.S. Geological Survey (USGS)",
+      "licence": "Public Domain",
+      "attribution": "Great Blue Hole.jpg — U.S. Geological Survey (USGS), Public Domain",
+      "features": [
+        "round dark centre of the Great Blue Hole",
+        "uneven pale reef ring with a narrow break",
+        "turquoise shallows"
+      ],
+      "representativeComponent": "Blue Hole Natural Monument",
+      "componentScope": "COMPONENT",
+      "componentRef": "764-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lighthouse_Reef_Belize.jpg",
+      "title": "Lighthouse Reef Belize.jpg",
+      "author": "Jesse Allen",
+      "licence": "Public Domain",
+      "attribution": "Lighthouse Reef Belize.jpg — Jesse Allen, Public Domain",
+      "features": [
+        "turquoise shallows"
+      ],
+      "representativeComponent": "Blue Hole Natural Monument",
+      "componentScope": "COMPONENT",
+      "componentRef": "764-002"
+    }
+  ]
+}

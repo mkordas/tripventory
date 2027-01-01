@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1200",
+  "placeSha256": "6014f6f8fc775320e3e613ca61943dcd3603b613acbe5aceb7378f841f9d2bb6",
+  "briefSha256": "cd2990d89f1865c21789abd5f4eddbabdac2da1a5143f849abd3748001068db0",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1200-002",
+    "rationale": "Neapolis, Epipolae, Achradina, Tyche and Neapolis, Euryalus Castle, Dionysian fortifications and the Scala Greca area (1200-002) — The pale theatre follows the rock below an uneven scarp."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Teatro_greco_di_Siracusa_-_aerea.jpg",
+      "title": "Teatro greco di Siracusa - aerea.jpg",
+      "author": "fotovideomike from Italia (Michele Ponzio, @michele_ponzio)",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Teatro greco di Siracusa - aerea.jpg — fotovideomike from Italia (Michele Ponzio, @michele_ponzio), CC BY-SA 2.0",
+      "features": [
+        "fan of stepped limestone seats cut into the slope",
+        "radial aisles converging on an open orchestra",
+        "irregular rocky ledge above the seats"
+      ],
+      "representativeComponent": "Neapolis, Epipolae, Achradina, Tyche and Neapolis, Euryalus Castle, Dionysian fortifications and the Scala Greca area (1200-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1200-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Greek_theater_of_Syracuse_front_AvL.JPG",
+      "title": "Greek theater of Syracuse front AvL.JPG",
+      "author": "AlexanderVanLoon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Greek theater of Syracuse front AvL.JPG — AlexanderVanLoon, CC BY-SA 3.0",
+      "features": [
+        "fan of stepped limestone seats cut into the slope",
+        "radial aisles converging on an open orchestra",
+        "irregular rocky ledge above the seats"
+      ],
+      "representativeComponent": "Neapolis, Epipolae, Achradina, Tyche and Neapolis, Euryalus Castle, Dionysian fortifications and the Scala Greca area (1200-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1200-002"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+name: Validate the release pipeline without deploying
+description: Validate the release pipeline without deploying on the checked-out revision
+runs:
+  using: composite
+  steps:
+    - name: Install pinned actionlint
+      shell: bash
+      run: |
+        archive="$(mktemp)"
+        trap 'rm -f "$archive"' EXIT
+        curl --fail --silent --show-error --location --retry 1 --max-time 30 \
+          https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz \
+          --output "$archive"
+        printf '%s  %s\n' '023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757' "$archive" | sha256sum --check
+        tar -xOzf "$archive" actionlint > "$RUNNER_TEMP/tripventory-actionlint"
+        chmod 0755 "$RUNNER_TEMP/tripventory-actionlint"
+    - name: Lint release workflows and shell scripts
+      shell: bash
+      run: |
+        "$RUNNER_TEMP/tripventory-actionlint" .github/workflows/release.yml .github/workflows/pr-checks.yml
+        bash -n scripts/release-plan.sh
+        bash -n scripts/test-release-plan.sh
+        shellcheck scripts/release-plan.sh scripts/test-release-plan.sh
+    - name: Test release plan and fail-closed configuration with synthetic values
+      shell: bash
+      run: bash scripts/test-release-plan.sh
+    - name: Validate native store readiness contract
+      shell: bash
+      run: python3 scripts/test-store-readiness.py
+    - uses: actions/setup-java@v5
+      with:
+        java-version: "21"
+        distribution: temurin
+    - uses: gradle/actions/setup-gradle@v4
+      with:
+        cache-read-only: true
+    - uses: android-actions/setup-android@v4
+      with:
+        packages: "platform-tools"
+    - name: Install pinned Android SDK
+      shell: bash
+      run: sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
+    - name: Validate real Gradle release graph (no task execution)
+      env:
+        RELEASE_TARGET: staging
+      shell: bash
+      run: bash scripts/release-plan.sh plan

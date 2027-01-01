@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-svalbard",
+    "svgSha256": "58a03737b7eb857aad851711916b01f1d8dd9787dc1d6ec880064e8a8540e63b",
+    "placeSha256": "10c9b9448dac253225c762cecac4f3e5183fab1d8f9e761c1d4272834828e328",
+    "briefSha256": "f5a7bdceb03e37e4e9c9e292d08c6723617e62e0afc4e7e86a7c831d65f1f2d7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5be8a83def3b00419e38c9c9cae5795abaf19c4fabba270d8f7bc04929a14c1d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north41",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7925,
+        "nearestArtKey": "unesco-805",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch41",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall concrete portal receding into a snowbank",
+            "blue-green light panel above a slatted grille and double doors",
+            "approach bridge with triangular rail supports"
+        ],
+        "notes": "Both sizes show the Seed Vault’s high concrete front corner and long right wall disappearing into a snowbank. The faceted blue-green panel sits above horizontal grille slats and paired doors. Triangular rail braces follow the bridge up from the lower left, matching both photographs. The door seam is clearest at 128 px.",
+        "inputBinding": [
+            "58a03737b7eb857aad851711916b01f1d8dd9787dc1d6ec880064e8a8540e63b",
+            "10c9b9448dac253225c762cecac4f3e5183fab1d8f9e761c1d4272834828e328",
+            "f5a7bdceb03e37e4e9c9e292d08c6723617e62e0afc4e7e86a7c831d65f1f2d7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5be8a83def3b00419e38c9c9cae5795abaf19c4fabba270d8f7bc04929a14c1d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind41b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5b120fd3546f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lofoten",
+                    "Iceland",
+                    "Greenland",
+                    "Faroe Islands",
+                    "Svalbard"
+                ],
+                "selectedCandidate": "Lofoten",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind41a",
+                "testId": "g4-504862b9b290",
+                "expectedAnswer": "Svalbard",
+                "inputBinding": [
+                    "a024b71f51e81f4c03cd7812d252ee3542b20eef58005eaf8e68a54b24a8be30",
+                    "10c9b9448dac253225c762cecac4f3e5183fab1d8f9e761c1d4272834828e328",
+                    "027902d8544983a25f360c0fc5ed10fb24a41a603249a1c2b0e8dee48951e7ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b9613d1c9b4e75189f37d256e3ad3c3841a051025e518e89439109b619b1e2df",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7d681f27e2ccd022da4f7016bf3163d291a5a3fd8352367999eaa2e55812542a"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Greenland",
+                    "Iceland",
+                    "Faroe Islands",
+                    "Lofoten",
+                    "Svalbard"
+                ],
+                "selectedCandidate": "Svalbard",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind41b",
+                "testId": "g4-5b120fd3546f",
+                "expectedAnswer": "Svalbard",
+                "inputBinding": [
+                    "58a03737b7eb857aad851711916b01f1d8dd9787dc1d6ec880064e8a8540e63b",
+                    "10c9b9448dac253225c762cecac4f3e5183fab1d8f9e761c1d4272834828e328",
+                    "f5a7bdceb03e37e4e9c9e292d08c6723617e62e0afc4e7e86a7c831d65f1f2d7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5be8a83def3b00419e38c9c9cae5795abaf19c4fabba270d8f7bc04929a14c1d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "810474898a607eee195c41487a0d4be475280d24a808b9f2a1ad0f46401c99dd"
+            }
+        ]
+    }
+}

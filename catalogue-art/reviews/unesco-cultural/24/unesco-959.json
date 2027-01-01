@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-959",
+  "placeSha256": "c7b3a57e520eb1fcb3e689488b6c69a1f2363b874f8ba6706378c4c6362c0d83",
+  "briefSha256": "b36ae09360113ac7f172b0ef27cba2cb5d8d8c6c629c8b7f54689c9bbedaae21",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Historic_Quarter_of_the_Seaport_City_of_Valpara%C3%ADso_04.jpg",
+      "title": "Historic Quarter of the Seaport City of Valparaíso 04.jpg",
+      "author": "Julia Sumangil",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Historic Quarter of the Seaport City of Valparaíso 04.jpg — Julia Sumangil, CC BY-SA 4.0",
+      "features": [
+        "stacked gabled houses on a steep hill",
+        "slender church spire above the Pacific bay"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cerro_Concepcion.jpg",
+      "title": "Cerro Concepcion.jpg",
+      "author": "P R",
+      "licence": "CC BY 2.0",
+      "attribution": "Cerro Concepcion.jpg — P R, CC BY 2.0",
+      "features": [
+        "stacked gabled houses on a steep hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ascensor_Conception-_Built_in_1883.jpg",
+      "title": "Ascensor Conception- Built in 1883.jpg",
+      "author": "Manta22",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ascensor Conception- Built in 1883.jpg — Manta22, CC BY-SA 4.0",
+      "features": [
+        "stacked gabled houses on a steep hill",
+        "two-tone box car on the inclined ascensor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

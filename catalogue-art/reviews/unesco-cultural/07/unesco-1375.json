@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1375",
+  "placeSha256": "d05084271d6cec3cd3ec12071505dea6cce9fc0db2d105596e7c81bc3833b253",
+  "briefSha256": "ecfc3868d9b33900b6a568bbdae9a4c0a70d991f3e62e1989f4d26c18bc6a3f5",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Upasana_Griha_-_Northern_View_-_Santiniketan_2014-06-29_5299.JPG",
+      "title": "Upasana Griha - Northern View - Santiniketan 2014-06-29 5299.JPG",
+      "author": "Biswarup Ganguly",
+      "licence": "CC BY 3.0",
+      "attribution": "Upasana Griha - Northern View - Santiniketan 2014-06-29 5299.JPG — Biswarup Ganguly, CC BY 3.0",
+      "features": [
+        "low prayer hall under a wide hipped tile roof",
+        "delicate pale arched glazing",
+        "trees framing the hall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Santiniketan_Upasana_Griha_at_Bolpur_in_Birbhum.jpg",
+      "title": "Santiniketan Upasana Griha at Bolpur in Birbhum.jpg",
+      "author": "Billjones94",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Santiniketan Upasana Griha at Bolpur in Birbhum.jpg — Billjones94, CC BY-SA 4.0",
+      "features": [
+        "low prayer hall under a wide hipped tile roof",
+        "delicate pale arched glazing",
+        "trees framing the hall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

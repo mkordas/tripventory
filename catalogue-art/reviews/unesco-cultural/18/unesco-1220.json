@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1220",
+  "placeSha256": "3df5a785e9c94532be284bd1e314a7d7078ebc19c3d4192f65f2b8d47314f7e5",
+  "briefSha256": "89fb40106af5f3cf78efece3195344f292e0cf141a8e8ccddc848484f8c7984b",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1220-001",
+    "rationale": "North Slope of Mount Carmel (1220-001) — The terraces climb Mount Carmel to the shrine in Haifa."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bah%C3%A1%27%C3%AD_gardens_by_David_Shankbone.jpg",
+      "title": "Bahá'í gardens by David Shankbone.jpg",
+      "author": "David Shankbone",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bahá'í gardens by David Shankbone.jpg — David Shankbone, CC BY-SA 3.0",
+      "features": [
+        "gold dome over the pale Shrine of the Báb",
+        "central stair through formal terraces",
+        "paired rows of trees"
+      ],
+      "representativeComponent": "North Slope of Mount Carmel (1220-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1220-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Shrine_of_the_B%C3%A1b_in_Haifa_6801-11.jpg",
+      "title": "Shrine of the Báb in Haifa 6801-11.jpg",
+      "author": "Zvi Roger",
+      "licence": "CC BY 3.0",
+      "attribution": "Shrine of the Báb in Haifa 6801-11.jpg — Zvi Roger, CC BY 3.0",
+      "features": [
+        "gold dome over the pale Shrine of the Báb",
+        "central stair through formal terraces",
+        "paired rows of trees"
+      ],
+      "representativeComponent": "North Slope of Mount Carmel (1220-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1220-001"
+    }
+  ]
+}

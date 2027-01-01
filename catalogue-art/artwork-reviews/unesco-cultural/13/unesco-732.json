@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-732",
+    "svgSha256": "fee82e4b845e97962b4261b3ae79808111ca28287995c7f404fbd52cd0684a75",
+    "placeSha256": "64a358abe63790745071a5621d5332881ebe44d44caaacdaa489b217027bf196",
+    "briefSha256": "8cda04b74568e899bc4126c4abb644e85e3b1d7ddcde4daab8f16fe1e955c117",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "226bf62f7e1eaa7b7deca64659aac6554b54d84cc7a660ea57d9df50e13fc0de",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8486842105263158,
+        "nearestArtKey": "unesco-515",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three concave tent roofs with a taller middle peak",
+            "pinnacled flying buttresses",
+            "long flank with pointed windows"
+        ],
+        "notes": "Three concave tent roofs rise highest at centre. Pale sloping arches now span the dark windows to projecting pinnacles at intervals along the long flank.",
+        "inputBinding": [
+            "fee82e4b845e97962b4261b3ae79808111ca28287995c7f404fbd52cd0684a75",
+            "64a358abe63790745071a5621d5332881ebe44d44caaacdaa489b217027bf196",
+            "8cda04b74568e899bc4126c4abb644e85e3b1d7ddcde4daab8f16fe1e955c117",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "226bf62f7e1eaa7b7deca64659aac6554b54d84cc7a660ea57d9df50e13fc0de",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired pale Kladruber horses with upright ears and long faces",
+                    "St. Vitus Cathedral spires above long palace ridge",
+                    "three concave tent roofs with a taller middle peak",
+                    "scalloped star-like cloister ring",
+                    "Gothic Old Town Bridge Tower with a tall roof and corner turrets"
+                ],
+                "selectedCandidate": "three concave tent roofs with a taller middle peak",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "three concave tent roofs with a taller middle peak",
+                "inputBinding": [
+                    "fee82e4b845e97962b4261b3ae79808111ca28287995c7f404fbd52cd0684a75",
+                    "64a358abe63790745071a5621d5332881ebe44d44caaacdaa489b217027bf196",
+                    "8cda04b74568e899bc4126c4abb644e85e3b1d7ddcde4daab8f16fe1e955c117",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "226bf62f7e1eaa7b7deca64659aac6554b54d84cc7a660ea57d9df50e13fc0de",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1db68367e2b09dd30ad73984627c5be34083b118bc90a68a727e3fae12bdc6fc"
+            }
+        ]
+    }
+}

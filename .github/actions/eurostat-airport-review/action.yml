@@ -1,0 +1,26 @@
+name: Review Eurostat airport imports
+description: Review Eurostat airport imports on the checked-out revision
+runs:
+  using: composite
+  steps:
+    - name: Test importer
+      shell: bash
+      run: python3 -m unittest discover -s scripts/tests -p 'test_import_eurostat_airports.py'
+    - name: Fetch pinned identity snapshot
+      shell: bash
+      run: |
+        source scripts/lib/ourairports-offline.sh
+        ourairports_fetch "$RUNNER_TEMP/ourairports"
+    - name: Prepare reviewable airport catalogue
+      shell: bash
+      run: |
+        python3 scripts/import-eurostat-airports.py --year 2025 --airports "$RUNNER_TEMP/ourairports/airports.csv" --out "$RUNNER_TEMP/eurostat-review"
+    - uses: actions/upload-artifact@v5
+      with:
+        name: eurostat-airport-review
+        path: |
+          ${{ runner.temp }}/eurostat-review/report.json
+          ${{ runner.temp }}/eurostat-review/airport-passengers.tsv
+          ${{ runner.temp }}/eurostat-review/eurostat-airport-provenance.tsv
+        retention-days: 30
+        if-no-files-found: error

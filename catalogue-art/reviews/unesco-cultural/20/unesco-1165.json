@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1165",
+  "placeSha256": "37db499686c4af6cb726ae62fb15ebfad6977130f194a87f78747ab262ec1fd1",
+  "briefSha256": "140342bf7464c595b6e20b8df89d99d5446a1046daade23363d2c136f2efc072",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jahrhunderthalle_%28Centennial_Hall%29_Wroclaw.jpg",
+      "title": "Jahrhunderthalle (Centennial Hall) Wroclaw.jpg",
+      "author": "Antinoos at Dutch Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Jahrhunderthalle (Centennial Hall) Wroclaw.jpg — Antinoos at Dutch Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "low concentric stepped dome with vertical glazing bars",
+        "projecting curved portico on tall columns",
+        "broad paved esplanade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jahrhunderthalle_in_Breslau.jpg",
+      "title": "Jahrhunderthalle in Breslau.jpg",
+      "author": "w:de:User:El Dirko",
+      "licence": "Public Domain",
+      "attribution": "Jahrhunderthalle in Breslau.jpg — w:de:User:El Dirko, Public Domain",
+      "features": [
+        "low concentric stepped dome with vertical glazing bars",
+        "projecting curved portico on tall columns",
+        "broad paved esplanade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

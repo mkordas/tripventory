@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1484",
+  "placeSha256": "5faf63dd1c539ad395f8741c51a40f6fd9d9da96d879cbb0306cca823a07b22a",
+  "briefSha256": "26edd7c4d39a1a4217c36fb3d8cc78883c2803b787f89f79db0b5658940d5ed4",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1484-018",
+    "rationale": "Hashima Coal Mine in Takashima Coal Mine / Hashima Coal Mine (1484-018) — The tightly packed housing rises directly behind the edge of the reclaimed shore."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hashima_%28Battleship_Island%29_under_summer_clouds%2C_Nagasaki%2C_July_2017.jpg",
+      "title": "Hashima (Battleship Island) under summer clouds, Nagasaki, July 2017.jpg",
+      "author": "NevinThompson",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hashima (Battleship Island) under summer clouds, Nagasaki, July 2017.jpg — NevinThompson, CC BY-SA 4.0",
+      "features": [
+        "stepped skyline of abandoned concrete apartment blocks",
+        "continuous low seawall",
+        "open sea"
+      ],
+      "representativeComponent": "Hashima Coal Mine in Takashima Coal Mine / Hashima Coal Mine (1484-018)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1484-018"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Battle-Ship_Island_Nagasaki_Japan.jpg",
+      "title": "Battle-Ship Island Nagasaki Japan.jpg",
+      "author": "kntrty",
+      "licence": "CC BY 2.0",
+      "attribution": "Battle-Ship Island Nagasaki Japan.jpg — kntrty, CC BY 2.0",
+      "features": [
+        "stepped skyline of abandoned concrete apartment blocks",
+        "continuous low seawall",
+        "open sea"
+      ],
+      "representativeComponent": "Hashima Coal Mine in Takashima Coal Mine / Hashima Coal Mine (1484-018)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1484-018"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hashima_Island_14.jpg",
+      "title": "Hashima Island 14.jpg",
+      "author": "Σ64",
+      "licence": "CC BY 3.0",
+      "attribution": "Hashima Island 14.jpg — Σ64, CC BY 3.0",
+      "features": [
+        "stepped skyline of abandoned concrete apartment blocks"
+      ],
+      "representativeComponent": "Hashima Coal Mine in Takashima Coal Mine / Hashima Coal Mine (1484-018)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1484-018"
+    }
+  ]
+}

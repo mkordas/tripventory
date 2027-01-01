@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-kilimanjaro",
+  "placeSha256": "86e1b8615dd92b657d3fb28b1571267b6c0cd5bab7bfe78c00a05bf547fc6ea3",
+  "briefSha256": "a65392ce0ce41cd259f43f8274ac827ac1264c1a766819d34f24171ecb31d07a",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg",
+      "title": "Kilimanjaro from Amboseli.jpg",
+      "author": "Sergey Pesterev",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kilimanjaro from Amboseli.jpg — Sergey Pesterev, CC BY-SA 4.0",
+      "features": [
+        "broad snow-capped Kibo summit",
+        "smaller pointed Mawenzi at left across a long saddle",
+        "flat-topped trees beneath a cloud band"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Kibo_and_Mawenzi_Cones_of_Mt._Kilimanjaro.jpg",
+      "title": "The Kibo and Mawenzi Cones of Mt. Kilimanjaro.jpg",
+      "author": "David Daniel Turner",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "The Kibo and Mawenzi Cones of Mt. Kilimanjaro.jpg — David Daniel Turner, CC BY-SA 3.0",
+      "features": [
+        "broad snow-capped Kibo summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_Mawenzi.jpg",
+      "title": "Kilimanjaro Mawenzi.jpg",
+      "author": "Esculapio",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kilimanjaro Mawenzi.jpg — Esculapio, CC BY-SA 3.0",
+      "features": [
+        "smaller pointed Mawenzi at left across a long saddle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

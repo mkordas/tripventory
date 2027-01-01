@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1255",
+  "placeSha256": "72493d9504d6ff7c0bcf3e502a507d440d6c6bcbcc8413698278f5c420844479",
+  "briefSha256": "b43b3cfe18e9ea04fa5815012991d029925fdbdbd4121669248d69c8e267a7e4",
+  "author": "Codex /root/west10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Giraffe%2C_Twyfelfontein.jpg",
+      "title": "Giraffe, Twyfelfontein.jpg",
+      "author": "Schnobby",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Giraffe, Twyfelfontein.jpg — Schnobby, CC BY-SA 3.0",
+      "features": [
+        "pale long-necked giraffe engraving",
+        "red sandstone face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lion_Twyfelfontein_Namibia.JPG",
+      "title": "Lion Twyfelfontein Namibia.JPG",
+      "author": "Thomas Schoch",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lion Twyfelfontein Namibia.JPG — Thomas Schoch, CC BY-SA 3.0",
+      "features": [
+        "pale long-necked giraffe engraving",
+        "red sandstone face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:San_rock_art_-_Namibia.jpg",
+      "title": "San rock art - Namibia.jpg",
+      "author": "Hans Hillewaert",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "San rock art - Namibia.jpg — Hans Hillewaert, CC BY-SA 3.0",
+      "features": [
+        "red sandstone face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

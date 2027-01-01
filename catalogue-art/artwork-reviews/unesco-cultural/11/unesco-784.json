@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-784",
+    "svgSha256": "00c26408fdca7639f95eee7f0dcd2c25a4c458349e21e7609947a735fe65a1f7",
+    "placeSha256": "6bec90252ca070283b87371d96859454471ad5ef7d9eba43320bb3a103c1c25e",
+    "briefSha256": "c1030829fb395f9fb59e6978ebe3ff7052b121502b69aaa845ef4e7807e34a2d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e1099b2d674adc09da08c94b1fbcb0a00c2a62fe35bc4b9a8fb52642dfca0f36",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7983706720977597,
+        "nearestArtKey": "unesco-1513",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pale Hohensalzburg fortress high on a wooded hill",
+            "cathedral dome and paired bell towers",
+            "low bridge over the Salzach"
+        ],
+        "notes": "The pale fortress rises above a wooded slope at upper right. A large dome and two distinct bulb-capped bell towers stand to the left, above a low two-span bridge crossing the Salzach.",
+        "inputBinding": [
+            "00c26408fdca7639f95eee7f0dcd2c25a4c458349e21e7609947a735fe65a1f7",
+            "6bec90252ca070283b87371d96859454471ad5ef7d9eba43320bb3a103c1c25e",
+            "c1030829fb395f9fb59e6978ebe3ff7052b121502b69aaa845ef4e7807e34a2d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e1099b2d674adc09da08c94b1fbcb0a00c2a62fe35bc4b9a8fb52642dfca0f36",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-f55b30a92911",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of the City of Salzburg",
+                    "City of Graz – Historic Centre and Schloss Eggenberg",
+                    "Hallstatt-Dachstein / Salzkammergut Cultural Landscape",
+                    "Wachau Cultural Landscape",
+                    "Frontiers of the Roman Empire – The Danube Limes (Western Segment)"
+                ],
+                "selectedCandidate": "Wachau Cultural Landscape",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Historic Centre of the City of Salzburg",
+                "inputBinding": [
+                    "0987290a269cb6cfa25300a5b858a9ddf9e8392b5444ef8fee8195e1743748db",
+                    "6bec90252ca070283b87371d96859454471ad5ef7d9eba43320bb3a103c1c25e",
+                    "c1030829fb395f9fb59e6978ebe3ff7052b121502b69aaa845ef4e7807e34a2d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e1099b2d674adc09da08c94b1fbcb0a00c2a62fe35bc4b9a8fb52642dfca0f36",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ab1a1f5f54bce788cddffda18a6fc13cf8f49d59cef23f778c96f0effa4db7d2"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hallstatt-Dachstein / Salzkammergut Cultural Landscape",
+                    "City of Graz – Historic Centre and Schloss Eggenberg",
+                    "Frontiers of the Roman Empire – The Danube Limes (Western Segment)",
+                    "Historic Centre of the City of Salzburg",
+                    "Wachau Cultural Landscape"
+                ],
+                "selectedCandidate": "Historic Centre of the City of Salzburg",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19b",
+                "testId": "g4-f55b30a92911",
+                "expectedAnswer": "Historic Centre of the City of Salzburg",
+                "inputBinding": [
+                    "00c26408fdca7639f95eee7f0dcd2c25a4c458349e21e7609947a735fe65a1f7",
+                    "6bec90252ca070283b87371d96859454471ad5ef7d9eba43320bb3a103c1c25e",
+                    "c1030829fb395f9fb59e6978ebe3ff7052b121502b69aaa845ef4e7807e34a2d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e1099b2d674adc09da08c94b1fbcb0a00c2a62fe35bc4b9a8fb52642dfca0f36",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4d4f2d5bb12c73760c624506bd371881fb91c1b1641dd4a1dbd4bc6fdad1f5b0"
+            }
+        ]
+    }
+}

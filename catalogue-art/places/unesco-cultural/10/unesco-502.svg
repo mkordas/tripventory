@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,slate">
+  <g id="backdrop">
+    <path class="t-light" d="M5 26Q47 11 89 29V66H6Z"/>
+    <path class="t-mid" d="M32 52L46 42L66 45V68H32Z"/>
+    <path class="t-a1" d="M29 52L42 41L64 42L70 49Z"/>
+    <path class="t-shade" d="M39 55H56V60H39Z"/>
+    <path class="t-light" d="M44 53H46V61H44Z M50 53H52V62H50Z"/>
+    <path class="t-mid" d="M5 73L73 65L90 76L64 89L29 88Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-shade" d="M10 73L40 61L56 61L86 73L72 81L40 86L17 81Z"/>
+    <path class="t-a1" d="M8 74V18L24 25V31L33 34V39L42 41V63Z"/>
+    <path class="t-a2" d="M9 74V45L42 54V63Z"/>
+    <path class="t-paper" d="M14 74V51L24 53V69Z M29 68V55L36 56V65Z"/>
+    <path class="t-shade" d="M7 45V19L23 27V49Z M25 49V33L33 36V51Z M35 51V41L42 43V53Z"/>
+    <path class="t-a2" d="M54 64V44L63 42V36L72 33V24L88 14V76Z"/>
+    <path class="t-ink" d="M54 52L63 50V38L71 35V49L87 43V76L54 64Z"/>
+    <path class="t-light" d="M58 65V56L65 55V68Z M71 70V54L82 51V75Z"/>
+    <path class="t-a1" d="M73 46V25L88 16V42Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-light" d="M10 42V25L20 30V45Z M26 47V36L31 38V48Z M36 50V44L40 45V51Z M65 48V39L70 37V47Z M76 42V27L85 22V40Z"/>
+    <path class="t-shade" d="M14 26L16 27V44H14Z M9 32L21 36V38L9 35Z M79 24L81 23V42H79Z M75 33L86 29V32L75 36Z M67 38H68V48H67Z"/>
+    <path class="t-a1" d="M9 49L26 52L22 56L8 54Z M65 50L86 45L89 50L69 55Z M56 53H65L67 56H56Z"/>
+    <path class="t-mid" d="M20 58H22V69H20Z M75 56H77V72H75Z"/>
+    <path class="t-ink" d="M26 74L39 73L33 75Z M40 73L53 72L49 74Z M34 78L47 77L43 79Z M51 77L67 76L59 79Z M41 82L58 81L53 83Z"/>
+    <path class="t-light" d="M28 70L40 68L36 70Z M44 68H54L58 70Z M41 64H52L46 66Z M58 72L72 74L61 74Z"/>
+    <path class="t-a2" d="M17 76L38 66L29 73L31 78L25 81Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-ink" d="M6 15L25 24L24 28L6 20Z M23 29L35 34L34 37L23 33Z M6 44L42 52V55L6 48Z M54 52L89 41V45L54 55Z"/>
+    <path class="t-a1" d="M70 24L90 12V17L70 28Z M62 34L74 29V33L62 38Z"/>
+  </g>
+</svg>

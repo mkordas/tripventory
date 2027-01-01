@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-813",
+    "svgSha256": "5c4f5ef164428810017f5e761f3c2fefe202421cea0543a81ae7f45e40e52b10",
+    "placeSha256": "7bde3e95a926c625f56b0768f500efa9dd14f9f2f167085e8195246a2bbc5d2a",
+    "briefSha256": "02b655e081db442ddb4830d2a2303943761a033e0860028ba078eeb6c935f4f6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "87be6aea3e80f1cea6c8f707b6a6ab6e37775404b6e52f732733836caf3e17d4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8027027027027027,
+        "nearestArtKey": "sight-mount-sinai",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "faceted garden pavilion with a single peaked roof and rising corners",
+            "open lattice bays above a pale plinth",
+            "irregular rocks at the pond edge"
+        ],
+        "notes": "The faceted roof rises to one peak and curls up at its corners. Open lattice bays rest on a pale base above irregular pond rocks.",
+        "inputBinding": [
+            "5c4f5ef164428810017f5e761f3c2fefe202421cea0543a81ae7f45e40e52b10",
+            "7bde3e95a926c625f56b0768f500efa9dd14f9f2f167085e8195246a2bbc5d2a",
+            "02b655e081db442ddb4830d2a2303943761a033e0860028ba078eeb6c935f4f6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "87be6aea3e80f1cea6c8f707b6a6ab6e37775404b6e52f732733836caf3e17d4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square Customs House clock tower",
+                    "faceted garden pavilion with a single peaked roof and rising corners",
+                    "three stone pagoda markers rising from West Lake",
+                    "slender granite pinnacle crowned by a spreading pine",
+                    "squat square jade body with a circular raised rim and bore"
+                ],
+                "selectedCandidate": "faceted garden pavilion with a single peaked roof and rising corners",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "faceted garden pavilion with a single peaked roof and rising corners",
+                "inputBinding": [
+                    "5c4f5ef164428810017f5e761f3c2fefe202421cea0543a81ae7f45e40e52b10",
+                    "7bde3e95a926c625f56b0768f500efa9dd14f9f2f167085e8195246a2bbc5d2a",
+                    "02b655e081db442ddb4830d2a2303943761a033e0860028ba078eeb6c935f4f6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "87be6aea3e80f1cea6c8f707b6a6ab6e37775404b6e52f732733836caf3e17d4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "86d8d872f3cbf4ee32e77397d4d129db8f48f543c2a50e2cedcf417c21adad5a"
+            }
+        ]
+    }
+}

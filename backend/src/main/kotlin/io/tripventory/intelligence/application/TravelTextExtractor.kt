@@ -16,7 +16,10 @@ data class ExtractedFlight(
     /** Given names as read from the text; used in memory only until the server applies [io.tripventory.shared.domain.NameMatchPolicy]. */
     val passengerNames: List<String> = emptyList(),
     val missingOrigin: Boolean = false,
-    val missingDestination: Boolean = false
+    val missingDestination: Boolean = false,
+    val requiresConfirmation: Boolean = false,
+    val originMention: String? = null,
+    val destinationMention: String? = null
 )
 
 data class ExtractedVisit(

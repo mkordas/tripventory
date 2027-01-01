@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="cobalt,slate">
+  <g id="backdrop">
+    <path class="t-light" d="M 17.5 76 L 73.8 53 L 73.4 69 L 58.8 87 L 35.8 91 Z"/>
+    <path class="t-mid" d="M 54.4 84 L 70.7 66 L 66.3 76 Z M 37.4 87 L 46.5 84 L 54 85 L 45.7 89 Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-mid" d="M 21.6 74 L 70.7 54 L 72.5 64 L 45.7 88 L 22.5 82 Z"/>
+    <path class="t-a2" d="M 51.5 16 L 71.2 32 V 64 L 51.5 78 Z"/>
+    <path class="t-ink" d="M 52.4 19 L 71.2 34 V 43 L 52.4 36 Z M 52.4 53 L 71.2 51 V 64 L 52.4 78 Z"/>
+    <path class="t-a1" d="M 21.6 10 L 54 17 V 77 L 21.6 83 Z"/>
+    <path class="t-ink" d="M 20.8 9 L 54.4 16 L 71.6 31 V 35 L 54 20 L 20.8 14 Z M 21.6 82 V 58 Q 25.8 48 30.8 57 V 81 Z M 32.4 80 V 57 Q 37.4 47 42.4 56 V 79 Z M 44 79 V 56 Q 49 47 53.2 55 V 77 Z"/>
+    <path class="t-paper" d="M 23.3 82 V 59 Q 25.8 53 29.1 59 V 81 Z M 34.1 80 V 58 Q 37.4 52 40.7 57 V 79 Z M 45.7 78 V 56 Q 49 51 51.5 56 V 77 Z M 56.2 74 V 56 H 58.8 V 72 Z M 61 70 V 55 H 63.2 V 69 Z M 65 68 V 54 H 66.8 V 66 Z M 68.5 65 V 54 H 69.8 V 64 Z"/>
+    <path class="t-ink" d="M 22.5 21 L 30.8 22 V 42 H 22.5 Z M 33.3 23 L 42.4 24 V 43 H 33.3 Z M 44.9 25 L 52.4 26 V 44 H 44.9 Z"/>
+    <path class="t-shade" d="M 24.1 23 L 29.1 24 V 41 H 24.1 Z M 34.9 25 L 40.7 26 V 41 H 34.9 Z M 46.5 27 L 50.7 28 V 42 H 46.5 Z M 55.8 23 L 58.8 25 V 35 L 55.8 34 Z M 60.6 27 L 63.2 29 V 37 L 60.6 36 Z M 65 30 L 67.2 32 V 39 L 65 38 Z M 68.5 33 L 70.3 34 V 40 H 68.5 Z"/>
+    <path class="t-paper" d="M 55.8 40 L 58.8 41 V 51 H 55.8 Z M 60.6 41 L 63.2 42 V 51 H 60.6 Z M 65 43 L 67.2 44 V 50 H 65 Z M 68.5 44 H 70.3 V 50 H 68.5 Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-ink" d="M 22.5 58 H 29.9 V 60 H 22.5 Z M 33.3 57 H 41.6 V 59 H 33.3 Z M 44.9 56 H 52.4 V 58 H 44.9 Z M 54.4 49 L 71.2 48 V 50 L 54.4 51 Z"/>
+    <path class="t-shade" d="M 26.6 84 L 57.5 75 L 50.7 80 Z M 55.8 79 L 61.5 74 L 60.2 78 Z M 64.6 70 L 69 66 L 66.8 70 Z"/>
+    <path class="t-paper" d="M 20.8 35 L 31.6 36 V 38 L 20.8 37 Z M 32.4 36 L 43.2 37 V 39 L 32.4 38 Z M 44 37 L 53.2 38 V 40 L 44 39 Z M 22.5 36 H 24.1 V 43 H 22.5 Z M 26.6 36 H 28.3 V 43 H 26.6 Z M 34.9 37 H 36.6 V 43 H 34.9 Z M 39.1 37 H 40.7 V 43 H 39.1 Z M 45.7 38 H 47.4 V 44 H 45.7 Z M 49.9 38 H 51.5 V 44 H 49.9 Z"/>
+    <path class="t-ink" d="M 23.3 17 L 25 15 L 26.6 17 L 25 19 Z M 29.9 18 L 31.6 16 L 33.3 18 L 31.6 20 Z M 36.6 19 L 38.2 17 L 39.9 19 L 38.2 21 Z M 43.2 21 L 44.9 19 L 46.5 21 L 44.9 23 Z M 49.9 22 L 51.5 20 L 53.2 22 L 51.5 24 Z M 22.5 49 L 25 46 L 27.4 49 L 25 52 Z M 29.1 49 L 31.6 46 L 34.1 49 L 31.6 52 Z M 35.8 48 L 38.2 45 L 40.7 48 L 38.2 51 Z M 42.4 48 L 44.9 45 L 47.4 48 L 44.9 51 Z M 49 48 L 51.5 45 L 54 48 L 51.5 51 Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-paper" d="M 20 41 H 32.4 V 44 H 20 Z M 32.4 42 H 43.2 V 45 H 32.4 Z M 44 43 H 54 V 46 H 44 Z"/>
+    <path class="t-a1" d="M 54 51 L 71.6 49 V 52 L 54 55 Z"/>
+  </g>
+</svg>

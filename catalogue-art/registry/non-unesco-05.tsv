@@ -1,29 +1,29 @@
 # Living Atlas place-art registry shard non-unesco/05 (TV-812; ticket TV-841).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-sight-eiger	eiger	non-unesco/05	false	BRIEFED		
-sight-jungfrau	jungfrau	non-unesco/05	false	BRIEFED		
+sight-eiger	eiger	non-unesco/05	false	REVIEWED	4c6211b31c0575a6fa6fdd0c194353d9dff82d9a3a76ae2aa15bc87616db1149	
+sight-jungfrau	jungfrau	non-unesco/05	false	REVIEWED	996e92654e0a6d107945704b8414fcdd1bf997f8ab43028a57cf2c34606a9e0b	
 sight-matterhorn	matterhorn	non-unesco/05	true	REVIEWED	95ab437202ab98db825b913052569c004439cc6bd1d3cd61bd4dc1f2c6dd3577	
-sight-rhine-falls	rhine-falls	non-unesco/05	false	BRIEFED		
-sight-swiss-national-park	swiss-national-park	non-unesco/05	false	BRIEFED		
-sight-cyprus	cyprus	non-unesco/05	false	BRIEFED		
-sight-charles-bridge	charles-bridge	non-unesco/05	true	BRIEFED		
-sight-brandenburg-gate	brandenburg-gate	non-unesco/05	true	BRIEFED		
-sight-rugen	rugen	non-unesco/05	false	BRIEFED		
-sight-mallorca	mallorca	non-unesco/05	false	BRIEFED		
-sight-park-guell	park-guell	non-unesco/05	true	BRIEFED		
-sight-tenerife	tenerife	non-unesco/05	false	BRIEFED		
-sight-corsica	corsica	non-unesco/05	false	BRIEFED		
+sight-rhine-falls	rhine-falls	non-unesco/05	false	REVIEWED	3fd5c3e9c0baaad37ef31521d0876da89735a15a556e2ec6060d0f0585bad932	
+sight-swiss-national-park	swiss-national-park	non-unesco/05	false	REVIEWED	528495226b0769750dd6a407a9a5d473cbd69d87f8ab871dae33fd5602559f91	
+sight-cyprus	cyprus	non-unesco/05	false	REVIEWED	a65d8058fdf6bdea1c54e2d5056c3f0f92dca64f0bde9aa5895bc6505f00016e	
+sight-charles-bridge	charles-bridge	non-unesco/05	true	REVIEWED	1decbd3aa52020e864efd7448b13e7de80987411b1312fa7fdc66e4157a6d376	
+sight-brandenburg-gate	brandenburg-gate	non-unesco/05	true	REVIEWED	42bf9330caadd8975381ff62cb10386679770334a200611710e839601dca3836	
+sight-rugen	rugen	non-unesco/05	false	REVIEWED	7f0537b822341a229d18ba59c3d9f867a6f001480bed76bcbc998c1ac52bc33f	
+sight-mallorca	mallorca	non-unesco/05	false	REVIEWED	34be1c36af34abe7a201344b2a197be181b3c448aeb2a0eca1336c6ba4078058	
+sight-park-guell	park-guell	non-unesco/05	true	REVIEWED	e5c1c140d30318cdc944b6585ec7697fd9a15a358529511148f3a7422698c8d2	
+sight-tenerife	tenerife	non-unesco/05	false	REVIEWED	3077fe4829dd984f10b2811a7399d05e799e057101b497e31242c0fbe1b2a897	
+sight-corsica	corsica	non-unesco/05	false	REVIEWED	f189679f1e9737f79c8fadd25424dad89cc22b71ba1484745b3c1f380cc1c437	
 sight-eiffel-tower	eiffel-tower	non-unesco/05	true	REVIEWED	ba7f601c27b96ed088d3b234976520b3fc5910eb88b5d6c3c6124e953d2fc2fc	
-sight-louvre	louvre	non-unesco/05	true	BRIEFED		
-sight-mont-blanc	mont-blanc	non-unesco/05	false	BRIEFED		
+sight-louvre	louvre	non-unesco/05	true	REVIEWED	cf9360855238b560201f609944eb3f14303a6210eb1f7ee35e9042402edf82f7	
+sight-mont-blanc	mont-blanc	non-unesco/05	false	REVIEWED	2592f209485165ddb9f87cd78040bb3196a0a2e17affb3cba1e952879f8ca4b0	
 sight-notre-dame-paris	notre-dame-paris	non-unesco/05	true	REVIEWED	3d5b9833eda445410d3e099a6e0eeddb69382d291b88734fd1da94f60db4fd52	
-sight-faroe-islands	faroe-islands	non-unesco/05	false	BRIEFED		
-sight-ben-nevis	ben-nevis	non-unesco/05	false	BRIEFED		
-sight-fingal-cave	fingal-cave	non-unesco/05	false	BRIEFED		
-sight-skye	skye	non-unesco/05	false	BRIEFED		
-sight-crete	crete	non-unesco/05	false	BRIEFED		
-sight-mount-olympus	mount-olympus	non-unesco/05	false	BRIEFED		
-sight-santorini-oia	santorini-oia	non-unesco/05	true	BRIEFED		
+sight-faroe-islands	faroe-islands	non-unesco/05	false	REVIEWED	922ee9ce58868c3dad27db9a898c73c8e2adf8fd6721e5d63d348856d5b939c0	
+sight-ben-nevis	ben-nevis	non-unesco/05	false	REVIEWED	30e5a7dac5559ef8544ab9bfce117ca613b6a72a90958a6fa9817c08991624ce	
+sight-fingal-cave	fingal-cave	non-unesco/05	false	REVIEWED	195d9a3d3979d81b96f9cb1de3f8a03f221d41812dd7c9b24a6a41afe626994f	
+sight-skye	skye	non-unesco/05	false	REVIEWED	1969a22eccec99a0b7da5c131d6d199322d50993bb5eecd898fea15e2ba0ddc2	
+sight-crete	crete	non-unesco/05	false	REVIEWED	d5defe1653dd0dab97b356a12595683a401169a140448fa3ee5d3fabfa068d8f	
+sight-mount-olympus	mount-olympus	non-unesco/05	false	REVIEWED	3823231ea9f03bcf11ea67191ef7a663b417e7f5367f78a17288f1eb92eb564a	
+sight-santorini-oia	santorini-oia	non-unesco/05	true	REVIEWED	e23232a7a12875b6b798029abe18761851b79c3a27f117df87319406d149809c	
 sight-santorini	santorini	non-unesco/05	true	REVIEWED	2adc3551fa718ebcdefd616fbfccb5b25c0d4225d33a174ba95292c72f28c223	
-sight-greenland	greenland	non-unesco/05	false	BRIEFED		
+sight-greenland	greenland	non-unesco/05	false	REVIEWED	98b2514076b0022201a956fcf151c5354b5579979a4bfb49cd36f7bbfe0f6f12	
