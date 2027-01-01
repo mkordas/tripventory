@@ -2156,25 +2156,28 @@ abstract class WebE2ESupport {
     protected fun Locator.exploreOpenButton(placeId: String): Locator =
         locator("""[id="explore-place-open-$placeId"]""")
 
-    /** Prefer a live catalogue attraction over a ranked editorial-only row with the same label. */
-    protected fun Page.catalogueExploreResult(matchingText: String): Locator {
+    /** Pin the actual catalogue UUID, but not the row's art-dependent test tag.
+     * Loading PlaceArt renames the row; its nested details action retains a stable UUID. */
+    protected fun Page.catalogueExploreAction(matchingText: String, expectedId: String? = null): Pair<String, Locator> {
         val rows = locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText(matchingText))
-        rows.first().waitFor()
-        val pattern = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-        // The list can recompose between reading an nth locator and using it.
-        // Pin the UUID validated in the snapshot; never return a mutable nth()
-        // locator that can resolve to its art-ready ghost or an editorial row.
         var resolvedId: String? = null
         waitForCondition {
-            val ids = rows.evaluateAll("elements => elements.map(element => element.id)") as List<*>
-            resolvedId = ids.filterIsInstance<String>().firstOrNull {
-                pattern.matches(it.removePrefix("explore-result-"))
+            // Resolve the complete row and its nested details action in one sample.
+            // Do not accept transient suggestions, editorial-only subjects or mutable nth locators.
+            val ids = rows.evaluateAll("""elements => elements.map(row => [row.id,
+                Array.from(row.querySelectorAll('[id^="explore-place-open-"]')).map(button => button.id)])""") as List<*>
+            resolvedId = ids.firstNotNullOfOrNull { raw ->
+                val pair = raw as? List<*> ?: return@firstNotNullOfOrNull null
+                val rowId = pair.getOrNull(0) as? String ?: return@firstNotNullOfOrNull null
+                val actions = pair.getOrNull(1) as? List<*> ?: return@firstNotNullOfOrNull null
+                val id = catalogueExploreActionId(rowId, actions.filterIsInstance<String>())
+                id?.takeIf { expectedId == null || it == expectedId }
             }
             resolvedId != null
         }
         val id = checkNotNull(resolvedId)
-        return locator("""#explore-place-list [id="$id"]""").filter(Locator.FilterOptions().setHasText(matchingText))
+        return id to locator("""#explore-place-list [id="explore-place-open-$id"]""")
     }
 
     companion object {

@@ -568,12 +568,31 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val march = page.locator("#experience-month-3")
         val april = page.locator("#experience-month-4")
         assertThat(april).containsText(java.util.regex.Pattern.compile("[0-9]"))
-        march.clickComposeInMainList(browserBottomInset = bottomInset)
+        if (phone) march.clickComposeInMainList(browserBottomInset = bottomInset)
+        else clickPaintedCalendarMonth(march, bottomInset)
         assertThat(march).hasAttribute("aria-selected", "true")
-        april.clickComposeInMainList(browserBottomInset = bottomInset)
+        if (phone) april.clickComposeInMainList(browserBottomInset = bottomInset)
+        else clickPaintedCalendarMonth(april, bottomInset)
         assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(march).not().hasAttribute("aria-selected", "true")
         frameEvidence(calendar, phone)
+    }
+
+    private fun clickPaintedCalendarMonth(month: Locator, bottomInset: Double) {
+        month.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L, gutterOnly = true)
+        // If the semantics mirror is displaced while the canvas remains still, a real gutter
+        // scroll refreshes it. Never scroll after a click or retry an already delivered selection.
+        val initial = checkNotNull(month.boundingBox())
+        val crop = javax.imageio.ImageIO.read(page.screenshot(Page.ScreenshotOptions()
+            .setClip(initial.x, initial.y, initial.width, initial.height)).inputStream())
+        if (!hasPaintedCalendarMonthTile(crop)) {
+            month.advancePaintedList(96.0)
+            month.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L, gutterOnly = true)
+        }
+        val target = month.requireStablePaintedBounds(browserBottomInset = bottomInset, verticalInset = 0.0,
+            reframeOnShift = true, allowStableNotice = true, paintReady = ::hasPaintedCalendarMonthTile)
+        check(month.isEnabled()) { "Calendar month must be enabled before the real click" }
+        page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
     }
 
     private fun openVerifiedHours(phone: Boolean = false) {

@@ -123,9 +123,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // A transient suggestion and the settled map result share a tag prefix.
         // On desktop, wait until the result is in the pane beside the rendered map.
         // The result semantics can materialize below that pane during search relayout.
-        val result = page.catalogueExploreResult("Colosseum")
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
-        val open = result.exploreOpenButton(expectedSightId)
+        // The curated catalogue fixture's canonical UUID stays the same when PlaceArt changes the row tag.
+        val (expectedSightId, open) = page.catalogueExploreAction("Colosseum", "a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
         val map = page.locator("#explore-sight-map")
         page.waitForCondition {
             val viewport = map.boundingBox() ?: return@waitForCondition false
@@ -134,7 +133,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
                 target.x >= viewport.x + viewport.width &&
                 target.y >= viewport.y && target.y + target.height <= viewport.y + viewport.height
         }
-        open.clickComposeInMainList()
+        open.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
