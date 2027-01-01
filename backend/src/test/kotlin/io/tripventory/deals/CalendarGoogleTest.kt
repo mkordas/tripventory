@@ -7,6 +7,38 @@ import kotlin.test.*
 import kotlin.time.Instant
 
 class CalendarGoogleTest {
+    @Test fun malformedTokenShapesFailClosedWithoutAcceptingNonStringCredentials() {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1",0),0)
+        val payload = java.util.concurrent.atomic.AtomicReference("""{"access_token":"SYNTH-ACCESS"}""")
+        server.createContext("/token") { exchange ->
+            exchange.requestBody.readBytes()
+            val bytes = payload.get().encodeToByteArray()
+            exchange.sendResponseHeaders(200,bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.start()
+        try {
+            val url="http://127.0.0.1:${server.address.port}"
+            val api=CalendarGoogle("TEST","SYNTH","https://example.invalid/calendar",url,url)
+            val scopes = setOf(CalendarGoogle.FREE)
+            assertEquals("SYNTH-ACCESS",api.refresh("SYNTH-REFRESH",scopes))
+            for (bad in listOf(
+                """{"scope":[],"access_token":"SYNTH-ACCESS"}""",
+                """{"scope":42,"access_token":"SYNTH-ACCESS"}""",
+                """{"access_token":["SYNTH-ACCESS"]}""",
+                """{"access_token":true}""",
+                """{"access_token":null}""",
+            )) {
+                payload.set(bad)
+                assertEquals(502,assertFailsWith<CalendarFailure> { api.refresh("SYNTH-REFRESH",scopes) }.status)
+            }
+            payload.set("""{"scope":"${CalendarGoogle.LIST}","access_token":"SYNTH-ACCESS"}""")
+            assertEquals(403,assertFailsWith<CalendarFailure> { api.refresh("SYNTH-REFRESH",scopes) }.status)
+            payload.set("""{"scope":"${CalendarGoogle.FREE}","refresh_token":true}""")
+            assertEquals(502,assertFailsWith<CalendarFailure> { api.exchange("SYNTH-CODE","SYNTH-VERIFIER",scopes) }.status)
+        } finally { server.stop(0) }
+    }
+
     @Test fun privateModeOnlyPostsChosenCalendarsAndRejectsPartialResults() {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1",0),0)
         val start = Instant.parse("2027-01-01T00:00:00Z")

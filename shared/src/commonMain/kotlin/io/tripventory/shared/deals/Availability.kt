@@ -34,6 +34,9 @@ private fun LocalDate.at(minute: Int, zone: DealZone, late: Boolean = false): In
             skip.size <= 500 && skip.all { LocalDate.parse(it) >= first }
     }.getOrDefault(false)
 
+    /** Retain the last valid rule when an additional exception exceeds its storage bound. */
+    fun withSkipped(date: LocalDate): TimeRule? = copy(skip = skip + date.toString()).takeIf { it.valid() }
+
     fun occurrences(from: LocalDate, through: LocalDate): Sequence<Busy> = sequence {
         require(valid() && from.daysUntil(through) in 0..4400)
         val zone = DealZone(zoneId)

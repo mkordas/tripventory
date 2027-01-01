@@ -9,10 +9,12 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.time.Instant
 
 internal enum class Treatment { BLOCK, FLEXIBLE, IGNORE }
-internal class CalendarFailure(val status: Int) : RuntimeException("Calendar request failed")
+internal class CalendarFailure(val status: Int, val retryAfterSeconds: Long? = null) : RuntimeException("Calendar request failed")
 internal class Authorization(val url: String, val stateHash: String, val verifier: String)
 
 internal class CalendarGoogle(
@@ -56,7 +58,8 @@ internal class CalendarGoogle(
                 .POST(HttpRequest.BodyPublishers.ofString(body))
             val response = http.send(builder.build(), HttpResponse.BodyHandlers.ofInputStream())
             return response.body().use { input ->
-                if (response.statusCode()!=200) throw CalendarFailure(response.statusCode())
+                if (response.statusCode()!=200) throw CalendarFailure(response.statusCode(),
+                    response.headers().firstValue("Retry-After").orElse(null)?.let(::retryAfter))
                 val data = input.readNBytes(2_000_001)
                 require(data.size<=2_000_000)
                 Json.parseToJsonElement(data.decodeToString(throwOnInvalidSequence=true)).jsonObject
@@ -71,21 +74,41 @@ internal class CalendarGoogle(
         }
     }
 
+    // A provider can supply a delta or an HTTP date. Round up so retry never precedes it.
+    private fun retryAfter(raw: String): Long? {
+        val value = raw.trim()
+        if (value.all { it in '0'..'9' } && value.isNotEmpty())
+            return value.toLongOrNull() ?: Long.MAX_VALUE
+        return runCatching {
+            val duration = Duration.between(java.time.Instant.now(),
+                ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant())
+            if (duration.isNegative) 0L else duration.seconds + if (duration.nano == 0) 0 else 1
+        }.getOrNull()
+    }
+
     private fun token(params: Map<String,String>) = request("$tokens/token",body=form(params +
         mapOf("client_id" to clientId,"client_secret" to secret)))
+
+    /** JSON primitives can be numbers or booleans. Never use them as credentials or scopes.
+     * Malformed successful replies must take the same bounded failure path as transport errors. */
+    private fun tokenString(result: JsonObject, key: String): String? {
+        val value = result[key] ?: return null
+        return (value as? JsonPrimitive)?.takeIf { it.isString }?.content
+            ?: throw CalendarFailure(502)
+    }
 
     fun exchange(code: String, verifier: String, scopes: Set<String>): String {
         val result = token(mapOf("code" to code,"code_verifier" to verifier,"redirect_uri" to redirect,
             "grant_type" to "authorization_code"))
-        if (result["scope"]?.jsonPrimitive?.content?.split(" ")?.toSet()!=scopes) throw CalendarFailure(403)
-        return result["refresh_token"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: throw CalendarFailure(401)
+        if (tokenString(result,"scope")?.split(" ")?.toSet()!=scopes) throw CalendarFailure(403)
+        return tokenString(result,"refresh_token")?.takeIf { it.isNotBlank() } ?: throw CalendarFailure(401)
     }
 
     fun refresh(refresh: String, scopes: Set<String>): String {
         val result = token(mapOf("refresh_token" to refresh,"grant_type" to "refresh_token"))
-        if ("scope" in result && result["scope"]?.jsonPrimitive?.content?.split(" ")?.toSet()!=scopes)
+        if ("scope" in result && tokenString(result,"scope")?.split(" ")?.toSet()!=scopes)
             throw CalendarFailure(403)
-        return result["access_token"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: throw CalendarFailure(401)
+        return tokenString(result,"access_token")?.takeIf { it.isNotBlank() } ?: throw CalendarFailure(401)
     }
 
     fun calendars(access: String, scopes: Set<String>): Map<String,String> {

@@ -1,6 +1,7 @@
 package io.tripventory.deals.infrastructure
 
 import io.tripventory.shared.deals.Deal
+import io.tripventory.calendar.disabledCalendarStatus
 import io.tripventory.shared.deals.CalendarStatus
 import io.tripventory.shared.deals.DealHistory
 import io.tripventory.shared.deals.DealPreferences
@@ -66,7 +67,7 @@ class DealTestChannel(private val jdbc: JdbcTemplate, private val radar: DealRad
         val offer = Publication(jdbc,radar.policy(),true,clock.instant()).rows(variant=variant).singleOrNull() ?: return false
         if (!matchesAlert(offer, profile.dealPreferences, history, radar.policy(), profile.homeTimeZoneId,
                 kotlin.time.Instant.parse(clock.instant().toString()),
-                calendars?.snapshot(user)?.let { Json.decodeFromString<CalendarStatus>(it) } ?: CalendarStatus())) return false
+                calendars?.snapshot(user)?.let { Json.decodeFromString<CalendarStatus>(it) } ?: disabledCalendarStatus(jdbc,user))) return false
         val hours = if (profile.dealPreferences.digest) 24 else 3
         return jdbc.update(
             """INSERT INTO deal_delivery(user_id,variant_id,channel)

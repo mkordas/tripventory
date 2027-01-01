@@ -56,7 +56,7 @@ internal fun ColumnScope.DealsScreen(
     var calendar by remember(api) { mutableStateOf(CalendarStatus()) }
     var calendarEpoch by remember(api) { mutableStateOf(0) }
     var calendarEnabled by remember(api) { mutableStateOf(false) }
-    var calendarFailed by remember(api) { mutableStateOf(false) }
+    var calendarFailed by remember(api) { mutableStateOf(true) }
     var reveal by remember { mutableStateOf(false) }
     var limits by remember { mutableStateOf(emptyMap<String,Limit>()) }
     var compact by remember { mutableStateOf(false) }
@@ -165,15 +165,16 @@ internal fun ColumnScope.DealsScreen(
                 cursor = page.next
             }
             calendarEnabled = first.calendarEnabled
-            if (calendarEnabled) {
-                val epoch=calendarEpoch
-                cancellableRunCatching { api.calendarStatus() }.onSuccess {
-                    if (epoch==calendarEpoch) {
-                        calendar=it
-                        calendarFailed=false
-                    }
-                }.onFailure { if (epoch==calendarEpoch) calendarFailed=true }
-            } else if (calendar.connected) calendarFailed=true
+            // The status route is owner-scoped and remains available while OAuth
+            // is disabled. A new session must not mistake a retained selection for
+            // an empty calendar; an unavailable status also means dates unconfirmed.
+            val epoch=calendarEpoch
+            cancellableRunCatching { api.calendarStatus() }.onSuccess {
+                if (epoch==calendarEpoch) {
+                    calendar=it
+                    calendarFailed=false
+                }
+            }.onFailure { if (epoch==calendarEpoch) calendarFailed=true }
             limits = first.limits
             status = first.status
             rows = all
@@ -225,7 +226,7 @@ internal fun ColumnScope.DealsScreen(
             startDate != null || endDate != null,wholeTrip,leave!=Leave.ANY,charterOnly,savedOnly).count { it }
     }
     val holidays = workHolidays(availability?.schedule?.market)
-    val stale = calendarFailed || !calendar.current(now) || offline && calendar.selected
+    val stale = calendarFailed || !calendar.current(now) || (!calendarEnabled || offline) && calendar.selected
     val index = remember(suggestions,availability,current.wholeTrip,holidays,calendar,stale) {
         if (availability != null || current.wholeTrip || calendar.selected || stale)
             availabilityFor(suggestions,availability ?: Availability(),holidays,calendar.copy(selected=calendar.selected || stale,fresh=!stale),now) else null
@@ -301,7 +302,17 @@ internal fun ColumnScope.DealsScreen(
                         if (!calendar.connected) TextButton({ dismissed=true; notice=false }) { Text(strings.text("story.review.skip")) }
                     }
                     if (notice && calendarEnabled) CalendarConsent(api,calendar) { calendarEpoch++; calendar=it; calendarFailed=false; now=Clock.System.now() }
-                    else if (!calendar.connected || notice) Text(strings.text(if (notice) "deals.time.unavailable" else "deals.time.promise"),
+                    else if (notice && calendar.connected) {
+                        Text(strings.text("deals.time.stale"),style=MaterialTheme.typography.bodySmall)
+                        TextButton({
+                            scope.launch {
+                                cancellableRunCatching { api.calendarDisconnect() }.onSuccess {
+                                    calendarEpoch++; calendar=CalendarStatus(); calendarFailed=false
+                                    now=Clock.System.now()
+                                }.onFailure { calendarFailed=true }
+                            }
+                        }) { Text(strings.text("deals.time.disconnect")) }
+                    } else if (!calendar.connected || notice) Text(strings.text(if (notice) "deals.time.unavailable" else "deals.time.promise"),
                         style=MaterialTheme.typography.bodySmall)
                 } else if (availability!=null) TextButton({ editing=true }) {
                     Text(strings.text("deals.time.work")+" · "+availability?.rules.orEmpty().size)

@@ -1,12 +1,17 @@
 package io.tripventory.calendar
 
 import io.tripventory.connect.domain.ConnectTokenCrypto
+import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.identity.security.FirstPartySessionAuthenticationToken
 import io.tripventory.imports.application.mailbox.MailboxKeys
 import kotlinx.serialization.json.Json
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.http.HttpStatus
+import org.springframework.http.CacheControl
+import org.springframework.http.ResponseEntity
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.core.env.Environment
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.security.core.context.SecurityContextHolder
@@ -90,14 +95,7 @@ internal class CalendarConnection(
         }
     }
 
-    @DeleteMapping
-    fun disconnect() {
-        val owner = actor().userId
-        tx.executeWithoutResult {
-            jdbc.update("DELETE FROM deal_calendar_attempt WHERE owner_id=?",owner)
-            jdbc.update("DELETE FROM deal_calendar WHERE owner_id=?",owner)
-        }
-    }
+    fun disconnect() = deleteCalendar(jdbc,tx,actor().userId)
 
     private class Grant(val context: String,val scopes: Set<String>,val refresh: ByteArray,
                         val selection: ByteArray?,val generation: UUID,val failures: Int,val selectionRevision: Long)
@@ -107,10 +105,25 @@ internal class CalendarConnection(
         Grant("calendar:$owner:$id",rs.getString(2).split(" ").toSet(),rs.getBytes(3),rs.getBytes(4),id,rs.getInt(5),rs.getLong(6))
     },owner).singleOrNull() ?: throw ResponseStatusException(HttpStatus.CONFLICT)
 
-    private fun token(grant: Grant) = google.refresh(keys.open(grant.refresh,grant.context+":token"),grant.scopes)
+    // If the vault cannot authenticate a grant after a key/configuration change, stop
+    // this owner's polling without aborting every other owner's due job or calling Google.
+    private fun <T> readGrant(block: () -> T): T = try {
+        block()
+    } catch (_: Exception) {
+        throw CalendarFailure(403)
+    }
 
-    private fun choices(grant: Grant): Map<String,String> = grant.selection?.let {
-        Json.decodeFromString<Map<String,String>>(keys.open(it,grant.context+":selection"))
+    private fun token(grant: Grant) = google.refresh(readGrant {
+        keys.open(grant.refresh,grant.context+":token")
+    },grant.scopes)
+
+    private fun choices(grant: Grant): Map<String,String> = grant.selection?.let { cipher ->
+        readGrant {
+            Json.decodeFromString<Map<String,String>>(keys.open(cipher,grant.context+":selection")).also { modes ->
+                require(modes.size in 1..50 && modes.keys.all { it.length in 1..512 } &&
+                    modes.values.all { it == Treatment.BLOCK.name || it == Treatment.FLEXIBLE.name })
+            }
+        }
     }.orEmpty()
 
     @PostMapping("/list")
@@ -164,9 +177,8 @@ internal class CalendarConnection(
                 AND (next_at<=now() OR (? AND failure IS NULL AND checked_at<now()-interval '5 minutes'))
                 FOR UPDATE SKIP LOCKED""",{ rs,_ -> rs.getObject(1) },owner,manual).isEmpty()) return@executeWithoutResult
             val grant = grant(owner)
-            val chosen = choices(grant)
-                .mapValues { Treatment.valueOf(it.value) }
             try {
+                val chosen = choices(grant).mapValues { Treatment.valueOf(it.value) }
                 val from = kotlin.time.Instant.fromEpochSeconds(Clock.System.now().epochSeconds) - 1.days
                 val to = from + 400.days
                 val ranges = google.busy(token(grant),chosen,from,to)
@@ -177,15 +189,18 @@ internal class CalendarConnection(
                     failure=NULL,failures=0,revision=revision+1 WHERE owner_id=?""",
                     keys.seal(Json.encodeToString(result),grant.context+":snapshot"),owner)
             } catch (e: CalendarFailure) {
-                val retry = if (e.status in setOf(400,401,403)) null else Timestamp.from(java.time.Instant.now()
-                    .plusSeconds((30L shl grant.failures.coerceAtMost(7))+Random.nextLong(30)))
+                val delay = maxOf((30L shl grant.failures.coerceAtMost(7))+Random.nextLong(30),
+                    e.retryAfterSeconds ?: 0L)
+                // Never retry before the provider's limit. If this exceeds a week,
+                // hold instead of scheduling an unbounded or overflowing timestamp.
+                val retry = if (e.status in setOf(400,401,403) || delay > 7 * 86400L) null
+                    else Timestamp.from(java.time.Instant.now().plusSeconds(delay))
                 jdbc.update("UPDATE deal_calendar SET next_at=?,failure=?,failures=failures+1 WHERE owner_id=?",
                     retry,e.status,owner)
             }
         }
     }
 
-    @GetMapping(produces=["application/json"])
     fun status() = org.springframework.http.ResponseEntity.ok().cacheControl(
         org.springframework.http.CacheControl.noStore()).body(snapshot(actor().userId))
 
@@ -194,8 +209,57 @@ internal class CalendarConnection(
         val data = rs.getBytes(2)
         val checked = rs.getTimestamp(3)?.toInstant()
         val fresh = checked!=null && checked.isAfter(java.time.Instant.now().minusSeconds(3600)) && rs.getObject(4)==null
-        val window = data?.let { Json.decodeFromString<CalendarWindow>(
-            keys.open(it,"calendar:$owner:${rs.getObject(1)}:snapshot")) }
-        Json.encodeToString(CalendarStatus(true,rs.getBoolean(6),fresh,checked?.toString(),rs.getLong(5),window))
+        val window = data?.let {
+            runCatching { Json.decodeFromString<CalendarWindow>(
+                keys.open(it,"calendar:$owner:${rs.getObject(1)}:snapshot")) }.getOrNull()
+        }
+        Json.encodeToString(CalendarStatus(true,rs.getBoolean(6),fresh && window!=null,checked?.toString(),rs.getLong(5),window))
     },owner).singleOrNull() ?: Json.encodeToString(CalendarStatus())
+}
+
+/**
+ * Read only the presence of the owner's grant/selection when the provider is off.
+ * Never decrypt retained credentials, publish a previous busy window, or infer that
+ * an already selected calendar is empty. The SQL also works after the OAuth keys
+ * have been removed from the deployment.
+ */
+internal fun disabledCalendarStatus(jdbc: JdbcTemplate, owner: UUID): CalendarStatus =
+    jdbc.query("SELECT selection IS NOT NULL,revision FROM deal_calendar WHERE owner_id=?", { rs,_ ->
+        CalendarStatus(connected=true,selected=rs.getBoolean(1),fresh=false,revision=rs.getLong(2))
+    },owner).singleOrNull() ?: CalendarStatus()
+
+private fun deleteCalendar(jdbc: JdbcTemplate, tx: TransactionTemplate, owner: UUID) {
+    tx.executeWithoutResult {
+        jdbc.update("DELETE FROM deal_calendar_attempt WHERE owner_id=?",owner)
+        jdbc.update("DELETE FROM deal_calendar WHERE owner_id=?",owner)
+    }
+}
+
+/** First-party owner status and local deletion remain available during an emergency stop. */
+@RestController
+@RequestMapping("/api/v1/settings/calendar")
+internal class CalendarOwnerAccess(
+    private val jdbc: JdbcTemplate,
+    private val tx: TransactionTemplate,
+    private val env: Environment,
+    private val users: CurrentUserProvider,
+) {
+    @Autowired(required=false)
+    internal var calendars: CalendarConnection? = null
+
+    private fun owner(allowLocalRead: Boolean = false): UUID =
+        (SecurityContextHolder.getContext().authentication as? FirstPartySessionAuthenticationToken)
+            ?.sessionPrincipal?.userId
+            ?: if (allowLocalRead && calendars==null && env.matchesProfiles("local")) users.requireUserId()
+            else throw ResponseStatusException(HttpStatus.FORBIDDEN)
+
+    @GetMapping(produces=["application/json"])
+    fun status(): ResponseEntity<String> {
+        val owner = owner(allowLocalRead=true)
+        val snapshot = calendars?.snapshot(owner) ?: Json.encodeToString(disabledCalendarStatus(jdbc,owner))
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(snapshot)
+    }
+
+    @DeleteMapping
+    fun disconnect() = deleteCalendar(jdbc,tx,owner())
 }

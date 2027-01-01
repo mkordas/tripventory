@@ -26,6 +26,18 @@ class AvailabilityTest {
             assertEquals(hours,(b.end-b.start).inWholeHours)
         }
     }
+    @Test fun repeatExceptionsStayValidAtTheirStorageLimit() {
+        val first = LocalDate(2027,1,8)
+        val skips = (0 until 499).map { first.plus(it, DateTimeUnit.DAY).toString() }.toSet()
+        val full = rule.copy(repeat=Repeat.DAILY,skip=skips).withSkipped(first.plus(499,DateTimeUnit.DAY))!!
+        assertEquals(500,full.skip.size)
+        assertTrue(full.valid())
+        val next = first.plus(500,DateTimeUnit.DAY)
+        assertNull(full.withSkipped(next))
+        assertEquals(full,full.withSkipped(first))
+        assertEquals(next,full.occurrences(next,next).single().start.toLocalDateTime(zone).date)
+    }
+
     @Test fun boundaries() {
         val i = index(Availability(listOf(rule)))
         fun blocked(d: Deal) = i.evaluate(d)!!.blocked

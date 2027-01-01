@@ -123,10 +123,12 @@ internal fun AvailabilityEditor(initial: Availability?, home: String, close: () 
                 val start = tz.local(busy.start)
                 val end = tz.local(busy.end)
                 Text(strings.dateTime(start.toString()) + " – " + strings.dateTime(end.toString()))
-                if (i < value.rules.size) TextButton({
-                    val changed = rule.copy(skip=rule.skip+start.date.toString())
-                    value=value.copy(rules=value.rules.mapIndexed { n,r -> if (i==n) changed else r })
-                }) { Text(strings.text("story.review.skip")) }
+                if (i < value.rules.size) {
+                    val changed = rule.withSkipped(start.date)
+                    TextButton({
+                        if (changed!=null) value=value.copy(rules=value.rules.mapIndexed { n,r -> if (i==n) changed else r })
+                    }, enabled=changed!=null) { Text(strings.text("story.review.skip")) }
+                }
             }
             for (exception in rule.skip.sorted()) TextButton({
                 value=value.copy(rules=value.rules.mapIndexed { n,r -> if (i==n) rule.copy(skip=rule.skip-exception) else r })
