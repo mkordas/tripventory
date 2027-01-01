@@ -35,6 +35,16 @@ class FlightRadarDeviceTest {
                     }
                 }
                 shot(scenario)
+                when (scenario) {
+                    "unknown" -> {
+                        card.assertTextContains("No confirmed previous flight").performClick()
+                        rule.onNodeWithTag("radar-history").assertDoesNotExist()
+                        rule.onNodeWithTag("radar-locate").assertDoesNotExist()
+                        shot("unknown-open")
+                    }
+                    "offline" -> card.assertTextContains("No current data").assertIsNotEnabled()
+                    "swap" -> card.assertTextContains("Aircraft changed")
+                }
                 if (scenario == "inbound" || scenario == "parked") {
                     card.performClick()
                     rule.onNodeWithTag("radar-globe").performScrollTo().assertIsDisplayed()

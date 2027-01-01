@@ -42,7 +42,7 @@ fun FlightRadarSmokeHost(widthDp: Int? = null, scenario: String = "inbound") = T
             val radar = AircraftRadarDto("AERODATABOX", now, listOf(leg), inbound = true,
                 turnLow = 30, turnTypical = 35, turnHigh = 40, decisionVersion = 1, predecessor = 0,
                 active = if (parked) null else 0)
-            FlightPulseSession(listOf(flight, past)).apply {
+            FlightPulseSession(if (scenario == "unknown") listOf(flight) else listOf(flight, past)).apply {
                 if (scenario != "offline") record(flight, FlightDetailTimesDto(
                     registration = if (scenario == "swap") "SYN-B" else "SYN-TH", aircraftModel = "A320neo",
                     assignmentChanged = scenario == "swap", assignedAt = now - 60000,
