@@ -133,7 +133,7 @@ internal suspend fun loadWrappedInput(
                 WrappedAirport(code = "", name = it.placeName)
             }
     } else emptyList()
-    val more = loadMoreInput(dto, readCache, worldmark, language, localize)
+    val more = loadMoreInput(dto, readCache, worldmark, language, countryNameLocalizer(language, cachedSourceMayBeLocalized = true))
     val videoHistory = if (worldmarkOnly) null else completedVideoFlightHistory(cachedFlights, dateOnly) { origin, destination ->
         if (origin in ambiguousIata || destination in ambiguousIata) null else {
             val from = byIata[origin]?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
