@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1278": {
-      "owner": "dot-E-1278-tested-art-parent",
-      "expectedHead": "747250a9910686bdaf814db1914e177d475fa6e6",
-      "baseHead": "06b8d20559220c70e7ae1958512dc8223e2e4e28",
-      "leaseUntil": "2027-01-01T18:07:50.673Z"
-    }
-  }
+  "leases": {}
 }
