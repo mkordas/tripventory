@@ -175,10 +175,10 @@ internal fun PulseGateNotice(change: String, caption: String, strings: UiStrings
             verticalAlignment = Alignment.Top) {
             Icon(Icons.Filled.Warning, contentDescription = null, tint = warning.warning, modifier = Modifier.size(24.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(strings.text(UiTextAviation.PULSE_GATE, change), modifier = Modifier
+                Text(strings.text(UiTextAviation.PULSE_GATE, change), modifier = Modifier.fillMaxWidth()
                     .testTag("pulse-gate").semantics { liveRegion = LiveRegionMode.Polite },
                     style = MaterialTheme.typography.titleLarge)
-                Text(caption, style = MaterialTheme.typography.bodySmall)
+                Text(caption, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

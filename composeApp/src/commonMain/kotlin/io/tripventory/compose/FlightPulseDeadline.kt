@@ -167,11 +167,11 @@ internal fun PulseDeadlineFields(
                     allowFuture = true)
             }, second = if (input.date.isEmpty()) null else { modifier ->
                 Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(strings.text(UiTextAviation.AIRPORT_PASSPORT_CLOCK),
+                    Text(strings.text(UiTextAviation.AIRPORT_PASSPORT_CLOCK), Modifier.fillMaxWidth(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                     CompactTimeField(input.time, "$label · $zone", "pulse-time",
                         input.time.isNotEmpty() && pulseDeadlineInstant(input.date, input.time, zone) == null,
-                        minimumHeight = 48.dp) {
+                        minimumHeight = 48.dp, fillWidth = true) {
                         onChange(input.copy(time = it))
                     }
                 }
@@ -213,7 +213,7 @@ private fun PulseEffortField(
     val label = strings.text(if (minimum) UiTextAviation.PULSE_MIN else UiTextAviation.PULSE_MAX)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         // A wrapping external label retains the complete translated meaning at 200%.
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+        Text(label, Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
         OutlinedTextField(
             value = if (minimum) input.minimum else input.maximum,
             onValueChange = { value ->

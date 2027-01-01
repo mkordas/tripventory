@@ -179,6 +179,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("no-service-worker")
     fun `pulse reads only on request and ignores a late gate revision`() = withFailureArtifact {
         val flight = seedManualFlight("ZZ123", "KRK", "FRA", "2028-05-01T08:00", "2028-05-01T09:40", status = "PLANNED")
         val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
@@ -301,6 +302,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("no-service-worker")
     fun `pulse pending reaches the saved detail through batch alone`() = withFailureArtifact {
         val flight = seedManualFlight("ZZ125", "KRK", "FRA", "2028-05-01T10:00", "2028-05-01T11:40", status = "PLANNED")
         val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
