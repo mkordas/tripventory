@@ -50,6 +50,17 @@ class MobileItineraryTest {
         assertEquals("2027-01-01T18:00:00Z", changed.mobileArrival().toString())
     }
 
+    @Test fun transferBeforeSelectionDoesNotMoveTheTripOrigin() {
+        val via = leg("KRK", "FRA", "DEU", 1, 3, transit = true)
+        val japan = leg("FRA", "NRT", "JPN", 18, 68)
+        val home = leg("NRT", "KRK", "POL", 82, 600)
+        val next = leg("KRK", "LIS", "PRT", 605, 680)
+        val all = listOf(via, japan, home, next)
+        assertEquals(listOf(japan), all.connectedJourney { it.stop.key == "JPN" })
+        assertTrue(all.connectedJourney { it.stop.key == "POL" }.isEmpty())
+        assertEquals(listOf(next), all.connectedJourney { it.flight.id == next.flight.id })
+    }
+
     @Test fun returnIsNotAStayUntilTheNextHoliday() {
         val outward = leg("KRK", "NRT", "JPN", 10, 106)
         val back = leg("NRT", "KRK", "POL", 120, 600)

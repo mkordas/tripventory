@@ -132,6 +132,7 @@ internal fun MobileDataCard(
     toggle: ((String, Boolean) -> Unit)? = null,
     itinerary: List<MobileLeg> = emptyList(),
     landed: LocalDate? = null,
+    routeLabel: String? = null,
 ) {
     val strings = LocalUiStrings.current
     val uri = LocalUriHandler.current
@@ -189,6 +190,8 @@ internal fun MobileDataCard(
                         modifier = Modifier.widthIn(max = 132.dp).padding(horizontal = 10.dp, vertical = 6.dp))
                 }
             }
+            if (routeLabel != null) Text(routeLabel, style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(verdict, style = MaterialTheme.typography.titleSmall,
                 color = if (advice.verdict == Verdict.INCLUDED) color else MaterialTheme.colorScheme.onSurface)
             if (advice.verdict != Verdict.INCLUDED) Text(warning, color = color)

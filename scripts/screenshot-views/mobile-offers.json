@@ -1,5 +1,6 @@
 {
   "checkpoints": [
+    ["mobile-road-stops-phone", "mobile"],
     ["mobile-public-saba-pl-360", "mobile-compact"],
     ["mobile-planned-flight-phone", "mobile"],
     [
@@ -28,6 +29,8 @@
     ]
   ],
   "paths": [
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/RoadMobileWebE2ETest.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/RoadTripDetailPage.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApi.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApiContract.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/MobileComparison.kt",

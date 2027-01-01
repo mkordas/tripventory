@@ -87,7 +87,7 @@ internal fun plannedMobileState(legs: List<MobileLeg>, cache: io.tripventory.sha
 @Composable
 internal fun PlannedMobileData(flight: SavedFlightOption, cache: io.tripventory.shared.offline.OfflineReadCache?) {
     val directory = travellerDirectory(cache)
-    val legs = mobileItinerary(directory).dropWhile { it.flight.id != flight.id }.connectedJourney()
+    val legs = mobileItinerary(directory).connectedJourney { it.flight.id == flight.id }
     val first = legs.firstOrNull() ?: return
     val country = directory.countries.singleOrNull { it.key == first.stop.key } ?: return
     MobileDataCard(country.key, country.name, plannedMobileState(legs, cache), directory,
@@ -95,26 +95,40 @@ internal fun PlannedMobileData(flight: SavedFlightOption, cache: io.tripventory.
 }
 
 /** Never append an unrelated future journey to the current purchase decision. */
-internal fun List<MobileLeg>.connectedJourney(): List<MobileLeg> {
-    if (firstOrNull()?.transit == true) return emptyList()
-    val home = firstOrNull()?.flight?.originIata ?: return take(1)
-    val result = mutableListOf<MobileLeg>()
+internal fun List<MobileLeg>.connectedJourney(
+    matches: (MobileLeg) -> Boolean = { it == firstOrNull() },
+): List<MobileLeg> {
+    // Split before choosing the requested destination. A transfer airport is not the trip origin.
+    var origin: String? = null
+    var previous: MobileLeg? = null
+    val selected = mutableListOf<MobileLeg>()
     for (leg in this) {
-        val previous = result.lastOrNull()
-        if (previous != null) {
-            val airport = previous.flight.actualDestinationIata ?: previous.flight.scheduledDestinationIata
-                ?: previous.flight.destinationIata
-            if (previous.nextId != null && previous.nextId != leg.flight.id) break
-            if (airport == null || airport == home || (!previous.groundTransfer && airport != leg.flight.originIata) ||
-                previous.stop.endHour == null || requireNotNull(previous.stop.endHour) > requireNotNull(leg.stop.startHour) + 1) break
+        val prior = previous
+        if (prior != null) {
+            val airport = prior.flight.actualDestinationIata ?: prior.flight.scheduledDestinationIata
+                ?: prior.flight.destinationIata
+            val end = prior.stop.endHour
+            val start = leg.stop.startHour
+            if (origin == null || airport == null || (prior.nextId != null && prior.nextId != leg.flight.id) ||
+                (!prior.groundTransfer && airport != leg.flight.originIata) ||
+                end == null || start == null || end > start + 1) {
+                if (selected.isNotEmpty()) break
+                previous = null
+            }
         }
-        // A return closes this journey. Its departure may belong to a completely different trip.
         val destination = leg.flight.actualDestinationIata ?: leg.flight.scheduledDestinationIata
             ?: leg.flight.destinationIata
-        if (previous != null && destination == home) break
-        result.add(leg)
+        if (previous == null) {
+            origin = leg.flight.originIata
+        } else if (destination == origin) {
+            if (selected.isNotEmpty()) break
+            previous = null
+            continue
+        }
+        if (!leg.transit && (selected.isNotEmpty() || matches(leg))) selected.add(leg)
+        previous = leg
     }
-    return result.filterNot { it.transit }
+    return selected
 }
 
 /** Resolve only explicit, dated stays. Never bridge an unknown country or guess from a GPS point. */
@@ -139,7 +153,7 @@ internal fun roadDataStops(
         val start = if (join) requireNotNull(result.removeAt(result.lastIndex).localDay) else first
         val days = start.daysUntil(end) + 1
         if (days !in 1..365) return emptyList()
-        result.add(DataRequest(country.key, days, 1, start.toEpochDays().toLong() * 24, localDay = start))
+        result.add(DataRequest(country.key, days, 1, start.toEpochDays() * 24L, localDay = start))
         last = end
     }
     return result
@@ -164,5 +178,8 @@ internal fun RoadMobileData(
         }
     }
     LoadRoamingRules(state, cache)
-    MobileDataCard(country.key, country.name, state, directory, zone = country.zone)
+    val label = (listOf(first) + state.stops.value).joinToString(" → ") { stop ->
+        directory.countries.find { it.key == stop.key }?.name ?: stop.key
+    }
+    MobileDataCard(country.key, country.name, state, directory, zone = country.zone, routeLabel = label)
 }

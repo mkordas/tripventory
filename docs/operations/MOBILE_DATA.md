@@ -112,7 +112,7 @@ With management enabled, mount a dedicated private directory for the writer. All
 
 At zero traffic an enabled replica reads up to 1,000,001 bytes at startup and once per 60 seconds after completion, at most 1,440 scheduled reads per day. Each verification adds at most 1,000,001 bytes. A normal list reads the manifest from memory. Staged products add one SQL query per required partner. Non-PLN prices add two batched local cache queries for both FX directions. Test coverage includes 10,000 list calls and a second reader observing a revocation. No cap on the number of incoming verification requests is claimed. The default supplier-call budget is zero for each partner.
 
-On the country card select a Polish SIM, confirm eSIM compatibility and request a comparison. The app asks the existing backend for all approved offers for the channel. Data requirements, line choice, itinerary and dates stay on the device. Filters operate on the in-memory result. Click only an approved sandbox destination during testing. The existing checklist records readiness independently of clicks. Automated supplier publication and attribution remain unavailable.
+On the country card select a Polish SIM, confirm eSIM compatibility and request a comparison. The app asks the existing backend for all approved offers for the channel. Data requirements, line choice, itinerary and dates stay on the device. Filters operate on the in-memory result. Click only an approved sandbox destination during testing. The existing checklist records readiness independently of clicks. Publication requires review. Campaign attribution runs on statement import. Individual click attribution is disabled.
 
 ## Preview a normalized statement
 
