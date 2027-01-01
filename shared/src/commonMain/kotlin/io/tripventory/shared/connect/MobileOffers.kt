@@ -56,6 +56,18 @@ data class DataRequest(val key: String, val days: Int, val gb: Int, val startHou
     init { require(key.isNotBlank() && days in 1..365 && gb in 1..1000) }
 }
 
+/** A destination link is an option to inspect, never an assignment or proof of enough data. */
+fun Selection.destinationLinks(offers: List<MobileOffer>, now: Long, hotspot: Boolean): List<MobileOffer> {
+    if (hotspot) return emptyList()
+    val missing = gaps.map { it.key }.distinct()
+    if (missing.isEmpty()) return emptyList()
+    val eligible = offers.groupBy { it.id }.values.mapNotNull { it.singleOrNull()?.current(now) }
+        .filter { it.gb == null && it.days == null && it.priceMinor == null && it.destinations.size == 1 }
+        .sortedBy { it.id }.groupBy { it.destinations.single() }
+    // One choice per partner and territory, even on a return visit.
+    return missing.flatMap { key -> eligible[key].orEmpty().distinctBy { it.partner } }
+}
+
 /** Undated manual stops follow the preceding interval, always conditional on activation at the first stop. */
 fun compareMobilePlans(
     requests: List<DataRequest>, offers: List<MobileOffer>, now: Long, hotspot: Boolean, fewest: Boolean,
@@ -75,7 +87,7 @@ fun RoamingRules.evaluateRoute(route: List<DataRequest>, template: Visit, today:
     var balance = template.allowance?.remainingMb
     var start = template.day.toEpochDays() * 24
     return route.mapIndexed { index, request ->
-        val hour = request.startHour ?: start
+        val hour = request.startHour ?: request.localDay?.let { it.toEpochDays() * 24L } ?: start
         start = request.endHour ?: (hour + request.days * 24L)
         val day = request.localDay ?: LocalDate.fromEpochDays((hour / 24).toInt())
         request.copy(startHour = hour, localDay = day,

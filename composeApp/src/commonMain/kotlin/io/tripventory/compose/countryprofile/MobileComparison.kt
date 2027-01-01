@@ -155,20 +155,22 @@ internal fun MobileComparison(
     if (unit != null && total != null && precision != null && chosen.size > 1) {
         Text(strings.text("cp.net.total") + " · " + (if (converted) "≈ " else "") + amount(total, precision, unit, strings.language.code))
     }
-    val links = if (requests.size == 1 && !hotspot && chosen.isEmpty())
-        active.filter { it.gb == null && requests.single().key in it.destinations }.take(3) else emptyList()
+    val links = plan.destinationLinks(active, now, hotspot)
     if (chosen.isEmpty() && links.isEmpty()) Text(strings.text("cp.net.none"))
 
     key(snapshot, option, visit, revision) {
         (purchases + links.map { it.id to it }).forEach { (purchase, offer) ->
             val seller = if (offer.partner == "AIRALO") "Airalo" else "MobiMatter"
-            val covered = plan.stops.filterIndexed { i, _ -> offer in links || plan.assignments[i] == purchase }
+            val isLink = offer in links
+            val covered = if (isLink) plan.gaps.filter { it.key in offer.destinations }.distinctBy { it.key }
+                else plan.stops.filterIndexed { i, _ -> plan.assignments[i] == purchase }
             HorizontalDivider()
             Text(strings.text("cp.net.ad") + " · " + seller, style = MaterialTheme.typography.labelLarge)
             Text(covered.joinToString(" → ") { stop ->
                 val date = if (offer.repeatable) requests.find { it.key == stop.key && it.startHour == stop.start }?.localDay else null
                 (names[stop.key] ?: stop.key) + (date?.let { " · " + strings.date(it.toString()) } ?: "")
             })
+            if (isLink) Text(strings.text("cp.net.linkOnly"), style = MaterialTheme.typography.bodyMedium)
             if (offer.gb != null && offer.days != null) {
                 Text("${offer.gb} GB · ${duration(requireNotNull(offer.days))} · ${strings.text("cp.net.first")}")
                 val price = offer.priceMinor
@@ -189,6 +191,8 @@ internal fun MobileComparison(
                 TextButton({ revision++ }) { Text(strings.text("cp.net.refresh")) }
                 return@forEach
             }
+            val actionTag = if (isLink && route.size > 1)
+                "cp-mobile-link-${offer.partner}-${offer.destinations.single()}" else "cp-mobile-open-${offer.partner}"
             Button({
                 if (!checking) {
                     checking = true
@@ -198,7 +202,7 @@ internal fun MobileComparison(
                         }.getOrNull()
                         val second = Clock.System.now().epochSeconds
                         if (OfflineMode.disconnected.value || authorized == null ||
-                            !offer.confirmedBy(authorized, second) || chosen.any { !it.confirmedBy(authorized, second) }) {
+                            !offer.confirmedBy(authorized, second) || (!isLink && chosen.any { !it.confirmedBy(authorized, second) })) {
                             failed = authorized == null
                             offers = authorized.orEmpty()
                             now = second
@@ -209,7 +213,7 @@ internal fun MobileComparison(
                         checking = false
                     }
                 }
-            }, enabled = !checking, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("cp-mobile-open-${offer.partner}")) {
+            }, enabled = !checking, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(actionTag)) {
                 val destination = if (gaps.isNotEmpty() || route.size > 1) covered.joinToString(" + ") { names[it.key] ?: it.key } else ""
                 Text(listOf(destination, strings.text("cp.net.open") + " " + seller).filter { it.isNotEmpty() }.joinToString(" · "))
             }
@@ -246,7 +250,8 @@ internal fun MobileRouteEditor(state: MobileState, directory: TravellerDirectory
     extra.forEachIndexed { position, stop ->
         val index = position + 1
         run {
-            Text("${index + 1}. ${names[stop.key] ?: stop.key} · ${stop.gb} GB")
+            Text("${index + 1}. ${names[stop.key] ?: stop.key} · ${stop.gb} GB",
+                modifier = Modifier.testTag("cp-mobile-stop-$index"))
             io.tripventory.compose.StepDateField(stop.localDay?.toString().orEmpty(), { value ->
                 val day = runCatching { LocalDate.parse(value) }.getOrNull()
                 extra = extra.toMutableList().apply {

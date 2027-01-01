@@ -10,6 +10,13 @@ class ItineraryTest {
     private val trip = Visit("UGA", start, "POL", plannedMb = 1000)
     private val pack = Allowance("POL", setOf("UGA"), today, LocalDate(2027, 1, 20), 1000, today)
 
+    @Test fun explicitDatesPreserveTheGapBeforeAReturn() {
+        val later = LocalDate(2027, 2, 23)
+        val route = rules.evaluateRoute(listOf(DataRequest("UGA", 1, 1, localDay = start),
+            DataRequest("UGA", 1, 1, localDay = later)), trip, today)
+        assertEquals(240L, route.last().startHour!! - route.first().startHour!!)
+    }
+
     @Test fun futureCoverageAndReturn() {
         fun status(end: LocalDate) = rules.forStay(trip.copy(allowance = pack.copy(through = end)), today, 8).verdict
         assertNotEquals(Verdict.INCLUDED, status(pack.through))

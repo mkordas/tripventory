@@ -7,6 +7,22 @@ class MobileOffersTest {
         5, 7, true, 5900, "PLN", 2, 10, 20, 30, 40)
     private val request = listOf(DataRequest("UGA", 3, 2), DataRequest("RWA", 3, 2))
 
+    @Test fun destinationLinksPreserveGapsAndNeverSubstituteIslands() {
+        val route = listOf("UGA", "SABA", "SABA", "RWA").map { DataRequest(it, 1, 1) }
+        val selection = compareMobilePlans(route, listOf(offer), 1, false, false)
+        val link = offer.copy(sku = "TEST_LINK", destinations = setOf("SABA"), gb = null, days = null,
+            hotspot = null, priceMinor = null, currency = null, decimals = null, priceUntil = 0)
+        val other = link.copy(partner = "MOBIMATTER", url = "https://mobi.example/test")
+        val rows = listOf(other, link, link.copy(sku = "TEST_UGA", destinations = setOf("UGA")),
+            link.copy(sku = "TEST_BQ", destinations = setOf("BONAIRE")), link.copy(sku = "TEST_LINK_2"))
+        assertEquals(listOf(link, other), selection.destinationLinks(rows, 1, false))
+        assertEquals(listOf(link, other), selection.destinationLinks(rows.reversed(), 1, false))
+        assertEquals(listOf("SABA", "SABA"), selection.gaps.map { it.key })
+        assertTrue(selection.destinationLinks(rows, 20, false).isEmpty())
+        assertTrue(selection.destinationLinks(rows, 1, true).isEmpty())
+        assertTrue(selection.destinationLinks(listOf(link, link.copy(url = "https://airalo.example/other")), 1, false).isEmpty())
+    }
+
     @Test fun regionalPlanOnlyWhenValid() {
         fun compare(now: Long, product: MobileOffer = offer) =
             compareMobilePlans(request, listOf(product), now, hotspot = true, fewest = false)

@@ -148,11 +148,13 @@ internal fun MobileDataCard(
     val initial = itinerary.firstOrNull()
     val visit = state.visit(mapKey, today, item?.completed == true).let { it.copy(day = state.arrival ?: initial?.stop?.localDay ?: landed ?: today) }
     val advice = state.rules.forStay(visit, today, state.days)
-    val color = if (advice.verdict == Verdict.INCLUDED) TripventorySemanticColors.success
+    val domestic = mapKey == "POL" && visit.line == "POL" && !advice.onboard
+    val color = if (domestic || advice.verdict == Verdict.INCLUDED) TripventorySemanticColors.success
         else MaterialTheme.colorScheme.tertiary
     val verdict = strings.text(when {
         advice.onboard -> "cp.net.ship"
         state.line == null -> "cp.net.ask"
+        domestic -> "cp.net.domestic"
         advice.shortage -> "cp.net.short"
         advice.hasAllowance && advice.verdict == Verdict.INCLUDED -> "cp.net.pack"
         advice.hasAllowance -> "cp.net.check"
@@ -194,7 +196,7 @@ internal fun MobileDataCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(verdict, style = MaterialTheme.typography.titleSmall,
                 color = if (advice.verdict == Verdict.INCLUDED) color else MaterialTheme.colorScheme.onSurface)
-            if (advice.verdict != Verdict.INCLUDED) Text(warning, color = color)
+            if (!domestic && advice.verdict != Verdict.INCLUDED) Text(warning, color = color)
             if (regional != null && !state.onboard) Text(strings.text("cp.net." + regional.label),
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("cp-mobile-regional"))
         }
@@ -222,9 +224,9 @@ internal fun MobileDataCard(
                         val date = strings.date(visit.day.toString())
                         Text(if (state.arrival == null && initial == null && landed == null)
                             strings.text("cp.net.today") + " · " + date else date, style = MaterialTheme.typography.labelLarge)
-                        Text(if (state.line == "POL" && advice.verdict == Verdict.RISK && !advice.onboard && !advice.shortage)
+                        Text(if (!domestic && state.line == "POL" && advice.verdict == Verdict.RISK && !advice.onboard && !advice.shortage)
                             strings.text("cp.net.disable") else verdict, color = color, style = MaterialTheme.typography.titleMedium)
-                        if (advice.verdict != Verdict.INCLUDED && !advice.onboard && (advice.verdict != Verdict.RISK || state.line != "POL" || advice.shortage)) Text(warning)
+                        if (!domestic && advice.verdict != Verdict.INCLUDED && !advice.onboard && (advice.verdict != Verdict.RISK || state.line != "POL" || advice.shortage)) Text(warning)
                         if (mapKey == "SABA" && !advice.onboard) Text(strings.text("cp.net.saba"), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -251,7 +253,7 @@ internal fun MobileDataCard(
                             }
                     }
                 }
-                if (state.line != null && !state.onboard && (!visit.alreadyConnected || state.stops.value.isNotEmpty())) {
+                if (state.line != null && !state.onboard && ((!domestic && !visit.alreadyConnected) || state.stops.value.isNotEmpty())) {
                     if (advice.verdict != Verdict.INCLUDED || editTrip || state.stops.value.isNotEmpty()) MobileDevice(state)
                     if (state.line == "POL" && state.esim == true && state.api != null) {
                         MobileComparison(state.api, state, mapKey, directory, advice, visit, today, initial?.stop, editTrip)

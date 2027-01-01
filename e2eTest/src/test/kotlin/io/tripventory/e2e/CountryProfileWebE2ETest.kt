@@ -34,7 +34,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     private val revoked = java.util.concurrent.atomic.AtomicBoolean()
     private val reads = java.util.concurrent.atomic.AtomicInteger()
 
-    private fun openSabaOffers(seller: String = "AIRALO", compare: Boolean = false) {
+    private fun openSabaOffers(seller: String = "AIRALO", compare: Boolean = false, japanLink: Boolean = false) {
         page.clock().setFixedTime("2027-01-01T12:00:00Z")
         page.route("**/api/v1/countries/mobile-offers*") { route ->
             reads.incrementAndGet()
@@ -51,10 +51,34 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
             """.trimIndent()
             route.fulfill(Route.FulfillOptions().setContentType("application/json")
                 .setBody(listOfNotNull(offer("BONAIRE", "MOBIMATTER"), offer("SABA", seller),
+                    if (japanLink) """{"partner":"MOBIMATTER","sku":"TEST-JPN","destinations":["JPN"],
+                        "url":"https://supplier.example/TEST-JPN","gb":null,"days":null,"hotspot":null,
+                        "priceMinor":null,"currency":null,"decimals":null,"priceUntil":0,
+                        "linkUntil":$until,"coverageUntil":$until,"availableUntil":$until}""" else null,
                     if (compare) offer("SABA", "MOBIMATTER").replace("1234,", "1399,") else null)
                     .joinToString(prefix = "[", postfix = "]")))
         }
         page.navigate("$webBaseUrl/#/country/SABA")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `a destination link does not count as a second matched package`() = withFailureArtifact {
+        openSabaOffers(japanLink = true)
+        tapMobile("")
+        tapMobile("-pl")
+        tapMobile("-esim-yes")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).containsText("Airalo")
+        tapMobile("-route")
+        page.locator("#cp-mobile-add").scrollComposeIntoView(bottomInset = 96.0)
+        page.fillCompose("Add destination", "Japan", testTagOverride = "cp-mobile-add")
+        tapMobile("-add-JPN")
+        assertThat(page.locator("#cp-mobile-link-MOBIMATTER-JPN")).containsText("Japan")
+        assertThat(page.locator("#cp-mobile-matched")).containsText("1/2")
+        assertThat(page.locator("#cp-mobile-gaps")).containsText("Japan")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).containsText("Saba")
+        check(reads.get() == 1)
     }
 
     @Test

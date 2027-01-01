@@ -33,6 +33,9 @@ class RoadMobileWebE2ETest : WebE2ESupport() {
         page.locator("#cp-mobile-route").tapCompose(bottomInset = 64.0, minimumStableMillis = 350L)
         val details = page.locator("#cp-mobile-details")
         assertThat(details).containsText("2. Rwanda")
+        val second = page.locator("#cp-mobile-stop-1")
+        second.scrollComposeIntoView(bottomInset = 128.0, minimumStableMillis = 350L)
+        assertThat(second).containsText("Rwanda")
         captureEvidence("mobile-road-stops-phone", stable = true)
     }
 }
