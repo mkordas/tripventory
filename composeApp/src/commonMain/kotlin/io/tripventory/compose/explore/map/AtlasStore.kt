@@ -6,7 +6,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.resources.readBundledResourceBytes
+import kotlinx.io.IOException
 import kotlin.math.floor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -83,7 +85,22 @@ internal class AtlasStore(
     scope: CoroutineScope,
     private val read: suspend (String) -> ByteArray = { readBundledResourceBytes("files/atlas/$it") },
     private val budget: ImageBudget = mapImages,
+    private val needsNetwork: Boolean = bundledFilesNeedNetwork,
 ) : AtlasTiles {
+    /** Without a connection a browser can only fail, and it reports every failure. */
+    val reachable: Boolean get() = !needsNetwork || !OfflineMode.disconnected.value
+
+    /** Files as they came over the network, so places seen before can be painted again without a connection. */
+    private val fetched = LinkedHashMap<String, ByteArray>()
+
+    private suspend fun file(path: String): ByteArray {
+        if (!needsNetwork) return read(path)
+        val bytes = fetched.remove(path) ?: if (reachable) read(path) else throw IOException("Browser offline")
+        fetched[path] = bytes
+        while (fetched.size > 1 && fetched.values.sumOf { it.size } > FETCHED_BYTES) fetched.remove(fetched.keys.first())
+        return bytes
+    }
+
     private val loads = VisibleLoads<AtlasKey>(scope)
     private val permits = Semaphore(2)
     private var wanted: Set<AtlasKey> = emptySet()
@@ -93,6 +110,8 @@ internal class AtlasStore(
 
     /** Files that were read but make no sense. One that could not be fetched is not here: in a browser the network comes back. */
     private val broken = HashSet<String>()
+
+    /** Tiles that did not come. They are left alone until [retry], or the map would ask for them without end. */
     private val missed = HashSet<AtlasKey>()
     private var index: Set<String>? = null
 
@@ -121,7 +140,7 @@ internal class AtlasStore(
 
     suspend fun request(keys: Collection<AtlasKey>) {
         val known = index ?: try {
-            read("index.txt").decodeToString().lineSequence().filter { it.isNotBlank() }.toSet().also { index = it }
+            file("index.txt").decodeToString().lineSequence().filter { it.isNotBlank() }.toSet().also { index = it }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Throwable) {
@@ -129,15 +148,20 @@ internal class AtlasStore(
         }
         wanted = keys.filterTo(linkedSetOf(BASE)) { it.path in known }
         loads.retain(wanted)
-        for (key in wanted) if (key.path !in broken && !ready(key)) loads.start(key) {
-            missed -= key
-            load(key)
-            if (!ready(key)) {
-                missed += key
-                version++ // whoever waits for the tile goes on without it
+        missed.retainAll(wanted)
+        for (key in wanted) if (key.path !in broken && key !in missed && !ready(key)) {
+            loads.start(key) {
+                load(key)
+                if (!ready(key)) {
+                    missed += key
+                    version++ // whoever waits for the tile goes on without it
+                }
             }
         }
     }
+
+    /** The next [request] asks again for what did not come. */
+    fun retry() = missed.clear()
 
     suspend fun loadLabels() {
         if (labels.isEmpty()) optional("vector/labels.bin") { decodeAtlasLabels(it) }?.let { labels = it; version++ }
@@ -185,7 +209,7 @@ internal class AtlasStore(
     }
 
     private suspend fun <T> optional(path: String, decode: (ByteArray) -> T): T? {
-        val bytes = orNull { read(path) } ?: return null
+        val bytes = orNull { file(path) } ?: return null
         return orNull { withContext(Dispatchers.Default) { decode(bytes) } }.also { if (it == null) broken += path }
     }
 
@@ -215,6 +239,7 @@ internal class AtlasStore(
 
     private companion object {
         const val KEPT_DRAWINGS = 24
+        const val FETCHED_BYTES = 8 * 1024 * 1024
         const val PICTURE_BYTES = 4L * ATLAS_PICTURE_PX * ATLAS_PICTURE_PX
         val BASE = AtlasKey(AtlasKind.WORLD_1, 0, 0)
     }

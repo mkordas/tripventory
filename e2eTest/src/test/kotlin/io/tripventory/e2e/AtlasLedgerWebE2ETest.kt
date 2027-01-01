@@ -104,9 +104,10 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         var land = 0
         for (y in top until bottom step 3) {
             for (x in left until right step 3) {
-                val rgb = image.getRGB(x, y) and 0xffffff
-                // Atlas unvisited land in dark/light themes; neither color is ocean or grid.
-                if (rgb == 0x304454 || rgb == 0xF3EFE6) {
+                val rgb = image.getRGB(x, y)
+                val (red, green, blue) = Triple(rgb shr 16 and 0xff, rgb shr 8 and 0xff, rgb and 0xff)
+                // Painted land is a dark green grey. The sea, the panels and the flat map that stands in are clearly bluer than green.
+                if (green in 25..99 && green >= red && blue < 100 && blue - green <= 10) {
                     if (++land >= 24) return true
                 }
             }

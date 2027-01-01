@@ -4,3 +4,5 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
 
 internal actual fun ImageBitmap.finished(): ImageBitmap = apply { asSkiaBitmap().setImmutable() }
+
+internal actual val bundledFilesNeedNetwork: Boolean = false

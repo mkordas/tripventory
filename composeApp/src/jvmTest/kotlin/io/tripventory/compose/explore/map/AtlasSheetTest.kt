@@ -58,9 +58,9 @@ class AtlasSheetTest {
         }
     }
 
-    /** A 13 inch tablet needs 84 MB of pictures at these zooms and has 48. Every part must become sharp all the same. */
+    /** A 13 inch tablet needs 84 MB of pictures at these zooms and may hold 48 at a time. Every part must become sharp all the same. */
     @Test
-    fun aLargeTabletIsPaintedWithinTheMemoryOfAPhone() {
+    fun aLargeTabletIsPaintedWithFewPicturesAtATime() {
         for (zoom in listOf(3.8, 4.85)) {
             val budget = ImageBudget(48L * 1024 * 1024)
             map(zoom, 2048, 2732, budget, { folder.resolve(it).readBytes() }) {
@@ -102,14 +102,32 @@ class AtlasSheetTest {
         }
     }
 
+    /** Finished pieces used to be thrown away whenever the view changed, so a steady drag left only the coarse world behind. */
+    @Test
+    fun aSteadyDragKeepsEveryPieceItPaints() = map(6.4, 800, 1000, ImageBudget(64L * 1024 * 1024), { folder.resolve(it).readBytes() }) {
+        assertTrue(run { sheet().rests(camera) })
+        val before = sheet().painted
+        val kept = sheet().repaints
+        repeat(150) {
+            camera.panBy(androidx.compose.ui.geometry.Offset(-27f, -5f)) // 800 dp a second
+            run(seconds = 1) { true }
+        }
+        assertTrue(run { sheet().rests(camera) })
+        val started = sheet().painted - before
+        assertTrue(started >= 1, "only $started pieces")
+        assertEquals(started, sheet().repaints - kept, "painted for nothing")
+    }
+
     @Test
     fun aMissingTileLeavesTheRestPainted() {
-        map(6.4, 800, 1000, ImageBudget(64L * 1024 * 1024), { if (it.startsWith("relief/l16")) throw IOException("offline") else folder.resolve(it).readBytes() }) {
+        val failed = java.util.concurrent.atomic.AtomicInteger()
+        map(6.4, 800, 1000, ImageBudget(64L * 1024 * 1024), { if (it.startsWith("relief/l16")) { failed.incrementAndGet(); throw IOException("offline") } else folder.resolve(it).readBytes() }) {
             assertTrue(run { sheet().repaints >= 6 }, "a tile that cannot be read must not stop the painting")
             assertFalse(sheet().rests(camera))
             val painted = sheet().repaints
             run(seconds = 2) { false }
             assertTrue(sheet().repaints - painted < 40, "painted again and again")
+            assertTrue(failed.get() < 60, "asked ${failed.get()} times for tiles that do not come")
             assertEquals(true, store().painted)
         }
     }

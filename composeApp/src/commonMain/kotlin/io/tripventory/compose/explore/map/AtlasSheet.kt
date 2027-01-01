@@ -26,9 +26,13 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Tells the graphics system that the picture is finished, so it is sent to the graphics card once and not in every frame. */
 internal expect fun ImageBitmap.finished(): ImageBitmap
+
+/** In a browser the files of the app come from the server. */
+internal expect val bundledFilesNeedNetwork: Boolean
 
 /** What is painted besides the tiles of the atlas. */
 internal data class AtlasOverlay(
@@ -75,41 +79,53 @@ internal class AtlasSheet(private val store: AtlasStore) {
         }
     }
 
-    /** Paints the pieces in view one after the other and asks the store for the tiles they need. Never ends by itself. */
+    /**
+     * Paints the pieces in view one after the other and asks the store for the tiles they need. Never ends by itself. A moving map only
+     * changes what comes next. It never stops a piece that has been started, or a steady drag would finish none.
+     */
     suspend fun paint(camera: MapCameraState, overlay: AtlasOverlay) {
-        attempt++
+        tryAgain()
         snapshotFlow {
             zoomed
-            val rests = camera.covered
-            Triple(level, rests, if (rests) restingKeys(camera) else level?.let { spots(it, camera) } to points(camera))
-        }.distinctUntilChanged().collectLatest { (level, rests, _) ->
+            level to camera.covered
+        }.distinctUntilChanged().collectLatest { (level, rests) ->
             if (level == null) return@collectLatest
             if (rests) {
                 level.pieces = emptyMap()
                 before = null
-                store.request(restingKeys(camera))
-                return@collectLatest
+                snapshotFlow { restingKeys(camera) }.distinctUntilChanged().collect { store.request(it) }
             }
             while (true) {
-                paintAll(level, camera, overlay)
-                if (spots(level, camera).all { level.pieces[it]?.complete == true }) break
-                // Something could not be read. In a browser it may be there later.
-                delay(RETRY_MS)
-                attempt++
+                val done = paintAll(level, camera, overlay)
+                if (done.spots.all { level.pieces[it]?.complete == true }) {
+                    snapshotFlow { view(level, camera) }.first { it != done }
+                } else if (withTimeoutOrNull(RETRY_MS) { snapshotFlow { view(level, camera) }.first { it != done } } == null && store.reachable) {
+                    tryAgain() // Something could not be read. In a browser it may be there later.
+                }
             }
         }
     }
 
-    private suspend fun paintAll(level: Level, camera: MapCameraState, overlay: AtlasOverlay) {
+    private fun tryAgain() {
+        attempt++
+        store.retry()
+    }
+
+    private data class View(val spots: Set<Spot>, val points: List<AtlasKey>)
+
+    private fun view(level: Level, camera: MapCameraState) = View(spots(level, camera).toSet(), points(camera))
+
+    /** Returns the view for which nothing was left to do. */
+    private suspend fun paintAll(level: Level, camera: MapCameraState, overlay: AtlasOverlay): View {
         while (true) {
-            val view = spots(level, camera)
-            val todo = view.filter { spot ->
+            val view = view(level, camera)
+            val todo = spots(level, camera).filter { spot ->
                 val piece = level.pieces[spot]
                 piece == null || piece.overlay != overlay || !piece.complete && piece.attempt != attempt
             }
             val frames = todo.associateWith { frame(level, it) }
             // Not everything at once: a large screen needs more pictures than fit in memory. Finished pieces need none.
-            val wanted = LinkedHashSet<AtlasKey>(points(camera))
+            val wanted = LinkedHashSet<AtlasKey>(view.points)
             for (spot in todo) {
                 val keys = keys(level, camera, frames.getValue(spot))
                 if (wanted.isNotEmpty() && (wanted + keys).count { it.kind.picture } > store.room) break
@@ -117,23 +133,28 @@ internal class AtlasSheet(private val store: AtlasStore) {
             }
             store.request(wanted)
             if (todo.isEmpty()) {
-                finish(level, view)
-                return
+                if (before != null) {
+                    before = null
+                    version++
+                }
+                return view
             }
             val seen = store.version
             val spot = todo.firstOrNull { spot -> keys(level, camera, frames.getValue(spot)).let { keys -> wanted.containsAll(keys) && keys.none(store::loading) } }
             if (spot == null) {
-                snapshotFlow { store.version }.first { it != seen }
+                snapshotFlow { store.version != seen || view(level, camera) != view }.first { it }
                 continue
             }
             val frame = frames.getValue(spot)
             val keys = keys(level, camera, frame)
             val plan = plan(level, camera)
             val tiles = store.copy(keys)
+            val complete = keys.all(store::settled)
+            painted++
             val image = withContext(lane) { piece(level.side, frame, tiles, plan, overlay, shapes(overlay)) }
             val kept = level.pieces - spot
-            val old = if (kept.size >= view.size * 4 / 3) kept.keys.firstOrNull { it !in view } else null
-            level.pieces = (if (old == null) kept else kept - old) + (spot to Piece(image, overlay, keys.all(store::settled), attempt))
+            val old = if (kept.size >= view.spots.size * 4 / 3) kept.keys.firstOrNull { it !in view.spots } else null
+            level.pieces = (if (old == null) kept else kept - old) + (spot to Piece(image, overlay, complete, attempt))
             version++
             repaints++
             withFrameNanos { } // one piece a frame keeps the map moving where there is only one thread
@@ -146,16 +167,13 @@ internal class AtlasSheet(private val store: AtlasStore) {
         return buildMercatorAtlasGeometry(if (overlay.countries.isEmpty()) emptyList() else overlay.rings).also { if (overlay.countries.isNotEmpty()) countries = overlay.rings to it }
     }
 
-    private fun finish(level: Level, view: List<Spot>) {
-        if (before != null && view.all { it in level.pieces }) {
-            before = null
-            version++
-        }
-    }
-
-    /** True when every part of the view is painted from all its tiles. [repaints] counts the work it took. */
+    /** True when every part of the view is painted from all its tiles. [repaints] counts the finished pieces. */
     fun rests(camera: MapCameraState): Boolean = level?.let { now -> now.zoom == camera.zoom && spots(now, camera).all { now.pieces[it]?.complete == true } } ?: false
     var repaints = 0
+        private set
+
+    /** Pieces whose painting was started. */
+    var painted = 0
         private set
 
     fun clear() {

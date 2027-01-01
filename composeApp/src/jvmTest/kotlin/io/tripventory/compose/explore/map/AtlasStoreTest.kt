@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore.map
 
+import io.tripventory.compose.OfflineMode
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
@@ -30,6 +31,10 @@ class AtlasStoreTest {
         assertNull(store.lines(tile))
         assertTrue(store.labels.isEmpty())
         online = true
+        repeat(3) { store.request(listOf(tile)) }
+        testScheduler.advanceUntilIdle()
+        assertEquals(1, asked.count { it == tile.path }, "a tile that did not come is left alone until a retry")
+        store.retry()
         store.request(listOf(tile))
         store.loadLabels()
         waitFor { store.lines(tile) != null }
@@ -67,6 +72,32 @@ class AtlasStoreTest {
         assertTrue(store.room * 4L * 1024 * 1024 < budget.limit)
         store.close()
         assertEquals(0, budget.used)
+    }
+
+    @Test
+    fun aBrowserWithoutConnectionAsksForNothingAndStillPaintsWhatItHasSeen() = runTest {
+        val asked = mutableListOf<String>()
+        val other = AtlasKey(AtlasKind.LINES_NEAR, 9, 5)
+        fun store(scope: kotlinx.coroutines.CoroutineScope) = AtlasStore(scope, { path -> asked += path; folder.resolve(path).readBytes() }, ImageBudget(48L * 1024 * 1024), needsNetwork = true)
+        val store = store(this)
+        try {
+            store.request(listOf(tile))
+            waitFor { store.lines(tile) != null && store.painted }
+            OfflineMode.browserOnline(false)
+            asked.clear()
+            store.request((0 until 30).map { AtlasKey(AtlasKind.LINES_NEAR, it % 16, it / 16) } + other)
+            waitFor { !store.loading(other) }
+            store.request(listOf(tile))
+            waitFor { store.lines(tile) != null }
+            assertEquals(emptyList(), asked)
+            assertNull(store.lines(other))
+            OfflineMode.browserOnline(true)
+            store.request(listOf(other))
+            waitFor { store.lines(other) != null }
+        } finally {
+            OfflineMode.browserOnline(true)
+            store.close()
+        }
     }
 
     /** Decoding runs outside the virtual clock of the test. */
