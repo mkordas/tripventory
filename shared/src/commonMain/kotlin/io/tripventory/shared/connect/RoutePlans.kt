@@ -13,7 +13,7 @@ data class Plan(
     val sku: String, val verifiedKeys: Set<String>, val mb: Int, val hours: Int,
     val minor: Long?, val currency: String, val priceUntil: Long, val coverageUntil: Long,
     val linkUntil: Long, val availableUntil: Long, val hotspot: Boolean = false,
-    val approved: Boolean = false,
+    val approved: Boolean = false, val repeatable: Boolean = false,
 ) {
     init {
         require(sku.isNotBlank() && mb > 0 && hours > 0)
@@ -31,12 +31,13 @@ data class Plan(
 data class Selection(
     val stops: List<DataStop>, val assignments: List<String?>, val totalMinor: Long?,
     val currency: String?, val approximate: Boolean,
+    val alternatives: List<Selection> = emptyList(),
 ) {
     val gaps get() = stops.filterIndexed { index, _ -> assignments[index] == null }
     val installations get() = assignments.filterNotNull().distinct().size
 }
 
-/** One purchase per SKU. Limit search on large inputs and return the best complete assignment seen. */
+/** One purchase per SKU unless repeat purchases are expressly allowed. Limit search on large inputs and return the best complete assignment seen. */
 fun selectPlans(
     route: List<DataStop>, catalogue: List<Plan>, now: Long, esim: Boolean,
     requireHotspot: Boolean = false, preferInstallations: Boolean = false,
@@ -52,7 +53,7 @@ fun selectPlans(
             }
         }
         .distinct().groupBy { it.sku }.values.mapNotNull { it.singleOrNull() }.sortedBy { it.sku }
-    val bySku = eligible.associateBy { it.sku }
+    val bySku = mutableMapOf<String, Plan>()
     val byKey = eligible.flatMap { plan -> plan.verifiedKeys.filter(keys::contains).map { it to plan } }
         .groupBy({ it.first }, { it.second })
     data class Use(val start: Long, val remaining: Int)
@@ -85,14 +86,20 @@ fun selectPlans(
         val stop = stops[i]
         for (plan in byKey[stop.key].orEmpty()) {
             if (budget <= 0) break
-            val old = used[plan.sku]
-            val pool = old ?: Use(stop.start, plan.mb)
-            if (stop.mb > pool.remaining || stop.end - pool.start !in 1L..plan.hours.toLong()) continue
-            used[plan.sku] = pool.copy(remaining = pool.remaining - stop.mb)
-            picks.add(plan.sku)
-            search(i + 1, missing, cost + if (old == null) plan.minor ?: 0L else 0L)
-            picks.removeAt(i)
-            if (old == null) used.remove(plan.sku) else used[plan.sku] = old
+            val existing = used.keys.filter { bySku[it] == plan }
+            val options = if (existing.isEmpty()) listOf(plan.sku) else if (plan.repeatable)
+                existing + (plan.sku + "#" + (existing.size + 1)) else existing
+            for (purchase in options) {
+                val old = used[purchase]
+                val pool = old ?: Use(stop.start, plan.mb)
+                if (stop.mb > pool.remaining || stop.end - pool.start !in 1L..plan.hours.toLong()) continue
+                bySku[purchase] = plan
+                used[purchase] = pool.copy(remaining = pool.remaining - stop.mb)
+                picks.add(purchase)
+                search(i + 1, missing, cost + if (old == null) plan.minor ?: 0L else 0L)
+                picks.removeAt(i)
+                if (old == null) used.remove(purchase) else used[purchase] = old
+            }
         }
         picks.add(null)
         search(i + 1, missing + 1, cost)
@@ -108,9 +115,10 @@ fun selectPlans(
         return Selection(stops, batches.flatMap { it.assignments }, null, null, true)
     }
     search(0, 0, 0)
-    val best = winners.values.minWithOrNull(compareBy<Selection>(
+    val variants = winners.values.sortedWith(compareBy<Selection>(
         { if (preferInstallations) it.installations else 0 },
-        { it.totalMinor == null }, { it.installations },
-    )) ?: Selection(stops, List(stops.size) { null }, null, null, true)
-    return best.copy(approximate = budget <= 0)
+        { it.totalMinor == null }, { it.installations }, { it.currency },
+    ))
+    val best = variants.firstOrNull() ?: Selection(stops, List(stops.size) { null }, null, null, true)
+    return best.copy(approximate = budget <= 0, alternatives = variants.drop(1).filter { it.totalMinor != null })
 }

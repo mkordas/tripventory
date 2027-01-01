@@ -13,7 +13,7 @@ class RoamingBundleTest {
             .readLines().drop(1).map { it.substringBefore('\t') }.toSet()
         val raw = File(files, "country/roaming.tsv").readText()
         val rules = RoamingRules.parse(raw)
-        val listed = raw.lines().filter(String::isNotBlank).flatMap { it.substringAfter('\t').split(' ') }
+        val listed = raw.lines().filter(String::isNotBlank).flatMap { it.substringAfterLast('\t').split(' ') }
         assertTrue(known.containsAll(listed))
         val date = LocalDate(2026, 12, 31)
         fun verdict(key: String) = rules.decide(Visit(key, date, "POL"), date).verdict
@@ -29,7 +29,7 @@ class RoamingBundleTest {
         listOf("SXM", "SABA", "BONAIRE", "SINT_EUSTATIUS", "ABW", "CUW", "BLM").forEach {
             assertEquals(Verdict.RISK, verdict(it), it)
         }
-        assertEquals(mapOf(Verdict.INCLUDED to 38, Verdict.CHECK to 6, Verdict.RISK to 12, Verdict.UNKNOWN to 214),
+        assertEquals(mapOf(Verdict.INCLUDED to 37, Verdict.CHECK to 6, Verdict.RISK to 12, Verdict.UNKNOWN to 215),
             known.groupingBy { verdict(it) }.eachCount())
     }
 

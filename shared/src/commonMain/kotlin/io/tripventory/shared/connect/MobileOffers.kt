@@ -1,6 +1,7 @@
 package io.tripventory.shared.connect
 
 import kotlinx.serialization.Serializable
+import kotlinx.datetime.LocalDate
 
 /** Only approved, first-use, single-pool products. Deadlines are exclusive UTC epoch seconds. */
 @Serializable
@@ -36,20 +37,43 @@ data class MobileOffer(
     }
 }
 
-data class DataRequest(val key: String, val days: Int, val gb: Int) {
+data class DataRequest(val key: String, val days: Int, val gb: Int, val startHour: Long? = null, val covered: Boolean = false,
+    val localDay: LocalDate? = null, val endHour: Long? = null,
+) {
     init { require(key.isNotBlank() && days in 1..365 && gb in 1..1000) }
 }
 
-/** Manual consecutive 24-hour intervals, always conditional on activation at the first stop. */
+/** Undated manual stops follow the preceding interval, always conditional on activation at the first stop. */
 fun compareMobilePlans(
     requests: List<DataRequest>, offers: List<MobileOffer>, now: Long, hotspot: Boolean, fewest: Boolean,
 ): Selection {
     var offset = 0L
     val stops = requests.map { request ->
-        val start = offset
-        offset += request.days * 24L
-        DataStop(request.key, start, offset, request.gb * 1000)
+        val start = request.startHour ?: offset
+        offset = request.endHour ?: (start + request.days * 24L)
+        DataStop(request.key, start, offset, request.gb * 1000, covered = request.covered)
     }
     return selectPlans(stops, offers.mapNotNull { it.asPlan(now) }, now, esim = true,
         requireHotspot = hotspot, preferInstallations = fewest)
+}
+
+/** Charge one balance in chronological order. Keep protected visits on the original time axis. */
+fun RoamingRules.evaluateRoute(route: List<DataRequest>, template: Visit, today: LocalDate): List<DataRequest> {
+    var balance = template.allowance?.remainingMb
+    var start = template.day.toEpochDays() * 24
+    return route.mapIndexed { index, request ->
+        val hour = request.startHour ?: start
+        start = request.endHour ?: (hour + request.days * 24L)
+        val day = request.localDay ?: LocalDate.fromEpochDays((hour / 24).toInt())
+        request.copy(startHour = hour, localDay = day,
+            covered = request.covered || (index == 0 && template.alreadyConnected) || request.key == template.line)
+    }.sortedBy { it.startHour }.map { request ->
+        if (request.covered) return@map request
+        val visit = template.copy(destination = request.key, day = requireNotNull(request.localDay),
+            plannedMb = request.gb * 1000L, allowance = template.allowance?.copy(remainingMb = balance))
+        val status = forStay(visit, today, request.days)
+        if (status.hasAllowance) balance = balance?.let { (it - request.gb * 1000L).coerceAtLeast(0L) }
+        val included = status.verdict == Verdict.INCLUDED && (status.hasAllowance || !template.alternativesRequested)
+        request.copy(covered = included)
+    }
 }

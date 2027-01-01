@@ -8,6 +8,12 @@ enum class RegionalWarning(val label: String, val source: String, val reviewed: 
     SAINT_MARTIN("martin", OCT_SOURCE, CHECKED, "European Commission");
 
     companion object {
+        fun forStop(key: String, city: String?): RegionalWarning? = when (key) {
+            "ITA" -> COMO.takeIf { city?.lowercase() in setOf("como", "menaggio", "cernobbio") }
+            "GRC" -> AEGEAN.takeIf { city?.lowercase() in setOf("rhodes", "rodos", "kos", "chios") }
+            else -> forDestination(key)
+        }
+
         fun forDestination(key: String) = when (key) {
             "ITA" -> COMO
             "GRC" -> AEGEAN

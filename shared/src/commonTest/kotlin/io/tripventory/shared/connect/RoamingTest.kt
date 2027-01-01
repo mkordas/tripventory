@@ -4,7 +4,7 @@ import kotlin.test.*
 import kotlinx.datetime.LocalDate
 
 class RoamingTest {
-    private val rules = RoamingRules.parse("EU\tPOL ITA NLD\nEEA\tISL\nEXTENSION\tMDA UKR\nCHECK\tCHE GBR\nOCT\tSABA BONAIRE")
+    private val rules = RoamingRules.parse("EU\t2027-03-31\tPOL ITA NLD\nEEA\t2027-03-31\tISL\nEXTENSION\t2027-03-31\tMDA UKR\nCHECK\t2027-03-31\tCHE GBR\nOCT\t2027-03-31\tSABA BONAIRE")
     private val day = LocalDate(2026, 1, 1)
     private val before = LocalDate(2025, 12, 31)
     private val visit = Visit("ITA", day, "POL", esim = true)

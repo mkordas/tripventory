@@ -43,25 +43,32 @@ const val EU_SOURCE = "https://digital-strategy.ec.europa.eu/en/policies/roaming
 const val OCT_SOURCE = "https://international-partnerships.ec.europa.eu/countries/overseas-countries-and-territories_en"
 const val CHECKED = "2026-12-31"
 private val extension = LocalDate(2026, 1, 1)
-private val reviewBy = LocalDate(2027, 3, 31)
 
-class RoamingRules private constructor(private val zones: Map<String, Zone>) {
+
+class RoamingRules private constructor(private val zones: Map<String, Zone>, private val deadlines: Map<String, LocalDate>) {
     companion object {
-        val empty = RoamingRules(emptyMap())
+        val empty = RoamingRules(emptyMap(), emptyMap())
 
         fun parse(raw: String): RoamingRules {
+            val dates = mutableMapOf<String, LocalDate>()
             val zones = mutableMapOf<String, Zone>()
             for (row in raw.lineSequence().filter { it.isNotBlank() }) {
                 val fields = row.split('\t')
-                require(fields.size == 2)
+                require(fields.size == 3)
                 val zone = Zone.valueOf(fields.first())
                 for (key in fields.last().split(' ')) {
+                    dates[key] = LocalDate.parse(fields[1])
                     require(key.matches(Regex("[A-Z_]+")) && zones.put(key, zone) == null)
                 }
             }
             require(zones.values.toSet() == Zone.entries.toSet())
-            return RoamingRules(zones)
+            return RoamingRules(zones, dates)
         }
+    }
+
+    private fun deadline(visit: Visit): LocalDate {
+        val origin = deadlines[visit.line ?: visit.savedLine] ?: return LocalDate(1970, 1, 1)
+        return minOf(origin, deadlines[visit.destination] ?: origin)
     }
 
     fun source(key: String) = if (zones[key] == Zone.OCT) OCT_SOURCE else EU_SOURCE
@@ -71,7 +78,7 @@ class RoamingRules private constructor(private val zones: Map<String, Zone>) {
         require(days > 0)
         val arrival = decide(visit, today)
         if (arrival.verdict != Verdict.INCLUDED) return arrival
-        val through = if (arrival.hasAllowance) requireNotNull(visit.allowance).through else reviewBy
+        val through = if (arrival.hasAllowance) requireNotNull(visit.allowance).through else deadline(visit)
         return if (visit.day.daysUntil(through) >= days - 1) arrival
             else arrival.copy(verdict = Verdict.CHECK, stale = !arrival.hasAllowance)
     }
@@ -82,7 +89,7 @@ class RoamingRules private constructor(private val zones: Map<String, Zone>) {
         val origin = zones[sim]
         val target = zones[destination]
         val onboard = network == Network.ONBOARD
-        val stale = today > reviewBy || day > reviewBy
+        val stale = origin != null && target != null && maxOf(today, day) > deadline(visit)
         val active = allowance?.takeIf {
             it.line == sim && destination in it.destinations && day in it.from..it.through
         }
@@ -90,8 +97,8 @@ class RoamingRules private constructor(private val zones: Map<String, Zone>) {
         val shortage = remaining != null && (remaining == 0L || (plannedMb != null && remaining < plannedMb))
         val euPair = origin == Zone.EU || target == Zone.EU
         val standard = when {
-            origin == null || target == null || !euPair -> false
-            origin == Zone.EXTENSION || target == Zone.EXTENSION -> day >= extension
+            origin == null || target == null || sim == destination -> false
+            origin == Zone.EXTENSION || target == Zone.EXTENSION -> euPair && day >= extension
             else -> origin in listOf(Zone.EU, Zone.EEA) && target in listOf(Zone.EU, Zone.EEA)
         }
         val verdict = when {
@@ -102,6 +109,7 @@ class RoamingRules private constructor(private val zones: Map<String, Zone>) {
             active != null -> Verdict.INCLUDED
             alternativeTariff -> Verdict.CHECK
             stale || day < LocalDate(2022, 7, 1) || origin != Zone.EU && !standard -> Verdict.UNKNOWN
+            sim == destination -> Verdict.UNKNOWN
             standard -> Verdict.INCLUDED
             target == Zone.OCT -> Verdict.RISK
             target == Zone.CHECK || target == Zone.EXTENSION -> Verdict.CHECK
