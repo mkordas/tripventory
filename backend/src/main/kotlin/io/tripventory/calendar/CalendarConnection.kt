@@ -98,11 +98,13 @@ internal class CalendarConnection(
     fun disconnect() = deleteCalendar(jdbc,tx,actor().userId)
 
     private class Grant(val context: String,val scopes: Set<String>,val refresh: ByteArray,
-                        val selection: ByteArray?,val generation: UUID,val failures: Int,val selectionRevision: Long)
-    private fun grant(owner: UUID): Grant = jdbc.query("""SELECT generation,scopes,refresh_secret,selection,failures,selection_revision
+                        val selection: ByteArray?,val generation: UUID,val failures: Int,val selectionRevision: Long,
+                        val paused: Boolean)
+    private fun grant(owner: UUID): Grant = jdbc.query("""SELECT generation,scopes,refresh_secret,selection,failures,selection_revision,
+        failure IS NOT NULL AND (next_at IS NULL OR next_at > now())
         FROM deal_calendar WHERE owner_id=? FOR UPDATE""", { rs,_ ->
         val id = rs.getObject(1,UUID::class.java)
-        Grant("calendar:$owner:$id",rs.getString(2).split(" ").toSet(),rs.getBytes(3),rs.getBytes(4),id,rs.getInt(5),rs.getLong(6))
+        Grant("calendar:$owner:$id",rs.getString(2).split(" ").toSet(),rs.getBytes(3),rs.getBytes(4),id,rs.getInt(5),rs.getLong(6),rs.getBoolean(7))
     },owner).singleOrNull() ?: throw ResponseStatusException(HttpStatus.CONFLICT)
 
     // If the vault cannot authenticate a grant after a key/configuration change, stop
@@ -131,7 +133,7 @@ internal class CalendarConnection(
         val owner = actor().userId
         return tx.execute {
             val grant = grant(owner)
-            val options = if (CalendarGoogle.LIST in grant.scopes) google.calendars(token(grant),grant.scopes)
+            val options = if (!grant.paused && CalendarGoogle.LIST in grant.scopes) google.calendars(token(grant),grant.scopes)
                 else mapOf("primary" to "primary")
             val modes = choices(grant)
             mapOf("options" to (modes.keys.associateWith { it } + options), "modes" to modes,
@@ -149,15 +151,19 @@ internal class CalendarConnection(
             if (version!="${grant.generation}:${grant.selectionRevision}") throw ResponseStatusException(HttpStatus.CONFLICT)
             if (active.keys.any { it!="primary" }) {
                 require(CalendarGoogle.LIST in grant.scopes)
-                require(google.calendars(token(grant),grant.scopes).keys.containsAll(active.keys-"primary"))
+                // During backoff only already verified calendars can be edited without a lookup.
+                if (grant.paused) {
+                    if (!choices(grant).keys.containsAll(active.keys-"primary"))
+                        throw ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS)
+                } else require(google.calendars(token(grant),grant.scopes).keys.containsAll(active.keys-"primary"))
             }
             val selected = active.takeIf { it.isNotEmpty() }?.let {
                 keys.seal(Json.encodeToString(it.mapValues { e -> e.value.name }),grant.context+":selection")
             }
             jdbc.update("""UPDATE deal_calendar SET selection=?,snapshot=NULL,checked_at=NULL,revision=revision+1,
                 selection_revision=selection_revision+1,
-                failure=NULL,failures=0,next_at=? WHERE owner_id=?""",selected,
-                if (selected==null) null else Timestamp.from(java.time.Instant.now()),owner)
+                next_at=CASE WHEN failure IS NOT NULL THEN next_at
+                    WHEN ? THEN now() ELSE NULL END WHERE owner_id=?""",selected,selected!=null,owner)
         }
     }
 
@@ -167,7 +173,7 @@ internal class CalendarConnection(
     @Scheduled(fixedDelay=15000)
     fun due() {
         jdbc.update("DELETE FROM deal_calendar_attempt WHERE expires_at < now()-interval '10 minutes'")
-        jdbc.query("SELECT owner_id FROM deal_calendar WHERE next_at<=now() ORDER BY next_at LIMIT 50",
+        jdbc.query("SELECT owner_id FROM deal_calendar WHERE selection IS NOT NULL AND next_at<=now() ORDER BY next_at LIMIT 50",
             { rs,_ -> rs.getObject(1,UUID::class.java) }).forEach { sync(it,false) }
     }
 

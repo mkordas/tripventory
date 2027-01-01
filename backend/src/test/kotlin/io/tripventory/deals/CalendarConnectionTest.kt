@@ -140,7 +140,7 @@ class CalendarConnectionTest {
             api.select(mapOf("primary" to Treatment.BLOCK),version)
             assertEquals("BLOCK",api.calendars().getValue("modes")["primary"])
             assertFailsWith<ResponseStatusException> { api.select(emptyMap(),version) }
-            val selectionVersion=api.calendars().getValue("version").getValue("id")
+            var selectionVersion=api.calendars().getValue("version").getValue("id")
             api.refresh()
             assertEquals(selectionVersion,api.calendars().getValue("version").getValue("id"))
             fun status()=Json.decodeFromString<CalendarStatus>(connect().status().body!!)
@@ -166,6 +166,16 @@ class CalendarConnectionTest {
             assertEquals(first.window,status().window)
             assertTrue(jdbc.queryForObject("SELECT next_at > now()+interval '9 minutes' FROM deal_calendar",Boolean::class.java) == true)
             val afterRateLimit = requests.get()
+            val retryAt = jdbc.queryForObject("SELECT next_at FROM deal_calendar",java.sql.Timestamp::class.java)
+            for (modes in listOf(mapOf("primary" to Treatment.BLOCK), emptyMap(),
+                    mapOf("primary" to Treatment.FLEXIBLE))) {
+                api.select(modes,selectionVersion)
+                selectionVersion=api.calendars().getValue("version").getValue("id")
+                api.refresh()
+                api.due()
+                assertEquals(afterRateLimit,requests.get())
+                assertEquals(retryAt,jdbc.queryForObject("SELECT next_at FROM deal_calendar",java.sql.Timestamp::class.java))
+            }
             api.due()
             assertEquals(afterRateLimit,requests.get())
             fail.set(false)
