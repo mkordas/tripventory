@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1297": {
-      "owner": "dot-c2112-map-ios-admission",
-      "expectedHead": "3606d9df53f3b7154d2e9261e1a14415724f680f",
-      "baseHead": "93e17b2c8802dec24bde635588bfb72ccc740742",
-      "leaseUntil": "2027-01-01T20:17:09.463Z"
-    }
-  }
+  "leases": {}
 }
