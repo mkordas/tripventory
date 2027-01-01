@@ -55,19 +55,38 @@ class CalendarGridLayoutJvmTest {
                 val scroll = assertNotNull(nodes.singleOrNull { it.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) != null })
                 val axis = scroll.config[SemanticsProperties.HorizontalScrollAxisRange]
                 assertTrue(axis.maxValue() > 0f, "Full-size calendar must scroll on ${language.code}")
+                assertNotNull(scroll.config.getOrNull(SemanticsActions.ScrollBy)?.action,
+                    "Calendar must expose an accessibility scroll action on ${language.code}")
                 val days = nodes.filter { it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("2026-08-") == true }
                 assertEquals(31, days.size)
                 for (day in days) {
                     assertTrue(day.size.width >= 44 && day.size.height >= 48, "Small target ${day.config[SemanticsProperties.TestTag]}")
                 }
+                val numbers = mutableSetOf<Int>()
                 for (node in texts) {
                     val layouts = mutableListOf<TextLayoutResult>()
-                    node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+                    assertTrue(node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts) == true)
                     val layout = layouts.single()
-                    val text = "${language.code} '${layout.layoutInput.text.text}'"
+                    val value = layout.layoutInput.text.text
+                    value.toIntOrNull()?.let(numbers::add)
+                    val text = "${language.code} '$value'"
                     assertEquals(1, layout.lineCount, "Wrapped $text")
-                    assertTrue(!layout.hasVisualOverflow && layout.getLineRight(0) - layout.getLineLeft(0) <= layout.size.width + 1f, "Clipped $text")
+                    // Skia can report a paragraph's constraint width as overflow even
+                    // for a one-digit day that fits. Check the actual complete line
+                    // within the intrinsic text/semantic node, not its clipped viewport
+                    // bounds: off-screen columns are reached by horizontal scrolling.
+                    val width = minOf(node.size.width, layout.size.width).toFloat()
+                    val height = minOf(node.size.height, layout.size.height).toFloat()
+                    val complete = layout.getLineEnd(0) == value.length &&
+                        !layout.multiParagraph.didExceedMaxLines && !layout.isLineEllipsized(0)
+                    assertTrue(complete && layout.getLineLeft(0) >= -1f &&
+                        layout.getLineRight(0) <= width + 1f &&
+                        layout.getLineTop(0) >= -1f && layout.getLineBottom(0) <= height + 1f,
+                        "Clipped $text: node=${node.size}, layout=${layout.size}, " +
+                            "paragraph=${layout.multiParagraph.width}×${layout.multiParagraph.height}, " +
+                            "line=${listOf(layout.getLineLeft(0), layout.getLineTop(0), layout.getLineRight(0), layout.getLineBottom(0))}")
                 }
+                assertEquals((1..31).toSet(), numbers, "Every day is present on ${language.code}")
             } finally { scene.close() }
         }
     }
