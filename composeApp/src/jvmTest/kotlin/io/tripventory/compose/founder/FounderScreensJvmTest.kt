@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.LocalAccountReadCache
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryTheme
 import io.tripventory.compose.UiLanguages
@@ -164,6 +165,38 @@ class FounderScreensJvmTest {
     }
 
     @Test
+    fun `disconnect hides live editorial content and a fresh read is required after reconnect`() {
+        val previous = OfflineMode.disconnected.value
+        try {
+            OfflineMode.disconnected.value = false
+            Screen(390, 1400, "en", 1f, null) {
+                Column { FounderByline(); FounderPlacePanel("x") }
+            }.use { page ->
+                assertNotNull(page.tag("founder-take"))
+                page.click("founder-byline")
+                assertNotNull(page.tag("founder-author-profile"))
+                val before = api.calls.toList()
+                OfflineMode.disconnected.value = true
+                page.settle()
+                assertNotNull(page.tag("founder-author-sheet"))
+                assertNull(page.tag("founder-author-profile"))
+                assertNull(page.tag("founder-take"))
+                assertEquals(before, api.calls)
+                api.published = false
+                api.place = api.place.copy(texts = emptyList(), marks = emptyList(), facts = emptyList())
+                OfflineMode.disconnected.value = false
+                page.settle()
+                assertNull(page.tag("founder-author-profile"))
+                assertNull(page.tag("founder-take"))
+                assertEquals(2, api.calls.count { it == "profile" })
+                assertEquals(2, api.calls.count { it == "place" })
+            }
+        } finally {
+            OfflineMode.disconnected.value = previous
+        }
+    }
+
+    @Test
     fun `the profile shows published content and hides the Studio from everyone else`() {
         screen(AppRoute.Founder()).use { page ->
             assertTrue(page.shows("Sample opening line"))
@@ -278,7 +311,7 @@ class FounderScreensJvmTest {
         for (language in listOf("en", "pl")) {
             api.real = language
             api.place = io.tripventory.shared.api.FounderPlaceDto("x", language, ShippedDrafts.texts("madonna-della-corona", language),
-                listOf(io.tripventory.shared.api.FounderMarkDto("BEEN_THERE", "2026-12")))
+                listOf(io.tripventory.shared.api.FounderMarkDto("FOUNDERS_PICK", editorial = true)))
             scope.pages.clear()
             screen(AppRoute.Founder(), height = 3600, language = language).use { it.save("real-profile-phone-$language") }
             screen(AppRoute.Founder(), width = 1280, height = 1800, language = language).use { it.save("real-profile-desktop-$language") }

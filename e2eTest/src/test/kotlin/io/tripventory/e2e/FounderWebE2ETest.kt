@@ -4,6 +4,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -24,12 +25,12 @@ class FounderWebE2ETest : WebE2ESupport() {
         openPlace(ratedSight("Petra"))
         val place = page.url()
         val byline = page.locator("#founder-byline")
-        byline.scrollComposeInMainList(minimumStableMillis = 350L)
+        byline.requireStablePaintedBounds(minimumTargetHeight = 48.0, allowStableNotice = true, reframeOnShift = true, paintReady = { founderLabelInk(it, 0xDEB878) })
         assertThat(byline).hasCount(1)
         assertThat(page.locator("#entity-hero-score")).hasCount(1)
         captureEvidence("founder-score-wide", stable = true)
 
-        byline.clickComposeInMainList(minimumStableMillis = 350L)
+        byline.clickFounderControl(0xDEB878)
         assertThat(page.locator("#founder-author-sheet")).isVisible()
         page.locator("#founder-author-profile").clickCompose(bottomInset = 0.0, minimumStableMillis = 350L)
         assertThat(page.getByText(biography.first())).isVisible()
@@ -48,17 +49,18 @@ class FounderWebE2ETest : WebE2ESupport() {
         page.route("**/api/v1/public/web/founder/places/**") { route ->
             val id = route.request().url().substringBefore('?').substringAfterLast('/')
             route.json(json("geoEntityId" to id, "locale" to "en", "texts" to draft("cima-capi"),
-                "marks" to list(json("kind" to "FOUNDERS_PICK"), json("kind" to "BEEN_THERE", "month" to "2026-12"))))
+                "marks" to list(json("kind" to "FOUNDERS_PICK", "editorial" to true))))
         }
         openPlace(FERRATA)
         val note = page.locator("#founder-take")
         note.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        note.requireStablePaintedBounds(browserBottomInset = 88.0, allowStableNotice = true, reframeOnShift = true)
         assertThat(note).hasCount(1)
         assertThat(page.getByText(draftText("cima-capi", "VERDICT"))).isVisible()
         assertThat(page.getByText(draftText("cima-capi", "BEST_FOR"))).hasCount(0)
         captureEvidence("founder-note-phone", stable = true)
         val url = page.url()
-        page.locator("#founder-take-more").clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        page.locator("#founder-take-more").clickFounderControl(0x879CF3, browserBottomInset = 88.0)
         assertThat(page.getByText(draftText("cima-capi", "BEST_FOR"))).hasCount(1)
         assertEquals(url, page.url(), "More text opens without leaving the place")
     }
@@ -107,8 +109,19 @@ class FounderWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `without a published profile the score still explains itself and Explore offers no founder labels`() = withFailureArtifact {
         openPlace(ratedSight("Petra"))
-        page.locator("#founder-byline").clickComposeInMainList(minimumStableMillis = 350L)
+        // The real server has no published founder. The new sheet asks whether a profile
+        // exists before showing the link; register only that expected 404, never all 404s.
+        page.route({ it.substringBefore('?').endsWith("/api/v1/public/web/founder") }) { route ->
+            if (route.request().method() == "GET") expectedNotFoundResourceUrls += route.request().url()
+            route.fallback()
+        }
+        val missing = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/public/web/founder") },
+            { page.locator("#founder-byline").clickFounderControl(0xDEB878) },
+        )
+        assertEquals(404, missing.status())
         assertThat(page.locator("#founder-author-sheet")).isVisible()
+        assertThat(page.locator("#founder-author-profile")).hasCount(0)
         page.locator("#founder-author-close").clickCompose(bottomInset = 0.0, minimumStableMillis = 350L)
         assertThat(page.locator("#founder-take")).hasCount(0)
         page.navigate("$webBaseUrl/#/explore")
@@ -154,6 +167,34 @@ class FounderWebE2ETest : WebE2ESupport() {
         assertThat(page.getByText(JOURNEY)).isVisible()
         page.locator("#founder-copy").clickCompose(minimumStableMillis = 350L)
         assertThat(page.locator("#founder-copy-start")).isVisible()
+    }
+
+    /** Match the actual labelled action, not merely a stable stale accessibility rectangle. */
+    private fun founderLabelInk(image: java.awt.image.BufferedImage, color: Int): Boolean {
+        fun matches(value: Int): Boolean = listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs(((value shr shift) and 255) - ((color shr shift) and 255)) <= 10
+        }
+        val width = image.width
+        val height = image.height
+        // The monogram lives at the very left of the byline. Require the text colour in
+        // the middle of the action, across several rows, so a nearby icon is insufficient.
+        val rows = (height / 4 until height * 3 / 4).map { y ->
+            (width / 5 until width * 4 / 5).count { x -> matches(image.getRGB(x, y)) }
+        }
+        return rows.count { it >= 2 } >= 4 && rows.sum() >= 16
+    }
+
+    private fun Locator.clickFounderControl(color: Int, browserBottomInset: Double = 0.0) {
+        check(isEnabled()) { "Founder control is disabled: $this" }
+        val target = requireStablePaintedBounds(
+            browserBottomInset = browserBottomInset,
+            verticalInset = 0.0,
+            minimumTargetHeight = 48.0,
+            allowStableNotice = true,
+            reframeOnShift = true,
+            paintReady = { founderLabelInk(it, color) },
+        )
+        page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
     }
 
     private fun openPlace(id: String) {

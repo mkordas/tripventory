@@ -56,11 +56,13 @@ private const val LEAD_MARKS = 2
 @Composable
 internal fun FounderPlacePanel(entityId: String) {
     val founder = LocalFounder.current?.takeIf { !it.hidden } ?: return
-    var content by remember(entityId, founder) { mutableStateOf<FounderPlaceDto?>(null) }
-    // Nothing is requested while disconnected. Reconnecting asks again, so a withdrawn note disappears.
+    // Drop the composed result on disconnect as well as preventing requests. A withdrawn
+    // note must not survive the reconnect while a fresh response is still in flight.
     val disconnected by OfflineMode.disconnected.collectAsState()
-    LaunchedEffect(entityId, founder, disconnected) {
-        if (!disconnected) content = cancellableRunCatching { founder.api.place(entityId) }.getOrNull()
+    if (disconnected) return
+    var content by remember(entityId, founder) { mutableStateOf<FounderPlaceDto?>(null) }
+    LaunchedEffect(entityId, founder) {
+        content = cancellableRunCatching { founder.api.place(entityId) }.getOrNull()
     }
     content?.takeUnless { it.isEmpty }?.let { FounderTake(it) }
 }

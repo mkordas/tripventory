@@ -14,7 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import io.tripventory.compose.cancellableRunCatching
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,9 +26,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextFounder
 import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.api.FounderIdentity
 import io.tripventory.shared.domain.AppRoute
 
@@ -63,9 +65,10 @@ private fun FounderAuthorSheet(onDismiss: () -> Unit) {
     val strings = LocalUiStrings.current
     val founder = LocalFounder.current
     // Resolve only when the sheet opens. Never offer a destination that was withdrawn or never published.
-    var available by remember(founder) { mutableStateOf(false) }
-    LaunchedEffect(founder) {
-        if (founder != null) available = cancellableRunCatching { founder.api.profile() }.isSuccess
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    var available by remember(founder, disconnected) { mutableStateOf(false) }
+    LaunchedEffect(founder, disconnected) {
+        if (founder != null && !disconnected) available = cancellableRunCatching { founder.api.profile() }.isSuccess
     }
     // The app-wide SelectionContainer must never register text inside a dialog.
     DisableSelection {

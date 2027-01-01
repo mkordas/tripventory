@@ -146,6 +146,18 @@ class EntityShapeTest {
         assertEquals(view.zoom, dense.zoom, 0.1f, "Local framing must be independent of pixel density")
     }
 
+    @Test
+    fun `lone place country context and regional hero remain distinct from close framing`() {
+        val shape = EntityShape.of(EntityGeometryDto(points = listOf(GeoPointDto(46.5475, 7.9853))))
+        val close = shape.fitViewport(318f, 180f, attractionContext = true, closeLinks = true)
+        val country = shape.fitViewport(318f, 180f, attractionContext = true, closeLinks = true, countryScale = true)
+        val regional = shape.fitViewport(318f, 180f, attractionContext = true, closeLinks = true, regional = true)
+        val regionalAlone = shape.fitViewport(318f, 180f, attractionContext = true, closeLinks = true, regional = true, countryScale = true)
+        assertTrue(close.zoom > regional.zoom && regional.zoom > country.zoom)
+        assertEquals(regional.zoom, regionalAlone.zoom, 0.001f, "Regional hero retains its explicitly selected scale")
+        listOf(close, country, regional, regionalAlone).forEach { assertFits(shape, it, 318f, 180f) }
+    }
+
     private fun assertFits(shape: EntityShape, viewport: FlightRouteViewport, width: Float, height: Float) {
         for (point in shape.all) {
             val (nx, ny) = WorldMapProjection.projectUnwrapped(point.longitude, point.latitude)

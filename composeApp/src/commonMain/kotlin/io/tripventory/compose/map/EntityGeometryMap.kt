@@ -182,18 +182,22 @@ internal fun EntityGeometryMap(
     }
     val revision = catalogue?.snapshotUpdates?.collectAsState()?.value
     val languageCode = LocalUiStrings.current.language.code
-    var landmarks by remember(catalogue, landmarkAnchor, entityId, revision, languageCode) {
-        mutableStateOf(emptyList<LocalLandmark>())
+    var resolvedLandmarks by remember(catalogue, landmarkAnchor, entityId, revision, languageCode) {
+        mutableStateOf<List<LocalLandmark>?>(null)
     }
     LaunchedEffect(catalogue, landmarkAnchor, entityId, revision, languageCode) {
         if (catalogue != null && landmarkAnchor != null && entityId != null) {
-            landmarks = cancellableRunCatching {
+            resolvedLandmarks = cancellableRunCatching {
                 nearbyLandmarks(catalogue.all(), landmarkAnchor, entityId, languageCode)
             }.getOrNull().orEmpty()
         }
     }
-    // Without a nearby reference, use country context instead of a dot on a blank field.
-    val alone = !regional && landmarkAnchor != null && linked.isEmpty() && landmarks.none { it.isBeside(landmarkAnchor) }
+    val landmarks = resolvedLandmarks.orEmpty()
+    // An unresolved catalogue is not an empty neighbourhood. Start with the local frame and
+    // use country context for a confirmed lone place (or when no catalogue can resolve one).
+    val contextResolved = catalogue == null || entityId == null || resolvedLandmarks != null
+    val alone = !regional && landmarkAnchor != null && contextResolved && linked.isEmpty() &&
+        landmarks.none { it.isBeside(landmarkAnchor) }
     val markerPoint = shape.singleLandmarkAnchor()?.takeIf { attractionContext }?.takeIf { !artKey.isNullOrBlank() }
     val markerDrawing = drawing?.takeIf { markerPoint != null }
     val language = LocalUiStrings.current.language
@@ -295,7 +299,11 @@ internal fun EntityGeometryMap(
                             val ink = labelStyle.color.copy(alpha = 0.8f)
                             if (kmPerDegree > 1.0) {
                                 val pxPerKm = (screen(lon + 1.0, lat).x - center.x) / kmPerDegree.toFloat()
-                                val steps = if (regional) listOf(500, 200, 100, 50) else listOf(200, 100, 50, 20, 10, 5, 2, 1)
+                                val steps = when {
+                                    regional -> listOf(500, 200, 100, 50)
+                                    alone -> listOf(200, 100, 50, 20, 10, 5, 2, 1)
+                                    else -> listOf(50, 20, 10, 5, 2, 1)
+                                }
                                 val km = steps.firstOrNull { it * pxPerKm <= 82.dp.toPx() }
                                 if (km != null) {
                                     val scaleText = labelMeasurer.measure("$km km", style = labelStyle)
