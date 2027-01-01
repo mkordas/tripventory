@@ -117,14 +117,9 @@ internal fun CountryProfileScreen(
     var reloadNonce by remember { mutableStateOf(0) }
 
     val savePassport: suspend (String) -> Unit = { iso ->
-        // Read before writing so a failed initial load cannot reset unrelated preferences.
-        val current = api.getTravellerSettings() ?: TravellerSettingsDto()
-        val next = (listOf(iso) + current.passportNationalities).distinct()
-        // The server truncates to five. Never silently evict a saved passport.
-        check(next.size <= 5)
-        val saved = api.updateTravellerSettings(current.copy(
-            passportNationalities = next, passportDeclined = false,
-        ))
+        // The server locks and changes only the passport preference. A
+        // contemporaneous settings write cannot be lost to a stale copy.
+        val saved = api.selectTravellerPassport(SelectTravellerPassportRequest(iso, legacyCurrency))
         traveller = saved.migrateLegacyCurrency(legacyCurrency)
     }
     LaunchedEffect(api, countryKey, reloadNonce, strings.language.code, legacyCurrency) {

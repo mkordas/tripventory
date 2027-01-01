@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-985",
+    "svgSha256": "684a8654e1e12405a128d71e1799d932a132070406c679a2c2547475f3591c14",
+    "placeSha256": "efae6d27e3523af9f8af30d67b83f3397bc8e3758b24eead5fc929dd5d3d6658",
+    "briefSha256": "ee3f8941678107ae2b9d884d3c94569e8481cc186467798a95fdd059342370f8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9be31fc856ff918a7894f47f8cfe0542f751a070891cdad0bb873a12c22f7253",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8316498316498316,
+        "nearestArtKey": "sight-lake-titicaca",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long curving basalt escarpment",
+            "steep grass-covered slopes",
+            "deep valleys"
+        ],
+        "notes": "Two high shoulders flank a long recessed basalt cliff. Steep grassy slopes descend from the wall into deep converging valley folds.",
+        "inputBinding": [
+            "684a8654e1e12405a128d71e1799d932a132070406c679a2c2547475f3591c14",
+            "efae6d27e3523af9f8af30d67b83f3397bc8e3758b24eead5fc929dd5d3d6658",
+            "ee3f8941678107ae2b9d884d3c94569e8481cc186467798a95fdd059342370f8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9be31fc856ff918a7894f47f8cfe0542f751a070891cdad0bb873a12c22f7253",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "limestone cave arch with stylized fossil-bearing rock fragment",
+                    "long curving basalt escarpment",
+                    "small golden rhinoceros artifact silhouette",
+                    "brick prison buildings",
+                    "small curved ostrich eggshell fragment with original simple geometric incision marks"
+                ],
+                "selectedCandidate": "long curving basalt escarpment",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "long curving basalt escarpment",
+                "inputBinding": [
+                    "684a8654e1e12405a128d71e1799d932a132070406c679a2c2547475f3591c14",
+                    "efae6d27e3523af9f8af30d67b83f3397bc8e3758b24eead5fc929dd5d3d6658",
+                    "ee3f8941678107ae2b9d884d3c94569e8481cc186467798a95fdd059342370f8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9be31fc856ff918a7894f47f8cfe0542f751a070891cdad0bb873a12c22f7253",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b0e5d312eb9b6bd48cf44de692979abbaef6443106569d92320226b5fff49de3"
+            }
+        ]
+    }
+}

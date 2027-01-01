@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-648",
+    "svgSha256": "2342684ed444c5ceba4df954b979e3b397e91c7d92fd025b872d71fdc6ab4448",
+    "placeSha256": "a7b7ae86e2befaec548f03591936416a2b594d165e6c19e88265c27064b6c212",
+    "briefSha256": "55c2440f21f5de103e1458e25723a8ed337563b9278bee032fdfc16af7116c79",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c1144a8f7a2b84070318f467a93e7af41668ad606b53005af53f5592fcb2acff",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8345323741007195,
+        "nearestArtKey": "unesco-1587",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square stone bell tower with four raised corners",
+            "split stair base",
+            "broken adjoining walls"
+        ],
+        "notes": "Three visible raised corners describe the square tower in perspective. A dark central division splits the spreading steps beside broken lower walls.",
+        "inputBinding": [
+            "2342684ed444c5ceba4df954b979e3b397e91c7d92fd025b872d71fdc6ab4448",
+            "a7b7ae86e2befaec548f03591936416a2b594d165e6c19e88265c27064b6c212",
+            "55c2440f21f5de103e1458e25723a8ed337563b9278bee032fdfc16af7116c79",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c1144a8f7a2b84070318f467a93e7af41668ad606b53005af53f5592fcb2acff",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "pedimented stone gateway",
+                    "tall brick smokestack",
+                    "undulating brick side wall",
+                    "square stone bell tower with four raised corners",
+                    "paired broken sandstone portal piers with projecting mouldings"
+                ],
+                "selectedCandidate": "square stone bell tower with four raised corners",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "square stone bell tower with four raised corners",
+                "inputBinding": [
+                    "2342684ed444c5ceba4df954b979e3b397e91c7d92fd025b872d71fdc6ab4448",
+                    "a7b7ae86e2befaec548f03591936416a2b594d165e6c19e88265c27064b6c212",
+                    "55c2440f21f5de103e1458e25723a8ed337563b9278bee032fdfc16af7116c79",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c1144a8f7a2b84070318f467a93e7af41668ad606b53005af53f5592fcb2acff",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "173dfcbc63f499216e1cb2c5dcd4ced2b6e3abea9fb3719a41cf14891f2afab3"
+            }
+        ]
+    }
+}

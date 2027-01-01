@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-982",
+  "placeSha256": "278ecb974beed6f54580c7a044afab496aad3eb76733d6d9c08b90598c692b4c",
+  "briefSha256": "30ebfebc4ca94b9b84b07a4f1ecb957e6910fa3e67fe91fe51bd8c087b5885a0",
+  "author": "Codex /root/west36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BE%D0%B1%D0%BE%D1%80_%D0%A0%D0%BE%D0%B6%D0%B4%D0%B5%D1%81%D1%82%D0%B2%D0%B0_%D0%9F%D1%80%D0%B5%D1%81%D0%B2%D1%8F%D1%82%D0%BE%D0%B9_%D0%91%D0%BE%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B8%D1%86%D1%8B%2C_%D0%A4%D0%B5%D1%80%D0%B0%D0%BF%D0%BE%D0%BD%D1%82%D0%BE%D0%B2%D0%BE.JPG",
+      "title": "Собор Рождества Пресвятой Богородицы, Ферапонтово.JPG",
+      "author": "Леонид ВлК",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Собор Рождества Пресвятой Богородицы, Ферапонтово.JPG — Леонид ВлК, CC BY-SA 4.0",
+      "features": [
+        "three rounded apses below shallow blind arches",
+        "slender single drum with a stepped silver cap",
+        "patterned horizontal frieze"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ferapontovo_September_2014.jpg",
+      "title": "Ferapontovo September 2014.jpg",
+      "author": "Сергей Свердлов",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ferapontovo September 2014.jpg — Сергей Свердлов, CC BY-SA 4.0",
+      "features": [
+        "slender single drum with a stepped silver cap"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

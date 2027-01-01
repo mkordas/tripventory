@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1245",
+  "placeSha256": "2fc3e678d8d263e1fe5198686ef118d70ebae7464b1fcd9aa06878f538cb27b0",
+  "briefSha256": "26a44132144047b84f7962407291fb2c3f6d5818874eb7dda632d78d9ceba927",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Mount_Titano_-_San_Marino.jpg",
+      "title": "View of Mount Titano - San Marino.jpg",
+      "author": "Commonists",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "View of Mount Titano - San Marino.jpg — Commonists, CC BY-SA 4.0",
+      "features": [
+        "tall square keep paired with a smaller tower",
+        "fortress walls stepping down left",
+        "sheer rocky drop at right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sanmarino5.jpg",
+      "title": "Sanmarino5.jpg",
+      "author": "Ricardo André Frantz (User:Tetraktys)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sanmarino5.jpg — Ricardo André Frantz (User:Tetraktys), CC BY-SA 3.0",
+      "features": [
+        "tall square keep paired with a smaller tower",
+        "sheer rocky drop at right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

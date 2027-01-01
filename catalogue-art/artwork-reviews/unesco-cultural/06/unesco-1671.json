@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1671",
+    "svgSha256": "05d3c2bfce5ef0ce283edb3c074278737d65e89bdf8d5a8aa6a8152dbf20868f",
+    "placeSha256": "2cfc10301e31a8f947b331fdb991b4bfd027cbf5ced4700965b1971a221595c9",
+    "briefSha256": "29c2a7c0dc881852151c8a59607c0f0fee17fda59db92b6a06e7b53c80ab1011",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "aa88992f5675037ebea59320b721af149aada6901307fa4390be56cd28a2b519",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6770428015564203,
+        "nearestArtKey": "unesco-15",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "white tapered shaft with a pointed gold finial",
+            "projecting collar above a panelled square base",
+            "low tiled roofs around the junction"
+        ],
+        "notes": "The white shaft tapers to a pointed gold finial above a projecting collar and square panelled base. Low tiled roofs flank the monument at the junction.",
+        "inputBinding": [
+            "05d3c2bfce5ef0ce283edb3c074278737d65e89bdf8d5a8aa6a8152dbf20868f",
+            "2cfc10301e31a8f947b331fdb991b4bfd027cbf5ced4700965b1971a221595c9",
+            "29c2a7c0dc881852151c8a59607c0f0fee17fda59db92b6a06e7b53c80ab1011",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "aa88992f5675037ebea59320b721af149aada6901307fa4390be56cd28a2b519",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "bell-shaped stupas with diamond perforations and tapering pinnacles",
+                    "elongated Stegodon molar with transverse ridges",
+                    "high pointed temple between two smaller spires",
+                    "broad rolling hillside of curving stepped rice terrace contours",
+                    "white tapered shaft with a pointed gold finial"
+                ],
+                "selectedCandidate": "white tapered shaft with a pointed gold finial",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "white tapered shaft with a pointed gold finial",
+                "inputBinding": [
+                    "05d3c2bfce5ef0ce283edb3c074278737d65e89bdf8d5a8aa6a8152dbf20868f",
+                    "2cfc10301e31a8f947b331fdb991b4bfd027cbf5ced4700965b1971a221595c9",
+                    "29c2a7c0dc881852151c8a59607c0f0fee17fda59db92b6a06e7b53c80ab1011",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "aa88992f5675037ebea59320b721af149aada6901307fa4390be56cd28a2b519",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "81b76bb0ea2b4397ce755c2e73a06fbc7ad28655cb6fab4ac2f91f4273bfd313"
+            }
+        ]
+    }
+}

@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1255",
+    "svgSha256": "9963d0666d0ec5bd55ccd88b644a03e8436b8adef876a5c878ca6a90c59f23d4",
+    "placeSha256": "72493d9504d6ff7c0bcf3e502a507d440d6c6bcbcc8413698278f5c420844479",
+    "briefSha256": "b43b3cfe18e9ea04fa5815012991d029925fdbdbd4121669248d69c8e267a7e4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "691cb54ab78e4d3c9fd1bbe79682f79713e1b710bf2f17af50823b72efb6483a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8436578171091446,
+        "nearestArtKey": "unesco-1750",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pale long-necked giraffe engraving",
+            "red sandstone face"
+        ],
+        "notes": "A pale giraffe with a long rising neck and small head spans the sloping red sandstone face.",
+        "inputBinding": [
+            "9963d0666d0ec5bd55ccd88b644a03e8436b8adef876a5c878ca6a90c59f23d4",
+            "72493d9504d6ff7c0bcf3e502a507d440d6c6bcbcc8413698278f5c420844479",
+            "b43b3cfe18e9ea04fa5815012991d029925fdbdbd4121669248d69c8e267a7e4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "691cb54ab78e4d3c9fd1bbe79682f79713e1b710bf2f17af50823b72efb6483a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "ǂKhomani Cultural Landscape",
+                    "Richtersveld Cultural and Botanical Landscape",
+                    "Twyfelfontein or /Ui-//aes",
+                    "Fossil Hominid Sites of South Africa",
+                    "Tsodilo"
+                ],
+                "selectedCandidate": "Twyfelfontein or /Ui-//aes",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Twyfelfontein or /Ui-//aes",
+                "inputBinding": [
+                    "9963d0666d0ec5bd55ccd88b644a03e8436b8adef876a5c878ca6a90c59f23d4",
+                    "72493d9504d6ff7c0bcf3e502a507d440d6c6bcbcc8413698278f5c420844479",
+                    "b43b3cfe18e9ea04fa5815012991d029925fdbdbd4121669248d69c8e267a7e4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "691cb54ab78e4d3c9fd1bbe79682f79713e1b710bf2f17af50823b72efb6483a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "48538c7ae2eb2aa27966ee9cc6e2900cf2c936ed1ef921eba6a6b8338cacd7b5"
+            }
+        ]
+    }
+}

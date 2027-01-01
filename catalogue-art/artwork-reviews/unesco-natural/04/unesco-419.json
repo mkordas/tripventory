@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-419",
+    "svgSha256": "c740aac91f8a018c6b7a3428533f76670e8711c9f8225384b8df92df761963e7",
+    "placeSha256": "2e9c956f6ef62702a4e14ae7cd80923eb3dc3f73a92a058e30d31d23d2aa644f",
+    "briefSha256": "94bc72b91855c9882d73cd2432bb7b7f3df24bb7640740a6713ec6a5c86a12cb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9c4286aef33a0cbcc33aa7234892fb44ade55e556e653c451b15618cda64d9ef",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.812987012987013,
+        "nearestArtKey": "unesco-170",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "flat-topped cliffs framing the narrow throat of Western Brook Pond",
+            "wooded lower slopes",
+            "stones emerging from still water"
+        ],
+        "notes": "Unequal flat cliffs and green lower slopes narrow to a deep central gap. Foreground stones interrupt horizontal reflections on the pond.",
+        "inputBinding": [
+            "c740aac91f8a018c6b7a3428533f76670e8711c9f8225384b8df92df761963e7",
+            "2e9c956f6ef62702a4e14ae7cd80923eb3dc3f73a92a058e30d31d23d2aa644f",
+            "94bc72b91855c9882d73cd2432bb7b7f3df24bb7640740a6713ec6a5c86a12cb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9c4286aef33a0cbcc33aa7234892fb44ade55e556e653c451b15618cda64d9ef",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "standing fossil lycopsid trunk embedded in the cliff",
+                    "spindle-shaped rangeomorph impression",
+                    "flat-topped cliffs framing the narrow throat of Western Brook Pond",
+                    "elongated Eusthenopteron foordi fossil",
+                    "curved fan of fossil ribs in broken stone"
+                ],
+                "selectedCandidate": "flat-topped cliffs framing the narrow throat of Western Brook Pond",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "flat-topped cliffs framing the narrow throat of Western Brook Pond",
+                "inputBinding": [
+                    "c740aac91f8a018c6b7a3428533f76670e8711c9f8225384b8df92df761963e7",
+                    "2e9c956f6ef62702a4e14ae7cd80923eb3dc3f73a92a058e30d31d23d2aa644f",
+                    "94bc72b91855c9882d73cd2432bb7b7f3df24bb7640740a6713ec6a5c86a12cb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9c4286aef33a0cbcc33aa7234892fb44ade55e556e653c451b15618cda64d9ef",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ae8a6d95dcb930c68edf5cd70c768de1d9eb07e099241cac508f3c4290b57b78"
+            }
+        ]
+    }
+}

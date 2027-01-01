@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-983",
+    "svgSha256": "7867ca70154c5c72f7a90b229f2e5683e6d01c2b7eb1b05259b9d4ed579c78ee",
+    "placeSha256": "c2e7438727a9b1ba3cc1df7c1be64a6433a93f4221cb3575f9a003fe3a5f267c",
+    "briefSha256": "88db313c24134208f59e6498923adf9d210225a3b2b33e7509ff1dd4cd39b9c9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a8391ae923a18ac379b3e6bf03d4e3a818f5b86d5d5d7dbd9e1b9b73ace228f7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.844632768361582,
+        "nearestArtKey": "unesco-886",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Tucker House with a pale hipped roof",
+            "dark shutters on white walls",
+            "street lantern at the corner"
+        ],
+        "notes": "The pale hipped roof turns around the two-storey corner. Dark upper shutters contrast with white walls behind the freestanding street lantern.",
+        "inputBinding": [
+            "7867ca70154c5c72f7a90b229f2e5683e6d01c2b7eb1b05259b9d4ed579c78ee",
+            "c2e7438727a9b1ba3cc1df7c1be64a6433a93f4221cb3575f9a003fe3a5f267c",
+            "88db313c24134208f59e6498923adf9d210225a3b2b33e7509ff1dd4cd39b9c9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a8391ae923a18ac379b3e6bf03d4e3a818f5b86d5d5d7dbd9e1b9b73ace228f7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "red brick Independence Hall facade",
+                    "stacked illuminated billboard rectangles",
+                    "crowned figure with seven-rayed crown and raised torch arm",
+                    "Tucker House with a pale hipped roof",
+                    "white neoclassical residence"
+                ],
+                "selectedCandidate": "Tucker House with a pale hipped roof",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Tucker House with a pale hipped roof",
+                "inputBinding": [
+                    "7867ca70154c5c72f7a90b229f2e5683e6d01c2b7eb1b05259b9d4ed579c78ee",
+                    "c2e7438727a9b1ba3cc1df7c1be64a6433a93f4221cb3575f9a003fe3a5f267c",
+                    "88db313c24134208f59e6498923adf9d210225a3b2b33e7509ff1dd4cd39b9c9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a8391ae923a18ac379b3e6bf03d4e3a818f5b86d5d5d7dbd9e1b9b73ace228f7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6645ca7ab57688dddc36455e6ddec568ce000fb9f3c90904117336cb47064f5f"
+            }
+        ]
+    }
+}

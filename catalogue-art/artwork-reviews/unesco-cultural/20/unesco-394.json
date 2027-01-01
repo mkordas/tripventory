@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-394",
+    "svgSha256": "10fcb39a318bf27a02d3ba2b4c9ac2873be5b1c2937bf4a110d26ceeabd8497e",
+    "placeSha256": "5d47644bbb1c22542a4794f38ff6d6c59868bfb63d18a24df2e57b9d0b570c4c",
+    "briefSha256": "479094d4d17cac4288b513df4ac0a1a6eed7eb909bb7263d6429b0ab888ca3b4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "960c3740d5b6275e5d2ff2af36e47796bff7b532cfb4078da27ca1be9e151287",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7493333333333333,
+        "nearestArtKey": "sight-valley-of-the-kings",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single high Rialto arch over the Grand Canal",
+            "paired climbing shop arcades and central portico",
+            "moored gondolas"
+        ],
+        "notes": "Two gondolas sit by posts at the left of the canal. A single high bridge arch supports two rising shop arcades meeting at an open pedimented portico.",
+        "inputBinding": [
+            "10fcb39a318bf27a02d3ba2b4c9ac2873be5b1c2937bf4a110d26ceeabd8497e",
+            "5d47644bbb1c22542a4794f38ff6d6c59868bfb63d18a24df2e57b9d0b570c4c",
+            "479094d4d17cac4288b513df4ac0a1a6eed7eb909bb7263d6429b0ab888ca3b4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "960c3740d5b6275e5d2ff2af36e47796bff7b532cfb4078da27ca1be9e151287",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Botanical Garden (Orto Botanico), Padua",
+                    "Padua’s fourteenth-century fresco cycles",
+                    "Venice and its Lagoon",
+                    "City of Vicenza and the Palladian Villas of the Veneto",
+                    "Doge's Palace"
+                ],
+                "selectedCandidate": "Venice and its Lagoon",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Venice and its Lagoon",
+                "inputBinding": [
+                    "10fcb39a318bf27a02d3ba2b4c9ac2873be5b1c2937bf4a110d26ceeabd8497e",
+                    "5d47644bbb1c22542a4794f38ff6d6c59868bfb63d18a24df2e57b9d0b570c4c",
+                    "479094d4d17cac4288b513df4ac0a1a6eed7eb909bb7263d6429b0ab888ca3b4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "960c3740d5b6275e5d2ff2af36e47796bff7b532cfb4078da27ca1be9e151287",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "316fae05e4a4677c6c7794edb1916a76e7d0523265c3c01c4bf7a6ba83dd8fdd"
+            }
+        ]
+    }
+}

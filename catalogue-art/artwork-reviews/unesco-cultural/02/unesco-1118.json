@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1118",
+    "svgSha256": "80087d71f0ec3dec0365c9aa59e87b016712bf589f06e5473fcd45ae5dcb8491",
+    "placeSha256": "c42377c097286e893350fe2f0432bd998fa55ac612a155201f39fc169e79c4bc",
+    "briefSha256": "17895334ee4a572a78ffa9afe00ff427ce44be645cedb4361c54fe374c7696bc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4c626363526268ab0207eb6ea1892b9c08dfd9624eb0283f893735911f8b4dae",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7561475409836066,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "narrow suspension footbridge",
+            "dense high forest",
+            "river edge"
+        ],
+        "notes": "Suspended rails converge over a narrow slatted deck into a break in the dense canopy. Strips of brown riverbank flank the crossing.",
+        "inputBinding": [
+            "80087d71f0ec3dec0365c9aa59e87b016712bf589f06e5473fcd45ae5dcb8491",
+            "c42377c097286e893350fe2f0432bd998fa55ac612a155201f39fc169e79c4bc",
+            "17895334ee4a572a78ffa9afe00ff427ce44be645cedb4361c54fe374c7696bc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4c626363526268ab0207eb6ea1892b9c08dfd9624eb0283f893735911f8b4dae",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Koutammakou, the Land of the Batammariba",
+                    "Sukur Cultural Landscape",
+                    "Osun-Osogbo Sacred Grove",
+                    "Royal Palaces of Abomey",
+                    "Forts and Castles, Volta, Greater Accra, Central and Western Regions"
+                ],
+                "selectedCandidate": "Osun-Osogbo Sacred Grove",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Osun-Osogbo Sacred Grove",
+                "inputBinding": [
+                    "80087d71f0ec3dec0365c9aa59e87b016712bf589f06e5473fcd45ae5dcb8491",
+                    "c42377c097286e893350fe2f0432bd998fa55ac612a155201f39fc169e79c4bc",
+                    "17895334ee4a572a78ffa9afe00ff427ce44be645cedb4361c54fe374c7696bc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4c626363526268ab0207eb6ea1892b9c08dfd9624eb0283f893735911f8b4dae",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "55cb97d06aa9428e5aed0d3e394eb8f10b840d57dc4f666784c9161cf6dc0a41"
+            }
+        ]
+    }
+}

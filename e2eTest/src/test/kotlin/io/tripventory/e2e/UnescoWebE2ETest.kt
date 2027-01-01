@@ -109,6 +109,15 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-dream-map-populated-phone")
     }
 
+    // Artwork arrives asynchronously. Pagination must preserve the exact member,
+    // and loading its illustration alone must never count as a page change.
+    private fun memberIdentity(row: Locator): Pattern {
+        val id = requireNotNull(row.getAttribute("id")).removeSuffix("-published")
+        // Playwright evaluates the pattern in JavaScript, which lacks Java's quote syntax.
+        require(id.matches(Regex("[a-z0-9-]+")))
+        return Pattern.compile("^${id}(?:-published)?$")
+    }
+
     private fun openCollectionDeepLink() {
         page.navigate("$webBaseUrl/#/explore/collections")
         waitForCollectionsAnchor(page)
@@ -138,7 +147,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             captureEvidence("collections-unesco-phone")
         }
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
-        val firstUnesco = requireNotNull(unescoRows.first().getAttribute("id"))
+        val firstUnesco = memberIdentity(unescoRows.first())
         val nextUnesco = page.locator("#world-set-more-unesco-heritage")
         // The DOM viewport resizes before Compose lays out its semantics tree.
         // Wait for the phone-width control before scrolling or sending a pointer click.
@@ -178,7 +187,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         }
         val personalFitLens = page.locator("#world-set-personal-fit-unesco-sights")
         assertThat(personalFitLens).isVisible()
-        val firstIconIdBefore = requireNotNull(iconRows.first().getAttribute("id"))
+        val firstIconIdBefore = memberIdentity(iconRows.first())
         val ratedIcon = iconRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         val scorePill = ratedIcon.locator("[id^=world-set-member-personal-fit-]")
         // The curated roster can arrive before its independently verified score snapshot.
@@ -363,7 +372,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("collections-members-phone")
         // Exercise the pager before resizing. A control can be within the browser viewport
         // but clipped by the Compose main list while the responsive layout is settling.
-        val firstPark = requireNotNull(rows.first().getAttribute("id"))
+        val firstPark = memberIdentity(rows.first())
         val nextMembers = page.locator("#collection-more-members")
         val previousMembers = page.locator("#collection-previous-members")
         nextMembers.clickComposeInMainList()
@@ -391,36 +400,56 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
         openCollectionDeepLink()
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
-        parks.clickComposeInMainList()
+        // The collection chooser follows an asynchronously painted shelf. A stale
+        // canvas coordinate can close the chooser by selecting a different set.
+        parks.scrollComposeInMainList(minimumStableMillis = 350L)
+        parks.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         parks.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        val selected = page.locator("#collection-picker")
+        assertThat(selected).containsText("National Parks & Nature Reserves")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
-        val firstPark = requireNotNull(rows.first().getAttribute("id"))
-        var rejected = false
+        assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest"))).hasCount(1)
+        val firstPark = memberIdentity(rows.first())
+        val nextMembers = page.locator("#collection-more-members")
+        val previousMembers = page.locator("#collection-previous-members")
+        var rejectedPath: String? = null
         var restarted = false
+        page.onResponse { response ->
+            if (response.status() == 200 && response.url().substringBefore("?") == rejectedPath &&
+                !response.url().contains("cursor=")) restarted = true
+        }
         page.route(Pattern.compile(".*/api/v1/collections/[^/]+/members[?].*")) { route ->
             val url = route.request().url()
-            if (!rejected && url.contains("cursor=")) {
-                rejected = true
+            if (rejectedPath == null && url.contains("cursor=")) {
+                rejectedPath = url.substringBefore("?")
                 route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
                     .setStatus(400).setContentType("application/problem+json")
                     .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                     .setBody("""{"status":400,"code":"bad_request","detail":"Bad request","reason":"cursor is stale: the collection changed, restart from the first page"}"""))
             } else {
-                if (rejected && !url.contains("cursor=")) restarted = true
                 route.resume()
             }
         }
-        page.locator("#collection-more-members").clickComposeInMainList()
+        nextMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        // Observe the actual successful restart response for the rejected collection,
+        // not just the request being issued while the old rows are still painted.
         page.waitForCondition { restarted }
+        assertThat(selected).containsText("National Parks & Nature Reserves")
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
+        assertThat(previousMembers).isDisabled()
+        assertThat(nextMembers).isEnabled()
         // The rejected request is deliberate; do not hide any other browser errors.
         consoleErrors.removeAll { it.contains("400") && it.contains("Failed to load resource") }
-        page.locator("#collection-more-members").clickComposeInMainList()
+        nextMembers.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(rows).hasCount(2)
-        page.locator("#collection-previous-members").clickComposeInMainList()
+        assertThat(rows.first()).not().hasAttribute("id", firstPark)
+        assertThat(nextMembers).isDisabled()
+        previousMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
+        assertThat(previousMembers).isDisabled()
     }
 
     @Test
@@ -470,6 +499,153 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("collections-visited-phone")
     }
 
+    /** The seeded airport sets load asynchronously and move the personal collection form. */
+    private fun awaitPersonalCollectionShelf() {
+        page.locator("#world-set-countries").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        page.locator("#world-set-airports-crown_jewels").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        assertThat(page.locator("#explore-sets-loading")).hasCount(0)
+        assertThat(page.locator("#explore-unesco-loading")).hasCount(0)
+    }
+
+    /** The actual Edit pill must be painted at the semantic bounds, not a stale shelf card. */
+    private fun hasCollectionEditInk(image: java.awt.image.BufferedImage): Boolean {
+        fun matches(rgb: Int, r: Int, g: Int, b: Int) =
+            kotlin.math.abs((rgb shr 16 and 255) - r) <= 5 &&
+                kotlin.math.abs((rgb shr 8 and 255) - g) <= 5 &&
+                kotlin.math.abs((rgb and 255) - b) <= 5
+        var fill = 0
+        var samples = 0
+        var iconInk = 0
+        var labelInk = 0
+        val iconRows = mutableSetOf<Int>()
+        val labelRows = mutableSetOf<Int>()
+        // FilledTonalButton uses secondaryContainer #293553 and onSecondaryContainer #DCE4FC.
+        // Require the separated pencil and label, not a few light pixels in a shelf card.
+        for (y in image.height / 4 until image.height * 3 / 4) {
+            for (x in image.width / 8 until image.width * 7 / 8) {
+                val rgb = image.getRGB(x, y)
+                // Hover state may blend the same ink into the container. Recognize only that bounded blend.
+                if ((0..12).any { a -> matches(rgb,
+                        41 + (220 - 41) * a / 100, 53 + (228 - 53) * a / 100, 83 + (252 - 83) * a / 100) }) fill++
+                if (matches(rgb, 220, 228, 252)) {
+                    if (x < image.width * 2 / 5) { iconInk++; iconRows.add(y) }
+                    else { labelInk++; labelRows.add(y) }
+                }
+                samples++
+            }
+        }
+        return samples > 0 && fill * 100 >= samples * 65 &&
+            iconInk >= 10 && iconRows.size >= 5 && labelInk >= 10 && labelRows.size >= 5
+    }
+
+    private fun clickCollectionEdit(browserBottomInset: Double = 0.0) {
+        awaitPersonalCollectionShelf()
+        val edit = page.locator("#collection-edit-members")
+        fun settle() = edit.scrollComposeInMainList(browserBottomInset = browserBottomInset,
+            minimumStableMillis = 350L, minimumTargetHeight = 47.5)
+        fun painted() = edit.requireStablePaintedBounds(browserBottomInset = browserBottomInset,
+            verticalInset = 0.0, minimumTargetHeight = 47.5, reframeOnShift = true,
+            paintReady = ::hasCollectionEditInk)
+        settle()
+        val initial = requireNotNull(edit.boundingBox())
+        val before = javax.imageio.ImageIO.read(page.screenshot(Page.ScreenshotOptions()
+            .setClip(initial.x, initial.y, initial.width, initial.height)).inputStream())
+        if (!hasCollectionEditInk(before)) {
+            edit.advancePaintedList(160.0)
+            settle()
+        }
+        // A physical pointer move can flush a delayed Canvas/semantic reflow. Seat
+        // the pointer without clicking and reacquire all painted bounds afterwards.
+        // Never retry a click; only repair the pre-click geometry.
+        repeat(3) {
+            val candidate = painted()
+            val x = candidate.x + candidate.width / 2.0
+            val y = candidate.y + candidate.height / 2.0
+            page.mouse().move(x, y)
+            val hovered = painted()
+            val hx = hovered.x + hovered.width / 2.0
+            val hy = hovered.y + hovered.height / 2.0
+            if (kotlin.math.abs(hx - x) < 1.0 && kotlin.math.abs(hy - y) < 1.0) {
+                check(edit.isEnabled() && edit.innerText() == "Edit") { "Collection Edit must be both enabled and painted" }
+                // A full actual viewport is valuable evidence if geometry still jumps. Recheck
+                // the same button in that frame and reread the semantic geometry before input.
+                val frame = page.screenshot(Page.ScreenshotOptions()
+                    .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0))
+                val image = javax.imageio.ImageIO.read(frame.inputStream())
+                val left = hovered.x.toInt(); val top = hovered.y.toInt()
+                val width = hovered.width.toInt(); val height = hovered.height.toInt()
+                val evidenceName = if (browserBottomInset > 0) "phone" else "wide"
+                java.nio.file.Files.write(artifactsDirectory().resolve(currentTestName)
+                    .resolve("collection-edit-before-$evidenceName-$it.png"), frame)
+                val latest = edit.boundingBox() ?: return@repeat
+                if (left < 0 || top < 0 || left + width > image.width || top + height > image.height ||
+                    !hasCollectionEditInk(image.getSubimage(left, top, width, height)) ||
+                    kotlin.math.abs(latest.x - hovered.x) >= 1.0 || kotlin.math.abs(latest.y - hovered.y) >= 1.0 ||
+                    kotlin.math.abs(latest.width - hovered.width) >= 1.0 || kotlin.math.abs(latest.height - hovered.height) >= 1.0) return@repeat
+                // Real physical pointer down/up, without a second implicit move.
+                page.mouse().down()
+                page.mouse().up()
+                return
+            }
+        }
+        error("Collection Edit moved after pointer seating; refusing to click a different painted control")
+    }
+
+    /** Confirm exact collection writes using real physical input, not a stale semantic target. */
+    private fun createCollectionByClick(): String {
+        val response = page.waitForResponse(
+            { it.request().method() == "POST" && it.url().endsWith("/api/v1/collections") },
+            { page.locator("#collection-create").clickCompose() },
+        )
+        assertEquals(201, response.status(), "Creating the collection must succeed")
+        return JsonParser.parseString(response.text()).asJsonObject.get("id").asString
+    }
+
+    private fun addCollectionMember(collectionId: String, name: String, id: String) {
+        page.fillCompose("Add a place", name)
+        val option = page.locator("#collection-add-$id")
+        assertThat(option).containsText(name)
+        // Both prior failures clicked a stable semantic rectangle over a different
+        // actual painted region. Scroll the real list, require the primary label
+        // ink in the option, then make one physical click and prove the exact write.
+        fun painted() = option.requirePaintedShelfAction(labelColor = 0x879CF3, scrollTowardShelf = 1.0)
+        // The implicit move in mouse.click may flush Canvas/semantics reflow.
+        // Seat the pointer before the mutation and verify geometry again.
+        fun seatPointer(): PaintBounds {
+            repeat(3) {
+                val candidate = painted()
+                val x = candidate.x + candidate.width / 2.0
+                val y = candidate.y + candidate.height / 2.0
+                page.mouse().move(x, y)
+                val hovered = painted()
+                val current = requireNotNull(option.boundingBox())
+                if (kotlin.math.abs(hovered.x + hovered.width / 2.0 - x) < 1.0 &&
+                    kotlin.math.abs(hovered.y + hovered.height / 2.0 - y) < 1.0 &&
+                    kotlin.math.abs(current.x - hovered.x) < 1.0 &&
+                    kotlin.math.abs(current.y - hovered.y) < 1.0 &&
+                    kotlin.math.abs(current.width - hovered.width) < 1.0 &&
+                    kotlin.math.abs(current.height - hovered.height) < 1.0) {
+                    check(option.isEnabled() && option.innerText().contains(name))
+                    return hovered
+                }
+            }
+            error("Collection add moved after pointer seating; refusing to click a different painted control")
+        }
+        seatPointer()
+        val response = page.waitForResponse(
+            { it.request().method() == "PUT" && it.url().endsWith("/api/v1/collections/$collectionId/members/$id") },
+            {
+                page.mouse().down()
+                page.mouse().up()
+            },
+        )
+        assertEquals(204, response.status(), "Adding the exact catalogue member must succeed")
+        option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        val member = page.locator("[id=collection-member-row-$id], [id=collection-member-row-$id-published]")
+        assertThat(member).hasCount(1)
+        assertThat(member).containsText(name)
+    }
+
     @Test
     @Tag("smoke")
     fun `personal collection only exposes removal in edit mode`() = withFailureArtifact {
@@ -477,22 +653,22 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Wait for the loaded catalogue and featured set before interacting with the canvas.
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
-        page.locator("#collection-new-toggle").clickComposeInMainList(minimumStableMillis = 350L)
+        awaitPersonalCollectionShelf()
+        val newCollection = page.locator("#collection-new-toggle")
+        newCollection.scrollComposeInMainList(minimumStableMillis = 350L)
+        // Catalogue shelves can still grow above the control. Require stable
+        // painted bounds and reframe before the single physical click.
+        newCollection.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Collection UI regression")
-        page.locator("#collection-create").clickCompose()
+        val collectionId = createCollectionByClick()
         assertThat(page.locator("#collection-place-search")).isEnabled()
-        page.fillCompose("Add a place", "Tower of London")
-        val option = page.locator("[id^=collection-add-]")
-            .filter(Locator.FilterOptions().setHasText("Tower of London")).first()
-        option.clickComposeAndDismiss()
+        addCollectionMember(collectionId, "Tower of London", "f768670e-331c-6173-191a-88ccdba683b6")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(1)
         val removes = page.locator("[id^=collection-remove-]")
         assertThat(removes).hasCount(0)
-        val edit = page.locator("#collection-edit-members")
-        edit.scrollComposeInMainList(minimumStableMillis = 350L)
-        edit.clickPaintedControl("main-scroll-list")
+        clickCollectionEdit()
         assertThat(removes).hasCount(1)
         assertThat(page.locator("#collection-edit-members")).containsText("Done")
         removes.first().scrollComposeIntoView()
@@ -506,9 +682,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(removes).hasCount(0)
         // Browser coordinates alone are insufficient after a resize/reload: the
         // main scroll viewport starts below fixed chrome. Use the actual list bounds.
-        page.locator("#collection-edit-members").clickComposeInMainList(
-            browserBottomInset = 112.0, minimumStableMillis = 350L,
-        )
+        clickCollectionEdit(browserBottomInset = 112.0)
         assertThat(removes).hasCount(1)
         assertThat(page.locator("#collection-edit-members")).containsText("Done")
         // Keep both the evidence and pointer target above fixed bottom navigation.
@@ -539,10 +713,15 @@ class UnescoWebE2ETest : WebE2ESupport() {
         openCollectionDeepLink()
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
-        page.locator("#collection-new-toggle").clickComposeInMainList(minimumStableMillis = 350L)
+        awaitPersonalCollectionShelf()
+        val newCollection = page.locator("#collection-new-toggle")
+        newCollection.scrollComposeInMainList(minimumStableMillis = 350L)
+        // Catalogue shelves can still grow above the control. Require stable
+        // painted bounds and reframe before the single physical click.
+        newCollection.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Spring city landmarks")
-        page.locator("#collection-create").clickCompose()
+        val collectionId = createCollectionByClick()
         val search = page.locator("#collection-place-search")
         assertThat(search).isEnabled()
         val rows = page.locator("[id^=collection-member-row-]")
@@ -551,14 +730,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             "Eiffel Tower" to "e2a21283-f9b7-26e7-864c-b426d39a2a7e",
         )
         places.forEachIndexed { index, (name, id) ->
-            page.fillCompose("Add a place", name)
-            val option = page.locator("#collection-add-$id")
-            assertThat(option).containsText(name)
-            option.scrollComposeInMainList(minimumStableMillis = 350L)
-            // Deferred catalogue shelves can grow above the search result after its
-            // first stable layout; reframe the actual painted row before the sole click.
-            option.clickPaintedControl("main-scroll-list", reframeOnShift = true)
-            option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            addCollectionMember(collectionId, name, id)
             assertThat(rows).hasCount(index + 1)
         }
         val strip = page.locator("#collection-timing-strip")

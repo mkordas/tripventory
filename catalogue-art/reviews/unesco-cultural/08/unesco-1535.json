@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1535",
+  "placeSha256": "53e10ab885aa169b2021d107a1be7c11138f823578af13c0644a755019634921",
+  "briefSha256": "bd612c71d66c0df789982d932904b456dd45583216ab6e41bf6fb04670ed25b3",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1535-001",
+    "rationale": "Okinoshima (1535-001) — Broken stone shows through the forest high on the seaward face."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Okinoshima_viewing_02.jpg",
+      "title": "Okinoshima viewing 02.jpg",
+      "author": "Indiana jo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Okinoshima viewing 02.jpg — Indiana jo, CC BY-SA 4.0",
+      "features": [
+        "wooded island rising gradually to an off-centre crest",
+        "abrupt pale rock ribs at the steep end",
+        "open sea"
+      ],
+      "representativeComponent": "Okinoshima (1535-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1535-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Okinoshima_small_island_%26_rocks_03.jpg",
+      "title": "Okinoshima small island & rocks 03.jpg",
+      "author": "Indiana jo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Okinoshima small island & rocks 03.jpg — Indiana jo, CC BY-SA 4.0",
+      "features": [
+        "abrupt pale rock ribs at the steep end",
+        "open sea"
+      ],
+      "representativeComponent": "Okinoshima (1535-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1535-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Okinoshima_%26_Koyazima.JPG",
+      "title": "Okinoshima & Koyazima.JPG",
+      "author": "Indiana jo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Okinoshima & Koyazima.JPG — Indiana jo, CC BY-SA 4.0",
+      "features": [
+        "wooded island rising gradually to an off-centre crest",
+        "open sea"
+      ],
+      "representativeComponent": "Okinoshima (1535-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1535-001"
+    }
+  ]
+}

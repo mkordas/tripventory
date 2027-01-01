@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1400",
+  "placeSha256": "ad9f3833c6ea4f6056ff568016a7b76b0809d322551d35bb7bb6d1f6cb65874f",
+  "briefSha256": "95d211525975cff239da9f34655aea62cf1b99b2eb61124dfc80018f4bb4d979",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ounianga_Lakes_from_ISS.jpg",
+      "title": "Ounianga Lakes from ISS.jpg",
+      "author": "NASA",
+      "licence": "Public Domain",
+      "attribution": "Ounianga Lakes from ISS.jpg — NASA, Public Domain",
+      "features": [
+        "desert lakes split into long narrow fingers",
+        "parallel sand dunes entering the water",
+        "wide central pool beside smaller basins"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ounianga_Serir.jpg",
+      "title": "Ounianga Serir.jpg",
+      "author": "Jacques Taberlet",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ounianga Serir.jpg — Jacques Taberlet, CC BY-SA 3.0",
+      "features": [
+        "parallel sand dunes entering the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-514",
+  "placeSha256": "a6d980b28768d8a248c1a00bcd36e1605515a1af2c17b0bfba1b817489df42c9",
+  "briefSha256": "e05ec89970d0361a04aa167661cf47ccfe96443235b881a022ccafa4afa447d7",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "514-004",
+    "rationale": "Skara Brae (514-004), House 1 — The dresser remains legible as household furniture inside the roofless stone room."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Skara_Brae_house_1_5.jpg",
+      "title": "Skara Brae house 1 5.jpg",
+      "author": "Wknight94",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Skara Brae house 1 5.jpg — Wknight94, CC BY-SA 3.0",
+      "features": [
+        "freestanding slab dresser against the inner wall",
+        "curving dry stone enclosure",
+        "turf rim around the open room"
+      ],
+      "representativeComponent": "Skara Brae (514-004), House 1",
+      "componentScope": "COMPONENT",
+      "componentRef": "514-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2018_07_12_Schottland_%2894%29.jpg",
+      "title": "2018 07 12 Schottland (94).jpg",
+      "author": "Bewahrerderwerte",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2018 07 12 Schottland (94).jpg — Bewahrerderwerte, CC BY-SA 4.0",
+      "features": [
+        "curving dry stone enclosure",
+        "turf rim around the open room"
+      ],
+      "representativeComponent": "Skara Brae (514-004), House 1",
+      "componentScope": "COMPONENT",
+      "componentRef": "514-004"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1094",
+    "svgSha256": "f640363c8b9ccd0695f633d443b037ba6912a7067d7e428a1965653b2d973f91",
+    "placeSha256": "57e662b8d78728930565623d119b4eff50497022b37167573c6364a07d7ad8d5",
+    "briefSha256": "767f98e707aa474c466e06f916646e670cad4f088205eaeb6543e6e4fef3b339",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cae8d9e3d4ac4a856881705f6c5ae012d64ace26d1b10cc8ccea3a1d0d08a266",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8311345646437994,
+        "nearestArtKey": "unesco-1501",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rounded beehive sandstone domes",
+            "alternating dark and orange strata",
+            "narrow clefts between towers"
+        ],
+        "notes": "Orange and very dark layers wrap two rounded beehive domes separated by a narrow shaded cleft.",
+        "inputBinding": [
+            "f640363c8b9ccd0695f633d443b037ba6912a7067d7e428a1965653b2d973f91",
+            "57e662b8d78728930565623d119b4eff50497022b37167573c6364a07d7ad8d5",
+            "767f98e707aa474c466e06f916646e670cad4f088205eaeb6543e6e4fef3b339",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cae8d9e3d4ac4a856881705f6c5ae012d64ace26d1b10cc8ccea3a1d0d08a266",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wet Tropics of Queensland",
+                    "Kakadu National Park",
+                    "Ningaloo Coast",
+                    "Purnululu National Park",
+                    "Shark Bay, Western Australia"
+                ],
+                "selectedCandidate": "Purnululu National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Purnululu National Park",
+                "inputBinding": [
+                    "f640363c8b9ccd0695f633d443b037ba6912a7067d7e428a1965653b2d973f91",
+                    "57e662b8d78728930565623d119b4eff50497022b37167573c6364a07d7ad8d5",
+                    "767f98e707aa474c466e06f916646e670cad4f088205eaeb6543e6e4fef3b339",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cae8d9e3d4ac4a856881705f6c5ae012d64ace26d1b10cc8ccea3a1d0d08a266",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ea9464212035e7b1c4fd2a633dabbdaadf4eef57de131147c40f3a17d34a4547"
+            }
+        ]
+    }
+}

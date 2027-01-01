@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-785",
+  "placeSha256": "8b91fab7954732c0a372b4907cca8ee101c8e9233f029ecce17623181047a7ca",
+  "briefSha256": "7a98ee4ed03a839cd28879704d8793f449c0875367a7d9bbea7ab44dcb43709d",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Breitenstein_-_Semmeringbahn%2C_Viadukt_Kalte_Rinne.JPG",
+      "title": "Breitenstein - Semmeringbahn, Viadukt Kalte Rinne.JPG",
+      "author": "C.Stadler/Bwag",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Breitenstein - Semmeringbahn, Viadukt Kalte Rinne.JPG — C.Stadler/Bwag, CC BY-SA 4.0",
+      "features": [
+        "curving railway deck on a long tier of round arches",
+        "shorter lower arcade in the deep span",
+        "wooded valley slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2020-05-24_Kalte_Rinne_Viaduct.jpg",
+      "title": "2020-05-24 Kalte Rinne Viaduct.jpg",
+      "author": "Rosso Robot",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2020-05-24 Kalte Rinne Viaduct.jpg — Rosso Robot, CC BY-SA 4.0",
+      "features": [
+        "curving railway deck on a long tier of round arches",
+        "wooded valley slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Doppel_Bogen_Viadukt_Semmeringbahn_Austria_-_panoramio.jpg",
+      "title": "Doppel Bogen Viadukt Semmeringbahn Austria - panoramio.jpg",
+      "author": "Hiroki Ogawa",
+      "licence": "CC BY 3.0",
+      "attribution": "Doppel Bogen Viadukt Semmeringbahn Austria - panoramio.jpg — Hiroki Ogawa, CC BY 3.0",
+      "features": [
+        "shorter lower arcade in the deep span",
+        "wooded valley slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

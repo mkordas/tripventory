@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-260",
+  "placeSha256": "44d96e5d3f71f6a6a234e3414f210d7f90d0ffe8c4132753d7457102c48628bd",
+  "briefSha256": "da0483bbf96276280ca999c31dd30e6abd9b33fd03613e54762daed5d4273797",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sangay2.jpg",
+      "title": "Sangay2.jpg",
+      "author": "Albert Backer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sangay2.jpg — Albert Backer, CC BY-SA 3.0",
+      "features": [
+        "steep snow-capped volcanic cone",
+        "radial dark channels across the snow",
+        "cloud belt above wooded slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sangay_peak.jpg",
+      "title": "Sangay peak.jpg",
+      "author": "USGS",
+      "licence": "Public Domain",
+      "attribution": "Sangay peak.jpg — USGS, Public Domain",
+      "features": [
+        "steep snow-capped volcanic cone",
+        "radial dark channels across the snow"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

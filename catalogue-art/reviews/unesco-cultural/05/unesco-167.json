@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-167",
+  "placeSha256": "d8d012c80f3a9f69cf9f150bdc678f7964cba7c9c7b9e917f8c471e98e659728",
+  "briefSha256": "6dd30697479de7227404e8780f929dc5f676e3b154a9568d2c085864ff4e9ba8",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lake_Mungo_lunette.jpg",
+      "title": "Lake Mungo lunette.jpg",
+      "author": "Rueparadis",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lake Mungo lunette.jpg — Rueparadis, CC BY-SA 4.0",
+      "features": [
+        "pale flat-capped clay remnants",
+        "deep vertical fluting",
+        "dry branching gullies"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Red_Top_Lookout%2C_2_Oct_2024.jpg",
+      "title": "Red Top Lookout, 2 Oct 2024.jpg",
+      "author": "MrActiniuM",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Red Top Lookout, 2 Oct 2024.jpg — MrActiniuM, CC BY-SA 4.0",
+      "features": [
+        "pale flat-capped clay remnants",
+        "deep vertical fluting",
+        "dry branching gullies"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kelliejane_Mungo_Lunettes.jpg",
+      "title": "Kelliejane Mungo Lunettes.jpg",
+      "author": "Kelliejane",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kelliejane Mungo Lunettes.jpg — Kelliejane, CC BY-SA 4.0",
+      "features": [
+        "deep vertical fluting",
+        "dry branching gullies"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

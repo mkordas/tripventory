@@ -1,43 +1,43 @@
 # Living Atlas place-art registry shard unesco-cultural/11 (TV-812; ticket TV-855).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-948	948	unesco-cultural/11	false	BRIEFED		
-unesco-949	949	unesco-cultural/11	false	BRIEFED		
-unesco-1438	1438	unesco-cultural/11	false	BRIEFED		
-unesco-1732	1732	unesco-cultural/11	false	BRIEFED		
-unesco-1280	1280	unesco-cultural/11	false	BRIEFED		
-unesco-570	570	unesco-cultural/11	false	BRIEFED		
-unesco-569	569	unesco-cultural/11	false	BRIEFED		
-unesco-99	99	unesco-cultural/11	false	BRIEFED		
-unesco-1160	1160	unesco-cultural/11	false	BRIEFED		
-unesco-1011	1011	unesco-cultural/11	false	BRIEFED		
-unesco-777	777	unesco-cultural/11	false	BRIEFED		
-unesco-960	960	unesco-cultural/11	false	BRIEFED		
-unesco-931	931	unesco-cultural/11	false	BRIEFED		
-unesco-772	772	unesco-cultural/11	false	BRIEFED		
-unesco-1608	1608	unesco-cultural/11	false	BRIEFED		
-unesco-806	806	unesco-cultural/11	false	BRIEFED		
-unesco-784	784	unesco-cultural/11	false	BRIEFED		
-unesco-1033	1033	unesco-cultural/11	false	BRIEFED		
+unesco-948	948	unesco-cultural/11	false	REVIEWED	acf3bb1b431cd968904523879ce21ad86973137e65dad17ed4cce174c1ff80b5	
+unesco-949	949	unesco-cultural/11	false	REVIEWED	5575263abf57cbe8d57b6f73a16c06f5e69eda3c148bc023736e3a1b8b50fd0d	
+unesco-1438	1438	unesco-cultural/11	false	REVIEWED	b04dc40cfe3612e9ddd85749e5ea744ea58e93efd18c4871ee18855cbfd24916	
+unesco-1732	1732	unesco-cultural/11	false	REVIEWED	cb0e33cd2872687770dd28e60d63fcf8c25bf8dea276604484d1c86de4e951d7	
+unesco-1280	1280	unesco-cultural/11	false	REVIEWED	c20532fa4fffdbfd894e4f460f6c1bd8f67f42ea6fa47c1c580dbb136aa95a0e	
+unesco-570	570	unesco-cultural/11	false	REVIEWED	1d062aa5f4b935b37f5a38f2cd8281bf8e3a4bb12cd28b2a638653c705164d70	
+unesco-569	569	unesco-cultural/11	false	REVIEWED	6e36b6950a777cf98c7fe52ced00e386e3c4355a2333e7183cc4003321f811c3	
+unesco-99	99	unesco-cultural/11	false	REVIEWED	e95940d9f340d3b4600ef9033f627fad9ea95f44728969434f9daba796fced85	
+unesco-1160	1160	unesco-cultural/11	false	REVIEWED	b4991c63e99355ea98a29b46de7a6cf4dd20a641448fa6d605ef8e513c468392	
+unesco-1011	1011	unesco-cultural/11	false	REVIEWED	8934d4fb525e16e264d8e9fe45361ac64ab5e075d56a5158a7cb15b863c619b8	
+unesco-777	777	unesco-cultural/11	false	REVIEWED	8d955860a95c7da4e9d230b02c37a1c0e15669e36a266ca8add54609f2351753	
+unesco-960	960	unesco-cultural/11	false	REVIEWED	902d14f1b7ce6d8e0b427c30a9acb80eaec435c286b54a0db953cae4f06bc911	
+unesco-931	931	unesco-cultural/11	false	REVIEWED	1d3445a6a83459abbda81ba7356c1c939f95f2d99754e90488005a2bc0cdb4eb	
+unesco-772	772	unesco-cultural/11	false	REVIEWED	92d6e7ce113f3ec4db30d3465f21999b59603838f52ff41845fe5591c8c13a96	
+unesco-1608	1608	unesco-cultural/11	false	REVIEWED	fa787d28755c8dcded18a0bef03d26ef55f13fd218d62edf3d00757e0ae234c5	
+unesco-806	806	unesco-cultural/11	false	REVIEWED	3f3757d94a714bd41bcd395832353342143af555d7df7e846b07368644433c26	
+unesco-784	784	unesco-cultural/11	false	REVIEWED	00c26408fdca7639f95eee7f0dcd2c25a4c458349e21e7609947a735fe65a1f7	
+unesco-1033	1033	unesco-cultural/11	false	REVIEWED	47b31aeb22921e433213b07a9bdcc42c34958438bf06307704c92ab763ee9670	
 unesco-1363	1363	unesco-cultural/11	true	REVIEWED	2a1cad11248e456973c960cd20770b3e4d454f2dc23825cb7a7cec3f93d84042	
-sight-schonbrunn	schonbrunn	unesco-cultural/11	true	BRIEFED		
-unesco-785	785	unesco-cultural/11	false	BRIEFED		
-unesco-1613	1613	unesco-cultural/11	false	BRIEFED		
-unesco-970	970	unesco-cultural/11	false	BRIEFED		
-unesco-1696	1696	unesco-cultural/11	false	BRIEFED		
-unesco-1076	1076	unesco-cultural/11	false	BRIEFED		
-unesco-1549	1549	unesco-cultural/11	false	BRIEFED		
-unesco-958	958	unesco-cultural/11	false	BRIEFED		
-unesco-943	943	unesco-cultural/11	false	BRIEFED		
-unesco-1555	1555	unesco-cultural/11	false	BRIEFED		
-unesco-855	855	unesco-cultural/11	false	BRIEFED		
-unesco-1567	1567	unesco-cultural/11	false	BRIEFED		
-unesco-996	996	unesco-cultural/11	false	BRIEFED		
-unesco-857	857	unesco-cultural/11	false	BRIEFED		
-unesco-1344	1344	unesco-cultural/11	false	BRIEFED		
-unesco-1005	1005	unesco-cultural/11	false	BRIEFED		
-unesco-1006	1006	unesco-cultural/11	false	BRIEFED		
-unesco-1009	1009	unesco-cultural/11	false	BRIEFED		
-unesco-1185	1185	unesco-cultural/11	false	BRIEFED		
-unesco-1298	1298	unesco-cultural/11	false	BRIEFED		
-unesco-856	856	unesco-cultural/11	false	BRIEFED		
+sight-schonbrunn	schonbrunn	unesco-cultural/11	true	REVIEWED	1194213d7ee567b217d38357117089f5bb89c503fc808f431daec81cb7f35c95	
+unesco-785	785	unesco-cultural/11	false	REVIEWED	e767734489b2ea8ea84d9b6cbfdd28443199ff2d5b61021bb5fa4d755ccb10d8	
+unesco-1613	1613	unesco-cultural/11	false	REVIEWED	285e73d1396f22828e95e7eadac94176ec549a9c1a59566b6d861e878e6b94dc	
+unesco-970	970	unesco-cultural/11	false	REVIEWED	02035e4aceedb14265e6834e49bd9a9c8e3f9c1bd8ae407af95735bcbcaf5c8d	
+unesco-1696	1696	unesco-cultural/11	false	REVIEWED	63d33cd30cd70413d1cc57654e96127b22e58118137fbc79cf873173d4812e7b	
+unesco-1076	1076	unesco-cultural/11	false	REVIEWED	f81dd3edb5bad40924889c62840560d9bf59601d632fa54dc11be2210f3e9f64	
+unesco-1549	1549	unesco-cultural/11	false	REVIEWED	e6379f82ca83e3c5cad021ef484de14a94c9a6c9c58ce6956f137881d1c8fe94	
+unesco-958	958	unesco-cultural/11	false	REVIEWED	1f53dfec9b8e68493172e1e022df2355ab2f954bd26f6f1c648eb6d40f81f535	
+unesco-943	943	unesco-cultural/11	false	REVIEWED	7b59e88438a1048f412d59dbbb599225dc4e3331d981b28ac9cfa05300e28be6	
+unesco-1555	1555	unesco-cultural/11	false	REVIEWED	ccdd535a05382d646a7c2cbbde9519b770c09a45a8c189ba70362a77f5816def	
+unesco-855	855	unesco-cultural/11	false	REVIEWED	a02eb07748bc8a70129870e3bf1274db8a010d324d1e651ae59023244b516efa	
+unesco-1567	1567	unesco-cultural/11	false	REVIEWED	297d6c175b2970119bd3433e29b173ddba65cf8bd1b977baa5b82f7427dfe20a	
+unesco-996	996	unesco-cultural/11	false	REVIEWED	ed196e30978198caa580037f8a6434c77e1bd3f50b714fd191b3026ca59867cb	
+unesco-857	857	unesco-cultural/11	false	REVIEWED	2837838ab9d2d85c5b539b912f9083395cb6b267c2d92d602c347e9c0a43f858	
+unesco-1344	1344	unesco-cultural/11	false	REVIEWED	ed7fb6be7ac2aac1288f087c9f91a10a90be153363fb7f86226d48a8303654e0	
+unesco-1005	1005	unesco-cultural/11	false	REVIEWED	9e27a0872a9f0746ec55a0dccb73eba75768ad97a81ab6ac25ed143d6c627b03	
+unesco-1006	1006	unesco-cultural/11	false	REVIEWED	8f6c101304d169562433b6b6c62175974ae7ac159f6a4352a133fda2e7be8e1f	
+unesco-1009	1009	unesco-cultural/11	false	REVIEWED	d98c1d3659ed10afe1129108e3e27c47091792c1a98fe7fccf14cef16ef9f7c8	
+unesco-1185	1185	unesco-cultural/11	false	REVIEWED	113c7a5bb9f286d9440698d77f5411a035f3159993b9a02dc60c473d5e7ce67d	
+unesco-1298	1298	unesco-cultural/11	false	REVIEWED	5b36fc499a1960c428089577fa14800546d609f11fe6bc8737ba2bff16f30d56	
+unesco-856	856	unesco-cultural/11	false	REVIEWED	20b9a1ccef93c7e6b488cda5dc57238d3af1b4ebcbb4e96c007e37c21fad50cf	

@@ -1,42 +1,42 @@
 # Living Atlas place-art registry shard unesco-cultural/23 (TV-812; ticket TV-876).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-558	558	unesco-cultural/23	false	BRIEFED		
-unesco-1519	1519	unesco-cultural/23	false	BRIEFED		
-unesco-1518	1518	unesco-cultural/23	false	BRIEFED		
-unesco-849	849	unesco-cultural/23	false	BRIEFED		
-unesco-1622	1622	unesco-cultural/23	false	BRIEFED		
-unesco-1452	1452	unesco-cultural/23	false	BRIEFED		
-sight-cappadocia-fairy-chimneys	cappadocia-fairy-chimneys	unesco-cultural/23	true	BRIEFED		
-unesco-614	614	unesco-cultural/23	false	BRIEFED		
-unesco-1488	1488	unesco-cultural/23	false	BRIEFED		
-sight-ephesus	ephesus	unesco-cultural/23	true	BRIEFED		
-unesco-1669	1669	unesco-cultural/23	false	BRIEFED		
-unesco-358	358	unesco-cultural/23	false	BRIEFED		
-unesco-1572	1572	unesco-cultural/23	false	BRIEFED		
-sight-hagia-sophia	hagia-sophia	unesco-cultural/23	true	BRIEFED		
-unesco-377	377	unesco-cultural/23	false	BRIEFED		
-unesco-485	485	unesco-cultural/23	false	BRIEFED		
-unesco-448	448	unesco-cultural/23	false	BRIEFED		
-unesco-1405	1405	unesco-cultural/23	false	BRIEFED		
-unesco-1457	1457	unesco-cultural/23	false	BRIEFED		
-unesco-1731	1731	unesco-cultural/23	false	BRIEFED		
-unesco-1366	1366	unesco-cultural/23	false	BRIEFED		
-unesco-1694	1694	unesco-cultural/23	false	BRIEFED		
-unesco-484	484	unesco-cultural/23	false	BRIEFED		
-unesco-1411	1411	unesco-cultural/23	false	BRIEFED		
-unesco-527	527	unesco-cultural/23	false	BRIEFED		
-unesco-865	865	unesco-cultural/23	false	BRIEFED		
-unesco-1330	1330	unesco-cultural/23	false	BRIEFED		
-unesco-1703	1703	unesco-cultural/23	false	BRIEFED		
-unesco-198	198	unesco-cultural/23	false	BRIEFED		
-unesco-353	353	unesco-cultural/23	false	BRIEFED		
-unesco-1689	1689	unesco-cultural/23	false	BRIEFED		
-unesco-78	78	unesco-cultural/23	false	BRIEFED		
-unesco-27	27	unesco-cultural/23	false	BRIEFED		
-unesco-442	442	unesco-cultural/23	false	BRIEFED		
-unesco-1435	1435	unesco-cultural/23	false	BRIEFED		
-unesco-1326	1326	unesco-cultural/23	false	BRIEFED		
-unesco-1466	1466	unesco-cultural/23	false	BRIEFED		
-sight-statue-of-liberty	statue-of-liberty	unesco-cultural/23	true	BRIEFED		
-unesco-492	492	unesco-cultural/23	false	BRIEFED		
+unesco-558	558	unesco-cultural/23	false	REVIEWED	569da2ae58ba7c02c7dc0958408d596829a5bcaeb5632196445d498654883e1e	
+unesco-1519	1519	unesco-cultural/23	false	REVIEWED	6e7d442b60cb4225e58ee72760c7dd5740feb736b4ceb5f6391e2c59f47d7c93	
+unesco-1518	1518	unesco-cultural/23	false	REVIEWED	7c4739e32a9d7358edd9169f2a8f5fe0dd3479c1d15f202ada86153048e3af7e	
+unesco-849	849	unesco-cultural/23	false	REVIEWED	635643e49e2964c5cedc6f956d4cb798b757f3e4b42a8c82f740790d762192c8	
+unesco-1622	1622	unesco-cultural/23	false	REVIEWED	990436c8a1d45fd317f311f873ec6a046501296b5b5ab63dd6a6fb6ea2812ae9	
+unesco-1452	1452	unesco-cultural/23	false	REVIEWED	8cc01c029be724dac18f513a64c4aa4588d3292001959cf90585b20ac1285dad	
+sight-cappadocia-fairy-chimneys	cappadocia-fairy-chimneys	unesco-cultural/23	true	REVIEWED	9df19666258b15d05eb7b4d66850f0a92d5e5832e5bc7eea797cc65080d5fda2	
+unesco-614	614	unesco-cultural/23	false	REVIEWED	589d89edcc9870d35bb77c6a83d2322a28f587cb1f07a72263fbee320c92b99a	
+unesco-1488	1488	unesco-cultural/23	false	REVIEWED	3db952d9803b1db48b9ed410f6b630d8f773a6287ab1f0b71b57c1b5e722e9d6	
+sight-ephesus	ephesus	unesco-cultural/23	true	REVIEWED	fbf9047b04a0bd721bbbce3e9fdf6b4319078161d64284662f93c55b9e009b69	
+unesco-1669	1669	unesco-cultural/23	false	REVIEWED	0f954ed04c4004579287f2d2a334ffd869ae6e201ef3dbb76184e1369843cdf3	
+unesco-358	358	unesco-cultural/23	false	REVIEWED	0d7d0a8617f9c1824ac0a53d03b3b4068b12173b40758ba02d6b502389d80e4e	
+unesco-1572	1572	unesco-cultural/23	false	REVIEWED	10664068c673e95d6c9992f5cbea633dc193a949148a844d9d13063c8234e971	
+sight-hagia-sophia	hagia-sophia	unesco-cultural/23	true	REVIEWED	70e7b225d862431af9d0d0cdfbdfdd8b8d51851942e7442d3fa6604e75879af6	
+unesco-377	377	unesco-cultural/23	false	REVIEWED	71733879bc60e273fd7a227db46f493f938d83b8bc7a118649a5e336582685e6	
+unesco-485	485	unesco-cultural/23	false	REVIEWED	3c586443ef6e63e2edbfdb7e03aa08e22670c9baa7f1524bb567a5028c519f02	
+unesco-448	448	unesco-cultural/23	false	REVIEWED	c545a4a5aedcee7c208732d7ad6c4fcda0a2133f9cf33b92b78397d961172df5	
+unesco-1405	1405	unesco-cultural/23	false	REVIEWED	4cec1410d724ea92a90d368e60e75d497fe75d913589db5fda3d803a7d48b615	
+unesco-1457	1457	unesco-cultural/23	false	REVIEWED	dfaa4aac5982545d9e3b9abf20618892b33f0c1374de5fab9915745a8a24b648	
+unesco-1731	1731	unesco-cultural/23	false	REVIEWED	386482ae84a78ffb180ebd81e5106a21d7610ffbc7174fd5e7cc12f8ab19831d	
+unesco-1366	1366	unesco-cultural/23	false	REVIEWED	a194b4ccd577561800d1803c1bbb4b88f480abb08394f09863f44583502a9b42	
+unesco-1694	1694	unesco-cultural/23	false	REVIEWED	50ff5161187603f1f67420d71a387aa4e96e70297fca25cbdd0936c944be7072	
+unesco-484	484	unesco-cultural/23	false	REVIEWED	e775cf04810aa7c1e5f1a0a65bda53050e503dfb640dd87ea11f374e766dcfbd	
+unesco-1411	1411	unesco-cultural/23	false	REVIEWED	ff1095dcb3b9813a1febfdd63dbba8280e0b9e065051255d95af71975c1f1220	
+unesco-527	527	unesco-cultural/23	false	REVIEWED	34a05b0c7f501db5f9fc890c740e47e7426590d414d49b6eae55520f1e6a1631	
+unesco-865	865	unesco-cultural/23	false	REVIEWED	3b60b2e85777a14c6da2d48f5daba5832c19748739dc9a7a770b21e53d1f8dc6	
+unesco-1330	1330	unesco-cultural/23	false	REVIEWED	5f168e1fcf0bacafd1a4054de0ed715d852588e536edeff7194c8e94b73524a5	
+unesco-1703	1703	unesco-cultural/23	false	REVIEWED	06dbcd5ba9dcbdf61e722360e566f677c14cbfee8719b987eac89f7e609624a3	
+unesco-198	198	unesco-cultural/23	false	REVIEWED	873d4defdacbec186f78680af712243d51b851d243a1dd09e2f237e36f071e0f	
+unesco-353	353	unesco-cultural/23	false	REVIEWED	4494997d47a6d314b3b02c5f949d3e54c3ec78a97e03888bf292fb87c0f0aa62	
+unesco-1689	1689	unesco-cultural/23	false	REVIEWED	1f8276924654f05a28f4771b8af1bf937c57dc5f363df699fcccd89cdf6a4183	
+unesco-78	78	unesco-cultural/23	false	REVIEWED	813d30378281c6c71bb1471211e5e0f07247b0a4669718c394065d2331dfe2a1	
+unesco-27	27	unesco-cultural/23	false	REVIEWED	bd6ebbc032e8b7254cf860050707c53d9a0dd030e258c15cea4665e03e51f3e0	
+unesco-442	442	unesco-cultural/23	false	REVIEWED	f4fd023545ef4d126fc40eb4940748f8a66a937a3267b5b8c0492db276775b36	
+unesco-1435	1435	unesco-cultural/23	false	REVIEWED	cf408aaf1f693d01f915fefca4ee9e0bb46b08cb1f02a3b557ff17e4ac7ea456	
+unesco-1326	1326	unesco-cultural/23	false	REVIEWED	57e1f594430116b09e59c5bda8ee2d39d031fa4463f985b79f8596d647f9aeb9	
+unesco-1466	1466	unesco-cultural/23	false	REVIEWED	899ea50d9ac49da3a06b761008bed99945dbbd7391dee8a443d65f294af1b321	
+sight-statue-of-liberty	statue-of-liberty	unesco-cultural/23	true	REVIEWED	469dd8310e0656269a3f2266d2b9aa7991bf0aef412dbc35fd50a979fd57f3ed	
+unesco-492	492	unesco-cultural/23	false	REVIEWED	52891e08f9dd82f83bfb6d87680db79605f859c05ba02ee5c1e9ce5f92265fb8	

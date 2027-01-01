@@ -2,6 +2,7 @@ package io.tripventory.compose.settings
 
 import com.russhwolf.settings.Settings
 import io.tripventory.compose.autovisit.AutoVisitRuntime
+import io.tripventory.compose.explore.map.OfflineRegionsRuntime
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.NonCancellable
@@ -61,6 +62,7 @@ internal suspend fun cleanUpErasedAccount(
     report,
     { AutoVisitRuntime.erase(account) },
     { readCache.clearAll() },
+    { OfflineRegionsRuntime.erase() },
     { outbox.clear() },
     eraseMotion,
     endSession,

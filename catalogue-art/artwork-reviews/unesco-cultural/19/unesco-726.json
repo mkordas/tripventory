@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-726",
+    "svgSha256": "9d4fe3342de463530be45e43d352a92dbca92712dd90c673403b81663308636c",
+    "placeSha256": "5d8968eafe885a08a9ae1c273b6fbb1e119103ce697536b5f7a413f41e0e584b",
+    "briefSha256": "f147748a7916461e0ae7d1d69d6e44cfc0f27ea0bbae044dd7c1e2df1660d83b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d87fce9dcc251206eb802bafac4c7493ec91d0411ed7552fd7a763dc5e18597b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8288659793814434,
+        "nearestArtKey": "unesco-1560",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stacked pale arches between round towers",
+            "projecting crenellated crowns",
+            "narrow vertical runs of tower windows"
+        ],
+        "notes": "A narrow stack of pale arches sits between two rounded towers. Each has a broad crenellated top and a vertical row of small windows.",
+        "inputBinding": [
+            "9d4fe3342de463530be45e43d352a92dbca92712dd90c673403b81663308636c",
+            "5d8968eafe885a08a9ae1c273b6fbb1e119103ce697536b5f7a413f41e0e584b",
+            "f147748a7916461e0ae7d1d69d6e44cfc0f27ea0bbae044dd7c1e2df1660d83b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d87fce9dcc251206eb802bafac4c7493ec91d0411ed7552fd7a763dc5e18597b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long descending sequence of rectangular pools",
+                    "Amalfi Coast stacked waterfront houses below a sheer rock face",
+                    "stacked pale arches between round towers",
+                    "roofless Roman street framing the broad summit of Vesuvius",
+                    "ancient irregular basalt road slabs receding into distance"
+                ],
+                "selectedCandidate": "stacked pale arches between round towers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "stacked pale arches between round towers",
+                "inputBinding": [
+                    "9d4fe3342de463530be45e43d352a92dbca92712dd90c673403b81663308636c",
+                    "5d8968eafe885a08a9ae1c273b6fbb1e119103ce697536b5f7a413f41e0e584b",
+                    "f147748a7916461e0ae7d1d69d6e44cfc0f27ea0bbae044dd7c1e2df1660d83b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d87fce9dcc251206eb802bafac4c7493ec91d0411ed7552fd7a763dc5e18597b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "22925e2d6a965d4afedc7b0b420259cd000453d7c0d5cc6b20a44132bf517ea5"
+            }
+        ]
+    }
+}

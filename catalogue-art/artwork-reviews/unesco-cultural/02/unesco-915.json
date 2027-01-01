@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-915",
+    "svgSha256": "a9562b32b164b8a75e5f929878d8852ab2e914e86acde603eccd43891e706e64",
+    "placeSha256": "76b07ec2f3cdb77935f0b62b2dbefb428eb9a6b4cbbd63069d00a29096c96875",
+    "briefSha256": "30f352d1411923165e2336d3d99d0d5c266de597a5b389ad42f31180236113a8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "17522fa90f900ead733351f4c049f985390b49f143f4e11d8626201414292892",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8493827160493828,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "irregular cave arch",
+            "fluted cave rock",
+            "symbolic fossil-bearing breccia fragment"
+        ],
+        "notes": "The irregular cave mouth is lined with deep rock fluting. A separate angular fragment in front contains contrasting inclusions.",
+        "inputBinding": [
+            "a9562b32b164b8a75e5f929878d8852ab2e914e86acde603eccd43891e706e64",
+            "76b07ec2f3cdb77935f0b62b2dbefb428eb9a6b4cbbd63069d00a29096c96875",
+            "30f352d1411923165e2336d3d99d0d5c266de597a5b389ad42f31180236113a8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "17522fa90f900ead733351f4c049f985390b49f143f4e11d8626201414292892",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "irregular cave arch",
+                    "surviving brick stair tower of the Awaiting Trial Block",
+                    "long curving basalt escarpment",
+                    "low red sand dunes",
+                    "golden rhinoceros artefact"
+                ],
+                "selectedCandidate": "irregular cave arch",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "irregular cave arch",
+                "inputBinding": [
+                    "a9562b32b164b8a75e5f929878d8852ab2e914e86acde603eccd43891e706e64",
+                    "76b07ec2f3cdb77935f0b62b2dbefb428eb9a6b4cbbd63069d00a29096c96875",
+                    "30f352d1411923165e2336d3d99d0d5c266de597a5b389ad42f31180236113a8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "17522fa90f900ead733351f4c049f985390b49f143f4e11d8626201414292892",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c179bd80b38e3a732e91c0c20dbff1b5adb5aafd8015c56eb3a8e9e7e38f426f"
+            }
+        ]
+    }
+}

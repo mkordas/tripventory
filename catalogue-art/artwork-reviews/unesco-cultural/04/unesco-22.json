@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-22",
+    "svgSha256": "8500cefb797095ce2e5d38fc002d594239c937d03f68d33e18855fc123e8e646",
+    "placeSha256": "d3b9570e8f65f664b08345a715e96ced6eaa9f0e293dd9b130a18e3265e121da",
+    "briefSha256": "4f7bba2e8110ad28dadc54ba9255cf153915a6a80499032c60e1741ea2d9510f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4bbc96efb297000f90739707f47a9a8a8c08375477164cea6b8f373b14a208fd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8251028806584362,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curving tiers of dark basalt seats",
+            "pale colonnade across a tall recessed stage wall",
+            "central arched doorway"
+        ],
+        "notes": "Dark banks of seating curve toward a high recessed stage wall. Pale columns stand to either side of the central arched opening.",
+        "inputBinding": [
+            "8500cefb797095ce2e5d38fc002d594239c937d03f68d33e18855fc123e8e646",
+            "d3b9570e8f65f664b08345a715e96ced6eaa9f0e293dd9b130a18e3265e121da",
+            "4f7bba2e8110ad28dadc54ba9255cf153915a6a80499032c60e1741ea2d9510f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4bbc96efb297000f90739707f47a9a8a8c08375477164cea6b8f373b14a208fd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high round towers over a sloping stone apron",
+                    "faceted Treasury raised on slender columns",
+                    "receding line of columns beneath a broken lintel course",
+                    "curving tiers of dark basalt seats",
+                    "roofless stone baths with standing gables"
+                ],
+                "selectedCandidate": "curving tiers of dark basalt seats",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "curving tiers of dark basalt seats",
+                "inputBinding": [
+                    "8500cefb797095ce2e5d38fc002d594239c937d03f68d33e18855fc123e8e646",
+                    "d3b9570e8f65f664b08345a715e96ced6eaa9f0e293dd9b130a18e3265e121da",
+                    "4f7bba2e8110ad28dadc54ba9255cf153915a6a80499032c60e1741ea2d9510f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4bbc96efb297000f90739707f47a9a8a8c08375477164cea6b8f373b14a208fd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "61a76abbc55ee087fd5316df3d016701b42b3f5555471251a8cdac7774c2f61c"
+            }
+        ]
+    }
+}

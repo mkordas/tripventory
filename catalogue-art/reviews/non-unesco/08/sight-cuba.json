@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-cuba",
+  "placeSha256": "82f781678b150053373e691ec357abee82b78706e3281305af58d27dfa0a78db",
+  "briefSha256": "306d1afb40de990663cf916d2247912e337353b24f9ddf4f1caf9542e6f36f40",
+  "author": "Codex /root/south42",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vintage_cars_in_Cuba.jpg",
+      "title": "Vintage cars in Cuba.jpg",
+      "author": "Laslovarga",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vintage cars in Cuba.jpg — Laslovarga, CC BY-SA 4.0",
+      "features": [
+        "rounded vintage car with high domed roof and long hood",
+        "round headlights above wide chrome grille"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pink_Chevvy%2C_Havana_Jan_2014%2C_image_by_Marjorie_Kaufman.jpg",
+      "title": "Pink Chevvy, Havana Jan 2014, image by Marjorie Kaufman.jpg",
+      "author": "MiltonPoint",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pink Chevvy, Havana Jan 2014, image by Marjorie Kaufman.jpg — MiltonPoint, CC BY-SA 4.0",
+      "features": [
+        "round headlights above wide chrome grille"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Havana_malecon_%28cropped%29.jpg",
+      "title": "Havana malecon (cropped).jpg",
+      "author": "Lukas Mathis",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Havana malecon (cropped).jpg — Lukas Mathis, CC BY-SA 2.0",
+      "features": [
+        "curving seawall below varied waterfront facades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

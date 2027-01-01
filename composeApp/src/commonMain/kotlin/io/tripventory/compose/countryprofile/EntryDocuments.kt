@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -31,7 +32,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun EntryDocuments(outcome: EntryOutcome) {
     val unknown = outcome == EntryOutcome.UNKNOWN || outcome == EntryOutcome.UNSUPPORTED_CITIZENSHIP
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.testTag("cp-entry-documents")) {
         DocumentRow(outcome, unknown)
         if (unknown) Text("?", style = MaterialTheme.typography.titleLarge)
     }
@@ -41,40 +42,54 @@ internal fun EntryDocuments(outcome: EntryOutcome) {
 private fun DocumentRow(outcome: EntryOutcome, unknown: Boolean) {
     val colors = MaterialTheme.colorScheme
     val id = outcome == EntryOutcome.ID_ONLY_OR_PASSPORT
-    Row(Modifier.alpha(if (unknown) .55f else 1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        if (id || unknown) {
-            Canvas(Modifier.size(32.dp, 23.dp)) {
-                val ink = colors.surfaceContainer
-                drawRoundRect(colors.secondary, cornerRadius = CornerRadius(4.dp.toPx()))
-                drawCircle(ink, size.height * .14f, Offset(size.width * .28f, size.height * .4f))
-                drawArc(ink, 180f, 180f, true, Offset(size.width*.10f,size.height*.59f), Size(size.width*.36f,size.height*.34f))
-                for (y in listOf(.35f,.54f,.73f)) drawLine(ink, Offset(size.width*.54f,size.height*y),
-                    Offset(size.width*.85f,size.height*y), 1.5.dp.toPx())
+    BoxWithConstraints(Modifier.alpha(if (unknown) .55f else 1f)) {
+        // At large text or a compact tile the stamp belongs below the
+        // fixed-size document silhouettes, not outside the tile.
+        val stackStamp = maxWidth < 130.dp || LocalDensity.current.fontScale > 1.3f
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                if (id || unknown) {
+                    Canvas(Modifier.size(32.dp, 23.dp).testTag("cp-entry-document-id")) {
+                        val ink = colors.surfaceContainer
+                        drawRoundRect(colors.secondary, cornerRadius = CornerRadius(4.dp.toPx()))
+                        drawCircle(ink, size.height * .14f, Offset(size.width * .28f, size.height * .4f))
+                        drawArc(ink, 180f, 180f, true, Offset(size.width*.10f,size.height*.59f), Size(size.width*.36f,size.height*.34f))
+                        for (y in listOf(.35f,.54f,.73f)) drawLine(ink, Offset(size.width*.54f,size.height*y),
+                            Offset(size.width*.85f,size.height*y), 1.5.dp.toPx())
+                    }
+                    if (id) Text("/", color = colors.onSurfaceVariant)
+                }
+                Canvas(Modifier.size(27.dp, 36.dp).testTag("cp-entry-document-passport")) {
+                    val ink = colors.onPrimary
+                    val line = 1.3.dp.toPx()
+                    drawRoundRect(colors.primary, cornerRadius = CornerRadius(3.dp.toPx()))
+                    val globe = Offset(center.x, 15.dp.toPx())
+                    drawCircle(ink, 8.dp.toPx(), globe, style = Stroke(line))
+                    drawOval(ink, globe - Offset(3.5.dp.toPx(), 8.dp.toPx()), Size(7.dp.toPx(), 16.dp.toPx()), style = Stroke(line))
+                    drawLine(ink, Offset(6.dp.toPx(), globe.y), Offset(21.dp.toPx(), globe.y), line)
+                    drawLine(ink, Offset(8.dp.toPx(), 29.dp.toPx()), Offset(19.dp.toPx(), 29.dp.toPx()), 2.dp.toPx())
+                }
+                if (!stackStamp) EntryStamp(outcome)
             }
-            if (id) Text("/", color = colors.onSurfaceVariant)
+            if (stackStamp) EntryStamp(outcome)
         }
-        Canvas(Modifier.size(27.dp, 36.dp)) {
-            val ink = colors.onPrimary
-            val line = 1.3.dp.toPx()
-            drawRoundRect(colors.primary, cornerRadius = CornerRadius(3.dp.toPx()))
-            val globe = Offset(center.x, 15.dp.toPx())
-            drawCircle(ink, 8.dp.toPx(), globe, style = Stroke(line))
-            drawOval(ink, globe - Offset(3.5.dp.toPx(), 8.dp.toPx()), Size(7.dp.toPx(), 16.dp.toPx()), style = Stroke(line))
-            drawLine(ink, Offset(6.dp.toPx(), globe.y), Offset(21.dp.toPx(), globe.y), line)
-            drawLine(ink, Offset(8.dp.toPx(), 29.dp.toPx()), Offset(19.dp.toPx(), 29.dp.toPx()), 2.dp.toPx())
-        }
-        when (outcome) {
-            EntryOutcome.ID_ONLY_OR_PASSPORT, EntryOutcome.PASSPORT_VISA_FREE -> Unit
-            EntryOutcome.PASSPORT_ETA -> Text("+ eTA", style = MaterialTheme.typography.labelMedium)
-            EntryOutcome.RESTRICTED_OR_SPECIAL_PERMIT -> Text("!", style = MaterialTheme.typography.headlineSmall)
-            EntryOutcome.VISA_ON_ARRIVAL, EntryOutcome.EMBASSY_VISA_REQUIRED, EntryOutcome.PASSPORT_E_VISA,
-            EntryOutcome.UNKNOWN, EntryOutcome.UNSUPPORTED_CITIZENSHIP -> Text(
-                "VISA",
-                modifier = Modifier.rotate(-10f).border(1.5.dp, colors.tertiary, RoundedCornerShape(4.dp))
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
-                color = colors.tertiary, style = MaterialTheme.typography.labelSmall,
-            )
-        }
+    }
+}
+
+@Composable
+private fun EntryStamp(outcome: EntryOutcome) {
+    val colors = MaterialTheme.colorScheme
+    when (outcome) {
+        EntryOutcome.ID_ONLY_OR_PASSPORT, EntryOutcome.PASSPORT_VISA_FREE -> Unit
+        EntryOutcome.PASSPORT_ETA -> Text("+ eTA", style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("cp-entry-document-stamp"))
+        EntryOutcome.RESTRICTED_OR_SPECIAL_PERMIT -> Text("!", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("cp-entry-document-stamp"))
+        EntryOutcome.VISA_ON_ARRIVAL, EntryOutcome.EMBASSY_VISA_REQUIRED, EntryOutcome.PASSPORT_E_VISA,
+        EntryOutcome.UNKNOWN, EntryOutcome.UNSUPPORTED_CITIZENSHIP -> Text(
+            "VISA",
+            modifier = Modifier.testTag("cp-entry-document-stamp").rotate(-10f).border(1.5.dp, colors.tertiary, RoundedCornerShape(4.dp))
+                .padding(horizontal = 4.dp, vertical = 2.dp),
+            color = colors.tertiary, style = MaterialTheme.typography.labelSmall,
+        )
     }
 }
 
@@ -94,7 +109,7 @@ internal fun PassportPicker(
     var failed by remember { mutableStateOf(false) }
     val requester = remember { BringIntoViewRequester() }
     LaunchedEffect(Unit) { requester.bringIntoView() }
-    Column(Modifier.fillMaxWidth().bringIntoViewRequester(requester)) {
+    Column(Modifier.fillMaxWidth().bringIntoViewRequester(requester).testTag("cp-passport-picker")) {
         Text(strings.text("cp.entry.change"), style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(query, { query = it; selected = null; failed = false }, singleLine = true, enabled = !saving,
             label = { Text(strings.text("cp.guide.search")) },
@@ -117,7 +132,7 @@ internal fun PassportPicker(
             }
         } else {
             Text("${choice.name} · ${choice.iso}", style = MaterialTheme.typography.titleMedium)
-            if (failed) Text(strings.text("cp.guide.failed"), color = MaterialTheme.colorScheme.error)
+            if (failed) Text(strings.text("cp.guide.failed"), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("cp-passport-error"))
             Button(enabled = !saving, modifier = Modifier.testTag("cp-passport-save"), onClick = {
                 focus.clearFocus(force = true)
                 saving = true

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-832",
+  "placeSha256": "5ebf14c12662946be6939b36f3d7c3c5cd9e89d74bf7835e91de494475e96f42",
+  "briefSha256": "4a5154fb0878fb30154272c0722288f74e500d251889bb3965eeb9cefe675576",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Villa_romana_di_Piazza_Armerina_-_Sicilia_-_tigre.JPG",
+      "title": "Villa romana di Piazza Armerina - Sicilia - tigre.JPG",
+      "author": "Robur.q",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Villa romana di Piazza Armerina - Sicilia - tigre.JPG — Robur.q, CC BY-SA 3.0",
+      "features": [
+        "striped mosaic tiger striding left",
+        "extended forepaw and open jaws"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ambulatory_of_the_Big_Game_Hunt_%28looking_south%29_-_Villa_Romana_del_Casale_-_Italy_2015.JPG",
+      "title": "Ambulatory of the Big Game Hunt (looking south) - Villa Romana del Casale - Italy 2015.JPG",
+      "author": "José Luiz (Jbribeiro1)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ambulatory of the Big Game Hunt (looking south) - Villa Romana del Casale - Italy 2015.JPG — José Luiz (Jbribeiro1), CC BY-SA 4.0",
+      "features": [
+        "geometric floor ornament"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1097",
+  "placeSha256": "d25813276200292de5bbd481506b243b659c935a2ed50e7cc483f1bab881df23",
+  "briefSha256": "300775fb661396693a86036f335b9213da4908aa7436973dd5abd13afbdf0fe0",
+  "author": "Codex /root/west36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Novodevichy_Convent_Night.jpg",
+      "title": "Novodevichy Convent Night.jpg",
+      "author": "This photo was taken by Anton Zelenov. Please credit this with : Photo : Anton Zelenov in the immediate vicinity of the image. If you use one of my photos, please email me (account needed) or leave me a short message on my discussion page. It would be greatly appreciated. Do not copy this image illegally by ignoring the terms of the license below, as it is not in the public domain. If you would like special permission to use, license, or purchase the image please contact me to negotiate terms. English | русский | +/−",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Novodevichy Convent Night.jpg — This photo was taken by Anton Zelenov. Please credit this with : Photo : Anton Zelenov in the immediate vicinity of the image. If you use one of my photos, please email me (account needed) or leave me a short message on my discussion page. It would be greatly appreciated. Do not copy this image illegally by ignoring the terms of the license below, as it is not in the public domain. If you would like special permission to use, license, or purchase the image please contact me to negotiate terms. English | русский | +/−, CC BY-SA 3.0",
+      "features": [
+        "tiered red and white bell tower",
+        "clustered onion domes behind a fortified wall",
+        "pond reflections"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Moscow_05-2012_Novodevichy_27.jpg",
+      "title": "Moscow 05-2012 Novodevichy 27.jpg",
+      "author": "A.Savin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Moscow 05-2012 Novodevichy 27.jpg — A.Savin, CC BY-SA 3.0",
+      "features": [
+        "tiered red and white bell tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Moscow_05-2012_Novodevichy_01.jpg",
+      "title": "Moscow 05-2012 Novodevichy 01.jpg",
+      "author": "A.Savin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Moscow 05-2012 Novodevichy 01.jpg — A.Savin, CC BY-SA 3.0",
+      "features": [
+        "clustered onion domes behind a fortified wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

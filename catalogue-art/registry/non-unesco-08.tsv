@@ -1,28 +1,28 @@
 # Living Atlas place-art registry shard non-unesco/08 (TV-812; ticket TV-844).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-sight-aconcagua	aconcagua	non-unesco/08	false	BRIEFED		
-sight-fitz-roy	fitz-roy	non-unesco/08	false	BRIEFED		
+sight-aconcagua	aconcagua	non-unesco/08	false	REVIEWED	2137ddb46cb646e175c218fdfd3270cb78ceabde8bbdddf9bddd19e491ffa342	
+sight-fitz-roy	fitz-roy	non-unesco/08	false	REVIEWED	da6059d8a68633d4c8fa83de77e57a77aca62f263b6ddae123fb0876e7363826	
 sight-iguazu-falls	iguazu-falls	non-unesco/08	true	REVIEWED	e6b0226b70ab2b1a135e494e4aa5a85e1c358ddbdacb2b904cc842067b4804a0	
-sight-tierra-del-fuego	tierra-del-fuego	non-unesco/08	false	BRIEFED		
-sight-salar-de-uyuni	salar-de-uyuni	non-unesco/08	false	BRIEFED		
-sight-sugarloaf-mountain	sugarloaf-mountain	non-unesco/08	false	BRIEFED		
-sight-atacama	atacama	non-unesco/08	false	BRIEFED		
-sight-easter-island	easter-island	non-unesco/08	false	BRIEFED		
-sight-torres-del-paine	torres-del-paine	non-unesco/08	true	BRIEFED		
-sight-cuba	cuba	non-unesco/08	false	BRIEFED		
-sight-cotopaxi	cotopaxi	non-unesco/08	false	BRIEFED		
-sight-galapagos-santa-cruz	galapagos-santa-cruz	non-unesco/08	false	BRIEFED		
-sight-kaieteur-falls	kaieteur-falls	non-unesco/08	false	BRIEFED		
-sight-jamaica	jamaica	non-unesco/08	false	BRIEFED		
-sight-saint-lucia	saint-lucia	non-unesco/08	false	BRIEFED		
-sight-cave-of-crystals	cave-of-crystals	non-unesco/08	false	BRIEFED		
-sight-popocatepetl	popocatepetl	non-unesco/08	false	BRIEFED		
-sight-gocta	gocta	non-unesco/08	false	BRIEFED		
-sight-huayna-picchu	huayna-picchu	non-unesco/08	false	BRIEFED		
-sight-lake-titicaca	lake-titicaca	non-unesco/08	false	BRIEFED		
-sight-angel-falls	angel-falls	non-unesco/08	false	BRIEFED		
-sight-mount-roraima	mount-roraima	non-unesco/08	false	BRIEFED		
-sight-antarctic-polar-desert	antarctic-polar-desert	non-unesco/08	false	BRIEFED		
-sight-mount-erebus	mount-erebus	non-unesco/08	false	BRIEFED		
-sight-vinson-massif	vinson-massif	non-unesco/08	false	BRIEFED		
+sight-tierra-del-fuego	tierra-del-fuego	non-unesco/08	false	REVIEWED	7acb81a5b0e17aef3644c54b584db45ac5c4aa9821763de1949519eff78e3413	
+sight-salar-de-uyuni	salar-de-uyuni	non-unesco/08	false	REVIEWED	763f95cec5f99bd838d8fddf9dfb3acf7bfd04b005e0a9f8a81ec20e36879c10	
+sight-sugarloaf-mountain	sugarloaf-mountain	non-unesco/08	false	REVIEWED	70b59006646e8bf2c81cabcb7e39952a2222df8edad2ebfac9e723927c6a5e36	
+sight-atacama	atacama	non-unesco/08	false	REVIEWED	d91f383977415b4c9da0660557f8999c5fe8c0735c443e4e7ab1c19f3efa33c3	
+sight-easter-island	easter-island	non-unesco/08	false	REVIEWED	e86439418e6cc8cf4ac07537bf2fa696f9e7654b4f442afa284ac0d59398ad6b	
+sight-torres-del-paine	torres-del-paine	non-unesco/08	true	REVIEWED	9d2ad6d01f8665c123b175838972f09a7f68e24fb5bb3a0025a251090c244f95	
+sight-cuba	cuba	non-unesco/08	false	REVIEWED	db88c362e9585f058b4c5605ac9125c653730f9e8e9f2576d8af858c3bfb5416	
+sight-cotopaxi	cotopaxi	non-unesco/08	false	REVIEWED	2622b2c8d2a2cc5fe815bc0f85486810565f7ce5cbb02abffa2fc82d109eed9f	
+sight-galapagos-santa-cruz	galapagos-santa-cruz	non-unesco/08	false	REVIEWED	54201deeb2b72847450690eb00d78e55a2ea7c4b74a9aaa156ab6f86e47694ca	
+sight-kaieteur-falls	kaieteur-falls	non-unesco/08	false	REVIEWED	e5c2ca112d417a07a1fe13f453299d93c9fc6c9d300085e5c77f7a9b3e96362e	
+sight-jamaica	jamaica	non-unesco/08	false	REVIEWED	0a94b7de746ac995dc97a8995333e4bf50d4c09ab29fa87dd3db2a1a2c91adc7	
+sight-saint-lucia	saint-lucia	non-unesco/08	false	REVIEWED	c058513952289a1280fe658e9abf6ac1c3651a63647093f11aabff7277515179	
+sight-cave-of-crystals	cave-of-crystals	non-unesco/08	false	REVIEWED	87f09fbfd8a2736d30f7366782d8a71fc53a148da1133c2d2fd8bca87d529f93	
+sight-popocatepetl	popocatepetl	non-unesco/08	false	REVIEWED	df24dea728c734ef69d4e1b43bd356f9f35e29a49fa0072be39149d2c82bd90d	
+sight-gocta	gocta	non-unesco/08	false	REVIEWED	7a9d9feb98b27302ba68c8ae5541902398c535c7beef1363403222848f1eaacb	
+sight-huayna-picchu	huayna-picchu	non-unesco/08	false	REVIEWED	7c3b5b0065f5a40479ed4f9afb404d3538d40ef86b9592fddb7bc0a0e8c5b18d	
+sight-lake-titicaca	lake-titicaca	non-unesco/08	false	REVIEWED	1ee1e7198d60ae102b55e173abbbf67a1b8e624334fb2d2f67d58d3f5b43c526	
+sight-angel-falls	angel-falls	non-unesco/08	false	REVIEWED	d0b617fe5e5f01b0485f9740d47bb11dd40c42c08f5100f5b469f2f7ebb13fee	
+sight-mount-roraima	mount-roraima	non-unesco/08	false	REVIEWED	ec84753a29491c25bf5e6a0e24d70e0b63f1a9c7543b95be215276eb95c6bf78	
+sight-antarctic-polar-desert	antarctic-polar-desert	non-unesco/08	false	REVIEWED	9d36bf6446c591543f679268a56d60670086904c1aac5c98d027d03915b7ef2f	
+sight-mount-erebus	mount-erebus	non-unesco/08	false	REVIEWED	7eb4e94fe1f22ff51cd8264ee4eaaf4e819145b462dca1f8db758e111d8c010d	
+sight-vinson-massif	vinson-massif	non-unesco/08	false	REVIEWED	9539fd3c681f0b53c79960034ec8d96772d440a92b57d430765a45a014693b50	

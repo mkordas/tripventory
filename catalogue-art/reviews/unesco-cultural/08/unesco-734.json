@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-734",
+  "placeSha256": "e7f7aa8659c1d6377afc6c9ca5b84a849b0b8fa6b9a16dbc41095e5e94133f2a",
+  "briefSha256": "45b8cec9ff4d398f9ff136ce619b043c9c02b36ccc4f4ed2700e9f98ee5b3e67",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "734-001",
+    "rationale": "Ogimachi Village (734-001) — Timber openings climb into the tall roof space of a gassho farmhouse."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ogi_Shirakawa06n3200.jpg",
+      "title": "Ogi Shirakawa06n3200.jpg",
+      "author": "663highland",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ogi Shirakawa06n3200.jpg — 663highland, CC BY-SA 3.0",
+      "features": [
+        "steep thick triangular thatch",
+        "stacked timber gable windows",
+        "smaller roofs against wooded hills"
+      ],
+      "representativeComponent": "Ogimachi Village (734-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "734-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ogi_Shirakawa-g%C5%8D%2C_Gifu%2C_Japan.jpg",
+      "title": "Ogi Shirakawa-gō, Gifu, Japan.jpg",
+      "author": "663highland",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ogi Shirakawa-gō, Gifu, Japan.jpg — 663highland, CC BY-SA 3.0",
+      "features": [
+        "steep thick triangular thatch",
+        "smaller roofs against wooded hills"
+      ],
+      "representativeComponent": "Ogimachi Village (734-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "734-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ogimachi_Village-02.jpg",
+      "title": "Ogimachi Village-02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ogimachi Village-02.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "steep thick triangular thatch",
+        "smaller roofs against wooded hills"
+      ],
+      "representativeComponent": "Ogimachi Village (734-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "734-001"
+    }
+  ]
+}

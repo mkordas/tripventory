@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1688",
+  "placeSha256": "a6e1c539fa5dc03995ae9a6419d41f77043c897d9edfca9e6a17e3df08609fc3",
+  "briefSha256": "01105baff06a6cf181274cbe34734bbc8987806cabf4568a672f85e988261b7e",
+  "author": "Codex /root/west36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B5%D1%87%D0%B5%D1%80%D0%BD%D0%B5%D0%B5_%D0%92%D0%B5%D1%80%D1%88%D0%B8%D0%BD%D0%B8%D0%BD%D0%BE.jpg",
+      "title": "Вечернее Вершинино.jpg",
+      "author": "Mpr89",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Вечернее Вершинино.jpg — Mpr89, CC BY-SA 4.0",
+      "features": [
+        "Saint Nicholas Chapel with a steep plank roof and small onion crown",
+        "attached open timber belfry with a pointed cap",
+        "meadow above the lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F_%D1%87%D0%B0%D1%81%D0%BE%D0%B2%D0%BD%D1%8F_%D0%B2_%D0%B4.%D0%92%D0%B5%D1%80%D1%88%D0%B8%D0%BD%D0%B8%D0%BD%D0%BE_-_4.jpg",
+      "title": "Никольская часовня в д.Вершинино - 4.jpg",
+      "author": "Mpr89",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Никольская часовня в д.Вершинино - 4.jpg — Mpr89, CC BY-SA 4.0",
+      "features": [
+        "Saint Nicholas Chapel with a steep plank roof and small onion crown",
+        "attached open timber belfry with a pointed cap",
+        "meadow above the lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1324",
+    "svgSha256": "2a640b8e152f8478690b8c7b1276eea23ef83359190dd61c3d55330b67c986cb",
+    "placeSha256": "3b29a7f894f7eda1b3f381a39fc4b1d6776aa9de1e80ac3cc8a5b5f7497731f9",
+    "briefSha256": "dccd03603300cc9be9c7eb1e93c8a81f2a5ca780ceeaa8e7c98dcc2fed134e36",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5eeb1f63026727b5eb39c0aee6efcc2793aa5a1934cce283bb890b23cca91a89",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8368983957219251,
+        "nearestArtKey": "unesco-911",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "cluster of rounded thatched roofs",
+            "upturned tiled ridges and courtyard walls",
+            "river curving past the settlement"
+        ],
+        "notes": "Rounded thatch roofs sit inside low walls below the kicked-up ends of a tiled roof. The river bends around the foreground bank.",
+        "inputBinding": [
+            "2a640b8e152f8478690b8c7b1276eea23ef83359190dd61c3d55330b67c986cb",
+            "3b29a7f894f7eda1b3f381a39fc4b1d6776aa9de1e80ac3cc8a5b5f7497731f9",
+            "dccd03603300cc9be9c7eb1e93c8a81f2a5ca780ceeaa8e7c98dcc2fed134e36",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5eeb1f63026727b5eb39c0aee6efcc2793aa5a1934cce283bb890b23cca91a89",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "whale forms on a broad rock panel",
+                    "two steep flights of divided stone stairs",
+                    "open veranda turning a corner",
+                    "curving taper of the stone observatory",
+                    "cluster of rounded thatched roofs"
+                ],
+                "selectedCandidate": "cluster of rounded thatched roofs",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "cluster of rounded thatched roofs",
+                "inputBinding": [
+                    "2a640b8e152f8478690b8c7b1276eea23ef83359190dd61c3d55330b67c986cb",
+                    "3b29a7f894f7eda1b3f381a39fc4b1d6776aa9de1e80ac3cc8a5b5f7497731f9",
+                    "dccd03603300cc9be9c7eb1e93c8a81f2a5ca780ceeaa8e7c98dcc2fed134e36",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5eeb1f63026727b5eb39c0aee6efcc2793aa5a1934cce283bb890b23cca91a89",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8e30d17f73ff949448cd6988e2ab892cf884027b4921696ecfa7206c7b1bcf0e"
+            }
+        ]
+    }
+}

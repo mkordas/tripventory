@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1033",
+  "placeSha256": "fe0f7aa95d3ab4887fd9ac356ab94e07b555754b1c105dbe7319b5c582954f21",
+  "briefSha256": "bc180950a394e45141c8f72b124e40ee0ffb58941627cefad66fe37972095252",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wien_-_Stephansdom_%281%29.JPG",
+      "title": "Wien - Stephansdom (1).JPG",
+      "author": "C.Stadler/Bwag",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Wien - Stephansdom (1).JPG — C.Stadler/Bwag, CC BY-SA 4.0",
+      "features": [
+        "single tall Gothic south spire",
+        "steep chevron tile roof",
+        "two shorter western towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roof-window-Stephansdom-Vienna.jpg",
+      "title": "Roof-window-Stephansdom-Vienna.jpg",
+      "author": "acediscovery",
+      "licence": "CC BY 4.0",
+      "attribution": "Roof-window-Stephansdom-Vienna.jpg — acediscovery, CC BY 4.0",
+      "features": [
+        "steep chevron tile roof"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wien_-_Stephansdom_%283%29.JPG",
+      "title": "Wien - Stephansdom (3).JPG",
+      "author": "C.Stadler/Bwag",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Wien - Stephansdom (3).JPG — C.Stadler/Bwag, CC BY-SA 4.0",
+      "features": [
+        "two shorter western towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

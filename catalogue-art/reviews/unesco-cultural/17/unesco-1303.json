@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1303",
+  "placeSha256": "cb4eb0e67c6a62ec23f33e2be9f3dcc7024eff00ba5b749d88469868a05839aa",
+  "briefSha256": "c097d1cb10aef9bdf16c990c84b88560af9ed3bbba4d6fab6d228f2ba89c1482",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:WalesC0047.jpg",
+      "title": "WalesC0047.jpg",
+      "author": "Akke Monasso",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "WalesC0047.jpg — Akke Monasso, CC BY-SA 2.0",
+      "features": [
+        "narrow iron trough on tall tapering masonry piers",
+        "shallow curved iron ribs beneath the trough",
+        "wooded valley edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pontcysyllte_aqueduct_arp.jpg",
+      "title": "Pontcysyllte aqueduct arp.jpg",
+      "author": "Adrian Pingstone",
+      "licence": "Public Domain",
+      "attribution": "Pontcysyllte aqueduct arp.jpg — Adrian Pingstone, Public Domain",
+      "features": [
+        "narrow iron trough on tall tapering masonry piers",
+        "shallow curved iron ribs beneath the trough",
+        "wooded valley edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

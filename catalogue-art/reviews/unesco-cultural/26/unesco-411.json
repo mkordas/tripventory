@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-411",
+  "placeSha256": "8a6e3a3c71b43a6e0237f39f08fba1650a196bcfee402d0749d0996320a70a36",
+  "briefSha256": "d797186191146fe366b579c7d888f8d988c59a1d1742efd01415c473e9fbb83a",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tumba_de_pakal%2C_Chiapas.JPG",
+      "title": "Tumba de pakal, Chiapas.JPG",
+      "author": "Lousanroj",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tumba de pakal, Chiapas.JPG — Lousanroj, CC BY-SA 3.0",
+      "features": [
+        "broad stepped pyramid with straight central flight",
+        "long roofed summit temple with five openings",
+        "dense forest rising behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ViewPalaceXIIIInscriptions.JPG",
+      "title": "ViewPalaceXIIIInscriptions.JPG",
+      "author": "AlejandroLinaresGarcia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "ViewPalaceXIIIInscriptions.JPG — AlejandroLinaresGarcia, CC BY-SA 4.0",
+      "features": [
+        "broad stepped pyramid with straight central flight",
+        "long roofed summit temple with five openings",
+        "dense forest rising behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:UpperMiddleTempleInscriptions.jpg",
+      "title": "UpperMiddleTempleInscriptions.jpg",
+      "author": "AlejandroLinaresGarcia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "UpperMiddleTempleInscriptions.jpg — AlejandroLinaresGarcia, CC BY-SA 3.0",
+      "features": [
+        "long roofed summit temple with five openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

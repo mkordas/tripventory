@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1640",
+  "placeSha256": "31a78a3e8907cd0de52c30b81e78b506c1ffc9110cf940944db3e9455d429515",
+  "briefSha256": "1bdacb403830e5ba8264a9188185b941ad00b8e6d9e111bd4bfd54512d684275",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1640-004",
+    "rationale": "Mosquée Fadhloun (1640-004) — The low white forms spread horizontally between a tiny lookout and a rounded roof."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:La_mosqu%C3%A9e_Fadhloun.jpg",
+      "title": "La mosquée Fadhloun.jpg",
+      "author": "Bsghaier",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "La mosquée Fadhloun.jpg — Bsghaier, CC BY-SA 4.0",
+      "features": [
+        "low whitewashed compound with one prominent dome",
+        "tiny open minaret on the left",
+        "arched passage between volumes"
+      ],
+      "representativeComponent": "Mosquée Fadhloun (1640-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1640-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mosqu%C3%A9e_fadhloun_2.jpg",
+      "title": "Mosquée fadhloun 2.jpg",
+      "author": "Cheima fezzani",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mosquée fadhloun 2.jpg — Cheima fezzani, CC BY-SA 4.0",
+      "features": [
+        "low whitewashed compound with one prominent dome",
+        "tiny open minaret on the left",
+        "arched passage between volumes"
+      ],
+      "representativeComponent": "Mosquée Fadhloun (1640-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1640-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mosqu%C3%A9e_fadhloun_minaret.jpg",
+      "title": "Mosquée fadhloun minaret.jpg",
+      "author": "Cheima fezzani",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mosquée fadhloun minaret.jpg — Cheima fezzani, CC BY-SA 4.0",
+      "features": [
+        "tiny open minaret on the left"
+      ],
+      "representativeComponent": "Mosquée Fadhloun (1640-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1640-004"
+    }
+  ]
+}

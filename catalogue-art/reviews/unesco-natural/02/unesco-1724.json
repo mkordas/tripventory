@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1724",
+  "placeSha256": "75180acc15477e13912b0501259c01a45bb18944e4ea7e17da1f290451119424",
+  "briefSha256": "6e0e3db4ca661044ea5836f6f3b5cad8f05ec1f4223643986e76e0b7b58d3f3e",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zygonyx_torridus.jpg",
+      "title": "Zygonyx torridus.jpg",
+      "author": "Binish Roobas",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Zygonyx torridus.jpg — Binish Roobas, CC BY-SA 3.0",
+      "features": [
+        "long dark Zygonyx dragonfly with two pairs of clear wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wadi_Wurayah_in_Fujairah_-_United_Arab_Emirates_-_panoramio_%281%29.jpg",
+      "title": "Wadi Wurayah in Fujairah - United Arab Emirates - panoramio (1).jpg",
+      "author": "Bin Al Stroker",
+      "licence": "CC BY 3.0",
+      "attribution": "Wadi Wurayah in Fujairah - United Arab Emirates - panoramio (1).jpg — Bin Al Stroker, CC BY 3.0",
+      "features": [
+        "steep craggy sides of a stony wadi"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wadi_Wurayah_in_Fujairah_-_United_Arab_Emirates_-_panoramio_%282%29.jpg",
+      "title": "Wadi Wurayah in Fujairah - United Arab Emirates - panoramio (2).jpg",
+      "author": "Bin Al Stroker",
+      "licence": "CC BY 3.0",
+      "attribution": "Wadi Wurayah in Fujairah - United Arab Emirates - panoramio (2).jpg — Bin Al Stroker, CC BY 3.0",
+      "features": [
+        "steep craggy sides of a stony wadi"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

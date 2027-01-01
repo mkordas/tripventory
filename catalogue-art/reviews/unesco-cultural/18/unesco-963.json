@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-963",
+  "placeSha256": "3f91407c24d437cf2d0e0111c38f4ca83992ef23ee511b23faee079bc8ce20ee",
+  "briefSha256": "d0ff7a7c3e3e648b8b5b6bf0eb9864c80e5c1e099e22d633f162e648d8731bad",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C5%A0ibenik_BW_2024-09-30_12-11-31.jpg",
+      "title": "Šibenik BW 2024-09-30 12-11-31.jpg",
+      "author": "Berthold Werner",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Šibenik BW 2024-09-30 12-11-31.jpg — Berthold Werner, CC BY-SA 4.0",
+      "features": [
+        "ribbed dome on an arcaded drum",
+        "rounded nave roof",
+        "rose above the portal"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C5%A0ibenik_%2819%29.jpg",
+      "title": "Šibenik (19).jpg",
+      "author": "Marko Jukić -Majkl",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Šibenik (19).jpg — Marko Jukić -Majkl, CC BY-SA 4.0",
+      "features": [
+        "ribbed dome on an arcaded drum",
+        "rounded nave roof",
+        "rose above the portal"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

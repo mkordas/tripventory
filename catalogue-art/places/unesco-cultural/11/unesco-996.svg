@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="terracotta,teal">
+  <g id="backdrop">
+    <path class="t-light" d="M3 52L57 44L92 49L94 78L68 88L15 91L3 80Z"/>
+    <path class="t-foliage" d="M56 53Q54 43 63 42Q63 35 71 38Q82 42 79 53Z"/>
+    <path class="t-mid" d="M55 54L81 61L72 69L66 59L60 57L58 65Z"/>
+    <path class="t-shade" d="M6 84L32 83L42 87ZM66 81L71 76L90 76L79 80Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-shade" d="M37 45V23L40 19V10L44 12L49 10V20L52 22V47Z"/>
+    <path class="t-ink" d="M37 46V22L40 18V10L44 12V44Z"/>
+    <path class="t-a1" d="M39 21H51V24H39Z"/>
+    <path class="t-mid" d="M42 56V41L51 33L60 46V57Z"/>
+    <path class="t-a2" d="M7 64L57 53L88 61L85 74L61 81L31 80L9 74Z"/>
+    <path class="t-a1" d="M7 66V41L18 31L23 34V27L27 29V38L36 26L44 39V57Z"/>
+    <path class="t-ink" d="M7 66V43L17 30L26 43V62ZM27 62V40L35 25L43 39V59Z"/>
+    <path class="t-shade" d="M17 30L29 37L35 26L42 29L50 40V55L43 58V39L35 30L29 43L25 44Z"/>
+    <path class="t-paper" d="M11 57V46H16V56ZM19 56V45H23V55ZM30 53V42H34V52ZM37 51V41H40V50Z"/>
+    <path class="t-ink" d="M70 57V49L81 36L89 48V63Z"/>
+    <path class="t-a1" d="M80 56V36L86 29L89 43V62Z"/>
+    <path class="t-mid" d="M8 67L25 64L23 78L18 72L13 74ZM27 64L43 59L37 74L30 71ZM71 59L87 64L85 72L79 69Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-light" d="M9 61L43 51V54L8 63ZM9 45L24 42L24 44L9 47ZM28 41L42 38V40L28 43Z"/>
+    <path class="t-paper" d="M15 42V38H19V42ZM33 38V33H37V38ZM41 18V14H43V18ZM46 18V14H48V18ZM75 55V49H78V55ZM82 56V47H85V57ZM48 52V45H51V52Z"/>
+    <path class="t-a1" d="M11 69L17 67L21 74ZM30 67L37 63L34 71ZM46 58L50 58L47 76L44 74Z"/>
+    <path class="t-ink" d="M9 49L23 47V49L10 51ZM31 46L40 44V46L30 48Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-ink" d="M9 66L31 61L47 57L36 62L13 68ZM74 65L86 67L82 69ZM29 75L45 74L36 77Z"/>
+    <path class="t-shade" d="M16 71L31 68L29 70ZM41 66L57 62L55 65ZM55 75L66 72L70 74Z"/>
+    <path class="t-a2" d="M9 73L20 70L17 73ZM25 73L39 70L38 72ZM41 69L52 66L50 68ZM71 65L89 66L84 68Z"/>
+  </g>
+</svg>

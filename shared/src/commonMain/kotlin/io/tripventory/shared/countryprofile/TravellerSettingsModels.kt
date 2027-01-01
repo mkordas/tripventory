@@ -65,6 +65,10 @@ data class PlugProfileDto(
  * Canonical traveller settings extending Personal Fit.
  * Home country suggests defaults once and never silently overwrites an explicit currency or passport.
  */
+/** Explicit passport selection, not a replacement of other account preferences. */
+@Serializable
+data class SelectTravellerPassportRequest(val passport: String, val legacyCurrency: String? = null)
+
 @Serializable
 data class TravellerSettingsDto(
     val homeCountryKey: String? = null,

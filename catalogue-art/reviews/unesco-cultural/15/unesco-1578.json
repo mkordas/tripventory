@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1578",
+  "placeSha256": "0a163347d8a1e12383363048a81ce2079ed01b6c55e291ed402597efddc49d67",
+  "briefSha256": "ed583472d777b98b9eec4d90230e24715d114dfc8877595c63fd61240ed1c1ca",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roque_Bentayga.jpg",
+      "title": "Roque Bentayga.jpg",
+      "author": "Roquenublogc",
+      "licence": "CC BY 3.0",
+      "attribution": "Roque Bentayga.jpg — Roquenublogc, CC BY 3.0",
+      "features": [
+        "steep volcanic tooth with a broken summit",
+        "lower rock shoulder",
+        "craggy descending ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bentayga4.jpg",
+      "title": "Bentayga4.jpg",
+      "author": "Tito Pullo",
+      "licence": "CC BY 4.0",
+      "attribution": "Bentayga4.jpg — Tito Pullo, CC BY 4.0",
+      "features": [
+        "steep volcanic tooth with a broken summit",
+        "lower rock shoulder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roque_Bentayga_visto_desde_Artenara.jpg",
+      "title": "Roque Bentayga visto desde Artenara.jpg",
+      "author": "Tito Pullo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Roque Bentayga visto desde Artenara.jpg — Tito Pullo, CC BY-SA 4.0",
+      "features": [
+        "steep volcanic tooth with a broken summit",
+        "lower rock shoulder",
+        "craggy descending ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

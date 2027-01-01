@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1544",
+    "svgSha256": "3202a16374259669fbdc97d3daeb6be625e493689b852125ad6dc15188b2631c",
+    "placeSha256": "d9fd0d90c2fd3e18b154a5f6c1c96ba0580f3d0b5aee9922e1ea146381a9fc90",
+    "briefSha256": "d4d1419353efe3d5aa5594170efe0cd99cd7cc33320b1f226e8869f1eef0662e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1fabb29652cb2f8c65acba315a563564210fdd57c8e7a1ba304fc82c36518c91",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8046511627906977,
+        "nearestArtKey": "unesco-287",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rectangular windcatchers with deep vertical air slots",
+            "projecting flat cornices",
+            "low earthen parapets and rounded roofs"
+        ],
+        "notes": "Two rectangular windcatchers with deep vertical slits and projecting flat caps stand above low angular earthen parapets and a rounded roof.",
+        "inputBinding": [
+            "3202a16374259669fbdc97d3daeb6be625e493689b852125ad6dc15188b2631c",
+            "d9fd0d90c2fd3e18b154a5f6c1c96ba0580f3d0b5aee9922e1ea146381a9fc90",
+            "d4d1419353efe3d5aa5594170efe0cd99cd7cc33320b1f226e8869f1eef0662e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1fabb29652cb2f8c65acba315a563564210fdd57c8e7a1ba304fc82c36518c91",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "symbolic cutaway of gently sloping underground qanat tunnel",
+                    "axial Persian garden water channel",
+                    "irregular dark dwelling entrances beneath a continuous rock shelf",
+                    "small gabled stone chamber on six diminishing stone tiers",
+                    "rectangular windcatchers with deep vertical air slots"
+                ],
+                "selectedCandidate": "rectangular windcatchers with deep vertical air slots",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "rectangular windcatchers with deep vertical air slots",
+                "inputBinding": [
+                    "3202a16374259669fbdc97d3daeb6be625e493689b852125ad6dc15188b2631c",
+                    "d9fd0d90c2fd3e18b154a5f6c1c96ba0580f3d0b5aee9922e1ea146381a9fc90",
+                    "d4d1419353efe3d5aa5594170efe0cd99cd7cc33320b1f226e8869f1eef0662e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1fabb29652cb2f8c65acba315a563564210fdd57c8e7a1ba304fc82c36518c91",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7af91fb88906d0817c920261b560ce206d9bb6cc9643965f25a9ce323d9a2fa0"
+            }
+        ]
+    }
+}

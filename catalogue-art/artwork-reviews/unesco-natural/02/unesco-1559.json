@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1559",
+    "svgSha256": "01b0a796e01c8c59d43b9e38f066661bcb36f26d34ea90bdf7621fce0d609f42",
+    "placeSha256": "7c27510e5c9e1b2b071d9d019bb004f6e9554750c6a91d11ec5e1b06d3b93628",
+    "briefSha256": "645c1415bf490019fc7eec8814006b1b3d6cc76d309b016f0333ab139c42c95f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ae96b60f791122a2a34095c0f8ade089fb21db18970d5e977fc723b215850262",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7862068965517242,
+        "nearestArtKey": "unesco-233",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep blunt tower rising from a spur",
+            "tiny temple roof on the crown",
+            "cloud around the lower slopes"
+        ],
+        "notes": "A small temple with turned eaves tops a steep blunt rock tower. Low mist crosses the base of its spur.",
+        "inputBinding": [
+            "01b0a796e01c8c59d43b9e38f066661bcb36f26d34ea90bdf7621fce0d609f42",
+            "7c27510e5c9e1b2b071d9d019bb004f6e9554750c6a91d11ec5e1b06d3b93628",
+            "645c1415bf490019fc7eec8814006b1b3d6cc76d309b016f0333ab139c42c95f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ae96b60f791122a2a34095c0f8ade089fb21db18970d5e977fc723b215850262",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad red cliffs with rounded wooded caps",
+                    "steep blunt tower rising from a spur",
+                    "freestanding groups of narrow sandstone pillars",
+                    "golden snub-nosed monkey cradling an infant",
+                    "massive natural arch cut into a high cliff"
+                ],
+                "selectedCandidate": "steep blunt tower rising from a spur",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "steep blunt tower rising from a spur",
+                "inputBinding": [
+                    "01b0a796e01c8c59d43b9e38f066661bcb36f26d34ea90bdf7621fce0d609f42",
+                    "7c27510e5c9e1b2b071d9d019bb004f6e9554750c6a91d11ec5e1b06d3b93628",
+                    "645c1415bf490019fc7eec8814006b1b3d6cc76d309b016f0333ab139c42c95f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ae96b60f791122a2a34095c0f8ade089fb21db18970d5e977fc723b215850262",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "db271f76265e11a43d92f379938f86c026b572c5d69f5c4bbfe1df3030b3ed62"
+            }
+        ]
+    }
+}

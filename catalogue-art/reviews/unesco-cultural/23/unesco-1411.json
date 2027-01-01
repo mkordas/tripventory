@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1411",
+  "placeSha256": "b8afe177b09e087b1e3947bf3866695c0c55b10d43bd73a45a0366945b159900",
+  "briefSha256": "5eeb7a00739ea98e7608643261be9295723d7c976147d8e2b74a8f04b03add72",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1411-001",
+    "rationale": "Ancient city of Tauric Chersonese (1411-001) — The basilica ruins stand on the Black Sea shore in Ukraine."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chersonesos_columns.jpg",
+      "title": "Chersonesos columns.jpg",
+      "author": "Dmitry A. Mottl",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chersonesos columns.jpg — Dmitry A. Mottl, CC BY-SA 3.0",
+      "features": [
+        "receding freestanding basilica columns and broken shafts",
+        "low excavated walls with a rectangular opening",
+        "Black Sea at the right"
+      ],
+      "representativeComponent": "Ancient city of Tauric Chersonese (1411-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1411-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chersonesos_ruins.jpg",
+      "title": "Chersonesos ruins.jpg",
+      "author": "Dmitry A. Mottl",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chersonesos ruins.jpg — Dmitry A. Mottl, CC BY-SA 3.0",
+      "features": [
+        "low excavated walls with a rectangular opening"
+      ],
+      "representativeComponent": "Ancient city of Tauric Chersonese (1411-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1411-001"
+    }
+  ]
+}

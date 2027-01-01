@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1597",
+  "placeSha256": "39d568100114b29b4f6fad146f7a2d8b53b0dcdae9b54f5cfedcf9bbcdf1bad6",
+  "briefSha256": "6ccbf002dc9415ddf4bd7020adf78810e9ca3da9716a7a1f20245f51b6e36dc3",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1597-001",
+    "rationale": "Áísínai’pi (1597-001) — Soft sandstone weathers into unequal towers beside the Milk River."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hoodoos_at_Writing-on-Stone_Provincial_Park.jpg",
+      "title": "Hoodoos at Writing-on-Stone Provincial Park.jpg",
+      "author": "Lucy Rowed",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hoodoos at Writing-on-Stone Provincial Park.jpg — Lucy Rowed, CC BY-SA 4.0",
+      "features": [
+        "irregular sandstone hoodoos with projecting caps",
+        "Milk River below the bluffs"
+      ],
+      "representativeComponent": "Áísínai’pi (1597-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1597-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Writing-on-Stone_Provincial_Park%2C_Alberta.jpg",
+      "title": "Writing-on-Stone Provincial Park, Alberta.jpg",
+      "author": "Bob rulz",
+      "licence": "Public Domain",
+      "attribution": "Writing-on-Stone Provincial Park, Alberta.jpg — Bob rulz, Public domain",
+      "features": [
+        "irregular sandstone hoodoos with projecting caps",
+        "layered waists and flared bases"
+      ],
+      "representativeComponent": "Áísínai’pi (1597-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1597-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Valley_of_petroglyphs.jpg",
+      "title": "Valley of petroglyphs.jpg",
+      "author": "Lucy Rowed",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Valley of petroglyphs.jpg — Lucy Rowed, CC BY-SA 4.0",
+      "features": [
+        "Milk River below the bluffs"
+      ],
+      "representativeComponent": "Áísínai’pi (1597-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1597-001"
+    }
+  ]
+}

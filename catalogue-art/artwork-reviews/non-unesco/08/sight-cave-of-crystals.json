@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-cave-of-crystals",
+    "svgSha256": "87f09fbfd8a2736d30f7366782d8a71fc53a148da1133c2d2fd8bca87d529f93",
+    "placeSha256": "791971c4dce245ea696bc40caab519d9c437df2a7038792216abb24c6b0145f1",
+    "briefSha256": "cf3a7fee04d93184ccac18c999f85da3a8e1dfe8bed1d906998b38a8c6969c9b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "09c3c8419ee36baf55e62019429a6ccb9ba28000398062071e7f570698d4ed6d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/pac8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8075,
+        "nearestArtKey": "sight-jog-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "huge intersecting translucent gypsum beams",
+            "angular crystal tips",
+            "dark cavern wall"
+        ],
+        "notes": "Long pale gypsum prisms cross at steep angles against the dark cavern wall. Light and shaded facets suggest translucency and the tallest beam ends in an angular point.",
+        "inputBinding": [
+            "87f09fbfd8a2736d30f7366782d8a71fc53a148da1133c2d2fd8bca87d529f93",
+            "791971c4dce245ea696bc40caab519d9c437df2a7038792216abb24c6b0145f1",
+            "cf3a7fee04d93184ccac18c999f85da3a8e1dfe8bed1d906998b38a8c6969c9b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "09c3c8419ee36baf55e62019429a6ccb9ba28000398062071e7f570698d4ed6d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Fingal's Cave",
+                    "Eisriesenwelt",
+                    "Cave of the Crystals",
+                    "Mammoth Cave",
+                    "Carlsbad Caverns"
+                ],
+                "selectedCandidate": "Cave of the Crystals",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Cave of the Crystals",
+                "inputBinding": [
+                    "87f09fbfd8a2736d30f7366782d8a71fc53a148da1133c2d2fd8bca87d529f93",
+                    "791971c4dce245ea696bc40caab519d9c437df2a7038792216abb24c6b0145f1",
+                    "cf3a7fee04d93184ccac18c999f85da3a8e1dfe8bed1d906998b38a8c6969c9b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "09c3c8419ee36baf55e62019429a6ccb9ba28000398062071e7f570698d4ed6d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "06067c87d23f93e81e66e1c994b4109dc2101e0a14dd53ab554803e2560861ce"
+            }
+        ]
+    }
+}

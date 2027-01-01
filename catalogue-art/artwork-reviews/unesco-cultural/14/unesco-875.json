@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-875",
+    "svgSha256": "4593af8ad49f9a17e8987dda32aed8e97b0a84395ae30a4204bfaa4f716aa95a",
+    "placeSha256": "0488bb7f18ef53f5c3713b0542e0437b36afe40bc2b37f8b7906df9c9bfb65e9",
+    "briefSha256": "14ac37c63a2b089d32f84818a87d6bc93ffcac1adc4575380636a2877204dd4c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b2e3d2e147e6ff5ee00fa41bbb5ee519eb5c3c6e8309c9e0b3a02d3c4a62e6a0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8161559888579387,
+        "nearestArtKey": "unesco-1255",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low elliptical banks of seats with a straight central trench",
+            "ruined church walls on the arena floor",
+            "Mediterranean shore at right"
+        ],
+        "notes": "A central trench aligns with the near arch in the elliptical seating. Ochre church ruins stand on the arena floor and waves mark the shore at right.",
+        "inputBinding": [
+            "4593af8ad49f9a17e8987dda32aed8e97b0a84395ae30a4204bfaa4f716aa95a",
+            "0488bb7f18ef53f5c3713b0542e0437b36afe40bc2b37f8b7906df9c9bfb65e9",
+            "14ac37c63a2b089d32f84818a87d6bc93ffcac1adc4575380636a2877204dd4c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b2e3d2e147e6ff5ee00fa41bbb5ee519eb5c3c6e8309c9e0b3a02d3c4a62e6a0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "red brick modernista concert hall with mosaic columns and sculpted corner",
+                    "four tall perforated spindle towers of the Nativity facade",
+                    "fortified Cistercian monastery gate",
+                    "serpentine Gaudí mosaic bench silhouette",
+                    "low elliptical banks of seats with a straight central trench"
+                ],
+                "selectedCandidate": "low elliptical banks of seats with a straight central trench",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "low elliptical banks of seats with a straight central trench",
+                "inputBinding": [
+                    "4593af8ad49f9a17e8987dda32aed8e97b0a84395ae30a4204bfaa4f716aa95a",
+                    "0488bb7f18ef53f5c3713b0542e0437b36afe40bc2b37f8b7906df9c9bfb65e9",
+                    "14ac37c63a2b089d32f84818a87d6bc93ffcac1adc4575380636a2877204dd4c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b2e3d2e147e6ff5ee00fa41bbb5ee519eb5c3c6e8309c9e0b3a02d3c4a62e6a0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "62a1261dea67bb5e2ba9c36013faf63603ea1328c625e9af2064c0752a324b76"
+            }
+        ]
+    }
+}

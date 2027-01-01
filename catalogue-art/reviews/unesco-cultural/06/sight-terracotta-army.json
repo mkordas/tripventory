@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-terracotta-army",
+  "placeSha256": "ac6e814dc87cc7050fbaa5f3264cdb52bde208efd9221a527195408d35fd3cd2",
+  "briefSha256": "f2513e2abb7ac5a5515a6af02201f8291166b807e4fb7765eef6fc4ac0058dc8",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "441-002",
+    "rationale": "Pits of Terracotta Army (441-002) — Adjacent ranks of fired clay emerge from the excavated corridors."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Terracotta_Army_Pit_1_-_2.jpg",
+      "title": "Terracotta Army Pit 1 - 2.jpg",
+      "author": "Maros M r a z (Maros)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Terracotta Army Pit 1 - 2.jpg — Maros M r a z (Maros), CC BY-SA 3.0",
+      "features": [
+        "paired clay warriors with high tied hair",
+        "plated armour beside a plain folded tunic",
+        "thick earthen trench edge"
+      ],
+      "representativeComponent": "Pits of Terracotta Army (441-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "441-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Terracotta_Army_Pit_1_front_rank_detail.JPG",
+      "title": "Terracotta Army Pit 1 front rank detail.JPG",
+      "author": "BrokenSphere",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Terracotta Army Pit 1 front rank detail.JPG — BrokenSphere, CC BY-SA 3.0",
+      "features": [
+        "paired clay warriors with high tied hair",
+        "thick earthen trench edge"
+      ],
+      "representativeComponent": "Pits of Terracotta Army (441-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "441-002"
+    }
+  ]
+}

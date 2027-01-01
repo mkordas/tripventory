@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-385",
+  "placeSha256": "6ab6958873eb745f5582e967096915410d74fcbe1acf946d481320dbb9da5f9a",
+  "briefSha256": "c7c06ff6c06c45a6ed2a5af744230625a98fb709cb8f0363892494801d994c98",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tower-Houses_in_Old_Sana%27a_%28%D8%B5%D9%86%D8%B9%D8%A7%D8%A1_%D8%A7%D9%84%D9%82%D8%AF%D9%8A%D9%85%D8%A9%29_%282286023513%29.jpg",
+      "title": "Tower-Houses in Old Sana'a (صنعاء القديمة) (2286023513).jpg",
+      "author": "Dan from Brussels, Europe",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Tower-Houses in Old Sana'a (صنعاء القديمة) (2286023513).jpg — Dan from Brussels, Europe, CC BY-SA 2.0",
+      "features": [
+        "stepped tower houses with flat parapets",
+        "white geometric bands",
+        "arched fanlights above rectangular openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tower-Houses_in_Old_Sana%27a_%282286137971%29.jpg",
+      "title": "Tower-Houses in Old Sana'a (2286137971).jpg",
+      "author": "Dan from Brussels, Europe",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Tower-Houses in Old Sana'a (2286137971).jpg — Dan from Brussels, Europe, CC BY-SA 2.0",
+      "features": [
+        "stepped tower houses with flat parapets",
+        "white geometric bands",
+        "arched fanlights above rectangular openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tower-House_in_the_Old_City_of_Sana%27a_%282286782876%29.jpg",
+      "title": "Tower-House in the Old City of Sana'a (2286782876).jpg",
+      "author": "Dan from Brussels, Europe",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Tower-House in the Old City of Sana'a (2286782876).jpg — Dan from Brussels, Europe, CC BY-SA 2.0",
+      "features": [
+        "white geometric bands",
+        "arched fanlights above rectangular openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

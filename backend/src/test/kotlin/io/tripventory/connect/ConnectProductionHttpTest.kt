@@ -4,6 +4,7 @@ import io.tripventory.backend.config.SecurityConfiguration
 import io.tripventory.connect.api.ConnectOAuthController
 import io.tripventory.connect.application.ConnectOAuthService
 import io.tripventory.connect.application.IssuedConnectTokens
+import io.tripventory.connect.domain.ConnectPrincipal
 import io.tripventory.connect.domain.ConnectProperties
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.identity.application.AuthenticatedSessionPrincipal
@@ -79,6 +80,16 @@ class ConnectProductionHttpTest {
             }
             verify(sessions).authenticateAccessToken(session)
             verifyNoInteractions(oauth, currentUser)
+
+            val opaque = "tvc_at_synthetic"
+            val principal = ConnectPrincipal(owner, UUID.randomUUID(), "test", "chatgpt",
+                "https://api.tripventory.app/mcp", setOf("profile:read"))
+            `when`(oauth.authenticateAccessToken(opaque)).thenReturn(principal)
+            `when`(oauth.userInfo(principal)).thenReturn(mapOf("sub" to "test"))
+            val info = mockMvc.perform(get("/oauth2/userinfo").servletPath("/oauth2/userinfo")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer $opaque")).andReturn().response
+            assertEquals(200, info.status)
+            verify(oauth).userInfo(principal)
 
             val existing = "existing-refresh-token"
             `when`(oauth.refreshTokens(existing, null, null, null)).thenReturn(

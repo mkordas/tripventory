@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-89",
+  "placeSha256": "1d198a6f0e186eb89cf3d6eacb1ca97b3feb5851b85645bedfe6387945501bef",
+  "briefSha256": "1f78f87ea4ecb9988b6949b08c95ae6aaff57a2904df70ee2ee45d813384d26b",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "89-002",
+    "rationale": "Ibn Tulun Mosque in the Mosque of Ahmed Ibn Tulun, Citadel, Fatimid core and necropolis component (89-002) — The stair changes shape as it climbs from square to round."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ibn_Tulun_Mosque_minaret_DSCF3911.jpg",
+      "title": "Ibn Tulun Mosque minaret DSCF3911.jpg",
+      "author": "R Prazeres",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ibn Tulun Mosque minaret DSCF3911.jpg — R Prazeres, CC BY-SA 4.0",
+      "features": [
+        "square lower tower and cylindrical shaft with outside stair",
+        "open upper lantern with rounded cap",
+        "low mosque wall"
+      ],
+      "representativeComponent": "Ibn Tulun Mosque in the Mosque of Ahmed Ibn Tulun, Citadel, Fatimid core and necropolis component (89-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "89-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Minaret_of_Ahmed_Ibn_Tulun_Mosque.jpg",
+      "title": "Minaret of Ahmed Ibn Tulun Mosque.jpg",
+      "author": "Abdo tahoon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Minaret of Ahmed Ibn Tulun Mosque.jpg — Abdo tahoon, CC BY-SA 4.0",
+      "features": [
+        "square lower tower and cylindrical shaft with outside stair",
+        "open upper lantern with rounded cap"
+      ],
+      "representativeComponent": "Ibn Tulun Mosque in the Mosque of Ahmed Ibn Tulun, Citadel, Fatimid core and necropolis component (89-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "89-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kairo_Ibn_Tulun_Moschee_BW_4.jpg",
+      "title": "Kairo Ibn Tulun Moschee BW 4.jpg",
+      "author": "User:Berthold Werner",
+      "licence": "CC BY 3.0",
+      "attribution": "Kairo Ibn Tulun Moschee BW 4.jpg — User:Berthold Werner, CC BY 3.0",
+      "features": [
+        "open upper lantern with rounded cap",
+        "low mosque wall"
+      ],
+      "representativeComponent": "Ibn Tulun Mosque in the Mosque of Ahmed Ibn Tulun, Citadel, Fatimid core and necropolis component (89-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "89-002"
+    }
+  ]
+}

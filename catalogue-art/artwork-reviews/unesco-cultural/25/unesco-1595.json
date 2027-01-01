@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1595",
+    "svgSha256": "23e5802a46005cd8bece8866ce8dfb4156442eebe1c81829d3ae99b7a8f8d089",
+    "placeSha256": "951708abee3bf942f422221950622bc4c62e2f840acab235cb7623dda6d2d75b",
+    "briefSha256": "4e996159ace5dc035a4df66bbf6ab3808ee43a62afe4a336543dc76f83150a50",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0658a2bb4824bbad9bb005832ecde444d18d1ed21a896e06651d037ad95a1463",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7682291666666666,
+        "nearestArtKey": "sight-madeira",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "receding round brick gun arches at Fort Charles",
+            "square notches above the arcade",
+            "short dark barrels over paving"
+        ],
+        "notes": "Short dark barrels project over pale paving from a row of round brick arches. The bays shrink toward the left beneath square parapet cuts.",
+        "inputBinding": [
+            "23e5802a46005cd8bece8866ce8dfb4156442eebe1c81829d3ae99b7a8f8d089",
+            "951708abee3bf942f422221950622bc4c62e2f840acab235cb7623dda6d2d75b",
+            "4e996159ace5dc035a4df66bbf6ab3808ee43a62afe4a336543dc76f83150a50",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0658a2bb4824bbad9bb005832ecde444d18d1ed21a896e06651d037ad95a1463",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Camagüey",
+                    "Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba",
+                    "The Archaeological Ensemble of 17th Century Port Royal",
+                    "Blue and John Crow Mountains",
+                    "San Pedro de la Roca Castle, Santiago de Cuba"
+                ],
+                "selectedCandidate": "The Archaeological Ensemble of 17th Century Port Royal",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "The Archaeological Ensemble of 17th Century Port Royal",
+                "inputBinding": [
+                    "23e5802a46005cd8bece8866ce8dfb4156442eebe1c81829d3ae99b7a8f8d089",
+                    "951708abee3bf942f422221950622bc4c62e2f840acab235cb7623dda6d2d75b",
+                    "4e996159ace5dc035a4df66bbf6ab3808ee43a62afe4a336543dc76f83150a50",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0658a2bb4824bbad9bb005832ecde444d18d1ed21a896e06651d037ad95a1463",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d0de4c24734f37ce7aec493e21f1377a3f9c26b9e8f13a315ab93531a8d400df"
+            }
+        ]
+    }
+}

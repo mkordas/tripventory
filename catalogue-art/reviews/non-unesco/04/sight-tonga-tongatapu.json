@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-tonga-tongatapu",
+  "placeSha256": "bbde25168cd6c4a2cf321c3bcdd092f992919aaf0d950265e56fb588aa90dbc6",
+  "briefSha256": "b9a52d07ccb47e7a264f545dcd8a46cbdae8c5921ac0b528cc4392f053760f33",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/north4",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mapu_a_Vaea.jpg",
+      "title": "Mapu a Vaea.jpg",
+      "author": "Fleizach",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mapu a Vaea.jpg — Fleizach, CC BY-SA 3.0",
+      "features": [
+        "white plumes of seawater",
+        "low broken limestone ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sandy_beach_in_southern_Tongatapu.jpg",
+      "title": "Sandy beach in southern Tongatapu.jpg",
+      "author": "Uhooep",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sandy beach in southern Tongatapu.jpg — Uhooep, CC BY-SA 4.0",
+      "features": [
+        "flat wooded coast"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

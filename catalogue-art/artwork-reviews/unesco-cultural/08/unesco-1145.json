@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1145",
+    "svgSha256": "8b53d27d52db274006a1d96345f7cb1ccfa93b437a2849316f8c334589a97ce4",
+    "placeSha256": "9549af8152e11de1cfe18f85d212d6e20ed32d821d4f0d2193c08fb226a5b872",
+    "briefSha256": "cc2a8e919562e15de7797831dfa518c9b9c51ccdf8880fb961f10df313a5f44d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3b964b299a6d538e1fee519ef9b1da8b0e2ad8eb07b6bc9d2a42316a19a5d19e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8154761904761905,
+        "nearestArtKey": "unesco-1255",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "cluster of dark upright slabs on an open slope",
+            "fractured planar rock faces",
+            "low dry hills enclosing the ravine"
+        ],
+        "notes": "Dark upright slabs climb diagonally across an open slope, with fractures breaking up their broad planes. Low dry hills close the ravine behind them.",
+        "inputBinding": [
+            "8b53d27d52db274006a1d96345f7cb1ccfa93b437a2849316f8c334589a97ce4",
+            "9549af8152e11de1cfe18f85d212d6e20ed32d821d4f0d2193c08fb226a5b872",
+            "cc2a8e919562e15de7797831dfa518c9b9c51ccdf8880fb961f10df313a5f44d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3b964b299a6d538e1fee519ef9b1da8b0e2ad8eb07b6bc9d2a42316a19a5d19e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Petroglyphs of the Archaeological Landscape of Tanbaly",
+                    "Silk Roads: the Routes Network of Chang'an-Tianshan Corridor",
+                    "Mausoleum of Khoja Ahmed Yasawi",
+                    "Sulaiman-Too Sacred Mountain",
+                    "Rock Mosques and Associated Sacred Sites of Mangystau"
+                ],
+                "selectedCandidate": "Petroglyphs of the Archaeological Landscape of Tanbaly",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "Petroglyphs of the Archaeological Landscape of Tanbaly",
+                "inputBinding": [
+                    "8b53d27d52db274006a1d96345f7cb1ccfa93b437a2849316f8c334589a97ce4",
+                    "9549af8152e11de1cfe18f85d212d6e20ed32d821d4f0d2193c08fb226a5b872",
+                    "cc2a8e919562e15de7797831dfa518c9b9c51ccdf8880fb961f10df313a5f44d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3b964b299a6d538e1fee519ef9b1da8b0e2ad8eb07b6bc9d2a42316a19a5d19e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "028c7ad626fd198af0fc01b16f3edb1a13df1edb710f07adb6e0d98692f21d9c"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-911",
+    "svgSha256": "bf526ad224b610a8e744a24b13a9fef1bf27a87f847fcc304fd959232a0bbf81",
+    "placeSha256": "0e2773efe0e99e9fcaba19e4524e4e0106789929edc83b994e2db6062d21aed2",
+    "briefSha256": "7357dcecb14a1ec7be97b3e5fddf691f5834cd717e23d744aea5215f299c0e7f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8977e7acb5966a01a25bc989f4b0b5365586f8d96e74e64fc107b8b1d6810455",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8213399503722084,
+        "nearestArtKey": "unesco-1207",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "green river wrapping a steep wooded spur",
+            "rounded rock walls",
+            "pale gravel bank"
+        ],
+        "notes": "A green channel curves tightly around the wooded spur. Rounded rock faces rise above it and a narrow pale gravel bar traces the inside of the bend.",
+        "inputBinding": [
+            "bf526ad224b610a8e744a24b13a9fef1bf27a87f847fcc304fd959232a0bbf81",
+            "0e2773efe0e99e9fcaba19e4524e4e0106789929edc83b994e2db6062d21aed2",
+            "7357dcecb14a1ec7be97b3e5fddf691f5834cd717e23d744aea5215f299c0e7f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8977e7acb5966a01a25bc989f4b0b5365586f8d96e74e64fc107b8b1d6810455",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "pear-shaped porcelain bottle with tall narrow neck",
+                    "slender granite pinnacle crowned by a spreading pine",
+                    "green river wrapping a steep wooded spur",
+                    "white village walls encircling a curved pool",
+                    "blunt wooded cliff above a deep cleft"
+                ],
+                "selectedCandidate": "green river wrapping a steep wooded spur",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "green river wrapping a steep wooded spur",
+                "inputBinding": [
+                    "bf526ad224b610a8e744a24b13a9fef1bf27a87f847fcc304fd959232a0bbf81",
+                    "0e2773efe0e99e9fcaba19e4524e4e0106789929edc83b994e2db6062d21aed2",
+                    "7357dcecb14a1ec7be97b3e5fddf691f5834cd717e23d744aea5215f299c0e7f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8977e7acb5966a01a25bc989f4b0b5365586f8d96e74e64fc107b8b1d6810455",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "245f3c30514a4ab1f3840c8aa985b7e6945f125fcf6345350d587b743a8d89f9"
+            }
+        ]
+    }
+}

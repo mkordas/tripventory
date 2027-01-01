@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-200",
+    "svgSha256": "854a49b1854f598cee3d309ae887f84d067a8523fa5a791d48001af9f8a13afb",
+    "placeSha256": "0649db0054e4ce75033320733e8b8b3c4d8826bf89b9383f6ce8d604189233e3",
+    "briefSha256": "ae55a09b37a2a38d4c3ccd6e8f3968564ca757fe2762eb60fc41a9e8c86476b9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1a995ffb1686d8dafd9cf30da1bdb028f40e0145d235e79f40a4c7a3f4dddc94",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8209876543209876,
+        "nearestArtKey": "unesco-250",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "vast white hemispherical stupa",
+            "square crown beneath a slender spire",
+            "narrow band at the foot"
+        ],
+        "notes": "The broad white stupa has a slim red strip around its base. A thin tapering spire stands over a square block at the summit.",
+        "inputBinding": [
+            "854a49b1854f598cee3d309ae887f84d067a8523fa5a791d48001af9f8a13afb",
+            "0649db0054e4ce75033320733e8b8b3c4d8826bf89b9383f6ce8d604189233e3",
+            "ae55a09b37a2a38d4c3ccd6e8f3968564ca757fe2762eb60fc41a9e8c86476b9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1a995ffb1686d8dafd9cf30da1bdb028f40e0145d235e79f40a4c7a3f4dddc94",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "octagonal pavilion with red flared roof",
+                    "open circular ruin split by a central stair",
+                    "receding seated Buddha sculptures",
+                    "vast white hemispherical stupa",
+                    "massive blunt rock with a long sloping crown"
+                ],
+                "selectedCandidate": "vast white hemispherical stupa",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "vast white hemispherical stupa",
+                "inputBinding": [
+                    "854a49b1854f598cee3d309ae887f84d067a8523fa5a791d48001af9f8a13afb",
+                    "0649db0054e4ce75033320733e8b8b3c4d8826bf89b9383f6ce8d604189233e3",
+                    "ae55a09b37a2a38d4c3ccd6e8f3968564ca757fe2762eb60fc41a9e8c86476b9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1a995ffb1686d8dafd9cf30da1bdb028f40e0145d235e79f40a4c7a3f4dddc94",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bf2be6fff7d43ea5edd5d85cf784aaf3d87d0b9ad2b02b2553eb61213449d5fd"
+            }
+        ]
+    }
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,teal">
+  <g id="backdrop">
+    <path class="t-light" d="M3 39L19 44L25 63L42 71L72 63L82 57L93 59V87L57 91L3 86Z"/>
+    <path class="t-mid" d="M4 31L14 36L24 34V84L4 88ZM73 60L84 54L92 53V89L74 85Z"/>
+    <path class="t-shade" d="M3 28L22 32L29 46L6 40ZM76 57L82 50L93 49V55Z"/>
+    <path class="t-paper" d="M9 86V75Q13 66 17 75V85ZM80 86V78Q83 72 87 78V87Z"/>
+    <path class="t-light" d="M33 91L42 87L53 88L64 93Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a2" d="M42 20L47 5L53 20Z"/>
+    <path class="t-ink" d="M41 19H54L52 26L65 32H29L42 26Z"/>
+    <path class="t-a1" d="M23 29H71L66 35V55L71 57L68 62L69 86L27 87V63L24 57L28 55V35Z"/>
+    <path class="t-shade" d="M55 33H67V55L71 57L68 62L69 86L57 87ZM23 29L29 36H66L71 32Z"/>
+    <path class="t-ink" d="M30 34H58V55H30ZM22 55H71V59H23ZM33 69H58V87H33Z"/>
+    <path class="t-mid" d="M27 60H35V87H27ZM56 60H67V70H56Z"/>
+    <path class="t-paper" d="M34 44C34 29 56 29 56 44C56 58 34 58 34 44ZM37 88V80C37 69 54 69 54 80V88Z"/>
+    <path class="t-a2" d="M37 64C37 54 53 54 53 64C53 74 37 74 37 64Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-a1" d="M27 33H32V35H27ZM27 38H32V40H27ZM27 43H32V45H27ZM27 48H32V50H27ZM58 38H64V40H58ZM58 43H64V45H58ZM58 48H64V50H58Z"/>
+    <path class="t-ink" d="M28 28L44 25H51L62 29H28ZM36 44C36 32 54 32 54 44C54 56 36 56 36 44Z"/>
+    <path class="t-paper" d="M38 44C38 34 52 34 52 44C52 54 38 54 38 44ZM44 25V21H50V25ZM40 64C40 57 50 57 50 64C50 71 40 71 40 64Z"/>
+    <path class="t-a1" d="M22 55L29 53L34 55L33 59H24ZM27 61H31V85H27Z"/>
+    <path class="t-shade" d="M36 74Q44 68 56 73L55 77Q48 68 36 78Z"/>
+    <path class="t-paper" d="M55 66V61Q58 56 60 61V66L57 70Z"/>
+    <path class="t-mid" d="M25 30H69V32H25ZM57 74H66V83H57Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" d="M44 45L39 49L44 43L50 38L51 40L46 45L41 42ZM44 38V35H46V38ZM44 50H46V53H44Z"/>
+    <path class="t-ink" d="M41 63L48 60L44 64L48 68L43 66ZM44 57H46V60H44ZM51 63V65H48V63Z"/>
+  </g>
+</svg>

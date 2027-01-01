@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1087",
+    "svgSha256": "9866d9cc79761f4d9256429652ea5f509f280e7c8cff4a40434d1758ab98e9a3",
+    "placeSha256": "82fc70dfd5d9b7ddfb710d4c6c5847131f9ead158b69c0bbe0e8710168bd9af0",
+    "briefSha256": "6d5268e5ceeed7bc1c6b64125373557418d9e2d45547a1aee4533be98d7629f3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a73387e4b8340b486498c447ed0710c1fc5aa97e99b60b0244609a0561014fac",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8298429319371727,
+        "nearestArtKey": "sight-blue-nile-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high stepped central bay and two smaller gables",
+            "open arcade along the base",
+            "Roland statue with shield on the left"
+        ],
+        "notes": "The high stepped central gable dominates two lesser gables and an open arcade. A small standing figure with a gold shield fronts the left end.",
+        "inputBinding": [
+            "9866d9cc79761f4d9256429652ea5f509f280e7c8cff4a40434d1758ab98e9a3",
+            "82fc70dfd5d9b7ddfb710d4c6c5847131f9ead158b69c0bbe0e8710168bd9af0",
+            "6d5268e5ceeed7bc1c6b64125373557418d9e2d45547a1aee4533be98d7629f3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a73387e4b8340b486498c447ed0710c1fc5aa97e99b60b0244609a0561014fac",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Fagus Factory in Alfeld",
+                    "St Mary's Cathedral and St Michael's Church at Hildesheim",
+                    "Speicherstadt and Kontorhaus District with Chilehaus",
+                    "Town Hall and Roland on the Marketplace of Bremen",
+                    "Carolingian Westwork and Civitas Corvey"
+                ],
+                "selectedCandidate": "Town Hall and Roland on the Marketplace of Bremen",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Town Hall and Roland on the Marketplace of Bremen",
+                "inputBinding": [
+                    "9866d9cc79761f4d9256429652ea5f509f280e7c8cff4a40434d1758ab98e9a3",
+                    "82fc70dfd5d9b7ddfb710d4c6c5847131f9ead158b69c0bbe0e8710168bd9af0",
+                    "6d5268e5ceeed7bc1c6b64125373557418d9e2d45547a1aee4533be98d7629f3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a73387e4b8340b486498c447ed0710c1fc5aa97e99b60b0244609a0561014fac",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "39f0daca788737d4d7d69e99f337bf766da02f91a8eb1963172740145bb2a108"
+            }
+        ]
+    }
+}

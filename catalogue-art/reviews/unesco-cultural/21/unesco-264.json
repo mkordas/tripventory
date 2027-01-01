@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-264",
+  "placeSha256": "47a07a6e3c5412e4b16a1b0dcd0eb66e04c310ccad7b1302020a41ef2f2b4bd9",
+  "briefSha256": "0829f39bcde51d3d264520efd762b46cf871b235437e0457e5936a21f038d854",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Batalha_September_2021-53.jpg",
+      "title": "Batalha September 2021-53.jpg",
+      "author": "Alvesgaspar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Batalha September 2021-53.jpg — Alvesgaspar, CC BY-SA 4.0",
+      "features": [
+        "deep pointed portal between tall pinnacled piers",
+        "large traceried window above",
+        "lower pointed side windows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Batalha_September_2021-15.jpg",
+      "title": "Batalha September 2021-15.jpg",
+      "author": "Alvesgaspar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Batalha September 2021-15.jpg — Alvesgaspar, CC BY-SA 4.0",
+      "features": [
+        "deep pointed portal between tall pinnacled piers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
