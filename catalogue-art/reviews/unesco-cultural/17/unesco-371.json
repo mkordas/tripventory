@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-371",
+  "placeSha256": "5bf752638f91a9abd46e60128ca39c0020f931288231ae3c4dc15d93790daabe",
+  "briefSha256": "17c7bb3c3583adb27e9d24e3ff00ffaddae7ec1f10393a919702f0a1848e44ac",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iron_Bridge_east_side_in_February_2019_%28cropped%29.jpg",
+      "title": "Iron Bridge east side in February 2019 (cropped).jpg",
+      "author": "Tk420",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Iron Bridge east side in February 2019 (cropped).jpg — Tk420, CC BY-SA 4.0",
+      "features": [
+        "single open cast-iron arch",
+        "circular iron inserts at the shoulders",
+        "stone abutments"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iron_Bridge_detail_of_north_end_from_the_east%2C_February_2019.jpg",
+      "title": "Iron Bridge detail of north end from the east, February 2019.jpg",
+      "author": "Tk420",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Iron Bridge detail of north end from the east, February 2019.jpg — Tk420, CC BY-SA 4.0",
+      "features": [
+        "single open cast-iron arch",
+        "circular iron inserts at the shoulders"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
