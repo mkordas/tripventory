@@ -7,14 +7,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,7 +28,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -34,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StepDateField
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextFounder
 import io.tripventory.compose.cancellableRunCatching
@@ -161,11 +168,35 @@ private fun PlaceQueue(founder: FounderScope, title: String, tag: String, places
     var shown by remember { mutableIntStateOf(QUEUE_PAGE) }
     if (places.isEmpty()) return
     FounderGroup(strings.text(title, strings.integer(places.size.toLong())), tag) {
-        places.take(shown).forEach { place ->
-            Text(place.name, Modifier.fillMaxWidth().clickable(role = Role.Button) { founder.navigate(AppRoute.Founder(FounderSection.STUDIO.segment, place.geoEntityId)) }
-                .heightIn(min = 48.dp).padding(vertical = 12.dp), style = MaterialTheme.typography.bodyLarge)
+        Column {
+            places.take(shown).forEachIndexed { index, place ->
+                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                StudioRow({ founder.navigate(AppRoute.Founder(FounderSection.STUDIO.segment, place.geoEntityId)) }) {
+                    Text(place.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                }
+            }
         }
         if (places.size > shown) FounderLink(strings.text(UiTextFounder.QUEUE_MORE)) { shown += QUEUE_PAGE * 3 }
+    }
+}
+
+@Composable
+private fun StudioRow(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) = Row(
+    modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick).heightIn(min = 52.dp).padding(vertical = 8.dp),
+    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+) { content(); FounderChevron() }
+
+/** Green is live, gold waits for the founder, grey is a draft. The words carry the same meaning. */
+@Composable
+private fun StateChip(strings: UiStrings, revision: FounderRevisionDto) {
+    val scheme = MaterialTheme.colorScheme
+    val (fill, ink) = when (revision.state) {
+        "PUBLISHED" -> TripventorySemanticColors.successContainer to TripventorySemanticColors.onSuccessContainer
+        "APPROVED", "SCHEDULED" -> scheme.tertiaryContainer to scheme.onTertiaryContainer
+        else -> scheme.surfaceContainerHighest to scheme.onSurface
+    }
+    Surface(shape = RoundedCornerShape(50), color = fill, contentColor = ink) {
+        Text(revisionState(strings, revision), Modifier.padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium)
     }
 }
 
@@ -176,6 +207,7 @@ private fun FounderSubjectDto.label(strings: UiStrings): String = placeName
     ?: revisions.firstNotNullOfOrNull { revision -> revision.texts.firstOrNull { it.field == FounderTextField.TITLE.name }?.body }
     ?: slug ?: strings.text(UiTextFounder.kind(kind))
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Pages(founder: FounderScope, studio: FounderStudioDto, openId: String?, onOpen: (String) -> Unit) {
     val strings = LocalUiStrings.current
@@ -183,14 +215,18 @@ private fun Pages(founder: FounderScope, studio: FounderStudioDto, openId: Strin
     FounderGroup(strings.text(UiTextFounder.STUDIO_PAGES), "founder-pages") {
         studio.subjects.sortedWith(compareBy({ it.kind }, { it.label(strings) })).forEach { subject ->
             val place = subject.geoEntityId.takeIf { subject.kind == FounderSubjectKind.PLACE_TAKE.name }
-            Column(
-                Modifier.fillMaxWidth().clickable(role = Role.Button) {
-                    if (place != null) founder.navigate(AppRoute.Founder(FounderSection.STUDIO.segment, place)) else onOpen(subject.id)
-                }.heightIn(min = 48.dp).padding(vertical = 8.dp).testTag("founder-page-${subject.slug ?: subject.kind.lowercase()}"),
+            StudioRow(
+                { if (place != null) founder.navigate(AppRoute.Founder(FounderSection.STUDIO.segment, place)) else onOpen(subject.id) },
+                Modifier.testTag("founder-page-${subject.slug ?: subject.kind.lowercase()}"),
             ) {
-                Text(strings.text(UiTextFounder.kind(subject.kind)) + " · " + subject.label(strings), style = MaterialTheme.typography.titleMedium,
-                    color = if (subject.id == openId) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-                if (subject.revisions.isNotEmpty()) FounderNote(subject.revisions.joinToString(" · ") { revisionState(strings, it) })
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FounderNote(strings.text(UiTextFounder.kind(subject.kind)))
+                    Text(subject.label(strings), style = MaterialTheme.typography.titleMedium,
+                        color = if (subject.id == openId) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                    if (subject.revisions.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        subject.revisions.forEach { StateChip(strings, it) }
+                    }
+                }
             }
         }
     }

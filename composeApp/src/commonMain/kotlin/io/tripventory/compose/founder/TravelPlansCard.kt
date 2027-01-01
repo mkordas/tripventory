@@ -1,5 +1,6 @@
 package io.tripventory.compose.founder
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,9 +16,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextFounder
@@ -55,7 +59,13 @@ private fun TravelPlan(founder: FounderScope, plan: TravelPlanDto, onDeleted: ()
         Text(plan.title, style = MaterialTheme.typography.titleMedium)
         FounderNote(strings.text(UiTextFounder.PLANS_STARTS, strings.date(plan.startsOn)))
         plan.stops.forEach { stop ->
-            FounderLink(strings.date(stop.plannedOn) + " · " + stop.name) { founder.navigate(AppRoute.EntityCard(stop.geoEntityId)) }
+            Row(
+                Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(role = Role.Button) { founder.navigate(AppRoute.EntityCard(stop.geoEntityId)) }
+                    .heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f)) { Text(stop.name, style = MaterialTheme.typography.titleSmall); FounderNote(strings.date(stop.plannedOn)) }
+                FounderChevron()
+            }
         }
         if (confirming) {
             Text(strings.text(UiTextFounder.PLANS_DELETE_CONFIRM), style = MaterialTheme.typography.bodyMedium)

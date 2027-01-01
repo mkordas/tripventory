@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextFounder
@@ -82,6 +84,17 @@ internal fun FounderGroup(title: String, tag: String, content: @Composable Colum
         content()
     }
 }
+
+/** A small line above a title that says what kind of page this is. */
+@Composable
+internal fun FounderKicker(text: String) = Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
+
+/** Long copy at a comfortable reading measure. */
+@Composable
+internal fun FounderProse(text: String) = Text(text, Modifier.widthIn(max = 620.dp), style = MaterialTheme.typography.bodyLarge, lineHeight = 27.sp)
+
+@Composable
+internal fun FounderChevron() = Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 
 /** A text link that lines up with the copy around it and keeps a full touch target. */
 @Composable

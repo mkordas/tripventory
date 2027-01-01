@@ -1,13 +1,20 @@
 package io.tripventory.compose.founder
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,21 +25,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextFounder
 import io.tripventory.compose.cancellableRunCatching
-import io.tripventory.compose.explore.EntitySection
 import io.tripventory.shared.api.FounderFactDto
 import io.tripventory.shared.api.FounderMarkDto
+import io.tripventory.shared.api.FounderMarkKind
 import io.tripventory.shared.api.FounderPlaceDto
 import io.tripventory.shared.api.FounderTextDto
 import io.tripventory.shared.api.FounderTextField
@@ -63,7 +72,7 @@ internal fun FounderTake(content: FounderPlaceDto) {
     val lead = FounderTextField.lead(present.keys).mapNotNull(present::get)
     val rest = content.texts.filter { it !in lead }
     var expanded by remember(content) { mutableStateOf(false) }
-    EntitySection(strings.text(UiTextFounder.TAKE_TITLE), Modifier.testTag("founder-take")) {
+    FounderPanel(strings.text(UiTextFounder.TAKE_TITLE), Modifier.testTag("founder-take")) {
         FounderMarks(if (expanded) content.marks else content.marks.take(LEAD_MARKS))
         FounderTexts(lead, hideFirstLabel = lead.firstOrNull()?.field == FounderTextField.VERDICT.name)
         if (expanded) FounderTexts(rest)
@@ -72,6 +81,27 @@ internal fun FounderTake(content: FounderPlaceDto) {
         }
         FounderFacts(content.facts)
         FounderTextLanguage(content.locale)
+    }
+}
+
+/** A signed editorial card: the monogram and a gold edge set the founder's words apart from catalogue facts. */
+@Composable
+private fun FounderPanel(title: String, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val gold = MaterialTheme.colorScheme.tertiary
+    Surface(
+        modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, Brush.verticalGradient(listOf(gold.copy(alpha = 0.6f), gold.copy(alpha = 0.08f)))),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FounderMonogram(44.dp)
+                Column {
+                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                    Text(LocalUiStrings.current.text(UiTextFounder.ROLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            content()
+        }
     }
 }
 
@@ -99,8 +129,10 @@ internal fun FounderMarks(marks: List<FounderMarkDto>) {
     if (marks.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("founder-marks")) {
         marks.forEach { mark ->
-            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+            // His pick is the one label that carries the authorship colour. The words still say what each label means.
+            val pick = mark.kind == FounderMarkKind.FOUNDERS_PICK.name
+            Surface(shape = RoundedCornerShape(50), color = if (pick) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = if (pick) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface) {
                 Text(markLabel(strings, mark), Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium)
             }
         }
@@ -114,9 +146,8 @@ internal fun FounderTexts(texts: List<FounderTextDto>, hideFirstLabel: Boolean =
         val leading = index == 0 && hideFirstLabel
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (!leading) Text(strings.text(UiTextFounder.field(text.field)), style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { heading() })
-            Text(text.body, style = if (leading) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                fontWeight = if (leading) FontWeight.Medium else null)
+                color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.semantics { heading() })
+            if (leading) Text(text.body, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 4.dp)) else FounderProse(text.body)
         }
     }
 }
@@ -125,8 +156,12 @@ internal fun FounderTexts(texts: List<FounderTextDto>, hideFirstLabel: Boolean =
 internal fun FounderFacts(facts: List<FounderFactDto>) {
     val strings = LocalUiStrings.current
     if (facts.isEmpty()) return
-    Column(Modifier.fillMaxWidth().testTag("founder-facts"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(strings.text(UiTextFounder.FACTS_TITLE), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.medium).padding(16.dp).testTag("founder-facts"),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Filled.CheckCircle, contentDescription = null, Modifier.size(18.dp), tint = TripventorySemanticColors.success)
+            Text(strings.text(UiTextFounder.FACTS_TITLE), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+        }
         facts.forEach { fact -> FounderFactLine(fact) }
     }
 }
@@ -135,8 +170,9 @@ internal fun FounderFacts(facts: List<FounderFactDto>) {
 internal fun FounderFactLine(fact: FounderFactDto) {
     val strings = LocalUiStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(listOfNotNull(strings.text(UiTextFounder.fact(fact.fact)), fact.scope.takeIf(String::isNotBlank)).joinToString(" · ") + ": " + fact.value,
-            style = MaterialTheme.typography.bodyLarge)
+        Text(listOfNotNull(strings.text(UiTextFounder.fact(fact.fact)), fact.scope.takeIf(String::isNotBlank)).joinToString(" · "),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(fact.value, style = MaterialTheme.typography.titleLarge)
         Text(strings.text(UiTextFounder.FACT_CHECKED, strings.date(fact.checkedOn), strings.date(fact.validUntil), fact.source),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

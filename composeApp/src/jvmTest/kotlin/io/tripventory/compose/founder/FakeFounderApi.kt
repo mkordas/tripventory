@@ -17,8 +17,8 @@ internal class FakeFounderApi(var founderAccount: Boolean = false, var published
 
     val countries = listOf(FounderCountryDto("ITA", "Italy", "🇮🇹"), FounderCountryDto("POL", "Poland", "🇵🇱"), FounderCountryDto("NOR", "Norway", "🇳🇴"), FounderCountryDto("JPN", "Japan", "🇯🇵"))
     private val stops = listOf(
-        FounderStopDto(1, garda + "1", "CITY", "Riva del Garda", 1), FounderStopDto(2, garda + "2", "ATTRACTION", "Cima Capi", 1),
-        FounderStopDto(3, garda + "3", "ATTRACTION", "Santuario Madonna della Corona", 3),
+        FounderStopDto(1, garda + "1", "CITY", "Riva del Garda", 1, FounderPointDto(45.885, 10.843)), FounderStopDto(2, garda + "2", "ATTRACTION", "Cima Capi", 1, FounderPointDto(45.874, 10.815), categoryCode = "PEAK"),
+        FounderStopDto(3, garda + "3", "ATTRACTION", "Santuario Madonna della Corona", 3, FounderPointDto(45.654, 10.855), categoryCode = "SACRED"),
     )
     var place = FounderPlaceDto(
         garda + "2", "en",
@@ -47,8 +47,8 @@ internal class FakeFounderApi(var founderAccount: Boolean = false, var published
             texts = listOf(FounderTextDto("HEADLINE", "Sample opening line of the profile."), FounderTextDto("INTRO", "Sample introduction in two sentences. It stands in for the approved biography."),
                 FounderTextDto("STORY", "Sample story paragraph.\n\nSecond sample paragraph."), FounderTextDto("CLOSING", "Sample closing line.")),
             stats = FounderStatsDto(4, 2, 12), countries = countries,
-            journeys = listOf(FounderListingDto("lake-garda", "en", "Sample journey: Lake Garda", "Three days between the lake and the rock.", 3, "2026-09-01")),
-            collections = listOf(FounderListingDto("worth-flying-for", "en", "Sample collection", "A sample selection.", 3, "2026-09-01")),
+            journeys = listOf(FounderListingDto("lake-garda", "en", "Sample journey: Lake Garda", "Three days between the lake and the rock.", 3, "2026-09-01", stops.mapNotNull { it.point })),
+            collections = listOf(FounderListingDto("worth-flying-for", "en", "Sample collection", "A sample selection.", 3, "2026-09-01", listOf(FounderPointDto(64.1, -21.9), FounderPointDto(30.3, 35.4), FounderPointDto(-25.7, -54.4), FounderPointDto(-17.9, 25.8)))),
             stories = listOf(FounderListingDto("could-live", "en", "Sample story", null)),
         )
     }

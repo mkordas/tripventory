@@ -3,8 +3,8 @@ package io.tripventory.compose.founder
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.verticalScroll
@@ -43,14 +43,15 @@ internal fun FounderByline(modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     // One node for assistive technology: the text and its action. Gold marks authorship, never rarity.
     DisableSelection {
-        Text(
-            founderByline(strings),
-            modifier = modifier.testTag("founder-byline")
+        Row(
+            modifier.testTag("founder-byline")
                 .clickable(onClickLabel = strings.text(UiTextFounder.BYLINE_OPEN), role = Role.Button) { focus.clearFocus(force = true); open = true }
-                .heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.tertiary,
-        )
+                .heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FounderMonogram(24.dp)
+            Text(founderByline(strings), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
+        }
     }
     if (open) FounderAuthorSheet { open = false }
 }
@@ -65,6 +66,7 @@ private fun FounderAuthorSheet(onDismiss: () -> Unit) {
             onDismissRequest = onDismiss,
             modifier = Modifier.testTag("founder-author-sheet"),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            icon = { FounderMonogram(64.dp) },
             title = { Text(strings.text(UiTextFounder.SHEET_TITLE), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -46,6 +46,7 @@ Rules:
 | Visits, countries, airports | `UserFootprintService` | Read only | same integration test |
 | Save a place | `ExploreService.mutate` | Loop over one collection | same integration test |
 | Places and names | `geo_entity`, `UserFootprintRepository` | References only | same integration test |
+| Cover maps, route maps, artwork | `WorldMapData`, `EarthHorizonArt`, `CollectionArtwork`, `PublicWorldMapGeometry` | `FounderAtlas`, `FounderHtml.atlas` | `FounderScreensJvmTest`, `FounderEditorialIntegrationTest` |
 | Public HTML, sitemap, JSON-LD | `publicweb` | `FounderHtml`, one sitemap shard | `PublicWebPlatformTest` |
 | Routes and back stack | `AppRoute`, `StoryFocusedHost` | `AppRoute.Founder` | `FounderRouteTest` |
 | Local drafts | `OfflineReadCache` | One inventoried key | `FounderScreensJvmTest` |

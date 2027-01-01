@@ -84,12 +84,15 @@ class FounderWebE2ETest : WebE2ESupport() {
 
     private companion object {
         const val PROFILE = """{"locale":"en","texts":[{"field":"HEADLINE","body":"Synthetic opening line."},
-            {"field":"INTRO","body":"Synthetic introduction."}],"stats":{"countries":3}}"""
+            {"field":"INTRO","body":"Synthetic introduction."}],"stats":{"countries":3,"continents":3},"countries":[
+            {"mapKey":"POL","name":"Poland"},{"mapKey":"BRA","name":"Brazil"},{"mapKey":"AUS","name":"Australia"}]}"""
         const val TAKE = """{"geoEntityId":"PLACE_ID","locale":"en","texts":[{"field":"VERDICT","body":"Synthetic verdict."},
             {"field":"INSIDER_TIP","body":"Synthetic tip."},{"field":"DETOUR","body":"Synthetic detour."},
             {"field":"BEST_FOR","body":"Synthetic best for."}],"marks":[{"kind":"FOUNDERS_PICK"}]}"""
         const val JOURNEY = """{"slug":"synthetic","locale":"en","title":"Synthetic journey","texts":[],"stops":[
-            {"position":0,"geoEntityId":"11111111-1111-4111-8111-111111111111","entityType":"ATTRACTION","name":"Synthetic first stop","day":1},
-            {"position":1,"geoEntityId":"22222222-2222-4222-8222-222222222223","entityType":"ATTRACTION","name":"Synthetic second stop","day":2}]}"""
+            {"position":0,"geoEntityId":"11111111-1111-4111-8111-111111111111","entityType":"ATTRACTION","name":"Synthetic first stop","day":1,
+             "point":{"latitude":46.0,"longitude":8.0},"categoryCode":"PEAK"},
+            {"position":1,"geoEntityId":"22222222-2222-4222-8222-222222222223","entityType":"ATTRACTION","name":"Synthetic second stop","day":2,
+             "point":{"latitude":44.5,"longitude":11.3},"categoryCode":"OLD_TOWN"}]}"""
     }
 }
