@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -35,24 +36,20 @@ internal object AtlasInk {
     val sea = Color(0xFF07131F)
     val shallows = Color(0xFF4FB3D9)
     val coast = Color(0xCC86C9E0)
-    val river = Color(0xFF3F84A8)
     val lake = Color(0xFF11304A)
-    val shore = Color(0xFF4C93B5)
     val ice = Color(0x24CFE2F5)
     val reef = Color(0xFF2F8F8C)
     val town = Color(0x38E8B568)
     val road = Color(0xC4C79355)
     val roadEdge = Color(0x8C0A1017)
     val rail = Color(0x528FA0B5)
-    val border = Color(0xCCD5C3A1)
-    val borderHalo = Color(0x2BE2BE7C)
+    val border = Color(0xB8B7BACF)
+    val borderHalo = Color(0x1F9DA3CC)
     val region = Color(0x4A9AA9BF)
     val calm = Color(0xFF17232B)
     val grid = Color(0x0FA9D4EE)
     val visited = Color(0x3D2BC48E)
     val visitedLine = Color(0xB36FE3B6)
-    val visitedWater = Color(0xFFA5FFF4)
-    val visitedWaterGlow = Color(0xFF1FD8CB)
     val text = Color(0xFFF1EFE8)
     val halo = Color(0xE6060D16)
     val seaText = Color(0xFF79AECB)
@@ -62,6 +59,22 @@ internal object AtlasInk {
     val runway = Color(0xFFF4F7FC)
     val runwayEdge = Color(0xD9060D16)
 }
+
+/** Water as it looks from a boat, calmed for the dark map: clear blue, lowland green, alpine emerald, rock flour, silt, loess, blackwater, salt. */
+internal val WaterTone.ink: Color
+    get() = when (this) {
+        WaterTone.BLUE -> Color(0xFF4A83A8)
+        WaterTone.GREEN -> Color(0xFF5F9479)
+        WaterTone.EMERALD -> Color(0xFF2FA587)
+        WaterTone.MILKY -> Color(0xFF7FB3B5)
+        WaterTone.SILT -> Color(0xFFA48A5C)
+        WaterTone.OCHRE -> Color(0xFFBF8E3C)
+        WaterTone.TEA -> Color(0xFF96583A)
+        WaterTone.ROSE -> Color(0xFFB9747E)
+    }
+
+/** A visited water keeps its colour and only catches more light. */
+internal val WaterTone.lit: Color get() = lerp(ink, Color(0xFFF6F8F4), 0.22f)
 
 /** Where the world lies on the screen in this frame. Places are kept in Double until the last step, so high zooms do not shake. */
 internal class AtlasFrame(val camera: MapCameraState, val width: Float, val height: Float) {
@@ -187,14 +200,14 @@ internal fun DrawScope.drawAtlasLines(frame: AtlasFrame, store: AtlasStore, kind
     if (near) pass(AtlasLayer.REEF) { shape, dp -> drawPath(shape.line, AtlasInk.reef, style = round(0.8f * dp)) }
     pass(AtlasLayer.RIVER) { shape, dp ->
         if (showsRiver(shape.rank, zoom)) {
-            drawPath(shape.line, AtlasInk.river, style = round(((2.3f - 0.17f * shape.rank) * growth * 0.8f).coerceAtLeast(0.45f) * dp))
+            drawPath(shape.line, shape.tone.ink, style = round(((2.3f - 0.17f * shape.rank) * growth * 0.8f).coerceAtLeast(0.45f) * dp))
         }
     }
     pass(AtlasLayer.LAKE) { shape, dp ->
         if (showsLake(shape.rank, zoom)) {
             // Far away the lakes are already in the picture; there only the shore line is added.
-            if (near) drawPath(checkNotNull(shape.fill), AtlasInk.lake)
-            drawPath(shape.line, AtlasInk.shore, alpha = if (near) 0.9f else 0.45f, style = round(0.55f * dp))
+            if (near) drawPath(checkNotNull(shape.fill), lerp(AtlasInk.lake, shape.tone.ink, 0.3f))
+            drawPath(shape.line, shape.tone.ink, alpha = if (near) 0.9f else 0.45f, style = round(0.55f * dp))
         }
     }
     if (near && zoom >= 7.0) pass(AtlasLayer.RAIL) { shape, dp -> drawPath(shape.line, AtlasInk.rail, style = round(0.7f * dp)) }
@@ -212,7 +225,7 @@ internal fun DrawScope.drawAtlasLines(frame: AtlasFrame, store: AtlasStore, kind
     }
 }
 
-private val GLOW = listOf(7f to 0.08f, 4.6f to 0.13f, 2.6f to 0.30f)
+private val GLOW = listOf(5.5f to 0.14f, 3.6f to 0.24f, 2f to 0.5f)
 
 /** Lights up the rivers and lakes the traveller has visited, along their whole course. */
 internal fun DrawScope.drawVisitedWaters(frame: AtlasFrame, waters: List<AtlasWater>, visited: Set<String>, copies: List<Int>) {
@@ -227,14 +240,16 @@ internal fun DrawScope.drawVisitedWaters(frame: AtlasFrame, waters: List<AtlasWa
         scale(scale, scale, pivot = Offset.Zero)
     }) {
         for (water in lit) {
+            val body = water.tone.ink
+            val light = water.tone.lit
             water.path?.let { path ->
-                if (water.lake) drawPath(path, AtlasInk.visitedWaterGlow, 0.35f)
-                for ((spread, alpha) in GLOW) drawPath(path, AtlasInk.visitedWaterGlow, alpha, round(width * spread * unit))
-                drawPath(path, AtlasInk.visitedWater, style = round(width * (if (water.lake) 0.6f else 1f) * unit))
+                if (water.lake) drawPath(path, body, 0.35f)
+                for ((spread, alpha) in GLOW) drawPath(path, body, alpha, round(width * spread * unit))
+                drawPath(path, light, style = round(width * (if (water.lake) 0.6f else 1f) * unit))
             }
             for ((x, y) in water.points) {
-                for ((spread, alpha) in GLOW) drawCircle(AtlasInk.visitedWaterGlow, width * spread * unit, Offset(x, y), alpha)
-                drawCircle(AtlasInk.visitedWater, 3f * unit, Offset(x, y))
+                for ((spread, alpha) in GLOW) drawCircle(body, width * spread * unit, Offset(x, y), alpha)
+                drawCircle(light, 3f * unit, Offset(x, y))
             }
         }
     }

@@ -89,6 +89,22 @@ class AtlasTilesTest {
     }
 
     @Test
+    fun watersKeepTheirNaturalColour() {
+        val waters = decodeAtlasWaters(bytes("vector/waters.bin"))
+        fun tone(slug: String) = waters.single { sightId(slug) in it.ids }.tone
+        assertEquals(
+            listOf(WaterTone.SILT, WaterTone.TEA, WaterTone.OCHRE, WaterTone.EMERALD, WaterTone.MILKY, WaterTone.ROSE, WaterTone.GREEN, WaterTone.BLUE),
+            listOf("amazon", "rio-negro", "yellow-river", "soca", "lake-pukaki", "lake-hillier", "danube", "lake-baikal").map(::tone),
+        )
+        // The same colours lie in the map tiles, and the rank beside them is still a rank.
+        val x = (MapCameraState.lonToMercatorX(-60.0) * 16).toInt()
+        val y = (MapCameraState.latToMercatorY(-3.0) * 16).toInt()
+        val rivers = decodeAtlasLines(bytes("vector/v16-$x-$y.bin")).filter { it.layer == AtlasLayer.RIVER }
+        assertTrue(rivers.map { it.tone }.containsAll(listOf(WaterTone.SILT, WaterTone.TEA, WaterTone.BLUE)))
+        assertTrue(rivers.all { it.rank <= 12 })
+    }
+
+    @Test
     fun aCutIsNoCoast() {
         val edge = ATLAS_TILE_EXTENT + 24
         assertTrue(isTileCut(-24, 10, -24, 900) && isTileCut(5, edge, 70, edge))

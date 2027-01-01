@@ -29,7 +29,8 @@ The world map that is always on the device. `AtlasBasemap` draws it in Explore, 
 
 - `AtlasPlan` chooses the tiles. Pictures share the memory budget of all maps (`mapImages`). When live map tiles cover the whole view, `MapCameraState.covered` is set and the atlas keeps only a coarse picture.
 - Until the atlas is read, or if it cannot be read, the flat drawing of the countries is shown.
-- Visited rivers and lakes light up along their course. 30 small places without a course in the source get a glowing point at their catalogue position, never an invented line.
+- Rivers and lakes have the colour people know them by: clear blue, lowland green, alpine emerald, milky rock flour, silt, loess yellow, blackwater brown or the rose of salt lakes. `scripts/data/water-tones.json` lists them. It is a painter's choice after the commonly known look, not a measurement, and waters that are not listed are blue. Borders are cool grey so that no silty river looks like one.
+- Visited rivers and lakes light up along their course in their own colour. 30 small places without a course in the source get a glowing point at their catalogue position, never an invented line.
 - Runways are drawn only where both ends are known in OurAirports: 17,307. Airports without them keep their sign. No direction is guessed from the runway number.
 - Names of landscapes that the source has only in English are left out.
 - Agreed borders are drawn in full, other lines fainter. Both come from Natural Earth and show its view. Country counting does not use them.
@@ -43,7 +44,7 @@ The world map that is always on the device. `AtlasBasemap` draws it in Explore, 
 
 ## File format
 
-Every file starts with `TVA1`. Numbers are unsigned LEB128, steps are zigzag. `v` files hold one byte with the number of groups, then for each group its layer, its class, the number of shapes and the shapes. `p` files have the same groups with points. `AtlasTiles.kt` is the reader and `scripts/atlas/build-vectors.py` the writer.
+Every file starts with `TVA1`. Numbers are unsigned LEB128, steps are zigzag. `v` files hold one byte with the number of groups, then for each group its layer, its class (for rivers and lakes the rank in the lower and the colour in the upper four bits), the number of shapes and the shapes. `p` files have the same groups with points. `AtlasTiles.kt` is the reader and `scripts/atlas/build-vectors.py` the writer.
 
 ## Rebuild
 

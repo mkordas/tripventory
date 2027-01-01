@@ -60,6 +60,8 @@ class AtlasBasemapRenderTest {
     fun phoneViews() {
         render("world", 25.0, 15.0, 1.6)
         render("europe", 49.0, 14.0, 4.2, countries = setOf("POL", "ITA", "HRV"), visited = setOf(sight("vistula"), sight("danube"), sight("lake-balaton")))
+        render("amazon", -4.5, -62.0, 4.6, visited = setOf(sight("amazon"), sight("madeira-river")))
+        render("india", 27.0, 88.0, 4.4, visited = setOf(sight("ganges")))
         render("poland", 51.8, 19.5, 6.0, visited = setOf(sight("vistula"), sight("sniardwy")))
         render("alps", 46.3, 9.5, 6.6, visited = setOf(sight("lake-como")))
         render("warsaw", 52.17, 20.97, 9.6)

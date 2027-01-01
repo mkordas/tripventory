@@ -30,7 +30,10 @@ internal enum class AtlasLayer(val code: Int, val area: Boolean = false) {
     companion object { fun of(code: Int): AtlasLayer? = entries.firstOrNull { it.code == code } }
 }
 
-internal class AtlasShape(val layer: AtlasLayer, val rank: Int, val fill: Path?, val line: Path)
+/** Natural look of a river or lake. The order is the code in the files; `scripts/data/water-tones.json` says which water has which. */
+internal enum class WaterTone { BLUE, GREEN, EMERALD, MILKY, SILT, OCHRE, TEA, ROSE }
+
+internal class AtlasShape(val layer: AtlasLayer, val rank: Int, val fill: Path?, val line: Path, val tone: WaterTone = WaterTone.BLUE)
 
 internal class AtlasCity(val x: Float, val y: Float, val weight: Int, val capital: Boolean, val name: AtlasName)
 internal class AtlasAirport(val x: Float, val y: Float, val rank: Int, val code: String)
@@ -50,7 +53,7 @@ internal class AtlasPoints(
 internal class AtlasLabel(val kind: Int, val rank: Int, val size: Float, val x: Float, val y: Float, val name: AtlasName)
 
 /** Course of a river or shore of a lake from the collections; a single point when the source has no course. */
-internal class AtlasWater(val ids: List<String>, val lake: Boolean, val path: Path?, val points: List<Pair<Float, Float>>)
+internal class AtlasWater(val ids: List<String>, val lake: Boolean, val tone: WaterTone, val path: Path?, val points: List<Pair<Float, Float>>)
 
 internal const val ATLAS_WATER_UNITS: Float = 262144f
 private val NAME_LANGUAGES = listOf("de", "en", "es", "fr", "it", "pl", "pt")
@@ -125,7 +128,8 @@ internal fun decodeAtlasLines(bytes: ByteArray): List<AtlasShape> {
     val shapes = ArrayList<AtlasShape>(groups)
     repeat(groups) {
         val layer = requireNotNull(AtlasLayer.of(reader.byte())) { "Unknown layer in the offline atlas" }
-        val rank = reader.byte()
+        val kind = reader.byte()
+        val water = layer == AtlasLayer.RIVER || layer == AtlasLayer.LAKE
         val fill = if (layer.area) Path().apply { fillType = PathFillType.EvenOdd } else null
         val line = Path()
         repeat(reader.number()) {
@@ -133,7 +137,7 @@ internal fun decodeAtlasLines(bytes: ByteArray): List<AtlasShape> {
             fill?.trace(p, close = true)
             if (fill == null) line.trace(p, close = false) else line.shore(p)
         }
-        shapes += AtlasShape(layer, rank, fill, line)
+        shapes += if (water) AtlasShape(layer, kind and 15, fill, line, WaterTone.entries[kind shr 4]) else AtlasShape(layer, kind, fill, line)
     }
     require(reader.finished) { "Unexpected data after the lines of the offline atlas" }
     return shapes
@@ -202,7 +206,8 @@ internal fun decodeAtlasLabels(bytes: ByteArray): List<AtlasLabel> {
 internal fun decodeAtlasWaters(bytes: ByteArray): List<AtlasWater> {
     val reader = AtlasReader(bytes)
     return List(reader.number()) {
-        val lake = reader.byte() == 1
+        val look = reader.byte()
+        val lake = look and 1 == 1
         val ids = List(reader.byte()) { reader.uuid() }
         val shapes = List(reader.number()) { reader.shape() }
         val points = shapes.filter { it.size == 2 }.map { it[0].toFloat() to it[1].toFloat() }
@@ -210,6 +215,6 @@ internal fun decodeAtlasWaters(bytes: ByteArray): List<AtlasWater> {
             fillType = PathFillType.EvenOdd
             shapes.forEach { if (it.size > 2) trace(it, close = lake) }
         }
-        AtlasWater(ids, lake, path, points)
+        AtlasWater(ids, lake, WaterTone.entries[look shr 1], path, points)
     }.also { require(reader.finished) { "Unexpected data after the waters of the offline atlas" } }
 }

@@ -24,6 +24,7 @@ import shapely
 SRC = pathlib.Path(sys.argv[1])
 OUT = pathlib.Path(sys.argv[2])
 WATER_SETS = pathlib.Path(__file__).resolve().parents[1] / "data/water-sets.json"
+WATER_TONES = WATER_SETS.with_name("water-tones.json")
 EXTENT = 16384  # steps along one side of a tile
 LANGUAGES = ("de", "en", "es", "fr", "it", "pl", "pt")
 # UNESCO twins of catalogue lakes: the traveller's visit may be kept under either identity.
@@ -104,9 +105,27 @@ def whole(points, size, offset=(0, 0)):
     return q[np.r_[True, (np.diff(q, axis=0) != 0).any(1)]]
 
 
+def tones():
+    """Colour code of a river or lake by catalogue slug, Wikidata identity and source name. Zero is plain blue."""
+    places, code = json.loads(WATER_SETS.read_text())["places"], {}
+    for number, row in enumerate(json.loads(WATER_TONES.read_text())["tones"], 1):
+        for slug in row["places"]:
+            for key in (slug, places[slug].get("wikidata"), *UPPER_COURSES.get(slug, ())):
+                if key:
+                    code[key] = number
+        code.update({key: number for key in row["others"] + row["names"]})
+    return code
+
+
 def sources():
     """Every layer as (code, class, geometry in the unit square)."""
-    layers = []
+    layers, tone = [], tones()
+
+    def coloured(f):
+        """The class of a water holds its rank in the lower half of the byte and its colour in the upper half."""
+        rank = np.clip(f["scalerank"].astype(float), 0, 12).astype(int)
+        ids = f.get("wikidataid", [""] * len(rank))
+        return rank + 16 * np.array([tone.get(clean(i)) or (0 if clean(i) else tone.get(clean(n), 0)) for i, n in zip(ids, f["name"])])
 
     def add(code, geometry, classes):
         layers.append((code, np.asarray(classes, dtype=int), project(geometry)))
@@ -115,14 +134,14 @@ def sources():
     add(LAND, land, np.zeros(len(land)))
     for name in ("ne_10m_lakes", "ne_10m_lakes_europe", "ne_10m_lakes_north_america"):
         g, f = read(name)
-        add(LAKE, g, np.clip(f["scalerank"].astype(float), 0, 12))
+        add(LAKE, g, coloured(f))
     for code, name in ((ICE, "ne_10m_glaciated_areas"), (TOWN, "ne_10m_urban_areas")):
         g, f = read(name)
         add(code, g, np.zeros(len(g)))
     for name in ("ne_10m_rivers_lake_centerlines", "ne_10m_rivers_europe", "ne_10m_rivers_north_america"):
         g, f = read(name)
         keep = ~np.isin(f["featurecla"], ["Lake Centerline"])
-        add(RIVER, g[keep], np.clip(f["scalerank"][keep].astype(float), 0, 12))
+        add(RIVER, g[keep], coloured(f)[keep])
     g, f = read("ne_10m_admin_0_boundary_lines_land")
     agreed = np.array([str(c).startswith("International boundary") for c in f["featurecla"]])
     add(BORDER, g, np.where(agreed, 0, 1))
@@ -309,7 +328,7 @@ def waters():
     geometry = np.concatenate(geometry)
     marine, f = read("ne_10m_geography_marine_polys")
     caspian = marine[f["name"] == "Caspian Sea"]
-    w, rows, missing = Writer(), [], []
+    w, rows, missing, tone = Writer(), [], [], tones()
     for slug, place in places.items():
         lake = int(place["kind"] == "LAKE")
         wanted = {place.get("wikidata"), *UPPER_COURSES.get(slug, ())} - {None, ""}
@@ -338,10 +357,10 @@ def waters():
         keys = [hashlib.md5(f"TRIPVENTORY_SIGHT:{slug}".encode()).digest()]
         if slug in UNESCO_TWINS:
             keys.append(uuid.UUID(bytes=hashlib.md5(f"UNESCO_WHC:SITE:{UNESCO_TWINS[slug]}".encode()).digest(), version=3).bytes)
-        rows.append((lake, keys, shapes))
+        rows.append((lake + 2 * tone.get(slug, 0), keys, shapes))
     w.number(len(rows))
-    for lake, keys, shapes in rows:
-        w.data += bytes([lake, len(keys)])
+    for look, keys, shapes in rows:
+        w.data += bytes([look, len(keys)])
         for key in keys:
             w.data += key
         w.number(len(shapes))
@@ -365,7 +384,7 @@ def main():
                         continue
                     keep = shapely.intersects(shapely.box(*shapely.bounds(geometry).T), box)
                     if grid == 4:
-                        keep &= classes <= OVERVIEW[code][1]
+                        keep &= (classes % 16 if code in (RIVER, LAKE) else classes) <= OVERVIEW[code][1]
                     if keep.any():
                         part.append((code, classes[keep], geometry[keep]))
                 tasks.append((grid, column, row, part))
