@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-784",
+  "placeSha256": "6bec90252ca070283b87371d96859454471ad5ef7d9eba43320bb3a103c1c25e",
+  "briefSha256": "c1030829fb395f9fb59e6978ebe3ff7052b121502b69aaa845ef4e7807e34a2d",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Town_Salzburg_across_the_Salzach_river.jpg",
+      "title": "Old Town Salzburg across the Salzach river.jpg",
+      "author": "Jiuguang Wang",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Old Town Salzburg across the Salzach river.jpg — Jiuguang Wang, CC BY-SA 3.0",
+      "features": [
+        "pale Hohensalzburg fortress high on a wooded hill",
+        "cathedral dome and paired bell towers",
+        "low bridge over the Salzach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Festung_Hohensalzburg_von_Nordost.jpg",
+      "title": "Festung Hohensalzburg von Nordost.jpg",
+      "author": "Andreas Stiasny",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Festung Hohensalzburg von Nordost.jpg — Andreas Stiasny, CC BY-SA 4.0",
+      "features": [
+        "pale Hohensalzburg fortress high on a wooded hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

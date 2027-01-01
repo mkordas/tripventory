@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-948",
+  "placeSha256": "6a56ae80c79680e57ba43abc919ba176e85a851d9e808884a1f83c94d24c9008",
+  "briefSha256": "eddbba864d09187d47e8576639eac253826e08183ac1acd9fb59c320ea53336f",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2024_H%E1%BB%99i_An_-_Japanese_Covered_Bridge_%28Ch%C3%B9a_C%E1%BA%A7u%29_after_renovation_-_img_11.jpg",
+      "title": "2024 Hội An - Japanese Covered Bridge (Chùa Cầu) after renovation - img 11.jpg",
+      "author": "Chainwit.",
+      "licence": "CC BY 4.0",
+      "attribution": "2024 Hội An - Japanese Covered Bridge (Chùa Cầu) after renovation - img 11.jpg — Chainwit., CC BY 4.0",
+      "features": [
+        "shallow crowned Japanese bridge with a tiled covered passage",
+        "five openings beneath the deck",
+        "red walls at the ends"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cau_Nhat_Ban.jpg",
+      "title": "Cau Nhat Ban.jpg",
+      "author": "User dalbera on Flickr",
+      "licence": "CC BY 1.0",
+      "attribution": "Cau Nhat Ban.jpg — User dalbera on Flickr, CC BY 1.0",
+      "features": [
+        "shallow crowned Japanese bridge with a tiled covered passage",
+        "five openings beneath the deck",
+        "red walls at the ends"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
