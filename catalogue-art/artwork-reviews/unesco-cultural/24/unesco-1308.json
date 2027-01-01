@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1308",
+    "svgSha256": "2bae95176041030b8b4ae5213a96533ee611f3dd273e7b8f4827b6d226c7788e",
+    "placeSha256": "f15bac5e87620651a1c6eb8756b73a02604dd66c711dc988397995fff1b2c26a",
+    "briefSha256": "94125bde32434644cd5064e7add7b6b29de3a8a95a60d2dc516c1cd6417a2fde",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3f4d72896e66dead3494368e51f2ba4fc6e0f202c9b1a955aeb45c067ed057c9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8329571106094809,
+        "nearestArtKey": "unesco-1513",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "white Santa Rita church with left belfry and circular oculus",
+            "low adjoining houses",
+            "mountain ridges above harbour water"
+        ],
+        "notes": "The white church has a left belfry, round oculus and three upper arches. Low neighbours stand between layered mountains and harbour water.",
+        "inputBinding": [
+            "2bae95176041030b8b4ae5213a96533ee611f3dd273e7b8f4827b6d226c7788e",
+            "f15bac5e87620651a1c6eb8756b73a02604dd66c711dc988397995fff1b2c26a",
+            "94125bde32434644cd5064e7add7b6b29de3a8a95a60d2dc516c1cd6417a2fde",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3f4d72896e66dead3494368e51f2ba4fc6e0f202c9b1a955aeb45c067ed057c9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Christ with open hands and horizontal arms",
+                    "stepped courses of exposed wharf paving",
+                    "white Santa Rita church with left belfry and circular oculus",
+                    "twin capped belfries flanking a scrolling central gable",
+                    "arching palm-like fronds above a curved pond edge"
+                ],
+                "selectedCandidate": "white Santa Rita church with left belfry and circular oculus",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "white Santa Rita church with left belfry and circular oculus",
+                "inputBinding": [
+                    "2bae95176041030b8b4ae5213a96533ee611f3dd273e7b8f4827b6d226c7788e",
+                    "f15bac5e87620651a1c6eb8756b73a02604dd66c711dc988397995fff1b2c26a",
+                    "94125bde32434644cd5064e7add7b6b29de3a8a95a60d2dc516c1cd6417a2fde",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3f4d72896e66dead3494368e51f2ba4fc6e0f202c9b1a955aeb45c067ed057c9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0b56404366bbdb48843f18c667ef61b3ef143f62760ce6935efbac97ebfe3e82"
+            }
+        ]
+    }
+}

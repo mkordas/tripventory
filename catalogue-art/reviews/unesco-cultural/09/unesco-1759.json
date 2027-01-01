@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1759",
+  "placeSha256": "c3e0a76620ec5299a630118e80a16e062f5075038658fca7daaa1ef936dc83a0",
+  "briefSha256": "bc9033fbcb2fed77cc7344b2eef34a739c90c0914061d14f7ca057b81457c8b5",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Noin-Ula Kurgan 6 carpet as a symbolic object from the cemetery complexes — An antlered form on the Noin-Ula carpet represents the material preserved in the tombs. The study makes no claim about the boundaries of individual burial grounds."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Noin-Ula_carpet%2C_animal_styleNoin-Ula_carpet%2C_animal_style.jpg",
+      "title": "Noin-Ula carpet, animal styleNoin-Ula carpet, animal style.jpg",
+      "author": "Borbála Obrusánszky",
+      "licence": "Public Domain",
+      "attribution": "Noin-Ula carpet, animal styleNoin-Ula carpet, animal style.jpg — Borbála Obrusánszky, Public Domain",
+      "features": [
+        "antlered animal in profile on a warm textile field",
+        "narrow geometric border",
+        "coiled stitching above the border"
+      ],
+      "representativeComponent": "Noin-Ula Kurgan 6 carpet as a symbolic object from the cemetery complexes",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Animals_fighting._Barrow_no._6%2C_Noin-Ula.jpg",
+      "title": "Animals fighting. Barrow no. 6, Noin-Ula.jpg",
+      "author": "1st century BCE-1st century CE artist",
+      "licence": "Public Domain",
+      "attribution": "Animals fighting. Barrow no. 6, Noin-Ula.jpg — 1st century BCE-1st century CE artist, Public Domain",
+      "features": [
+        "narrow geometric border",
+        "coiled stitching above the border"
+      ],
+      "representativeComponent": "Noin-Ula Kurgan 6 carpet as a symbolic object from the cemetery complexes",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

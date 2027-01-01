@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-535",
+  "placeSha256": "4e74e454d5e853df11fb41784a68c5352dc4b4cb1e96a7c743ee8aa0cad20cca",
+  "briefSha256": "ad0d8dab3d6e4704302988057da2ac8a9aeb381d1c969e021bff0f667ed8ffe4",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "535-001",
+    "rationale": "Old and new towns of Quedlinburg (535-001) — Church and castle rise as one skyline above the houses at the foot of the hill."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Quedlinburg%2C_Schlo%C3%9Fberg_von_S%C3%BCdwesten_20170713_016.jpg",
+      "title": "Quedlinburg, Schloßberg von Südwesten 20170713 016.jpg",
+      "author": "Tilman2007",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Quedlinburg, Schloßberg von Südwesten 20170713 016.jpg — Tilman2007, CC BY-SA 4.0",
+      "features": [
+        "St Servatius with twin pyramidal towers above a stone terrace",
+        "red roofs stepping down to smaller houses",
+        "long pale nave"
+      ],
+      "representativeComponent": "Old and new towns of Quedlinburg (535-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "535-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Quedlinburg_-_Stiftskirche_St._Servatius_-_2016.jpg",
+      "title": "Quedlinburg - Stiftskirche St. Servatius - 2016.jpg",
+      "author": "Avda",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Quedlinburg - Stiftskirche St. Servatius - 2016.jpg — Avda, CC BY-SA 3.0",
+      "features": [
+        "St Servatius with twin pyramidal towers above a stone terrace",
+        "red roofs stepping down to smaller houses",
+        "long pale nave"
+      ],
+      "representativeComponent": "Old and new towns of Quedlinburg (535-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "535-001"
+    }
+  ]
+}

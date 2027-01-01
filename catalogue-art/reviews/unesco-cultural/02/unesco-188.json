@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-188",
+  "placeSha256": "e91f9d1183e858889542b8ee5fc5288b74a1822d6db40eef43b25eb47508e93e",
+  "briefSha256": "7570f2f5a71e23cb26ea9429159ee85da71707c6fa955b12246cac9ad8a4229d",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/south10",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "188-005",
+    "rationale": "Ksar Ghardaïa — The congregational mosque marks the crown of the ksar."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ghardaia_view.jpg",
+      "title": "Ghardaia view.jpg",
+      "author": "Daggett.fr",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Ghardaia view.jpg — Daggett.fr, CC BY-SA 2.0",
+      "features": [
+        "dense hilltop ksar",
+        "tapering minaret",
+        "palms below"
+      ],
+      "representativeComponent": "Ksar Ghardaïa",
+      "componentScope": "COMPONENT",
+      "componentRef": "188-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grand_Mosque_of_Gharda%C3%AFa_04.jpg",
+      "title": "Grand Mosque of Ghardaïa 04.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY 4.0",
+      "attribution": "Grand Mosque of Ghardaïa 04.jpg — Bernard Gagnon, CC BY 4.0",
+      "features": [
+        "tapering minaret"
+      ],
+      "representativeComponent": "Ksar Ghardaïa",
+      "componentScope": "COMPONENT",
+      "componentRef": "188-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Algerie_Ghardaia_16.jpg",
+      "title": "Algerie Ghardaia 16.jpg",
+      "author": "Paebi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Algerie Ghardaia 16.jpg — Paebi, CC BY-SA 4.0",
+      "features": [
+        "palms below"
+      ],
+      "representativeComponent": "Ksar Ghardaïa",
+      "componentScope": "COMPONENT",
+      "componentRef": "188-005"
+    }
+  ]
+}

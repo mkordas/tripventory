@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1035",
+  "placeSha256": "9dbf4d4dacd983da6bfd16dd10484117a81cadaab7596d8c7663caea1d43d9ae",
+  "briefSha256": "b48f1f998968a62943db729263332e3117597b873aaf080132033665394bb78b",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1035-002",
+    "rationale": "Emas National Park — A giant anteater forages among the earth towers of Emas. The Canastra images inform the animal’s anatomy alone."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tamandu%C3%A1-bandeira_-_PARNA_da_Serra_da_Canastra_-_RaulMRTFonseca%28001%29.jpg",
+      "title": "Tamanduá-bandeira - PARNA da Serra da Canastra - RaulMRTFonseca(001).jpg",
+      "author": "RaulMRTFonseca",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tamanduá-bandeira - PARNA da Serra da Canastra - RaulMRTFonseca(001).jpg — RaulMRTFonseca, CC BY-SA 4.0",
+      "features": [
+        "giant anteater with long snout and sweeping bushy tail",
+        "diagonal dark bib outlined in pale fur"
+      ],
+      "representativeComponent": "Emas National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "1035-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tamandu%C3%A1-bandeira_no_Parque_Nacional_da_Serra_da_Canastra.jpg",
+      "title": "Tamanduá-bandeira no Parque Nacional da Serra da Canastra.jpg",
+      "author": "Nortondefeis",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tamanduá-bandeira no Parque Nacional da Serra da Canastra.jpg — Nortondefeis, CC BY-SA 4.0",
+      "features": [
+        "giant anteater with long snout and sweeping bushy tail",
+        "diagonal dark bib outlined in pale fur"
+      ],
+      "representativeComponent": "Emas National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "1035-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cupinzeiros_multicoloridos_no_Parque_Nacional_das_Emas.jpg",
+      "title": "Cupinzeiros multicoloridos no Parque Nacional das Emas.jpg",
+      "author": "Emilio Swany Guerreiro",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cupinzeiros multicoloridos no Parque Nacional das Emas.jpg — Emilio Swany Guerreiro, CC BY-SA 4.0",
+      "features": [
+        "rounded termite mound in Cerrado grass"
+      ],
+      "representativeComponent": "Emas National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "1035-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cerrado_-_Campo_Sujo.JPG",
+      "title": "Cerrado - Campo Sujo.JPG",
+      "author": "Andreza Oliveira Borges",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cerrado - Campo Sujo.JPG — Andreza Oliveira Borges, CC BY-SA 3.0",
+      "features": [
+        "rounded termite mound in Cerrado grass"
+      ],
+      "representativeComponent": "Emas National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "1035-002"
+    }
+  ]
+}

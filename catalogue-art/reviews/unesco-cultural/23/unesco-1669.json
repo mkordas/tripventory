@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1669",
+  "placeSha256": "49856ea0d7de337900c3064d421a43a65447b03b68a3e4db11fe8ad699ab8e69",
+  "briefSha256": "f7ea13444fd280cd1e05f3ab941441b3d50231cd0ef0386358e8d57748a0d7f5",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gordion_Early_Phrygian_East_Citadel_Gate_Tumulus_W_2019.jpg",
+      "title": "Gordion Early Phrygian East Citadel Gate Tumulus W 2019.jpg",
+      "author": "Gordion Archive, Penn Museum",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gordion Early Phrygian East Citadel Gate Tumulus W 2019.jpg — Gordion Archive, Penn Museum, CC BY-SA 4.0",
+      "features": [
+        "two thick stone gate flanks with exposed rubble cores",
+        "descending central passage",
+        "low Tumulus W across the plain"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gordion_Early_Phrygian_East_Gate.jpg",
+      "title": "Gordion Early Phrygian East Gate.jpg",
+      "author": "Gordion Archive, Penn Museum",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gordion Early Phrygian East Gate.jpg — Gordion Archive, Penn Museum, CC BY-SA 4.0",
+      "features": [
+        "two thick stone gate flanks with exposed rubble cores",
+        "descending central passage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

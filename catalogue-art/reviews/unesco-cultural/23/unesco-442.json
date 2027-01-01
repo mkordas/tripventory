@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-442",
+  "placeSha256": "ebd9e8ba82819b40342b8725f742d397ad24b3befed6545d7eb30dc33f395884",
+  "briefSha256": "f67b66c55a2422e8273209287609d1ef08cc127d5af4683e2f85630aa7f243b3",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "442-002",
+    "rationale": "Monticello (442bis-002; pinned 442-002) — Half-round windows echo the dome above the garden portico."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Thomas_Jefferson%27s_Monticello_%28cropped%29.JPG",
+      "title": "Thomas Jefferson's Monticello (cropped).JPG",
+      "author": "Martin Falbisoner",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Thomas Jefferson's Monticello (cropped).JPG — Martin Falbisoner, CC BY-SA 3.0",
+      "features": [
+        "low white dome on a windowed drum",
+        "triangular pediment with four pale columns",
+        "low brick wings"
+      ],
+      "representativeComponent": "Monticello (442bis-002; pinned 442-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "442-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monticello_reflected.JPG",
+      "title": "Monticello reflected.JPG",
+      "author": "Matt Kozlowski",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Monticello reflected.JPG — Matt Kozlowski, CC BY-SA 3.0",
+      "features": [
+        "low white dome on a windowed drum",
+        "triangular pediment with four pale columns",
+        "low brick wings"
+      ],
+      "representativeComponent": "Monticello (442bis-002; pinned 442-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "442-002"
+    }
+  ]
+}

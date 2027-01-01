@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-102",
+  "placeSha256": "8799d8fd405a1ac5735c6d1da398f5e2a1d0921f19098997c7687f99b8dd5c0d",
+  "briefSha256": "4d9e9f621304819fc69cb0a6241e2e45e9563bf48470231621227aefc9a5b7c1",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/south10",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:28-2_Kal%C3%A2a_de_Beni_Hammad_%283%29.jpg",
+      "title": "28-2 Kalâa de Beni Hammad (3).jpg",
+      "author": "R hakka",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "28-2 Kalâa de Beni Hammad (3).jpg — R hakka, CC BY-SA 4.0",
+      "features": [
+        "isolated square minaret",
+        "stacked arched recesses",
+        "ruined stone foundations"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:28-2_Kal%C3%A2a_de_Beni_Hammad_%284%29.jpg",
+      "title": "28-2 Kalâa de Beni Hammad (4).jpg",
+      "author": "R hakka",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "28-2 Kalâa de Beni Hammad (4).jpg — R hakka, CC BY-SA 4.0",
+      "features": [
+        "isolated square minaret",
+        "stacked arched recesses",
+        "ruined stone foundations"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

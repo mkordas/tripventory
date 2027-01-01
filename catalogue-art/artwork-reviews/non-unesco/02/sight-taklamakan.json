@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-taklamakan",
+    "svgSha256": "8d6146ee5b028ad7f68e7c4f404b7297110da023ffff658c99885785fe180c2b",
+    "placeSha256": "820ff262f119d717aebbaea135601d854faf99f0ad62381f80cad8450e81c6c1",
+    "briefSha256": "a326cfca144645e8e72738aa5c22d0f5f6e8f2d9da21c045b053ee6916f89c03",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6f5090b061fe894aa7d1778a387fe28d6ed840246ae3e74348af69069c41ae2c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8493975903614458,
+        "nearestArtKey": "sight-great-victoria-desert",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "narrow green belt crossing pale dunes",
+            "sinuous low crests",
+            "fine wind ripples"
+        ],
+        "notes": "The narrow diagonal green belt tapers between low pale crests as in the Tarim highway view. A curving foreground lip carries fine repeated streaks for the wind ripples seen at Qarqan, clearest on the plate.",
+        "inputBinding": [
+            "8d6146ee5b028ad7f68e7c4f404b7297110da023ffff658c99885785fe180c2b",
+            "820ff262f119d717aebbaea135601d854faf99f0ad62381f80cad8450e81c6c1",
+            "a326cfca144645e8e72738aa5c22d0f5f6e8f2d9da21c045b053ee6916f89c03",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6f5090b061fe894aa7d1778a387fe28d6ed840246ae3e74348af69069c41ae2c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Taklamakan Desert",
+                    "Great Victoria Desert",
+                    "Thar Desert",
+                    "Wahiba Sands",
+                    "Gobi Desert"
+                ],
+                "selectedCandidate": "Taklamakan Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Taklamakan Desert",
+                "inputBinding": [
+                    "8d6146ee5b028ad7f68e7c4f404b7297110da023ffff658c99885785fe180c2b",
+                    "820ff262f119d717aebbaea135601d854faf99f0ad62381f80cad8450e81c6c1",
+                    "a326cfca144645e8e72738aa5c22d0f5f6e8f2d9da21c045b053ee6916f89c03",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6f5090b061fe894aa7d1778a387fe28d6ed840246ae3e74348af69069c41ae2c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "87d6690cb636d08ff69bcf11bacccd48f8662e0cba91a97c6a6c042351cada75"
+            }
+        ]
+    }
+}

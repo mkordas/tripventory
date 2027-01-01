@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-249",
+    "svgSha256": "ed08728b51a2a8cfd0fe5a46dff49a37e88c7e8ba0ef06a186eb9724ec4a3859",
+    "placeSha256": "aedda7a877f6d7f52bab89058b482da009b7d271c72716f1bd449606a85e383d",
+    "briefSha256": "98fe6b417953bbe7e944e8296b964145ebe55953a2b1a5bfad9d87448f607542",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f251db1c711a5b77745f8162ad9e63213f0f4afb9b10fb1b9470d2efb2cae85b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8031088082901554,
+        "nearestArtKey": "sight-machu-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "unequal paired pyramidal towers",
+            "small rounded finials",
+            "low stone enclosure"
+        ],
+        "notes": "The shorter right pyramid overlaps the taller left tower. Both end in rounded caps above a low stone precinct wall turning toward the viewer.",
+        "inputBinding": [
+            "ed08728b51a2a8cfd0fe5a46dff49a37e88c7e8ba0ef06a186eb9724ec4a3859",
+            "aedda7a877f6d7f52bab89058b482da009b7d271c72716f1bd449606a85e383d",
+            "98fe6b417953bbe7e944e8296b964145ebe55953a2b1a5bfad9d87448f607542",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f251db1c711a5b77745f8162ad9e63213f0f4afb9b10fb1b9470d2efb2cae85b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep straight-sided pyramid of receding tiers",
+                    "ribbed curving tower beside a stepped pyramid",
+                    "unequal paired pyramidal towers",
+                    "two exposed stone wheels below a shrine",
+                    "low temple wall folding into repeated projecting bays"
+                ],
+                "selectedCandidate": "unequal paired pyramidal towers",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "unequal paired pyramidal towers",
+                "inputBinding": [
+                    "ed08728b51a2a8cfd0fe5a46dff49a37e88c7e8ba0ef06a186eb9724ec4a3859",
+                    "aedda7a877f6d7f52bab89058b482da009b7d271c72716f1bd449606a85e383d",
+                    "98fe6b417953bbe7e944e8296b964145ebe55953a2b1a5bfad9d87448f607542",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f251db1c711a5b77745f8162ad9e63213f0f4afb9b10fb1b9470d2efb2cae85b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ad4baa756fe51935523bb39d514fae4674dd81bca93b4c81dd39ae8f29d5c843"
+            }
+        ]
+    }
+}

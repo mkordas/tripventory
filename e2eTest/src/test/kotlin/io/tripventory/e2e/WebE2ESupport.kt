@@ -68,6 +68,39 @@ internal fun tripPhoneEvidenceFrame(
     return TripPhoneEvidenceFrame(left, top, right, bottom)
 }
 
+internal data class OverviewDisclosureRect(val x: Double, val y: Double, val width: Double, val height: Double) {
+    fun inside(clip: OverviewDisclosureRect): Boolean = width > 0.0 && height > 0.0 &&
+        x >= clip.x && x + width <= clip.x + clip.width && y >= clip.y && y + height <= clip.y + clip.height
+
+    fun unchanged(before: OverviewDisclosureRect?): Boolean = before != null &&
+        kotlin.math.abs(before.x - x) < 1.0 && kotlin.math.abs(before.y - y) < 1.0 &&
+        kotlin.math.abs(before.width - width) < 1.0 && kotlin.math.abs(before.height - height) < 1.0
+}
+
+/** Native semantics identify an enabled trigger; its rectangle is diagnostic only.
+ * The Compose layout witness is the physical pointer authority. */
+internal data class OverviewDisclosureWitness(
+    val route: String,
+    val actual: OverviewDisclosureRect?,
+    val mirror: OverviewDisclosureRect?,
+    val list: OverviewDisclosureRect?,
+    val clip: OverviewDisclosureRect?,
+    val enabled: Boolean,
+)
+
+internal fun revalidateOverviewDisclosure(
+    previous: OverviewDisclosureWitness, current: OverviewDisclosureWitness,
+): OverviewDisclosureRect? {
+    val target = current.actual ?: return null
+    val clip = current.clip ?: return null
+    val list = current.list ?: return null
+    if (previous.route != "#/overview" || current.route != previous.route ||
+        !previous.enabled || !current.enabled || !target.unchanged(previous.actual) ||
+        !list.unchanged(previous.list) || !clip.unchanged(previous.clip) ||
+        !target.inside(clip) || previous.actual?.inside(previous.clip ?: return null) != true) return null
+    return target
+}
+
 /** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
 internal fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
     val width = image.width
@@ -172,6 +205,7 @@ abstract class WebE2ESupport {
         E2eEvidenceMode.parse(System.getenv("TRIPVENTORY_E2E_EVIDENCE"))
     protected val pageErrors = mutableListOf<String>()
     protected val consoleErrors = mutableListOf<String>()
+    private val flightHistoryStages = ArrayDeque<String>()
     protected val failedApiRequests = mutableListOf<String>()
     protected val serverErrorResponses = mutableListOf<String>()
     private val apiConflicts = ApiConflictDiagnostics()
@@ -197,6 +231,7 @@ abstract class WebE2ESupport {
         }
         pageErrors.clear()
         consoleErrors.clear()
+        flightHistoryStages.clear()
         failedApiRequests.clear()
         serverErrorResponses.clear()
         apiConflicts.clear()
@@ -221,13 +256,19 @@ abstract class WebE2ESupport {
             .setViewportSize(if (narrowMobile) 320 else if (mobile) 390 else 1440, if (mobile) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
             .setLocale(if ("polish" in testInfo.tags) "pl-PL" else "en-GB")
-            .setTimezoneId("Europe/Warsaw")
+            .setTimezoneId(if ("honolulu" in testInfo.tags) "Pacific/Honolulu" else "Europe/Warsaw")
             .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
             .setReducedMotion(
                 if (recordBrowserEvidence) com.microsoft.playwright.options.ReducedMotion.REDUCE
                 else com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE
             )
         if (evidence.video) options.setRecordVideoDir(Files.createDirectories(artifacts.resolve("video")))
+        // Tests injecting an unavailable bundled resource must intercept the
+        // actual request before the offline service worker can satisfy it.
+        // Offline/restart and all ordinary browser tests retain service workers.
+        if ("no-service-worker" in testInfo.tags) {
+            options.setServiceWorkers(com.microsoft.playwright.options.ServiceWorkerPolicy.BLOCK)
+        }
         context = sessionBrowser.newContext(options)
         if (evidence.trace) {
             context.tracing().start(
@@ -797,7 +838,9 @@ abstract class WebE2ESupport {
      * The loading/empty transition changes the lazy-list geometry above Import
      * and Airport Tools; a visible semantics node alone is not a ready canvas.
      */
-    protected fun Page.waitForReadyFlightHistory() {
+    protected fun Page.waitForReadyFlightHistory(
+        totalLabel: java.util.regex.Pattern = java.util.regex.Pattern.compile("[0-9]+ flights?"),
+    ) {
         locator("#tripventory-startup").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
         )
@@ -808,7 +851,7 @@ abstract class WebE2ESupport {
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#flight-history-total"))
-            .hasText(java.util.regex.Pattern.compile("[0-9]+ flights?"))
+            .hasText(totalLabel)
     }
 
     /** Open imports only after the history hydration can no longer move the action. */
@@ -846,6 +889,51 @@ abstract class WebE2ESupport {
         locator("#visit-place-search").waitFor()
     }
 
+    /** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
+    private fun hasStoryShareOutline(image: java.awt.image.BufferedImage): Boolean {
+        val width = image.width
+        val height = image.height
+        if (width < 30 || height < 12) return false
+        fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
+        val columns = (width * 15 / 100 until width * 85 / 100 step maxOf(1, width / 100)).toList()
+        val edgeRows = 0 until maxOf(2, height / 10)
+        fun edge(bottom: Boolean): Boolean {
+            val interior = if (bottom) height * 84 / 100 else height * 16 / 100
+            return edgeRows.any { distance ->
+                val row = if (bottom) height - 1 - distance else distance
+                // On the sole dark theme the outline is brighter than its transparent
+                // interior on BOTH edges. Absolute contrast also accepts the bright
+                // passenger progress bar and dark lower edge of an airport card.
+                columns.count { column -> luma(image.getRGB(column, row)) -
+                    luma(image.getRGB(column, interior)) >= 10 } * 100 >= columns.size * 85
+            }
+        }
+        // The real pill has a continuous bright rim around its left and right center,
+        // not just two horizontal boundaries. A filled card can match long edges.
+        fun side(right: Boolean): Boolean {
+            val rows = height * 40 / 100..height * 60 / 100
+            return rows.count { row ->
+                val rim = (0..2).maxOf { distance ->
+                    luma(image.getRGB(if (right) width - 1 - distance else distance, row))
+                }
+                val inside = luma(image.getRGB(if (right) width - 7 else 6, row))
+                rim - inside >= 10
+            } * 100 >= rows.count() * 85
+        }
+        return edge(false) && edge(true) && side(false) && side(true)
+    }
+
+    /** Material's 48dp accessible target can surround a shorter outlined button.
+     * Require the actual continuous rim even when the touch target adds vertical padding. */
+    protected fun Locator.requirePaintedStoryShare(): PaintBounds {
+        scrollComposeInMainList(minimumStableMillis = 350L)
+        check(isEnabled()) { "Story share action is disabled: $this" }
+        return requireStablePaintedBounds(paintReady = { image ->
+            (0..image.height / 6).any { inset ->
+                hasStoryShareOutline(image.getSubimage(0, inset, image.width, image.height - 2 * inset))
+            }
+        })
+    }
 
     protected fun Page.openOverviewDetails(countries: Boolean = false) {
         locator("#navigation-overview").clickCompose()
@@ -860,10 +948,9 @@ abstract class WebE2ESupport {
             "overview-disclosure-predecessors-ready", "overview-disclosure-shelf-ready",
             "overview-unvisited-airports-loading", "offline-copy-notice", "experience-wow-calendar",
         ).joinToString(", ") { "#$it" })
-        data class Rect(val x: Double, val y: Double, val width: Double, val height: Double)
-        data class Node(val id: String, val rect: Rect?, val enabled: Boolean)
+        data class Node(val id: String, val rect: OverviewDisclosureRect?, val enabled: Boolean)
         data class Snapshot(val nodes: List<Node>, val width: Double, val height: Double, val route: String,
-                            val actualDisclosure: Rect?)
+                            val actualDisclosure: OverviewDisclosureRect?)
         fun sample(deadline: Long): Snapshot? {
             val remainingMillis = (deadline - System.nanoTime()) / 1_000_000L
             if (remainingMillis <= 0L) return null
@@ -920,11 +1007,11 @@ abstract class WebE2ESupport {
             val nodes = rows.map { row ->
                 val data = row as Map<*, *>
                 val values = (data["rect"] as? List<*>)?.map { (it as Number).toDouble() }
-                Node(data["id"] as String, values?.let { Rect(it[0], it[1], it[2], it[3]) }, data["enabled"] == true)
+                Node(data["id"] as String, values?.let { OverviewDisclosureRect(it[0], it[1], it[2], it[3]) }, data["enabled"] == true)
             }
             val actual = (result["actualDisclosure"] as? List<*>)?.map { (it as Number).toDouble() }
                 ?.takeIf { it.size == 4 && it.all { value -> value.isFinite() } && it[2] > 0 && it[3] > 0 }
-                ?.let { Rect(it[0], it[1], it[2], it[3]) }
+                ?.let { OverviewDisclosureRect(it[0], it[1], it[2], it[3]) }
             return Snapshot(nodes, (result["width"] as Number).toDouble(), (result["height"] as Number).toDouble(),
                 result["route"] as String, actual)
         }
@@ -932,38 +1019,49 @@ abstract class WebE2ESupport {
         fun List<Node>.bounds(id: String) = singleOrNull { it.id == id }?.rect
         fun List<Node>.contentMounted() = count("explore-map-screen") == 0 &&
             count("explore-hub") == 1 && count(contentId) == 1
-        fun Rect.placedWithin(viewport: Rect): Boolean =
+        fun OverviewDisclosureRect.placedWithin(viewport: OverviewDisclosureRect): Boolean =
             // A lazy precomposed but unplaced node can export bounds at the list
             // origin. Do not treat it as an action target OR a direction witness.
             kotlin.math.abs(x - viewport.x) >= 1.0 || kotlin.math.abs(y - viewport.y) >= 1.0
-        fun clippedViewport(viewport: Rect, snapshot: Snapshot): Rect {
+        fun clippedViewport(viewport: OverviewDisclosureRect, snapshot: Snapshot): OverviewDisclosureRect {
             val nav = snapshot.nodes.bounds("navigation-overview")
             val phoneDockTop = nav?.y?.takeIf { it >= snapshot.height / 2.0 } ?: snapshot.height
             val left = maxOf(0.0, viewport.x - 1.0)
             val top = maxOf(0.0, viewport.y + 8.0)
             val right = minOf(snapshot.width, viewport.x + viewport.width + 1.0)
             val bottom = minOf(snapshot.height, phoneDockTop, viewport.y + viewport.height) - 8.0
-            return Rect(left, top, right - left, bottom - top)
+            return OverviewDisclosureRect(left, top, right - left, bottom - top)
         }
-        fun Rect.inside(clip: Rect): Boolean = x >= clip.x && x + width <= clip.x + clip.width &&
-            y >= clip.y && y + height <= clip.y + clip.height
-        fun unchanged(before: Rect?, after: Rect) =
-            before != null && kotlin.math.abs(before.x - after.x) < 1.0 &&
-                kotlin.math.abs(before.y - after.y) < 1.0 && kotlin.math.abs(before.width - after.width) < 1.0 &&
-                kotlin.math.abs(before.height - after.height) < 1.0
+        fun Snapshot.witness(): OverviewDisclosureWitness {
+            val viewport = nodes.bounds("main-scroll-list")
+            return OverviewDisclosureWitness(route, actualDisclosure, nodes.bounds(toggleId), viewport,
+                viewport?.let { clippedViewport(it, this) }, nodes.singleOrNull { it.id == toggleId }?.enabled == true)
+        }
 
-        fun sameOptional(before: Rect?, after: Rect?) =
-            if (after == null) before == null else unchanged(before, after)
+        fun sameOptional(before: OverviewDisclosureRect?, after: OverviewDisclosureRect?) =
+            if (after == null) before == null else after.unchanged(before)
+
+        fun Snapshot.predecessorsSettled() =
+            nodes.count("overview-disclosure-predecessors-ready") == 1 &&
+            nodes.count("overview-disclosure-shelf-ready") == 1 &&
+            nodes.count("overview-unvisited-airports-loading") == 0
+
+        fun stablePredecessors(before: Snapshot, after: Snapshot) =
+            before.predecessorsSettled() && after.predecessorsSettled() &&
+            sameOptional(before.nodes.bounds("offline-copy-notice"), after.nodes.bounds("offline-copy-notice")) &&
+            sameOptional(before.nodes.bounds("explore-hub"), after.nodes.bounds("explore-hub")) &&
+            sameOptional(before.nodes.bounds("experience-wow-calendar"), after.nodes.bounds("experience-wow-calendar"))
 
         fun reveal(opened: Boolean): Snapshot {
             val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
-            var stableTarget: Rect? = null
-            var stableViewport: Rect? = null
-            var stableClip: Rect? = null
+            var stableTarget: OverviewDisclosureRect? = null
+            var stableViewport: OverviewDisclosureRect? = null
+            var stableClip: OverviewDisclosureRect? = null
             var stableFrames = 0
             var stableSinceNs = 0L
             var nextWheelNs = 0L
             var lastSample = ""
+            var lastGate = "awaiting placed target"
             var nudgedUnpaintedTrigger = false
             var previousPaint: ByteArray? = null
             var matchingPaintFrames = 0
@@ -972,6 +1070,7 @@ abstract class WebE2ESupport {
             while (System.nanoTime() < deadline) {
                 val snapshot = sample(deadline)
                 if (snapshot == null) {
+                    resetPaint()
                     stableTarget = null
                     stableViewport = null
                     stableClip = null
@@ -998,12 +1097,8 @@ abstract class WebE2ESupport {
                 val clip = viewport?.let { clippedViewport(it, snapshot) }
                 lastSample = "list=$viewport target=$target clip=$clip"
                 if (viewport != null && target != null && clip != null && target.inside(clip)) {
-                    // The button can already be visible while earlier Overview cards,
-                    // storage notices or the One Away shelf still change its canvas position.
-                    val entrySettled = nodes.count("overview-disclosure-predecessors-ready") == 1 &&
-                        nodes.count("overview-disclosure-shelf-ready") == 1 &&
-                        nodes.count("overview-unvisited-airports-loading") == 0
-                    if (!opened && (nodes.singleOrNull { it.id == toggleId }?.enabled != true || !entrySettled)) {
+                    if (!opened && (nodes.singleOrNull { it.id == toggleId }?.enabled != true || !snapshot.predecessorsSettled())) {
+                        lastGate = "semantic trigger absent, duplicate, disabled or predecessors unsettled"
                         resetPaint()
                         stableTarget = null
                         stableViewport = null
@@ -1011,7 +1106,7 @@ abstract class WebE2ESupport {
                         stableFrames = 0
                         continue
                     }
-                    if (unchanged(stableTarget, target) && unchanged(stableViewport, viewport) && unchanged(stableClip, clip)) {
+                    if (target.unchanged(stableTarget) && viewport.unchanged(stableViewport) && clip.unchanged(stableClip)) {
                         stableFrames++
                     } else {
                         resetPaint()
@@ -1031,18 +1126,11 @@ abstract class WebE2ESupport {
                             val pixels = paintFrame(deadline, PaintBounds(target.x, target.y, target.width, target.height))
                             val painted = pixels?.let { javax.imageio.ImageIO.read(it.inputStream()) }
                             val live = sample(deadline)
-                            val liveTarget = live?.actualDisclosure
-                            val liveList = live?.nodes?.bounds("main-scroll-list")
-                            if (pixels == null || painted == null || !hasOverviewDisclosureOutline(painted) || live == null ||
-                                live.route != "#/overview" || liveTarget == null || liveList == null ||
-                                !unchanged(target, liveTarget) || !unchanged(viewport, liveList) ||
-                                live.nodes.count("overview-disclosure-predecessors-ready") != 1 ||
-                                live.nodes.count("overview-disclosure-shelf-ready") != 1 ||
-                                live.nodes.count("overview-unvisited-airports-loading") != 0 ||
-                                !sameOptional(nodes.bounds("offline-copy-notice"), live.nodes.bounds("offline-copy-notice")) ||
-                                !sameOptional(nodes.bounds("explore-hub"), live.nodes.bounds("explore-hub")) ||
-                                !sameOptional(nodes.bounds("experience-wow-calendar"), live.nodes.bounds("experience-wow-calendar")) ||
-                                live.nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
+                            val liveTarget = live?.let { revalidateOverviewDisclosure(snapshot.witness(), it.witness()) }
+                            if (pixels == null || painted == null || !hasOverviewDisclosureOutline(painted) ||
+                                live == null || liveTarget == null || !stablePredecessors(snapshot, live)) {
+                                lastGate = "initial paint/current-frame rejected: paint=${painted != null && hasOverviewDisclosureOutline(painted)} " +
+                                    "before=${snapshot.witness()} live=${live?.witness()}"
                                 resetPaint()
                                 stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
                                 // One bounded real scroll below the preceding airport cards allows the
@@ -1055,15 +1143,53 @@ abstract class WebE2ESupport {
                                 }
                                 continue
                             }
-                            // Geometry alone can lag the actual canvas. Reuse the canonical
-                            // painted-control rule: three identical real frames over 350 ms
-                            // (not a sleep), each followed by fresh viewport/layout checks.
+                            // Require three identical real frames over at least 350 ms plus
+                            // the original and final actual Compose geometry witnesses.
                             if (previousPaint?.contentEquals(pixels) == true) matchingPaintFrames++ else {
                                 matchingPaintFrames = 0; paintStableSince = System.nanoTime()
                             }
                             previousPaint = pixels
                             if (matchingPaintFrames < 2 || System.nanoTime() - paintStableSince < 350_000_000L) continue
-                            mouse().click(liveTarget.x + liveTarget.width / 2.0, liveTarget.y + liveTarget.height / 2.0)
+                            // Do all potentially slow semantics queries BEFORE the last
+                            // paint witness. The last failing trace had >1s between its
+                            // exact, correctly painted pill and the eventual click; a late
+                            // Compose reflow moved the control by hundreds of pixels.
+                            val lastSampled = sample(deadline)
+                            val finalTarget = lastSampled?.witness()?.let { finalWitness ->
+                                // Anchor against the original paint too, not a series
+                                // of individually small but cumulative shifts.
+                                revalidateOverviewDisclosure(snapshot.witness(), finalWitness)?.takeIf {
+                                    revalidateOverviewDisclosure(live.witness(), finalWitness) != null &&
+                                        lastSampled != null && stablePredecessors(snapshot, lastSampled) && stablePredecessors(live, lastSampled)
+                                }
+                            }
+                            // The final sample must use the SAME actual Compose authority
+                            // as the first paint, never the stale native mirror rectangle.
+                            if (finalTarget == null) {
+                                resetPaint()
+                                lastGate = "final actual-frame rejected: live=${live.witness()} final=${lastSampled?.witness()}"
+                                stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
+                                continue
+                            }
+                            val finalPixels = paintFrame(deadline, PaintBounds(finalTarget.x, finalTarget.y, finalTarget.width, finalTarget.height))
+                            if (finalPixels == null || !pixels!!.contentEquals(finalPixels) ||
+                                System.nanoTime() >= deadline) {
+                                resetPaint()
+                                lastGate = "final paint bytes rejected: captured=${finalPixels != null} " +
+                                    "equal=${finalPixels != null && pixels?.contentEquals(finalPixels) == true}"
+                                stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
+                                continue
+                            }
+                            // Immediately use the last actual painted geometry, without a
+                            // round trip or artifact I/O between the witness and click.
+                            // Preserve the exact bytes even when the subsequent click fails.
+                            try {
+                                mouse().click(finalTarget.x + finalTarget.width / 2.0, finalTarget.y + finalTarget.height / 2.0)
+                            } finally {
+                                bestEffortCapture {
+                                    Files.write(artifactsDirectory().resolve(currentTestName).resolve("overview-disclosure-before-click.png"), finalPixels)
+                                }
+                            }
                         }
                         return snapshot
                     }
@@ -1098,7 +1224,7 @@ abstract class WebE2ESupport {
                 mouse().wheel(0.0, delta)
                 nextWheelNs = System.nanoTime() + 700_000_000L
             }
-            error("Overview disclosure ${if (opened) "content did not settle visibly" else "button did not mount"}: $lastSample")
+            error("Overview disclosure ${if (opened) "content did not settle visibly" else "button did not mount"}: $lastSample lastGate=$lastGate")
         }
         reveal(opened = false)
         // Exactly one physical disclosure click; never toggle again or DOM-click.
@@ -1264,6 +1390,17 @@ abstract class WebE2ESupport {
             Files.writeString(artifacts.resolve("page-errors.log"), errorMessage + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
         }
         targetPage.onConsoleMessage { message ->
+            // Capture only fixed stage names. No request URLs, identifiers or payloads.
+            val historyStage = message.text().removePrefix("TV_HISTORY_STAGE ")
+            if (message.text().startsWith("TV_HISTORY_STAGE ") && historyStage in setOf(
+                    "START", "TIMED_READ", "TIMED_OK", "TIMED_FAILED", "TIMED_CHECKED",
+                    "DATE_READ", "DATE_OK", "DATE_FAILED", "DATE_CHECKED", "TIMED_CACHE_DONE",
+                    "DATE_CACHE_DONE", "SETTLED_READY", "SETTLED_CACHED", "SETTLED_PARTIAL", "SETTLED_UNAVAILABLE",
+                    "UI_HEADER_LOADING", "UI_HEADER_READY", "UI_HEADER_CACHED", "UI_HEADER_PARTIAL", "UI_HEADER_UNAVAILABLE",
+                )) {
+                if (flightHistoryStages.size >= 24) flightHistoryStages.removeFirst()
+                flightHistoryStages.addLast(historyStage)
+            }
             if (message.type() == "error") {
                 // Chromium can omit the HTTP reason phrase ("404 ()"). Accept only a
                 // deliberately requested resource at its exact observed URL, not arbitrary 404s.
@@ -1314,6 +1451,7 @@ abstract class WebE2ESupport {
                 println("FAILURE-DIAG visible text: " + page.locator("body").innerText().replace('\n', '|').take(1500))
             }
             bestEffortCapture { println("FAILURE-DIAG semantics: " + page.collectFailureSemantics()) }
+            if (flightHistoryStages.isNotEmpty()) println("FAILURE-DIAG flight-history-stages: " + flightHistoryStages.joinToString(","))
             throw failure
         }
     }
@@ -1507,25 +1645,34 @@ abstract class WebE2ESupport {
 
     // One browser snapshot avoids four independent element-handle lookups per frame.
     // Locator unions preserve Playwright's traversal of Compose's open shadow roots.
-    private fun Locator.paintBounds(containerId: String, deadline: Long): Pair<PaintBounds, PaintBounds>? {
+    private data class PaintGeometry(val target: PaintBounds, val pane: PaintBounds, val notice: PaintBounds?)
+
+    private fun Locator.paintBounds(containerId: String, deadline: Long, allowStableNotice: Boolean): PaintGeometry? {
         if (System.nanoTime() >= deadline) return null
         val raw = evaluateAll(
-            """(nodes, containerId) => {
-                if (nodes.length !== 2 || nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
+            """(nodes, options) => {
+                if (nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
                     getComputedStyle(n).visibility !== 'visible')) return [];
-                const containers = nodes.filter(n => n.id === containerId);
-                if (containers.length !== 1) return [];
+                const containers = nodes.filter(n => n.id === options.containerId);
+                const notices = nodes.filter(n => n.id === 'offline-copy-notice');
+                const targets = nodes.filter(n => n.id !== options.containerId && n.id !== 'offline-copy-notice');
+                if (containers.length !== 1 || targets.length !== 1 || notices.length > 1 ||
+                    (!options.allowStableNotice && notices.length !== 0)) return [];
                 const rect = n => {
                     const b = n.getBoundingClientRect();
                     return [b.x, b.y, b.width, b.height];
                 };
-                return [...rect(nodes.find(n => n.id !== containerId)), ...rect(containers[0])];
-            }""", containerId,
+                const target = rect(targets[0]);
+                const notice = notices.length ? rect(notices[0]) : [];
+                if (notice.length && target[0] < notice[0] + notice[2] && target[0] + target[2] > notice[0] &&
+                    target[1] < notice[1] + notice[3] && target[1] + target[3] > notice[1]) return [];
+                return [...target, ...rect(containers[0]), ...notice];
+            }""", mapOf("containerId" to containerId, "allowStableNotice" to allowStableNotice),
         ) as? List<*> ?: return null
-        if (raw.size != 8 || System.nanoTime() >= deadline) return null
+        if (raw.size !in setOf(8, 12) || System.nanoTime() >= deadline) return null
         val values = raw.map { (it as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null }
         fun bounds(i: Int) = PaintBounds(values[i], values[i + 1], values[i + 2], values[i + 3])
-        return bounds(0) to bounds(4)
+        return PaintGeometry(bounds(0), bounds(4), if (raw.size == 12) bounds(8) else null)
     }
 
     private fun Page.paintFrame(deadline: Long, clip: PaintBounds? = null): ByteArray? {
@@ -1544,9 +1691,14 @@ abstract class WebE2ESupport {
      * identical painted target frames over at least 350 ms, and re-read the complete geometry
      * after each capture. This runs even when no screenshot publication was requested.
      */
-    protected fun Locator.clickPaintedControl(containerId: String, reframeOnShift: Boolean = false) {
+    protected fun Locator.clickPaintedControl(
+        containerId: String,
+        allowStableNotice: Boolean = false,
+        reframeOnShift: Boolean = false,
+    ) {
         check(isEnabled()) { "Compose target is disabled: $this" }
-        val box = requireStablePaintedBounds(verticalInset = 0.0, containerId = containerId, reframeOnShift = reframeOnShift)
+        val box = requireStablePaintedBounds(verticalInset = 0.0, containerId = containerId,
+            allowStableNotice = allowStableNotice, reframeOnShift = reframeOnShift)
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
@@ -1568,19 +1720,21 @@ abstract class WebE2ESupport {
         minimumTargetHeight: Double = 0.0,
         minimumColors: Int = 8,
         containerId: String = "main-scroll-list",
+        allowStableNotice: Boolean = false,
         reframeOnShift: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
-        // The storage receipt banner appears asynchronously and shifts the content by
-        // a full row. An extra match invalidates the entire sample until it clears.
-        // A pending receipt is neutral. It can still move a painted action.
-        // Observe the whole notice in any language, including quota and failure.
+        // A storage receipt can appear asynchronously and shift the entire header.
+        // Most callers require no notice. Explicitly independent actions (e.g. Quick
+        // Capture) may remain usable with a stable non-overlapping notice; observe its
+        // geometry alongside the target so appearance/disappearance invalidates samples.
         val transientNotice = page().locator("#offline-copy-notice")
         val pair = this.or(page().locator("#$containerId")).or(transientNotice)
         var previousFrame: ByteArray? = null
         var previousTarget: PaintBounds? = null
         var previousList: PaintBounds? = null
+        var previousNotice: PaintBounds? = null
         var result: PaintBounds? = null
         var equalFrames = 0
         var stableSince = 0L
@@ -1589,11 +1743,14 @@ abstract class WebE2ESupport {
         fun same(a: PaintBounds?, b: PaintBounds) =
             a != null && kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
                 kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
+        fun sameNotice(a: PaintBounds?, b: PaintBounds?) = (a == null && b == null) ||
+            (a != null && b != null && same(a, b))
         fun reset() {
-            previousFrame = null; previousTarget = null; previousList = null; equalFrames = 0
+            previousFrame = null; previousTarget = null; previousList = null; previousNotice = null
+            equalFrames = 0; stableSince = 0L
         }
         page().waitForCondition({
-            val (target, pane) = pair.paintBounds(containerId, deadline) ?: run {
+            val (target, pane, notice) = pair.paintBounds(containerId, deadline, allowStableNotice) ?: run {
                 reset(); return@waitForCondition false
             }
             val viewport = checkNotNull(page().viewportSize())
@@ -1618,15 +1775,16 @@ abstract class WebE2ESupport {
                 reset(); return@waitForCondition false
             }
             val frame = page().paintFrame(deadline, target)
-            val (currentTarget, currentList) = pair.paintBounds(containerId, deadline) ?: run {
+            val (currentTarget, currentList, currentNotice) = pair.paintBounds(containerId, deadline, allowStableNotice) ?: run {
                 reset(); return@waitForCondition false
             }
-            if (frame == null || !same(target, currentTarget) || !same(pane, currentList)) {
+            if (frame == null || !same(target, currentTarget) || !same(pane, currentList) || !sameNotice(notice, currentNotice)) {
                 reset(); return@waitForCondition false
             }
-            val matches = same(previousTarget, target) && same(previousList, pane) && previousFrame?.contentEquals(frame) == true
+            val matches = same(previousTarget, target) && same(previousList, pane) &&
+                sameNotice(previousNotice, notice) && previousFrame?.contentEquals(frame) == true
             if (matches) equalFrames++ else { equalFrames = 0; stableSince = System.nanoTime() }
-            previousFrame = frame; previousTarget = target; previousList = pane
+            previousFrame = frame; previousTarget = target; previousList = pane; previousNotice = notice
             if (equalFrames < 2 || System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
             val painted = javax.imageio.ImageIO.read(frame.inputStream()) ?: return@waitForCondition false
             val colors = mutableSetOf<Int>()
@@ -1639,6 +1797,73 @@ abstract class WebE2ESupport {
             true
         }, Page.WaitForConditionOptions().setTimeout(30_000.0))
         return checkNotNull(result)
+    }
+
+    /**
+     * Text/outlined actions on these lazy shelves can have stale semantic
+     * rectangles over entirely different painted cards. Require centered label
+     * ink, and for outlined actions both actual horizontal border edges.
+     * The dark theme colors are intentional test witnesses, not coordinates.
+     */
+    protected fun Locator.requirePaintedShelfAction(
+        labelColor: Int,
+        outlined: Boolean = false,
+        browserBottomInset: Double = 0.0,
+        scrollTowardShelf: Double,
+        fillColor: Int? = null,
+    ): PaintBounds {
+        require(scrollTowardShelf == 1.0 || scrollTowardShelf == -1.0)
+        fun matches(image: java.awt.image.BufferedImage): Boolean {
+            fun near(rgb: Int, expected: Int): Boolean =
+                listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 8
+                }
+            val w = image.width
+            val h = image.height
+            val rows = (h / 4 until h * 3 / 4).map { y ->
+                (w / 10 until w * 9 / 10).count { x -> near(image.getRGB(x, y), labelColor) }
+            }
+            // Real text spans multiple rows; a progress bar or incidental
+            // single icon cannot satisfy the centered label witness.
+            if (rows.count { it >= 2 } < 7 || rows.sum() < maxOf(24, w * h / 125)) return false
+            if (rows.any { it > w / 2 }) return false
+            if (fillColor != null) {
+                // The colored member pill is not interchangeable with a nearby
+                // transparent share action bearing the same primary label tint.
+                val xs = w / 10 until w * 9 / 10
+                val ys = h / 4 until h * 3 / 4
+                val area = xs.count() * ys.count()
+                if (area == 0 || ys.sumOf { y -> xs.count { x ->
+                        near(image.getRGB(x, y), fillColor)
+                    } } * 100 < area * 65) return false
+            }
+            if (!outlined) return true
+            fun edge(y: Int) = (0 until w).count { x -> near(image.getRGB(x, y), 0x343D52) }
+            return (0 until h / 3).any { edge(it) >= w / 3 } &&
+                (h * 2 / 3 until h).any { edge(it) >= w / 3 }
+        }
+        fun settle() = scrollComposeInMainList(browserBottomInset = browserBottomInset,
+            minimumStableMillis = 350L)
+        settle()
+        // Repair the stale mirror using real physical wheel input, not a
+        // speculative click. The test-specific direction follows the actual
+        // shelf's order; successful matching controls never scroll again.
+        for (attempt in 0 until 12) {
+            val rect = requireNotNull(boundingBox())
+            val image = javax.imageio.ImageIO.read(page().screenshot(Page.ScreenshotOptions()
+                .setClip(rect.x, rect.y, rect.width, rect.height)).inputStream())
+            if (matches(image)) break
+            val pane = requireNotNull(page().locator("#main-scroll-list").boundingBox())
+            val before = page().screenshot()
+            page().mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+            page().mouse().wheel(0.0, scrollTowardShelf * pane.height * 0.4)
+            page().waitForCondition { !page().screenshot().contentEquals(before) }
+            settle()
+        }
+        val box = requireStablePaintedBounds(browserBottomInset = browserBottomInset,
+            verticalInset = 0.0, reframeOnShift = true, paintReady = ::matches)
+        check(isEnabled()) { "Shelf action must be enabled before the real click" }
+        return box
     }
 
     /** One physical gutter scroll must change both painted pixels and this target's position. */

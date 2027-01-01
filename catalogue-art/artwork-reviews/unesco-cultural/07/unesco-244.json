@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-244",
+    "svgSha256": "7bfe4aa54b59ecbf1463b41f5a447623e7777a1e9a17a8c753e8fa67366d42de",
+    "placeSha256": "234816f08fa2def6e5bfeca85b9cbf9927fd8c3479e93d2c2ab2274dbd21488a",
+    "briefSha256": "b504d5b3f983df3523049f270b26f85e7a10e1fb8b654acd68311a9a5a5f3579",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dca7404846f63c090eaf72e7bc560cc804097ad709f478f3b14d0c9c01a19b2c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8461538461538461,
+        "nearestArtKey": "unesco-385",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "central face between two outward profiles",
+            "tall fan-shaped headdress",
+            "dark rock recess"
+        ],
+        "notes": "The high fan above the frontal face rises between two lower crowns. The side faces turn outwards from joined shoulders against the dark cave recess.",
+        "inputBinding": [
+            "7bfe4aa54b59ecbf1463b41f5a447623e7777a1e9a17a8c753e8fa67366d42de",
+            "234816f08fa2def6e5bfeca85b9cbf9927fd8c3479e93d2c2ab2274dbd21488a",
+            "b504d5b3f983df3523049f270b26f85e7a10e1fb8b654acd68311a9a5a5f3579",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dca7404846f63c090eaf72e7bc560cc804097ad709f478f3b14d0c9c01a19b2c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Maratha Military Landscapes of India",
+                    "Ellora Caves",
+                    "Chhatrapati Shivaji Terminus (formerly Victoria Terminus)",
+                    "Victorian Gothic and Art Deco Ensembles of Mumbai",
+                    "Elephanta Caves"
+                ],
+                "selectedCandidate": "Elephanta Caves",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Elephanta Caves",
+                "inputBinding": [
+                    "7bfe4aa54b59ecbf1463b41f5a447623e7777a1e9a17a8c753e8fa67366d42de",
+                    "234816f08fa2def6e5bfeca85b9cbf9927fd8c3479e93d2c2ab2274dbd21488a",
+                    "b504d5b3f983df3523049f270b26f85e7a10e1fb8b654acd68311a9a5a5f3579",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dca7404846f63c090eaf72e7bc560cc804097ad709f478f3b14d0c9c01a19b2c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cdc2b2b4207376381aec0406d2c061ac8430ea0f4fe78f99e27245aae23e00e0"
+            }
+        ]
+    }
+}

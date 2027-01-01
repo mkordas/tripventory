@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-bwindi",
+  "placeSha256": "b50ee581d693777fbbb3a55fef4b9a24e2d262376aae8418e9e21a6be9cabdfe",
+  "briefSha256": "799d19af7b96a3db7f033b625ddcb19419eb3f50a42c4b166231f6d62f1cc4dc",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mountain_gorilla_%28Gorilla_beringei_beringei%29_female_with_baby.jpg",
+      "title": "Mountain gorilla (Gorilla beringei beringei) female with baby.jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mountain gorilla (Gorilla beringei beringei) female with baby.jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "mountain gorilla sheltering an infant",
+        "long shaggy arm beside the smaller head",
+        "dense forest leaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mountain_gorilla_%28Gorilla_beringei_beringei%29_female_eating_root.jpg",
+      "title": "Mountain gorilla (Gorilla beringei beringei) female eating root.jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mountain gorilla (Gorilla beringei beringei) female eating root.jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "long shaggy arm beside the smaller head"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bwindi_Impenetrable_National_Park-112393.jpg",
+      "title": "Bwindi Impenetrable National Park-112393.jpg",
+      "author": "Ron Van Oers",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Bwindi Impenetrable National Park-112393.jpg — Ron Van Oers, CC BY-SA 3.0 IGO",
+      "features": [
+        "dense forest leaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

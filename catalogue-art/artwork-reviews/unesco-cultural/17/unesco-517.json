@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-517",
+    "svgSha256": "28cede710256ea713f722c8b89e3cb2e2f58d3492aafcc2754502ac9c2c24b51",
+    "placeSha256": "4ee712a53d98f9e09c9559c809de323553ea54006da2ec1874c148e404c7ea6d",
+    "briefSha256": "0bc9d6da784b77927143171c9feee1f6d11c63e2217fe2408cbf5d8e0d10b301",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a4e6b5f8ccc2a25d21324c4893ad57614fc34cd39f0637090f8b6f9d06dcda29",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.781496062992126,
+        "nearestArtKey": "sight-skocjan-caves",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single freestanding arc of wedge stones",
+            "parallel retaining walls receding beneath it",
+            "open track beyond the passage"
+        ],
+        "notes": "A single exposed arch of wedge stones spans the receding walls. A light strip of open track lies beyond the shaded passage.",
+        "inputBinding": [
+            "28cede710256ea713f722c8b89e3cb2e2f58d3492aafcc2754502ac9c2c24b51",
+            "4ee712a53d98f9e09c9559c809de323553ea54006da2ec1874c148e404c7ea6d",
+            "0bc9d6da784b77927143171c9feee1f6d11c63e2217fe2408cbf5d8e0d10b301",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a4e6b5f8ccc2a25d21324c4893ad57614fc34cd39f0637090f8b6f9d06dcda29",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Site of Mystras",
+                    "Temple of Apollo Epicurius at Bassae",
+                    "Archaeological Site of Delphi",
+                    "Archaeological Sites of Mycenae and Tiryns",
+                    "Archaeological Site of Olympia"
+                ],
+                "selectedCandidate": "Archaeological Site of Olympia",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "Archaeological Site of Olympia",
+                "inputBinding": [
+                    "28cede710256ea713f722c8b89e3cb2e2f58d3492aafcc2754502ac9c2c24b51",
+                    "4ee712a53d98f9e09c9559c809de323553ea54006da2ec1874c148e404c7ea6d",
+                    "0bc9d6da784b77927143171c9feee1f6d11c63e2217fe2408cbf5d8e0d10b301",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a4e6b5f8ccc2a25d21324c4893ad57614fc34cd39f0637090f8b6f9d06dcda29",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ebf1631da216a7e41df68db0a09599dbf3ebc2b1bbbfad3f589e8e5c1de878ed"
+            }
+        ]
+    }
+}

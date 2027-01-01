@@ -392,6 +392,43 @@ class PublicWebPlatformTest {
     }
 
     @Test
+    fun `World Heritage credits are visible on both language versions without login`() {
+        val pages = PublicProductController(catalogue, layout, i18n, prodProps)
+        assertTrue(pages.methodologyPl().body!!.contains("Metodologia i zasady oceniania"))
+        assertFalse(pages.methodologyPl().body!!.contains("Country counting definitions"))
+        assertFalse(pages.methodologyEn().body!!.contains("Correction channel not configured"))
+        for (page in listOf(pages.aboutEn(), pages.aboutPl(), pages.methodologyEn(), pages.methodologyPl())) {
+            val html = page.body!!
+            assertTrue(html.contains("UNESCO World Heritage Centre"))
+            assertTrue(html.contains("https://data.unesco.org/explore/assets/whc001/"))
+            assertTrue(html.contains("https://www.unesco.cc/en/world-heritage-observatory.htm"))
+            assertTrue(html.contains("https://creativecommons.org/licenses/by-sa/4.0/"))
+            assertTrue(html.contains("Share adaptations") || html.contains("Opracowania udostępniaj"))
+        }
+    }
+
+    @Test
+    fun `legal pages keep unverified mailboxes private and expose the chosen contacts after verification`() {
+        val pending = PublicProductController(catalogue, layout, i18n, prodProps)
+        assertFalse(pending.privacyEn().body!!.contains("privacy@tripventory.app"))
+        assertFalse(pending.termsPl().body!!.contains("contact@tripventory.app"))
+        val verified = PublicProductController(catalogue, layout, i18n, prodProps.copy(legalContactsVerified = true))
+        for (page in listOf(verified.privacyEn(), verified.privacyPl())) {
+            val html = page.body!!
+            assertTrue(html.contains("mailto:privacy@tripventory.app"))
+            assertTrue(html.contains("Michał Kordas"))
+            assertTrue(html.contains("Google"))
+            assertTrue(html.contains("16"))
+        }
+        for (page in listOf(verified.termsEn(), verified.termsPl())) {
+            val html = page.body!!
+            assertTrue(html.contains("mailto:contact@tripventory.app"))
+            assertTrue(html.contains("16"))
+            assertTrue(html.contains("noindex, nofollow"))
+        }
+    }
+
+    @Test
     fun `draft legal, empty search, og images, and countries-index contract`() {
         val prod = PublicProductController(catalogue, layout, i18n, prodProps)
         assertTrue(prod.privacyEn().body!!.contains("noindex, nofollow"))

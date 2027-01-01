@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-230",
+    "svgSha256": "c4d5208d88ae5b81d0e47a159ecc5dd08395bab9ac85d3368311771c33b871a1",
+    "placeSha256": "c43b0f0e8dc91d60b14540e2f15d317b4babb91d124aaf0de2da912eb9290bd3",
+    "briefSha256": "50d2738bd7bcc509a4ca3da5ae95ae5ddba1f9f537b90d6cde23ce0cfb44ba26",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4294fbc6edb4d8d2a131ccf745fecca5e70b8e1b7f557a1842fb5062f1e6fba6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8489065606361829,
+        "nearestArtKey": "sight-fushimi-inari",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "painted barrel vault divided by a pale longitudinal band",
+            "receding round columns with broad capitals",
+            "small bright windows in the darker east end"
+        ],
+        "notes": "The painted vault has a pale axial strip. Round columns with broad capitals recede towards three bright windows at the dark end of the nave.",
+        "inputBinding": [
+            "c4d5208d88ae5b81d0e47a159ecc5dd08395bab9ac85d3368311771c33b871a1",
+            "c43b0f0e8dc91d60b14540e2f15d317b4babb91d124aaf0de2da912eb9290bd3",
+            "50d2738bd7bcc509a4ca3da5ae95ae5ddba1f9f537b90d6cde23ce0cfb44ba26",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4294fbc6edb4d8d2a131ccf745fecca5e70b8e1b7f557a1842fb5062f1e6fba6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Prehistoric Sites and Decorated Caves of the Vézère Valley",
+                    "Fortifications of Vauban",
+                    "Abbey Church of Saint-Savin sur Gartempe",
+                    "Bourges Cathedral",
+                    "The Loire Valley between Sully-sur-Loire and Chalonnes"
+                ],
+                "selectedCandidate": "Abbey Church of Saint-Savin sur Gartempe",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Abbey Church of Saint-Savin sur Gartempe",
+                "inputBinding": [
+                    "c4d5208d88ae5b81d0e47a159ecc5dd08395bab9ac85d3368311771c33b871a1",
+                    "c43b0f0e8dc91d60b14540e2f15d317b4babb91d124aaf0de2da912eb9290bd3",
+                    "50d2738bd7bcc509a4ca3da5ae95ae5ddba1f9f537b90d6cde23ce0cfb44ba26",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4294fbc6edb4d8d2a131ccf745fecca5e70b8e1b7f557a1842fb5062f1e6fba6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c4c304e94234332ea17b368970bed6a065cb8ab860ef0d84d0b313d3c561e682"
+            }
+        ]
+    }
+}

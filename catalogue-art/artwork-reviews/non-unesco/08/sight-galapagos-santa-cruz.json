@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-galapagos-santa-cruz",
+    "svgSha256": "54201deeb2b72847450690eb00d78e55a2ea7c4b74a9aaa156ab6f86e47694ca",
+    "placeSha256": "6bd154ab28d451ef2d36feef5c28e6a00cad70d48687998448e8e0aa285baec9",
+    "briefSha256": "11da87c3693e81dbfe1ca9266dd9fe56857e36ec3d4c63404dec87968c976b38",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c9109d17a3d6cf8305142ec636f3e5f74ad10d10010621994bad7c7f8b162d61",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/pac8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8397212543554007,
+        "nearestArtKey": "sight-lake-titicaca",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "domed giant tortoise",
+            "low volcanic terrain",
+            "lush highland vegetation"
+        ],
+        "notes": "The giant tortoise has a high rounded shell divided into broad scutes and a low outstretched neck. Dense green foliage surrounds its feet and a low volcanic ridge shows behind its head.",
+        "inputBinding": [
+            "54201deeb2b72847450690eb00d78e55a2ea7c4b74a9aaa156ab6f86e47694ca",
+            "6bd154ab28d451ef2d36feef5c28e6a00cad70d48687998448e8e0aa285baec9",
+            "11da87c3693e81dbfe1ca9266dd9fe56857e36ec3d4c63404dec87968c976b38",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c9109d17a3d6cf8305142ec636f3e5f74ad10d10010621994bad7c7f8b162d61",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Saint Lucia",
+                    "Galápagos Islands",
+                    "Jamaica",
+                    "Cuba",
+                    "Easter Island"
+                ],
+                "selectedCandidate": "Galápagos Islands",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Galápagos Islands",
+                "inputBinding": [
+                    "54201deeb2b72847450690eb00d78e55a2ea7c4b74a9aaa156ab6f86e47694ca",
+                    "6bd154ab28d451ef2d36feef5c28e6a00cad70d48687998448e8e0aa285baec9",
+                    "11da87c3693e81dbfe1ca9266dd9fe56857e36ec3d4c63404dec87968c976b38",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c9109d17a3d6cf8305142ec636f3e5f74ad10d10010621994bad7c7f8b162d61",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f243a04bf1deae8a5e324826db77b85225e2b7b99b1166b00cb7bf4ae044738a"
+            }
+        ]
+    }
+}

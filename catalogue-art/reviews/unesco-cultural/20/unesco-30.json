@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-30",
+  "placeSha256": "5c58bf4cfed3211a3566d512a063f90e661447683b7cf1c907aa3969f3dff488",
+  "briefSha256": "67e3502fa98e00630c5044114865f333b48dd05439cf217b8d510e79d45a1773",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ld_Town_Market_Place._-_panoramio.jpg",
+      "title": "Ld Town Market Place. - panoramio.jpg",
+      "author": "Валерий Дед",
+      "licence": "CC BY 3.0",
+      "attribution": "Ld Town Market Place. - panoramio.jpg — Валерий Дед, CC BY 3.0",
+      "features": [
+        "coloured reconstructed townhouses with two raised roof blocks",
+        "arched pediment beside a pale green front",
+        "cobbled market square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PL-Warschau-Altstadt-2.jpg",
+      "title": "PL-Warschau-Altstadt-2.jpg",
+      "author": "SchiDD",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "PL-Warschau-Altstadt-2.jpg — SchiDD, CC BY-SA 4.0",
+      "features": [
+        "coloured reconstructed townhouses with two raised roof blocks",
+        "arched pediment beside a pale green front"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Warszawa_Rynek_Starego_Miasta_%28dron3%29.jpg",
+      "title": "Warszawa Rynek Starego Miasta (dron3).jpg",
+      "author": "Kapitel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Warszawa Rynek Starego Miasta (dron3).jpg — Kapitel, CC BY-SA 4.0",
+      "features": [
+        "coloured reconstructed townhouses with two raised roof blocks",
+        "cobbled market square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

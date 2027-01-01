@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1746",
+    "svgSha256": "42c08f64f285f8a468fc9b1a961d6c5034de31b2ce3a75020c6478729f37a450",
+    "placeSha256": "41d7fc55dd902fc750a8496f90cb3c9d510c392815b50479b577e49f423c710f",
+    "briefSha256": "728107191fbef838bec5b199b45f2021fc92f4d32cdd1499cb413daf7e0a899f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1a801ac495a7b3eb4360fec552b692dafbe2791b9fa76f9ce62ac7c84e301c20",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5100671140939598,
+        "nearestArtKey": "unesco-1005",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "white-necked rockfowl with dark patch on a bare yellow head",
+            "pale upright throat and long dark tail",
+            "long legs on a low ledge"
+        ],
+        "notes": "A dark patch marks the bare yellow head above an upright pale throat. The long slate tail extends left behind the long legs on a low ledge.",
+        "inputBinding": [
+            "42c08f64f285f8a468fc9b1a961d6c5034de31b2ce3a75020c6478729f37a450",
+            "41d7fc55dd902fc750a8496f90cb3c9d510c392815b50479b577e49f423c710f",
+            "728107191fbef838bec5b199b45f2021fc92f4d32cdd1499cb413daf7e0a899f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1a801ac495a7b3eb4360fec552b692dafbe2791b9fa76f9ce62ac7c84e301c20",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Derby eland with widely twisting horns",
+                    "compact barrel body beneath a high rounded back",
+                    "long uneven ridge with a high rounded crest",
+                    "green sea turtle with long front flippers",
+                    "white-necked rockfowl with dark patch on a bare yellow head"
+                ],
+                "selectedCandidate": "white-necked rockfowl with dark patch on a bare yellow head",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "white-necked rockfowl with dark patch on a bare yellow head",
+                "inputBinding": [
+                    "42c08f64f285f8a468fc9b1a961d6c5034de31b2ce3a75020c6478729f37a450",
+                    "41d7fc55dd902fc750a8496f90cb3c9d510c392815b50479b577e49f423c710f",
+                    "728107191fbef838bec5b199b45f2021fc92f4d32cdd1499cb413daf7e0a899f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1a801ac495a7b3eb4360fec552b692dafbe2791b9fa76f9ce62ac7c84e301c20",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "71e0bdfa1dc54b3c4dba4a9ede554fed265023ae317a8c1ddfc2748bab1942f9"
+            }
+        ]
+    }
+}

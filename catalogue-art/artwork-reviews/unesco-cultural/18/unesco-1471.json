@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1471",
+    "svgSha256": "fba4efbdcc081c0dbbc28d1f8bf65b8429a1e86fec6fb8f79ece6867a406483e",
+    "placeSha256": "20c495441f5cd80f38692496b047bee38ea720b454de121730daad42f3de722a",
+    "briefSha256": "e3c19faa809aa683c1b4b4d93770c27f4b4beb312bf6f8901327140a80002a6f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e873821d39b62ba46d8af166b63631cc83b89750c3dff4915e0ea5426b478f57",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.831858407079646,
+        "nearestArtKey": "unesco-169",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three recessed arches framing a single open central door",
+            "two smaller closed stone doors",
+            "masonry side walls along the court"
+        ],
+        "notes": "Three recessed arches frame a single dark open door and two smaller grey closed doors. Masonry walls widen toward the front of the court.",
+        "inputBinding": [
+            "fba4efbdcc081c0dbbc28d1f8bf65b8429a1e86fec6fb8f79ece6867a406483e",
+            "20c495441f5cd80f38692496b047bee38ea720b454de121730daad42f3de722a",
+            "e3c19faa809aa683c1b4b4d93770c27f4b4beb312bf6f8901327140a80002a6f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e873821d39b62ba46d8af166b63631cc83b89750c3dff4915e0ea5426b478f57",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Necropolis of Bet She’arim: A Landmark of Jewish Renewal",
+                    "Bahá’i Holy Places in Haifa and the Western Galilee",
+                    "Sites of Human Evolution at Mount Carmel: The Nahal Me’arot / Wadi el-Mughara Caves",
+                    "Old City of Acre",
+                    "Biblical Tels - Megiddo, Hazor, Beer Sheba"
+                ],
+                "selectedCandidate": "Necropolis of Bet She’arim: A Landmark of Jewish Renewal",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Necropolis of Bet She’arim: A Landmark of Jewish Renewal",
+                "inputBinding": [
+                    "fba4efbdcc081c0dbbc28d1f8bf65b8429a1e86fec6fb8f79ece6867a406483e",
+                    "20c495441f5cd80f38692496b047bee38ea720b454de121730daad42f3de722a",
+                    "e3c19faa809aa683c1b4b4d93770c27f4b4beb312bf6f8901327140a80002a6f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e873821d39b62ba46d8af166b63631cc83b89750c3dff4915e0ea5426b478f57",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "06b2293ff6faca1cba946c788c457f87601961e78dff60987a3c214a42794a3f"
+            }
+        ]
+    }
+}

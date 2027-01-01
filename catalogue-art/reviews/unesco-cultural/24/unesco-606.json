@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-606",
+  "placeSha256": "8c93233097e7de63d9430c8b3965a0ebcf7017e1a0b37aa388825c412d27ade2",
+  "briefSha256": "b1079db276aa35dfb3c175a07fc2eb128fca7dc1aa4816396f3b61bcfe8ca602",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Parque_nacional_serra_da_capivara-THIAGO_CAMPI-03.jpg",
+      "title": "Parque nacional serra da capivara-THIAGO CAMPI-03.jpg",
+      "author": "Thiagomarcelcampi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Parque nacional serra da capivara-THIAGO CAMPI-03.jpg — Thiagomarcelcampi, CC BY-SA 4.0",
+      "features": [
+        "large rounded opening high through the sandstone wall",
+        "dry scrub across the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pedra_Furada_-_Serra_da_Capivara_I.jpg",
+      "title": "Pedra Furada - Serra da Capivara I.jpg",
+      "author": "Artur Warchavchik",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pedra Furada - Serra da Capivara I.jpg — Artur Warchavchik, CC BY-SA 3.0",
+      "features": [
+        "large rounded opening high through the sandstone wall",
+        "broken shoulder and lower outcrop to the right",
+        "dry scrub across the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

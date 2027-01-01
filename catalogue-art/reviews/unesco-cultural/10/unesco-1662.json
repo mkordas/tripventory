@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1662",
+  "placeSha256": "1daaf4338c56d245ac0bdf42478365c049574b8ad783d8c69df1fb9da8d176e1",
+  "briefSha256": "af6bf055f83d4a5b0f11dcaef397943e8f7a1f5489c35b980e60e323150c9816",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1662-002",
+    "rationale": "Khao Klang Nok ancient monument (1662-002) — The surviving courses of Khao Klang Nok spread beneath a rough crown."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Khao_Khlang_Nok_%28southwest_view%29_July_2025.jpg",
+      "title": "Khao Khlang Nok (southwest view) July 2025.jpg",
+      "author": "Paul_012",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Khao Khlang Nok (southwest view) July 2025.jpg — Paul_012, CC BY-SA 4.0",
+      "features": [
+        "massive stepped brick platform",
+        "broad inset stair",
+        "rhythmic projecting buttresses"
+      ],
+      "representativeComponent": "Khao Klang Nok ancient monument (1662-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1662-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%84%E0%B8%A5%E0%B8%B1%E0%B8%87%E0%B8%99%E0%B8%AD%E0%B8%81_1_%E0%B8%AD%E0%B8%B8%E0%B8%97%E0%B8%A2%E0%B8%B2%E0%B8%99%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%A7%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C%E0%B8%A8%E0%B8%A3%E0%B8%B5%E0%B9%80%E0%B8%97%E0%B8%9E.jpg",
+      "title": "เขาคลังนอก 1 อุทยานประวัติศาสตร์ศรีเทพ.jpg",
+      "author": "Kriengsak Jirasirirojanakorn",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "เขาคลังนอก 1 อุทยานประวัติศาสตร์ศรีเทพ.jpg — Kriengsak Jirasirirojanakorn, CC BY-SA 4.0",
+      "features": [
+        "massive stepped brick platform",
+        "broad inset stair",
+        "rhythmic projecting buttresses"
+      ],
+      "representativeComponent": "Khao Klang Nok ancient monument (1662-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1662-002"
+    }
+  ]
+}

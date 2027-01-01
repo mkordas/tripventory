@@ -1,0 +1,258 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-teide",
+    "svgSha256": "b065ea7ef706aae40a95837284e31f174d63ba409e57670739994b172eb7e74e",
+    "placeSha256": "d58bfde882e24e3a53134387ca2adf71bafb6680f933d00c152cdb75b05c67a5",
+    "briefSha256": "37674b823ff34d6848e41a205afbeb00facae34095ca30df9fcd1fd42c2ed864",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "96a384f68ba4e0af4aed29269f2033b18eabd87e76089a60df4bb94316ce74bd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8194774346793349,
+        "nearestArtKey": "unesco-1207",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall tapering crimson flower spikes",
+            "rosette of long pointed leaves",
+            "broad dark cone with a small pale summit"
+        ],
+        "notes": "Red flower clusters form three tapering spikes, the tallest leaning inward from the right above a rosette of long pointed leaves. Teide’s broad dark cone rises behind the two shorter blooms with its small pale summit exposed.",
+        "inputBinding": [
+            "b065ea7ef706aae40a95837284e31f174d63ba409e57670739994b172eb7e74e",
+            "d58bfde882e24e3a53134387ca2adf71bafb6680f933d00c152cdb75b05c67a5",
+            "37674b823ff34d6848e41a205afbeb00facae34095ca30df9fcd1fd42c2ed864",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "96a384f68ba4e0af4aed29269f2033b18eabd87e76089a60df4bb94316ce74bd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30j",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7473a9b7473e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Eyjafjallajökull",
+                    "Teide",
+                    "Mount Etna",
+                    "Mount Vesuvius",
+                    "Stromboli"
+                ],
+                "selectedCandidate": "Mount Etna",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Teide",
+                "inputBinding": [
+                    "73cb327144543bf4db7256235839f000d05b874266d47ce2f869a7fb4a9ab2b4",
+                    "d58bfde882e24e3a53134387ca2adf71bafb6680f933d00c152cdb75b05c67a5",
+                    "d6a2061c22b80c1fc392fd851f95ac045e704a5a313d5716752af10b95acfe3c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6a50153aee2193de5590ff22c7f25f3ff6c624ea8b153d9439b8b58ef5c930b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d096bb9d2515a74fa6a5966ca57776a9e99f320f8252d62ac637ba859c04ed90"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Eyjafjallajökull",
+                    "Teide",
+                    "Stromboli",
+                    "Mount Etna",
+                    "Mount Vesuvius"
+                ],
+                "selectedCandidate": "Mount Etna",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30c",
+                "testId": "g4-91588317349d",
+                "expectedAnswer": "Teide",
+                "inputBinding": [
+                    "dca08247406ccd17fe189d0bb1970033d870cb0f0a5772625443133bca2f8ca7",
+                    "d58bfde882e24e3a53134387ca2adf71bafb6680f933d00c152cdb75b05c67a5",
+                    "d6a2061c22b80c1fc392fd851f95ac045e704a5a313d5716752af10b95acfe3c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6a50153aee2193de5590ff22c7f25f3ff6c624ea8b153d9439b8b58ef5c930b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f30670bf3467efeaf7dcf99e44d9a6fd21cf71484eb7a3b13683030bc7ece5fb"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Stromboli",
+                    "Mount Vesuvius",
+                    "Eyjafjallajökull",
+                    "Teide",
+                    "Mount Etna"
+                ],
+                "selectedCandidate": "Mount Etna",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30d",
+                "testId": "g4-5636750b104d",
+                "expectedAnswer": "Teide",
+                "inputBinding": [
+                    "52b42e1771d83724e1c2e3b41862bb1bfa43b0c4b78efc09d42933b2dc25ec7c",
+                    "d58bfde882e24e3a53134387ca2adf71bafb6680f933d00c152cdb75b05c67a5",
+                    "d6a2061c22b80c1fc392fd851f95ac045e704a5a313d5716752af10b95acfe3c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6a50153aee2193de5590ff22c7f25f3ff6c624ea8b153d9439b8b58ef5c930b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "38140297314f701c960df3a2e06420344a9978242f04fa8fc0089bae58631483"
+            },
+            {
+                "attemptNumber": 4,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Teide",
+                    "Mount Vesuvius",
+                    "Stromboli",
+                    "Eyjafjallajökull",
+                    "Mount Etna"
+                ],
+                "selectedCandidate": "Mount Etna",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30e",
+                "testId": "g4-a4aea8fb9a8a",
+                "expectedAnswer": "Teide",
+                "inputBinding": [
+                    "743fe2ed56a4bcade0e697e0460d1a54bec769e5ad182d3605c0ef597fd23d4a",
+                    "d58bfde882e24e3a53134387ca2adf71bafb6680f933d00c152cdb75b05c67a5",
+                    "d6a2061c22b80c1fc392fd851f95ac045e704a5a313d5716752af10b95acfe3c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6a50153aee2193de5590ff22c7f25f3ff6c624ea8b153d9439b8b58ef5c930b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8d35f670542ffb0f5f1badc98a5038b780fb173b9718d12d8d4c320922c76d95"
+            },
+            {
+                "attemptNumber": 5,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Stromboli",
+                    "Mount Vesuvius",
+                    "Teide",
+                    "Eyjafjallajökull",
+                    "Mount Etna"
+                ],
+                "selectedCandidate": "Mount Etna",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30f",
+                "testId": "g4-8522290965e1",
+                "expectedAnswer": "Teide",
+                "inputBinding": [
+                    "483875885f55cca3e625794c25b786869fa72de217278c12bf26421280bc5ace",
+                    "d58bfde882e24e3a53134387ca2adf71bafb6680f933d00c152cdb75b05c67a5",
+                    "081c7e385d18e245267c573aac8c70eb9f24b55ee50b218cab4552cdca626368",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1bbffb47f029d19a0fabe0faa594273900beae273aa4ba71098cc5779838cd04",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "58f8a8def24f744961a0b5aeba744bf2b2b92975e5cce937c77009d980d8ba1c"
+            },
+            {
+                "attemptNumber": 6,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Stromboli",
+                    "Eyjafjallajökull",
+                    "Teide",
+                    "Mount Vesuvius",
+                    "Mount Etna"
+                ],
+                "selectedCandidate": "Mount Etna",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30h",
+                "testId": "g4-447adad93bc0",
+                "expectedAnswer": "Teide",
+                "inputBinding": [
+                    "d6f902e2f8eba3c1e555372493a2d26532770e31c7528fb2597993662ecf8921",
+                    "d58bfde882e24e3a53134387ca2adf71bafb6680f933d00c152cdb75b05c67a5",
+                    "081c7e385d18e245267c573aac8c70eb9f24b55ee50b218cab4552cdca626368",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1bbffb47f029d19a0fabe0faa594273900beae273aa4ba71098cc5779838cd04",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0f77491b2356cd688f6639fef63648fb67c02cbdd3e2c57908bbd869116b21cc"
+            },
+            {
+                "attemptNumber": 7,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Vesuvius",
+                    "Stromboli",
+                    "Teide",
+                    "Eyjafjallajökull",
+                    "Mount Etna"
+                ],
+                "selectedCandidate": "Mount Etna",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30i",
+                "testId": "g4-da59076b4ef0",
+                "expectedAnswer": "Teide",
+                "inputBinding": [
+                    "2f23abcacf7ee22622425f6e13da8112361347fde7ed0674240228cbfb748428",
+                    "d58bfde882e24e3a53134387ca2adf71bafb6680f933d00c152cdb75b05c67a5",
+                    "37674b823ff34d6848e41a205afbeb00facae34095ca30df9fcd1fd42c2ed864",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "96a384f68ba4e0af4aed29269f2033b18eabd87e76089a60df4bb94316ce74bd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8e4e1275a39d5c3d75a46122553a6c824b0a846eb7de18b6171e86e7c1d84d3c"
+            },
+            {
+                "attemptNumber": 8,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Etna",
+                    "Stromboli",
+                    "Eyjafjallajökull",
+                    "Mount Vesuvius",
+                    "Teide"
+                ],
+                "selectedCandidate": "Teide",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30j",
+                "testId": "g4-7473a9b7473e",
+                "expectedAnswer": "Teide",
+                "inputBinding": [
+                    "b065ea7ef706aae40a95837284e31f174d63ba409e57670739994b172eb7e74e",
+                    "d58bfde882e24e3a53134387ca2adf71bafb6680f933d00c152cdb75b05c67a5",
+                    "37674b823ff34d6848e41a205afbeb00facae34095ca30df9fcd1fd42c2ed864",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "96a384f68ba4e0af4aed29269f2033b18eabd87e76089a60df4bb94316ce74bd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "81516617055904e0e9858fae195c9822f0c011ab694bd1a780ce6fdc84ec14a1"
+            }
+        ]
+    }
+}

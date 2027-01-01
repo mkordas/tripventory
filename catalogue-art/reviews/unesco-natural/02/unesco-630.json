@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-630",
+  "placeSha256": "bce04758a2a315cab34a4c8957c49abe7408505248e456f2cd84ffb6befabab7",
+  "briefSha256": "ea32e3db418fb6ce165ac7a81f24e23b78abceb8efb7de968f6a5967db2b6915",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:LakeMcKenzieNov112024.jpg",
+      "title": "LakeMcKenzieNov112024.jpg",
+      "author": "Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "LakeMcKenzieNov112024.jpg — Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר, CC BY-SA 4.0",
+      "features": [
+        "two lobes of a dune lake divided by a wooded point",
+        "pale crescent of sand and shallows",
+        "continuous forest rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fraser_Island_Lake_Mckenzie_-_panoramio.jpg",
+      "title": "Fraser Island Lake Mckenzie - panoramio.jpg",
+      "author": "Korkut Tas",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fraser Island Lake Mckenzie - panoramio.jpg — Korkut Tas, CC BY-SA 3.0",
+      "features": [
+        "two lobes of a dune lake divided by a wooded point",
+        "pale crescent of sand and shallows",
+        "continuous forest rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

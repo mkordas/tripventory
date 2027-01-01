@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-812",
+  "placeSha256": "f36b677ade4b62bce2d9f8f8f9edd8ea7313d33e7953898bfd8c815de7fe39b1",
+  "briefSha256": "d10f67cb463234a1c94d9872c37721f11e9e3f9bc70fa6f93f352e767742eac3",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "812-001",
+    "rationale": "Ancient City of Ping Yao (812-001) — A line of closely spaced defensive towers marches away from the viewer."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PingYaoCityWall.jpg",
+      "title": "PingYaoCityWall.jpg",
+      "author": "Peellden",
+      "licence": "Public Domain",
+      "attribution": "PingYaoCityWall.jpg — Peellden, Public domain",
+      "features": [
+        "battered brick bastions diminishing along the wall",
+        "small pitched watch houses with paired openings",
+        "crenellated parapet"
+      ],
+      "representativeComponent": "Ancient City of Ping Yao (812-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "812-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_city_wall.jpg",
+      "title": "Pingyao city wall.jpg",
+      "author": "Gisling",
+      "licence": "CC BY 3.0",
+      "attribution": "Pingyao city wall.jpg — Gisling, CC BY 3.0",
+      "features": [
+        "battered brick bastions diminishing along the wall",
+        "small pitched watch houses with paired openings",
+        "crenellated parapet"
+      ],
+      "representativeComponent": "Ancient City of Ping Yao (812-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "812-001"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-945",
+    "svgSha256": "e098b13b74f7e4635566fdb8fad2e44ecb161f5422e6b0b47bb477397088a6cf",
+    "placeSha256": "91546afea890a3172fb80b825b2f8207cd29945cd24aadcaaf907376ee48689f",
+    "briefSha256": "b34e7786565bbc5195ffa39e83d41a55e594cf5b1ad11a9b0424411882ca77a4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cd6a2a906699745b0b105a44a62da034fa8ce778938b12f19861633e06bec1af",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8098958333333334,
+        "nearestArtKey": "sight-great-mosque-djenne",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "ribbed dome above a clock gable",
+            "pointed corner turrets on projecting wings",
+            "recessed arcaded galleries"
+        ],
+        "notes": "A ribbed dome crowns the central clock gable. Recessed arcades link it to projecting wings with pointed corner turrets.",
+        "inputBinding": [
+            "e098b13b74f7e4635566fdb8fad2e44ecb161f5422e6b0b47bb477397088a6cf",
+            "91546afea890a3172fb80b825b2f8207cd29945cd24aadcaaf907376ee48689f",
+            "b34e7786565bbc5195ffa39e83d41a55e594cf5b1ad11a9b0424411882ca77a4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cd6a2a906699745b0b105a44a62da034fa8ce778938b12f19861633e06bec1af",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ellora Caves",
+                    "Maratha Military Landscapes of India",
+                    "Victorian Gothic and Art Deco Ensembles of Mumbai",
+                    "Elephanta Caves",
+                    "Chhatrapati Shivaji Terminus (formerly Victoria Terminus)"
+                ],
+                "selectedCandidate": "Chhatrapati Shivaji Terminus (formerly Victoria Terminus)",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Chhatrapati Shivaji Terminus (formerly Victoria Terminus)",
+                "inputBinding": [
+                    "e098b13b74f7e4635566fdb8fad2e44ecb161f5422e6b0b47bb477397088a6cf",
+                    "91546afea890a3172fb80b825b2f8207cd29945cd24aadcaaf907376ee48689f",
+                    "b34e7786565bbc5195ffa39e83d41a55e594cf5b1ad11a9b0424411882ca77a4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cd6a2a906699745b0b105a44a62da034fa8ce778938b12f19861633e06bec1af",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8502bd2e03fd0781c8eb278546ab3ad03b024a2eaf47f6b106561798c58b295a"
+            }
+        ]
+    }
+}

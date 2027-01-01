@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-511",
+    "svgSha256": "07d7856e24413192bcfcc9dd7124e8ab89b3a2e269187513c80ce47a533a5f4c",
+    "placeSha256": "11abc01f5ad2396b337c892f3431ca76cd840652014ad191a129b94d86fdfe6a",
+    "briefSha256": "34505cefdcd8491a3072d8169ce1689d97919081770804872485afa5379ca76c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9e5343985b58870810dcc1819e57ed8cdf51d68e685a233b6ecb7f4f0de8ce26",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7771084337349398,
+        "nearestArtKey": "unesco-43",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "lobed apses beside a tall open vault",
+            "two tiers of slender arched recesses",
+            "small tiled dome above the passage"
+        ],
+        "notes": "Two rows of narrow recesses follow the lobed apses. A small tiled dome rises above the tall open passage to the right.",
+        "inputBinding": [
+            "07d7856e24413192bcfcc9dd7124e8ab89b3a2e269187513c80ce47a533a5f4c",
+            "11abc01f5ad2396b337c892f3431ca76cd840652014ad191a129b94d86fdfe6a",
+            "34505cefdcd8491a3072d8169ce1689d97919081770804872485afa5379ca76c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9e5343985b58870810dcc1819e57ed8cdf51d68e685a233b6ecb7f4f0de8ce26",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Temple of Apollo Epicurius at Bassae",
+                    "Archaeological Site of Mystras",
+                    "Archaeological Site of Olympia",
+                    "Sanctuary of Asklepios at Epidaurus",
+                    "Archaeological Sites of Mycenae and Tiryns"
+                ],
+                "selectedCandidate": "Archaeological Site of Mystras",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "Archaeological Site of Mystras",
+                "inputBinding": [
+                    "07d7856e24413192bcfcc9dd7124e8ab89b3a2e269187513c80ce47a533a5f4c",
+                    "11abc01f5ad2396b337c892f3431ca76cd840652014ad191a129b94d86fdfe6a",
+                    "34505cefdcd8491a3072d8169ce1689d97919081770804872485afa5379ca76c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9e5343985b58870810dcc1819e57ed8cdf51d68e685a233b6ecb7f4f0de8ce26",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "14cfb0086c59967b52362235deea0a8e337101a64fca1d29884c26efbc2ec5a9"
+            }
+        ]
+    }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-niagara-falls",
+  "placeSha256": "bb1c9d97a5878a6b3d4faf81668aeceadfc0e093899e5137cdcf0a69e55ddf58",
+  "briefSha256": "a04ddb190ccf5f5df5b7ea6bdb34597253ed7431ae30deb8e0abfdba339bafd3",
+  "author": "Codex /root/north4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Canadian_Horseshoe_Falls_with_city_of_Niagara_Falls%2C_Ontario_in_background.jpg",
+      "title": "Canadian Horseshoe Falls with city of Niagara Falls, Ontario in background.jpg",
+      "author": "Ujjwal Kumar",
+      "licence": "Public Domain",
+      "attribution": "Canadian Horseshoe Falls with city of Niagara Falls, Ontario in background.jpg — Ujjwal Kumar, Public domain",
+      "features": [
+        "broad curving lip",
+        "white vertical curtain of water",
+        "dense plume of spray"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Niagara_01.jpg",
+      "title": "Niagara 01.jpg",
+      "author": "ErwinMeier",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Niagara 01.jpg — ErwinMeier, CC BY-SA 3.0",
+      "features": [
+        "broad curving lip",
+        "white vertical curtain of water",
+        "dense plume of spray"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

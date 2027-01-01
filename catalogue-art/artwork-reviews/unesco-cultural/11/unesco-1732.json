@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1732",
+    "svgSha256": "cb0e33cd2872687770dd28e60d63fcf8c25bf8dea276604484d1c86de4e951d7",
+    "placeSha256": "56db77f0dd509fb6510652dd4a97caa8826d812cf8d278ed0352d643d63e713c",
+    "briefSha256": "149943b35bfc075099787ec7b6f46b078894e3adde44ef238e30bb885993c58d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7d8bfe1921bd97b151b293d29cf58ce59286cb52b1bf323e364a8c867ac5475a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8174157303370787,
+        "nearestArtKey": "sight-jungfrau",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "upturned tiled roof corner above a pale stone post",
+            "timber panels under deep eaves",
+            "trees above the roof"
+        ],
+        "notes": "The pale corner post, sharply lifted tiled eave and timber panels align as in the close view. Green tree crowns rise above the roof on both sides.",
+        "inputBinding": [
+            "cb0e33cd2872687770dd28e60d63fcf8c25bf8dea276604484d1c86de4e951d7",
+            "56db77f0dd509fb6510652dd4a97caa8826d812cf8d278ed0352d643d63e713c",
+            "149943b35bfc075099787ec7b6f46b078894e3adde44ef238e30bb885993c58d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7d8bfe1921bd97b151b293d29cf58ce59286cb52b1bf323e364a8c867ac5475a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three round passages under a low flat parapet",
+                    "upturned tiled roof corner above a pale stone post",
+                    "steep vegetated limestone karst pillars",
+                    "curving river between steep green karst towers",
+                    "long stone base with five arched passages"
+                ],
+                "selectedCandidate": "upturned tiled roof corner above a pale stone post",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "upturned tiled roof corner above a pale stone post",
+                "inputBinding": [
+                    "cb0e33cd2872687770dd28e60d63fcf8c25bf8dea276604484d1c86de4e951d7",
+                    "56db77f0dd509fb6510652dd4a97caa8826d812cf8d278ed0352d643d63e713c",
+                    "149943b35bfc075099787ec7b6f46b078894e3adde44ef238e30bb885993c58d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7d8bfe1921bd97b151b293d29cf58ce59286cb52b1bf323e364a8c867ac5475a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "358ac3c2a1bce69535d35e48731da675af81e43ec3fbbf09b3852cf8695c5afa"
+            }
+        ]
+    }
+}

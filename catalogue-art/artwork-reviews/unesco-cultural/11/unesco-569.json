@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-569",
+    "svgSha256": "6e36b6950a777cf98c7fe52ced00e386e3c4355a2333e7183cc4003321f811c3",
+    "placeSha256": "3afc805f736c8e534aca1e75b51521aa1c8c646aeb98c80c24c98725c1d7b33d",
+    "briefSha256": "ad0e3a13c7465e8406a684c19403ce5ac3c8b67750fb3b7a7092e11f975a01f7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b7ff4bde8168b6b165a1dcdb316590695785b04e862d5fa60bae644d0ef5f8b5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8307692307692308,
+        "nearestArtKey": "unesco-911",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "white houses climbing in compressed rows below a rocky bluff",
+            "lines of tall dark windows",
+            "low pitched tiled roofs"
+        ],
+        "notes": "Tightly stacked white houses with repeated tall dark windows and low tile roofs climb below the rocky bluff. The plate shows the riverbank below.",
+        "inputBinding": [
+            "6e36b6950a777cf98c7fe52ced00e386e3c4355a2333e7183cc4003321f811c3",
+            "3afc805f736c8e534aca1e75b51521aa1c8c646aeb98c80c24c98725c1d7b33d",
+            "ad0e3a13c7465e8406a684c19403ce5ac3c8b67750fb3b7a7092e11f975a01f7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b7ff4bde8168b6b165a1dcdb316590695785b04e862d5fa60bae644d0ef5f8b5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "semicircular ranks of pale stone seats",
+                    "Corfu Old Fortress atop rocky peninsula",
+                    "single high-arched stone Zagori bridge",
+                    "white houses climbing in compressed rows below a rocky bluff",
+                    "faceted drum with peaked roof edges above short tiled church arms"
+                ],
+                "selectedCandidate": "white houses climbing in compressed rows below a rocky bluff",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "white houses climbing in compressed rows below a rocky bluff",
+                "inputBinding": [
+                    "6e36b6950a777cf98c7fe52ced00e386e3c4355a2333e7183cc4003321f811c3",
+                    "3afc805f736c8e534aca1e75b51521aa1c8c646aeb98c80c24c98725c1d7b33d",
+                    "ad0e3a13c7465e8406a684c19403ce5ac3c8b67750fb3b7a7092e11f975a01f7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b7ff4bde8168b6b165a1dcdb316590695785b04e862d5fa60bae644d0ef5f8b5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "52c7a790a583822e3bd8389e118691b5f33fd173599ac9459823a28f0450d3c3"
+            }
+        ]
+    }
+}

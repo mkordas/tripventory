@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-955",
+  "placeSha256": "12f9404b882a7cd7c2c0041683405c39016fe126b4aa47ad8570ac77e0ac5904",
+  "briefSha256": "a52916b4ce5ff5af624a056902af7d5a7c8e3d0e16abe20b25e958349b4f3e9a",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Carstenzs_Piramida_Mountain.jpg",
+      "title": "Carstenzs Piramida Mountain.jpg",
+      "author": "Enda Kaban",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Carstenzs Piramida Mountain.jpg — Enda Kaban, CC BY-SA 4.0",
+      "features": [
+        "knife edge of Carstensz Pyramid with a snow cornice",
+        "steep crags breaking through cloud"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Carstenzs_from_other_side.jpg",
+      "title": "Carstenzs from other side.jpg",
+      "author": "Enda Kaban",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Carstenzs from other side.jpg — Enda Kaban, CC BY-SA 4.0",
+      "features": [
+        "steep crags breaking through cloud"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-515",
+  "placeSha256": "fd50901088163f9e4d9e1d513eb9969b43b55df978f6e4e13dab028c40d59a6a",
+  "briefSha256": "c7e36ae3d767bcd8e7e0d8ced9dfbc4b564f38f9e0ee6f6ee1aadcf9bf21f0c2",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "515-001",
+    "rationale": "Kloster Lorsch (515-001) — The patterned chamber above the passages is the distinctive surviving gateway at Lorsch."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kloster_Lorsch_06.jpg",
+      "title": "Kloster Lorsch 06.jpg",
+      "author": "Kuebi - Armin Kübelbeck",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kloster Lorsch 06.jpg — Kuebi - Armin Kübelbeck, CC BY-SA 3.0",
+      "features": [
+        "three open round arches",
+        "red and pale geometric upper wall",
+        "steep roof between low flanking turrets"
+      ],
+      "representativeComponent": "Kloster Lorsch (515-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "515-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torhalle_Lorsch_13.jpg",
+      "title": "Torhalle Lorsch 13.jpg",
+      "author": "Immanuel Giel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Torhalle Lorsch 13.jpg — Immanuel Giel, CC BY-SA 4.0",
+      "features": [
+        "three open round arches",
+        "red and pale geometric upper wall",
+        "steep roof between low flanking turrets"
+      ],
+      "representativeComponent": "Kloster Lorsch (515-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "515-001"
+    }
+  ]
+}

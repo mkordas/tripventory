@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-340",
+    "svgSha256": "b7f8611ab1ddc9df0f58ceca09d4d9a374a3956b26d76c9d91119b4021db91e8",
+    "placeSha256": "5f3911bf8c9a93ea4cbb87a495830e30ca8b5f2b65a3010b1ec28d483fe7038a",
+    "briefSha256": "5e72443ccb8137ea9571649fa162e442362a02976edf7aa7051f7d5bfc46094e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "36922770c88d330cacf30d83c646119e1289df6489184d6c293b0d84d0844e87",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5255255255255256,
+        "nearestArtKey": "sight-son-doong",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "painted stork bending its long bill down to feed",
+            "shallow marsh with broken reflections"
+        ],
+        "notes": "The stork bends its long bill to the water. Broken pale reflections under the pink legs and bill mark the shallows.",
+        "inputBinding": [
+            "b7f8611ab1ddc9df0f58ceca09d4d9a374a3956b26d76c9d91119b4021db91e8",
+            "5f3911bf8c9a93ea4cbb87a495830e30ca8b5f2b65a3010b1ec28d483fe7038a",
+            "5e72443ccb8137ea9571649fa162e442362a02976edf7aa7051f7d5bfc46094e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "36922770c88d330cacf30d83c646119e1289df6489184d6c293b0d84d0844e87",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Keoladeo National Park",
+                    "Ranthambore National Park",
+                    "Nanda Devi and Valley of Flowers National Parks",
+                    "Great Himalayan National Park Conservation Area",
+                    "Jim Corbett National Park"
+                ],
+                "selectedCandidate": "Keoladeo National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Keoladeo National Park",
+                "inputBinding": [
+                    "b7f8611ab1ddc9df0f58ceca09d4d9a374a3956b26d76c9d91119b4021db91e8",
+                    "5f3911bf8c9a93ea4cbb87a495830e30ca8b5f2b65a3010b1ec28d483fe7038a",
+                    "5e72443ccb8137ea9571649fa162e442362a02976edf7aa7051f7d5bfc46094e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "36922770c88d330cacf30d83c646119e1289df6489184d6c293b0d84d0844e87",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2a7f9c23c8c013b9e7db45ca273d1e0e66b6b767c5d7406f5f265b5045c46456"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1555",
+    "svgSha256": "ccdd535a05382d646a7c2cbbde9519b770c09a45a8c189ba70362a77f5816def",
+    "placeSha256": "aa51b35e51aafdf999a539d4e85845a3fa5acfb21632e8b8118c95d6bcb4f4fb",
+    "briefSha256": "97ab6a4fa6b913ba5c839e61639fabb623a11d1325bed33b2ee98932f8e56e61",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4afa157e56bfe3772881d8eefcbac6f71b9f98413f75969a09b71c8e2ac3f188",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.707843137254902,
+        "nearestArtKey": "sight-notre-dame-paris",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "straight lane narrowing between successive tree trunks",
+            "small gabled colony cottage beside the lane",
+            "grass verge"
+        ],
+        "notes": "Successive tree trunks frame a straight narrowing lane. A small gabled cottage stands on the left beside a grass verge.",
+        "inputBinding": [
+            "ccdd535a05382d646a7c2cbbde9519b770c09a45a8c189ba70362a77f5816def",
+            "aa51b35e51aafdf999a539d4e85845a3fa5acfb21632e8b8118c95d6bcb4f4fb",
+            "97ab6a4fa6b913ba5c839e61639fabb623a11d1325bed33b2ee98932f8e56e61",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4afa157e56bfe3772881d8eefcbac6f71b9f98413f75969a09b71c8e2ac3f188",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long brick pumping station with tall chimney",
+                    "straight lane narrowing between successive tree trunks",
+                    "raised former island ridge surrounded by flat reclaimed fields",
+                    "low earth-covered historic waterline fort beside moat",
+                    "asymmetric white De Stijl house volumes"
+                ],
+                "selectedCandidate": "straight lane narrowing between successive tree trunks",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "straight lane narrowing between successive tree trunks",
+                "inputBinding": [
+                    "ccdd535a05382d646a7c2cbbde9519b770c09a45a8c189ba70362a77f5816def",
+                    "aa51b35e51aafdf999a539d4e85845a3fa5acfb21632e8b8118c95d6bcb4f4fb",
+                    "97ab6a4fa6b913ba5c839e61639fabb623a11d1325bed33b2ee98932f8e56e61",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4afa157e56bfe3772881d8eefcbac6f71b9f98413f75969a09b71c8e2ac3f188",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c615d83fc1069a506054feddbdfb357268f369f9bd64cae1259919500f330cfc"
+            }
+        ]
+    }
+}

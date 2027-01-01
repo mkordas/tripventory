@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1606",
+  "placeSha256": "07b33349f4feb22e05be7ea7547ef0f652b06a75291e30c95bc5393394c00b2f",
+  "briefSha256": "d38f7d8a91a3ab997ef1cb5be3f80d0e98d1c2b081319744fed1bfb7d7068f5c",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Yellow Sea–Bohai coast, property-wide migration symbol — UNESCO lists the red-crowned crane among migratory birds using the property. Flight anatomy and Yellow River Delta terrain illustrate the flyway symbolically."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grus_japonensis_in_flight_at_Akan_International_Crane_Center.jpg",
+      "title": "Grus japonensis in flight at Akan International Crane Center.jpg",
+      "author": "Spaceaero2",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Grus japonensis in flight at Akan International Crane Center.jpg — Spaceaero2, CC BY-SA 3.0",
+      "features": [
+        "two red-crowned cranes in flight with trailing legs",
+        "dark inner flight feathers against pale wings"
+      ],
+      "representativeComponent": "Yellow Sea–Bohai coast, property-wide migration symbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%B5%A9%E7%80%9A%E6%BB%A9%E6%B6%82_-_Vast_Mud_Flat_-_2012.09_-_panoramio.jpg",
+      "title": "浩瀚滩涂 - Vast Mud Flat - 2012.09 - panoramio.jpg",
+      "author": "rheins",
+      "licence": "CC BY 3.0",
+      "attribution": "浩瀚滩涂 - Vast Mud Flat - 2012.09 - panoramio.jpg — rheins, CC BY 3.0",
+      "features": [
+        "broad tidal flat"
+      ],
+      "representativeComponent": "Yellow Sea–Bohai coast, property-wide migration symbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Yellow_River_Delta.jpeg",
+      "title": "Yellow River Delta.jpeg",
+      "author": "NASA Earth Observatory images by Lauren Dauphin, using Landsat data from the U.S. Geological Survey. Story by Adam Voiland.",
+      "licence": "Public Domain",
+      "attribution": "Yellow River Delta.jpeg — NASA Earth Observatory images by Lauren Dauphin, using Landsat data from the U.S. Geological Survey. Story by Adam Voiland., Public domain",
+      "features": [
+        "broad tidal flat"
+      ],
+      "representativeComponent": "Yellow Sea–Bohai coast, property-wide migration symbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

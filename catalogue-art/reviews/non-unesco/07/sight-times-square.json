@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-times-square",
+  "placeSha256": "19b39f0cc3fb4378d85e7c3bc3009ffe8ae9863d48bb5175c3eb062bfe938d80",
+  "briefSha256": "d482bce6c2de7a4421f67d1b6bcc6b369b1de99380570989f7a79c76dc2df1b8",
+  "author": "Codex /root/cities7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:New_york_times_square-terabass.jpg",
+      "title": "New york times square-terabass.jpg",
+      "author": "Terabass",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "New york times square-terabass.jpg — Terabass, CC BY-SA 3.0",
+      "features": [
+        "stacked illuminated billboard rectangles",
+        "diagonal Broadway intersection",
+        "tall building walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_times_square_night_2013.jpg",
+      "title": "1 times square night 2013.jpg",
+      "author": "chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 times square night 2013.jpg — chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "stacked illuminated billboard rectangles",
+        "diagonal Broadway intersection",
+        "tall building walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

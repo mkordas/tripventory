@@ -1,0 +1,440 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-shishapangma",
+    "svgSha256": "a35cbcb98014c1296767c74c2380c1b0d47fa9d51b2c13740c724edf4403556e",
+    "placeSha256": "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+    "briefSha256": "a76a1de27c4ca007c4a052e0c926f6240f5de3f5dd5258445a0eb6a0c8e67364",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dc8003e37b1813e4bdc101b137d56786760b23fcb329f0b7fdfefe29d7ecfa1b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8314285714285714,
+        "nearestArtKey": "sight-taklamakan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two low rounded summit rises linked by a shallow snowy saddle",
+            "deep blue shadow on the steep right flank",
+            "broken ice below the crest"
+        ],
+        "notes": "Two low rounded rises and a shallow snowy saddle follow the outline of the Panoramio close-up. The deep blue shadow stays on the steep right flank, leaving the angular patches of broken ice clear below the crest and across the foreground.",
+        "inputBinding": [
+            "a35cbcb98014c1296767c74c2380c1b0d47fa9d51b2c13740c724edf4403556e",
+            "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+            "a76a1de27c4ca007c4a052e0c926f6240f5de3f5dd5258445a0eb6a0c8e67364",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dc8003e37b1813e4bdc101b137d56786760b23fcb329f0b7fdfefe29d7ecfa1b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02o",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4375069df41f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lhotse",
+                    "Makalu",
+                    "Cho Oyu",
+                    "Mount Everest",
+                    "Shishapangma"
+                ],
+                "selectedCandidate": "Lhotse",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "1ba1739089c53eda8645496a2b47a50705642428c54cff3831ca5b417e501d4a",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "b4f20d692b1934b2a1a5601d21d0b9279170f16f3a77d95f0644c114e2bda7a8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8b7d08644f881aa7451fd2eccdb793192ee4988c92b1518e4df115b27912e0f9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "caba57839960567586f846318af612d973226436eec678e89f34b020ab7fb09f"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Shishapangma",
+                    "Mount Everest",
+                    "Lhotse",
+                    "Cho Oyu",
+                    "Makalu"
+                ],
+                "selectedCandidate": "Cho Oyu",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02b",
+                "testId": "g4-a7f9a5ecf184",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "a10d6213a9451f5ad56facb930968c3a22b84e40f28448734831f5e4185d76b1",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "b4f20d692b1934b2a1a5601d21d0b9279170f16f3a77d95f0644c114e2bda7a8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8b7d08644f881aa7451fd2eccdb793192ee4988c92b1518e4df115b27912e0f9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "843d3e9b67524600ca760bb74fe3cdc055a25abac55ee3b313e687380fda3b2c"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lhotse",
+                    "Makalu",
+                    "Shishapangma",
+                    "Mount Everest",
+                    "Cho Oyu"
+                ],
+                "selectedCandidate": "Mount Everest",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02c",
+                "testId": "g4-29e42dd51396",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "df867d03a545438fe4400c74bba18c83d14311b635ca0d589f9bac4519f46930",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "b4f20d692b1934b2a1a5601d21d0b9279170f16f3a77d95f0644c114e2bda7a8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8b7d08644f881aa7451fd2eccdb793192ee4988c92b1518e4df115b27912e0f9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bd6aa78a7f1ca9b5263ccfff539e54fac3429f540e8f490f001ea6ca4b37e94f"
+            },
+            {
+                "attemptNumber": 4,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Makalu",
+                    "Cho Oyu",
+                    "Lhotse",
+                    "Mount Everest",
+                    "Shishapangma"
+                ],
+                "selectedCandidate": "Mount Everest",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02d",
+                "testId": "g4-e3089913d38a",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "2119a3835ab98568a093738fdfc8eebea46d31ba86f24796cc70eb4bced67bcb",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "b4f20d692b1934b2a1a5601d21d0b9279170f16f3a77d95f0644c114e2bda7a8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8b7d08644f881aa7451fd2eccdb793192ee4988c92b1518e4df115b27912e0f9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8d9f927a3b315251c7cecc3cd8ab00ec1d3ffe502d2654d4e8c2541fe7795ed8"
+            },
+            {
+                "attemptNumber": 5,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lhotse",
+                    "Makalu",
+                    "Cho Oyu",
+                    "Mount Everest",
+                    "Shishapangma"
+                ],
+                "selectedCandidate": "Mount Everest",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02e",
+                "testId": "g4-7fcdca00d5a7",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "df5db2ba74b697583fe3d80d184081d633f7b2b3d4c67d82f3010fafb89f81ec",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "e4699092ef549084fcfdbe2cb6438bca71c67adcccd0788c7a824aa7885dc10a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f5f65ceaae3055eed58448033925144382b9dbe7d130756eb33f58e06c8387a3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e4cf545d8dd1a03cd43b4bc25e8f5a5d46d07dec000adc9936058b822b3122c9"
+            },
+            {
+                "attemptNumber": 6,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lhotse",
+                    "Cho Oyu",
+                    "Mount Everest",
+                    "Shishapangma",
+                    "Makalu"
+                ],
+                "selectedCandidate": "Mount Everest",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02f",
+                "testId": "g4-5dd9ebc5379b",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "1eb879b5cae21c6870d7f02a1badaff16dde276dd88bbff470fee737ecd56176",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "e4699092ef549084fcfdbe2cb6438bca71c67adcccd0788c7a824aa7885dc10a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f5f65ceaae3055eed58448033925144382b9dbe7d130756eb33f58e06c8387a3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "31d47f6fe5a916bd6f61786b6740ca4857aba9843fe4af013e65288c78041752"
+            },
+            {
+                "attemptNumber": 7,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cho Oyu",
+                    "Makalu",
+                    "Shishapangma",
+                    "Mount Everest",
+                    "Lhotse"
+                ],
+                "selectedCandidate": "Mount Everest",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02g",
+                "testId": "g4-cb30b9ddc5e4",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "76d957bd2e03edf7b25dd3d6d9710ff5afa889e1e9879b9f10cb956ea8058caf",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "c7cd4bfa4f9fd02452424ed68c042208b109c9ff9048a5230c88479b0a51128f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f71141d5faa1d6ff14bcf16b64fb82442a94f7cb4d05ffc4df9bd372fbbbf0c2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d98a8009b47f2ebd1f91fe260611fc8ae54344dc43985000bbb1b85b227898ec"
+            },
+            {
+                "attemptNumber": 8,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cho Oyu",
+                    "Lhotse",
+                    "Mount Everest",
+                    "Shishapangma",
+                    "Makalu"
+                ],
+                "selectedCandidate": "Cho Oyu",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02h",
+                "testId": "g4-7cfdab092481",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "4df4b08ab7385f2b93355576561faa24a71c78015a66b267e6480a6bce73aaed",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "c7cd4bfa4f9fd02452424ed68c042208b109c9ff9048a5230c88479b0a51128f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f71141d5faa1d6ff14bcf16b64fb82442a94f7cb4d05ffc4df9bd372fbbbf0c2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e46dec589b4d1a9a6158ee50d39f6e954111377faf3eeeab218bdc174a335557"
+            },
+            {
+                "attemptNumber": 9,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Makalu",
+                    "Cho Oyu",
+                    "Mount Everest",
+                    "Shishapangma",
+                    "Lhotse"
+                ],
+                "selectedCandidate": "Mount Everest",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02i",
+                "testId": "g4-34a62c239939",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "493185e1c65c89df17dd2fd06c21a99ff9ddcbf3be47e3d653884edb1df3c7f5",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "c7cd4bfa4f9fd02452424ed68c042208b109c9ff9048a5230c88479b0a51128f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f71141d5faa1d6ff14bcf16b64fb82442a94f7cb4d05ffc4df9bd372fbbbf0c2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a254913931681c778b5f8294f14fb58b7fe30634b710e5a96a67b60abc709d14"
+            },
+            {
+                "attemptNumber": 10,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Everest",
+                    "Shishapangma",
+                    "Cho Oyu",
+                    "Lhotse",
+                    "Makalu"
+                ],
+                "selectedCandidate": "Cho Oyu",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02j",
+                "testId": "g4-8044cb3e628f",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "4703a3f6ba00a3fcf9071481abce42e8dad5443de2d60c386eeee026f7082f7b",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "c74d270ce9f43916cdcfb475fdfdd85f84a05d1b191df54624e385e52887e667",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e87bc60efb609815db49c034c1685ee7bab6fe5b8921e11f0bae7700230176ef",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6c9135612fd19ec6fefaa516c98e33d8b54a9f3171f9f9ce4dde6c07cb1272bd"
+            },
+            {
+                "attemptNumber": 11,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Makalu",
+                    "Mount Everest",
+                    "Cho Oyu",
+                    "Shishapangma",
+                    "Lhotse"
+                ],
+                "selectedCandidate": "Shishapangma",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02k",
+                "testId": "g4-2aea1dfa9a56",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "998c04a851b3ff49f9f23b2e5936aeb6849a51beb786ddedfae3f46c4c5b2dbb",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "a76a1de27c4ca007c4a052e0c926f6240f5de3f5dd5258445a0eb6a0c8e67364",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dc8003e37b1813e4bdc101b137d56786760b23fcb329f0b7fdfefe29d7ecfa1b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b8b206dfd1ddf2923a77c327b1acc02dc889622af633d03e6026a3fc5faa6bd4"
+            },
+            {
+                "attemptNumber": 12,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lhotse",
+                    "Cho Oyu",
+                    "Makalu",
+                    "Mount Everest",
+                    "Shishapangma"
+                ],
+                "selectedCandidate": "Mount Everest",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02l",
+                "testId": "g4-4eb7d8b1701f",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "f39f93f0eaa23750bda169dd4ad49567c48997baaa1f7a18d03a7e516433a9cc",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "a76a1de27c4ca007c4a052e0c926f6240f5de3f5dd5258445a0eb6a0c8e67364",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dc8003e37b1813e4bdc101b137d56786760b23fcb329f0b7fdfefe29d7ecfa1b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f6959fc1458748d72b7c9cddeeb55845846419b3cf747f1e95863a1ae8d0e30e"
+            },
+            {
+                "attemptNumber": 13,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lhotse",
+                    "Shishapangma",
+                    "Mount Everest",
+                    "Cho Oyu",
+                    "Makalu"
+                ],
+                "selectedCandidate": "Lhotse",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02m",
+                "testId": "g4-67a5165dba98",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "26a155a04b8f4db0d70905f92565869fd5e43b9940647bf28964b3762629b869",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "a76a1de27c4ca007c4a052e0c926f6240f5de3f5dd5258445a0eb6a0c8e67364",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dc8003e37b1813e4bdc101b137d56786760b23fcb329f0b7fdfefe29d7ecfa1b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9f157ef4e56a063c37707c8a3984d6472de9f5d65faaf8ae345d384cfbed9301"
+            },
+            {
+                "attemptNumber": 14,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cho Oyu",
+                    "Mount Everest",
+                    "Lhotse",
+                    "Makalu",
+                    "Shishapangma"
+                ],
+                "selectedCandidate": "Mount Everest",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02n",
+                "testId": "g4-c74376af3d23",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "6036e149982183e2269f14a33ba328f58369e0aca0d6cd4d85fa7ae180ad01a4",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "a76a1de27c4ca007c4a052e0c926f6240f5de3f5dd5258445a0eb6a0c8e67364",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dc8003e37b1813e4bdc101b137d56786760b23fcb329f0b7fdfefe29d7ecfa1b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "07437d31eb759b36e0fea055452886653d6c1c7f102f700fa82ce17bdd877dbe"
+            },
+            {
+                "attemptNumber": 15,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lhotse",
+                    "Makalu",
+                    "Mount Everest",
+                    "Cho Oyu",
+                    "Shishapangma"
+                ],
+                "selectedCandidate": "Shishapangma",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02o",
+                "testId": "g4-4375069df41f",
+                "expectedAnswer": "Shishapangma",
+                "inputBinding": [
+                    "a35cbcb98014c1296767c74c2380c1b0d47fa9d51b2c13740c724edf4403556e",
+                    "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+                    "a76a1de27c4ca007c4a052e0c926f6240f5de3f5dd5258445a0eb6a0c8e67364",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dc8003e37b1813e4bdc101b137d56786760b23fcb329f0b7fdfefe29d7ecfa1b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0365b0e5b883c9b644f2a93c308a5bc78bd1f7b9c96df25ecf15a529ebf3d9c0"
+            }
+        ]
+    }
+}

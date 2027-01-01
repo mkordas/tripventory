@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-waitomo",
+    "svgSha256": "22842598699ef2bc1f197a1a004d266f3e2ebc1b6a4a409bf055dc25b23203d7",
+    "placeSha256": "fbf59a1477009689990e7c811be9385ed20b5f7f8560d54436f2611ac4b5e595",
+    "briefSha256": "bd6f0ab532dedb5cff0de0bbf92f4f10ea20179eb656b5d455d22eb5d7736941",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "827583b1eaee3cdfcc07fa6d6c7e7164adf5b2eb2231b8a42c48a2f1f950e2fe",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8346666666666667,
+        "nearestArtKey": "sight-south-island-nz",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "constellations of blue glowworms",
+            "curved rock ceiling",
+            "subterranean water surface"
+        ],
+        "notes": "Blue points scatter over the inside of a curved stone vault. Short horizontal reflections separate the underground river from the dark chamber above.",
+        "inputBinding": [
+            "22842598699ef2bc1f197a1a004d266f3e2ebc1b6a4a409bf055dc25b23203d7",
+            "fbf59a1477009689990e7c811be9385ed20b5f7f8560d54436f2611ac4b5e595",
+            "bd6f0ab532dedb5cff0de0bbf92f4f10ea20179eb656b5d455d22eb5d7736941",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "827583b1eaee3cdfcc07fa6d6c7e7164adf5b2eb2231b8a42c48a2f1f950e2fe",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Reed Flute Cave",
+                    "Sơn Đoòng Cave",
+                    "Waitomo Glowworm Caves",
+                    "Cave of the Crystals",
+                    "Carlsbad Caverns"
+                ],
+                "selectedCandidate": "Waitomo Glowworm Caves",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Waitomo Glowworm Caves",
+                "inputBinding": [
+                    "22842598699ef2bc1f197a1a004d266f3e2ebc1b6a4a409bf055dc25b23203d7",
+                    "fbf59a1477009689990e7c811be9385ed20b5f7f8560d54436f2611ac4b5e595",
+                    "bd6f0ab532dedb5cff0de0bbf92f4f10ea20179eb656b5d455d22eb5d7736941",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "827583b1eaee3cdfcc07fa6d6c7e7164adf5b2eb2231b8a42c48a2f1f950e2fe",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9639f7aa210ca1bbd694c6cdf410fa443b9c62e2293a750f0f15bbe883b04205"
+            }
+        ]
+    }
+}

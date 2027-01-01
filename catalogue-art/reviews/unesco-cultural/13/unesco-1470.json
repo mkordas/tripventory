@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1470",
+  "placeSha256": "db914461d782060514496dbff8b08e745e4e738a0229e6c9ae136cbdd78af36b",
+  "briefSha256": "648aac62a1a73c52062b4f4d29567a93d55260885088cf54b81ee90042aba35f",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Naumburger_Dom_Westseite.jpg",
+      "title": "Naumburger Dom Westseite.jpg",
+      "author": "RealPixelStreet",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Naumburger Dom Westseite.jpg — RealPixelStreet, CC BY-SA 4.0",
+      "features": [
+        "two tall pinnacled western spires and two shorter domed eastern towers",
+        "long pitched nave roof between tower pairs",
+        "projecting polygonal choir with tall lancets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Naumburg_Dom.jpg",
+      "title": "Naumburg Dom.jpg",
+      "author": "The original uploader was Necrophorus at German Wikipedia.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Naumburg Dom.jpg — The original uploader was Necrophorus at German Wikipedia., CC BY-SA 3.0",
+      "features": [
+        "two tall pinnacled western spires and two shorter domed eastern towers",
+        "long pitched nave roof between tower pairs",
+        "projecting polygonal choir with tall lancets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Naumburger_Dom_Draufsicht.jpg",
+      "title": "Naumburger Dom Draufsicht.jpg",
+      "author": "RealPixelStreet",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Naumburger Dom Draufsicht.jpg — RealPixelStreet, CC BY-SA 4.0",
+      "features": [
+        "two tall pinnacled western spires and two shorter domed eastern towers",
+        "long pitched nave roof between tower pairs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

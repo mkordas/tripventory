@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-iceland",
+  "placeSha256": "90baae11ce06b2a64267cf9257fd54b842ab72be5653dc0e18b9d2020f7f18c8",
+  "briefSha256": "ca78eadca3247ea21caf08af0b377d8558df4660f7f1b501b0ee8acd97d83ca6",
+  "author": "Codex /root/north41",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kirkjufell_in_Iceland.jpg",
+      "title": "Kirkjufell in Iceland.jpg",
+      "author": "Anjali Kiggal",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kirkjufell in Iceland.jpg — Anjali Kiggal, CC BY-SA 4.0",
+      "features": [
+        "steep bell of Kirkjufell with tilted rock bands",
+        "split waterfall over a dark ledge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kirkjufellsfoss_%28233983135%29.jpeg",
+      "title": "Kirkjufellsfoss (233983135).jpeg",
+      "author": "Urs Meyer",
+      "licence": "CC BY 3.0",
+      "attribution": "Kirkjufellsfoss (233983135).jpeg — Urs Meyer, CC BY 3.0",
+      "features": [
+        "steep bell of Kirkjufell with tilted rock bands",
+        "split waterfall over a dark ledge",
+        "low grassy islet in the stream"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

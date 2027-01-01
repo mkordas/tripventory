@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1599",
+    "svgSha256": "971754929454f5db4fc62b403b69691a01847e448da14efb05c5df4355d46e1e",
+    "placeSha256": "164e9dc9b140eb3044bcd0906c492f691dc266472c4d947ea81c1335742a12fe",
+    "briefSha256": "b47f532fc8cbc2e990777943270d2e5b908f731f78d3f8a6062a3805b119985f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9595f8700f2a3b0796dbacdfccb78397fb9e0c43f623c3a1a4a370f102dd58a0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7655172413793103,
+        "nearestArtKey": "unesco-738",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "elongated dark flint nodule with nested pale bands",
+            "narrow flint seam in pale rock"
+        ],
+        "notes": "Pale contours nest inside an elongated dark nodule. A fine seam continues laterally through pale angular rock.",
+        "inputBinding": [
+            "971754929454f5db4fc62b403b69691a01847e448da14efb05c5df4355d46e1e",
+            "164e9dc9b140eb3044bcd0906c492f691dc266472c4d947ea81c1335742a12fe",
+            "b47f532fc8cbc2e990777943270d2e5b908f731f78d3f8a6062a3805b119985f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9595f8700f2a3b0796dbacdfccb78397fb9e0c43f623c3a1a4a370f102dd58a0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "elongated dark flint nodule with nested pale bands",
+                    "Zamość Town Hall with curved double stair",
+                    "tapering shingled tower with overhanging belfry",
+                    "broad hewn salt chamber with carved wall recesses",
+                    "cathedral towers beside the small gold dome"
+                ],
+                "selectedCandidate": "elongated dark flint nodule with nested pale bands",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "elongated dark flint nodule with nested pale bands",
+                "inputBinding": [
+                    "971754929454f5db4fc62b403b69691a01847e448da14efb05c5df4355d46e1e",
+                    "164e9dc9b140eb3044bcd0906c492f691dc266472c4d947ea81c1335742a12fe",
+                    "b47f532fc8cbc2e990777943270d2e5b908f731f78d3f8a6062a3805b119985f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9595f8700f2a3b0796dbacdfccb78397fb9e0c43f623c3a1a4a370f102dd58a0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d4f0e5a0e18a74f00649d86899f45e29a90666b7bb7b06f60de784adc7b7fda9"
+            }
+        ]
+    }
+}

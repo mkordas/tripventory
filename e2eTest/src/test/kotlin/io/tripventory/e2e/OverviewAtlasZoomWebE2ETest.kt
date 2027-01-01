@@ -133,9 +133,15 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
             }) { page.navigate("$webBaseUrl/#/overview") }
         }
         check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
-        check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
         check(progress.ok()) { "Expected the real country progress response, not just numeric dashboard statistics" }
-        val countries = JsonParser.parseString(progress.text()).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
+        // Chromium can evict a Page Response body while the route settles. Keep
+        // both actual UI response witnesses and verify the same URLs against the
+        // same real seeded backend independently, without a mocked response.
+        val summaryPayload = page.request().get(summary.url(), fixtureRequestOptions())
+        val progressPayload = page.request().get(progress.url(), fixtureRequestOptions())
+        check(summaryPayload.ok() && progressPayload.ok()) { "Expected both real payload readbacks" }
+        check(JsonParser.parseString(summaryPayload.text()).asJsonObject.get("totalFlights").asInt == 1)
+        val countries = JsonParser.parseString(progressPayload.text()).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
         assertTrue(countries.any { it.get("mapKey").asString == "FLK" && !it.get("visited").asBoolean },
             "Canonical Falkland map identity must be available and remain unvisited")
         assertTrue(countries.any { it.get("mapKey").asString == "DEU" && it.get("visited").asBoolean },
@@ -143,9 +149,9 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         // The verified populated dashboard and the actual atlas are the prerequisites,
         // not the independent Worldmark header semantics.
         page.locator("#overview-stats").waitFor()
-        assertThat(page.locator("#overview-stats-flights")).hasText(java.util.regex.Pattern.compile("^1\\s*Flights flown$"))
+        assertThat(page.locator("#overview-stats-flights")).hasAttribute("aria-label", "Flights flown, All time: 1")
         assertThat(page.locator("#first-atlas-header")).isHidden()
-        assertThat(page.locator("#overview-stats-flights")).hasText(java.util.regex.Pattern.compile("^1\\s*Flights flown$"))
+        assertThat(page.locator("#overview-stats-flights")).hasAttribute("aria-label", "Flights flown, All time: 1")
     }
 
     @Test
@@ -238,9 +244,10 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#first-atlas-header")).isHidden()
         val map = page.locator("#country-map-canvas")
         map.waitFor()
-        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        // An offline-copy warning must not prevent an otherwise fully framed map
+        // from responding to wheel input. Track its geometry rather than hiding it.
         val bounds = map.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
-            minimumTargetHeight = 120.0, minimumColors = 24, paintReady = ::hasVisitedGermany)
+            minimumTargetHeight = 120.0, minimumColors = 24, allowStableNotice = true, paintReady = ::hasVisitedGermany)
         val viewport = checkNotNull(page.viewportSize())
         val left = maxOf(0.0, bounds.x)
         val top = maxOf(0.0, bounds.y)

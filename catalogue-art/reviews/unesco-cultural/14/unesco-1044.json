@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1044",
+  "placeSha256": "9ca56d3a7f85d6b83332842288879cb7258ae888842c7d41c00cef6068a751e9",
+  "briefSha256": "5284883af4c4b1b7293f1049aab88cb246ec964ba9e5f23bf5b90ad898d5181e",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palacio_Real_de_Aranjuez_-_130921_115527.jpg",
+      "title": "Palacio Real de Aranjuez - 130921 115527.jpg",
+      "author": "Barcex",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Palacio Real de Aranjuez - 130921 115527.jpg — Barcex, CC BY-SA 3.0",
+      "features": [
+        "long brick palace wing with pale corner bands",
+        "curving stepped weir below the wall",
+        "two rows of framed windows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_aerea_del_Palacio_de_Aranjuez.jpg",
+      "title": "Vista aerea del Palacio de Aranjuez.jpg",
+      "author": "Marostegui",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vista aerea del Palacio de Aranjuez.jpg — Marostegui, CC BY-SA 4.0",
+      "features": [
+        "long brick palace wing with pale corner bands",
+        "curving stepped weir below the wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

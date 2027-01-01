@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-karnak-luxor",
+    "svgSha256": "0ef5291852404a793b94b56546c501454549463db5978fda0ab28057f9fab645",
+    "placeSha256": "65009f31e854e96904c65da94a36113992d79a070ace44b6b89ca0ea7b106ae2",
+    "briefSha256": "f5ed2274bad86191b12aef874a7015da0d4e3e058088581331278ffc7f21c328",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e5c7b8f0e9c1b840a39c0c7c500066be5f50e6531e8842e86b9bc1459f8f76d5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6975,
+        "nearestArtKey": "unesco-278",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "massive round shafts with flared papyrus capitals",
+            "receding parallel rows",
+            "bands of low relief"
+        ],
+        "notes": "Successively smaller ranks flank a narrow aisle. Broad shafts bear horizontal relief bands below widely flared papyrus tops.",
+        "inputBinding": [
+            "0ef5291852404a793b94b56546c501454549463db5978fda0ab28057f9fab645",
+            "65009f31e854e96904c65da94a36113992d79a070ace44b6b89ca0ea7b106ae2",
+            "f5ed2274bad86191b12aef874a7015da0d4e3e058088581331278ffc7f21c328",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e5c7b8f0e9c1b840a39c0c7c500066be5f50e6531e8842e86b9bc1459f8f76d5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "small rectangular tomb opening",
+                    "four seated colossi with the second from left broken above the lap",
+                    "three overlapping main pyramids",
+                    "high buttressed enclosure wall",
+                    "massive round shafts with flared papyrus capitals"
+                ],
+                "selectedCandidate": "massive round shafts with flared papyrus capitals",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "massive round shafts with flared papyrus capitals",
+                "inputBinding": [
+                    "0ef5291852404a793b94b56546c501454549463db5978fda0ab28057f9fab645",
+                    "65009f31e854e96904c65da94a36113992d79a070ace44b6b89ca0ea7b106ae2",
+                    "f5ed2274bad86191b12aef874a7015da0d4e3e058088581331278ffc7f21c328",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e5c7b8f0e9c1b840a39c0c7c500066be5f50e6531e8842e86b9bc1459f8f76d5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "27ac480b89e318142ede3206c9c7fbf935034cb12568b9fbd9502aa828e16a06"
+            }
+        ]
+    }
+}

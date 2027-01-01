@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-606",
+    "svgSha256": "80770ffaf44bff27f8d1281283a0d39fa22722de66d55e737678bca52096e249",
+    "placeSha256": "8c93233097e7de63d9430c8b3965a0ebcf7017e1a0b37aa388825c412d27ade2",
+    "briefSha256": "b1079db276aa35dfb3c175a07fc2eb128fca7dc1aa4816396f3b61bcfe8ca602",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "348db7bf0b9c3f27228d2f25651104917d0028e6dcf2dd4147d8cde6dc378653",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8226950354609929,
+        "nearestArtKey": "sight-varanasi-ghats",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large rounded opening high through the sandstone wall",
+            "broken shoulder and lower outcrop to the right",
+            "dry scrub across the foot"
+        ],
+        "notes": "A large rounded hole pierces the high banded wall. Its broken shoulder drops toward a separate lower right rock above sparse scrub.",
+        "inputBinding": [
+            "80770ffaf44bff27f8d1281283a0d39fa22722de66d55e737678bca52096e249",
+            "8c93233097e7de63d9430c8b3965a0ebcf7017e1a0b37aa388825c412d27ade2",
+            "b1079db276aa35dfb3c175a07fc2eb128fca7dc1aa4816396f3b61bcfe8ca602",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "348db7bf0b9c3f27228d2f25651104917d0028e6dcf2dd4147d8cde6dc378653",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of the Town of Olinda",
+                    "São Francisco Square in the Town of São Cristóvão",
+                    "Historic Centre of Salvador de Bahia",
+                    "Historic Centre of São Luís",
+                    "Serra da Capivara National Park"
+                ],
+                "selectedCandidate": "Serra da Capivara National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Serra da Capivara National Park",
+                "inputBinding": [
+                    "80770ffaf44bff27f8d1281283a0d39fa22722de66d55e737678bca52096e249",
+                    "8c93233097e7de63d9430c8b3965a0ebcf7017e1a0b37aa388825c412d27ade2",
+                    "b1079db276aa35dfb3c175a07fc2eb128fca7dc1aa4816396f3b61bcfe8ca602",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "348db7bf0b9c3f27228d2f25651104917d0028e6dcf2dd4147d8cde6dc378653",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "abc1d9edbdaf537bc2941e2b46bc5e7d124a0c5506a1c51f3ff1e878f2fb3e3d"
+            }
+        ]
+    }
+}

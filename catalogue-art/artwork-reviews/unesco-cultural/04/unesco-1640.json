@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1640",
+    "svgSha256": "6a8030acf8e28c65147efd88f2c61e78730c3412f2cda1abbf95bd9135db11da",
+    "placeSha256": "31a78a3e8907cd0de52c30b81e78b506c1ffc9110cf940944db3e9455d429515",
+    "briefSha256": "1bdacb403830e5ba8264a9188185b941ad00b8e6d9e111bd4bfd54512d684275",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "94cc98517b949d36317de490b4a6f3ce688e05221355c91c08ea8e5db371bf8a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.797945205479452,
+        "nearestArtKey": "unesco-985",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low whitewashed compound with one prominent dome",
+            "tiny open minaret on the left",
+            "arched passage between volumes"
+        ],
+        "notes": "The low white volumes frame an arched passage between the tiny open tower at left and the dominant dome at right.",
+        "inputBinding": [
+            "6a8030acf8e28c65147efd88f2c61e78730c3412f2cda1abbf95bd9135db11da",
+            "31a78a3e8907cd0de52c30b81e78b506c1ffc9110cf940944db3e9455d429515",
+            "1bdacb403830e5ba8264a9188185b941ad00b8e6d9e111bd4bfd54512d684275",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "94cc98517b949d36317de490b4a6f3ce688e05221355c91c08ea8e5db371bf8a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three receding square stages of the minaret",
+                    "cylindrical watchtower on a square corner",
+                    "elliptical amphitheatre with a broad breach",
+                    "four tall front columns beneath a triangular pediment",
+                    "low whitewashed compound with one prominent dome"
+                ],
+                "selectedCandidate": "low whitewashed compound with one prominent dome",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "low whitewashed compound with one prominent dome",
+                "inputBinding": [
+                    "6a8030acf8e28c65147efd88f2c61e78730c3412f2cda1abbf95bd9135db11da",
+                    "31a78a3e8907cd0de52c30b81e78b506c1ffc9110cf940944db3e9455d429515",
+                    "1bdacb403830e5ba8264a9188185b941ad00b8e6d9e111bd4bfd54512d684275",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "94cc98517b949d36317de490b4a6f3ce688e05221355c91c08ea8e5db371bf8a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dc4b083f75e4578ec54b378905976161e7a3f2bfac2c3b4cdd550a076aed59c6"
+            }
+        ]
+    }
+}

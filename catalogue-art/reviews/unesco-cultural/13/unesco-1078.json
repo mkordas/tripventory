@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1078",
+  "placeSha256": "c334113e2650ae563938d4b692ab4eba408abed89d989ca934328d9e3860f51a",
+  "briefSha256": "f9225d1a1d26c30783459e40a77bee8760938adcac51fb8491d7e39742372b25",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1078-003",
+    "rationale": "St Procopius' Basilica (1078bis-003; pinned 1078-003) — The tall window unites the two lower storeys on the front of St Procopius’ Basilica."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Front_view_of_Basilica_of_Saint_Procopius_in_2013_in_T%C5%99eb%C3%AD%C4%8D%2C_T%C5%99eb%C3%AD%C4%8D_District.jpg",
+      "title": "Front view of Basilica of Saint Procopius in 2013 in Třebíč, Třebíč District.jpg",
+      "author": "Jiří Sedláček",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Front view of Basilica of Saint Procopius in 2013 in Třebíč, Třebíč District.jpg — Jiří Sedláček, CC BY-SA 3.0",
+      "features": [
+        "two square towers under dark swelling caps",
+        "single tall pointed window between the towers",
+        "small shaped gable below the belfries"
+      ],
+      "representativeComponent": "St Procopius' Basilica (1078bis-003; pinned 1078-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1078-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bazilika_sv._Prokopa_-_%C4%8Deln%C3%AD_pohled%2C_T%C5%99eb%C3%AD%C4%8D.jpg",
+      "title": "Bazilika sv. Prokopa - čelní pohled, Třebíč.jpg",
+      "author": "Jiří Komárek, jirikomarek.net",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bazilika sv. Prokopa - čelní pohled, Třebíč.jpg — Jiří Komárek, jirikomarek.net, CC BY-SA 4.0",
+      "features": [
+        "two square towers under dark swelling caps",
+        "single tall pointed window between the towers",
+        "small shaped gable below the belfries"
+      ],
+      "representativeComponent": "St Procopius' Basilica (1078bis-003; pinned 1078-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1078-003"
+    }
+  ]
+}

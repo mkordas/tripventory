@@ -1,43 +1,43 @@
 # Living Atlas place-art registry shard unesco-natural/03 (TV-812; ticket TV-865).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-577	577	unesco-natural/03	false	BRIEFED		
-sight-komodo	komodo	unesco-natural/03	false	BRIEFED		
-unesco-955	955	unesco-natural/03	false	BRIEFED		
-unesco-1167	1167	unesco-natural/03	false	BRIEFED		
-unesco-608	608	unesco-natural/03	false	BRIEFED		
-unesco-1406	1406	unesco-natural/03	false	BRIEFED		
-unesco-337	337	unesco-natural/03	false	BRIEFED		
-unesco-340	340	unesco-natural/03	false	BRIEFED		
-unesco-338	338	unesco-natural/03	false	BRIEFED		
-unesco-335	335	unesco-natural/03	false	BRIEFED		
-unesco-452	452	unesco-natural/03	false	BRIEFED		
-unesco-1342	1342	unesco-natural/03	false	BRIEFED		
-unesco-1505	1505	unesco-natural/03	false	BRIEFED		
-unesco-1574	1574	unesco-natural/03	false	BRIEFED		
-unesco-1362	1362	unesco-natural/03	false	BRIEFED		
-unesco-663	663	unesco-natural/03	false	BRIEFED		
-unesco-1193	1193	unesco-natural/03	false	BRIEFED		
-unesco-662	662	unesco-natural/03	false	BRIEFED		
-unesco-1693	1693	unesco-natural/03	false	BRIEFED		
-unesco-1102	1102	unesco-natural/03	false	BRIEFED		
-unesco-1490	1490	unesco-natural/03	false	BRIEFED		
-unesco-1325	1325	unesco-natural/03	false	BRIEFED		
-unesco-1591	1591	unesco-natural/03	false	BRIEFED		
-unesco-1264	1264	unesco-natural/03	false	BRIEFED		
-unesco-951	951	unesco-natural/03	false	BRIEFED		
-unesco-1203	1203	unesco-natural/03	false	BRIEFED		
-unesco-405	405	unesco-natural/03	false	BRIEFED		
-unesco-1448	1448	unesco-natural/03	false	BRIEFED		
-unesco-769	769	unesco-natural/03	false	BRIEFED		
-unesco-1013	1013	unesco-natural/03	false	BRIEFED		
-unesco-1012	1012	unesco-natural/03	false	BRIEFED		
-sight-chitwan	chitwan	unesco-natural/03	false	BRIEFED		
-sight-everest	everest	unesco-natural/03	false	BRIEFED		
-unesco-877	877	unesco-natural/03	false	BRIEFED		
-unesco-551	551	unesco-natural/03	false	BRIEFED		
-unesco-1403	1403	unesco-natural/03	false	BRIEFED		
-unesco-652	652	unesco-natural/03	false	BRIEFED		
-unesco-653	653	unesco-natural/03	false	BRIEFED		
-unesco-854	854	unesco-natural/03	false	BRIEFED		
-unesco-590	590	unesco-natural/03	false	BRIEFED		
+unesco-577	577	unesco-natural/03	false	REVIEWED	725ea0ce5f2d22a5f7386af51078a57b2c4d5560b621a24d7d9ab8bc9e29f3c8	
+sight-komodo	komodo	unesco-natural/03	false	REVIEWED	6b63e8011cd2cd7eecb07e63e8fc0769d6e00142423237938443873f65b6beb1	
+unesco-955	955	unesco-natural/03	false	REVIEWED	45b30a3f42b8d7804a72751d226bf2fa2aee17a09b5d1019fdf01ec991cd0bc3	
+unesco-1167	1167	unesco-natural/03	false	REVIEWED	d8b052dfcc065169b6f99e5a55487687fbea35b1981590cb8826e6f61a73acd2	
+unesco-608	608	unesco-natural/03	false	REVIEWED	9ad3e0c564efd4554e2ce4a3800dcf05592043dc6189d706d37e0d7e8b333884	
+unesco-1406	1406	unesco-natural/03	false	REVIEWED	e07bf22e0796c62251de2f216b1af9a4088064de5ee95cbe134e394f758c1596	
+unesco-337	337	unesco-natural/03	false	REVIEWED	8592e3b61d4a69a33ddd4dd019e067ebfe6fc45bf1bad553c06bef5bb28fa18b	
+unesco-340	340	unesco-natural/03	false	REVIEWED	b7f8611ab1ddc9df0f58ceca09d4d9a374a3956b26d76c9d91119b4021db91e8	
+unesco-338	338	unesco-natural/03	false	REVIEWED	8072319969d42e7e642ffc74174c91c60af09561240adbbc13c69a48f2541e46	
+unesco-335	335	unesco-natural/03	false	REVIEWED	d097a9b1af4637ca34e32cf2867db213fbcd024aa70cf6ca5e9eb90c9e7de0a6	
+unesco-452	452	unesco-natural/03	false	REVIEWED	9f9e644cafec32624aa3f0ad0117d96068e435aae9f445a5f9832ee811c2c945	
+unesco-1342	1342	unesco-natural/03	false	REVIEWED	8a2914bf23357a5b82e30bd38a076c2dddca1ab4c0812bf490e69979379ef2f1	
+unesco-1505	1505	unesco-natural/03	false	REVIEWED	3be46fd476cc78c9c92280bae5d2fbfd6e8e8f5f942db535fc08af2115832994	
+unesco-1574	1574	unesco-natural/03	false	REVIEWED	9376722796267b77cbfa43c1f90ca5818bc430dabf5795d801090a9c952b50d5	
+unesco-1362	1362	unesco-natural/03	false	REVIEWED	b7845d11045546a5c3775e0e0da33546ef620a980f0e044d3df9b34214d1c684	
+unesco-663	663	unesco-natural/03	false	REVIEWED	765a499dde920b0d256f2f812a198f51d841c0d07b2df6235aef6733c5e57666	
+unesco-1193	1193	unesco-natural/03	false	REVIEWED	8dee5832a23f47a36a41b82ea01f700be2ff0fef589d482b152a8c6d71aee68b	
+unesco-662	662	unesco-natural/03	false	REVIEWED	fe3e2cc74a6c8cfc6832317ec712e60f0e6ad925e10dd51bd52e4e05e82d9e27	
+unesco-1693	1693	unesco-natural/03	false	REVIEWED	b637f5642212681009751ec3053ec830133328605456a06894d734b6e1c3a0e0	
+unesco-1102	1102	unesco-natural/03	false	REVIEWED	cb70e3d636ee0fa960e373546a3d1ca7a50fc7a7b6df565964327604654cfbe7	
+unesco-1490	1490	unesco-natural/03	false	REVIEWED	b14d1a8c2f417f6a62f5141be4c286f83416575811bb52eacb47b7ed2343204a	
+unesco-1325	1325	unesco-natural/03	false	REVIEWED	4b5e047d14d644f1db95133da482705f621f3edf0ae27f0d743c2f2dbcae5b75	
+unesco-1591	1591	unesco-natural/03	false	REVIEWED	50cc13609c6377cf8c29ee581ce01d7da7e90e61b30d985c50c42f1d9c4c3b23	
+unesco-1264	1264	unesco-natural/03	false	REVIEWED	18cbebd11d087edeeee4f2be3d5ae19f0363ba6e2ef16c5bdf164ad53744cb58	
+unesco-951	951	unesco-natural/03	false	REVIEWED	85dfd89ab64422df9979997f38e9d783c79923bd7a1c510520a60f2ebc5c8f47	
+unesco-1203	1203	unesco-natural/03	false	REVIEWED	8d49e7b9c0858adcd202f3467bf10a41877ffd78fce65bc7e9cca19a722d670a	
+unesco-405	405	unesco-natural/03	false	REVIEWED	8eb0c1c33148fcf61695c9a69fe5e9df8b476c5de9144c632a32a67c09e29ca4	
+unesco-1448	1448	unesco-natural/03	false	REVIEWED	aa395c5b64f34e1b4e7b7b3f26cef4dca35b114161cc353eae99a63061717fee	
+unesco-769	769	unesco-natural/03	false	REVIEWED	17d35f48796a3237c31adb18dc0fce09533d99609028b07347a7d395d2dc1e66	
+unesco-1013	1013	unesco-natural/03	false	REVIEWED	c0bf8f57ce4bbd0d21663433afaed9fa24fb5f9f6b859e7dada14c5c4a0df3ae	
+unesco-1012	1012	unesco-natural/03	false	REVIEWED	4b709e39fca1a2afe5736f98f61c0e13a5e6356e70315c95e5282eaf2f39ccdd	
+sight-chitwan	chitwan	unesco-natural/03	false	REVIEWED	2d6e81b83a410045b8da1ad5cb1128d91b39b86fcdbec7646c5211ae78517bfa	
+sight-everest	everest	unesco-natural/03	false	REVIEWED	aa5147c8dcc2bb002f7e2fb6ef478ee647f2fd86bb39f211eed7c97a6b895895	
+unesco-877	877	unesco-natural/03	false	REVIEWED	5ea076639687392806696c1c589f04f33b16ab1a9c86792cd099452217f854ef	
+unesco-551	551	unesco-natural/03	false	REVIEWED	86c15d77e3f535ed87684be8def88654927d4cd5a2e73d4cc9bc5590730677c4	
+unesco-1403	1403	unesco-natural/03	false	REVIEWED	d0df2b9d9a2c318890b734ed3b5761bb7069414191bb5fcc1d945cb30a7c1092	
+unesco-652	652	unesco-natural/03	false	REVIEWED	0c811b3d3438cbbe7c829b05f5a3ff1e97d1e878f6ef42aaac282ce233225308	
+unesco-653	653	unesco-natural/03	false	REVIEWED	6fe0dd601386414dab10363603daadb668c5f2b9edbcbaa34e22ae0f8258f6ce	
+unesco-854	854	unesco-natural/03	false	REVIEWED	742e49e90447bf4b1d2bbecb4ab8e01c85ec5762a7bd1fd259941fc39739eec4	
+unesco-590	590	unesco-natural/03	false	REVIEWED	6f0d5f0c660915f30568da56d4f39ddf529a15d79275994a8a0844c3f30c2651	

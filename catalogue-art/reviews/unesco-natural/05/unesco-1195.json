@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1195",
+  "placeSha256": "5591825949e75a2b1bfe877a6e0d05ca890d57dd52e2a8ab44eb48de3a96269a",
+  "briefSha256": "12f8b3189ba28927fdf844f75eaef9e0df8d4e6a35de9a95db753259d79551eb",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1195-001",
+    "rationale": "Geirangerfjord Area, Seven Sisters and Suitor — The Seven Sisters face the Suitor across Geirangerfjord beneath steep green walls."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Seven_Sisters_%26_the_Suitor_falls_Geiranjer_fjord_10_2018_3398.jpg",
+      "title": "Seven Sisters & the Suitor falls Geiranjer fjord 10 2018 3398.jpg",
+      "author": "Mariordo (Mario Roberto Durán Ortiz)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Seven Sisters & the Suitor falls Geiranjer fjord 10 2018 3398.jpg — Mariordo (Mario Roberto Durán Ortiz), CC BY-SA 4.0",
+      "features": [
+        "opposing waterfalls above a narrowing fjord",
+        "multiple sheer ribbons on the left",
+        "single bent cascade down the right wall"
+      ],
+      "representativeComponent": "Geirangerfjord Area, Seven Sisters and Suitor",
+      "componentScope": "COMPONENT",
+      "componentRef": "1195-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Seven_Sisters_Waterfall_in_Geirangerfjord%2C_Norway.JPG",
+      "title": "Seven Sisters Waterfall in Geirangerfjord, Norway.JPG",
+      "author": "Ken Larson, aka en:User:Larsonk",
+      "licence": "Public Domain",
+      "attribution": "Seven Sisters Waterfall in Geirangerfjord, Norway.JPG — Ken Larson, aka en:User:Larsonk, Public domain",
+      "features": [
+        "multiple sheer ribbons on the left"
+      ],
+      "representativeComponent": "Geirangerfjord Area, Seven Sisters and Suitor",
+      "componentScope": "COMPONENT",
+      "componentRef": "1195-001"
+    }
+  ]
+}

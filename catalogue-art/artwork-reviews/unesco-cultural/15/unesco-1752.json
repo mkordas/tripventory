@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1752",
+    "svgSha256": "afa2ed7c4d5e0f68621b9c9802691fe1a2fc9dd78585f13389f344127db40dac",
+    "placeSha256": "10f824acd74b6d1a2512045520081c75da3a5afca45be75700fcc25aae706fc1",
+    "briefSha256": "b3f33ca8995f8e912c309a8df22f1b218736216cb624417933c4975b3798959e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "908d53fe4569d5c7c4b470b58d764a0740b91dc2256ec5cdf76bda447b17d770",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8223234624145785,
+        "nearestArtKey": "unesco-1553",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stacked glazed terraces turning at a rounded end",
+            "long adjoining grid of individual windows",
+            "projecting roof canopy"
+        ],
+        "notes": "Six bands of glazing turn around the rounded right end beneath a projecting roof. A long grid of individual windows extends left.",
+        "inputBinding": [
+            "afa2ed7c4d5e0f68621b9c9802691fe1a2fc9dd78585f13389f344127db40dac",
+            "10f824acd74b6d1a2512045520081c75da3a5afca45be75700fcc25aae706fc1",
+            "b3f33ca8995f8e912c309a8df22f1b218736216cb624417933c4975b3798959e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "908d53fe4569d5c7c4b470b58d764a0740b91dc2256ec5cdf76bda447b17d770",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tapered bell tower with a pale upper stage at left",
+                    "brick gable crowned by three slim pinnacles",
+                    "angled bastion wall above a rocky point",
+                    "stacked glazed terraces turning at a rounded end",
+                    "broad low cairn with a projecting stone corner"
+                ],
+                "selectedCandidate": "stacked glazed terraces turning at a rounded end",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "stacked glazed terraces turning at a rounded end",
+                "inputBinding": [
+                    "afa2ed7c4d5e0f68621b9c9802691fe1a2fc9dd78585f13389f344127db40dac",
+                    "10f824acd74b6d1a2512045520081c75da3a5afca45be75700fcc25aae706fc1",
+                    "b3f33ca8995f8e912c309a8df22f1b218736216cb624417933c4975b3798959e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "908d53fe4569d5c7c4b470b58d764a0740b91dc2256ec5cdf76bda447b17d770",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a79420e70ca12d727337cc5ea7fbff182d31cf42b609d6fd4a8e2b70766ad51c"
+            }
+        ]
+    }
+}

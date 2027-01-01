@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-577",
+  "placeSha256": "729a1a67082c4c0da8bf8e48e51ebbe9078de4e18a8d2f620f647f48ff2e30f1",
+  "briefSha256": "8d7625d7d7ce42ad2794742606a4c8a992b59b26eaae43d7cb365bc994a040a7",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Heard_Island_%28cropped%29.jpg",
+      "title": "Heard Island (cropped).jpg",
+      "author": "Tristannew (original) Derivative: SHB2000 (cropped)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Heard Island (cropped).jpg — Tristannew (original) Derivative: SHB2000 (cropped), CC BY-SA 4.0",
+      "features": [
+        "broad white mantle of Big Ben over dark volcanic flanks",
+        "breaking Southern Ocean swell"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:King_Penguins_at_Corinthian_Bay%2C_Heard_Island.jpg",
+      "title": "King Penguins at Corinthian Bay, Heard Island.jpg",
+      "author": "laikolosse",
+      "licence": "CC BY 2.0",
+      "attribution": "King Penguins at Corinthian Bay, Heard Island.jpg — laikolosse, CC BY 2.0",
+      "features": [
+        "broad white mantle of Big Ben over dark volcanic flanks",
+        "breaking Southern Ocean swell"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

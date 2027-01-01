@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-192",
+  "placeSha256": "c13d9fd6af4ea3892eda3131f665b4afbdc36c90d4ae47ea32410cc2f6b44c9f",
+  "briefSha256": "f9267b9852b038b2ee4c13fad77e2446d528e2dfd62acf19e9ad1075a277b814",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Walled_City_of_Shibam-109041.jpg",
+      "title": "Old Walled City of Shibam-109041.jpg",
+      "author": "Maria Gropa",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Old Walled City of Shibam-109041.jpg — Maria Gropa, CC BY-SA 3.0 IGO",
+      "features": [
+        "dense rank of flat-topped mudbrick towers",
+        "grids of small dark windows",
+        "low outer wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Shibam2.JPG",
+      "title": "Shibam2.JPG",
+      "author": "Aiman titi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Shibam2.JPG — Aiman titi, CC BY-SA 3.0",
+      "features": [
+        "dense rank of flat-topped mudbrick towers",
+        "grids of small dark windows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AF%D9%8A%D9%86%D8%A9_%D8%B4%D8%A8%D8%A7%D9%85_%D8%AD%D8%B6%D8%B1%D9%85%D9%88%D8%AA.jpg",
+      "title": "مدينة شبام حضرموت.jpg",
+      "author": "Bkar6190",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "مدينة شبام حضرموت.jpg — Bkar6190, CC BY-SA 4.0",
+      "features": [
+        "dense rank of flat-topped mudbrick towers",
+        "low outer wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

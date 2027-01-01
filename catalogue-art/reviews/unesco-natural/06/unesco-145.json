@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-145",
+  "placeSha256": "bb10f5f64c29eda54249580353488580ef1ae03f7a0ec7bcace307f001c738b8",
+  "briefSha256": "0de0105a2f69d49b2da071513366eb7e6176efd7b51a2513f9b2db92557c8f43",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Glaciar_Perito_Moreno22_-_Argentina.JPG",
+      "title": "Glaciar Perito Moreno22 - Argentina.JPG",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Glaciar Perito Moreno22 - Argentina.JPG — Diego Delso, CC BY-SA 3.0",
+      "features": [
+        "jagged Perito Moreno ice wall",
+        "turquoise arm of Lake Argentino",
+        "snow-streaked Andes behind the ice field"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Looking_out_from_the_observation_deck_of_the_Perito_Moreno_Glacier_in_Los_Glaciers_National_Park_in_Southern_Argentine_Patagonia.jpg",
+      "title": "Looking out from the observation deck of the Perito Moreno Glacier in Los Glaciers National Park in Southern Argentine Patagonia.jpg",
+      "author": "Stch2022",
+      "licence": "CC0",
+      "attribution": "Looking out from the observation deck of the Perito Moreno Glacier in Los Glaciers National Park in Southern Argentine Patagonia.jpg — Stch2022, CC0",
+      "features": [
+        "jagged Perito Moreno ice wall",
+        "turquoise arm of Lake Argentino",
+        "snow-streaked Andes behind the ice field"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

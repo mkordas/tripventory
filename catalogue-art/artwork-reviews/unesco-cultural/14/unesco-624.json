@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-624",
+    "svgSha256": "814ea164ed21d4b93b03060fa3a09cd0056bbf676cf0aaa7f68d014fc8b3a497",
+    "placeSha256": "11608f95985eead33e22f680163d555e9ef0e63f98d57407f8731d61defac135",
+    "briefSha256": "cc2ac009252a605eaf050851da6eb1371c43b3dfc9142de63e7e7a9af52900e2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3a17817cc0756e019e1f17c87930e6a83631ffad2e68c1a234a3ddfb35b14f43",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.845945945945946,
+        "nearestArtKey": "sight-machu-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "half timbered gable over the river",
+            "tall bridge tower with a bulbous cap",
+            "stone arches to either side"
+        ],
+        "notes": "The timber-framed gable projects over water in front of the onion-capped bridge tower. Stone arch openings remain visible on both sides.",
+        "inputBinding": [
+            "814ea164ed21d4b93b03060fa3a09cd0056bbf676cf0aaa7f68d014fc8b3a497",
+            "11608f95985eead33e22f680163d555e9ef0e63f98d57407f8731d61defac135",
+            "cc2ac009252a605eaf050851da6eb1371c43b3dfc9142de63e7e7a9af52900e2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3a17817cc0756e019e1f17c87930e6a83631ffad2e68c1a234a3ddfb35b14f43",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Würzburg Residence with the Court Gardens and Residence Square",
+                    "Margravial Opera House Bayreuth",
+                    "Jewish-Medieval Heritage of Erfurt",
+                    "Town of Bamberg",
+                    "Classical Weimar"
+                ],
+                "selectedCandidate": "Town of Bamberg",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Town of Bamberg",
+                "inputBinding": [
+                    "814ea164ed21d4b93b03060fa3a09cd0056bbf676cf0aaa7f68d014fc8b3a497",
+                    "11608f95985eead33e22f680163d555e9ef0e63f98d57407f8731d61defac135",
+                    "cc2ac009252a605eaf050851da6eb1371c43b3dfc9142de63e7e7a9af52900e2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3a17817cc0756e019e1f17c87930e6a83631ffad2e68c1a234a3ddfb35b14f43",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f55b4a05a3fe36b8ad79fa2bc3f620b90dd13789c677d246f0d12bbe276f2fcf"
+            }
+        ]
+    }
+}
