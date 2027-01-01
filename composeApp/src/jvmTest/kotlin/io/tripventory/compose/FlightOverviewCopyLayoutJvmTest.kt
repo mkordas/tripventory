@@ -3,11 +3,13 @@ package io.tripventory.compose
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
@@ -77,7 +79,7 @@ class FlightOverviewCopyLayoutJvmTest {
         var addActions = 0
         withPhoneScene(content = {
             FlightHistoryHeader(
-                flights, FlightHistoryAvailability.READY, editing = false, toolsOpen = false,
+                flights, remember { mutableStateOf(FlightHistoryAvailability.READY) }, editing = false, toolsOpen = false,
                 strings = strings, onRetry = {}, onAddOrClose = { addActions += 1 },
                 onImport = {}, onTools = {},
                 toolsFocusRequester = remember { FocusRequester() },
@@ -96,6 +98,75 @@ class FlightOverviewCopyLayoutJvmTest {
             sendPointerEvent(PointerEventType.Release, add.boundsInRoot.center, type = PointerType.Touch)
             render(64_000_000L).close()
             assertEquals(1, addActions)
+        }
+    }
+
+    @Test
+    fun `focused capture hides unrelated history controls and restores them on close`() {
+        val editing = mutableStateOf(true)
+        val availability = mutableStateOf(FlightHistoryAvailability.UNAVAILABLE)
+        withPhoneScene(content = {
+            FlightHistoryHeader(
+                emptyList(), availability, editing = editing.value, toolsOpen = false,
+                strings = strings, onRetry = {}, onAddOrClose = { editing.value = false },
+                onImport = {}, onTools = {},
+                toolsFocusRequester = remember { FocusRequester() },
+                firstRecordFocusRequester = null, onToolsFocusAttached = {},
+                focusedCapture = editing.value,
+            )
+        }) { nodes ->
+            fun tags(current: List<SemanticsNode>) =
+                current.mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }.toSet()
+            assertTrue(tags(nodes).none { it in setOf("flight-history-total", "flight-history-availability", "open-flight-import", "flight-airport-tools") })
+            val close = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == "close-flight-editor" }
+            val touch = close.touchBoundsInRoot
+            assertTrue(touch.width >= 44f && touch.height >= 44f && touch.left >= 0f && touch.top >= 0f &&
+                touch.right <= width.toFloat() && touch.bottom <= height.toFloat(), "Capture close clipped or undersized: $touch")
+            sendPointerEvent(PointerEventType.Press, close.boundsInRoot.center, type = PointerType.Touch)
+            sendPointerEvent(PointerEventType.Release, close.boundsInRoot.center, type = PointerType.Touch)
+            render(64_000_000L).close()
+            render(96_000_000L).close()
+            val restored = tags(semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() })
+            assertTrue(restored.containsAll(listOf("open-flight-editor", "flight-history-total", "flight-history-availability", "open-flight-import", "flight-airport-tools")))
+            assertTrue("close-flight-editor" !in restored)
+        }
+    }
+
+    @Test
+    fun `mounted lazy history header follows readiness when saved rows do not change`() {
+        val flights = listOf(SavedFlightOption("one", "LH1363", "KRK → FRA", "COMPLETED",
+            departureZone = "Europe/Warsaw", arrivalZone = "Europe/Berlin"))
+        val availability = mutableStateOf(FlightHistoryAvailability.LOADING)
+        withPhoneScene(content = {
+            LazyColumn {
+                item("flight-history-header") {
+                    FlightHistoryHeader(
+                        flights, availability, editing = false, toolsOpen = false,
+                        strings = strings, onRetry = {}, onAddOrClose = {}, onImport = {}, onTools = {},
+                        toolsFocusRequester = remember { FocusRequester() },
+                        firstRecordFocusRequester = null, onToolsFocusAttached = {},
+                    )
+                }
+            }
+        }) { nodes ->
+            fun total(current: List<SemanticsNode>): String? =
+                current.single { it.config.getOrNull(SemanticsProperties.TestTag) == "flight-history-total" }
+                    .config.getOrNull(SemanticsProperties.Text)?.single()?.text
+            fun notices(current: List<SemanticsNode>) =
+                current.count { it.config.getOrNull(SemanticsProperties.TestTag) == "flight-history-availability" }
+            fun currentNodes() = semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+            assertEquals("—", total(nodes))
+            assertEquals(1, notices(nodes))
+            availability.value = FlightHistoryAvailability.READY
+            render(64_000_000L).close()
+            render(96_000_000L).close()
+            assertEquals("1 lot", total(currentNodes()))
+            assertEquals(0, notices(currentNodes()))
+            availability.value = FlightHistoryAvailability.PARTIAL
+            render(128_000_000L).close()
+            render(160_000_000L).close()
+            assertEquals("—", total(currentNodes()))
+            assertEquals(1, notices(currentNodes()))
         }
     }
 

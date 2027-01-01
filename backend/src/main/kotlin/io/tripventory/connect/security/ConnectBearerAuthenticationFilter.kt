@@ -4,6 +4,7 @@ import io.tripventory.connect.application.ConnectOAuthService
 import io.tripventory.connect.domain.ConnectPrincipal
 import io.tripventory.connect.domain.ConnectProperties
 import io.tripventory.connect.domain.ConnectTokenCrypto
+import io.tripventory.identity.security.StripAuthorizationHeaderRequestWrapper
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -86,7 +87,9 @@ class ConnectBearerAuthenticationFilter(
 
         if (rawToken == null || !ConnectTokenCrypto.isConnectAccessToken(rawToken)) {
             SecurityContextHolder.clearContext()
-            val challenge = """Bearer resource_metadata="${properties.protectedResourceMetadataUrl()}", scope="profile:read travel:read flights:read discovery:read trips:read""""
+            val scopes = if (properties.browserConsentEnabled()) "discovery:read travel:read visits:request"
+                else "profile:read travel:read flights:read discovery:read trips:read"
+            val challenge = """Bearer resource_metadata="${properties.protectedResourceMetadataUrl()}", scope="$scopes""""
             writeUnauthorized(response, challenge, "Bearer Connect access token required")
             return
         }
@@ -100,7 +103,8 @@ class ConnectBearerAuthenticationFilter(
         }
 
         SecurityContextHolder.getContext().authentication = ConnectAuthenticationToken(principal)
-        filterChain.doFilter(request, response)
+        // The downstream Google resource server must not decode opaque Connect tokens as JWTs.
+        filterChain.doFilter(StripAuthorizationHeaderRequestWrapper(request), response)
     }
 
     private fun writeUnauthorized(response: HttpServletResponse, wwwAuth: String, message: String) {

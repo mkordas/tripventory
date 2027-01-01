@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-828",
+  "placeSha256": "2823085aa2e18d4ceb9c5a944edb8fb7d62c0ebc0b521f76d8a3c3a7a2df1b96",
+  "briefSha256": "791e1689931af8b2bf8805a7879bdf84ae75ea91fe651c072e01bd6fbad9817e",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Ducale_%28Urbino%29.jpg",
+      "title": "Palazzo Ducale (Urbino).jpg",
+      "author": "NikonZ7II",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Palazzo Ducale (Urbino).jpg — NikonZ7II, CC BY-SA 4.0",
+      "features": [
+        "paired thin cylindrical turrets with pointed caps",
+        "stacked arched loggias between the turrets",
+        "lower tiled roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Urbino_-_Comune_di_Urbino_-_Panorama_-_2024-09-24_19-35-54_001.jpg",
+      "title": "Urbino - Comune di Urbino - Panorama - 2024-09-24 19-35-54 001.jpg",
+      "author": "Terragio67",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Urbino - Comune di Urbino - Panorama - 2024-09-24 19-35-54 001.jpg — Terragio67, CC BY-SA 4.0",
+      "features": [
+        "paired thin cylindrical turrets with pointed caps",
+        "stacked arched loggias between the turrets",
+        "lower tiled roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-394",
+  "placeSha256": "5d47644bbb1c22542a4794f38ff6d6c59868bfb63d18a24df2e57b9d0b570c4c",
+  "briefSha256": "479094d4d17cac4288b513df4ac0a1a6eed7eb909bb7263d6429b0ab888ca3b4",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rialto_2025_4.jpg",
+      "title": "Rialto 2025 4.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Rialto 2025 4.jpg — kallerna, CC BY-SA 4.0",
+      "features": [
+        "single high Rialto arch over the Grand Canal",
+        "paired climbing shop arcades and central portico"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rialto_Gondoliers.jpg",
+      "title": "Rialto Gondoliers.jpg",
+      "author": "Saffron Blaze",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rialto Gondoliers.jpg — Saffron Blaze, CC BY-SA 3.0",
+      "features": [
+        "single high Rialto arch over the Grand Canal",
+        "paired climbing shop arcades and central portico",
+        "moored gondolas"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

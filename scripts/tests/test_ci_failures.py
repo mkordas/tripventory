@@ -35,12 +35,19 @@ class RetryClassifierTest(unittest.TestCase):
             (valid_xml.replace("50.993", "80.0"), None, ""),
             ("<testsuite>" + assertion + '<testcase><error/></testcase></testsuite>', None, ""),
             ('<?xml version="1.0" encoding="invalid-codec"?>' + valid_xml, None, ""),
+            (valid_xml, 77, "missing-remainingBackendTest"),
+            (valid_xml, 77, "missing-productionLoggingTest"),
             (valid_xml, None, "encrypted"),
             (valid_xml, None, "corrupt"),
         ):
             data = io.BytesIO()
             with zipfile.ZipFile(data, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-                archive.writestr("TEST-budget.xml", xml)
+                budget_path = "backend/build/test-results/queryBudgetTest/TEST-budget.xml"
+                archive.writestr(budget_path, xml)
+                for group in ("test", "remainingBackendTest", "productionLoggingTest"):
+                    if damage != f"missing-{group}":
+                        archive.writestr(f"backend/build/test-results/{group}/TEST-pass.xml",
+                                         "<testsuite><testcase/></testsuite>")
             payload = bytearray(data.getvalue())
             if damage == "encrypted":
                 # Mark the ZIP member encrypted in both the local and central header.
@@ -49,7 +56,7 @@ class RetryClassifierTest(unittest.TestCase):
                 payload[central + 8] |= 1
             elif damage == "corrupt":
                 # First deflate block has reserved type 3, rejected by zlib.
-                offset = 30 + len("TEST-budget.xml")
+                offset = 30 + len(budget_path)
                 payload[offset] = 0xff
             def gh(repo, path, **kwargs):
                 if path.endswith("/zip"):
@@ -60,7 +67,10 @@ class RetryClassifierTest(unittest.TestCase):
             with self.subTest(expected=expected, damage=damage, xml=xml[:50]), patch.dict(helper["sole_query_budget_failure"].__globals__, {
                 "jobs_for_attempt": lambda *_: [job], "gh": gh,
             }):
-                self.assertEqual(expected, helper["sole_query_budget_failure"]("repo/name", run))
+                for name in ("JVM, shared, Compose and backend", "JVM, shared, Compose and profiled backend packages"):
+                    job["name"] = name
+                    incomplete = name == "JVM, shared, Compose and backend" and damage.startswith("missing-")
+                    self.assertEqual(None if incomplete else expected, helper["sole_query_budget_failure"]("repo/name", run))
 
     def test_expect_head_resolves_local_commit_once(self):
         helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
@@ -275,8 +285,23 @@ else:
         self.assertNotIn("artifact ID 2", result.stdout)
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
+    def test_discovery_and_recovery_failures_request_distinct_reports(self):
+        for chromium in ("failure", "success"):
+            with self.subTest(chromium=chromium):
+                job = {"id": 418, "name": "Web E2E (chromium / discovery)", "status": "completed",
+                       "conclusion": "failure", "started_at": STARTED,
+                       "steps": [{"name": "Run PostGIS-backed web E2E", "conclusion": chromium},
+                                 {"name": "Run WebKit recovery", "conclusion": "failure"}]}
+                helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
+                with patch.dict(helper["analyze"].__globals__, {"gh": lambda *a, **k: []}):
+                    lines = helper["analyze"]("repo/name", dict(id=1, run_attempt=1, status="completed",
+                                                              head_sha=HEAD), [job])
+                self.assertIn("web-e2e-webkit-recovery", "\n".join(lines))
+                self.assertEqual(chromium == "failure", "web-e2e-chromium-discovery" in "\n".join(lines))
+
     def test_browser_shard_failure_reads_only_its_matching_artifact(self):
-        lanes = ((420, "journeys", 20, "JourneysTest"),
+        lanes = ((419, "explore-journeys", 19, "CombinedTest"),
+                 (420, "journeys", 20, "JourneysTest"),
                  (421, "discovery", 21, "DiscoveryTest"),
                  (422, "places", 22, "LegacyPlacesTest"))
         artifacts = []
@@ -333,6 +358,12 @@ else:
         self.assertIn("FAILURE Web E2E (chromium): Download bundle revision", result.stdout)
         self.assertNotIn("TEST_STEP_FAILED", result.stdout)
         self.assertFalse(any("artifacts" in call or "logs" in call for call in calls))
+
+    def test_combined_jvm_failure_uses_shared_report(self):
+        helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
+        job = dict(name="JVM, shared, Compose and backend", status="completed", conclusion="failure",
+                   started_at=STARTED, steps=[dict(name="Run JVM verification", conclusion="failure")])
+        self.assertEqual(("jvm-test-reports", STARTED), helper["typed_job"]("repo/name", job)[1])
 
     def test_jvm_split_uses_each_failed_lane_artifact_not_the_aggregate(self):
         lanes = (

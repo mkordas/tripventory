@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-191",
+    "svgSha256": "c309bcf9ecdab97b072d6037e8ead4af188a1fba088eec2d0c965027b51b25c0",
+    "placeSha256": "beaa6e0e6261632ca355f57940f9a31b772e2f37336b9b8030d9a7424a37a929",
+    "briefSha256": "0098a8c09b830fec1f1a0a427566de7d7e484efbdf9390b0b1ab80bd313e1219",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2f01c7650a3d5a805a640635afbfcb69e5171986c7aef9ace04cc03f8b9f4c3c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7463768115942029,
+        "nearestArtKey": "unesco-26",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "single Roman arch",
+            "paired flanking columns",
+            "mountain backdrop"
+        ],
+        "notes": "A single Roman arch stands between paired columns under raised end bays. The distant mountain ridge shows through the opening above a greener slope.",
+        "inputBinding": [
+            "c309bcf9ecdab97b072d6037e8ead4af188a1fba088eec2d0c965027b51b25c0",
+            "beaa6e0e6261632ca355f57940f9a31b772e2f37336b9b8030d9a7424a37a929",
+            "0098a8c09b830fec1f1a0a427566de7d7e484efbdf9390b0b1ab80bd313e1219",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2f01c7650a3d5a805a640635afbfcb69e5171986c7aef9ace04cc03f8b9f4c3c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Timgad",
+                    "Djémila",
+                    "Kasbah of Algiers",
+                    "Al Qal'a of Beni Hammad",
+                    "Tipasa"
+                ],
+                "selectedCandidate": "Djémila",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Djémila",
+                "inputBinding": [
+                    "c309bcf9ecdab97b072d6037e8ead4af188a1fba088eec2d0c965027b51b25c0",
+                    "beaa6e0e6261632ca355f57940f9a31b772e2f37336b9b8030d9a7424a37a929",
+                    "0098a8c09b830fec1f1a0a427566de7d7e484efbdf9390b0b1ab80bd313e1219",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2f01c7650a3d5a805a640635afbfcb69e5171986c7aef9ace04cc03f8b9f4c3c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "21c0e970e1854ebdf157d70edbf8baabe97e1a517ffafb4a2dde7f774ea0ab2f"
+            }
+        ]
+    }
+}

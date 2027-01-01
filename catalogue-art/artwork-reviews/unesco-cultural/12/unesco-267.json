@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-267",
+    "svgSha256": "7aeaf9155b9ff521d8f6efea6f1a7874fd02e5790e2febdf5df8cf6d5504841d",
+    "placeSha256": "00e3b03b1bace6f537110e574cd610a94a4d1f0db76880016d0a89ecf9607231",
+    "briefSha256": "c98f05f361c38195e37504ba1db02eaad240cbd0a9a22c683ee390340dee77c4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6e3c315118568aa9e29bb826dd1579af9121699a2498473693fe87a5f0cd288f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7735849056603774,
+        "nearestArtKey": "unesco-1279",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large round clock below a flared roof and slender spire",
+            "smaller astronomical dial",
+            "arched passage at street level"
+        ],
+        "notes": "The large clock sits under spreading eaves and a narrow spire. The second smaller dial is clearly separated from the arch at street level.",
+        "inputBinding": [
+            "7aeaf9155b9ff521d8f6efea6f1a7874fd02e5790e2febdf5df8cf6d5504841d",
+            "00e3b03b1bace6f537110e574cd610a94a4d1f0db76880016d0a89ecf9607231",
+            "c98f05f361c38195e37504ba1db02eaad240cbd0a9a22c683ee390340dee77c4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6e3c315118568aa9e29bb826dd1579af9121699a2498473693fe87a5f0cd288f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "La Chaux-de-Fonds / Le Locle, Watchmaking Town Planning",
+                    "Three Castles, Defensive Wall and Ramparts of the Market-Town of Bellinzona",
+                    "Old City of Berne",
+                    "Lavaux, Vineyard Terraces",
+                    "Prehistoric Pile Dwellings around the Alps"
+                ],
+                "selectedCandidate": "Old City of Berne",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Old City of Berne",
+                "inputBinding": [
+                    "7aeaf9155b9ff521d8f6efea6f1a7874fd02e5790e2febdf5df8cf6d5504841d",
+                    "00e3b03b1bace6f537110e574cd610a94a4d1f0db76880016d0a89ecf9607231",
+                    "c98f05f361c38195e37504ba1db02eaad240cbd0a9a22c683ee390340dee77c4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6e3c315118568aa9e29bb826dd1579af9121699a2498473693fe87a5f0cd288f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "62f6f4a84e1f60eac7aa5d5a4c27974a1cc57a471c55d0df40d1011c0eb3ec23"
+            }
+        ]
+    }
+}

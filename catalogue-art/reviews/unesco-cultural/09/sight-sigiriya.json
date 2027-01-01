@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sigiriya",
+  "placeSha256": "7ea284c7427597b09ead3bca2ef1d1cf34fa76db68bd0669dc0e41514d4bea6f",
+  "briefSha256": "4b44a1c23f6406c973d5cdbbae0f260a59a974c9d79b54415feb4212be9cbbf6",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sigiriya_%28141688197%29.jpeg",
+      "title": "Sigiriya (141688197).jpeg",
+      "author": "Wrobell",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sigiriya (141688197).jpeg — Wrobell, CC BY-SA 3.0",
+      "features": [
+        "massive blunt rock with a long sloping crown",
+        "dark ledges above dense foliage",
+        "straight garden axis between pools"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sigiriya_Luftbild_%2829781064900%29.jpg",
+      "title": "Sigiriya Luftbild (29781064900).jpg",
+      "author": "dronepicr",
+      "licence": "CC BY 2.0",
+      "attribution": "Sigiriya Luftbild (29781064900).jpg — dronepicr, CC BY 2.0",
+      "features": [
+        "massive blunt rock with a long sloping crown",
+        "dark ledges above dense foliage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

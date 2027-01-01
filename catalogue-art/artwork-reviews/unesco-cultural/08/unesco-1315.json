@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1315",
+    "svgSha256": "4ed248343153c9489baec820646aac1b23a23e8024665e775339e539d3b56ae3",
+    "placeSha256": "c3a54cf413142340a854787e46ee820182f2e0f484cb6e9d5602ce040a0fffc5",
+    "briefSha256": "a0bc75b12a1802da405e010020882cfb84780a021e354c152458e80807fd952f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3a1f964efe6628ddfcf09f27e9698fb5d4babf594b96d5741da2c796d763ec21",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7962529274004684,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "water issuing from clefts in the rock",
+            "small brick mill buildings",
+            "stepped cliff over a pool"
+        ],
+        "notes": "Two separate streams break out of clefts in the stepped cliff beneath small blocky mills. The nearer fall reaches the pool well forward of the second.",
+        "inputBinding": [
+            "4ed248343153c9489baec820646aac1b23a23e8024665e775339e539d3b56ae3",
+            "c3a54cf413142340a854787e46ee820182f2e0f484cb6e9d5602ce040a0fffc5",
+            "a0bc75b12a1802da405e010020882cfb84780a021e354c152458e80807fd952f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3a1f964efe6628ddfcf09f27e9698fb5d4babf594b96d5741da2c796d763ec21",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tchogha Zanbil",
+                    "Prehistoric Sites of the Khorramabad Valley",
+                    "Susa",
+                    "Meidan Emam, Esfahan",
+                    "Shushtar Historical Hydraulic System"
+                ],
+                "selectedCandidate": "Shushtar Historical Hydraulic System",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "Shushtar Historical Hydraulic System",
+                "inputBinding": [
+                    "4ed248343153c9489baec820646aac1b23a23e8024665e775339e539d3b56ae3",
+                    "c3a54cf413142340a854787e46ee820182f2e0f484cb6e9d5602ce040a0fffc5",
+                    "a0bc75b12a1802da405e010020882cfb84780a021e354c152458e80807fd952f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3a1f964efe6628ddfcf09f27e9698fb5d4babf594b96d5741da2c796d763ec21",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d983b3ce6c707350019e133ca6962b6571e1e3284161868a65aa71bd830ed565"
+            }
+        ]
+    }
+}

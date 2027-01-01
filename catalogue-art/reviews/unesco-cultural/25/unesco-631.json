@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-631",
+  "placeSha256": "90433128822773f49472fba6530e7403b59dd108b36fdb71484d8c9c8fbd7013",
+  "briefSha256": "6d91b8d8ad6160ab469cb68337c7c553b436cb7f88b036dfe89f677b6f0b3164",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PyramidNiches1.JPG",
+      "title": "PyramidNiches1.JPG",
+      "author": "AlejandroLinaresGarcia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "PyramidNiches1.JPG — AlejandroLinaresGarcia, CC BY-SA 4.0",
+      "features": [
+        "six receding tiers with rows of square shadow niches",
+        "broad stone stair interrupted by paired recesses",
+        "green field"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tajin1913.jpg",
+      "title": "Tajin1913.jpg",
+      "author": "National Geographic",
+      "licence": "Public Domain",
+      "attribution": "Tajin1913.jpg — National Geographic, Public domain",
+      "features": [
+        "six receding tiers with rows of square shadow niches",
+        "broad stone stair interrupted by paired recesses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

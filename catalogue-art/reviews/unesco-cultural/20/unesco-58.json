@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-58",
+  "placeSha256": "bb8cc2273c8ce13f9a582643b4483436d69c26b8b2c67270fa3967913cf8cfcc",
+  "briefSha256": "782d58acac0eed14de880526ca7ace3b3dc36e8538e2e660a7d2f5e8f5d1e524",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Urnes_Stave_Church_1.jpg",
+      "title": "Urnes Stave Church 1.jpg",
+      "author": "Leo-setä",
+      "licence": "CC BY 2.0",
+      "attribution": "Urnes Stave Church 1.jpg — Leo-setä, CC BY 2.0",
+      "features": [
+        "staggered dark stave church roofs and pointed turret",
+        "grassy slope above the fjord"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Carvings_in_north_wall_portal%2C_Urnes_Stave_Church-3.jpg",
+      "title": "Carvings in north wall portal, Urnes Stave Church-3.jpg",
+      "author": "Bjørn Erik Pedersen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Carvings in north wall portal, Urnes Stave Church-3.jpg — Bjørn Erik Pedersen, CC BY-SA 4.0",
+      "features": [
+        "interlaced relief at the north portal"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

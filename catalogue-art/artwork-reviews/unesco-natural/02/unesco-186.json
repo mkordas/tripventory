@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-186",
+    "svgSha256": "bda78219e61825017af2d96be25a91b4e8df3b2f7fa1924566e8256d8f7ecc72",
+    "placeSha256": "18c6db4b87fe17c81cbb8d14d81fb469d6ee7bc727dad6e7ed813eafde86891b",
+    "briefSha256": "ea70ad52597af7302a5ff328187c3cdd1a9c6f0da2932f7e1fdced7b3aa6e74d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "79fb53198dc4473ad62860e4b3aab86c79ca30187e4bec945bfff1c9a2c15fa4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8163265306122449,
+        "nearestArtKey": "unesco-1750",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped Mount Lidgbird beside flat-topped Mount Gower",
+            "deep saddle between the mountains",
+            "lagoon below the cliffs"
+        ],
+        "notes": "The stepped left massif and flatter right bluff form a distinct saddle above a continuous turquoise lagoon.",
+        "inputBinding": [
+            "bda78219e61825017af2d96be25a91b4e8df3b2f7fa1924566e8256d8f7ecc72",
+            "18c6db4b87fe17c81cbb8d14d81fb469d6ee7bc727dad6e7ed813eafde86891b",
+            "ea70ad52597af7302a5ff328187c3cdd1a9c6f0da2932f7e1fdced7b3aa6e74d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "79fb53198dc4473ad62860e4b3aab86c79ca30187e4bec945bfff1c9a2c15fa4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "short deep Thylacoleo skull with gaping jaw and opposed incisor tips",
+                    "male regent bowerbird with golden crown and nape",
+                    "stepped Mount Lidgbird beside flat-topped Mount Gower",
+                    "two lobes of a dune lake divided by a wooded point",
+                    "three sandstone towers joined at the base"
+                ],
+                "selectedCandidate": "stepped Mount Lidgbird beside flat-topped Mount Gower",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "stepped Mount Lidgbird beside flat-topped Mount Gower",
+                "inputBinding": [
+                    "bda78219e61825017af2d96be25a91b4e8df3b2f7fa1924566e8256d8f7ecc72",
+                    "18c6db4b87fe17c81cbb8d14d81fb469d6ee7bc727dad6e7ed813eafde86891b",
+                    "ea70ad52597af7302a5ff328187c3cdd1a9c6f0da2932f7e1fdced7b3aa6e74d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "79fb53198dc4473ad62860e4b3aab86c79ca30187e4bec945bfff1c9a2c15fa4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e8dfc8bcaf782f262a265b7382d28b8219c159c2e4cb1df810cde79b5b3aed47"
+            }
+        ]
+    }
+}

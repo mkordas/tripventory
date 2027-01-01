@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-fingal-cave",
+  "placeSha256": "39a0dcce98d49a7a8904f07b144f172ecf134df9876799d3a7252b03fa1bbc4d",
+  "briefSha256": "4ffb4a0f5cb99ca3f7da250452ac614d98432b17214f37093dc92b1a6153dc35",
+  "author": "Codex /root/north5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Staffa_Fingal%27s_Cave_14712.JPG",
+      "title": "Staffa Fingal's Cave 14712.JPG",
+      "author": "Hartmut Josi Bennöhr",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Staffa Fingal's Cave 14712.JPG — Hartmut Josi Bennöhr, CC BY-SA 3.0",
+      "features": [
+        "regular vertical basalt columns",
+        "high cave entrance arch",
+        "waves entering the sea cave"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fingal%27s_Cave_Interior.jpg",
+      "title": "Fingal's Cave Interior.jpg",
+      "author": "Thecheeseistalking99",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Fingal's Cave Interior.jpg — Thecheeseistalking99, CC BY-SA 4.0",
+      "features": [
+        "regular vertical basalt columns",
+        "waves entering the sea cave"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basalt_columns_at_the_entrance_to_Fingal%27s_Cave_-_geograph.org.uk_-_4774180.jpg",
+      "title": "Basalt columns at the entrance to Fingal's Cave - geograph.org.uk - 4774180.jpg",
+      "author": "Rod Allday",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Basalt columns at the entrance to Fingal's Cave - geograph.org.uk - 4774180.jpg — Rod Allday, CC BY-SA 2.0",
+      "features": [
+        "regular vertical basalt columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

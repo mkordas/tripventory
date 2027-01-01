@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mallorca",
+    "svgSha256": "34be1c36af34abe7a201344b2a197be181b3c448aeb2a0eca1336c6ba4078058",
+    "placeSha256": "3aadf67adefcdc92b9f9bc04077a7bd4d6853fa73d9be9cab3bb094d552eb11e",
+    "briefSha256": "08e0a3141af6d5f130eacc579ba94ed1a2cc5ebb84040f3aa66fd93a22e2cfd4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2fca4c8e5df0c438df388aa8ec15d36d4bc4ba297dcc0d2974f272a9a07216d0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/med5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7966573816155988,
+        "nearestArtKey": "sight-shishapangma",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep Serra de Tramuntana ridge",
+            "rocky cove",
+            "Mediterranean sea"
+        ],
+        "notes": "A steep ridge falls to a detached pale stack. A second rocky spur projects across the foreground, enclosing a bay of blue water.",
+        "inputBinding": [
+            "34be1c36af34abe7a201344b2a197be181b3c448aeb2a0eca1336c6ba4078058",
+            "3aadf67adefcdc92b9f9bc04077a7bd4d6853fa73d9be9cab3bb094d552eb11e",
+            "08e0a3141af6d5f130eacc579ba94ed1a2cc5ebb84040f3aa66fd93a22e2cfd4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2fca4c8e5df0c438df388aa8ec15d36d4bc4ba297dcc0d2974f272a9a07216d0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tenerife",
+                    "Sardinia",
+                    "Mallorca",
+                    "Corsica",
+                    "Sicily"
+                ],
+                "selectedCandidate": "Mallorca",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Mallorca",
+                "inputBinding": [
+                    "34be1c36af34abe7a201344b2a197be181b3c448aeb2a0eca1336c6ba4078058",
+                    "3aadf67adefcdc92b9f9bc04077a7bd4d6853fa73d9be9cab3bb094d552eb11e",
+                    "08e0a3141af6d5f130eacc579ba94ed1a2cc5ebb84040f3aa66fd93a22e2cfd4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2fca4c8e5df0c438df388aa8ec15d36d4bc4ba297dcc0d2974f272a9a07216d0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1352fd4dfd8562eb14260aa1a214c8453fbd02849722f675f79c0e07e215914d"
+            }
+        ]
+    }
+}

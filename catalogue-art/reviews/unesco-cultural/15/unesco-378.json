@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-378",
+  "placeSha256": "21fa0c323062a513b0e7e3f69d1b74d145d8ac8db61493513262e2194059416d",
+  "briefSha256": "4537e6a994e1ffbdf1791c63aee095fd87bba5ea841ab459b36148e0842949a3",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "378-003",
+    "rationale": "Torre de la iglesia de San Martín (378-003) — Openings in the San Martín belfry grow from fine rows of arches to two large pairs of bell bays."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_de_San_Mart%C3%ADn_%28Teruel%29.jpg",
+      "title": "Torre de San Martín (Teruel).jpg",
+      "author": "Kevin Rodriguez Ortiz",
+      "licence": "CC BY 2.0",
+      "attribution": "Torre de San Martín (Teruel).jpg — Kevin Rodriguez Ortiz, CC BY 2.0",
+      "features": [
+        "square brick tower with paired double bell openings",
+        "bands of geometric tilework and interlacing arches",
+        "crenellated rim"
+      ],
+      "representativeComponent": "Torre de la iglesia de San Martín (378-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "378-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iglesia_de_San_Mart%C3%ADn%2C_Teruel%2C_Espa%C3%B1a%2C_2014-01-10%2C_DD_51.JPG",
+      "title": "Iglesia de San Martín, Teruel, España, 2014-01-10, DD 51.JPG",
+      "author": "Diego Delso, delso.photo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Iglesia de San Martín, Teruel, España, 2014-01-10, DD 51.JPG — Diego Delso, delso.photo, CC BY-SA 3.0",
+      "features": [
+        "square brick tower with paired double bell openings",
+        "bands of geometric tilework and interlacing arches",
+        "crenellated rim"
+      ],
+      "representativeComponent": "Torre de la iglesia de San Martín (378-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "378-003"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-965",
+  "placeSha256": "cc0b7e0056f5ffdebdf47e37c28dc26ad8c28bcfc734423f19a08baa0c7e4faf",
+  "briefSha256": "4a680f65fbac94a87a7639d2ee8dd72df5b3c9824b24b8a15277bfe74f1be11a",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rietveld_Schr%C3%B6derhuis_HayKranen-7.JPG",
+      "title": "Rietveld Schröderhuis HayKranen-7.JPG",
+      "author": "User:Husky",
+      "licence": "CC BY 3.0",
+      "attribution": "Rietveld Schröderhuis HayKranen-7.JPG — User:Husky, CC BY 3.0",
+      "features": [
+        "interlocking pale wall planes and projecting roof slab",
+        "dark corner window grid",
+        "thin coloured vertical and horizontal members"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rietveld_Schr%C3%B6derhuis_HayKranen-20.JPG",
+      "title": "Rietveld Schröderhuis HayKranen-20.JPG",
+      "author": "User:Husky",
+      "licence": "CC BY 3.0",
+      "attribution": "Rietveld Schröderhuis HayKranen-20.JPG — User:Husky, CC BY 3.0",
+      "features": [
+        "interlocking pale wall planes and projecting roof slab",
+        "thin coloured vertical and horizontal members"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_Rietveld_Schr%C3%B6der_11.jpg",
+      "title": "Casa Rietveld Schröder 11.jpg",
+      "author": "Sailko",
+      "licence": "CC BY 3.0",
+      "attribution": "Casa Rietveld Schröder 11.jpg — Sailko, CC BY 3.0",
+      "features": [
+        "dark corner window grid",
+        "thin coloured vertical and horizontal members"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

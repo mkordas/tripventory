@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1402",
+    "svgSha256": "757dcb27ce172e93a1dd73ddf9024349ba88ec3c5c10e2c24aee87851f25e4ae",
+    "placeSha256": "6d9e0b12cd53906b1e8060f05fd3b905aaeee6fd8938ca486e4c546771960deb",
+    "briefSha256": "1cfa2469f5d888769acc96ed6298ea45a35046abe8e55f669a3fa4e94f958d25",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "074a9a1995d5dc63b60a35a31e6a36cb05d831dd150a4470e24cfe89169df30a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8027397260273973,
+        "nearestArtKey": "unesco-1265",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "square fort around an open courtyard",
+            "three round towers and one square tower",
+            "crenellated tower rims"
+        ],
+        "notes": "Three rounded towers and a square one on the left join the four walls around a visible open court. Small teeth break the tower rims.",
+        "inputBinding": [
+            "757dcb27ce172e93a1dd73ddf9024349ba88ec3c5c10e2c24aee87851f25e4ae",
+            "6d9e0b12cd53906b1e8060f05fd3b905aaeee6fd8938ca486e4c546771960deb",
+            "1cfa2469f5d888769acc96ed6298ea45a35046abe8e55f669a3fa4e94f958d25",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "074a9a1995d5dc63b60a35a31e6a36cb05d831dd150a4470e24cfe89169df30a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dilmun Burial Mounds",
+                    "Pearling, Testimony of an Island Economy",
+                    "Al-Ahsa Oasis, an Evolving Cultural Landscape",
+                    "Al Zubarah Archaeological Site",
+                    "Qal’at al-Bahrain – Ancient Harbour and Capital of Dilmun"
+                ],
+                "selectedCandidate": "Al Zubarah Archaeological Site",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Al Zubarah Archaeological Site",
+                "inputBinding": [
+                    "757dcb27ce172e93a1dd73ddf9024349ba88ec3c5c10e2c24aee87851f25e4ae",
+                    "6d9e0b12cd53906b1e8060f05fd3b905aaeee6fd8938ca486e4c546771960deb",
+                    "1cfa2469f5d888769acc96ed6298ea45a35046abe8e55f669a3fa4e94f958d25",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "074a9a1995d5dc63b60a35a31e6a36cb05d831dd150a4470e24cfe89169df30a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "798f547ff72ee02584b292b133a8df5e1f875cabfd36ff712813e8e01d83aaa0"
+            }
+        ]
+    }
+}

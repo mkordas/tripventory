@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-608",
+    "svgSha256": "9ad3e0c564efd4554e2ce4a3800dcf05592043dc6189d706d37e0d7e8b333884",
+    "placeSha256": "adf27d649e5130dd7b6fc8a771d2dbc2d37a83b1ba7ffbbb97494d666ee04f05",
+    "briefSha256": "ba0c46f63d9ecca97afafc86e300036f6a371bf4b22bd850f5f5f477c7585f75",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "be13912b9e7b277606f10cfe216379fc8e74118d283cbc0362055aeeada4c3ed",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7048192771084337,
+        "nearestArtKey": "sight-gullfoss",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "banteng bull with upturned horns and pale rump patch",
+            "palm fronds at the forest edge"
+        ],
+        "notes": "The bull turns its upcurved horns toward the viewer. A dark tail crosses the pale rump below spreading palm leaves.",
+        "inputBinding": [
+            "9ad3e0c564efd4554e2ce4a3800dcf05592043dc6189d706d37e0d7e8b333884",
+            "adf27d649e5130dd7b6fc8a771d2dbc2d37a83b1ba7ffbbb97494d666ee04f05",
+            "ba0c46f63d9ecca97afafc86e300036f6a371bf4b22bd850f5f5f477c7585f75",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "be13912b9e7b277606f10cfe216379fc8e74118d283cbc0362055aeeada4c3ed",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "knife edge of Carstensz Pyramid with a snow cornice",
+                    "rusty orangutan with long outstretched arms",
+                    "clusters of tall limestone blades",
+                    "banteng bull with upturned horns and pale rump patch",
+                    "broad granite massif with a toothed crown"
+                ],
+                "selectedCandidate": "banteng bull with upturned horns and pale rump patch",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "banteng bull with upturned horns and pale rump patch",
+                "inputBinding": [
+                    "9ad3e0c564efd4554e2ce4a3800dcf05592043dc6189d706d37e0d7e8b333884",
+                    "adf27d649e5130dd7b6fc8a771d2dbc2d37a83b1ba7ffbbb97494d666ee04f05",
+                    "ba0c46f63d9ecca97afafc86e300036f6a371bf4b22bd850f5f5f477c7585f75",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "be13912b9e7b277606f10cfe216379fc8e74118d283cbc0362055aeeada4c3ed",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9c802207d970c2e050e1c2b0dd494200135b2ca22ab25511cc9f43e5d4daa1bd"
+            }
+        ]
+    }
+}

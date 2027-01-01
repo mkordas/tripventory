@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-louvre",
+    "svgSha256": "cf9360855238b560201f609944eb3f14303a6210eb1f7ee35e9042402edf82f7",
+    "placeSha256": "322f875f95854621a1e8e6c7c1464287dcabed13091479c0e85ac63694a2881e",
+    "briefSha256": "d6da66e37fd2956425645bc9968a1068789d0840cd23395ea799ea9e42f9ed72",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4d8b89df4c1d632346b8ee972977a2f171da39cf19d8d748b0669a7ca69b61a8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7719298245614035,
+        "nearestArtKey": "sight-rhine-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "glass pyramid",
+            "diagonal glazing grid",
+            "flanking palace wings"
+        ],
+        "notes": "Crossing diagonal bars divide the pale glass pyramid into diamond panes. Warm arcaded palace wings frame it on both sides.",
+        "inputBinding": [
+            "cf9360855238b560201f609944eb3f14303a6210eb1f7ee35e9042402edf82f7",
+            "322f875f95854621a1e8e6c7c1464287dcabed13091479c0e85ac63694a2881e",
+            "d6da66e37fd2956425645bc9968a1068789d0840cd23395ea799ea9e42f9ed72",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4d8b89df4c1d632346b8ee972977a2f171da39cf19d8d748b0669a7ca69b61a8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Eiffel Tower",
+                    "Paris, Banks of the Seine",
+                    "Notre-Dame de Paris",
+                    "Palace of Versailles",
+                    "Louvre Museum"
+                ],
+                "selectedCandidate": "Louvre Museum",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Louvre Museum",
+                "inputBinding": [
+                    "cf9360855238b560201f609944eb3f14303a6210eb1f7ee35e9042402edf82f7",
+                    "322f875f95854621a1e8e6c7c1464287dcabed13091479c0e85ac63694a2881e",
+                    "d6da66e37fd2956425645bc9968a1068789d0840cd23395ea799ea9e42f9ed72",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4d8b89df4c1d632346b8ee972977a2f171da39cf19d8d748b0669a7ca69b61a8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "51ea86936456966c1ea318e036ad932f7a2c892c84bb599d5fdaf543e593360e"
+            }
+        ]
+    }
+}

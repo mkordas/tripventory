@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1560",
+    "svgSha256": "ddc63b335b419e08f26fcd46c96fe12eea42cca9ad87a5b1959fe77fa3db4ea5",
+    "placeSha256": "52cfdd6e2b377e8974699959be07a7f0fb4998e1166a69c6b97ea12ede97830c",
+    "briefSha256": "58d1a8e178e119bcb07418d6769d09a028838eb513f178ffa3d85681b1be14e4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "700b90c427c92441e8a8d6fb04eb72090daf6e35ef3a4381aaba5ad1ae7b8f3f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8212669683257918,
+        "nearestArtKey": "unesco-362",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three horseshoe openings carried on two slender columns",
+            "rectangular carved surround",
+            "low walls flanking the doorway"
+        ],
+        "notes": "Three horseshoe openings rest on two free columns. Alternating arch stones and nested bands define the decorated rectangular surround above low flanking walls.",
+        "inputBinding": [
+            "ddc63b335b419e08f26fcd46c96fe12eea42cca9ad87a5b1959fe77fa3db4ea5",
+            "52cfdd6e2b377e8974699959be07a7f0fb4998e1166a69c6b97ea12ede97830c",
+            "58d1a8e178e119bcb07418d6769d09a028838eb513f178ffa3d85681b1be14e4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "700b90c427c92441e8a8d6fb04eb72090daf6e35ef3a4381aaba5ad1ae7b8f3f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Caliphate City of Medina Azahara",
+                    "Cathedral, Alcázar and Archivo de Indias in Seville",
+                    "Mosque-Cathedral of Córdoba",
+                    "Antequera Dolmens Site",
+                    "Renaissance Monumental Ensembles of Úbeda and Baeza"
+                ],
+                "selectedCandidate": "Caliphate City of Medina Azahara",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Caliphate City of Medina Azahara",
+                "inputBinding": [
+                    "ddc63b335b419e08f26fcd46c96fe12eea42cca9ad87a5b1959fe77fa3db4ea5",
+                    "52cfdd6e2b377e8974699959be07a7f0fb4998e1166a69c6b97ea12ede97830c",
+                    "58d1a8e178e119bcb07418d6769d09a028838eb513f178ffa3d85681b1be14e4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "700b90c427c92441e8a8d6fb04eb72090daf6e35ef3a4381aaba5ad1ae7b8f3f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "83b65d1bf197157ff95475e8940625bdea04c29b73425c376c2b4e5c3ab51e08"
+            }
+        ]
+    }
+}

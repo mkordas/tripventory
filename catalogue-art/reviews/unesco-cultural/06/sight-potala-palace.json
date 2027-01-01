@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-potala-palace",
+  "placeSha256": "6c22268ea24ea0227b93192285d0d75c41c64c82ce834d41f98762ca786e6126",
+  "briefSha256": "43097ae7b3e7cb26b4a4d9ab8f2f8965d6f16fb92e953c8b5bfa17de0186ced7",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "707-001",
+    "rationale": "Potala Palace (707-001) — The White Palace spreads across the hill beneath the high Red Palace."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Potala_-_panoramio_-_Matthew_Summerton_cropped.jpg",
+      "title": "Potala - panoramio - Matthew Summerton cropped.jpg",
+      "author": "Matthew Summerton",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Potala - panoramio - Matthew Summerton cropped.jpg — Matthew Summerton, CC BY-SA 4.0",
+      "features": [
+        "stepped white palace wings around a high red block",
+        "long banks of dark windows",
+        "diagonal ramps against the hill"
+      ],
+      "representativeComponent": "Potala Palace (707-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "707-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Potala.jpg",
+      "title": "Potala.jpg",
+      "author": "Ondřej Žváček",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Potala.jpg — Ondřej Žváček, CC BY-SA 3.0",
+      "features": [
+        "stepped white palace wings around a high red block",
+        "diagonal ramps against the hill"
+      ],
+      "representativeComponent": "Potala Palace (707-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "707-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Potala_Palace_%2823651397662%29.jpg",
+      "title": "Potala Palace (23651397662).jpg",
+      "author": "Laika ac from UK",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Potala Palace (23651397662).jpg — Laika ac from UK, CC BY-SA 2.0",
+      "features": [
+        "stepped white palace wings around a high red block",
+        "long banks of dark windows",
+        "diagonal ramps against the hill"
+      ],
+      "representativeComponent": "Potala Palace (707-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "707-001"
+    }
+  ]
+}

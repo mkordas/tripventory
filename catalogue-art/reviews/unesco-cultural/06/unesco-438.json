@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-438",
+  "placeSha256": "ff8d4ac8953ff65276377bc0f746d71d5d9b3f3291a589cf5f398837d13008e0",
+  "briefSha256": "2ab43615ac1e6e716f2cc31c27d4729d976288d70b56590b510ca2125bee9325",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "438-001",
+    "rationale": "Badaling (438-001) — The wall changes direction at the saddle before climbing the next spur."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Peking_Grosse_Mauer-20071019-RM-115708.jpg",
+      "title": "Peking Grosse Mauer-20071019-RM-115708.jpg",
+      "author": "Ermell",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Peking Grosse Mauer-20071019-RM-115708.jpg — Ermell, CC BY-SA 4.0",
+      "features": [
+        "square crenellated tower on a ridge",
+        "steep wall folding back at a sharp bend",
+        "wooded slopes flanking the walkway"
+      ],
+      "representativeComponent": "Badaling (438-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "438-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_at_Badaling%2C_China%2C_April_2004.jpg",
+      "title": "Great Wall of China at Badaling, China, April 2004.jpg",
+      "author": "Dolly442",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Great Wall of China at Badaling, China, April 2004.jpg — Dolly442, CC BY-SA 3.0",
+      "features": [
+        "square crenellated tower on a ridge",
+        "steep wall folding back at a sharp bend",
+        "wooded slopes flanking the walkway"
+      ],
+      "representativeComponent": "Badaling (438-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "438-001"
+    }
+  ]
+}

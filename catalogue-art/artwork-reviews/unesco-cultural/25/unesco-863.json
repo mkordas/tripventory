@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-863",
+    "svgSha256": "d8b053e4cdfac44686d76992bbaa2834cdb5fed3f8b15b9d668dfd347fed6dd0",
+    "placeSha256": "2bfb953f81b664a59f141eb52ebacc4ff5ae6af357805a83cc321db711320811",
+    "briefSha256": "367dac35018f3463d71415ef50d1d029123dc3e6844caa826e6189060b4dc4ac",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "532fe1ed321f74248d78e58626f944ff23c647f66d77209eb03b835a48452bb6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.831353919239905,
+        "nearestArtKey": "unesco-732",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three prominent blue-ribbed cathedral domes",
+            "pale lanterns and pierced drums",
+            "overlapping tiled roofs"
+        ],
+        "notes": "Three blue-ribbed domes rise above pierced drums, each with a pale lantern. Tiled roofs overlap the base.",
+        "inputBinding": [
+            "d8b053e4cdfac44686d76992bbaa2834cdb5fed3f8b15b9d668dfd347fed6dd0",
+            "2bfb953f81b664a59f141eb52ebacc4ff5ae6af357805a83cc321db711320811",
+            "367dac35018f3463d71415ef50d1d029123dc3e6844caa826e6189060b4dc4ac",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "532fe1ed321f74248d78e58626f944ff23c647f66d77209eb03b835a48452bb6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Qhapaq Ñan, Andean Road System",
+                    "Chan Chan Archaeological Zone",
+                    "Río Abiseo National Park",
+                    "Historic Centre of Santa Ana de los Ríos de Cuenca",
+                    "City of Quito"
+                ],
+                "selectedCandidate": "Historic Centre of Santa Ana de los Ríos de Cuenca",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Historic Centre of Santa Ana de los Ríos de Cuenca",
+                "inputBinding": [
+                    "d8b053e4cdfac44686d76992bbaa2834cdb5fed3f8b15b9d668dfd347fed6dd0",
+                    "2bfb953f81b664a59f141eb52ebacc4ff5ae6af357805a83cc321db711320811",
+                    "367dac35018f3463d71415ef50d1d029123dc3e6844caa826e6189060b4dc4ac",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "532fe1ed321f74248d78e58626f944ff23c647f66d77209eb03b835a48452bb6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8f868cad2684a6fd3c3c9fe0f34116f0e3cbc2e6b63e18134bc0afba3cb7141b"
+            }
+        ]
+    }
+}

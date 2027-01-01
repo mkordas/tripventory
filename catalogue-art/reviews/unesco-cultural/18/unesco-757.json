@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-757",
+  "placeSha256": "32732441ac8f2741f0e7fb9bd07532f8f16443dd9917fc6f2239496e67498ad1",
+  "briefSha256": "2dbedd35fb1789d7f3736d9e5f422794c09e8f1b2cd1c8c8d4850c1de5c4ed3a",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_monastery_complex_at_Skellig_Michael_07.jpg",
+      "title": "The monastery complex at Skellig Michael 07.jpg",
+      "author": "Stinglehammer",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The monastery complex at Skellig Michael 07.jpg — Stinglehammer, CC BY-SA 4.0",
+      "features": [
+        "rounded dry-stone cells",
+        "grassy terrace above open sea",
+        "distant jagged islet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Skellig_hives.jpg",
+      "title": "Skellig hives.jpg",
+      "author": "Towel401",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Skellig hives.jpg — Towel401, CC BY-SA 4.0",
+      "features": [
+        "rounded dry-stone cells",
+        "grassy terrace above open sea",
+        "distant jagged islet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1343",
+  "placeSha256": "98ee10709fb27a122f633781b0d5316937d658094bf858e4cd5199fc02ddec05",
+  "briefSha256": "301702797b93487a529555aba84f8e94c9413970d39d36378992050fb9968234",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/south10",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1343-007",
+    "rationale": "Hili Grand Tomb in Hili Archaeological Park — A cylinder of fitted slabs stands in Hili Archaeological Park."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hili_Grand_tomb.jpg",
+      "title": "Hili Grand tomb.jpg",
+      "author": "Abdul Shafeek Alayan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hili Grand tomb.jpg — Abdul Shafeek Alayan, CC BY-SA 4.0",
+      "features": [
+        "circular pale stone tomb",
+        "low arched opening"
+      ],
+      "representativeComponent": "Hili Grand Tomb in Hili Archaeological Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "1343-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hili_Achaelogical_Park%2C_Al-Ain_-_panoramio_%281%29.jpg",
+      "title": "Hili Achaelogical Park, Al-Ain - panoramio (1).jpg",
+      "author": "Jaseem Hamza",
+      "licence": "CC BY 3.0",
+      "attribution": "Hili Achaelogical Park, Al-Ain - panoramio (1).jpg — Jaseem Hamza, CC BY 3.0",
+      "features": [
+        "park palms"
+      ],
+      "representativeComponent": "Hili Grand Tomb in Hili Archaeological Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "1343-007"
+    }
+  ]
+}

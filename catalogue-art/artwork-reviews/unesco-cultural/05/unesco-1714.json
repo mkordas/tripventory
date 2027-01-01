@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1714",
+    "svgSha256": "12aa701a3d306562e0fa594dcb6dc4f48f29f40dd695fa9503754110fdcbfe5f",
+    "placeSha256": "3fbd10173c7a50d98a0d595b6242dda2967bbdd1d298ac6adca56a783d2651f1",
+    "briefSha256": "1328a6f0833bff593cebb0e14244d5d700edd4f997cf9451fcb2fe8d48652658",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8c13ec147ecdcff56363e87c24a03c7f91877b0f0ba97159efa571c05bb147f4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7918660287081339,
+        "nearestArtKey": "sight-waitomo",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "straight tree-lined approach to the red Drum Tower",
+            "three sweeping eave lines on the tower",
+            "smaller three-arched gate on axis"
+        ],
+        "notes": "Trees flank the straight approach through a low three-arched gate. The red Drum Tower beyond carries three sweeping lines of eaves.",
+        "inputBinding": [
+            "12aa701a3d306562e0fa594dcb6dc4f48f29f40dd695fa9503754110fdcbfe5f",
+            "3fbd10173c7a50d98a0d595b6242dda2967bbdd1d298ac6adca56a783d2651f1",
+            "1328a6f0833bff593cebb0e14244d5d700edd4f997cf9451fcb2fe8d48652658",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8c13ec147ecdcff56363e87c24a03c7f91877b0f0ba97159efa571c05bb147f4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Peking Man Site at Zhoukoudian",
+                    "Forbidden City",
+                    "Summer Palace, an Imperial Garden in Beijing",
+                    "Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital",
+                    "Temple of Heaven: an Imperial Sacrificial Altar in Beijing"
+                ],
+                "selectedCandidate": "Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital",
+                "inputBinding": [
+                    "12aa701a3d306562e0fa594dcb6dc4f48f29f40dd695fa9503754110fdcbfe5f",
+                    "3fbd10173c7a50d98a0d595b6242dda2967bbdd1d298ac6adca56a783d2651f1",
+                    "1328a6f0833bff593cebb0e14244d5d700edd4f997cf9451fcb2fe8d48652658",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8c13ec147ecdcff56363e87c24a03c7f91877b0f0ba97159efa571c05bb147f4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b54de7dea99164c408ca54eea5afd22543f3d21a30cce0b0368201be48f742fb"
+            }
+        ]
+    }
+}

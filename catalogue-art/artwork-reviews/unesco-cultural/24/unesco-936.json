@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-936",
+    "svgSha256": "540bef13d701f829d29eb2089b53d3a71c8b8d8f1ed89f486c5282509dc9e231",
+    "placeSha256": "e62c4104a42fd156efe331bcb8809b84ec2a6f23d1a4d874a5cc750b4064132a",
+    "briefSha256": "b71599992bc696a5602ba89144dee7a6686c6097064e4577c99215788c1a5ed0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7d3c7698a8b8af258c83cbfa9053a4bf6623b9449014b5b43e040912636eb454",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8447837150127226,
+        "nearestArtKey": "unesco-1506",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single pale hand in a sprayed pigment field",
+            "uneven layered rock face"
+        ],
+        "notes": "Five splayed pale fingers and a wrist occupy a ragged red pigment halo on a fractured, layered rock surface.",
+        "inputBinding": [
+            "540bef13d701f829d29eb2089b53d3a71c8b8d8f1ed89f486c5282509dc9e231",
+            "e62c4104a42fd156efe331bcb8809b84ec2a6f23d1a4d874a5cc750b4064132a",
+            "b71599992bc696a5602ba89144dee7a6686c6097064e4577c99215788c1a5ed0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7d3c7698a8b8af258c83cbfa9053a4bf6623b9449014b5b43e040912636eb454",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Quebrada de Humahuaca",
+                    "Jesuit Missions of the Guaranis: San Ignacio Mini, Santa Ana, Nuestra Señora de Loreto and Santa Maria Mayor (Argentina), Ruins of Sao Miguel das Missoes (Brazil)",
+                    "ESMA Museum and Site of Memory – Former Clandestine Centre of Detention, Torture and Extermination",
+                    "Cueva de las Manos, Río Pinturas",
+                    "Jesuit Block and Estancias of Córdoba"
+                ],
+                "selectedCandidate": "Cueva de las Manos, Río Pinturas",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Cueva de las Manos, Río Pinturas",
+                "inputBinding": [
+                    "540bef13d701f829d29eb2089b53d3a71c8b8d8f1ed89f486c5282509dc9e231",
+                    "e62c4104a42fd156efe331bcb8809b84ec2a6f23d1a4d874a5cc750b4064132a",
+                    "b71599992bc696a5602ba89144dee7a6686c6097064e4577c99215788c1a5ed0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7d3c7698a8b8af258c83cbfa9053a4bf6623b9449014b5b43e040912636eb454",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "29f4bf88fcf12823745fa8845577d4e6e2011fdfb4c0c74dc80c2f226c015d2d"
+            }
+        ]
+    }
+}

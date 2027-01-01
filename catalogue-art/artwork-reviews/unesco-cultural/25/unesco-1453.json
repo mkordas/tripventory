@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1453",
+    "svgSha256": "ab8e59be7cc78f8342946b83ead6ea3c2619be5bb34ceed9e3c4cd40905736ff",
+    "placeSha256": "16c6416e458a5955dc918772d9134d5264bc3b50e5ac747ed645b7e909476a66",
+    "briefSha256": "ba02df49532c4672feea12c9d8c9e9a218e1860eecfad3a67f8e99aedff7be01",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "12db9fa85bda9a40cc8d2b9f26a683232d7a22984d34259c6d969c775cfdf5ab",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8388888888888889,
+        "nearestArtKey": "sight-denali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large weathered stone sphere",
+            "smaller sphere partly sunk into the ground",
+            "grassy clearing"
+        ],
+        "notes": "A large mottled sphere sits in grass beside a smaller, partially buried stone with its lower arc obscured.",
+        "inputBinding": [
+            "ab8e59be7cc78f8342946b83ead6ea3c2619be5bb34ceed9e3c4cd40905736ff",
+            "16c6416e458a5955dc918772d9134d5264bc3b50e5ac747ed645b7e909476a66",
+            "ba02df49532c4672feea12c9d8c9e9a218e1860eecfad3a67f8e99aedff7be01",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "12db9fa85bda9a40cc8d2b9f26a683232d7a22984d34259c6d969c775cfdf5ab",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "large weathered stone sphere",
+                    "low stone coastal fort bastions and gun-platform geometry",
+                    "low excavated stone or brick foundations of old León",
+                    "weathered colonial stone road through tropical forest",
+                    "large white León Cathedral with flat rooftop domes"
+                ],
+                "selectedCandidate": "large weathered stone sphere",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "large weathered stone sphere",
+                "inputBinding": [
+                    "ab8e59be7cc78f8342946b83ead6ea3c2619be5bb34ceed9e3c4cd40905736ff",
+                    "16c6416e458a5955dc918772d9134d5264bc3b50e5ac747ed645b7e909476a66",
+                    "ba02df49532c4672feea12c9d8c9e9a218e1860eecfad3a67f8e99aedff7be01",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "12db9fa85bda9a40cc8d2b9f26a683232d7a22984d34259c6d969c775cfdf5ab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "798c69f45917df2c2df1c0319d2e26e728f335d43adbe9c4c33de0ee43f13b1b"
+            }
+        ]
+    }
+}

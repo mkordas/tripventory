@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1390",
+    "svgSha256": "bc4fdbfbe7b1e079596353fcfc34b7779c487fa3bb577086c612f46fae54f79d",
+    "placeSha256": "9f3e2e9239f691d65f9a8a50b7197cb20dae2d14df2d8c7ccb3906e4e45bf392",
+    "briefSha256": "857c733255befea2aa7bd981764cadfee6381077fa6131f4ae50172fc72c3791",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7c0b7793c4b3e1c357ec8176b57f8f4460eaa58f4f2f34af92f59e56205c026d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8387850467289719,
+        "nearestArtKey": "unesco-1076",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "brick castle with broad square end tower",
+            "projecting round corner turret below a higher roof",
+            "rows of trained vines on the slope"
+        ],
+        "notes": "The broad square tower at left and faceted projecting turret at right flank the brick range. A higher cap rises behind the turret above rows of vines and stakes.",
+        "inputBinding": [
+            "bc4fdbfbe7b1e079596353fcfc34b7779c487fa3bb577086c612f46fae54f79d",
+            "9f3e2e9239f691d65f9a8a50b7197cb20dae2d14df2d8c7ccb3906e4e45bf392",
+            "857c733255befea2aa7bd981764cadfee6381077fa6131f4ae50172fc72c3791",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7c0b7793c4b3e1c357ec8176b57f8f4460eaa58f4f2f34af92f59e56205c026d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "arched stone portal under a triangular pediment",
+                    "rounded central pavilion with a stag on the roof",
+                    "long glass factory wall turning a square corner",
+                    "domed chapel with a projecting pedimented arch",
+                    "brick castle with broad square end tower"
+                ],
+                "selectedCandidate": "brick castle with broad square end tower",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "brick castle with broad square end tower",
+                "inputBinding": [
+                    "bc4fdbfbe7b1e079596353fcfc34b7779c487fa3bb577086c612f46fae54f79d",
+                    "9f3e2e9239f691d65f9a8a50b7197cb20dae2d14df2d8c7ccb3906e4e45bf392",
+                    "857c733255befea2aa7bd981764cadfee6381077fa6131f4ae50172fc72c3791",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7c0b7793c4b3e1c357ec8176b57f8f4460eaa58f4f2f34af92f59e56205c026d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "77e8d60c3169a307c1e28989e62dbbaa5c2c9e5631d63422694914ce4aa662e8"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-392",
+    "svgSha256": "d5bb88b3e45252e0b974687df3389b40790b6d4cab1dcd6d30cf677a5336b2f6",
+    "placeSha256": "a4571236352c8f331e1153aa7dd3313e865d99e0c157ac79b060702ad05d3253",
+    "briefSha256": "f05066549e9845b9b2fb8765b53e241f7c00cba14d4fb83fda8f038c380d4942",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f03f3ec9f4969b0bb5217ce4460c3bd34f8ef10d60f56b41224feb04db282064",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8472222222222222,
+        "nearestArtKey": "sight-angel-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "receding fluted Doric columns with broad caps",
+            "stepped stone base",
+            "overhead protective fabric"
+        ],
+        "notes": "Vertical strips suggest fluting below broad Doric caps. The columns recede to the left over deep steps under the folded shelter.",
+        "inputBinding": [
+            "d5bb88b3e45252e0b974687df3389b40790b6d4cab1dcd6d30cf677a5336b2f6",
+            "a4571236352c8f331e1153aa7dd3313e865d99e0c157ac79b060702ad05d3253",
+            "f05066549e9845b9b2fb8765b53e241f7c00cba14d4fb83fda8f038c380d4942",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f03f3ec9f4969b0bb5217ce4460c3bd34f8ef10d60f56b41224feb04db282064",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "triangular relief above a massive curved lintel",
+                    "receding fluted Doric columns with broad caps",
+                    "curving fan of stone seating in two banks",
+                    "single freestanding arc of wedge stones",
+                    "lobed apses beside a tall open vault"
+                ],
+                "selectedCandidate": "receding fluted Doric columns with broad caps",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "receding fluted Doric columns with broad caps",
+                "inputBinding": [
+                    "d5bb88b3e45252e0b974687df3389b40790b6d4cab1dcd6d30cf677a5336b2f6",
+                    "a4571236352c8f331e1153aa7dd3313e865d99e0c157ac79b060702ad05d3253",
+                    "f05066549e9845b9b2fb8765b53e241f7c00cba14d4fb83fda8f038c380d4942",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f03f3ec9f4969b0bb5217ce4460c3bd34f8ef10d60f56b41224feb04db282064",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0d082b4b95d51d7b82bebcb3c4d623551fbb511736f77e9b10e329f876d90aed"
+            }
+        ]
+    }
+}

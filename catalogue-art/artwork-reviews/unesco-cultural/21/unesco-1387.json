@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1387",
+    "svgSha256": "9d19b63e5e678e8c726e89644ac2f0ab800e825e82afd55b086978053ae44b84",
+    "placeSha256": "ed94c51afaea0b49e12639fa521d9402c3050501faa20066020a67eb00b51a1d",
+    "briefSha256": "dc7adda9b325f28eb01d0c4431092960e6bd009d88fa0ecc9e4c25c73238643c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c34daf50cc54e0e08d9d7e8beb6fe25196cd69abcd1ad77fdf4eda5994b79f9f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.782716049382716,
+        "nearestArtKey": "unesco-1067",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "slender square clock tower on the left",
+            "arched bell opening below a round clock",
+            "red roof above a three-arch loggia"
+        ],
+        "notes": "The narrow square tower at left has a round clock above an arched bell opening. Three loggia arches project below the red roof.",
+        "inputBinding": [
+            "9d19b63e5e678e8c726e89644ac2f0ab800e825e82afd55b086978053ae44b84",
+            "ed94c51afaea0b49e12639fa521d9402c3050501faa20066020a67eb00b51a1d",
+            "dc7adda9b325f28eb01d0c4431092960e6bd009d88fa0ecc9e4c25c73238643c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c34daf50cc54e0e08d9d7e8beb6fe25196cd69abcd1ad77fdf4eda5994b79f9f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "deep pointed portal between tall pinnacled piers",
+                    "double-deck Luís I iron arch",
+                    "slender square clock tower on the left",
+                    "large circular rose over a pointed recessed portal",
+                    "Manueline window between carved trunk-like shafts"
+                ],
+                "selectedCandidate": "slender square clock tower on the left",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "slender square clock tower on the left",
+                "inputBinding": [
+                    "9d19b63e5e678e8c726e89644ac2f0ab800e825e82afd55b086978053ae44b84",
+                    "ed94c51afaea0b49e12639fa521d9402c3050501faa20066020a67eb00b51a1d",
+                    "dc7adda9b325f28eb01d0c4431092960e6bd009d88fa0ecc9e4c25c73238643c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c34daf50cc54e0e08d9d7e8beb6fe25196cd69abcd1ad77fdf4eda5994b79f9f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "17d1ed8741cde8703eaded862f3d055d2356bf7cb4d13cd34337b4dbeb7e7b86"
+            }
+        ]
+    }
+}

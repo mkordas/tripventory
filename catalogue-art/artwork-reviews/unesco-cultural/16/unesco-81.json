@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-81",
+    "svgSha256": "bc0c7a7d7520855c9bf7f6156808da9bf8b648d46930b4ba7d05b362e5b7399a",
+    "placeSha256": "f6fee23f7a71369ee60b0f22173569f3c05bd2546580b885d66465eb21cbf5a2",
+    "briefSha256": "1488418f6b0b877adb9e28b54cdedbc3f0d9c8c8516460fc9e0eb268638d8370",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b6e31495879200dfbebc8f860c61ccb0575cf25a6c18c6bafe3c5b5474f9c337",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7950617283950617,
+        "nearestArtKey": "unesco-897",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "unequal spires above a long green roof",
+            "large transept rose",
+            "buttresses wrapping the choir"
+        ],
+        "notes": "The plain left needle and taller open-stage tower rise above a long teal roof. The transept rose projects forward of the choir supports curving around the right end.",
+        "inputBinding": [
+            "bc0c7a7d7520855c9bf7f6156808da9bf8b648d46930b4ba7d05b362e5b7399a",
+            "f6fee23f7a71369ee60b0f22173569f3c05bd2546580b885d66465eb21cbf5a2",
+            "1488418f6b0b877adb9e28b54cdedbc3f0d9c8c8516460fc9e0eb268638d8370",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b6e31495879200dfbebc8f860c61ccb0575cf25a6c18c6bafe3c5b5474f9c337",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Chartres Cathedral",
+                    "Eiffel Tower",
+                    "Palace of Versailles",
+                    "Louvre Museum",
+                    "Paris, Banks of the Seine"
+                ],
+                "selectedCandidate": "Chartres Cathedral",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Chartres Cathedral",
+                "inputBinding": [
+                    "bc0c7a7d7520855c9bf7f6156808da9bf8b648d46930b4ba7d05b362e5b7399a",
+                    "f6fee23f7a71369ee60b0f22173569f3c05bd2546580b885d66465eb21cbf5a2",
+                    "1488418f6b0b877adb9e28b54cdedbc3f0d9c8c8516460fc9e0eb268638d8370",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b6e31495879200dfbebc8f860c61ccb0575cf25a6c18c6bafe3c5b5474f9c337",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bbf3118cfbd8a0e42856dfdadf997a589d84c2b15cdec4938a14a0b7a2f1c6b9"
+            }
+        ]
+    }
+}

@@ -1,0 +1,11 @@
+name: Verify live UNESCO coverage
+description: Verify live UNESCO coverage on the checked-out revision
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.12"
+    - name: Compare exact property IDs against UNESCO DataHub
+      shell: bash
+      run: python3 -I scripts/generate-unesco-manifest.py --verify-only

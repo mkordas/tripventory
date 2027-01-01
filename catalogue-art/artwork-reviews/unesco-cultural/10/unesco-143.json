@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-143",
+    "svgSha256": "ff21b784e1dd33d033e42511df3fe35d180d34da2c056423165ea206c3388436",
+    "placeSha256": "6934d5b69e0ac2e817d7f46de071eff233a7ee8661271efd658b46e54146dcd9",
+    "briefSha256": "7efae0eda747281d73154c529555587da9a595721d87f2095fe911685b69464e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "55601caab7153cd3feb3a578b6477dcf56f38354b7f481a58946a9c453b8d3b0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8148936170212766,
+        "nearestArtKey": "unesco-736",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "raised rectangular carved portal in a lower stone enclosure",
+            "scalloped parapet",
+            "broad projecting stair"
+        ],
+        "notes": "The raised rectangular entrance has nested ornamental borders, scallops continuing along the lower walls, and a wide stair projecting towards the viewer.",
+        "inputBinding": [
+            "ff21b784e1dd33d033e42511df3fe35d180d34da2c056423165ea206c3388436",
+            "6934d5b69e0ac2e817d7f46de071eff233a7ee8661271efd658b46e54146dcd9",
+            "7efae0eda747281d73154c529555587da9a595721d87f2095fe911685b69464e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "55601caab7153cd3feb3a578b6477dcf56f38354b7f481a58946a9c453b8d3b0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "sunken rectangular brick bath",
+                    "high square gate block with a pointed passage",
+                    "raised rectangular carved portal in a lower stone enclosure",
+                    "paired round fluted bastions of Alamgiri Gate",
+                    "broad round stupa ruin with a truncated grassy crown"
+                ],
+                "selectedCandidate": "raised rectangular carved portal in a lower stone enclosure",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "raised rectangular carved portal in a lower stone enclosure",
+                "inputBinding": [
+                    "ff21b784e1dd33d033e42511df3fe35d180d34da2c056423165ea206c3388436",
+                    "6934d5b69e0ac2e817d7f46de071eff233a7ee8661271efd658b46e54146dcd9",
+                    "7efae0eda747281d73154c529555587da9a595721d87f2095fe911685b69464e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "55601caab7153cd3feb3a578b6477dcf56f38354b7f481a58946a9c453b8d3b0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "27e714ff8e42a72573c16f1b02cecb1b0247b5f7db94e921244a7fe5c8580d41"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-555",
+    "svgSha256": "6fc5f95b6f56c4288c81c40277a97c20770af4092958aed42f5e8003a1cf1aa0",
+    "placeSha256": "11ad1024815e89da67bab854af3db07aa986b4be61fdbf389056eebb1f9e7cd1",
+    "briefSha256": "7f3b3b813954943c9bcb6d58bb8c49b1ef4cc65d40664dcd481eaa83a3114b52",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "79e3189135e08b105e0021c775b654d6618e9dd5ad9d0735094343ce72b2d8be",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8472222222222222,
+        "nearestArtKey": "sight-annapurna",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "cluster of rounded grass burial mounds",
+            "island pasture falling towards a lake",
+            "scattered shrubs on the crests"
+        ],
+        "notes": "Several uneven rounded grassy mounds overlap, with shrubs on the crests and pasture falling towards visible blue lake water at right.",
+        "inputBinding": [
+            "6fc5f95b6f56c4288c81c40277a97c20770af4092958aed42f5e8003a1cf1aa0",
+            "11ad1024815e89da67bab854af3db07aa986b4be61fdbf389056eebb1f9e7cd1",
+            "7f3b3b813954943c9bcb6d58bb8c49b1ef4cc65d40664dcd481eaa83a3114b52",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "79e3189135e08b105e0021c775b654d6618e9dd5ad9d0735094343ce72b2d8be",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "red timber furnace head above a pale masonry base",
+                    "broad open excavation with rust-coloured rock walls",
+                    "quiet woodland cemetery path",
+                    "high yellow central block with paired raised roof caps",
+                    "cluster of rounded grass burial mounds"
+                ],
+                "selectedCandidate": "cluster of rounded grass burial mounds",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "cluster of rounded grass burial mounds",
+                "inputBinding": [
+                    "6fc5f95b6f56c4288c81c40277a97c20770af4092958aed42f5e8003a1cf1aa0",
+                    "11ad1024815e89da67bab854af3db07aa986b4be61fdbf389056eebb1f9e7cd1",
+                    "7f3b3b813954943c9bcb6d58bb8c49b1ef4cc65d40664dcd481eaa83a3114b52",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "79e3189135e08b105e0021c775b654d6618e9dd5ad9d0735094343ce72b2d8be",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4cf1c118cab217ce9878cfa6b3c17c4b0e3920a893cbcde2bf91b0305eba2f4e"
+            }
+        ]
+    }
+}

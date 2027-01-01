@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1229",
+  "placeSha256": "37e8841b5c835fa9276becd9fbdab511f9ea0de1b98894edf59f309381b6fc96",
+  "briefSha256": "77c894309380e9da2655a2d70bd1d2c4a5e8d15003a755b496ee387fea431205",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1229-001",
+    "rationale": "Crac des Chevaliers (1229-001) — The massive sloped inner wall rises behind the lower line of defences."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:KRAK_DES_CHEVALIERS_-_GAR_-_6-00.jpg",
+      "title": "KRAK DES CHEVALIERS - GAR - 6-00.jpg",
+      "author": "Gianfranco Gazzetti",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "KRAK DES CHEVALIERS - GAR - 6-00.jpg — Gianfranco Gazzetti, CC BY-SA 4.0",
+      "features": [
+        "high round towers over a sloping stone apron",
+        "lower outer curtain with projecting towers",
+        "steep hill"
+      ],
+      "representativeComponent": "Crac des Chevaliers (1229-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1229-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Krak_des_Chevaliers_14.jpg",
+      "title": "Krak des Chevaliers 14.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Krak des Chevaliers 14.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "high round towers over a sloping stone apron"
+      ],
+      "representativeComponent": "Crac des Chevaliers (1229-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1229-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Krak_des_Chevaliers_landscape_%28cropped%29.jpg",
+      "title": "Krak des Chevaliers landscape (cropped).jpg",
+      "author": "Krak_des_Chevaliers_landscape.jpg: (Ergo) derivative work: Nev1 (talk)",
+      "licence": "CC BY 2.0",
+      "attribution": "Krak des Chevaliers landscape (cropped).jpg — Krak_des_Chevaliers_landscape.jpg: (Ergo) derivative work: Nev1 (talk), CC BY 2.0",
+      "features": [
+        "lower outer curtain with projecting towers",
+        "steep hill"
+      ],
+      "representativeComponent": "Crac des Chevaliers (1229-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1229-001"
+    }
+  ]
+}

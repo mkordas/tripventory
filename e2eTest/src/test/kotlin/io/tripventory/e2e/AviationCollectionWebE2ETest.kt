@@ -244,7 +244,9 @@ class AviationCollectionWebE2ETest : WebE2ESupport() {
         val target = section.locator(if (aircraft) "#world-reveal-aircraft-B788" else "#world-reveal-airport-$airportId")
         assertThat(target).hasCount(1)
         assertThat(target).hasAttribute("role", "button")
-        assertThat(target).hasAccessibleName(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(label)))
+        // Pattern.quote emits Java-only \Q...\E; the Playwright browser uses a JS regex.
+        // Require the exact accessible name with the literal String overload.
+        assertThat(target).hasAccessibleName(label)
         val scroll = modal.locator("#world-reveal-content")
         val done = modal.locator("#world-reveal-close")
         fun framed(): Boolean {

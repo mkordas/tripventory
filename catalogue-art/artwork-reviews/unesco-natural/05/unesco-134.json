@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-134",
+    "svgSha256": "481252f57c1d8795f8ddc65dd874a23aa31d6687c5e7cff01edcce94425bbac2",
+    "placeSha256": "0deaaf38ca2a01502ba1745356fd1026efd7adda2837156cfe37d7183f3ce8ae",
+    "briefSha256": "3689ef4c2ff4527cfcab0e19d67f81ed2cb7afb8d67648ce26ed528a86dca57c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a9ca085ef3df008e67297423f6b166c89ab45a4a9f70287f29b147afec1b2f16",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6796875,
+        "nearestArtKey": "unesco-1039",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "towering straight coast redwood trunks",
+            "deep longitudinal bark furrows",
+            "low green understory beneath bright forest gaps"
+        ],
+        "notes": "Straight red trunks with deep dark vertical furrows converge slightly above low vegetation. Pale shafts of light separate the trunks.",
+        "inputBinding": [
+            "481252f57c1d8795f8ddc65dd874a23aa31d6687c5e7cff01edcce94425bbac2",
+            "0deaaf38ca2a01502ba1745356fd1026efd7adda2837156cfe37d7183f3ce8ae",
+            "3689ef4c2ff4527cfcab0e19d67f81ed2cb7afb8d67648ce26ed528a86dca57c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a9ca085ef3df008e67297423f6b166c89ab45a4a9f70287f29b147afec1b2f16",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Yellowstone National Park",
+                    "Redwood National and State Parks",
+                    "Olympic National Park",
+                    "Yosemite National Park",
+                    "Zion National Park"
+                ],
+                "selectedCandidate": "Redwood National and State Parks",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Redwood National and State Parks",
+                "inputBinding": [
+                    "481252f57c1d8795f8ddc65dd874a23aa31d6687c5e7cff01edcce94425bbac2",
+                    "0deaaf38ca2a01502ba1745356fd1026efd7adda2837156cfe37d7183f3ce8ae",
+                    "3689ef4c2ff4527cfcab0e19d67f81ed2cb7afb8d67648ce26ed528a86dca57c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a9ca085ef3df008e67297423f6b166c89ab45a4a9f70287f29b147afec1b2f16",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "301928bd0f588b38f2cbddad6a331d90690bfb56f600f9724d542fe73e36cead"
+            }
+        ]
+    }
+}

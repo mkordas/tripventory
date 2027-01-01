@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-889",
+    "svgSha256": "cb373188399e8609796c0a6c2f5f48b326e3e4aee7e6539f4c49ca1a90495e1f",
+    "placeSha256": "b7c036e8582aa5d9add27f7cd9fd9ce705e0f8ddd32a155de02220df3e684d6b",
+    "briefSha256": "399b3c1667c496c5f172b5cfe39209b8a3bb1ac61043a52203035329750e5362",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f9cd252a81fcf40362653cb880c2646bb8fa29d46763bbc9833c3d6303798a95",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7467018469656992,
+        "nearestArtKey": "unesco-912",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "flat scrub-covered limestone terrace",
+            "deeply undercut pale sea cliff",
+            "surf against Caribbean water"
+        ],
+        "notes": "A flat green terrace caps a pale projecting cliff with a deep dark undercut. White surf follows its foot into blue water.",
+        "inputBinding": [
+            "cb373188399e8609796c0a6c2f5f48b326e3e4aee7e6539f4c49ca1a90495e1f",
+            "b7c036e8582aa5d9add27f7cd9fd9ce705e0f8ddd32a155de02220df3e684d6b",
+            "399b3c1667c496c5f172b5cfe39209b8a3bb1ac61043a52203035329750e5362",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f9cd252a81fcf40362653cb880c2646bb8fa29d46763bbc9833c3d6303798a95",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Río Plátano Biosphere Reserve",
+                    "Alejandro de Humboldt National Park",
+                    "Belize Barrier Reef Reserve System",
+                    "Sian Ka'an",
+                    "Desembarco del Granma National Park"
+                ],
+                "selectedCandidate": "Desembarco del Granma National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "Desembarco del Granma National Park",
+                "inputBinding": [
+                    "cb373188399e8609796c0a6c2f5f48b326e3e4aee7e6539f4c49ca1a90495e1f",
+                    "b7c036e8582aa5d9add27f7cd9fd9ce705e0f8ddd32a155de02220df3e684d6b",
+                    "399b3c1667c496c5f172b5cfe39209b8a3bb1ac61043a52203035329750e5362",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f9cd252a81fcf40362653cb880c2646bb8fa29d46763bbc9833c3d6303798a95",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4d26fcfe31ccae9e9bd06edff0c9745512502aa3a69bc4457ddf575801d7b342"
+            }
+        ]
+    }
+}

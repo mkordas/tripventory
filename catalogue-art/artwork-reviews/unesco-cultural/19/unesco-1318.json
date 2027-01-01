@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1318",
+    "svgSha256": "d7eb8ad9f9940b865a39ccc2d4daf7f2b7202b8ebd0838b5546acbc73c1b0bd7",
+    "placeSha256": "ff32cef9d4a1bcaa286dc70fc7c743794da4a2e71800a690f4f6bf885445d145",
+    "briefSha256": "e99a32cb00f3f788407c06e4497a1431da59cbb70a6e2bc5505d4290e56b4d25",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9cfd490079f3d775d205648c2c0c6ad370326a6506799d6673088c31f05e7c58",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7820773930753564,
+        "nearestArtKey": "unesco-1346",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall round-headed opening with a decorated stucco arch",
+            "three standing draped figures on each side",
+            "pierced horizontal bands"
+        ],
+        "notes": "Three draped figures stand on either side of the recessed opening. Dark accents follow the rounded stucco arch and pierce the bands above and below the figures.",
+        "inputBinding": [
+            "d7eb8ad9f9940b865a39ccc2d4daf7f2b7202b8ebd0838b5546acbc73c1b0bd7",
+            "ff32cef9d4a1bcaa286dc70fc7c743794da4a2e71800a690f4f6bf885445d145",
+            "e99a32cb00f3f788407c06e4497a1431da59cbb70a6e2bc5505d4290e56b4d25",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9cfd490079f3d775d205648c2c0c6ad370326a6506799d6673088c31f05e7c58",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired thin cylindrical turrets with pointed caps",
+                    "tall round-headed opening with a decorated stucco arch",
+                    "stage between stacked tiers of wooden theatre boxes",
+                    "upper gabled church rising above a lower arched entrance",
+                    "tall octagonal brick core of San Vitale"
+                ],
+                "selectedCandidate": "tall round-headed opening with a decorated stucco arch",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "tall round-headed opening with a decorated stucco arch",
+                "inputBinding": [
+                    "d7eb8ad9f9940b865a39ccc2d4daf7f2b7202b8ebd0838b5546acbc73c1b0bd7",
+                    "ff32cef9d4a1bcaa286dc70fc7c743794da4a2e71800a690f4f6bf885445d145",
+                    "e99a32cb00f3f788407c06e4497a1431da59cbb70a6e2bc5505d4290e56b4d25",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9cfd490079f3d775d205648c2c0c6ad370326a6506799d6673088c31f05e7c58",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "902c5cfd508aaed11db984886383cfbcdacc7962507e0a19baba00297385fe77"
+            }
+        ]
+    }
+}

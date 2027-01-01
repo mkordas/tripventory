@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1027",
+    "svgSha256": "0637a3a1c7166649a1754cffb77447663ad40d7654995e7fc521cb53254fd7a2",
+    "placeSha256": "5d3829dbdf94b8dcc00b802d2d53749ab881acdee630b99ee68154253a20f3fe",
+    "briefSha256": "8474fd2594e07563175dc1ea5a64f8cd99a1aba980dcf35e3d3a8658a11ad72b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b2a78f52d4d5626b74ac71cd5f252713a4a84109c330f38c28241619e3ecd710",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7936117936117936,
+        "nearestArtKey": "unesco-1315",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad open excavation with rust-coloured rock walls",
+            "mine buildings perched on the lip",
+            "winding descent to a low pit floor"
+        ],
+        "notes": "Industrial roofs perch along the rim of a broad rust-coloured excavation. A pale road bends sharply down the rock face to the shadowed floor.",
+        "inputBinding": [
+            "0637a3a1c7166649a1754cffb77447663ad40d7654995e7fc521cb53254fd7a2",
+            "5d3829dbdf94b8dcc00b802d2d53749ab881acdee630b99ee68154253a20f3fe",
+            "8474fd2594e07563175dc1ea5a64f8cd99a1aba980dcf35e3d3a8658a11ad72b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b2a78f52d4d5626b74ac71cd5f252713a4a84109c330f38c28241619e3ecd710",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Decorated Farmhouses of Hälsingland",
+                    "Mining Area of the Great Copper Mountain in Falun",
+                    "Royal Domain of Drottningholm",
+                    "Engelsberg Ironworks",
+                    "Birka and Hovgården"
+                ],
+                "selectedCandidate": "Mining Area of the Great Copper Mountain in Falun",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Mining Area of the Great Copper Mountain in Falun",
+                "inputBinding": [
+                    "0637a3a1c7166649a1754cffb77447663ad40d7654995e7fc521cb53254fd7a2",
+                    "5d3829dbdf94b8dcc00b802d2d53749ab881acdee630b99ee68154253a20f3fe",
+                    "8474fd2594e07563175dc1ea5a64f8cd99a1aba980dcf35e3d3a8658a11ad72b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b2a78f52d4d5626b74ac71cd5f252713a4a84109c330f38c28241619e3ecd710",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "91f415a1f31b44e42d1e37544087bd1497e1cab3c7a2c8bb6853679b49c19da4"
+            }
+        ]
+    }
+}

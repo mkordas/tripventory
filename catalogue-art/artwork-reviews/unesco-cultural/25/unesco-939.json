@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-939",
+    "svgSha256": "d8725e9e42d827da758119c82fc88e6b05df6117c92f17ec7de71e77e27c550f",
+    "placeSha256": "596184c797e385da3b9aa1895d97644d71328fdd657a7485d6f5f3ca720836b7",
+    "briefSha256": "ab0f498342229e8887951428ff7e5b1036e9962fdcbed5f0c9b55a4bd5b1454b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "293eed03b1b0ee0b87e5b75c2f1108f9021c1222bf9bf0dc5cea26c4a2ba6747",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8362068965517241,
+        "nearestArtKey": "unesco-1255",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "sloping stone relief wall with undulating feathered coils",
+            "projecting rectangular panel band",
+            "broken stone crest"
+        ],
+        "notes": "The sloping wall carries a winding coil edged by short feather cuts, below projecting rectangular panels and an uneven stone crest.",
+        "inputBinding": [
+            "d8725e9e42d827da758119c82fc88e6b05df6117c92f17ec7de71e77e27c550f",
+            "596184c797e385da3b9aa1895d97644d71328fdd657a7485d6f5f3ca720836b7",
+            "ab0f498342229e8887951428ff7e5b1036e9962fdcbed5f0c9b55a4bd5b1454b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "293eed03b1b0ee0b87e5b75c2f1108f9021c1222bf9bf0dc5cea26c4a2ba6747",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Central University City Campus of the Universidad Nacional Autónoma de México (UNAM)",
+                    "Archaeological Monuments Zone of Xochicalco",
+                    "Earliest 16th-Century Monasteries on the Slopes of Popocatepetl",
+                    "Luis Barragán House and Studio",
+                    "Historic Centre of Mexico City and Xochimilco"
+                ],
+                "selectedCandidate": "Archaeological Monuments Zone of Xochicalco",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Archaeological Monuments Zone of Xochicalco",
+                "inputBinding": [
+                    "d8725e9e42d827da758119c82fc88e6b05df6117c92f17ec7de71e77e27c550f",
+                    "596184c797e385da3b9aa1895d97644d71328fdd657a7485d6f5f3ca720836b7",
+                    "ab0f498342229e8887951428ff7e5b1036e9962fdcbed5f0c9b55a4bd5b1454b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "293eed03b1b0ee0b87e5b75c2f1108f9021c1222bf9bf0dc5cea26c4a2ba6747",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d2547026440ffbc9b654b43cd17e6b8e341cf7538f8229955b2bb1c8fd6b8a6b"
+            }
+        ]
+    }
+}

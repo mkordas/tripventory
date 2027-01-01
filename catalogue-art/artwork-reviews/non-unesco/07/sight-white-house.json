@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-white-house",
+    "svgSha256": "c2001422b0d0870d49a0a9fb028e1229dbbee4a51c9740783086df6f47e0c7df",
+    "placeSha256": "4546c86a6c25c1e2d9da01dd30407c1f150c3642f6568793370462d8275ede85",
+    "briefSha256": "f776bd7bd5d98752910107656cbec258cace43f83575d178c80c0f9b5daf3fe8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "55e32064a20b2d828718b1f79c23e3ba296f06500b5cc1d419f0b2009e4187cc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/cities7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7472826086956521,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8165137614678899,
+        "nearestArtKey": "sight-azores-sao-miguel",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "white neoclassical residence",
+            "columned triangular portico",
+            "balanced wings"
+        ],
+        "notes": "A triangular pediment rests on tall white columns around the shaded north entrance. Matching windowed wings extend to either side above the lawn and fountain.",
+        "inputBinding": [
+            "c2001422b0d0870d49a0a9fb028e1229dbbee4a51c9740783086df6f47e0c7df",
+            "4546c86a6c25c1e2d9da01dd30407c1f150c3642f6568793370462d8275ede85",
+            "f776bd7bd5d98752910107656cbec258cace43f83575d178c80c0f9b5daf3fe8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "55e32064a20b2d828718b1f79c23e3ba296f06500b5cc1d419f0b2009e4187cc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lincoln Memorial",
+                    "The White House",
+                    "Independence Hall",
+                    "Statue of Liberty",
+                    "Monticello and the University of Virginia in Charlottesville"
+                ],
+                "selectedCandidate": "The White House",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "The White House",
+                "inputBinding": [
+                    "c2001422b0d0870d49a0a9fb028e1229dbbee4a51c9740783086df6f47e0c7df",
+                    "4546c86a6c25c1e2d9da01dd30407c1f150c3642f6568793370462d8275ede85",
+                    "f776bd7bd5d98752910107656cbec258cace43f83575d178c80c0f9b5daf3fe8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "55e32064a20b2d828718b1f79c23e3ba296f06500b5cc1d419f0b2009e4187cc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f10d8577cb6ff335ae86dd42f6dc42412402e97e864c0d56846c1f7adf92e566"
+            }
+        ]
+    }
+}

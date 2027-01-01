@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-thar",
+  "placeSha256": "cb6b35e9277d7c17bfc2c5c84782705f6bfe44937dc7879dd74040355299bc9a",
+  "briefSha256": "ef7115d05493378f37ae48e27b48f93b82489be6f718c3b3894210f8a8c3b811",
+  "author": "Codex /root/south",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A_view_on_Sams_sand_dunes.JPG",
+      "title": "A view on Sams sand dunes.JPG",
+      "author": "Chinmayisk",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "A view on Sams sand dunes.JPG — Chinmayisk, CC BY-SA 3.0",
+      "features": [
+        "rolling sand dunes",
+        "scattered desert scrub"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Camel_rides_in_Thar_desert.jpg",
+      "title": "Camel rides in Thar desert.jpg",
+      "author": "Tonyystarcreations",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Camel rides in Thar desert.jpg — Tonyystarcreations, CC BY-SA 4.0",
+      "features": [
+        "line of saddled camels crossing a ridge",
+        "rolling sand dunes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

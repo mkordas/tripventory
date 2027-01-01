@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-359",
+  "placeSha256": "05d856bf45d049c4a7c47d99eb6fba00dffd97f42053027e4b6de89b1c0cfe9b",
+  "briefSha256": "702c90a22ef2660f1f70d4186ebc3fc2a6a889fa0d726d8086898911f005083b",
+  "author": "Codex /root/west20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sveshtari_Thracian_%D0%A2omb.jpg",
+      "title": "Sveshtari Thracian Тomb.jpg",
+      "author": "Николай Генов",
+      "licence": "CC BY 3.0",
+      "attribution": "Sveshtari Thracian Тomb.jpg — Николай Генов, CC BY 3.0",
+      "features": [
+        "four frontal carved female supports across the back wall",
+        "raised arms beneath the lintel",
+        "flared skirts ending in paired curls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tomb_sveshtari2-1-.jpg",
+      "title": "Tomb sveshtari2-1-.jpg",
+      "author": "7no6ti",
+      "licence": "Public Domain",
+      "attribution": "Tomb sveshtari2-1-.jpg — 7no6ti, Public domain",
+      "features": [
+        "four frontal carved female supports across the back wall",
+        "raised arms beneath the lintel",
+        "flared skirts ending in paired curls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Thomb-Sveshtari-2.jpg",
+      "title": "Thomb-Sveshtari-2.jpg",
+      "author": "Interact-Bulgaria",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Thomb-Sveshtari-2.jpg — Interact-Bulgaria, CC BY-SA 4.0",
+      "features": [
+        "four frontal carved female supports across the back wall",
+        "raised arms beneath the lintel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

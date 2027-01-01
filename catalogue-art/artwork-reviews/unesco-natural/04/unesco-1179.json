@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1179",
+    "svgSha256": "a301705f1ae12c941b22c419d24505069f43bde4fad87c9485fb3642e81f487d",
+    "placeSha256": "371ff9fe0103a4b9037bbf1a0fca6162320fd6e486f732feeab9db46104e620a",
+    "briefSha256": "99ef9b05961cafcb261f39eb5012b00e606451f93a4b62da3ee38ed8d097ea8b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "aaa8f0743438dc36d82abfe9f0d336b1791657a21f3ff7f9ec610dc143461443",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8271604938271605,
+        "nearestArtKey": "sight-sri-lanka",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Glarus thrust line beneath a sawtooth crest",
+            "contrasting upper rock and lower wall",
+            "sloping scree apron"
+        ],
+        "notes": "A nearly level dark thrust line separates the jagged grey crest from the pale lower wall. The scree slopes down toward green ground.",
+        "inputBinding": [
+            "a301705f1ae12c941b22c419d24505069f43bde4fad87c9485fb3642e81f487d",
+            "371ff9fe0103a4b9037bbf1a0fca6162320fd6e486f732feeab9db46104e620a",
+            "99ef9b05961cafcb261f39eb5012b00e606451f93a4b62da3ee38ed8d097ea8b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "aaa8f0743438dc36d82abfe9f0d336b1791657a21f3ff7f9ec610dc143461443",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Glarus thrust line beneath a sawtooth crest",
+                    "tall smooth beech trunks rising into leafy crowns",
+                    "curved Serpianosaurus skeleton with long neck and tapering tail",
+                    "ibex with long backward-curving horns",
+                    "long sweeping bend of the Great Aletsch Glacier"
+                ],
+                "selectedCandidate": "Glarus thrust line beneath a sawtooth crest",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Glarus thrust line beneath a sawtooth crest",
+                "inputBinding": [
+                    "a301705f1ae12c941b22c419d24505069f43bde4fad87c9485fb3642e81f487d",
+                    "371ff9fe0103a4b9037bbf1a0fca6162320fd6e486f732feeab9db46104e620a",
+                    "99ef9b05961cafcb261f39eb5012b00e606451f93a4b62da3ee38ed8d097ea8b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "aaa8f0743438dc36d82abfe9f0d336b1791657a21f3ff7f9ec610dc143461443",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7df18c9d74d5e9d098a24d55f7f9c6cb76ff9cd2483a3dc9a05d53e791a57f4f"
+            }
+        ]
+    }
+}

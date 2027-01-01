@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1493",
+    "svgSha256": "31f946fa8c4fded69e1818ee1b642fa1a872b7d8d03ea3f7c364d58d0e4993f7",
+    "placeSha256": "e79b310b843941ac5fa519d9ae94302539a45b0de341d0436f23d10500f0462a",
+    "briefSha256": "45b9582031f187fbc0d090fece8858be168040588657a2b066dabb3d982e9044",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "026a6e9aaff12cb4396bd606a4f2e2bf4c9d09f330184cef019288c94f385f50",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7825,
+        "nearestArtKey": "sight-neuschwanstein",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "parabolic church shell with glazed front",
+            "detached tapering bell tower and thin canopy",
+            "curved lakeshore"
+        ],
+        "notes": "A glazed parabolic shell connects by a narrow canopy to the separate right tower widening upward. Water curves around the grassy bank.",
+        "inputBinding": [
+            "31f946fa8c4fded69e1818ee1b642fa1a872b7d8d03ea3f7c364d58d0e4993f7",
+            "e79b310b843941ac5fa519d9ae94302539a45b0de341d0436f23d10500f0462a",
+            "45b9582031f187fbc0d090fece8858be168040588657a2b066dabb3d982e9044",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "026a6e9aaff12cb4396bd606a4f2e2bf4c9d09f330184cef019288c94f385f50",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of the Town of Diamantina",
+                    "Valongo Wharf Archaeological Site",
+                    "Sanctuary of Bom Jesus do Congonhas",
+                    "Pampulha Modern Ensemble",
+                    "Historic Town of Ouro Preto"
+                ],
+                "selectedCandidate": "Pampulha Modern Ensemble",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Pampulha Modern Ensemble",
+                "inputBinding": [
+                    "31f946fa8c4fded69e1818ee1b642fa1a872b7d8d03ea3f7c364d58d0e4993f7",
+                    "e79b310b843941ac5fa519d9ae94302539a45b0de341d0436f23d10500f0462a",
+                    "45b9582031f187fbc0d090fece8858be168040588657a2b066dabb3d982e9044",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "026a6e9aaff12cb4396bd606a4f2e2bf4c9d09f330184cef019288c94f385f50",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cf2f79676719e3677b0ff3de76d98d4cb160f9389f34b8a0fc78597e51436e2a"
+            }
+        ]
+    }
+}
