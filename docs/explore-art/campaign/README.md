@@ -30,7 +30,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 18 | TV-854 | unesco-cultural/10 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-854.md) |
 | 19 | TV-855 | unesco-cultural/11 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-855.md) |
 | 20 | TV-856 | unesco-cultural/12 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-856.md) |
-| 21 | TV-857 | unesco-cultural/13 | 40 | 2 | 2 | 2 | 2 | Pending |
+| 21 | TV-857 | unesco-cultural/13 | 40 | 2 | 2 | 2 | 2 | [In progress](../../implementation/status/TV-857.md) |
 | 22 | TV-858 | unesco-cultural/14 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 23 | TV-859 | unesco-cultural/15 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 24 | TV-860 | unesco-cultural/16 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -366,3 +366,7 @@ Preserved the approved unesco-1363. Adjusted folded slopes behind Khinalig, the 
 - 73 JVM tests passed. The preview resolves 679 keys and opens 91 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv856-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Preserved the distinction between the Drina bridge's multiple spans and Mostar’s steep single arch. Strengthened Bellinzona’s crenellations and the Dawson hillside at icon size. Rechecked the outline of Pimachiowin Aki against Yosemite Falls and all other masks. The SGang Gwaay view uses the tidal shore and forest edge. The Struve marker is in Norway and the mining headframe in Germany. Blind review identified all 40 places on the first attempt. Revalidated 19 earlier shards and inspected Mostar, Québec, Lavaux and Český Krumlov in the JVM preview.
+
+## TV-857
+
+Preparing 38 new drawings.
