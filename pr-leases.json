@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1297": {
+      "owner": "dot-tv834-map-wif",
+      "expectedHead": "1590b61b5d2e9f75ac9a0b8b9b02f16dc0d85f7c",
+      "baseHead": "b2937964dcd48ad702a86bc73ef16f991a2b4050",
+      "leaseUntil": "2027-01-01T19:36:32.758Z"
+    }
+  }
 }
