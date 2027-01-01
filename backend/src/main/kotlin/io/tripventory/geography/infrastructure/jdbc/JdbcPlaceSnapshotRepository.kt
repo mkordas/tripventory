@@ -323,7 +323,14 @@ class JdbcPlaceSnapshotRepository(
                       ARRAY(
                         SELECT ex.external_id FROM geo_entity_external_id ex
                          WHERE ex.geo_entity_id = e.id AND ex.source_code = 'GEONAMES'
-                      ) AS geonames_ids
+                      ) AS geonames_ids,
+                      ARRAY(
+                        SELECT DISTINCT ON (lower(n.language_tag)) lower(n.language_tag) || ':' || n.name
+                          FROM geo_entity_name n
+                         WHERE n.geo_entity_id = e.id
+                           AND lower(n.language_tag) IN ('pl','de','es','fr','it','pt')
+                         ORDER BY lower(n.language_tag), n.is_preferred_name DESC, n.name_type, n.name
+                      ) AS translations
                  FROM geo_entity e
                  LEFT JOIN city_detail cd ON cd.geo_entity_id = e.id
                  LEFT JOIN LATERAL (
@@ -344,7 +351,10 @@ class JdbcPlaceSnapshotRepository(
                     population = rs.getObject("population")?.let { (it as Number).toLong() },
                     geoNamesIds = (rs.getArray("geonames_ids").array as Array<*>)
                         .mapNotNull { (it as? String)?.toLongOrNull() }.toSet(),
-                    parentCountries = parentsByCity[id].orEmpty()
+                    parentCountries = parentsByCity[id].orEmpty(),
+                    localizedNames = (rs.getArray("translations").array as Array<*>).associate {
+                        it.toString().substringBefore(':') to it.toString().substringAfter(':')
+                    }.filterValues { it != rs.getString("display_name") }
                 )
             },
             idArray

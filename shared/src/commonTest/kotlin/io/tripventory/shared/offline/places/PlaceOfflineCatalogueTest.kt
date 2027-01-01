@@ -396,3 +396,14 @@ class PlaceOfflineCatalogueTest {
         assertEquals("city-zurich", catalogue.searchCities("zurich").first().geoEntityId)
     }
 }
+
+class PlaceTranslatedNameSearchTest {
+    @Test
+    fun `translated name finds a city and is shown in that language`() {
+        val rome = PlaceSnapshotEntryDto("rome", "CITY", "Rome", localizedNames = mapOf("pl" to "Rzym"))
+        val found = PlaceSearchIndex(listOf(rome)).search("Rzym").single()
+        assertEquals("Rzym", found.toPlaceDto("pl").name)
+        assertEquals("Rome", found.toPlaceDto("en").name)
+        assertEquals("rome", PlaceSearchIndex(listOf(rome)).search("rom").single().geoEntityId)
+    }
+}

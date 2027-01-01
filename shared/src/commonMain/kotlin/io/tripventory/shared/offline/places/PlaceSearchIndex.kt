@@ -14,10 +14,16 @@ import io.tripventory.shared.offline.airports.AirportSearchIndex
  * rarity tier or World Set membership (OD-11).
  */
 class PlaceSearchIndex(places: List<PlaceSnapshotEntryDto>) {
+    private class Name(value: String) {
+        val folded = fold(value)
+        val words = tokenize(folded)
+        val normalized = words.joinToString(" ")
+    }
+
     private class Row(val place: PlaceSnapshotEntryDto) {
-        val foldedName = fold(place.name)
-        val nameWords = tokenize(foldedName)
-        val normalizedName = nameWords.joinToString(" ")
+        /** The shown name first, then translations: "Rzym" finds Rome without a connection. */
+        val names = place.allNames.map(::Name)
+        val normalizedName = names.first().normalized
         val foldedCountry = fold(place.countryName.orEmpty())
         val countryWords = tokenize(foldedCountry)
         val normalizedCountry = countryWords.joinToString(" ")
@@ -122,12 +128,15 @@ class PlaceSearchIndex(places: List<PlaceSnapshotEntryDto>) {
         return lo
     }
 
-    private fun score(row: Row, normalizedQuery: String, tokens: List<String>): Int {
+    private fun score(row: Row, normalizedQuery: String, tokens: List<String>): Int =
+        row.names.maxOf { score(row, it, normalizedQuery, tokens) }
+
+    private fun score(row: Row, name: Name, normalizedQuery: String, tokens: List<String>): Int {
         // Verify every query token matches a prefix of at least one word in name, country, or ISO3.
         var nameHits = 0
         var countryHits = 0
         for (token in tokens) {
-            val inName = row.nameWords.any { it.startsWith(token) } || row.normalizedName.startsWith(token)
+            val inName = name.words.any { it.startsWith(token) } || name.normalized.startsWith(token)
             val inCountry = row.countryWords.any { it.startsWith(token) } ||
                 row.normalizedCountry.startsWith(token) ||
                 row.countryIso3.startsWith(token)
@@ -135,8 +144,8 @@ class PlaceSearchIndex(places: List<PlaceSnapshotEntryDto>) {
             if (inName) nameHits++ else countryHits++
         }
         return when {
-            row.normalizedName == normalizedQuery -> 100
-            row.normalizedName.startsWith(normalizedQuery) -> 90
+            name.normalized == normalizedQuery -> 100
+            name.normalized.startsWith(normalizedQuery) -> 90
             tokens.size > 1 && nameHits == tokens.size -> 80
             tokens.size == 1 && nameHits == 1 -> 70
             nameHits > 0 && countryHits > 0 -> 60
@@ -173,8 +182,10 @@ class PlaceSearchIndex(places: List<PlaceSnapshotEntryDto>) {
                 fun addKey(key: String) {
                     if (key.isNotEmpty() && added.add(key)) postings += Posting(key, index)
                 }
-                addKey(row.foldedName)
-                row.nameWords.forEach(::addKey)
+                row.names.forEach { name ->
+                    addKey(name.folded)
+                    name.words.forEach(::addKey)
+                }
                 addKey(row.foldedCountry)
                 row.countryWords.forEach(::addKey)
                 addKey(row.countryIso3)

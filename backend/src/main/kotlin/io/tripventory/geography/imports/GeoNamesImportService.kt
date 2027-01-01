@@ -39,6 +39,9 @@ private val SPECIAL_TERRITORY_IDS = mapOf(
     "SAINT_HELENA_ISLAND" to UUID.fromString("10000000-0000-4000-8000-00000000001a")
 )
 
+/** countryInfo.txt still lists Netherlands Antilles and Serbia and Montenegro; neither is a country to visit. */
+private val DISSOLVED_ISO2 = setOf("AN", "CS")
+
 /**
  * Streaming importer for the official GeoNames daily dumps.
  * It keeps Tripventory IDs stable, imports every populated-place feature (feature class P),
@@ -81,7 +84,7 @@ class GeoNamesImportService @Autowired constructor(
                 val iso3 = fields.getOrNull(1)?.trim()?.uppercase().orEmpty()
                 val name = fields.getOrNull(4)?.trim().orEmpty()
                 val geonameId = fields.getOrNull(16)?.trim()?.toLongOrNull()
-                if (iso2.matches(Regex("[A-Z]{2}")) && iso3.matches(Regex("[A-Z]{3}")) &&
+                if (iso2 !in DISSOLVED_ISO2 && iso2.matches(Regex("[A-Z]{2}")) && iso3.matches(Regex("[A-Z]{3}")) &&
                     name.isNotBlank() && geonameId != null && geonameId > 0) {
                     rows += CountryRow(iso2, iso3, name.take(240), geonameId, resolveCountryEntityId(geonameId, iso2, iso3), CountryCategoryRules.unitKind(iso2))
                 }

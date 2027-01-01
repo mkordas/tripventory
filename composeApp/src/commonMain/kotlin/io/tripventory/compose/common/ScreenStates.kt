@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalOffline
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
 
@@ -102,6 +103,11 @@ fun RetryState(
     quiet: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
+    // Offline, "something went wrong" is neither true nor useful: say what is missing, calmly.
+    val generic = strings.text(UiText.GENERIC_ERROR)
+    val offlineRead = LocalOffline.current && error.supportCode == null && error.message.endsWith(generic)
+    val shown = if (offlineRead) UserFacingError(error.message.removeSuffix(generic) + strings.text(UiText.STATE_NO_COPY)) else error
+    val calm = quiet || offlineRead
     val retryFocus = remember(error) { FocusRequester() }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(error) { runCatching { retryFocus.requestFocus() } }
@@ -111,13 +117,13 @@ fun RetryState(
             Text(strings.text(UiText.STATE_RETRY))
         }
     }
-    val grouped = error.supportCode != null
+    val grouped = shown.supportCode != null
     val insets = if (grouped) Modifier else Modifier.padding(16.dp)
     Column(modifier = modifier.fillMaxWidth().then(insets).testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (grouped) {
-            ErrorBanner(error, quiet = quiet, recoveryAction = retryAction)
+            ErrorBanner(shown, quiet = calm, recoveryAction = retryAction)
         } else {
-            ErrorBanner(error = error, quiet = quiet)
+            ErrorBanner(error = shown, quiet = calm)
             retryAction()
         }
     }

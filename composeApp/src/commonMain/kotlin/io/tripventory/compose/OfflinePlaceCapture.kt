@@ -52,15 +52,17 @@ internal suspend fun PlaceOfflineCatalogue.refreshInBackground() {
 internal suspend fun PlaceOfflineCatalogue.searchPlaceDtos(
     query: String,
     entityType: String? = null,
-    limit: Int = 20
+    limit: Int = 20,
+    language: String? = null
 ): List<PlaceDto> = runCatching { search(query, entityType, limit) }
     .getOrDefault(emptyList())
-    .map { it.toPlaceDto() }
+    .map { it.toPlaceDto(language) }
 
 /** Offline city search/pick for Trip stops only; never a city stat (OD-11). */
 internal suspend fun PlaceOfflineCatalogue.searchCityDtos(
     query: String,
-    limit: Int = 12
+    limit: Int = 12,
+    language: String? = null
 ): List<PlaceDto> = runCatching { searchCities(query, limit) }
     .getOrDefault(emptyList())
-    .map { it.toPlaceDto() }
+    .map { it.toPlaceDto(language) }

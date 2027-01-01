@@ -358,7 +358,7 @@ internal fun CollectionsCard(
         cancellableRunCatching { api.searchPlaces(trimmed) }
             .onSuccess { if (selectedCollection == id && memberQuery.trim().equals(trimmed, true)) placeOptions = it }
             .onFailure {
-                val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
+                val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed, language = strings.language.code)
                 if (selectedCollection == id && memberQuery.trim().equals(trimmed, true)) {
                     if (offline != null) { placeOptions = offline; message = null }
                     else message = strings.text(UiText.GENERIC_ERROR)

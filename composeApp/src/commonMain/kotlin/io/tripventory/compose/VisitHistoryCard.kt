@@ -331,7 +331,7 @@ private fun VisitHistoryCardContent(
         val response = if (!OfflineMode.disconnected.value) readManualVisitCatching { api.searchPlaces(trimmed) } else null
         val local = response == null || response.exceptionOrNull()?.let(::isOfflineFallbackError) == true
         val results = response?.getOrNull() ?: if (local) {
-            placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed).orEmpty()
+            placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed, language = strings.language.code).orEmpty()
         } else emptyList()
         currentCoroutineContext().ensureActive()
         if (selected == null && query.trim() == trimmed) {

@@ -61,17 +61,23 @@ data class PlaceSnapshotEntryDto(
     val worldSetCodes: List<String> = emptyList(),
     /** Tie-breaking search rank only (population for cities); never surfaced as a city stat or rarity (OD-11). */
     val searchRank: Long? = null,
-    val explore: ExploreMetadata? = null
+    val explore: ExploreMetadata? = null,
+    /** City names by UI language where they differ from [name]; attractions carry theirs in [explore]. */
+    val localizedNames: Map<String, String> = emptyMap()
 ) {
+    /** Every name this place can be typed as. */
+    val allNames: List<String>
+        get() = (listOf(name) + localizedNames.values + explore?.localizedNames?.values.orEmpty()).distinct()
+
     /** True iff this entry is a curated visible city (National Capital or World Top Cities 250, OD-11). */
     val isCuratedCity: Boolean
         get() = entityType == "CITY" && ("NATIONAL_CAPITALS" in worldSetCodes || "WORLD_TOP_CITIES_250" in worldSetCodes)
 
     /** Converts this snapshot entry to a [PlaceDto] for offline Trip stop and Check-In pickers. */
-    fun toPlaceDto(): PlaceDto = PlaceDto(
+    fun toPlaceDto(language: String? = null): PlaceDto = PlaceDto(
         geoEntityId = geoEntityId,
         entityType = entityType,
-        name = name,
+        name = localizedNames[language] ?: explore?.localizedNames?.get(language) ?: name,
         lifecycleStatus = lifecycleStatus,
         latitude = latitude,
         longitude = longitude,

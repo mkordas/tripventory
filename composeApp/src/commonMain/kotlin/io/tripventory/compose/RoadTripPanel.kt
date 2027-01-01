@@ -342,7 +342,7 @@ fun RoadTripPanel(
                 async {
                     cancellableRunCatching {
                         if (type == "CITY") api.searchCities(trimmed) else travelDataApi.searchPlaces(trimmed, type)
-                    }.getOrNull() ?: placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed, type)
+                    }.getOrNull() ?: placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed, type, language = strings.language.code)
                 }
             }
             val airports = searchTripAirports(trimmed, airportDirectory, airportCatalogue)

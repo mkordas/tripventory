@@ -137,7 +137,9 @@ internal fun CountryProfileScreen(
                 } else {
                     val localCode = loaded.essentials.currencies.firstOrNull()?.code
                     val homeCode = traveller.referenceCurrency
-                    if (localCode != null && loaded.dataVersion != "offline") {
+                    if (localCode != null && loaded.dataVersion == "offline") {
+                        fxHint = offlineFxHint(readCache, localCode, homeCode)
+                    } else if (localCode != null) {
                         if (localCode.equals(homeCode, ignoreCase = true)) {
                             fxHint = MentalFxEngine.evaluate(localCode, homeCode, 1.0)
                         } else {
@@ -153,6 +155,7 @@ internal fun CountryProfileScreen(
                                         ageHours = row?.let { quoteAge(it, fx?.stale == true, Clock.System.now()) },
                                     )
                                 }
+                                .onFailure { fxHint = offlineFxHint(readCache, localCode, homeCode) }
                         }
                     }
                 }

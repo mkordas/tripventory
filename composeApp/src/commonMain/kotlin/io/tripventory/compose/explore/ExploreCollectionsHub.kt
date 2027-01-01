@@ -348,7 +348,7 @@ internal fun OverviewDiscovery(
         cancellableRunCatching { api.searchPlaces(trimmed, remoteType) }
             .onSuccess { remotePlaces = it }
             .onFailure {
-                remotePlaces = placeCatalogue?.searchPlaceDtos(trimmed, remoteType, limit = 25).orEmpty()
+                remotePlaces = placeCatalogue?.searchPlaceDtos(trimmed, remoteType, limit = 25, language = strings.language.code).orEmpty()
             }
         searchingRemote = false
     }

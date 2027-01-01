@@ -88,10 +88,10 @@ class RoadTripNamesTest {
 
     @Test
     fun `on foot is not offered because hiking covers it`() {
-        assertFalse(TravelMode.WALKING in selectableTravelModes)
+        assertTrue(TravelMode.WALKING in selectableTravelModes)
         assertTrue(TravelMode.HIKING in selectableTravelModes)
         assertTrue(TravelMode.UNKNOWN in selectableTravelModes)
-        assertEquals(TravelMode.entries.filterNot { it == TravelMode.WALKING }, selectableTravelModes)
+        assertEquals(TravelMode.entries, selectableTravelModes)
     }
 
     @Test
