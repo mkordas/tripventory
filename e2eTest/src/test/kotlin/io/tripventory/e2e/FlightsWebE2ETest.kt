@@ -189,6 +189,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val stamp = baseline.plusSeconds(seconds)
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
                 """{"scheduledDeparture":"2028-05-01T08:00","scheduledArrival":"2028-05-01T09:40",
+                   "registration":"SYN-TH","aircraftModel":"A320neo","assignedAt":${stamp.toEpochMilli()},
+                   "radar":{"source":"AERODATABOX","observed":${stamp.toEpochMilli()},"inbound":true,
+                     "decisionVersion":1,"active":0,"predecessor":0,
+                     "legs":[{"number":"ZZ111","from":"FRA","to":"KRK","status":"DEPARTED",
+                       "departure":${stamp.minusSeconds(2400).toEpochMilli()},
+                       "position":{"latitude":50.1,"longitude":14.3,"reportedAt":${stamp.toEpochMilli()}}}]},
                    "receivedAtUtc":"$stamp","departure":{"iata":"KRK","gate":"$gate"}}"""
             ))
         }
@@ -213,6 +219,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(alert).containsText("A08 → A24")
         assertEquals(3, requests)
         captureResponsiveEvidence("flight-pulse-gate-wide", "flight-pulse-gate-phone", alert, phoneBottomInset = 100.0)
+        val rotation = page.locator("#pulse-rotation")
+        rotation.clickComposeInMainList()
+        val globe = page.locator("#radar-globe")
+        globe.waitFor()
+        assertThat(page.locator("#radar-position")).containsText("ZZ111")
+        captureResponsiveEvidence("flight-radar-wide", "flight-radar-phone", globe, phoneBottomInset = 100.0)
+        page.locator("#radar-flat").clickComposeInMainList()
+        page.locator("#flight-map-3d").clickComposeInMainList()
+        globe.waitFor()
+        rotation.clickComposeInMainList()
+        assertThat(globe).hasCount(0)
+        assertEquals(3, requests)
         val settings = page.waitForResponse({ it.url().endsWith("/api/v1/flights/pulse/$id") && it.request().method() == "GET" }) {
             page.locator("#pulse-alerts").clickComposeInMainList()
         }
