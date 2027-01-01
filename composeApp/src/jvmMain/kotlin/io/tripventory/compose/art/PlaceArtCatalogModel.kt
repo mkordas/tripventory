@@ -823,11 +823,15 @@ internal object PlaceArtEditionLoader {
         }
         val metaByRef = unescoMetaRows.associateBy { it.getValue("unesco_ref").trim() }
 
+        val related = PlaceArtTsvCodec.readTsv(File(setsDir, "unesco-curated-related.tsv")).second
+            .map { it.getValue("slug").trim() to it.getValue("unesco_ref").trim() }.toSet()
         val places = linkedMapOf<String, ArtPlaceRecord>()
 
         for ((slug, c) in curated.entries.sortedBy { it.key }) {
             if (slug in slugToRef) continue
             val artKey = c.illustrationKey.ifEmpty { "sight-$slug" }
+            // A separate UNESCO record of the same place has the approved drawing, as in generate-art-registry.py.
+            if (slug to artKey.removePrefix("unesco-") in related) continue
             val primaryCountry = c.countries.first()
             val region = mapCountryToUnescoRegion(primaryCountry, m49Map)
             val rank = c.worldIconsRank
@@ -865,8 +869,7 @@ internal object PlaceArtEditionLoader {
             val uRegion = meta.getValue("region").trim()
             require(uRegion in VALID_UNESCO_REGIONS) { "Unknown UNESCO region '$uRegion' for $ref" }
             val group = if (ucat == "Natural") "unesco-natural" else "unesco-cultural"
-            // A drawing approved for the UNESCO record before the place joined a set stays with that record, as in generate-art-registry.py.
-            val mappedSlug = refToSlug[ref]?.takeUnless { curated.getValue(it).illustrationKey == "unesco-$ref" }
+            val mappedSlug = refToSlug[ref]
             val artKey: String
             val canonicalId: String
             val nameEn: String

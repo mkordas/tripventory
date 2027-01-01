@@ -275,6 +275,7 @@ internal fun EarthImageryBasemap(
         frames.receiveAsFlow().distinctUntilChanged().collect { frame ->
             onCredits(frame.credits)
             onCoverage(frame.coverage)
+            camera.covered = frame.coverage == ImageryCoverage.FULL && osmCrossFadeAlpha(camera.zoom) >= 1f
         }
     }
     DisposableEffect(loader) {
@@ -283,6 +284,7 @@ internal fun EarthImageryBasemap(
             loader.request(emptyList(), networkEnabled = false)
             onCredits(emptyList())
             onCoverage(ImageryCoverage.NOT_VISIBLE)
+            camera.covered = false
         }
     }
     Canvas(modifier) {

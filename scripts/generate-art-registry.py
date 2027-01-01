@@ -906,6 +906,9 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
         if ref not in meta_by_ref:
             raise ValueError(f"unesco-curated-map.tsv references unknown unesco_ref: {ref}")
 
+    _, related_rows = read_tsv(sets_dir / "unesco-curated-related.tsv")
+    related = {(r["slug"].strip(), r["unesco_ref"].strip()) for r in related_rows}
+
     places: list[PlaceRecord] = []
 
     # 1) Non-UNESCO curated sights -> group `non-unesco`
@@ -913,6 +916,9 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
         if slug in slug_to_ref:
             continue
         art_key = c["illustration_key"] or f"sight-{slug}"
+        if (slug, art_key.removeprefix("unesco-")) in related:
+            # A separate record of the same place has an approved drawing, and the set points at it.
+            continue
         if art_key != f"sight-{slug}":
             raise ValueError(f"Unexpected illustration_key {art_key!r} for slug {slug!r}")
         primary_country = c["countries"][0]
@@ -956,10 +962,6 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
             raise ValueError(f"Unknown UNESCO region for {ref}")
         group = "unesco-natural" if ucat == "Natural" else "unesco-cultural"
         mapped_slug = ref_to_slug.get(ref)
-        if mapped_slug is not None and curated[mapped_slug]["illustration_key"] == f"unesco-{ref}":
-            # Its drawing was approved for the UNESCO record before the place joined a set.
-            # The set points at that key, and the reviewed record stays as it was.
-            mapped_slug = None
         if mapped_slug is not None:
             c = curated[mapped_slug]
             art_key = c["illustration_key"] or f"sight-{mapped_slug}"
@@ -1013,9 +1015,7 @@ def load_canonical_places(root: pathlib.Path) -> tuple[list[PlaceRecord], dict[s
             )
         )
 
-    # A place that kept its UNESCO key needs no alias.
-    aliased = {slug: ref for slug, ref in slug_to_ref.items() if existing_illustration_keys.get(slug) != f"unesco-{ref}"}
-    return places, existing_illustration_keys, aliased
+    return places, existing_illustration_keys, slug_to_ref
 
 
 # Exact, owner-reviewed pre-release catalogue identity corrections. The

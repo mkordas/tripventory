@@ -30,7 +30,8 @@ class AtlasBasemapRenderTest {
         val camera = MapCameraState(GeoPoint(lat, lon), zoom)
         val pixels = IntSize((width * density).toInt(), (height * density).toInt())
         camera.updateViewport(pixels, density)
-        val scene = ImageComposeScene(pixels.width, pixels.height, Density(density)) {
+        val thread = OneThread()
+        val scene = ImageComposeScene(pixels.width, pixels.height, Density(density), coroutineContext = thread) {
             TripventoryTheme {
                 CompositionLocalProvider(LocalUiStrings provides UiStrings(UiLanguages.fromTag(language))) {
                     AtlasBasemap(camera, visitedCountryKeys = countries, visitedPlaceIds = visited, modifier = Modifier.size(width.dp, height.dp))
@@ -42,7 +43,8 @@ class AtlasBasemapRenderTest {
             var calm = 0
             var last: ByteArray? = null
             // Tiles are read in the background: render until nothing new has appeared for a while.
-            while (calm < 12 && time < 400) {
+            while (calm < 20 && time < 600) {
+                thread.run()
                 val bytes = scene.render(time++ * 16_000_000L).toComposeImageBitmap().toPixelMap().buffer.contentHashCode().toString().encodeToByteArray()
                 calm = if (last.contentEquals(bytes)) calm + 1 else 0
                 last = bytes

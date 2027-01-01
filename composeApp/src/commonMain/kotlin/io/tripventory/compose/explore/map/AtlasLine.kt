@@ -12,16 +12,16 @@ import kotlin.math.sqrt
  */
 internal class AtlasPart(private val runs: List<IntArray>, private val closed: Boolean) {
     val box: Rect = boxOf(runs)
-    private var drawn: Path? = null
-    private var drawnAt = -1
+    /** One value, so that the painter in the background and the screen never see a path with the wrong detail. */
+    private var drawn: Pair<Int, Path>? = null
 
     /** The path without points that are closer than [detail] to the one before. */
     fun path(detail: Int): Path {
-        drawn?.let { if (drawnAt == detail) return it }
+        drawn?.let { (at, path) -> if (at == detail) return path }
         return Path().apply {
             fillType = PathFillType.EvenOdd
             for (run in runs) trace(thinned(run, detail), closed)
-        }.also { drawn = it; drawnAt = detail }
+        }.also { drawn = detail to it }
     }
 }
 

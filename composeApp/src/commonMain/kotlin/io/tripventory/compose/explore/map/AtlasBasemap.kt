@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -33,7 +32,7 @@ import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.map.worldCopiesFor
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -196,20 +195,16 @@ fun AtlasBasemap(
     val labelMeasurer = rememberTextMeasurer(cacheSize = 192)
     val scope = rememberCoroutineScope()
     val store = remember { AtlasStore(scope) }
-    DisposableEffect(store) { onDispose { store.close() } }
+    val sheet = remember { AtlasSheet(store) }
+    DisposableEffect(store) { onDispose { sheet.clear(); store.close() } }
     if (!labelsOnly) {
         // A browser fetches the tiles. When the connection returns it asks again for those it missed.
         val disconnected by OfflineMode.disconnected.collectAsState()
-        LaunchedEffect(store, camera, disconnected) {
-            snapshotFlow {
-                val size = camera.viewportSize
-                val plan = atlasPlan(camera)
-                plan.kinds().flatMapTo(LinkedHashSet()) { kind -> visibleAtlasTiles(camera, kind, size.width.toFloat(), size.height.toFloat()).map { it.first } }
-                    .apply { add(AtlasKey(AtlasKind.WORLD_1, 0, 0)) } // always there to stand in
-            }.distinctUntilChanged().collect { store.request(it) }
-        }
-        LaunchedEffect(store, disconnected) { store.loadLabels() }
-        LaunchedEffect(store, visitedPlaceIds.isEmpty(), disconnected) { if (visitedPlaceIds.isNotEmpty()) store.loadWaters() }
+        val overlay = AtlasOverlay(visibleRings, visitedCountryKeys, store.waters, visitedPlaceIds, camera.density)
+        LaunchedEffect(sheet, camera) { sheet.followZoom(camera) }
+        LaunchedEffect(sheet, camera, overlay, disconnected) { sheet.paint(camera, overlay) }
+        LaunchedEffect(store, disconnected) { retryUntil { store.loadLabels(); store.labels.isNotEmpty() } }
+        LaunchedEffect(store, visitedPlaceIds.isEmpty(), disconnected) { if (visitedPlaceIds.isNotEmpty()) retryUntil { store.loadWaters(); store.waters.isNotEmpty() } }
     }
 
     Canvas(modifier = modifier) {
@@ -217,14 +212,15 @@ fun AtlasBasemap(
         val frame = AtlasFrame(camera, size.width, size.height)
         val plan = atlasPlan(camera)
         val copies = visibleWorldCopies(camera, size.width)
-        val painted = !labelsOnly && store.picture(AtlasKey(AtlasKind.WORLD_1, 0, 0)) != null
+        val painted = !labelsOnly && store.painted
         if (painted) {
-            drawAtlasGround(frame, store, plan) {
-                drawVisitedCountries(frame, geometry, visitedCountryKeys, copies, onLand = plan.near)
+            with(sheet) {
+                drawSheet(frame, camera.covered) {
+                    drawAtlasGround(frame, store, AtlasPlan(AtlasKind.WORLD_2, near = false, lines = null, points = false)) {
+                        drawVisitedCountries(frame, geometry, visitedCountryKeys, copies, onLand = false)
+                    }
+                }
             }
-            drawAtlasGrid(frame, copies)
-            plan.lines?.let { drawAtlasLines(frame, store, it) }
-            drawVisitedWaters(frame, store.waters, visitedPlaceIds, copies)
         } else if (!labelsOnly) drawAtlasBasemap(
             camera = camera,
             geometry = geometry,
@@ -259,13 +255,21 @@ fun AtlasBasemap(
     }
 }
 
+/** A server may fail while the browser is online. Two more tries come later; after that the next start of the map has to do. */
+private suspend fun retryUntil(done: suspend () -> Boolean) {
+    repeat(3) {
+        if (done()) return
+        delay(15_000)
+    }
+}
+
 private fun atlasPlan(camera: MapCameraState) = AtlasPlan.of(camera.zoom, camera.density, camera.worldSizePx, camera.covered)
 
 /**
  * Colour over the visited countries. [onLand] keeps it on land that is already drawn, so it ends at the detailed coast although
  * the country shapes are coarser.
  */
-private fun DrawScope.drawVisitedCountries(
+internal fun DrawScope.drawVisitedCountries(
     frame: AtlasFrame, geometry: MercatorAtlasGeometry, visited: Set<String>, copies: List<Int>, onLand: Boolean,
 ) {
     if (visited.isEmpty()) return

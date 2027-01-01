@@ -54,6 +54,21 @@ class AtlasStoreTest {
         store.close()
     }
 
+    /** A large tablet shows more pictures than fit in memory. The whole world is what everything else falls back to. */
+    @Test
+    fun morePicturesThanMemoryNeverPushOutTheWholeWorld() = runTest {
+        val budget = ImageBudget(48L * 1024 * 1024)
+        val store = AtlasStore(this, { path -> folder.resolve(path).readBytes() }, budget)
+        val many = (0 until 4).flatMap { row -> (4 until 8).map { AtlasKey(AtlasKind.WORLD_8, it, row) } }
+        store.request(many)
+        waitFor { many.none(store::loading) && store.painted }
+        assertTrue(store.painted)
+        assertTrue(budget.used <= budget.limit)
+        assertTrue(store.room * 4L * 1024 * 1024 < budget.limit)
+        store.close()
+        assertEquals(0, budget.used)
+    }
+
     /** Decoding runs outside the virtual clock of the test. */
     private suspend fun waitFor(done: () -> Boolean) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
         withTimeout(10_000) { while (!done()) kotlinx.coroutines.delay(10) }

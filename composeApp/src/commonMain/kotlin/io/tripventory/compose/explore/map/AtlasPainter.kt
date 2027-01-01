@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import io.tripventory.compose.flight.journey.buildUnitAircraftPath
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.round
@@ -93,24 +94,28 @@ internal val WaterTone.calm: Color
 internal val WaterTone.lit: Color get() = lerp(ink, Color(0xFFF6F8F4), 0.38f)
 
 /** Where the world lies on the screen in this frame. Places are kept in Double until the last step, so high zooms do not shake. */
-internal class AtlasFrame(val camera: MapCameraState, val width: Float, val height: Float) {
-    val world: Double = camera.worldSizePx
-    val zoom: Double = camera.zoom
-    private val left = MapCameraState.lonToMercatorX(camera.center.lon) * world - width / 2.0
-    private val top = MapCameraState.latToMercatorY(camera.center.lat) * world - height / 2.0
+internal class AtlasFrame(val world: Double, val zoom: Double, val left: Double, val top: Double, val width: Float, val height: Float) {
+    constructor(camera: MapCameraState, width: Float = camera.viewportSize.width.toFloat(), height: Float = camera.viewportSize.height.toFloat()) : this(
+        camera.worldSizePx, camera.zoom,
+        MapCameraState.lonToMercatorX(camera.center.lon) * camera.worldSizePx - width / 2.0,
+        MapCameraState.latToMercatorY(camera.center.lat) * camera.worldSizePx - height / 2.0, width, height,
+    )
 
     /** Metres on the ground under one dp in the middle of the view. */
-    fun metresPerDp(density: Float): Double = EQUATOR_M * cos(camera.center.lat * PI / 180) * density / world
+    fun metresPerDp(density: Float): Double = EQUATOR_M * cos(MapCameraState.mercatorYToLat(((top + height / 2) / world).coerceIn(0.0, 1.0)) * PI / 180) * density / world
 
     fun x(unit: Double, copy: Int): Float = ((unit + copy) * world - left).toFloat()
     fun y(unit: Double): Float = (unit * world - top).toFloat()
     fun side(key: AtlasKey): Float = (world / key.kind.grid).toFloat()
     fun origin(key: AtlasKey, copy: Int) = Offset(x(key.column.toDouble() / key.kind.grid, copy), y(key.row.toDouble() / key.kind.grid))
-    fun tiles(kind: AtlasKind): List<Pair<AtlasKey, Int>> = visibleAtlasTiles(camera, kind, width, height)
+    fun tiles(kind: AtlasKind): List<Pair<AtlasKey, Int>> = visibleAtlasTiles(world, left, top, kind, width, height)
+
+    /** Copies of the world in this frame, 0 for the one with longitudes from -180 to 180. */
+    fun copies(): List<Int> = (floor(left / world).toInt()..floor((left + width) / world).toInt()).toList()
 }
 
 /** Draws the tile, or the matching part of a coarser one that is already there. Edges fall on whole pixels, so tiles leave no seams. */
-private fun DrawScope.drawPicture(frame: AtlasFrame, store: AtlasStore, key: AtlasKey, copy: Int, blend: BlendMode, standIns: List<AtlasKind>) {
+private fun DrawScope.drawPicture(frame: AtlasFrame, store: AtlasTiles, key: AtlasKey, copy: Int, blend: BlendMode, standIns: List<AtlasKind>) {
     if (store.absent(key) && key.kind == AtlasKind.LAND) return
     var image: ImageBitmap? = store.picture(key)
     var part = Rect(0f, 0f, 1f, 1f)
@@ -176,7 +181,7 @@ private inline fun DrawScope.inTile(frame: AtlasFrame, key: AtlasKey, copy: Int,
 private fun pen(width: Float, wide: Boolean = false) =
     if (wide) Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round) else Stroke(width, cap = StrokeCap.Butt, join = StrokeJoin.Bevel)
 
-internal fun DrawScope.drawAtlasGround(frame: AtlasFrame, store: AtlasStore, plan: AtlasPlan, tint: DrawScope.() -> Unit) {
+internal fun DrawScope.drawAtlasGround(frame: AtlasFrame, store: AtlasTiles, plan: AtlasPlan, tint: DrawScope.() -> Unit) {
     drawRect(AtlasInk.sea)
     val worlds = AtlasKind.entries.filter { it.picture && it != AtlasKind.SEA && it != AtlasKind.LAND }.reversed()
     val coasts = if (plan.near) frame.tiles(AtlasKind.LINES_NEAR) else emptyList()
@@ -243,7 +248,7 @@ internal fun riverWidth(widthM: Float, zoom: Double, metresPerDp: Double): Float
 internal fun showsLake(rank: Int, zoom: Double): Boolean = rank <= (zoom - 0.6) * 1.5
 internal fun showsRoad(rank: Int, zoom: Double): Boolean = zoom >= when (rank) { 0 -> 5.2; 1 -> 6.4; else -> 7.4 }
 
-internal fun DrawScope.drawAtlasLines(frame: AtlasFrame, store: AtlasStore, kind: AtlasKind) {
+internal fun DrawScope.drawAtlasLines(frame: AtlasFrame, store: AtlasTiles, kind: AtlasKind) {
     val zoom = frame.zoom
     val px = density
     val tiles = frame.tiles(kind).mapNotNull { (key, copy) -> store.lines(key)?.let { Triple(key, copy, it) } }
@@ -504,11 +509,11 @@ internal fun DrawScope.drawAtlasGrid(frame: AtlasFrame, copies: List<Int>) {
     val width = 0.7.dp.toPx()
     for (lat in -75..75 step 15) {
         val y = frame.y(MapCameraState.latToMercatorY(lat.toDouble()))
-        if (y in 0f..size.height) drawLine(AtlasInk.grid, Offset(0f, y), Offset(size.width, y), width, alpha = if (lat == 0) 1f else fade)
+        if (y in -width..size.height + width) drawLine(AtlasInk.grid, Offset(0f, y), Offset(size.width, y), width, alpha = if (lat == 0) 1f else fade)
     }
     for (copy in copies) for (lon in -180 until 180 step 15) {
         val x = frame.x(MapCameraState.lonToMercatorX(lon.toDouble()), copy)
-        if (x in 0f..size.width) drawLine(AtlasInk.grid, Offset(x, 0f), Offset(x, size.height), width, alpha = fade)
+        if (x in -width..size.width + width) drawLine(AtlasInk.grid, Offset(x, 0f), Offset(x, size.height), width, alpha = fade)
     }
 }
 

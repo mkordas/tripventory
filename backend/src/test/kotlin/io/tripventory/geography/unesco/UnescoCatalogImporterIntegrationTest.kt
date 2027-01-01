@@ -210,6 +210,23 @@ class UnescoCatalogImporterIntegrationTest {
     }
 
     @Test
+    @Transactional
+    fun `a visited UNESCO lake that also joined a lake set keeps its visits and the edition stays available`() {
+        for ((slug, ref) in listOf("lake-baikal" to "754", "west-lake" to "1334")) {
+            val property = UnescoCatalogLoader.entityId(ref)
+            val user = UUID.randomUUID()
+            jdbc.update("INSERT INTO app_user(id) VALUES (?)", user)
+            jdbc.update("INSERT INTO place_want_revision(user_id, geo_entity_id, revision) VALUES (?, ?, 1)", user, property)
+            importer.importCatalog()
+            setSync.sync()
+            assertEquals(ref, jdbc.queryForObject("SELECT unesco_ref FROM place_detail WHERE geo_entity_id = ?", String::class.java, property))
+            assertEquals("ACTIVE", jdbc.queryForObject("SELECT lifecycle_status FROM geo_entity WHERE id = ?", String::class.java, property))
+            assertTrue(curatedId(slug) != property)
+            assertTrue(sightRepository.unescoEditionAvailable(), "one reference to $slug must not close the edition for everybody")
+        }
+    }
+
+    @Test
     fun `the WORLD_UNESCO set lists every active property once and is idempotent`() {
         importer.importCatalog()
         val size = setSync.sync()
