@@ -38,7 +38,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 26 | TV-862 | unesco-cultural/18 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-862.md) |
 | 27 | TV-863 | unesco-natural/01 | 38 | 38 | 38 | 38 | 0 | [Awaiting owner review](../../implementation/status/TV-863.md) |
 | 28 | TV-864 | unesco-natural/02 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-864.md) |
-| 29 | TV-865 | unesco-natural/03 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-865.md) |
+| 29 | TV-865 | unesco-natural/03 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-865.md) |
 | 30 | TV-866 | unesco-natural/04 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 31 | TV-867 | unesco-natural/05 | 38 | 3 | 3 | 3 | 3 | Pending |
 | 32 | TV-868 | unesco-natural/06 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -459,4 +459,11 @@ Kept the golden Victoria Falls drawing unchanged. Revised the Wadi Wurayah drago
 
 ## TV-865
 
-Preparing 40 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/d1a6cc103eb7c9252c8ca6abe327947962747068) adds 40 drawings with 89 source citations. Queued for combined G5 review.
+
+- [app](29/app.png) · [comparison-1](29/comparison-1.png) · [comparison-2](29/comparison-2.png) · [comparison-3](29/comparison-3.png) · [dark-1](29/dark-1.png) · [dark-2](29/dark-2.png) · [dark-3](29/dark-3.png) · [detail](29/detail.png) · [map](29/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-natural/03) cover 41 blind answers. The first reviewer matched 39 of 40 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-natural/03/contact-sheet.png) has SHA-256 `899cccdf9fa4cf0266a22cba8e91d96c46c754bb4445f9a7720d1adcae478404`. The preview uses 49,008 bytes plus a 918-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 1037 keys and opens 127 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv865-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Reworked Komodo's grey hide and forked tongue. Restored habitat detail at marker size for six sites and corrected the flamingo bills and Phoenix Islands reef fish markings. A first blind miss for Western Tien-Shan led to larger juniper clusters against a sloping meadow. Both attempts remain recorded. Verified the previous 28 shards and captured JVM maps and details for Lorentz, Kaziranga, Lut and Shirakami-Sanchi. Only positions 01–16 enter G5-02.
