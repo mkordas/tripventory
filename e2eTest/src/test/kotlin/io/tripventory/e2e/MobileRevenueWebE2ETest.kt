@@ -75,6 +75,22 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
         assertThat(ledger).containsText("MOBIMATTER")
         assertThat(ledger).containsText("5.00")
         assertThat(ledger).containsText("-PLN")
+        page.locator("#cohort summary").click()
+        val rates = page.locator("#rates")
+        assertThat(rates).containsText("eligible trips   —")
+        for ((key, value) in mapOf("eligible" to "200", "impressions" to "100", "clicks" to "10",
+            "orders" to "2", "unit" to "PLN", "approved" to "800", "reversed" to "300")) {
+            page.locator("#figures [name=$key]").fill(value)
+        }
+        assertThat(rates).containsText("PLN 25.00")
+        assertThat(rates).containsText("PLN 0.5000")
+        assertThat(rates).containsText("10.00%")
+        assertThat(rates).containsText("20.00%")
+        page.locator("#figures select").selectOption("visits")
+        assertThat(rates).containsText("eligible visits")
+        page.locator("#figures button").click()
+        assertThat(rates).containsText("eligible trips   —")
+        page.locator("#cohort summary").click()
         page.evaluate("window.scrollTo(0,0)")
         check(ledger.evaluate("e => e.scrollWidth <= e.clientWidth") == true)
     }

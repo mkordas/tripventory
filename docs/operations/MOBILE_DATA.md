@@ -1,5 +1,9 @@
 # Mobile data in Tripventory
 
+## Campaign performance
+
+In Affiliate Revenue expand Campaign performance. Use one programme, currency, channel, placement, territory and period at a time after the partner attribution and correction windows close. Record eligibility before exposure. Keep public visits separate from trips. Enter gross approved commission and positive reversals in minor units. Zero means measured zero. Leave missing counts or adjustments blank. The calculator does not infer a campaign from unattributed settlement, collect visitor data or persist the inputs. A trusted source of cohort totals is still required.
+
 ## What works locally
 
 Open `#/country/ISL`, scroll to Mobile data and choose Polish SIM. Switch to an onboard network. Return to the land network and check the arrival view. A counted flight landing today or yesterday in local time can also show the panel. Onboard status only lives in memory. The SIM country and alternative tariff flag use the account-partitioned local cache. Reset removes the selection. Balances, device answers, dates and manual stops stay in memory. Confirm the network after leaving a ferry or aircraft. A country checklist entry uses the existing account endpoint. It records preparation for that country, without verifying a purchase or installation.
@@ -82,21 +86,17 @@ Set Spring properties through backend environment variables. Use comma-separated
 | TRIPVENTORY_MOBILE_PRICES | `AIRALO.PL.WEB/TEST` only with exact retail rights |
 | TRIPVENTORY_MOBILE_BLOCK | Any of `PL`, `WEB`, `ANDROID`, `IOS`, `AIRALO`, `MOBIMATTER`, `AIRALO/TEST`, `SABA` |
 
-Approve the **entire row** against a separate record containing the market, channel, exact SKU and islands, voucher terms, price if authorized, evidence date, URL and expirations. Never generate approvals from an unreviewed feed. On the trusted review workstation use the following command on the independently verified CSV. A single change to any field, including the evidence reference or expiry date, requires another approval. Keep the resulting pins separate from the writable publication directory.
+Approve the **entire row** against a separate record containing the market, channel, exact SKU and islands, voucher terms, price if authorized, evidence date, URL and expirations. Never generate approvals from an unreviewed feed. On a private workstation prepare an independent review CSV from the contract and evidence, with the same 16 columns followed by `reviewRef,linkApproved,priceApproved,repeatApproved`. Use a nonsecret record ID and explicit yes/no decisions for that partner, SKU and channel. For example, append `,EXAMPLE,yes,no,no` for an approved link without price or repeat rights after removing all quote fields in both files. Never auto-fill decisions from a supplier feed. Link approval requires the comparison and consent conditions above.
 
 ```sh
-python3 - approved.csv <<'PYTHON'
-import csv, hashlib, sys
-with open(sys.argv[1], encoding="utf-8-sig", newline="") as source:
-    rows = csv.reader(source)
-    next(rows)
-    for row in rows:
-        assert len(row) == 16 and not any("\0" in field for field in row)
-        print(hashlib.sha256("\0".join(row).encode()).hexdigest())
-PYTHON
+umask 077
+python3 scripts/test_mobile_approvals.py
+python3 scripts/mobile_approvals.py /private/candidate.csv /private/review.csv /private/controls.env
 ```
 
-Obtain a pin from the independently approved URL with `printf %s "$APPROVED_URL" | sha256sum`. Do not use a URL from an unverified supplier import. A changed signature requires reapproval. Configure the approval lists first. With catalogue-write scope, send a JSON object with `csvText` to `POST /api/v1/admin/reference/mobile-offers/preview`. Inspect additions, removals, changed entries and price permissions. This operation never publishes a file. Use a staging deployment and check `GET /api/v1/admin/reference/mobile-offers`. Only after approval, switch the file and enable the server configuration. Restart all replicas for environment changes. For file-only updates, stage a complete file on the same filesystem and atomically rename it over the configured path. The existing Spring scheduler reads at most 1,000,001 bytes on each enabled replica, first at startup and then 60 seconds after each check. It makes no supplier requests. A missing, oversized or malformed file clears the live snapshot on that replica at the next check. Inspect the admin response for INVALID, a missing or stalled lastCheckEpochSeconds when enabled, and unexpected channel counts. Restore the last reviewed file by atomic rename. Restart only if approval lists also changed. Block SABA to suppress every affected SKU, including regional products. Block lists are read at startup. Previously opened sheets may still display an offer. Each outbound action rechecks the full product against the server using `verify=true`. This reads the mounted file independently of the periodic snapshot. A changed product, expired price, missing record, offline mode or timeout cancels the action. The partner receives no request during verification.
+The offline check compares every field, including the original URL bytes, evidence references and exclusive deadlines (use UTC seconds ending in Z). It writes a new disabled configuration, without URLs or access credentials. Keep this file separate from the publication directory. The tool cannot verify contracts or authenticate a reviewer. Backend preview is still required for final URI, currency and staging checks. Every change requires fresh approval. Tests use synthetic data with a fixed clock.
+
+Configure the approval lists first. With catalogue-write scope, send a JSON object with `csvText` to `POST /api/v1/admin/reference/mobile-offers/preview`. Inspect additions, removals, changed entries and price permissions. This operation never publishes a file. Use a staging deployment and check `GET /api/v1/admin/reference/mobile-offers`. Only after approval, switch the file and enable the server configuration. Restart all replicas for environment changes. For file-only updates, stage a complete file on the same filesystem and atomically rename it over the configured path. The existing Spring scheduler reads at most 1,000,001 bytes on each enabled replica, first at startup and then 60 seconds after each check. It makes no supplier requests. A missing, oversized or malformed file clears the live snapshot on that replica at the next check. Inspect the admin response for INVALID, a missing or stalled lastCheckEpochSeconds when enabled, and unexpected channel counts. Restore the last reviewed file by atomic rename. Restart only if approval lists also changed. Block SABA to suppress every affected SKU, including regional products. Block lists are read at startup. Previously opened sheets may still display an offer. Each outbound action rechecks the full product against the server using `verify=true`. This reads the mounted file independently of the periodic snapshot. A changed product, expired price, missing record, offline mode or timeout cancels the action. The partner receives no request during verification.
 
 ### Administration
 

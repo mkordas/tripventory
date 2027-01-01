@@ -21,6 +21,11 @@ class ApprovedOffersTest {
         setOf(proof(approved), proof(other)),
     ).single().offer
 
+    @Test fun offlineReviewMatchesBackend() {
+        assertEquals("bfb38881e38fcca615efecdeb02fc73c0d58c059df02b661b7a62180cf47b4fb", proof(row))
+        assertEquals("052e5328902a899683eca0b4d6f9e4001acca34d402c920e1fe5f4a4c37eac82", pin(url))
+    }
+
     @Test fun repeatAndPricePermissionsRequireExactChannelAndProduct() {
         for (source in listOf(row, other)) for (channel in listOf("WEB", "ANDROID", "IOS")) {
             val candidate = source.replace(",WEB,", ",$channel,")
