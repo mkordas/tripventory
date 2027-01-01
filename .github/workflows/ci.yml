@@ -423,7 +423,7 @@ jobs:
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         with:
           name: approved-production-place-art
-          path: build/place-art/review/production.png
+          path: build/place-art/review/production*.png
           if-no-files-found: error
           retention-days: 14
       # A stale review is precisely when reviewers need fresh renders. Keep validation
