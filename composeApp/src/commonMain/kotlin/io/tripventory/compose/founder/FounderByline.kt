@@ -13,6 +13,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import io.tripventory.compose.cancellableRunCatching
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +62,11 @@ internal fun FounderByline(modifier: Modifier = Modifier) {
 private fun FounderAuthorSheet(onDismiss: () -> Unit) {
     val strings = LocalUiStrings.current
     val founder = LocalFounder.current
+    // Resolve only when the sheet opens. Never offer a destination that was withdrawn or never published.
+    var available by remember(founder) { mutableStateOf(false) }
+    LaunchedEffect(founder) {
+        if (founder != null) available = cancellableRunCatching { founder.api.profile() }.isSuccess
+    }
     // The app-wide SelectionContainer must never register text inside a dialog.
     DisableSelection {
         AlertDialog(
@@ -76,7 +83,7 @@ private fun FounderAuthorSheet(onDismiss: () -> Unit) {
                 }
             },
             confirmButton = {
-                if (founder != null) TextButton(onClick = { onDismiss(); founder.navigate(AppRoute.Founder()) }, modifier = Modifier.testTag("founder-author-profile")) {
+                if (founder != null && available) TextButton(onClick = { onDismiss(); founder.navigate(AppRoute.Founder()) }, modifier = Modifier.testTag("founder-author-profile")) {
                     Text(strings.text(UiTextFounder.MEET))
                 }
             },

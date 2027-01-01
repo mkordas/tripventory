@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1619",
+    "svgSha256": "5b44de617479690ce7aeb87e14a260cf71d18b90840048d2f3d01983d193241e",
+    "placeSha256": "713db0c9823a906d60e223489a303b5da060cd4c6636b08a3f074ab135477188",
+    "briefSha256": "2bf3df13d443ec49a89f2c9e92d1c9ca75e41bc19b7d18020c3ff18bf4a3bd7a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "699445a2c0f27075633a9acdfddc8d401cce95a098ab350126dbf7847261fc24",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8372093023255814,
+        "nearestArtKey": "sight-vatnajokull",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low circular masonry wellhead",
+            "deep stone-lined shaft",
+            "rocky desert setting"
+        ],
+        "notes": "A low ring of ochre masonry surrounds a dark shaft with exposed inner courses and a glint of water. Loose rocks edge the dry ground.",
+        "inputBinding": [
+            "5b44de617479690ce7aeb87e14a260cf71d18b90840048d2f3d01983d193241e",
+            "713db0c9823a906d60e223489a303b5da060cd4c6636b08a3f074ab135477188",
+            "2bf3df13d443ec49a89f2c9e92d1c9ca75e41bc19b7d18020c3ff18bf4a3bd7a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "699445a2c0f27075633a9acdfddc8d401cce95a098ab350126dbf7847261fc24",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "thick rectangular perimeter with a broken end",
+                    "single slender minaret with a dark projecting balcony",
+                    "stacked projecting wooden roshan bays",
+                    "stepped mudbrick palace walls with scooped crests",
+                    "low circular masonry wellhead"
+                ],
+                "selectedCandidate": "low circular masonry wellhead",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "low circular masonry wellhead",
+                "inputBinding": [
+                    "5b44de617479690ce7aeb87e14a260cf71d18b90840048d2f3d01983d193241e",
+                    "713db0c9823a906d60e223489a303b5da060cd4c6636b08a3f074ab135477188",
+                    "2bf3df13d443ec49a89f2c9e92d1c9ca75e41bc19b7d18020c3ff18bf4a3bd7a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "699445a2c0f27075633a9acdfddc8d401cce95a098ab350126dbf7847261fc24",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "15db6645817dd33f0b0a4e71ea41485ba65f91ea1150de52a5ee7a87c811bf01"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-366",
+    "svgSha256": "53368e2399e204725d5c3adfa2a941e07b057059d65795c0b9a5afd9c57f74db",
+    "placeSha256": "c03c26e2ba2f57873d5bf48fc76adcaa59a7c896d1493c5080f1096116ac7834",
+    "briefSha256": "b008d7e36f260ae7f86b7de0091051d1ee7b0dc2a2b3da8565a372dc32f6e796",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "da73203840cfa7b1b6c23015b2524781e891051292d4dad26944c593c0acd8f2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.845213849287169,
+        "nearestArtKey": "unesco-874",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long earthen wall with repeated stepped wave relief",
+            "parallel grooves across the wall",
+            "narrow sandy walkway"
+        ],
+        "notes": "Repeated stepped waves interrupt parallel grooves on the long earth-toned wall. A narrow sandy path follows its base.",
+        "inputBinding": [
+            "53368e2399e204725d5c3adfa2a941e07b057059d65795c0b9a5afd9c57f74db",
+            "c03c26e2ba2f57873d5bf48fc76adcaa59a7c896d1493c5080f1096116ac7834",
+            "b008d7e36f260ae7f86b7de0091051d1ee7b0dc2a2b3da8565a372dc32f6e796",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "da73203840cfa7b1b6c23015b2524781e891051292d4dad26944c593c0acd8f2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Chan Chan Archaeological Zone",
+                    "Sacred City of Caral-Supe",
+                    "Chankillo Archaeoastronomical Complex",
+                    "Río Abiseo National Park",
+                    "Chavin (Archaeological Site)"
+                ],
+                "selectedCandidate": "Chan Chan Archaeological Zone",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Chan Chan Archaeological Zone",
+                "inputBinding": [
+                    "53368e2399e204725d5c3adfa2a941e07b057059d65795c0b9a5afd9c57f74db",
+                    "c03c26e2ba2f57873d5bf48fc76adcaa59a7c896d1493c5080f1096116ac7834",
+                    "b008d7e36f260ae7f86b7de0091051d1ee7b0dc2a2b3da8565a372dc32f6e796",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "da73203840cfa7b1b6c23015b2524781e891051292d4dad26944c593c0acd8f2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0f8e70f69eb2153d7da5c478e764a2e05e3b0e214ec725d22588475ae48dfee3"
+            }
+        ]
+    }
+}

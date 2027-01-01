@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-865",
+    "svgSha256": "3b60b2e85777a14c6da2d48f5daba5832c19748739dc9a7a770b21e53d1f8dc6",
+    "placeSha256": "350f01d7ebbf6b8a2bae3014bb4ebac6df046b0b0f60caa13de1e77c7dec15c6",
+    "briefSha256": "61833c1e10f82f389a67c2f97da5b3966d2e70ee6037f3ec645adcd9dea80dce",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "398c0cb2b3223dd73d6b315aa0f6d3a715cb546cb8eb3d445553fee4ade4c3ec",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8337236533957846,
+        "nearestArtKey": "unesco-1222",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "narrow adjoining ochre and pale townhouses",
+            "dark rusticated Black House with pinnacled parapet",
+            "three window bays and arched street openings"
+        ],
+        "notes": "The dark three-bay house has broken masonry bands, parapet pinnacles and three arched street openings among adjoining narrow ochre and lighter facades.",
+        "inputBinding": [
+            "3b60b2e85777a14c6da2d48f5daba5832c19748739dc9a7a770b21e53d1f8dc6",
+            "350f01d7ebbf6b8a2bae3014bb4ebac6df046b0b0f60caa13de1e77c7dec15c6",
+            "61833c1e10f82f389a67c2f97da5b3966d2e70ee6037f3ec645adcd9dea80dce",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "398c0cb2b3223dd73d6b315aa0f6d3a715cb546cb8eb3d445553fee4ade4c3ec",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stepped brick crown above three entrance arches",
+                    "square central timber volume with stepped pyramidal cap",
+                    "tall central gold cupola among green domes with gold tips",
+                    "broad stone staircase narrowing sharply uphill",
+                    "narrow adjoining ochre and pale townhouses"
+                ],
+                "selectedCandidate": "narrow adjoining ochre and pale townhouses",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "narrow adjoining ochre and pale townhouses",
+                "inputBinding": [
+                    "3b60b2e85777a14c6da2d48f5daba5832c19748739dc9a7a770b21e53d1f8dc6",
+                    "350f01d7ebbf6b8a2bae3014bb4ebac6df046b0b0f60caa13de1e77c7dec15c6",
+                    "61833c1e10f82f389a67c2f97da5b3966d2e70ee6037f3ec645adcd9dea80dce",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "398c0cb2b3223dd73d6b315aa0f6d3a715cb546cb8eb3d445553fee4ade4c3ec",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3eceee5eb20d20b3f9f76ef35da7dae06364e8b9722c843c7be9ec84a24488f3"
+            }
+        ]
+    }
+}

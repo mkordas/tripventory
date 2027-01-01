@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-triglav",
+  "placeSha256": "30607c52345fcd2487b2c98899fbe4311a2fd4479c451987e1ae718d9d00173d",
+  "briefSha256": "21bb67cd8996dcba9f1c949767b115c58643203a370e011ffb9b5985e8e512bc",
+  "author": "Codex /root/peaks6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Triglav_%282710580029%29.jpg",
+      "title": "Triglav (2710580029).jpg",
+      "author": "Monitotxi from Barcelona",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Triglav (2710580029).jpg — Monitotxi from Barcelona, CC BY-SA 2.0",
+      "features": [
+        "cylindrical summit shelter",
+        "conical roof with pennant",
+        "rocky summit above distant ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:AljazevStolp3039.jpg",
+      "title": "AljazevStolp3039.jpg",
+      "author": "Made by Anton Belec (1857-1940) according to the plan by Jakob Aljaž (1845-1927). Photo: David Edgar",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "AljazevStolp3039.jpg — Made by Anton Belec (1857-1940) according to the plan by Jakob Aljaž (1845-1927). Photo: David Edgar, CC BY-SA 3.0",
+      "features": [
+        "cylindrical summit shelter",
+        "conical roof with pennant",
+        "rocky summit above distant ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Triglav.jpg",
+      "title": "Triglav.jpg",
+      "author": "Andrej Jakobčič",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Triglav.jpg — Andrej Jakobčič, CC BY-SA 3.0",
+      "features": [
+        "rocky summit above distant ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

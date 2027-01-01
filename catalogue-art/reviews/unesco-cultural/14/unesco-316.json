@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-316",
+  "placeSha256": "3a88478340c77a2c2e46a86294149aed7ce4bb6487e04f4a8a24190959a5b700",
+  "briefSha256": "b6feff5bc2288eb5a55a0269b14bc92d2219a5e6404a6c4e027f35dcc5a7b540",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:FP_Burgos_Cathedral_2026_-_West_Fa%C3%A7ade.jpg",
+      "title": "FP Burgos Cathedral 2026 - West Façade.jpg",
+      "author": "Fernando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "FP Burgos Cathedral 2026 - West Façade.jpg — Fernando, CC BY-SA 4.0",
+      "features": [
+        "twin pierced stone spires on square towers",
+        "central rose beneath an open gallery",
+        "three pointed portal surrounds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:FP_Burgos_Cathedral_2026_-_West_Fa%C3%A7ade_at_Dawn.jpg",
+      "title": "FP Burgos Cathedral 2026 - West Façade at Dawn.jpg",
+      "author": "Fernando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "FP Burgos Cathedral 2026 - West Façade at Dawn.jpg — Fernando, CC BY-SA 4.0",
+      "features": [
+        "twin pierced stone spires on square towers",
+        "central rose beneath an open gallery",
+        "three pointed portal surrounds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fachada_de_la_Catedral_de_Burgos.jpg",
+      "title": "Fachada de la Catedral de Burgos.jpg",
+      "author": "Eduardo Elúa",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Fachada de la Catedral de Burgos.jpg — Eduardo Elúa, CC BY-SA 4.0",
+      "features": [
+        "twin pierced stone spires on square towers",
+        "central rose beneath an open gallery"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

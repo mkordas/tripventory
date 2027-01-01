@@ -9,6 +9,9 @@ import io.tripventory.publicweb.web.FounderHtml
 import io.tripventory.shared.api.AcceptFounderPackTextRequestDto
 import io.tripventory.shared.api.CheckFounderFactRequestDto
 import io.tripventory.shared.api.CreateFounderSubjectRequestDto
+import io.tripventory.founder.application.matchesFounderPrice
+import io.tripventory.shared.api.ExperienceMeasureUnit
+import io.tripventory.shared.api.ExperienceMeasurementDto
 import io.tripventory.shared.api.FounderFactDto
 import io.tripventory.shared.api.FounderMarkKind
 import io.tripventory.shared.api.FounderPackItemDto
@@ -82,6 +85,19 @@ class FounderEvidenceIntegrationTest : FounderIntegrationTestBase() {
     }
 
     @Test
+    fun `only the current exact price in the right currency can corroborate an observation`() {
+        val price = ExperienceMeasurementDto(ExperienceMeasureUnit.CURRENCY_MINOR, 850L, 850L, "EUR", 2)
+        val note = FounderFactDto("PARKING_PRICE", "", "8,50 EUR", "Gate", "2026-08-10", "2026-09-10")
+        assertTrue(matchesFounderPrice(note, price))
+        assertTrue(matchesFounderPrice(note.copy(value = "8.5 EUR"), price))
+        assertFalse(matchesFounderPrice(note.copy(scope = "Terminal B"), price))
+        assertFalse(matchesFounderPrice(note.copy(value = "8.50 USD"), price))
+        assertFalse(matchesFounderPrice(note.copy(value = "9 EUR"), price))
+        assertFalse(matchesFounderPrice(note.copy(value = "8.500 EUR"), price))
+        assertFalse(matchesFounderPrice(note, price.copy(maximum = 900L)))
+    }
+
+    @Test
     fun `a check follows the catalogue value and its own zone`() {
         val place = places[0]
         fun check(scope: String, value: String) = studio.checkFact(place, CheckFounderFactRequestDto(
@@ -94,7 +110,8 @@ class FounderEvidenceIntegrationTest : FounderIntegrationTestBase() {
         checkAt("Zone A", "€8"); checkAt("Zone B", "€5"); checkAt(" zone  a ", "€9")
         fun read() = at.public.place(place, "en").facts.associate { it.scope.trim().lowercase() to it.value }
         assertEquals(mapOf("zone a" to "€9", "zone b" to "€5"), read().mapKeys { it.key.replace(Regex("\\s+"), " ") }, "one value per zone, and zones stay apart")
-        assertTrue(at.public.place(place, "en").facts.all { it.verified })
+        assertTrue(at.public.place(place, "en").facts.none { it.verified }, "a version alone cannot verify either zone")
+        assertTrue(at.studio.place(place, "en").facts.none { it.fact.verified })
         catalogueValue = "price-b"
         assertTrue(read().isEmpty(), "a new price ends the old check")
         assertTrue(at.studio.place(place, "en").facts.all { it.outdated })

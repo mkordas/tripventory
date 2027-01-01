@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1444",
+  "placeSha256": "797579210af3fa4d863b91139d8438525122e7982f1fa94e7cc709035eceeb96",
+  "briefSha256": "462520c9084c819ba6c7dcca3c1ed4254242b205902a6d88cd494048458c4be7",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1444-003",
+    "rationale": "Bawbawgyi Stupa at Sri Ksetra (1444-003) — Bawbawgyi rises as one uninterrupted shaft over the low concentric courses."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20160810_Bawbawgyi_Pogoda_Sri_Ksetra_Pyay_Myanmar_9252.jpg",
+      "title": "20160810 Bawbawgyi Pogoda Sri Ksetra Pyay Myanmar 9252.jpg",
+      "author": "Jakub Hałun",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20160810 Bawbawgyi Pogoda Sri Ksetra Pyay Myanmar 9252.jpg — Jakub Hałun, CC BY-SA 4.0",
+      "features": [
+        "tall cylindrical brick stupa with a rounded shoulder",
+        "bright basal band above a stepped platform",
+        "fine summit spire"
+      ],
+      "representativeComponent": "Bawbawgyi Stupa at Sri Ksetra (1444-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1444-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bawbawgyi_Stupa.jpg",
+      "title": "Bawbawgyi Stupa.jpg",
+      "author": "Ninjastrikers",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bawbawgyi Stupa.jpg — Ninjastrikers, CC BY-SA 4.0",
+      "features": [
+        "tall cylindrical brick stupa with a rounded shoulder",
+        "bright basal band above a stepped platform",
+        "fine summit spire"
+      ],
+      "representativeComponent": "Bawbawgyi Stupa at Sri Ksetra (1444-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1444-003"
+    }
+  ]
+}

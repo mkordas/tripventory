@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-613",
+  "placeSha256": "917980aa3bcf583264496955721548d86de2a75301664b06acdf3ded297ab84d",
+  "briefSha256": "51adb07246861d4862786b2005668757a47d9381a8c909632797591641d938ea",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Leon_Viejo.jpg",
+      "title": "Leon Viejo.jpg",
+      "author": "Martin Kulldorff",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Leon Viejo.jpg — Martin Kulldorff, CC BY-SA 4.0",
+      "features": [
+        "low foundation walls around a chain of rooms",
+        "green grass within the foundations",
+        "overhanging tree canopy"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:NI_Leon_Viejo_0411_006_%2817232695176%29.jpg",
+      "title": "NI Leon Viejo 0411 006 (17232695176).jpg",
+      "author": "Diego Tirira from Quito, Ecuador",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "NI Leon Viejo 0411 006 (17232695176).jpg — Diego Tirira from Quito, Ecuador, CC BY-SA 2.0",
+      "features": [
+        "low foundation walls around a chain of rooms",
+        "green grass within the foundations"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

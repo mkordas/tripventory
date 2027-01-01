@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-pyramids-giza",
+  "placeSha256": "e477fac9962be7c4e38f135ab1a00cf8b061ff659f6c4ab4f623535012e604be",
+  "briefSha256": "eeb729b38d22b7f0917ffce3d200111065889afb94b8a9310bc5e05264a83fcc",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "86-002",
+    "rationale": "Giza group in Pyramid fields from Giza to Dahshur (86-002) — From this point the nearer small pyramid overlaps Khafre, with Khufu beyond."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg",
+      "title": "Pyramids of the Giza Necropolis.jpg",
+      "author": "KennyOMG",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pyramids of the Giza Necropolis.jpg — KennyOMG, CC BY-SA 4.0",
+      "features": [
+        "three overlapping main pyramids",
+        "surviving pale casing at the middle summit",
+        "low stepped subsidiary pyramids"
+      ],
+      "representativeComponent": "Giza group in Pyramid fields from Giza to Dahshur (86-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "86-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg",
+      "title": "All Gizah Pyramids.jpg",
+      "author": "Ricardo Liberato",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "All Gizah Pyramids.jpg — Ricardo Liberato, CC BY-SA 2.0",
+      "features": [
+        "three overlapping main pyramids",
+        "surviving pale casing at the middle summit",
+        "low stepped subsidiary pyramids"
+      ],
+      "representativeComponent": "Giza group in Pyramid fields from Giza to Dahshur (86-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "86-002"
+    }
+  ]
+}

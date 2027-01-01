@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-989",
+  "placeSha256": "f4513663f689bef82354627c154be7fd6e537c7581965a008198b1a6f4fa117b",
+  "briefSha256": "d5503f2a478c1937ceef2b25e0e9fef0ff5691a96a6e4239c74755009b62821f",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dolina-Pano-3.jpg",
+      "title": "Dolina-Pano-3.jpg",
+      "author": "Mario Modesto Mata",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dolina-Pano-3.jpg — Mario Modesto Mata, CC BY-SA 3.0",
+      "features": [
+        "red sediment face between pale rock shoulders",
+        "broad protective canopy",
+        "work platforms below the exposed strata"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gran_Dolina_2012_%28Sierra_de_Atapuerca%29.jpg",
+      "title": "Gran Dolina 2012 (Sierra de Atapuerca).jpg",
+      "author": "Mario Modesto Mata",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Gran Dolina 2012 (Sierra de Atapuerca).jpg — Mario Modesto Mata, CC BY-SA 2.0",
+      "features": [
+        "red sediment face between pale rock shoulders",
+        "work platforms below the exposed strata"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gran_Dolina_1.jpg",
+      "title": "Gran Dolina 1.jpg",
+      "author": "Thilo Parg",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gran Dolina 1.jpg — Thilo Parg, CC BY-SA 4.0",
+      "features": [
+        "broad protective canopy"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1720",
+  "placeSha256": "599d3626b28b26c2fce05cc4a48ad8059f71f67e835db7620f5a0dcd127554ae",
+  "briefSha256": "24cc95d5677893b6581f7e9f448b5f466b9c6f4f8f0ec259662ef5a89a0a8eee",
+  "author": "Codex /root/coast9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gede3.JPG",
+      "title": "Gede3.JPG",
+      "author": "Maclemo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gede3.JPG — Maclemo, CC BY-SA 3.0",
+      "features": [
+        "pointed arch in a rectangular frame",
+        "low roofless walls",
+        "surrounding trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Gede.jpg",
+      "title": "Great Mosque of Gede.jpg",
+      "author": "Mgiganteus",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Great Mosque of Gede.jpg — Mgiganteus, CC BY-SA 3.0",
+      "features": [
+        "low roofless walls",
+        "surrounding trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

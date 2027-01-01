@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1622",
+    "svgSha256": "990436c8a1d45fd317f311f873ec6a046501296b5b5ab63dd6a6fb6ea2812ae9",
+    "placeSha256": "90b070b83569a7d1071372e2d365f77b31693430c0e174d1c94918641687d238",
+    "briefSha256": "c2d0708292a109230c76b5b921198473431ec04d874ddfd3d88e4b32d381fec4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0fc40adea9746f32592a62ff6c86b1b7cbc4693d4f04fc0b22e705ff0d7e9054",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8162790697674419,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "blocky stone lion with projecting muzzle and paired forepaws",
+            "spiral curls across the shoulder",
+            "low excavated walls on dry ground"
+        ],
+        "notes": "The block lion projects its muzzle above two front paws. Pale curls mark the shoulder and low blockwork flanks the ochre ground, with the excavation context tightly cropped.",
+        "inputBinding": [
+            "990436c8a1d45fd317f311f873ec6a046501296b5b5ab63dd6a6fb6ea2812ae9",
+            "90b070b83569a7d1071372e2d365f77b31693430c0e174d1c94918641687d238",
+            "c2d0708292a109230c76b5b921198473431ec04d874ddfd3d88e4b32d381fec4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0fc40adea9746f32592a62ff6c86b1b7cbc4693d4f04fc0b22e705ff0d7e9054",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Nemrut Dağ",
+                    "Great Mosque and Hospital of Divriği",
+                    "Arslantepe Mound",
+                    "Göbekli Tepe",
+                    "Diyarbakır Fortress and Hevsel Gardens Cultural Landscape"
+                ],
+                "selectedCandidate": "Arslantepe Mound",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Arslantepe Mound",
+                "inputBinding": [
+                    "990436c8a1d45fd317f311f873ec6a046501296b5b5ab63dd6a6fb6ea2812ae9",
+                    "90b070b83569a7d1071372e2d365f77b31693430c0e174d1c94918641687d238",
+                    "c2d0708292a109230c76b5b921198473431ec04d874ddfd3d88e4b32d381fec4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0fc40adea9746f32592a62ff6c86b1b7cbc4693d4f04fc0b22e705ff0d7e9054",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7e4b7bca40d3672ebfa3884ef638cf5edbd671b51d42eb300fb37989a65e73d8"
+            }
+        ]
+    }
+}

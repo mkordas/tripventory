@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-hollywood-sign",
+  "placeSha256": "db3bf0e941908a4daafb32797e426e29bbbfe3610c6e69a297a3cf40becbf226",
+  "briefSha256": "680898ffa1400bc3fb649857ac3a1c78fb817bf7ad7ef6595d79178c80789d51",
+  "author": "Codex /root/south7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hollywood_sign_%288485145044%29.jpg",
+      "title": "Hollywood sign (8485145044).jpg",
+      "author": "Gnaphron",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Hollywood sign (8485145044).jpg — Gnaphron, CC BY-SA 2.0",
+      "features": [
+        "row of nine tall white block-letter structures",
+        "irregular stepped alignment",
+        "sloping scrub-covered hillside"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hollywood_sign_hill_view.jpg",
+      "title": "Hollywood sign hill view.jpg",
+      "author": "Caleb George (https://unsplash.com/seemoris)",
+      "licence": "CC0",
+      "attribution": "Hollywood sign hill view.jpg — Caleb George (https://unsplash.com/seemoris), CC0",
+      "features": [
+        "row of nine tall white block-letter structures",
+        "sloping scrub-covered hillside"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

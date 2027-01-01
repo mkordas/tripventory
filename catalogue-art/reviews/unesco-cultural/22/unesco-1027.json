@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1027",
+  "placeSha256": "5d3829dbdf94b8dcc00b802d2d53749ab881acdee630b99ee68154253a20f3fe",
+  "briefSha256": "8474fd2594e07563175dc1ea5a64f8cd99a1aba980dcf35e3d3a8658a11ad72b",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Falu_koppargruva_July_2017_01.jpg",
+      "title": "Falu koppargruva July 2017 01.jpg",
+      "author": "Arild Vågen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Falu koppargruva July 2017 01.jpg — Arild Vågen, CC BY-SA 4.0",
+      "features": [
+        "broad open excavation with rust-coloured rock walls",
+        "mine buildings perched on the lip",
+        "winding descent to a low pit floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stora_st%C3%B6ten_panorama_2010.jpg",
+      "title": "Stora stöten panorama 2010.jpg",
+      "author": "Holger.Ellgaard",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Stora stöten panorama 2010.jpg — Holger.Ellgaard, CC BY-SA 3.0",
+      "features": [
+        "broad open excavation with rust-coloured rock walls",
+        "mine buildings perched on the lip",
+        "winding descent to a low pit floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

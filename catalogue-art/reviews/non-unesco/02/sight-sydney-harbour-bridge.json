@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sydney-harbour-bridge",
+  "placeSha256": "13eef606b0a3161bd64028368cb8e207941ca0b9dab6b350c4819929ff5dd9d6",
+  "briefSha256": "f83bdf8cc8827096de31372eb5076211ca6a39d951709b0e54a1c4ca4a4fd781",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/refs02",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sydney_Harbour_Bridge-16_October_2025.jpg",
+      "title": "Sydney Harbour Bridge-16 October 2025.jpg",
+      "author": "Servite et contribuere",
+      "licence": "CC0",
+      "attribution": "Sydney Harbour Bridge-16 October 2025.jpg — Servite et contribuere, CC0",
+      "features": [
+        "single steel through arch",
+        "flat deck and vertical hangers",
+        "masonry pylons"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sydney_Harbour_Bridge_from_Circular_Quay.jpg",
+      "title": "Sydney Harbour Bridge from Circular Quay.jpg",
+      "author": "JJ Harrison (https://www.jjharrison.com.au/)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sydney Harbour Bridge from Circular Quay.jpg — JJ Harrison (https://www.jjharrison.com.au/), CC BY-SA 3.0",
+      "features": [
+        "single steel through arch",
+        "flat deck and vertical hangers",
+        "masonry pylons"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

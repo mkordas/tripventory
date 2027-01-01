@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1469",
+    "svgSha256": "2e017b47d23a89994fd1e2f2cf7185f9f9bb902bb6d2c52507e11ec459a8e4dc",
+    "placeSha256": "2598b3cda11c3307f3c2b06c8eaefb7c5ce1af6df1dbae4bb19ab934c3456cc2",
+    "briefSha256": "ab2793b623137a69722c7c93ce8982eac5ac9695e34ae301b0fd365ab16e1ec2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f9907094e4cdacabbd7f7a2d09555877adf3dc8e07e2732e9cb9565d429a1f4a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8151950718685832,
+        "nearestArtKey": "unesco-736",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "eight straight avenues radiating through Store Dyrehave",
+            "wooded wedges between the avenues",
+            "small stone centre"
+        ],
+        "notes": "Eight straight avenues separate wooded wedges and converge on a small square central marker.",
+        "inputBinding": [
+            "2e017b47d23a89994fd1e2f2cf7185f9f9bb902bb6d2c52507e11ec459a8e4dc",
+            "2598b3cda11c3307f3c2b06c8eaefb7c5ce1af6df1dbae4bb19ab934c3456cc2",
+            "ab2793b623137a69722c7c93ce8982eac5ac9695e34ae301b0fd365ab16e1ec2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f9907094e4cdacabbd7f7a2d09555877adf3dc8e07e2732e9cb9565d429a1f4a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Trelleborg circular grassy bank cut by four gates",
+                    "paired needle spires above red brick towers",
+                    "two unequal Jelling stones with a broad angular right stone",
+                    "eight straight avenues radiating through Store Dyrehave",
+                    "Kronborg corner towers flanking a long low wing"
+                ],
+                "selectedCandidate": "eight straight avenues radiating through Store Dyrehave",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "eight straight avenues radiating through Store Dyrehave",
+                "inputBinding": [
+                    "2e017b47d23a89994fd1e2f2cf7185f9f9bb902bb6d2c52507e11ec459a8e4dc",
+                    "2598b3cda11c3307f3c2b06c8eaefb7c5ce1af6df1dbae4bb19ab934c3456cc2",
+                    "ab2793b623137a69722c7c93ce8982eac5ac9695e34ae301b0fd365ab16e1ec2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f9907094e4cdacabbd7f7a2d09555877adf3dc8e07e2732e9cb9565d429a1f4a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "138457e488dd8d26d7ac8b17395ade6fccfa536c2143b09a39e55188e28e1bd1"
+            }
+        ]
+    }
+}

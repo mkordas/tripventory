@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-kuang-si",
+    "svgSha256": "c04b8a2ea1e37f74dace1eb3bf408673b979e5b72131e7e43408cf53e76a8d93",
+    "placeSha256": "412ff8997eaac4b8e73bde6f703f503b89576eb73988768ca67248ddf21f8864",
+    "briefSha256": "d49520cd7f283dbb715593277cccd145b7a521b8094357351a5d311f010eb142",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c02532d41e4fefe05bf75b65136187d233b8e7ed0685b63db8b925007ebc79a7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/asia3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8049382716049382,
+        "nearestArtKey": "sight-jog-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stacked turquoise limestone pools",
+            "low travertine cascade lips",
+            "dense forest framing"
+        ],
+        "notes": "Forest walls enclose a short upper fall and a sequence of turquoise basins. White spill lines over irregular low ledges reproduce the stepped pool edges in the Luang Prabang view.",
+        "inputBinding": [
+            "c04b8a2ea1e37f74dace1eb3bf408673b979e5b72131e7e43408cf53e76a8d93",
+            "412ff8997eaac4b8e73bde6f703f503b89576eb73988768ca67248ddf21f8864",
+            "d49520cd7f283dbb715593277cccd145b7a521b8094357351a5d311f010eb142",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c02532d41e4fefe05bf75b65136187d233b8e7ed0685b63db8b925007ebc79a7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Blue Nile Falls",
+                    "Detian-Ban Gioc Falls",
+                    "Kuang Si Falls",
+                    "Jog Falls",
+                    "Sutherland Falls"
+                ],
+                "selectedCandidate": "Kuang Si Falls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Kuang Si Falls",
+                "inputBinding": [
+                    "c04b8a2ea1e37f74dace1eb3bf408673b979e5b72131e7e43408cf53e76a8d93",
+                    "412ff8997eaac4b8e73bde6f703f503b89576eb73988768ca67248ddf21f8864",
+                    "d49520cd7f283dbb715593277cccd145b7a521b8094357351a5d311f010eb142",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c02532d41e4fefe05bf75b65136187d233b8e7ed0685b63db8b925007ebc79a7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b7119701e7b48728e6496c8581986d342ae4c30f6259f355f058086b298e39fb"
+            }
+        ]
+    }
+}

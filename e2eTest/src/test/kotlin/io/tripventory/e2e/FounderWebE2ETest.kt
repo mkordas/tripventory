@@ -48,7 +48,7 @@ class FounderWebE2ETest : WebE2ESupport() {
         page.route("**/api/v1/public/web/founder/places/**") { route ->
             val id = route.request().url().substringBefore('?').substringAfterLast('/')
             route.json(json("geoEntityId" to id, "locale" to "en", "texts" to draft("cima-capi"),
-                "marks" to list(json("kind" to "FOUNDERS_PICK", "editorial" to true))))
+                "marks" to list(json("kind" to "FOUNDERS_PICK"), json("kind" to "BEEN_THERE", "month" to "2026-12"))))
         }
         openPlace(FERRATA)
         val note = page.locator("#founder-take")

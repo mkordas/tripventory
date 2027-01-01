@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-944",
+  "placeSha256": "8d1453769b76d6e71babf7e8a0ca6a044d18b8de5d565c41a713394d8062d896",
+  "briefSha256": "92cd043f417697d0ee3538e8684f972435a1e994076a089f661e7d66a6d6af6f",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "944-001",
+    "rationale": "Darjeeling Himalayan Railway (944ter-001, catalogue 944-001) — A small steam train works its way around a garden bend in the hills."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Toy_Train_Darjeeling_West_Bengal_India_%283%29.JPG",
+      "title": "Toy Train Darjeeling West Bengal India (3).JPG",
+      "author": "Shahnoor Habib Munmun",
+      "licence": "CC BY 3.0",
+      "attribution": "Toy Train Darjeeling West Bengal India (3).JPG — Shahnoor Habib Munmun, CC BY 3.0",
+      "features": [
+        "short steam engine with a tall stack and round boiler face",
+        "blue passenger coach"
+      ],
+      "representativeComponent": "Darjeeling Himalayan Railway (944ter-001, catalogue 944-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "944-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BATASIA_LOOP.jpg",
+      "title": "BATASIA LOOP.jpg",
+      "author": "DEB ANUTOSH",
+      "licence": "CC BY 2.0",
+      "attribution": "BATASIA LOOP.jpg — DEB ANUTOSH, CC BY 2.0",
+      "features": [
+        "blue passenger coach",
+        "tight bend in the hillside railway"
+      ],
+      "representativeComponent": "Darjeeling Himalayan Railway (944ter-001, catalogue 944-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "944-001"
+    }
+  ]
+}

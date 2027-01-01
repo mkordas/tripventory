@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-299",
+    "svgSha256": "275ba26fdc3b29b8d24df0e590a1919f235db52277aeb1a190b7c47a59b4ac8b",
+    "placeSha256": "67818435f0ecbd853d0a6743311c38c2b62640580c89765d51bbdb33dbb3e272",
+    "briefSha256": "a86880c66b371df1dc3de7b6ea1a786ccf6afb16179af5f719f37b48f7d6af40",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cc996e3af3f8794adb404baeee3669bc76724819270d8edfabb52c0355830eab",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7249417249417249,
+        "nearestArtKey": "sight-gyeongbokgung",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "single round triumphal arch",
+            "shallow triangular pediment",
+            "road among low stone ruins"
+        ],
+        "notes": "One round opening sits under a shallow triangular crown. A paved road widens toward the foreground between low remnants of masonry.",
+        "inputBinding": [
+            "275ba26fdc3b29b8d24df0e590a1919f235db52277aeb1a190b7c47a59b4ac8b",
+            "67818435f0ecbd853d0a6743311c38c2b62640580c89765d51bbdb33dbb3e272",
+            "a86880c66b371df1dc3de7b6ea1a786ccf6afb16179af5f719f37b48f7d6af40",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cc996e3af3f8794adb404baeee3669bc76724819270d8edfabb52c0355830eab",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Byblos",
+                    "Tyre",
+                    "Mount Amel Castles",
+                    "Baalbek",
+                    "Anjar"
+                ],
+                "selectedCandidate": "Tyre",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Tyre",
+                "inputBinding": [
+                    "275ba26fdc3b29b8d24df0e590a1919f235db52277aeb1a190b7c47a59b4ac8b",
+                    "67818435f0ecbd853d0a6743311c38c2b62640580c89765d51bbdb33dbb3e272",
+                    "a86880c66b371df1dc3de7b6ea1a786ccf6afb16179af5f719f37b48f7d6af40",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cc996e3af3f8794adb404baeee3669bc76724819270d8edfabb52c0355830eab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4e27a188ec032f78ea5643b449d57517ac5c0fd333c334ff4c7e14ad108188f3"
+            }
+        ]
+    }
+}

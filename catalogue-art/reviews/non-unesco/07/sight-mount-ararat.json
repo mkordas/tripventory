@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-ararat",
+  "placeSha256": "b3dd64cc69cdb9f5127d58b91822bec7bd398fc7a6f28327b73ff28a538c7f99",
+  "briefSha256": "f96dc7c0e3463ee82b22b5e2b7463fa854a2b4d54d9b1bcc94667b71c7c16515",
+  "author": "Codex /root/west7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Ararat_and_the_Araratian_plain_%28cropped%29.jpg",
+      "title": "Mount Ararat and the Araratian plain (cropped).jpg",
+      "author": "Սէրուժ Ուրիշեան (Serouj Ourishian)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mount Ararat and the Araratian plain (cropped).jpg — Սէրուժ Ուրիշեան (Serouj Ourishian), CC BY-SA 4.0",
+      "features": [
+        "broad snow-capped volcanic cone",
+        "smaller Little Ararat cone",
+        "level agricultural plain"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Ararat_and_the_Yerevan_skyline_in_spring_%2850mm%29.jpg",
+      "title": "Mount Ararat and the Yerevan skyline in spring (50mm).jpg",
+      "author": "Սէրուժ Ուրիշեան (Serouj Ourishian)",
+      "licence": "CC BY 4.0",
+      "attribution": "Mount Ararat and the Yerevan skyline in spring (50mm).jpg — Սէրուժ Ուրիշեան (Serouj Ourishian), CC BY 4.0",
+      "features": [
+        "broad snow-capped volcanic cone",
+        "smaller Little Ararat cone"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:981122-Ararat-IMG_0791-3.jpg",
+      "title": "981122-Ararat-IMG 0791-3.jpg",
+      "author": "Safa.daneshvar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "981122-Ararat-IMG 0791-3.jpg — Safa.daneshvar, CC BY-SA 4.0",
+      "features": [
+        "broad snow-capped volcanic cone"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

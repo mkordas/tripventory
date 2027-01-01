@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-763",
+    "svgSha256": "15777123cc5f0b01febb0ef560b621eb66a6e5f403752352191e484deeab6ab5",
+    "placeSha256": "b26ffef6ad806c82de2114f406e9a6cc649e3a36f0cbfc3e935780fa74338d20",
+    "briefSha256": "48aa3894c517c38651a88d8ad0cbfb352277dcfcd46a8acbe8286287ac8d3bd4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0bf367406e7b479401c91ced396bb2a1c17803bcbee39f96d3a875c169d05b7d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.793733681462141,
+        "nearestArtKey": "unesco-1239",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "projecting polygonal bay with pinnacles and tall pointed glazing",
+            "square crenellated tower to its right",
+            "formal garden beds"
+        ],
+        "notes": "The projecting faceted bay carries pinnacles around tall pointed glazing. A battlemented square tower rises to its right above the radiating garden beds.",
+        "inputBinding": [
+            "15777123cc5f0b01febb0ef560b621eb66a6e5f403752352191e484deeab6ab5",
+            "b26ffef6ad806c82de2114f406e9a6cc649e3a36f0cbfc3e935780fa74338d20",
+            "48aa3894c517c38651a88d8ad0cbfb352277dcfcd46a8acbe8286287ac8d3bd4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0bf367406e7b479401c91ced396bb2a1c17803bcbee39f96d3a875c169d05b7d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lednice-Valtice Cultural Landscape",
+                    "Holy Trinity Column in Olomouc",
+                    "Jewish Quarter and St Procopius' Basilica in Třebíč",
+                    "Tugendhat Villa in Brno",
+                    "Gardens and Castle at Kroměříž"
+                ],
+                "selectedCandidate": "Lednice-Valtice Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Lednice-Valtice Cultural Landscape",
+                "inputBinding": [
+                    "15777123cc5f0b01febb0ef560b621eb66a6e5f403752352191e484deeab6ab5",
+                    "b26ffef6ad806c82de2114f406e9a6cc649e3a36f0cbfc3e935780fa74338d20",
+                    "48aa3894c517c38651a88d8ad0cbfb352277dcfcd46a8acbe8286287ac8d3bd4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0bf367406e7b479401c91ced396bb2a1c17803bcbee39f96d3a875c169d05b7d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "91ab7bcbc386039678fdfcaa24513449d914dd695c27ce7152c2afbde045e473"
+            }
+        ]
+    }
+}

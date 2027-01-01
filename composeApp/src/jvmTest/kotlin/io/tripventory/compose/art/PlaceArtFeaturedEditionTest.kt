@@ -93,9 +93,27 @@ class PlaceArtFeaturedEditionTest {
         assertEquals(24, featured.reviewedCount)
 
         val finalReport = PlaceArtValidator.validate(edition, ValidateMode.Final)
-        assertFalse(finalReport.passed, "--final must still require the whole active catalogue")
-        assertTrue(finalReport.errors.any { "--final requires REVIEWED" in it }, finalReport.errors.toString())
+        assertTrue(finalReport.passed, finalReport.errors.toString())
         assertTrue(finalReport.totalTargetRows > PlaceArtFeaturedEdition.DENOMINATOR)
+        assertEquals(edition.placesByKey.size, finalReport.totalTargetRows)
+        assertEquals(finalReport.totalTargetRows, finalReport.reviewedCount)
+
+        // Removing a review outside the golden set must affect only the full gate.
+        val incomplete = edition.copy(
+            shards = edition.shards.mapValues { (_, shard) ->
+                shard.copy(registryRows = shard.registryRows.map { row ->
+                    if (row.artKey == "sight-svalbard") row.copy(status = "DRAWN") else row
+                })
+            }
+        )
+        val stillFeatured = PlaceArtValidator.validate(incomplete, ValidateMode.Featured)
+        assertTrue(stillFeatured.passed, stillFeatured.errors.toString())
+        val rejected = PlaceArtValidator.validate(incomplete, ValidateMode.Final)
+        assertFalse(rejected.passed)
+        assertTrue(
+            rejected.errors.any { "sight-svalbard: --final requires REVIEWED, found DRAWN" in it },
+            rejected.errors.toString()
+        )
     }
 
     @Test

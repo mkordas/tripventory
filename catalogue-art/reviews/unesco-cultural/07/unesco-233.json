@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-233",
+  "placeSha256": "34d674975f658a9bbdd80e9cd1a999c2c567f28de42af492f04e11d29213a86a",
+  "briefSha256": "4e704ffdb96a7755af24fb9b123984d43d95ad0df5b2af2b37897574f2e1dc73",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Qutb_Minar_2022.jpg",
+      "title": "Qutb Minar 2022.jpg",
+      "author": "Wasir kasab",
+      "licence": "CC BY 4.0",
+      "attribution": "Qutb Minar 2022.jpg — Wasir kasab, CC BY 4.0",
+      "features": [
+        "tapering fluted shaft with four projecting balconies",
+        "paler upper stages",
+        "low rubble wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Qutub_Minar_07.jpg",
+      "title": "Qutub Minar 07.jpg",
+      "author": "Anupamg",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Qutub Minar 07.jpg — Anupamg, CC BY-SA 3.0",
+      "features": [
+        "paler upper stages"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

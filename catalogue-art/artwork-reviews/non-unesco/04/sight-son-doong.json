@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-son-doong",
+    "svgSha256": "a68a077f42bb1ff8d0f7426cb298989bd7da8da94e47ae8c3bcd7a9d32106613",
+    "placeSha256": "9ed19a2221a6794125c7b62e89ac0e14db0e97337957fccd1f147a64625b9106",
+    "briefSha256": "127de8831b174ac86040d7b2b6fa5445dce87957ef45265100500226f2b94a23",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "263e3df01b8c748aac91ad1007bb284cb65e76b501a22c119748c0485fc60dcd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8238993710691824,
+        "nearestArtKey": "sight-maldives-male-atoll",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "irregular sunlit roof opening",
+            "green growth over large boulders",
+            "dark towering rock walls"
+        ],
+        "notes": "A jagged opening high in the dark passage lights green vegetation on the angular boulders below. The tall enclosing rock walls retain the upward view of the doline.",
+        "inputBinding": [
+            "a68a077f42bb1ff8d0f7426cb298989bd7da8da94e47ae8c3bcd7a9d32106613",
+            "9ed19a2221a6794125c7b62e89ac0e14db0e97337957fccd1f147a64625b9106",
+            "127de8831b174ac86040d7b2b6fa5445dce87957ef45265100500226f2b94a23",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "263e3df01b8c748aac91ad1007bb284cb65e76b501a22c119748c0485fc60dcd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sơn Đoòng Cave",
+                    "Reed Flute Cave",
+                    "Postojna Cave",
+                    "Dachstein Giant Ice Cave",
+                    "Waitomo Glowworm Caves"
+                ],
+                "selectedCandidate": "Sơn Đoòng Cave",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Sơn Đoòng Cave",
+                "inputBinding": [
+                    "a68a077f42bb1ff8d0f7426cb298989bd7da8da94e47ae8c3bcd7a9d32106613",
+                    "9ed19a2221a6794125c7b62e89ac0e14db0e97337957fccd1f147a64625b9106",
+                    "127de8831b174ac86040d7b2b6fa5445dce87957ef45265100500226f2b94a23",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "263e3df01b8c748aac91ad1007bb284cb65e76b501a22c119748c0485fc60dcd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2728148c9be03459f66ac04825c778af14b20701245855bc523f77294b42b3a1"
+            }
+        ]
+    }
+}

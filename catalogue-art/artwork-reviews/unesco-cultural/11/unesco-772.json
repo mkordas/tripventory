@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-772",
+    "svgSha256": "92d6e7ce113f3ec4db30d3465f21999b59603838f52ff41845fe5591c8c13a96",
+    "placeSha256": "c3464b81a9881076c808bfdb311169e56e3dbcb80fdaa857f123fa9b60dce574",
+    "briefSha256": "e6540bf1a8ba562d318e235feffd98d6aae79fce56f36a20c47d105730806eac",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a1eec156e177ce3e999d8e8bb8cd21d579862e51811600f5dd8c845d2ecf6399",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7929292929292929,
+        "nearestArtKey": "unesco-911",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stork nest on a tall village chimney",
+            "pitched roofs above a wide reed belt",
+            "shallow lake beyond the reeds"
+        ],
+        "notes": "A nesting stork tops the tall pale chimney. Overlapping pitched roofs leave a clear belt of green reeds between the village and the shallow lake.",
+        "inputBinding": [
+            "92d6e7ce113f3ec4db30d3465f21999b59603838f52ff41845fe5591c8c13a96",
+            "c3464b81a9881076c808bfdb311169e56e3dbcb80fdaa857f123fa9b60dce574",
+            "e6540bf1a8ba562d318e235feffd98d6aae79fce56f36a20c47d105730806eac",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a1eec156e177ce3e999d8e8bb8cd21d579862e51811600f5dd8c845d2ecf6399",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Fertö / Neusiedlersee Cultural Landscape",
+                    "Historic Centre of Vienna",
+                    "Schönbrunn Palace",
+                    "Semmering Railway",
+                    "Millenary Benedictine Abbey of Pannonhalma and its Natural Environment"
+                ],
+                "selectedCandidate": "Fertö / Neusiedlersee Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Fertö / Neusiedlersee Cultural Landscape",
+                "inputBinding": [
+                    "92d6e7ce113f3ec4db30d3465f21999b59603838f52ff41845fe5591c8c13a96",
+                    "c3464b81a9881076c808bfdb311169e56e3dbcb80fdaa857f123fa9b60dce574",
+                    "e6540bf1a8ba562d318e235feffd98d6aae79fce56f36a20c47d105730806eac",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a1eec156e177ce3e999d8e8bb8cd21d579862e51811600f5dd8c845d2ecf6399",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "75edeb3e76a8b1a928ecff544ca9a34d35a1b25f16cb17b8e1c53b419eb3abfa"
+            }
+        ]
+    }
+}

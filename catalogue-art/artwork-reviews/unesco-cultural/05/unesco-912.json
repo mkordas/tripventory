@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-912",
+    "svgSha256": "fab5edce460878e51b2e7a1a6d4fc53e37d14f0fc5c9116d8bcfd0263ebbfe96",
+    "placeSha256": "7af5b27dcec822651a865e42869e11776a4151df70b7032939d9181c74c31af6",
+    "briefSha256": "8da720d437f445f2925ce1ced6a3680ac5189fb2a795232936234d487fde7b8b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e0c7f93e2de345632a4e510c19a188b72854329d3e5a2111af11d2611801ecc2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7965260545905707,
+        "nearestArtKey": "unesco-295",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "recessed row of standing guardian reliefs under a continuous rock shelf",
+            "projecting carved ledge at their feet",
+            "vegetation above the overhang"
+        ],
+        "notes": "Standing guardians recede in a continuous recess between the overhanging rock and projecting footing. Green growth follows the top of the shelf.",
+        "inputBinding": [
+            "fab5edce460878e51b2e7a1a6d4fc53e37d14f0fc5c9116d8bcfd0263ebbfe96",
+            "7af5b27dcec822651a865e42869e11776a4151df70b7032939d9181c74c31af6",
+            "8da720d437f445f2925ce1ced6a3680ac5189fb2a795232936234d487fde7b8b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e0c7f93e2de345632a4e510c19a188b72854329d3e5a2111af11d2611801ecc2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "narrow stone stair on a cliff ledge rising under tiled eaves",
+                    "recessed row of standing guardian reliefs under a continuous rock shelf",
+                    "pointed river divider splitting the Min into two channels",
+                    "colossal seated Buddha between red cliff walls",
+                    "stone administrative compound walls"
+                ],
+                "selectedCandidate": "recessed row of standing guardian reliefs under a continuous rock shelf",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "recessed row of standing guardian reliefs under a continuous rock shelf",
+                "inputBinding": [
+                    "fab5edce460878e51b2e7a1a6d4fc53e37d14f0fc5c9116d8bcfd0263ebbfe96",
+                    "7af5b27dcec822651a865e42869e11776a4151df70b7032939d9181c74c31af6",
+                    "8da720d437f445f2925ce1ced6a3680ac5189fb2a795232936234d487fde7b8b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e0c7f93e2de345632a4e510c19a188b72854329d3e5a2111af11d2611801ecc2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b6f92fe657c006b15f1fa5b70bbc59ef98b94fb927fe4f2d5440fe697c3f1da4"
+            }
+        ]
+    }
+}

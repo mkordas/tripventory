@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-space-needle",
+    "svgSha256": "050077d5b21949c5b7d410172c713c4a68bf55abb94579040837c602cc0a5002",
+    "placeSha256": "5a689a2fb0411f1dca409cfc859f120a5f074781bcc63ca7d767ea35b66ee478",
+    "briefSha256": "61eca9df9806cddce2302c2664b80ca2228fa3477ef75b0f84385bc613821a12",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e6eb91da60d073e46519aba0792122430dd46d402c19aca314964f62da4fd071",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/cities7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.46153846153846156,
+        "nearestArtKey": "sight-cn-tower",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "slender tripod-like shaft",
+            "flying saucer observation deck",
+            "central antenna"
+        ],
+        "notes": "The slender supports draw together at the waist and flare beneath the shallow saucer deck. A single centered antenna extends above its stepped roof.",
+        "inputBinding": [
+            "050077d5b21949c5b7d410172c713c4a68bf55abb94579040837c602cc0a5002",
+            "5a689a2fb0411f1dca409cfc859f120a5f074781bcc63ca7d767ea35b66ee478",
+            "61eca9df9806cddce2302c2664b80ca2228fa3477ef75b0f84385bc613821a12",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e6eb91da60d073e46519aba0792122430dd46d402c19aca314964f62da4fd071",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hollywood Sign",
+                    "Mount Rushmore",
+                    "Golden Gate Bridge",
+                    "Space Needle",
+                    "Alcatraz Island"
+                ],
+                "selectedCandidate": "Space Needle",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Space Needle",
+                "inputBinding": [
+                    "050077d5b21949c5b7d410172c713c4a68bf55abb94579040837c602cc0a5002",
+                    "5a689a2fb0411f1dca409cfc859f120a5f074781bcc63ca7d767ea35b66ee478",
+                    "61eca9df9806cddce2302c2664b80ca2228fa3477ef75b0f84385bc613821a12",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e6eb91da60d073e46519aba0792122430dd46d402c19aca314964f62da4fd071",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "394308cb5ccbee1756f4c329fef400c8619460d2e983c734a735aefa926bf2d9"
+            }
+        ]
+    }
+}

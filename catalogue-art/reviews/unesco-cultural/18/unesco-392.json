@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-392",
+  "placeSha256": "a4571236352c8f331e1153aa7dd3313e865d99e0c157ac79b060702ad05d3253",
+  "briefSha256": "f05066549e9845b9b2fb8765b53e241f7c00cba14d4fb83fda8f038c380d4942",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Temple_of_Apollo_Epikourios_at_Bassae%2C_east_colonnade%2C_Arcadia%2C_Greece_%2814087181020%29.jpg",
+      "title": "The Temple of Apollo Epikourios at Bassae, east colonnade, Arcadia, Greece (14087181020).jpg",
+      "author": "Carole Raddato from FRANKFURT, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "The Temple of Apollo Epikourios at Bassae, east colonnade, Arcadia, Greece (14087181020).jpg — Carole Raddato from FRANKFURT, Germany, CC BY-SA 2.0",
+      "features": [
+        "receding fluted Doric columns with broad caps",
+        "stepped stone base",
+        "overhead protective fabric"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20190507_129_bassae.jpg",
+      "title": "20190507 129 bassae.jpg",
+      "author": "Jean Housen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20190507 129 bassae.jpg — Jean Housen, CC BY-SA 4.0",
+      "features": [
+        "receding fluted Doric columns with broad caps",
+        "stepped stone base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

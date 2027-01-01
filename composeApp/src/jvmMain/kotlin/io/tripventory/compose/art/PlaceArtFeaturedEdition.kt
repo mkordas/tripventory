@@ -110,7 +110,7 @@ internal object PlaceArtFeaturedEdition {
             return RuntimeCoverage(emptySet(), listOf("Release coverage requires the canonical art root"))
         }
         return try {
-            val files = production.walkTopDown().filter { it.isFile && it.extension.equals("svg", true) }.toList()
+            val files = productionPlaceArtFiles(production)
             val sources = files.associateBy { it.nameWithoutExtension }
             if (sources.size != files.size || files.any { it.canonicalFile != it.absoluteFile.normalize() }) {
                 return RuntimeCoverage(emptySet(), listOf("Invalid or duplicate production SVG sources"))

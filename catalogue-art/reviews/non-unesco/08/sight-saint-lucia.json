@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-saint-lucia",
+  "placeSha256": "36b04ee526f073cfd51c3d13a0a4cfa75cc9f01e818544ad69da45874758ce24",
+  "briefSha256": "21f46f1b71eddb6eb997959cde0a90249606070fbd940b482f5f85bbd2204e9a",
+  "author": "Codex /root/south42",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:St_Lucia_Pitons_2008.jpg",
+      "title": "St Lucia Pitons 2008.jpg",
+      "author": "Gruepig",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "St Lucia Pitons 2008.jpg — Gruepig, CC BY-SA 4.0",
+      "features": [
+        "steep angular Petit Piton on the left",
+        "broader rounded Gros Piton across a deep saddle",
+        "forested headland projecting into the bay"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pitons-aerial.jpg",
+      "title": "Pitons-aerial.jpg",
+      "author": "Caribbeandy",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pitons-aerial.jpg — Caribbeandy, CC BY-SA 4.0",
+      "features": [
+        "steep angular Petit Piton on the left",
+        "broader rounded Gros Piton across a deep saddle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

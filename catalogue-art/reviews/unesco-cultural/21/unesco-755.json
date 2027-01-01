@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-755",
+  "placeSha256": "617675538ebdf609a6a6cd3696e39e5ffaa0dee1fadfea90de1cab5875bd2b0f",
+  "briefSha256": "6ab7e8774dac1139b2c8624681138e0d112ddc0bfd0bbada5f5e009cbd5538af",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rabelos_in_Cais_de_Gaia_with_Luiz_I_bridge_752.jpg",
+      "title": "Rabelos in Cais de Gaia with Luiz I bridge 752.jpg",
+      "author": "Kent Wang",
+      "licence": "CC BY 4.0",
+      "attribution": "Rabelos in Cais de Gaia with Luiz I bridge 752.jpg — Kent Wang, CC BY 4.0",
+      "features": [
+        "double-deck Luís I iron arch",
+        "stepped waterfront houses on the Porto bank",
+        "Douro below the suspended deck"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dom_Lu%C3%ADs_I_Bridge_%2836961760686%29.jpg",
+      "title": "Dom Luís I Bridge (36961760686).jpg",
+      "author": "Deensel",
+      "licence": "CC BY 2.0",
+      "attribution": "Dom Luís I Bridge (36961760686).jpg — Deensel, CC BY 2.0",
+      "features": [
+        "double-deck Luís I iron arch",
+        "stepped waterfront houses on the Porto bank",
+        "Douro below the suspended deck"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

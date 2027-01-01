@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-great-mosque-djenne",
+  "placeSha256": "84e97cf09cf105e2606ad3f67b7629e2433463813c07d5e61bf09bb366064ef7",
+  "briefSha256": "a3316dbc4ed22d80b19eb302c9aaf821d1cec2c14229245181dc35d476d1ad5c",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/coast9",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "116-004",
+    "rationale": "Djenné (116-004) — The present Great Mosque anchors the historic city of Djenné."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Djenn%C3%A9.jpg",
+      "title": "Djenné.jpg",
+      "author": "Devriese",
+      "licence": "CC BY 3.0",
+      "attribution": "Djenné.jpg — Devriese, CC BY 3.0",
+      "features": [
+        "three tapering earthen facade towers",
+        "ribbed buttresses"
+      ],
+      "representativeComponent": "Djenné (116-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "116-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Djenn%C3%A9_1.jpg",
+      "title": "Great Mosque of Djenné 1.jpg",
+      "author": "Andy Gilham",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Great Mosque of Djenné 1.jpg — Andy Gilham, CC BY-SA 3.0",
+      "features": [
+        "rows of projecting toron beams",
+        "ribbed buttresses"
+      ],
+      "representativeComponent": "Djenné (116-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "116-004"
+    }
+  ]
+}

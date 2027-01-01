@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-duomo-florence",
+    "svgSha256": "9937b5a5317991f77aaebc3ecbc6536916d2a9d2728e00fb6a339c29c4bc25ed",
+    "placeSha256": "e5cec5b29ce0b6ec1546d655ebfdfe5034525afcdd96c55c1525b6bf6cca1d21",
+    "briefSha256": "2fbd6d60a8da0cbed93ff3adf5a744d09bcd871ea6b8445296d84163bfc9ed2f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c58190d46ce6494c8a05154d92d3dab7c550b96a8ab50f632c2972cda567da48",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7694117647058824,
+        "nearestArtKey": "unesco-1570",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall ribbed octagonal dome of Florence Cathedral",
+            "light marble drum with round openings",
+            "slender square campanile"
+        ],
+        "notes": "Light ribs divide the tall faceted dome above circular openings in the pale drum. A separate narrow square campanile stands at left.",
+        "inputBinding": [
+            "9937b5a5317991f77aaebc3ecbc6536916d2a9d2728e00fb6a339c29c4bc25ed",
+            "e5cec5b29ce0b6ec1546d655ebfdfe5034525afcdd96c55c1525b6bf6cca1d21",
+            "2fbd6d60a8da0cbed93ff3adf5a744d09bcd871ea6b8445296d84163bfc9ed2f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c58190d46ce6494c8a05154d92d3dab7c550b96a8ab50f632c2972cda567da48",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Leaning Tower of Pisa",
+                    "Florence Cathedral",
+                    "Historic Centre of San Gimignano",
+                    "Historic Centre of Siena",
+                    "Medici Villas and Gardens in Tuscany"
+                ],
+                "selectedCandidate": "Florence Cathedral",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Florence Cathedral",
+                "inputBinding": [
+                    "9937b5a5317991f77aaebc3ecbc6536916d2a9d2728e00fb6a339c29c4bc25ed",
+                    "e5cec5b29ce0b6ec1546d655ebfdfe5034525afcdd96c55c1525b6bf6cca1d21",
+                    "2fbd6d60a8da0cbed93ff3adf5a744d09bcd871ea6b8445296d84163bfc9ed2f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c58190d46ce6494c8a05154d92d3dab7c550b96a8ab50f632c2972cda567da48",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d6beadfc5f82d37e9603c97f4328f9af40a0c82baa2546aa3b6bb7fbbc36dae2"
+            }
+        ]
+    }
+}

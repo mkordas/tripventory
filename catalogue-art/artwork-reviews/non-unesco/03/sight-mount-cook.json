@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-cook",
+    "svgSha256": "0030941e08045ea5e17cdaf78169b6d52c8557b371f3c7117ba948f8dc4f549e",
+    "placeSha256": "60100aea2df67c379d2e5b25801791587608f7bc516f0bae391b87b5aed88d52",
+    "briefSha256": "bdf825b824a5505f43d2c82d60b1a2edc9c471a52ef7379c01627a328d473d1f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "45f9f22d9e0c38fe72bb1bb5bbdd1445f3e5ac6dd15d2aaa3cdbf01fccb57c91",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/pacific3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8275862068965517,
+        "nearestArtKey": "sight-shishapangma",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "sharp snowy summit and broken descending right ridge",
+            "floating ice on Hooker Lake",
+            "dark converging valley walls"
+        ],
+        "notes": "The pointed snow summit breaks into smaller descending teeth on the right. Dark slopes converge above the lake, where a detached piece of ice floats clear of the shore as in the Hooker Glacier Lake view.",
+        "inputBinding": [
+            "0030941e08045ea5e17cdaf78169b6d52c8557b371f3c7117ba948f8dc4f549e",
+            "60100aea2df67c379d2e5b25801791587608f7bc516f0bae391b87b5aed88d52",
+            "bdf825b824a5505f43d2c82d60b1a2edc9c471a52ef7379c01627a328d473d1f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "45f9f22d9e0c38fe72bb1bb5bbdd1445f3e5ac6dd15d2aaa3cdbf01fccb57c91",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Makalu",
+                    "Puncak Jaya",
+                    "Mount Kosciuszko",
+                    "Kangchenjunga",
+                    "Aoraki / Mount Cook"
+                ],
+                "selectedCandidate": "Aoraki / Mount Cook",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Aoraki / Mount Cook",
+                "inputBinding": [
+                    "0030941e08045ea5e17cdaf78169b6d52c8557b371f3c7117ba948f8dc4f549e",
+                    "60100aea2df67c379d2e5b25801791587608f7bc516f0bae391b87b5aed88d52",
+                    "bdf825b824a5505f43d2c82d60b1a2edc9c471a52ef7379c01627a328d473d1f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "45f9f22d9e0c38fe72bb1bb5bbdd1445f3e5ac6dd15d2aaa3cdbf01fccb57c91",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1dd92167f2338c5ed935ebb324d26b9ee70ec8a91fc821d23e5e0cb3ef364bf7"
+            }
+        ]
+    }
+}

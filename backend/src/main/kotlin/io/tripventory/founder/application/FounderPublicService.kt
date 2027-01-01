@@ -67,7 +67,7 @@ class FounderPublicService(
             locale = text?.locale?.takeIf { texts.isNotEmpty() },
             texts = texts.map { it.copy(firsthand = null) },
             marks = publicMarks(stored, proof, experienced = texts.any { it.firsthand == true }),
-            facts = repository.facts(founder, place).filter { isCurrent(it, today) }.map { it.fact.copy(verified = it.sourceVersion != null) },
+            facts = repository.facts(founder, place).filter { isCurrent(it, today) }.map { it.fact.copy(verified = it.sourceVersion != null && factSource.confirms(place, it.fact, today)) },
         )
     }
 

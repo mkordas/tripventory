@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-448",
+    "svgSha256": "c545a4a5aedcee7c208732d7ad6c4fcda0a2133f9cf33b92b78397d961172df5",
+    "placeSha256": "0cb2aa3e4efbdf881eb3ceb08d87c6c4e89b883bb14ed0aff200fd99c7dc7cb4",
+    "briefSha256": "87ddec4a8d61eb5f50fde9fd0410abcc22da6e735f5037451635c564ac1e0ff2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a664555decc492b66cadd31078e8c4ec92e112803d55c6d123e8ad0a29780a2c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8211009174311926,
+        "nearestArtKey": "unesco-1752",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "weathered stone heads with tall pointed caps",
+            "stepped mass of headless seated statues",
+            "rounded summit tumulus"
+        ],
+        "notes": "Two detached faces wear tall angular caps. Stepped headless throne forms recede behind them below a rounded ochre summit.",
+        "inputBinding": [
+            "c545a4a5aedcee7c208732d7ad6c4fcda0a2133f9cf33b92b78397d961172df5",
+            "0cb2aa3e4efbdf881eb3ceb08d87c6c4e89b883bb14ed0aff200fd99c7dc7cb4",
+            "87ddec4a8d61eb5f50fde9fd0410abcc22da6e735f5037451635c564ac1e0ff2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a664555decc492b66cadd31078e8c4ec92e112803d55c6d123e8ad0a29780a2c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Göbekli Tepe",
+                    "Great Mosque and Hospital of Divriği",
+                    "Nemrut Dağ",
+                    "Diyarbakır Fortress and Hevsel Gardens Cultural Landscape",
+                    "Arslantepe Mound"
+                ],
+                "selectedCandidate": "Nemrut Dağ",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Nemrut Dağ",
+                "inputBinding": [
+                    "c545a4a5aedcee7c208732d7ad6c4fcda0a2133f9cf33b92b78397d961172df5",
+                    "0cb2aa3e4efbdf881eb3ceb08d87c6c4e89b883bb14ed0aff200fd99c7dc7cb4",
+                    "87ddec4a8d61eb5f50fde9fd0410abcc22da6e735f5037451635c564ac1e0ff2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a664555decc492b66cadd31078e8c4ec92e112803d55c6d123e8ad0a29780a2c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8f2aba42e59b2f47d790a5371d4627b2c659a6c704f40923230cfeb3557d15e3"
+            }
+        ]
+    }
+}

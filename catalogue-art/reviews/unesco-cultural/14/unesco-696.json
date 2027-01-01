@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-696",
+  "placeSha256": "d290b1b6fd14ae1c32cf9c0cb0219a48f963419aefc812929be4b40ad7bb2257",
+  "briefSha256": "3149eb2908ffb5ca349913451f3a7bac8bda8c433829a6efea822621ae2a2222",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kronborg_April_2026_10.jpg",
+      "title": "Kronborg April 2026 10.jpg",
+      "author": "ArildV",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kronborg April 2026 10.jpg — ArildV, CC BY-SA 4.0",
+      "features": [
+        "Kronborg corner towers flanking a long low wing",
+        "taller pierced copper spire left of centre",
+        "low defensive bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kronborg-Drone-001-14_%2828619909590%29.jpg",
+      "title": "Kronborg-Drone-001-14 (28619909590).jpg",
+      "author": "CucombreLibre from New York, NY, USA",
+      "licence": "CC BY 2.0",
+      "attribution": "Kronborg-Drone-001-14 (28619909590).jpg — CucombreLibre from New York, NY, USA, CC BY 2.0",
+      "features": [
+        "Kronborg corner towers flanking a long low wing",
+        "taller pierced copper spire left of centre",
+        "low defensive bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kronborg_April_2026_12.jpg",
+      "title": "Kronborg April 2026 12.jpg",
+      "author": "ArildV",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kronborg April 2026 12.jpg — ArildV, CC BY-SA 4.0",
+      "features": [
+        "taller pierced copper spire left of centre",
+        "low defensive bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

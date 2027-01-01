@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-702",
+    "svgSha256": "686ba6addf6c073ad8151a112a0d1e2412bc16cebae37b60f5b6f6a2f43c017b",
+    "placeSha256": "b360c93fa5d8bdeec6c53bcbb44150867393bb9b9777aa1e086e67389d805c2b",
+    "briefSha256": "ea2f53e3a93d3e4c71009bebd17d30a7c6edae0fef31dd262534c964996823d9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "33a842f1fd810ab4e2e376ba405544087b0793996b3aa1a803034eee70977cfb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7823691460055097,
+        "nearestArtKey": "unesco-1338",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall tiered belfry rising from a plain square shaft",
+            "three open chapel arches beneath a crenellated parapet",
+            "paved atrium"
+        ],
+        "notes": "A tiered belfry rises from a plain shaft beside three chapel arches under crenellations. A paved atrium runs across the front.",
+        "inputBinding": [
+            "686ba6addf6c073ad8151a112a0d1e2412bc16cebae37b60f5b6f6a2f43c017b",
+            "b360c93fa5d8bdeec6c53bcbb44150867393bb9b9777aa1e086e67389d805c2b",
+            "ea2f53e3a93d3e4c71009bebd17d30a7c6edae0fef31dd262534c964996823d9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "33a842f1fd810ab4e2e376ba405544087b0793996b3aa1a803034eee70977cfb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "rectangular mosaic tower with two large discs on its south face",
+                    "trajinera with bright scrollwork over a large open arch",
+                    "Puebla cathedral twin tall towers",
+                    "tall tiered belfry rising from a plain square shaft",
+                    "sloping stone relief wall with undulating feathered coils"
+                ],
+                "selectedCandidate": "tall tiered belfry rising from a plain square shaft",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "tall tiered belfry rising from a plain square shaft",
+                "inputBinding": [
+                    "686ba6addf6c073ad8151a112a0d1e2412bc16cebae37b60f5b6f6a2f43c017b",
+                    "b360c93fa5d8bdeec6c53bcbb44150867393bb9b9777aa1e086e67389d805c2b",
+                    "ea2f53e3a93d3e4c71009bebd17d30a7c6edae0fef31dd262534c964996823d9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "33a842f1fd810ab4e2e376ba405544087b0793996b3aa1a803034eee70977cfb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "63b73c569a61be01094e4a02a53b383cca8b84818187714cb1d90cd564e661db"
+            }
+        ]
+    }
+}

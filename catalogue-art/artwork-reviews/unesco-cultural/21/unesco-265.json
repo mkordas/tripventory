@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-265",
+    "svgSha256": "d524a219e3c1d377c1f89604d2b75e0d188c4cf4cf6dae621796556c6ec06dac",
+    "placeSha256": "f07a20aaeae57bdcf2917397b384a85e4e73cd8c07c7e8f75d72ea87f52d5bb4",
+    "briefSha256": "6b4594592704fc61e1192e32feb1b5e550630d51690a522924e89ea617f2920e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "234407c7a0f9bb944ceb9a1c3cd1d680eec1e9cdf09cbb686adf08335998994e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.829971181556196,
+        "nearestArtKey": "unesco-13",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Manueline window between carved trunk-like shafts",
+            "looped stone cord above the grille",
+            "knotted carving below the sill"
+        ],
+        "notes": "Banded branching shafts frame the diamond grille. Two cord loops crown it and a knot hangs below the sill.",
+        "inputBinding": [
+            "d524a219e3c1d377c1f89604d2b75e0d188c4cf4cf6dae621796556c6ec06dac",
+            "f07a20aaeae57bdcf2917397b384a85e4e73cd8c07c7e8f75d72ea87f52d5bb4",
+            "6b4594592704fc61e1192e32feb1b5e550630d51690a522924e89ea617f2920e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "234407c7a0f9bb944ceb9a1c3cd1d680eec1e9cdf09cbb686adf08335998994e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Monastery of Alcobaça",
+                    "Convent of Christ in Tomar",
+                    "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park (Tapada)",
+                    "University of Coimbra – Alta and Sofia",
+                    "Monastery of Batalha"
+                ],
+                "selectedCandidate": "Convent of Christ in Tomar",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Convent of Christ in Tomar",
+                "inputBinding": [
+                    "d524a219e3c1d377c1f89604d2b75e0d188c4cf4cf6dae621796556c6ec06dac",
+                    "f07a20aaeae57bdcf2917397b384a85e4e73cd8c07c7e8f75d72ea87f52d5bb4",
+                    "6b4594592704fc61e1192e32feb1b5e550630d51690a522924e89ea617f2920e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "234407c7a0f9bb944ceb9a1c3cd1d680eec1e9cdf09cbb686adf08335998994e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "88214d9211a1e96664e3da16aaf8e0e2c12b1d9e6380d9aec747d22b57a459d1"
+            }
+        ]
+    }
+}

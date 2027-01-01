@@ -371,7 +371,8 @@ class FounderStudioService(
         val today = public.today()
         return map {
             FounderStudioFactDto(it.id.toString(), it.geoEntityId.toString(), names[it.geoEntityId.toString()].orEmpty(),
-                it.fact.copy(verified = it.sourceVersion != null), outdated = public.isOutdated(it, today))
+                it.fact.copy(verified = it.sourceVersion != null && public.isCurrent(it, today) && factSource.confirms(it.geoEntityId, it.fact, today)),
+                outdated = public.isOutdated(it, today))
         }
     }
 

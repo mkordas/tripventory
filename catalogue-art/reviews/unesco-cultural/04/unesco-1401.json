@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1401",
+  "placeSha256": "47ae9c645d47ccd16fdc682038753df77d971a3459b09d67f72709d0521949c5",
+  "briefSha256": "dceb097b88246bdb763188323e781b67317d591ea75428ef17059410592cf5aa",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1401-002",
+    "rationale": "Hassan Tower at the Hassan Mosque (1401-002) — The columns end abruptly below a band of interlocking diamonds."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hassan_Tower%2C_Rabat%2C_Marocco_%28%D8%B5%D9%88%D9%85%D8%B9%D8%A9_%D8%AD%D8%B3%D8%A7%D9%86_%29.jpg",
+      "title": "Hassan Tower, Rabat, Marocco (صومعة حسان ).jpg",
+      "author": "Petar Milošević",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hassan Tower, Rabat, Marocco (صومعة حسان ).jpg — Petar Milošević, CC BY-SA 4.0",
+      "features": [
+        "flat unfinished square tower",
+        "diamond lattice above recessed arches",
+        "rows of truncated columns"
+      ],
+      "representativeComponent": "Hassan Tower at the Hassan Mosque (1401-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1401-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hassan_Tower_Columns_Rabat_Nov25_A7CR_08839.jpg",
+      "title": "Hassan Tower Columns Rabat Nov25 A7CR 08839.jpg",
+      "author": "Timothy A. Gonsalves",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hassan Tower Columns Rabat Nov25 A7CR 08839.jpg — Timothy A. Gonsalves, CC BY-SA 4.0",
+      "features": [
+        "flat unfinished square tower",
+        "diamond lattice above recessed arches",
+        "rows of truncated columns"
+      ],
+      "representativeComponent": "Hassan Tower at the Hassan Mosque (1401-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1401-002"
+    }
+  ]
+}

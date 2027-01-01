@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1042",
+  "placeSha256": "a31b418a64403934b17d6ad2b9fec62d11a79eade9ca17afba99299ce058118c",
+  "briefSha256": "4d81061dfb73ee562b6393e3cc9178b6e6728877cdd7e1d0410104825cacfc99",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Acre_201016_St_Johns_Church_01.jpg",
+      "title": "Acre 201016 St Johns Church 01.jpg",
+      "author": "Oren Rozen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Acre 201016 St Johns Church 01.jpg — Oren Rozen, CC BY-SA 4.0",
+      "features": [
+        "projecting stone sea wall beneath a red pointed belfry",
+        "low flat roofs behind the parapet",
+        "waves at the foot of the wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Akko%2C_Israel_%2816036319790%29.jpg",
+      "title": "Akko, Israel (16036319790).jpg",
+      "author": "yeowatzup",
+      "licence": "CC BY 2.0",
+      "attribution": "Akko, Israel (16036319790).jpg — yeowatzup, CC BY 2.0",
+      "features": [
+        "projecting stone sea wall beneath a red pointed belfry",
+        "low flat roofs behind the parapet",
+        "waves at the foot of the wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:16-7600-000_%D7%A2%D7%9B%D7%95-%D7%9B%D7%A0%D7%A1%D7%99%D7%94.JPG",
+      "title": "16-7600-000 עכו-כנסיה.JPG",
+      "author": "Natalinasser",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "16-7600-000 עכו-כנסיה.JPG — Natalinasser, CC BY-SA 4.0",
+      "features": [
+        "projecting stone sea wall beneath a red pointed belfry",
+        "waves at the foot of the wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

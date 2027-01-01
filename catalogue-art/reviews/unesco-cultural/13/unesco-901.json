@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-901",
+  "placeSha256": "4409f2742d9c062b2418147d43cc1b501918c210a374370796325dab737f8ab9",
+  "briefSha256": "9527d544cd7a7e75bd91836ea37d2572cb3f19b9c62df0da9fc4e8d684b6f7a7",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Litomy%C5%A1l_%28Leitomischl%29_chateau_-_by_Pudelek.jpg",
+      "title": "Litomyšl (Leitomischl) chateau - by Pudelek.jpg",
+      "author": "Pudelek",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Litomyšl (Leitomischl) chateau - by Pudelek.jpg — Pudelek, CC BY-SA 4.0",
+      "features": [
+        "stepped ornamental gables along a broad square block",
+        "upper loggia beneath a red roof",
+        "patterned sgraffito walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Litomysl_zamek.jpg",
+      "title": "Litomysl zamek.jpg",
+      "author": "Přemysl Otakar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Litomysl zamek.jpg — Přemysl Otakar, CC BY-SA 4.0",
+      "features": [
+        "stepped ornamental gables along a broad square block",
+        "upper loggia beneath a red roof",
+        "patterned sgraffito walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

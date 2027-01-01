@@ -8,6 +8,10 @@ import io.tripventory.founder.infrastructure.jdbc.JdbcFounderRepository
 import io.tripventory.geography.application.AirportFactCode
 import io.tripventory.geography.application.AirportKnowledgeCatalogueSource
 import io.tripventory.shared.api.ExperienceFactorCode
+import io.tripventory.shared.api.ExperienceMeasureUnit
+import io.tripventory.shared.api.ExperienceMeasurementDto
+import io.tripventory.shared.api.FactorFactState
+import io.tripventory.shared.api.FounderFactDto
 import io.tripventory.shared.domain.footprint.FlightPrecision
 import io.tripventory.shared.domain.footprint.AirportState
 import kotlinx.datetime.toJavaLocalDate
@@ -75,6 +79,22 @@ class FounderEvidence(private val footprint: UserFootprintService, private val h
 /** The catalogue value a check confirms, as an opaque version. Null when the catalogue has no such value for the place. */
 fun interface FounderFactSource {
     fun version(place: UUID, fact: String, today: LocalDate): String?
+
+    /** A related catalogue row lets us expire a note, but cannot by itself verify arbitrary prose. */
+    fun confirms(place: UUID, fact: FounderFactDto, today: LocalDate): Boolean = false
+}
+
+/** Only an exact, unscoped amount is comparable. No guessing currency, ranges, zones or ticket classes. */
+internal fun matchesFounderPrice(fact: FounderFactDto, measurement: ExperienceMeasurementDto): Boolean {
+    if (fact.scope.isNotBlank() || measurement.unit != ExperienceMeasureUnit.CURRENCY_MINOR ||
+        measurement.minimum != measurement.maximum) return false
+    val amount = java.math.BigDecimal.valueOf(measurement.minimum, measurement.currencyScale ?: return false)
+    val tokens = fact.value.trim().split(Regex("\\s+"))
+    if (tokens.size != 2 || tokens.last() != measurement.currency) return false
+    val number = tokens.first().replace(',', '.')
+    if (!number.matches(Regex("[0-9]+([.][0-9]+)?"))) return false
+    val value = number.toBigDecimalOrNull() ?: return false
+    return value.scale() <= amount.scale() && value.compareTo(amount) == 0
 }
 
 /** Binds a check to the visit-planning and airport catalogues that Tripventory already publishes. */
@@ -84,6 +104,17 @@ class CatalogueFactSource(
     private val airports: AirportKnowledgeCatalogueSource,
     private val repository: JdbcFounderRepository,
 ) : FounderFactSource {
+    override fun confirms(place: UUID, fact: FounderFactDto, today: LocalDate): Boolean {
+        val code = when (fact.fact) {
+            "PARKING_PRICE" -> ExperienceFactorCode.PARKING_COST
+            "TICKET_PRICE" -> ExperienceFactorCode.ADMISSION_PRICE
+            else -> return false // Airport-wide availability is not terminal access, nor is a rail link a transfer time.
+        }
+        val row = experience.factorsOf(place, today).singleOrNull { it.code == code } ?: return false
+        if (row.factState != null && row.factState != FactorFactState.PRESENT) return false
+        return matchesFounderPrice(fact, row.measurement ?: return false)
+    }
+
     override fun version(place: UUID, fact: String, today: LocalDate): String? {
         val factors = FACTORS[fact]?.let { codes -> experience.factorsOf(place, today).filter { it.code in codes } }.orEmpty()
             .map { listOf(it.code, it.factState, it.severity, it.measurement, it.detailKey, it.sourceUrls) }

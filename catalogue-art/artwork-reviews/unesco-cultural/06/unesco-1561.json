@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1561",
+    "svgSha256": "317b014ac8da745865e2b61f0fcae9655dd72288257ebfae16ebdb86d058c3c2",
+    "placeSha256": "3daae4fa97ae885feb4586a487cf87148ea967dcf46a3c187dd9115fe5c2d70e",
+    "briefSha256": "9e689fb854d762f56fccd5ffb3a41ef1884f71942b62db4df417e53b3d81db45",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "051094c89514568e412f906fc17acfae5e8b49492f4657260aaf80b6d8efd44a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8130081300813008,
+        "nearestArtKey": "sight-mallorca",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long straight slab deck with stone balustrade",
+            "repeated projecting wedge piers",
+            "shallow tidal channel"
+        ],
+        "notes": "A straight slab deck with a line of stone posts recedes over the shallow channel. Repeated wedge ends project toward the viewer from the masonry piers.",
+        "inputBinding": [
+            "317b014ac8da745865e2b61f0fcae9655dd72288257ebfae16ebdb86d058c3c2",
+            "3daae4fa97ae885feb4586a487cf87148ea967dcf46a3c187dd9115fe5c2d70e",
+            "9e689fb854d762f56fccd5ffb3a41ef1884f71942b62db4df417e53b3d81db45",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "051094c89514568e412f906fc17acfae5e8b49492f4657260aaf80b6d8efd44a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "pear-shaped porcelain bottle with tall narrow neck",
+                    "round earth house with an open ring of tiled eaves",
+                    "green river wrapping a steep wooded spur",
+                    "domed mansion on a windowed polygonal drum",
+                    "long straight slab deck with stone balustrade"
+                ],
+                "selectedCandidate": "long straight slab deck with stone balustrade",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "long straight slab deck with stone balustrade",
+                "inputBinding": [
+                    "317b014ac8da745865e2b61f0fcae9655dd72288257ebfae16ebdb86d058c3c2",
+                    "3daae4fa97ae885feb4586a487cf87148ea967dcf46a3c187dd9115fe5c2d70e",
+                    "9e689fb854d762f56fccd5ffb3a41ef1884f71942b62db4df417e53b3d81db45",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "051094c89514568e412f906fc17acfae5e8b49492f4657260aaf80b6d8efd44a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8bda7e928f1368a872cc5ca7e1871b14b255804aeca175c173ee52ac536e7a25"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-136",
+    "svgSha256": "e796835dc5cf135395724763e98d63fdc098ee7773a03d20561e63e0a6755dc1",
+    "placeSha256": "825ec80ae4d54f2ef198478fec907cf0e339aa6d263b50013e9c30d317e3e809",
+    "briefSha256": "7d0f8812633c195659bda8fdb887f1def244f7b07c6fd3ffbeef90b3b0d97832",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "121e1d3fd8a649356b397b5c995156acd74b12cf1cb7605d8c64cc089eb5486e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6,
+        "nearestArtKey": "unesco-1625",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long upright neck ending in paired ossicones",
+            "irregular patches down the neck and rump",
+            "tall grass parting around the legs"
+        ],
+        "notes": "The upright neck ends in twin short ossicones. Irregular patches run down to the rump and tall grass parts around the hind legs.",
+        "inputBinding": [
+            "e796835dc5cf135395724763e98d63fdc098ee7773a03d20561e63e0a6755dc1",
+            "825ec80ae4d54f2ef198478fec907cf0e339aa6d263b50013e9c30d317e3e809",
+            "7d0f8812633c195659bda8fdb887f1def244f7b07c6fd3ffbeef90b3b0d97832",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "121e1d3fd8a649356b397b5c995156acd74b12cf1cb7605d8c64cc089eb5486e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Virunga National Park",
+                    "Okapi Wildlife Reserve",
+                    "Kahuzi-Biega National Park",
+                    "Garamba National Park",
+                    "Salonga National Park"
+                ],
+                "selectedCandidate": "Garamba National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Garamba National Park",
+                "inputBinding": [
+                    "e796835dc5cf135395724763e98d63fdc098ee7773a03d20561e63e0a6755dc1",
+                    "825ec80ae4d54f2ef198478fec907cf0e339aa6d263b50013e9c30d317e3e809",
+                    "7d0f8812633c195659bda8fdb887f1def244f7b07c6fd3ffbeef90b3b0d97832",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "121e1d3fd8a649356b397b5c995156acd74b12cf1cb7605d8c64cc089eb5486e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8f93aad2cd70c2c1ab2e4eeb5a52c985df24046a9c5fb5accffe7832203c02cc"
+            }
+        ]
+    }
+}

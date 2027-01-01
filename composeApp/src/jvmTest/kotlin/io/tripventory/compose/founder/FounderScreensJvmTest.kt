@@ -121,6 +121,16 @@ class FounderScreensJvmTest {
     }
 
     @Test
+    fun `the methodology remains available without a dead profile link`() {
+        api.published = false
+        Screen(390, 1400, "en", 1f, null) { FounderByline() }.use { page ->
+            page.click("founder-byline")
+            assertNotNull(page.tag("founder-author-sheet"))
+            assertNull(page.tag("founder-author-profile"))
+        }
+    }
+
+    @Test
     fun `an unpublished candidate has no author line`() {
         Screen(390, 1200, "en", 1f, null) { SightScoreProfile(score, showAuthor = false) }.use { assertNull(it.tag("founder-byline")) }
     }

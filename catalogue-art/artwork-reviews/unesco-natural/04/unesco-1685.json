@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1685",
+    "svgSha256": "3739727fcabb3a5f9490cc0df05ecb14059b7dfcc97194eb3906538cb9d7a215",
+    "placeSha256": "474b33dc4eeb6df27e3d9a6b8e85e864628511b5ae9fc0a3d98fb00e28745b31",
+    "briefSha256": "4e93d172b7b6091722bad8004fa1e8854fd1f55fc5a7a8c4a43c37ae49c0fc9a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "efdf4e3159ae936c9faaf574c2c11a721e755499f0c384436986500a90eb9a76",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5327102803738317,
+        "nearestArtKey": "sight-tenerife",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Bactrian deer with long forked antlers",
+            "upright ears beside a dark tapered muzzle"
+        ],
+        "notes": "Branching antler beams spread well above the outward-pointing upright ears. The narrow deer face ends in a dark muzzle.",
+        "inputBinding": [
+            "3739727fcabb3a5f9490cc0df05ecb14059b7dfcc97194eb3906538cb9d7a215",
+            "474b33dc4eeb6df27e3d9a6b8e85e864628511b5ae9fc0a3d98fb00e28745b31",
+            "4e93d172b7b6091722bad8004fa1e8854fd1f55fc5a7a8c4a43c37ae49c0fc9a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "efdf4e3159ae936c9faaf574c2c11a721e755499f0c384436986500a90eb9a76",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tajik National Park (Mountains of the Pamirs)",
+                    "Tugay forests of the Tigrovaya Balka Nature Reserve",
+                    "Cold Winter Deserts of Turan",
+                    "Great Himalayan National Park Conservation Area",
+                    "Western Tien-Shan"
+                ],
+                "selectedCandidate": "Tugay forests of the Tigrovaya Balka Nature Reserve",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Tugay forests of the Tigrovaya Balka Nature Reserve",
+                "inputBinding": [
+                    "3739727fcabb3a5f9490cc0df05ecb14059b7dfcc97194eb3906538cb9d7a215",
+                    "474b33dc4eeb6df27e3d9a6b8e85e864628511b5ae9fc0a3d98fb00e28745b31",
+                    "4e93d172b7b6091722bad8004fa1e8854fd1f55fc5a7a8c4a43c37ae49c0fc9a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "efdf4e3159ae936c9faaf574c2c11a721e755499f0c384436986500a90eb9a76",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b932accd2eb50639d700f3f4f13c836b64b9dec9bd13fa4efb06d407e75236f6"
+            }
+        ]
+    }
+}

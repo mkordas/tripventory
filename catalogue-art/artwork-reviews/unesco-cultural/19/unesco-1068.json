@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1068",
+    "svgSha256": "56caa56092ef538b35fbb81571ca475a267a01f9eb2ea9d91aba1d73239bf04e",
+    "placeSha256": "feec091bf150014e242c30450231fe7aa89d7745be093f3fc35588336730bdf5",
+    "briefSha256": "a0e51ffdc9a2eabfc6a8b781e5a648a41a0c9b11f8482ce625767f1ca8d85c55",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fc38b0cd86a077c12660232cd213888eb3004c4bdc3a23e18394b1685aab1cb3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8481561822125814,
+        "nearestArtKey": "unesco-1513",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "domed chapel with a projecting pedimented arch",
+            "lower arcade wrapping around the drum",
+            "wooded hillside"
+        ],
+        "notes": "The lantern and dome clear the wooded slope. A large pedimented entrance arch projects beyond the smaller arcade turning around the base.",
+        "inputBinding": [
+            "56caa56092ef538b35fbb81571ca475a267a01f9eb2ea9d91aba1d73239bf04e",
+            "feec091bf150014e242c30450231fe7aa89d7745be093f3fc35588336730bdf5",
+            "a0e51ffdc9a2eabfc6a8b781e5a648a41a0c9b11f8482ce625767f1ca8d85c55",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fc38b0cd86a077c12660232cd213888eb3004c4bdc3a23e18394b1685aab1cb3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long cloth-covered table with thirteen seated silhouettes",
+                    "domed chapel with a projecting pedimented arch",
+                    "long glass factory wall turning a square corner",
+                    "repeated two-storey houses with hipped roofs at Crespi d’Adda",
+                    "rounded central pavilion with a stag on the roof"
+                ],
+                "selectedCandidate": "domed chapel with a projecting pedimented arch",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "domed chapel with a projecting pedimented arch",
+                "inputBinding": [
+                    "56caa56092ef538b35fbb81571ca475a267a01f9eb2ea9d91aba1d73239bf04e",
+                    "feec091bf150014e242c30450231fe7aa89d7745be093f3fc35588336730bdf5",
+                    "a0e51ffdc9a2eabfc6a8b781e5a648a41a0c9b11f8482ce625767f1ca8d85c55",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fc38b0cd86a077c12660232cd213888eb3004c4bdc3a23e18394b1685aab1cb3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "11bcf63ce94b451adf51a5aa4f7a0bba73447fb087ec2221012b7a0d5ed5d2e4"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1287",
+    "svgSha256": "96385de6329cafca3af41f078a0e8d10e06d2bf7c345f327b78745817b2994b7",
+    "placeSha256": "8aae3615ad6bedef17bc4889ad95107a9ce8ac4d2d6bad5c8a91a2a4a6a2c20e",
+    "briefSha256": "1f28a059eb4028434b6ed54032fbe2dea388fbb301eebafd470222d9dd23d9a7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f6dea42cf846dc67ab5b46a29022924c3695b612a68e6aff4d705caf138058b3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8348623853211009,
+        "nearestArtKey": "unesco-1481",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low irregular Ducal Palace frontage beside the lake",
+            "square projecting castle towers on the right",
+            "bell tower and dome behind the roofs"
+        ],
+        "notes": "The low waterfront wing steps up to projecting square towers on the right. A bell tower and dome rise behind the roofs above broken lake reflections.",
+        "inputBinding": [
+            "96385de6329cafca3af41f078a0e8d10e06d2bf7c345f327b78745817b2994b7",
+            "8aae3615ad6bedef17bc4889ad95107a9ce8ac4d2d6bad5c8a91a2a4a6a2c20e",
+            "1f28a059eb4028434b6ed54032fbe2dea388fbb301eebafd470222d9dd23d9a7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f6dea42cf846dc67ab5b46a29022924c3695b612a68e6aff4d705caf138058b3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square brick towers with overhanging galleries and small rooftop turrets",
+                    "low irregular Ducal Palace frontage beside the lake",
+                    "low curving double arcade of Verona Arena",
+                    "ascending run of round arches turning at a pedimented bay",
+                    "tiered gable of Modena Cathedral with a large rose window"
+                ],
+                "selectedCandidate": "low irregular Ducal Palace frontage beside the lake",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "low irregular Ducal Palace frontage beside the lake",
+                "inputBinding": [
+                    "96385de6329cafca3af41f078a0e8d10e06d2bf7c345f327b78745817b2994b7",
+                    "8aae3615ad6bedef17bc4889ad95107a9ce8ac4d2d6bad5c8a91a2a4a6a2c20e",
+                    "1f28a059eb4028434b6ed54032fbe2dea388fbb301eebafd470222d9dd23d9a7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f6dea42cf846dc67ab5b46a29022924c3695b612a68e6aff4d705caf138058b3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e20f52061f04323d314d72b750bf4fce2cb4d9a956f2ebb9e79fb3efc3c03934"
+            }
+        ]
+    }
+}

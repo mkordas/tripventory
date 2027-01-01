@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-21",
+    "svgSha256": "6bbee1197b79c1d643649b622ec0359ed6cf8bd1f22a12eda9569168b1af6b83",
+    "placeSha256": "97c0aa81d9f02cf6a174733f5f66ec6b9f5894c76a9dbc73c854458931fecfc3",
+    "briefSha256": "4b2e07274b1cd3f47bcf6be004f6ab850b0a65851563d2959ffe5d21f57ead1f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d556637b693934a866ebb2f224db1011bf90b5f8574e1c84b1eec38a0aa1b15b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8077858880778589,
+        "nearestArtKey": "sight-colosseum",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "high gatehouse on a steep mound",
+            "rising stone bridge on tall arches",
+            "lower projecting entrance tower"
+        ],
+        "notes": "A bridge on tall arches climbs from the projecting right entrance tower to the higher gatehouse on the steep bank at left.",
+        "inputBinding": [
+            "6bbee1197b79c1d643649b622ec0359ed6cf8bd1f22a12eda9569168b1af6b83",
+            "97c0aa81d9f02cf6a174733f5f66ec6b9f5894c76a9dbc73c854458931fecfc3",
+            "4b2e07274b1cd3f47bcf6be004f6ab850b0a65851563d2959ffe5d21f57ead1f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d556637b693934a866ebb2f224db1011bf90b5f8574e1c84b1eec38a0aa1b15b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient City of Aleppo",
+                    "Crac des Chevaliers and Qal’at Salah El-Din",
+                    "Ancient City of Damascus",
+                    "Site of Palmyra",
+                    "Ancient Villages of Northern Syria"
+                ],
+                "selectedCandidate": "Ancient City of Aleppo",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Ancient City of Aleppo",
+                "inputBinding": [
+                    "6bbee1197b79c1d643649b622ec0359ed6cf8bd1f22a12eda9569168b1af6b83",
+                    "97c0aa81d9f02cf6a174733f5f66ec6b9f5894c76a9dbc73c854458931fecfc3",
+                    "4b2e07274b1cd3f47bcf6be004f6ab850b0a65851563d2959ffe5d21f57ead1f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d556637b693934a866ebb2f224db1011bf90b5f8574e1c84b1eec38a0aa1b15b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4f531767041c4299192860c5ac92689986c7558febe30e47fd272ac757b0133b"
+            }
+        ]
+    }
+}

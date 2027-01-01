@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-115",
+  "placeSha256": "9e2f05c57763e4d686dabcc7868a418afafb171dbfa974af0165b7af8bffbfd0",
+  "briefSha256": "f254ab0c7fcef57d76d938c7b0d8f91ea0c4aed56102309d115672087a389c91",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Naghsh-e_Jahan_Square.jpg",
+      "title": "Naghsh-e Jahan Square.jpg",
+      "author": "Arosha-photo(Reza Sobhani)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Naghsh-e Jahan Square.jpg — Arosha-photo(Reza Sobhani), CC BY-SA 4.0",
+      "features": [
+        "long open rectangle framed by converging arcades",
+        "mosque dome and paired portal minarets at the far end",
+        "axial paths dividing lawns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Naqsh-i_Jahan_Square%2C_Jan._2018.jpg",
+      "title": "Naqsh-i Jahan Square, Jan. 2018.jpg",
+      "author": "احمد جمالی مقدم",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Naqsh-i Jahan Square, Jan. 2018.jpg — احمد جمالی مقدم, CC BY-SA 4.0",
+      "features": [
+        "long open rectangle framed by converging arcades",
+        "mosque dome and paired portal minarets at the far end",
+        "axial paths dividing lawns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
