@@ -7,6 +7,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import io.tripventory.shared.api.PulseStateDto
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.MutableStateFlow
+import io.tripventory.shared.api.PulseBatchDto
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
@@ -15,12 +20,17 @@ import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.parseInstantMillis
 
 /** Private, memory-only projection. Drop the whole projection when the account or saved history changes. */
-internal class FlightPulseSession(val history: List<SavedFlightOption>, val api: FlightApi? = null) {
+internal class FlightPulseSession(val history: List<SavedFlightOption>, val api: FlightApi? = null,
+    private val timeSource: kotlin.time.TimeSource = kotlin.time.TimeSource.Monotonic,
+) {
     var saved by mutableStateOf(0)
+    var accessEpoch by mutableStateOf(0)
+        private set
     var hydrated by mutableStateOf(false)
     val states = mutableStateMapOf<String, PulseStateDto>()
 
     private val waiting = mutableStateMapOf<String, kotlin.time.TimeMark>()
+    private val deadlines = MutableStateFlow<Map<String, kotlin.time.TimeMark>>(emptyMap())
     private val errors = mutableStateMapOf<String, Boolean>()
 
     fun pending(id: String) = errors[id] != true && waiting[id]?.elapsedNow()?.inWholeMilliseconds?.let { it < 15000 } == true
@@ -28,6 +38,75 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
     fun retrySoon(): Boolean {
         waiting.keys.filterNot(::pending).forEach { errors[it] = true }
         return waiting.keys.any(::pending)
+    }
+
+    // A separate deadline invalidates Compose even if the request is still suspended.
+    internal suspend fun monitor(
+        jitter: (Long) -> Long = { kotlin.random.Random.nextLong(it / 4 + 1) },
+        read: suspend () -> PulseBatchDto?,
+    ) = coroutineScope {
+        val timer = launch {
+            deadlines.collectLatest { marks ->
+                for ((id, mark) in marks.entries.sortedByDescending { it.value.elapsedNow() }) {
+                    kotlinx.coroutines.delay((15000L - mark.elapsedNow().inWholeMilliseconds).coerceAtLeast(0))
+                    if (waiting[id] == mark) errors[id] = true
+                }
+            }
+        }
+        try {
+            var backoff = 1000L
+            var pause = 400L
+            val flights = history.associateBy { it.id }
+            while (true) {
+                val revisions = states.mapValues { it.value.revision }
+                val before = flights.mapValues { this@FlightPulseSession[it.value] }
+                val batch = try {
+                    val response = kotlinx.coroutines.withTimeoutOrNull(10000L) { Result.success(read()) }
+                        ?: error("Pulse batch timeout")
+                    response.getOrNull() ?: break
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    val status = (e as? ApiCallException)?.statusCode
+                    if (status == 401 || status == 403) {
+                        accessEpoch++
+                        states.clear()
+                        waiting.clear()
+                        byFlight.clear()
+                        errors.clear()
+                        hydrated = true
+                        break
+                    }
+                    if (status != null && status in 400..499 && status !in setOf(408, 429)) break
+                    val retry = (e as? ApiCallException)?.retryAfterMillis ?: 0L
+                    kotlinx.coroutines.delay(maxOf(retry, backoff + jitter(backoff)))
+                    backoff = minOf(backoff * 2, 48000L)
+                    continue
+                }
+                backoff = 1000L
+                val rows = batch.flights.associateBy { it.flightId }
+                for ((id, revision) in revisions) {
+                    if (rows[id] == null && states[id]?.revision == revision && states[id]?.preferences?.enabled == true) {
+                        states.remove(id)
+                        flights[id]?.let { record(it, null) }
+                    }
+                }
+                batch.flights.forEach { state ->
+                    flights[state.flightId]?.let { applyBatchRow(it, state, before[it.id]) }
+                }
+                hydrated = true
+                if (retrySoon()) {
+                    kotlinx.coroutines.delay(pause)
+                    pause = minOf(pause * 2, 2000L)
+                } else {
+                    if (rows.values.none { it.preferences.enabled && it.monitoringAvailable }) break
+                    kotlinx.coroutines.delay(60000L)
+                    pause = 400L
+                }
+            }
+        } finally {
+            timer.cancel()
+        }
     }
 
     fun manualPending(flight: SavedFlightOption, data: FlightDetailTimesDto) {
@@ -72,7 +151,8 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
             if (current != null && stamp == current.received && current.detail?.assignmentRevision == incoming.assignmentRevision &&
                 (current.registration != null && incoming.registration == null ||
                     current.detail?.radar != null && (incoming.radar == null || incoming.radar?.reason == "HISTORY"))) {
-                byFlight.remove(flight.id)
+                byFlight[flight.id] = current.copy(detail = incoming, registration = incoming.registration,
+                    gate = incoming.departure?.gate, revisedArrival = incoming.revisedArrivalUtc?.let(::parseInstantMillis))
             }
             record(flight, incoming)
         }
@@ -80,6 +160,11 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
 
     private val versions = history.associate { it.id to it.rowVersion }
     private val byFlight = mutableStateMapOf<String, PulseReading>()
+
+    fun impactDeadlines() = byFlight.values.flatMap { reading ->
+        listOfNotNull(reading.received, reading.detail?.assignedAt, reading.detail?.forecast?.issued)
+            .map { it + 300000L } + listOfNotNull(reading.detail?.radar?.historyUntil)
+    }.distinct().sorted()
 
     fun arrivals(history: List<SavedFlightOption>, now: Long): Map<String, Long> {
         if (byFlight.isEmpty()) return emptyMap()
@@ -108,7 +193,8 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
         val prior = get(flight)
         if (received != null && prior != null && received < prior.received) return
         if (data?.radarPending == true) {
-            waiting.getOrPut(flight.id) { kotlin.time.TimeSource.Monotonic.markNow() }
+            waiting.getOrPut(flight.id) { timeSource.markNow() }
+            deadlines.value = waiting.toMap()
             if (received == null) return
         } else {
             waiting.remove(flight.id)
@@ -145,7 +231,10 @@ internal data class PulseReading(
 ) {
     fun arrivalForImpact(now: Long): Long? {
         if (!fresh(now)) return null
-        return revisedArrival ?: detail?.forecast?.takeIf { it.version == 1 && now - it.issued in 0 until 300000L }?.arrival
+        return revisedArrival ?: detail?.takeIf { data ->
+            data.assignedAt?.let { now - it in 0 until 300000L } != false &&
+                data.radar?.historyUntil?.let { now < it } != false && !data.assignmentChanged && !data.radarPending
+        }?.forecast?.takeIf { it.version == 1 && now - it.issued in 0 until 300000L }?.arrival
     }
 
     fun accepts(data: FlightDetailTimesDto): Boolean {
@@ -174,45 +263,27 @@ internal fun rememberPulseSession(account: String, allowed: Boolean, history: Li
     val foreground = io.tripventory.compose.motion.rememberMotionAppLifecycle().current
     LaunchedEffect(session, session?.saved, offline, foreground) {
         if (offline || !foreground.inForeground) return@LaunchedEffect
-        var pause = 400L
         if (session != null && history.none { it.status == "PLANNED" }) session.hydrated = true
-        if (session != null && history.any { it.status == "PLANNED" }) {
-            val flights = history.associateBy { it.id }
-            while (true) {
-                val revisions = session.states.mapValues { it.value.revision }
-                val before = flights.mapValues { session[it.value] }
-                val batch = try {
-                    if (api == null) return@LaunchedEffect
-                    kotlinx.coroutines.withTimeoutOrNull(10000L) { api.pulseBatch() } ?: error("Pulse batch timeout")
-                } catch (e: CancellationException) { throw e } catch (_: Exception) {
-                    if (!session.retrySoon()) break
-                    kotlinx.coroutines.delay(1500L)
-                    continue
-                }
-                val rows = batch.flights.associateBy { it.flightId }
-                for ((id,revision) in revisions) {
-                    if (rows[id] == null && session.states[id]?.revision == revision &&
-                        session.states[id]?.preferences?.enabled == true) {
-                        session.states.remove(id)
-                        flights[id]?.let { session.record(it, null) }
-                    }
-                }
-                batch.flights.forEach { state ->
-                    flights[state.flightId]?.let { session.applyBatchRow(it, state, before[it.id]) }
-                }
-                session.hydrated = true
-                if (session.retrySoon()) {
-                    kotlinx.coroutines.delay(pause)
-                    pause = minOf(pause * 2, 2000L)
-                } else {
-                    if (rows.values.none { it.preferences.enabled && it.monitoringAvailable }) break
-                    kotlinx.coroutines.delay(60_000L)
-                    pause = 400L
-                }
+        else if (session != null && api != null) session.monitor { api.pulseBatch() }
+    }
+    return session
+}
+
+@Composable
+internal fun impactClock(session: FlightPulseSession?): Long {
+    val deadlines = session?.impactDeadlines().orEmpty()
+    val foreground = io.tripventory.compose.motion.rememberMotionAppLifecycle().current
+    val clock = LocalPulseNow.current
+    var checked by remember(deadlines, foreground) { mutableStateOf(clock()) }
+    LaunchedEffect(deadlines, foreground) {
+        if (foreground.inForeground) for (at in deadlines) {
+            if (at > checked) {
+                kotlinx.coroutines.delay((at - clock()).coerceAtLeast(0))
+                checked = clock()
             }
         }
     }
-    return session
+    return maxOf(checked, pulseClock())
 }
 
 @Composable
@@ -221,7 +292,7 @@ internal fun pulseConnections(
     airports: Map<String, io.tripventory.shared.api.AirportSnapshotEntryDto>,
 ): Map<String, FlightConnection> {
     val session = LocalPulseSession.current
-    val now = pulseClock()
-    val arrivals = session?.arrivals(flights, now).orEmpty()
+    val now = impactClock(session)
+    val arrivals = if (LocalOffline.current) emptyMap() else session?.arrivals(flights, now).orEmpty()
     return remember(flights, airports, arrivals) { flightConnections(flights, airports, arrivals) }
 }

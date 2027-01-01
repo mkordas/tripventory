@@ -32,7 +32,8 @@ internal fun FlightProviderTimes(
     if (flight.isCoarseHistorical || flight.flightNumber.isBlank() ||
         flight.status !in setOf("PLANNED", "COMPLETED")) return
     val session = LocalPulseSession.current
-    androidx.compose.runtime.key(api, flight.id, flight.rowVersion, session) {
+    val accessEpoch = session?.accessEpoch
+    androidx.compose.runtime.key(api, flight.id, flight.rowVersion, session, accessEpoch) {
         val scope = rememberCoroutineScope()
         val consent = session?.states?.get(flight.id)?.revision
         var times by remember(consent) { mutableStateOf<FlightDetailTimesDto?>(null) }
@@ -84,7 +85,7 @@ internal fun FlightProviderTimes(
                     try {
                         val result = api.refreshDetailTimes(flight.id)
                         ensureActive()
-                        if (!canRead()) return@launch
+                        if (!canRead() || session?.accessEpoch != accessEpoch) return@launch
                         if (session?.states?.get(flight.id)?.revision != consent) return@launch
                         val version = result?.segmentVersion
                         if (version != null && version != flight.rowVersion) {
@@ -118,7 +119,7 @@ internal fun FlightProviderTimes(
                         throw cancelled
                     } catch (_: Exception) {
                         ensureActive()
-                        if (!canRead()) return@launch
+                        if (!canRead() || session?.accessEpoch != accessEpoch) return@launch
                         if (session?.states?.get(flight.id)?.revision != consent) return@launch
                         session?.fail(flight.id)
                         unavailable = true

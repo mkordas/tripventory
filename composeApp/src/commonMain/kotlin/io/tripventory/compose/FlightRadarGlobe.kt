@@ -140,11 +140,14 @@ internal fun RadarMap(
     val fixTime = legs.singleOrNull { it.status == "DEPARTED" }?.position?.reportedAt
     val clock = LocalPulseNow.current
     val foreground = rememberMotionAppLifecycle().current
-    // Wake again for the fix if assignment freshness expires first.
+    // The minute boundary belongs to the measurement, not to the wall clock.
     var measuredNow by remember(fixTime, assignedAt, foreground) { mutableLongStateOf(clock()) }
     LaunchedEffect(fixTime, assignedAt, foreground) {
-        if (foreground.inForeground) for (deadline in listOfNotNull(fixTime, assignedAt).distinct().sorted()) {
-            delay((deadline + 300000L - clock()).coerceAtLeast(0L))
+        while (foreground.inForeground && fixTime != null) {
+            val current = clock()
+            val nextAge = nextRadarMinute(fixTime, current)
+            val expiry = assignedAt?.plus(300000L)?.takeIf { it > current }
+            delay(minOf(nextAge, expiry ?: Long.MAX_VALUE) - current)
             measuredNow = clock()
         }
     }
@@ -157,10 +160,13 @@ internal fun RadarMap(
     }
     val fix = flying?.position
     fun age(stamp: Long) = if (at - stamp < 60000) strings.text("cp.time.now") else strings.text("flight.radar_age", (at - stamp) / 60000L)
+    fun local(stamp: Long) = pulseTime(stamp, zone).let {
+        if (it.take(10) == pulseTime(at, zone).take(10)) it.substringAfter(' ') else it
+    }
     val position = when {
-        fix != null -> label("fix") + "  " + pulseTime(fix.reportedAt, zone).substringAfter(' ') + " · " + age(fix.reportedAt) + " · " + flying.number
+        fix != null -> label("fix") + "  " + local(fix.reportedAt) + " · " + age(fix.reportedAt) + " · " + flying.number
         fixTime != null && fixTime <= at && at - fixTime >= 300000 ->
-            label("old_fix") + "  " + pulseTime(fixTime, zone).substringAfter(' ') + " · " + age(fixTime)
+            label("old_fix") + "  " + local(fixTime) + " · " + age(fixTime)
         legs.none { it.status == "DEPARTED" } -> ""
         else -> label("no_fix")
     }
@@ -237,3 +243,6 @@ internal fun RadarMap(
         }
     }
 }
+
+internal fun nextRadarMinute(stamp: Long, now: Long): Long =
+    if (now < stamp) stamp else stamp + ((now - stamp) / 60000L + 1L) * 60000L

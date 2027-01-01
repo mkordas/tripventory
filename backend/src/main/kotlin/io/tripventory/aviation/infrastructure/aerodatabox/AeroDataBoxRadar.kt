@@ -101,7 +101,9 @@ internal fun rotation(rows: List<RadarLegDto>, origin: String, start: Instant, f
         (last.stand ?: last.runway ?: last.scheduledArrival ?: requireNotNull(last.departure)) < fetched - 21600000L -> "HISTORY"
         else -> null
     }
-    val legs = ordered.takeLast(5)
+    // Limit completed history only. Never splice the measured leg onto a disconnected suffix.
+    val tail = ordered.takeLast(5)
+    val legs = if (measured != null && measured !in tail) ordered.drop(ordered.indexOf(measured)) else tail
     return AircraftRadarDto("AERODATABOX", stamp, legs, reason == null && last in legs, reason,
         decisionVersion = 1, predecessor = legs.indexOfFirst { it == last }.takeIf { it >= 0 && reason == null },
         active = legs.indexOfFirst { it == active.singleOrNull() }.takeIf { it >= 0 && !conflict })

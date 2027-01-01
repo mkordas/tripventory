@@ -23,6 +23,17 @@ class FlightPulseRadarTest {
         assertEquals(0.0, fix("""{"lat":0,"lon":11,"reportedAtUtc":"$at"}""")?.latitude)
     }
 
+    @Test fun historyLimitCannotRemoveMeasuredLegOrInventConnection() {
+        val now = 2000000L
+        val legs = (0..6).map { i ->
+            RadarLegDto("ZZ10$i", "BIO", "MXP", now + (i-1)*60000L, updated = now,
+                status = if (i == 0) "DEPARTED" else "SCHEDULED")
+        }
+        val result = rotation(legs, "MXP", Instant.ofEpochMilli(now + 600000), now)
+        assertEquals("ZZ100", result.legs[requireNotNull(result.active)].number)
+        assertFalse(result.inbound)
+    }
+
     @Test fun sparseChecksDoNotRefreshHistoryOrAStaleFix() {
         val departure = Instant.parse("2030-03-31T01:30:00Z")
         val arrival = departure.plusSeconds(7200)
@@ -49,6 +60,10 @@ class FlightPulseRadarTest {
         assertTrue(value.rotations.isNotEmpty())
         assertNotNull(value.project(stamp + 299000, 7, true)?.forecast)
         assertNull(value.project(stamp + 300000, 7, true)?.forecast)
+        val gateOnly = value.copy(assignedAt = stamp - 300000)
+        assertNull(gateOnly.project(stamp, 7, true)?.forecast)
+        assertTrue(gateOnly.project(stamp, 7, true)!!.rotations.isEmpty())
+        assertNotNull(value.copy(assignedAt = stamp - 299999).project(stamp, 7, true)?.forecast)
         val stale = leg.copy(updated = stamp - 300000, position = leg.position?.copy(reportedAt = stamp))
         assertNull(data.withRotation(decision.copy(legs = listOf(stale)), departure, "MXP", at, listOf(turn)).forecast)
         assertNull(data.withRotation(decision.copy(predecessor = null), departure, "MXP", at, listOf(turn)).forecast)

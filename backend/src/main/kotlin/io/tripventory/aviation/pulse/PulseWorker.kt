@@ -144,21 +144,23 @@ class PulseWorker(
 
     // Retain a completed cross-occurrence lookup for history after the public cache expires.
     // The existing worker scans only pending rows. Publication is fenced by revision and access.
+    @Volatile private var afterPending: UUID? = null
+
     internal fun settlePending() {
         val completed = jdbc.query("""SELECT o.occurrence_id, o.revision, o.reading, true AS current_reading,
             clock_timestamp() AS db_now, $RADAR_COLUMNS FROM pulse_occurrence o $RADAR_JOIN
-            WHERE o.reading->>'radarPending'='true' AND o.valid_until>now() AND o.lease_id IS NULL
-            AND r.movements IS NOT NULL AND EXISTS (SELECT 1 $ACTIVE) LIMIT 128""", { rs, _ ->
-            val resolved = rs.authorizedReading(config, 0)
-            if (resolved == null || resolved.radarPending || resolved.radar?.legs.isNullOrEmpty()) null
-            else Triple(rs.getObject("occurrence_id", UUID::class.java), rs.getLong("revision"), resolved)
-        }, config.scope)
-        for ((id, revision, value) in completed.filterNotNull()) {
-            val radar = requireNotNull(value.radar)
-            val oldest = minOf(radar.observed, radar.legs.mapNotNull { it.fetchedAt }.minOrNull() ?: radar.observed)
-            val stored = value.copy(segmentVersion = null, radar = radar.copy(historyUntil = oldest + config.retentionHours * 3600000L))
+            WHERE o.reading->>'radarPending'='true' AND (o.lease_id IS NULL OR o.leased_until<=now())
+            AND r.lease IS NULL AND EXISTS (SELECT 1 $ACTIVE)
+            ORDER BY (o.occurrence_id <= ?::uuid), o.occurrence_id LIMIT 128""", { rs, _ ->
+            Triple(rs.getObject("occurrence_id", UUID::class.java), rs.getLong("revision"),
+                rs.authorizedReading(config, 0))
+        }, config.scope, afterPending)
+        afterPending = completed.lastOrNull()?.first
+        for ((id, revision, value) in completed) {
+            if (value == null || value.radarPending) continue
+            val stored = value.copy(segmentVersion = null, radar = value.radar?.retained(config.retentionHours))
             jdbc.update("""UPDATE pulse_occurrence o SET reading=?::jsonb WHERE occurrence_id=? AND revision=?
-                AND o.lease_id IS NULL AND o.valid_until>now() AND o.reading->>'radarPending'='true'
+                AND (o.lease_id IS NULL OR o.leased_until<=now()) AND o.reading->>'radarPending'='true'
                 AND EXISTS (SELECT 1 $ACTIVE)""", pulseJson.encodeToString(stored), id, revision)
         }
     }
@@ -196,10 +198,7 @@ class PulseWorker(
             val swapped = oldKey != null && newKey != null && oldKey != newKey
             val merged = patch.keepFeedHistory(prior, now, config.retentionHours)
             val accepted = merged.copy(
-                radar = merged.radar?.let { r ->
-                    val oldest = minOf(r.observed, r.legs.mapNotNull { it.fetchedAt }.minOrNull() ?: r.observed)
-                    r.copy(historyUntil = minOf(r.historyUntil ?: Long.MAX_VALUE, oldest + config.retentionHours * 3600000L))
-                },
+                radar = merged.radar?.retained(config.retentionHours),
                 forecast = merged.forecast.takeUnless { swapped },
                 rotations = if (swapped) emptyList() else merged.rotations,
                 assignmentRevision = if (oldKey != newKey) revision else prior?.assignmentRevision ?: revision,

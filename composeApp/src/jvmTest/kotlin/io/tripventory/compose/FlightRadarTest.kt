@@ -17,6 +17,9 @@ import io.tripventory.shared.domain.SavedFlightOption
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.*
+import kotlinx.coroutines.test.*
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.ScrollState
 import kotlin.time.Instant
 
@@ -25,8 +28,69 @@ class FlightRadarTest {
     @BeforeTest fun start() = registerSkikoComposeImplementation()
     @AfterTest fun stop() = clearSkikoComposeImplementation()
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test fun batchRestoresWithoutSessionRestart() = runTest {
+        val flight = SavedFlightOption("test", "ZZ102", "MXP – KRK", "PLANNED", departureZone = "Europe/Rome", arrivalZone = "Europe/Warsaw")
+        val session = FlightPulseSession(listOf(flight), timeSource = testScheduler.timeSource)
+        val data = FlightDetailTimesDto(receivedAtUtc = "2030-01-03T18:35:00Z", registration = "SYN-A")
+        fun batch(reading: FlightDetailTimesDto) = PulseBatchDto(listOf(PulseStateDto(flight.id, flight.rowVersion,
+            preferences = PulsePreferencesDto(enabled = true), monitoringAvailable = true, reading = reading)))
+        var requests = 0
+        val loop = launch {
+            session.monitor(jitter = { 0L }) {
+                when (++requests) {
+                    1 -> throw ApiCallException(503, "busy").also { it.retryAfterMillis = 3000 }
+                    2 -> batch(data)
+                    3 -> { delay(12000); error("timeout expected") }
+                    4 -> batch(data.copy(receivedAtUtc = "2030-01-03T18:36:00Z", radarPending = true))
+                    5, 6 -> { delay(11000); error("timeout expected") }
+                    7 -> batch(data.copy(receivedAtUtc = "2030-01-03T18:36:00Z", registration = "SYN-B", assignmentRevision = 1))
+                    else -> PulseBatchDto()
+                }
+            }
+        }
+        advanceTimeBy(2999); runCurrent()
+        assertFalse(session.hydrated)
+        assertEquals(1, requests)
+        advanceTimeBy(1); runCurrent()
+        assertEquals("SYN-A", session[flight]?.registration)
+        advanceTimeBy(70000); runCurrent()
+        assertTrue(session.hydrated)
+        assertEquals("SYN-A", session[flight]?.registration)
+        advanceTimeBy(1000); runCurrent()
+        assertTrue(session.pending(flight.id))
+        advanceTimeBy(15000); runCurrent()
+        assertTrue(session.failed(flight.id))
+        advanceTimeBy(10000); runCurrent()
+        assertEquals("SYN-B", session[flight]?.registration)
+        assertFalse(session.failed(flight.id))
+        advanceTimeBy(60000); runCurrent()
+        assertTrue(loop.isCompleted)
+        assertEquals(8, requests)
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test fun cancellationAndRevocationStopReads() = runTest {
+        val flight = SavedFlightOption("test", "ZZ102", "MXP – KRK", "PLANNED", departureZone = "Europe/Rome", arrivalZone = "Europe/Warsaw")
+        val session = FlightPulseSession(listOf(flight), timeSource = testScheduler.timeSource)
+        session.record(flight, FlightDetailTimesDto(receivedAtUtc = "2030-01-03T18:35:00Z", registration = "SYN-A"))
+        var calls = 0
+        val loop = launch { session.monitor { calls++; throw ApiCallException(503, "busy") } }
+        runCurrent()
+        loop.cancel()
+        advanceUntilIdle()
+        assertTrue(loop.isCancelled)
+        assertEquals(1, calls)
+        assertNotNull(session[flight])
+        session.monitor { calls++; throw ApiCallException(403, "revoked") }
+        assertNull(session[flight])
+        assertEquals(2, calls)
+    }
+
     @Test fun radarClockPreservesMinutesAcrossMidnightAndUnknownZones() {
         val stamp = Instant.parse("2030-01-03T23:42:00Z").toEpochMilliseconds()
+        assertEquals(stamp + 60000, nextRadarMinute(stamp, stamp + 8000))
+        assertEquals(stamp + 300000, nextRadarMinute(stamp, stamp + 299999))
         assertEquals("2030-01-04 00:42", pulseTime(stamp, "Europe/Warsaw"))
         assertEquals("23:42 UTC", pulseTime(stamp, "Unknown/Zone").substringAfter(' '))
     }
@@ -262,8 +326,10 @@ class FlightRadarTest {
                     click("radar-leg-4")
                     render("repeat-pair")
                     assertEquals(listOf("radar-leg-4"), selectedRoutes())
+                    click("radar-times")
+                    render("repeat-pair-utc")
                     assertTrue(nodes().any { node -> node.config.getOrNull(SemanticsProperties.Text)?.any {
-                        it.text.contains("07:35 UTC")
+                        it.text.replace('\u00a0', ' ').contains("07:35 UTC")
                     } == true })
                     click("radar-range-1")
                     render("one-visible")
@@ -272,7 +338,14 @@ class FlightRadarTest {
                 }
                 if (width == 390) {
                     disconnected = true
+                    session.record(flight, data.copy(receivedAtUtc = Instant.fromEpochMilliseconds(now - 4000).toString(),
+                        radar = data.radar!!.copy(historyUntil = now + 52000L)))
                     render("cached")
+                    assertTrue(nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-globe" })
+                    clock = now + 52000L
+                    render("offline-expired")
+                    assertFalse(nodes().any { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-globe" })
+                    clock = now
                     disconnected = false
                     session.record(flight, data.copy(radar = data.radar!!.copy(legs = older + active.copy(
                         updated = now, position = active.position!!.copy(reportedAt = now - 300000))),

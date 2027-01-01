@@ -22,6 +22,9 @@ import java.util.regex.Pattern
 // Keep the other long class (Overview) at the front and Flights at the back.
 @Order(Int.MAX_VALUE)
 class FlightsWebE2ETest : WebE2ESupport() {
+    override val reportViews = setOf("flight-radar-wide", "flight-radar-phone", "flight-radar-compact",
+        "flight-pulse-gate-wide", "flight-pulse-gate-phone")
+
     @Test
     @Tag("smoke")
     fun `dated historical first recorded landing shows its country star without invented times`() = withFailureArtifact {
@@ -258,6 +261,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-globe-close").clickCompose()
         assertThat(full).hasCount(0)
         globe.waitFor()
+        page.context().setOffline(true)
+        try {
+            assertThat(rotation).containsText("Saved route")
+            assertThat(page.locator("#radar-locate")).hasCount(0)
+            assertThat(refresh).isDisabled()
+        } finally {
+            page.context().setOffline(false)
+        }
+        assertThat(page.locator("#radar-position")).containsText("ZZ111")
+        assertThat(alert).containsText("A08 → A24")
         page.locator("#radar-flat").clickComposeInMainList()
         page.locator("#flight-map-3d").clickComposeInMainList()
         globe.waitFor()
@@ -275,6 +288,49 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.getByText("Background monitoring unavailable")).isVisible()
         assertEquals(3, requests)
         captureResponsiveEvidence("flight-pulse-alerts-wide", "flight-pulse-alerts-phone", watch, phoneBottomInset = 100.0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `pulse pending reaches the saved detail through batch alone`() = withFailureArtifact {
+        val flight = seedManualFlight("ZZ125", "KRK", "FRA", "2028-05-01T10:00", "2028-05-01T11:40", status = "PLANNED")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        val response = httpClient.send(backendRequest("/api/v1/flights/pulse/$id").GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, response.statusCode())
+        val version = JsonParser.parseString(response.body()).asJsonObject.get("segmentVersion").asLong
+        var refreshes = 0
+        var pendingSeen = false
+        var publication = 0L
+        var served = 0L
+        page.route("**/api/v1/flights/$id/detail-times") { route ->
+            refreshes++
+            route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("""{"radarPending":true}"""))
+        }
+        page.route("**/api/v1/flights/pulse") { route ->
+            val reading = when {
+                refreshes == 0 -> "null"
+                !pendingSeen -> """{"radarPending":true}"""
+                else -> """{"registration":"SYN-NEW","segmentVersion":$version,"receivedAtUtc":"${java.time.Instant.now()}",
+                    "departure":{"iata":"KRK","gate":"C17"},"scheduledDeparture":"2028-05-01T10:00"}"""
+            }
+            if (pendingSeen) served = System.nanoTime()
+            route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody(
+                """{"flights":[{"flightId":"$id","segmentVersion":$version,"revision":1,"monitoringAvailable":true,
+                    "preferences":{"enabled":true},"reading":$reading}]}"""))
+            if (refreshes > 0 && !pendingSeen) {
+                publication = System.nanoTime()
+                pendingSeen = true
+            }
+        }
+        openSeededFlight("SCHEDULED", "ZZ125")
+        page.locator("#pulse-refresh").clickComposeInMainList()
+        val rotation = page.locator("#pulse-rotation")
+        assertThat(rotation).containsText("SYN-NEW")
+        val visible = System.nanoTime()
+        assertTrue(served >= publication && publication > 0)
+        println("Radar synthetic publication-to-batch-ms=${(served-publication)/1000000} batch-to-Compose-ms=${(visible-served)/1000000}")
+        assertThat(page.locator("#flight-provider-stations")).containsText("C17")
+        assertEquals(1, refreshes)
     }
 
     @Test

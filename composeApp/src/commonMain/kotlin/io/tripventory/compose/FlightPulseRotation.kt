@@ -66,11 +66,21 @@ internal fun PulseRotation(
     val offline = LocalOffline.current
     val foreground = io.tripventory.compose.motion.rememberMotionAppLifecycle().current
     val clock = LocalPulseNow.current
-    val deadlines = listOfNotNull(latest?.received, data?.assignedAt, data?.radar?.observed, data?.radar?.inboundLeg()?.updated)
+    val observedClock = data?.radar?.observed ?: latest?.received
+    val deadlines = listOfNotNull(latest?.received, data?.assignedAt, data?.radar?.observed,
+        data?.radar?.inboundLeg()?.updated, data?.forecast?.issued).map { it + 300000L } +
+        listOfNotNull(data?.radar?.historyUntil, data?.radar?.inboundLeg()?.stand?.plus(21600001L))
     var checked by remember(deadlines, foreground) { mutableLongStateOf(clock()) }
     LaunchedEffect(deadlines, foreground) {
         if (foreground.inForeground) for (stamp in deadlines.distinct().sorted()) {
-            kotlinx.coroutines.delay((stamp + 300000L - clock()).coerceAtLeast(0))
+            kotlinx.coroutines.delay((stamp - clock()).coerceAtLeast(0))
+            checked = clock()
+        }
+    }
+    LaunchedEffect(observedClock, foreground, offline) {
+        while (offline && foreground.inForeground && observedClock != null) {
+            val current = clock()
+            kotlinx.coroutines.delay(nextRadarMinute(observedClock, current) - current)
             checked = clock()
         }
     }
@@ -80,7 +90,7 @@ internal fun PulseRotation(
     val disputed = flight.disputes(data)
     val conflict = disputed || radar?.reason == "CONFLICT"
     val assignment = data?.assignedAt ?: latest?.received
-    val assigned = !conflict && data?.registration != null && assignment != null &&
+    val assigned = !(data?.radar != null && radar == null) && !conflict && data?.registration != null && assignment != null &&
         now - assignment in 0 until 300000L && radar?.reason != "HISTORY"
     val allLegs = radar?.legs.orEmpty().ifEmpty {
         data?.takeIf { it.radar == null || radar != null }?.rotations.orEmpty().map {
@@ -122,6 +132,7 @@ internal fun PulseRotation(
         data == null || latest?.fresh(now) != true -> label("stale")
         data?.assignmentChanged == true -> label("swap")
         data?.registration == null -> label("waiting")
+        radar?.reason in setOf("UNAVAILABLE", "EXPIRED") -> label("error")
         radar?.reason == "STALE" && assigned && radar.active != null -> label("old_status")
         radar?.reason in setOf("HISTORY", "STALE") || !assigned -> label("stale")
         radar?.reason == "UNCERTAIN" -> label("continuation")
@@ -156,6 +167,12 @@ internal fun PulseRotation(
                             inbound.status?.let { Text(if (it == "DEPARTED") label("airborne") else pulseStatus(it, strings), style = type.labelLarge, color = colors.primary) }
                             RadarEndpoints(inbound.from, inbound.to, ::city)
                         }
+                        if (offline && allLegs.isNotEmpty() && observed != null) {
+                            val minutes = (now - observed) / 60000L
+                            val age = if (minutes > 0) strings.text("flight.radar_age", minutes) else "< 1\u00a0min"
+                            Text(label("saved_route") + " · " + age, Modifier.padding(top = 4.dp),
+                                style = type.bodyMedium, color = colors.onSurfaceVariant)
+                        }
                         if (stand == null) inbound?.runway?.let {
                             RadarMeasure(label("runway"), time(it), colors.onSurface, false)
                         }
@@ -180,7 +197,10 @@ internal fun PulseRotation(
                             }
                             Spacer(Modifier.height(16.dp))
                             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                                if (maxWidth < 245.dp * LocalDensity.current.fontScale) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                                val required = measurer.measure("$value\u00a0min", type.headlineSmall, softWrap = false).size.width
+                                val available = with(LocalDensity.current) { (maxWidth - 8.dp).toPx() * 1.2f / 2.2f }
+                                if (required + 2 > available || maxWidth < 245.dp * LocalDensity.current.fontScale) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     RadarMeasure(label("stand"), (if (atStand) "" else "~") + time(stand), colors.onSurface, false)
                                     RadarMeasure(caption, "$value\u00a0min", ink, false)
                                 } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -219,7 +239,7 @@ internal fun PulseRotation(
                             if (age > 0) strings.text("flight.radar_age", age)
                             else listOfNotNull(radar?.source, time(it)).joinToString(" · ")
                         }).joinToString("  ·  ")
-                    if (info.isNotEmpty() && !expanded) Text(info, Modifier.padding(top = 12.dp),
+                    if (info.isNotEmpty() && !expanded && !(offline && allLegs.isNotEmpty())) Text(info, Modifier.padding(top = 12.dp),
                         color = colors.onSurfaceVariant, style = type.bodySmall)
                 }
             }
@@ -281,7 +301,7 @@ internal fun PulseRotation(
                             leg.runway != null -> label("runway")
                             else -> strings.text(UiTextAviation.PULSE_SCHEDULED)
                         }
-                        val details = listOfNotNull(cities(leg.from, leg.to), leg.status?.let { if (it == "DEPARTED") label("airborne") else pulseStatus(it, strings) },
+                        val details = listOfNotNull(cities(leg.from, leg.to), leg.status?.takeUnless { it == "ARRIVED" && leg.stand != null }?.let { if (it == "DEPARTED") label("airborne") else pulseStatus(it, strings) },
                             at?.let {
                                 val local = pulseTime(it, where)
                                 val sameDay = start != null && local.take(10) == pulseTime(start, zone).take(10)
@@ -303,10 +323,16 @@ internal fun PulseRotation(
                     legs.getOrNull(selectedIndex - 1)?.let { leg ->
                         leg.number
                     } ?: label("own"))
-                chosen?.departure?.let {
-                    Text(listOfNotNull(pulseTime(it, "UTC") + " UTC", chosen.position?.let { fix ->
-                        label("fix") + " " + pulseTime(fix.reportedAt, "UTC") + " UTC"
-                    }).joinToString(" · "), style = type.bodySmall, color = colors.onSurfaceVariant)
+                chosen?.departure?.let { departure ->
+                    var utc by remember(chosen) { mutableStateOf(false) }
+                    val fix = chosen.position?.reportedAt
+                    fun stamp(value: Long) = if (utc) pulseTime(value, "UTC") + "\u00a0UTC" else time(value)
+                    Column(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .testTag("radar-times").clickable(role = Role.Button) { utc = !utc }.padding(vertical = 8.dp)) {
+                        Text(label("scheduled_out") + "  " + stamp(departure), style = type.bodySmall, color = colors.onSurfaceVariant)
+                        if (fix != null) Text(label("fix") + "  " + stamp(fix), style = type.bodySmall, color = colors.onSurfaceVariant)
+                        Text(if (utc) "UTC  →  $zone" else "$zone  →\u00a0UTC", style = type.labelMedium, color = colors.primary)
+                    }
                 }
             }
             val key = registrationKey(data.registration).takeUnless { disputed }
@@ -322,13 +348,12 @@ internal fun PulseRotation(
                         shape = MaterialTheme.shapes.small) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(label("history"))
+                                Text(label("history") + "\u00a0(" + history.size + ")")
                                 if (!show) Text(history.first().routeLabel + "  ·  " + history.first().scheduledDepartureLocal.orEmpty().take(10),
                                     color = colors.onSurfaceVariant, style = type.bodySmall)
                             }
-                            Text(history.size.toString(), Modifier.padding(horizontal = 8.dp), maxLines = 1)
                             androidx.compose.material3.Icon(if (show) TripventoryIcons.Collapse else TripventoryIcons.Expand,
-                                label(if (show) "expanded" else "collapsed"), Modifier.size(20.dp))
+                                label(if (show) "expanded" else "collapsed"), Modifier.padding(start = 12.dp).size(28.dp))
                         }
                     }
                     if (show) history.forEachIndexed { index, past ->

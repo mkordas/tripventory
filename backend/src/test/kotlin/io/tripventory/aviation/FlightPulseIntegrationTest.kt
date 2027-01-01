@@ -286,13 +286,15 @@ class FlightPulseIntegrationTest {
     @Test
     fun slowLeaderDoesNotHoldFiftyOwners() = coldWatchers(true)
 
-    private fun coldWatchers(slow: Boolean) {
+    @Test fun singleWatcherCost() = coldWatchers(false, 1)
+
+    private fun coldWatchers(slow: Boolean, callsCount: Int = 50) {
         val cfg = radarConfig().apply { radar = true }
         val env = MockEnvironment().withProperty("tripventory.flight.aerodatabox.enabled", "true")
         val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
         val start = now.plusSeconds(7200).truncatedTo(ChronoUnit.MINUTES)
         val end = start.plusSeconds(5400)
-        val owners = listOf(user, otherUser) + List(if (slow) 48 else 0) { UUID.randomUUID() }
+        val owners = listOf(user, otherUser).take(callsCount) + List(if (slow) 48 else 0) { UUID.randomUUID() }
         val watchers = owners.map { owner ->
             jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT DO NOTHING", owner)
             val id = createTimedFlight(owner, departureInstant = start, arrivalInstant = end)
@@ -304,6 +306,11 @@ class FlightPulseIntegrationTest {
         val number = java.util.concurrent.atomic.AtomicInteger()
         val registration = java.util.concurrent.atomic.AtomicInteger()
         val upstream = java.util.concurrent.CountDownLatch(1)
+        val httpNanos = java.util.concurrent.atomic.AtomicLong()
+        val published = java.util.concurrent.atomic.AtomicLong()
+        val leader = java.util.concurrent.atomic.AtomicInteger(-1)
+        val caller = ThreadLocal<Int>()
+        val sqlNanos = java.util.concurrent.atomic.AtomicLong()
         val alias = if (slow) UUID.randomUUID().also { jdbc.update("INSERT INTO app_user(id) VALUES (?)", it) } else null
         val second = alias?.let {
             val id = createTimedFlight(it, departureInstant = start.plusSeconds(300), arrivalInstant = end.plusSeconds(300))
@@ -312,6 +319,7 @@ class FlightPulseIntegrationTest {
             requireNotNull(worker.claim(it, id))
         }
         server.createContext("/flights/") { exchange ->
+            val startHttp = System.nanoTime()
             val body = when {
                 exchange.requestURI.path.startsWith("/flights/number/LH1363/") -> {
                     number.incrementAndGet()
@@ -333,6 +341,7 @@ class FlightPulseIntegrationTest {
             exchange.responseHeaders.set("Content-Type","application/json")
             exchange.sendResponseHeaders(200, body.size.toLong())
             exchange.responseBody.use { it.write(body) }
+            httpNanos.addAndGet(System.nanoTime() - startHttp)
         }
         server.start()
         try {
@@ -342,7 +351,29 @@ class FlightPulseIntegrationTest {
                     val connection = super.getConnection()
                     return java.lang.reflect.Proxy.newProxyInstance(javaClass.classLoader, arrayOf(java.sql.Connection::class.java)) { _, method, args ->
                         if (method.name in setOf("prepareStatement", "createStatement")) sql.incrementAndGet()
-                        try { method.invoke(connection, *args.orEmpty()) }
+                        try {
+                            val value = method.invoke(connection, *args.orEmpty())
+                            if (value !is java.sql.PreparedStatement) value else {
+                                val query = args?.firstOrNull().toString()
+                                java.lang.reflect.Proxy.newProxyInstance(javaClass.classLoader,
+                                    arrayOf(java.sql.PreparedStatement::class.java)) { _, op, params ->
+                                    val started = System.nanoTime()
+                                    try {
+                                        op.invoke(value, *params.orEmpty()).also {
+                                            if (op.name.startsWith("execute")) {
+                                                sqlNanos.addAndGet(System.nanoTime() - started)
+                                                if (query.startsWith("UPDATE pulse_occurrence SET observed_at")) {
+                                                    caller.get()?.let { index ->
+                                                        check(leader.compareAndSet(-1, index))
+                                                        published.set(System.nanoTime())
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    } catch (e: java.lang.reflect.InvocationTargetException) { throw e.targetException }
+                                }
+                            }
+                        }
                         catch (e: java.lang.reflect.InvocationTargetException) { throw e.targetException }
                     } as java.sql.Connection
                 }
@@ -358,14 +389,17 @@ class FlightPulseIntegrationTest {
                     PulseRadar(counted, cfg, io.micrometer.core.instrument.simple.SimpleMeterRegistry(), api))
             }
             val shared = FlightPulseStore(counted, flights, cfg, PulseQuota(cfg, counted, manager, env))
-            val barrier = java.util.concurrent.CyclicBarrier(50)
-            val elapsed = LongArray(50)
-            val results = Executors.newFixedThreadPool(50).use { pool ->
-                val calls = List(50) { index -> pool.submit<FlightDetailTimesDto> {
+            val barrier = java.util.concurrent.CyclicBarrier(callsCount)
+            val elapsed = LongArray(callsCount)
+            val results = Executors.newFixedThreadPool(callsCount).use { pool ->
+                val calls = List(callsCount) { index -> pool.submit<FlightDetailTimesDto> {
                     val (owner, id) = watchers[index % watchers.size]
                     barrier.await(20, java.util.concurrent.TimeUnit.SECONDS)
                     val begin = System.nanoTime()
-                    readers[index % 2].manual(owner, id).also { elapsed[index] = (System.nanoTime() - begin) / 1000000 }
+                    caller.set(index)
+                    try {
+                        readers[index % 2].manual(owner, id).also { elapsed[index] = (System.nanoTime() - begin) / 1000000 }
+                    } finally { caller.remove() }
                 } }
                 if (second != null) {
                     assertTrue(upstream.await(10, java.util.concurrent.TimeUnit.SECONDS))
@@ -384,39 +418,111 @@ class FlightPulseIntegrationTest {
             }
             assertEquals(1, number.get())
             assertEquals(1, registration.get())
-            val p95 = elapsed.sorted()[46]
+            assertTrue(leader.get() in elapsed.indices)
+            val p95 = elapsed.filterIndexed { index, _ -> index != leader.get() }.sorted().getOrNull(46)
             val initialSql = sql.get()
             val after = System.nanoTime()
             // The fake Direct client enforces 1s between HTTP starts even for the 250ms fixture.
             val resolved = results.mapIndexed { index, result ->
                 if (!result.radarPending) result else shared.batch(watchers[index % watchers.size].first).flights.single().reading!!
             }
+            println("Radar SQL-execute-sum-ms=${sqlNanos.get()/1000000} HTTP-handler-ms=${httpNanos.get()/1000000} " +
+                "publication-SQL-to-batch-ms=${(System.nanoTime()-published.get())/1000000} batch-ms=${(System.nanoTime()-after)/1000000}")
             if (second != null) {
                 val row = shared.batch(second.owner).flights.single().reading!!
                 assertFalse(row.radarPending)
                 assertEquals("STALE", row.radar?.reason)
+                assertTrue(requireNotNull(row.radar?.historyUntil) > now.toEpochMilli())
                 readers.last().settlePending()
                 jdbc.update("DELETE FROM pulse_radar_cache WHERE cache_key LIKE ?", "adb:${cfg.scope}:%")
                 assertEquals(row.radar?.legs, shared.batch(second.owner).flights.single().reading?.radar?.legs)
             }
             println("SQL before convergence=$initialSql convergenceMs=${(System.nanoTime() - after) / 1000000}")
-            println("Radar slow=$slow SQL(worker+quota+cache)=${sql.get()} p95=$p95 ms leader=${elapsed.max()} ms HTTP=${number.get() + registration.get()}")
+            println("Radar owners=${owners.size} calls=$callsCount slow=$slow SQL(worker+quota+cache)=${sql.get()} p95=$p95 ms leader=${elapsed[leader.get()]} ms HTTP=${number.get() + registration.get()}")
             if (slow) {
-                assertTrue(p95 < 1000)
+                assertTrue(requireNotNull(p95) < 1000)
                 assertEquals(49, results.count { it.radarPending })
                 assertTrue(initialSql < 260)
             }
-            assertEquals(50, resolved.count { it.radar?.reason == "STALE" && it.forecast == null &&
+            assertEquals(callsCount, resolved.count { it.radar?.reason == "STALE" && it.forecast == null &&
                 it.radar?.legs?.singleOrNull()?.position?.reportedAt == now.minusSeconds(8).toEpochMilli() })
             assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM pulse_attempt WHERE scope=?", Int::class.java, cfg.scope))
             assertEquals(4, jdbc.queryForObject("SELECT sum(units) FROM pulse_attempt WHERE scope=?", Int::class.java, cfg.scope))
             jdbc.update("UPDATE pulse_occurrence SET valid_until=now()-interval '1 second'")
-            val history = store.batch(otherUser).flights.single().reading
+            val history = store.batch(owners.last()).flights.single().reading
             assertEquals("HISTORY", history?.radar?.reason)
             assertEquals(resolved.first().radar?.observed, history?.radar?.observed)
             assertNull(history?.forecast)
             assertNull(history?.departure)
         } finally { server.stop(0) }
+    }
+
+    @Test fun settleMoreThanOnePageIncludingEmptyResults() {
+        val cfg = radarConfig().apply { radar = true }
+        val env = MockEnvironment().withProperty("tripventory.flight.aerodatabox.enabled", "true")
+        fun replica() = PulseWorker(jdbc, org.springframework.transaction.support.TransactionTemplate(transactionManager), cfg,
+            PulseQuota(cfg, jdbc, transactionManager, env), io.tripventory.aviation.application.FlightDetailTimes(flights, emptyList()),
+            PulseRadar(jdbc, cfg, io.micrometer.core.instrument.simple.SimpleMeterRegistry()))
+        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        val start = now.plusSeconds(7200)
+        val date = start.atZone(ZoneId.of("Europe/Warsaw")).toLocalDate()
+        val shared = FlightPulseStore(jdbc, flights, cfg, PulseQuota(cfg, jdbc, transactionManager, env))
+        val leg = RadarLegDto("ZZ101","BIO","KRK",now.minusSeconds(1000).toEpochMilli(),
+            status="ARRIVED", stand=now.toEpochMilli(), updated=now.toEpochMilli())
+        for (tail in listOf("SYNEMPTY", "SYNFULL")) {
+            jdbc.update("""INSERT INTO pulse_radar_cache(cache_key,expires_at,fetched_at,movements)
+                VALUES(?,now()+interval '5 minutes',now(),?::jsonb)""", "adb:${cfg.scope}:$tail:$date:both:location",
+                pulseJson.encodeToString(if (tail == "SYNFULL") listOf(leg) else emptyList()))
+        }
+        jdbc.update("""INSERT INTO pulse_radar_cache(cache_key,expires_at,fetched_at,movements)
+            VALUES(?,now()+interval '5 minutes',now(),'[]')""", "adb:${cfg.scope}:SYNEMPTY:${date.minusDays(1)}:both:location")
+        repeat(200) { n ->
+            val owner = UUID.randomUUID()
+            jdbc.update("INSERT INTO app_user(id) VALUES (?)", owner)
+            val id = createTimedFlight(owner, departureInstant=start, arrivalInstant=start.plusSeconds(5400), flightNumber="ZZ${1000+n}")
+            val version = shared.detail(owner,id,null).segmentVersion
+            shared.save(owner,id,PulseSaveDto(version,0,PulsePreferencesDto(enabled=true)))
+            val reading = FlightDetailTimesDto(radarPending=true, registration=if (n < 160) "SYNEMPTY" else "SYNFULL",
+                scheduledDeparture="${date}T12:00", assignedAt=now.toEpochMilli(), receivedAtUtc=now.toString())
+            jdbc.update("""UPDATE pulse_occurrence SET reading=?::jsonb,observed_at=now(),valid_until=now()+interval '5 minutes'
+                WHERE occurrence_id=(SELECT occurrence_id FROM pulse_watch WHERE flight_id=?)""",pulseJson.encodeToString(reading),id)
+        }
+        fun pendingCount() = jdbc.queryForObject("SELECT count(*) FROM pulse_occurrence WHERE reading->>'radarPending'='true'", Int::class.java)
+        jdbc.update("""UPDATE pulse_occurrence SET lease_id=gen_random_uuid(), leased_until=now()-interval '1 second',
+            valid_until=now()-interval '1 second' WHERE reading->>'registration'='SYNFULL'""")
+        assertEquals(200,pendingCount())
+        val observer = jdbc.queryForObject("SELECT user_id FROM pulse_watch JOIN pulse_occurrence USING(occurrence_id) WHERE reading->>'registration'='SYNEMPTY' LIMIT 1",UUID::class.java)!!
+        // Force a leased snapshot, followed by a publication before the next projection.
+        val todayKey = "adb:${cfg.scope}:SYNEMPTY:$date:both:location"
+        val yesterdayKey = "adb:${cfg.scope}:SYNEMPTY:${date.minusDays(1)}:both:location"
+        jdbc.update("UPDATE pulse_radar_cache SET movements=NULL, fetched_at=NULL, lease=gen_random_uuid() WHERE cache_key=?", todayKey)
+        assertTrue(shared.batch(observer).flights.single().reading!!.radarPending)
+        jdbc.update("UPDATE pulse_radar_cache SET movements='[]', fetched_at=now(), lease=NULL WHERE cache_key=?", todayKey)
+        jdbc.update("UPDATE pulse_radar_cache SET movements=?::jsonb WHERE cache_key=?", pulseJson.encodeToString(listOf(leg)), yesterdayKey)
+        val midnight = date.atStartOfDay(ZoneId.of("Europe/Warsaw")).toInstant()
+        fun at(stamp: Instant) {
+            jdbc.update("""UPDATE pulse_occurrence SET observed_at=? WHERE occurrence_id IN
+                (SELECT occurrence_id FROM pulse_watch WHERE user_id=?)""", java.sql.Timestamp.from(stamp), observer)
+        }
+        at(midnight.plusSeconds(21600))
+        assertTrue(shared.batch(observer).flights.single().reading!!.radar!!.legs.isEmpty())
+        at(midnight.plusSeconds(21599))
+        assertEquals(leg.number, shared.batch(observer).flights.single().reading!!.radar!!.legs.single().number)
+        jdbc.update("UPDATE pulse_radar_cache SET lease=gen_random_uuid(),movements=NULL,fetched_at=NULL WHERE cache_key=?",yesterdayKey)
+        assertTrue(shared.batch(observer).flights.single().reading!!.radarPending)
+        jdbc.update("UPDATE pulse_radar_cache SET lease=NULL, movements='[]', fetched_at=now() WHERE cache_key=?",yesterdayKey)
+        at(now)
+        Executors.newSingleThreadExecutor().use { pool ->
+            val batch = pool.submit<Boolean> { shared.batch(observer).flights.single().reading?.radarPending == false }
+            replica().settlePending()
+            assertTrue(batch.get())
+        }
+        assertEquals(72,pendingCount())
+        replica().settlePending()
+        assertEquals(0,pendingCount())
+        jdbc.update("DELETE FROM pulse_radar_cache WHERE cache_key LIKE ?", "adb:${cfg.scope}:%")
+        assertEquals(40,jdbc.queryForObject("SELECT count(*) FROM pulse_occurrence WHERE reading->'radar'->'legs'->0 IS NOT NULL",Int::class.java))
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM pulse_attempt WHERE scope=?",Int::class.java,cfg.scope))
     }
 
     private fun radarConfig() = PulseConfig().apply {
