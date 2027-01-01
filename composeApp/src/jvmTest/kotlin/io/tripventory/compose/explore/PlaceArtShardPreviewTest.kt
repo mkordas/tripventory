@@ -64,15 +64,10 @@ class PlaceArtShardPreviewTest {
     @Test
     fun reviewedShardResolvesOnMapAndOpensPlaceDetail() {
         val root = listOf(File("."), File("..")).first { File(it, "catalogue-art").isDirectory }
-        val excluded = setOf(
-            "sight-iceland", "sight-malta", "sight-svalbard",
-            "sight-cuba", "sight-jamaica", "sight-saint-lucia",
-        )
         val registry = listOf("01", "02", "03", "04", "05", "06", "07", "08").flatMap { shard ->
             File(root, "catalogue-art/registry/non-unesco-$shard.tsv").readLines()
                 .filter { it.startsWith("sight-") }.map { it.split('\t') }
                 .also { assertEquals(if (shard == "08") 25 else 26, it.size, "non-unesco/$shard") }
-                .filterNot { it.first() in excluded }
         } + (1..26).flatMap { number ->
             val shard = number.toString().padStart(2, '0')
             File(root, "catalogue-art/registry/unesco-cultural-$shard.tsv").readLines()
@@ -84,7 +79,7 @@ class PlaceArtShardPreviewTest {
                 .filter { it.startsWith("unesco-") || it.startsWith("sight-") }.map { it.split('\t') }
                 .also { assertEquals(if (number in setOf(1, 5)) 38 else 40, it.size, "unesco-natural/$shard") }
         }
-        assertEquals(1468, registry.size)
+        assertEquals(1474, registry.size)
         val pack = PlaceArtPack.write(registry.map { row ->
             val key = row.first()
             val directory = when (key) {
@@ -110,6 +105,12 @@ class PlaceArtShardPreviewTest {
             val key = registry.single { it[1] == id }.first()
             openFromMap(store, key, id, title, category, point)
         }
+        checkPlace("iceland", "Islandia", "ISLAND", GeoPoint(64.9631, -19.0208))
+        checkPlace("malta", "Malta", "ISLAND", GeoPoint(35.9375, 14.3754))
+        checkPlace("svalbard", "Svalbard", "ISLAND", GeoPoint(78.2232, 15.6267))
+        checkPlace("cuba", "Kuba", "ISLAND", GeoPoint(21.5218, -77.7812))
+        checkPlace("jamaica", "Jamajka", "ISLAND", GeoPoint(18.1096, -77.2975))
+        checkPlace("saint-lucia", "Saint Lucia", "ISLAND", GeoPoint(13.9094, -60.9789))
         checkPlace("table-mountain", "Table Mountain", "PEAK", GeoPoint(-33.9628, 18.4098))
         checkPlace("madagascar", "Madagaskar", "ISLAND", GeoPoint(-18.7669, 46.8691))
         checkPlace("masai-mara", "Masai Mara", "PARK", GeoPoint(-1.4061, 35.0))
