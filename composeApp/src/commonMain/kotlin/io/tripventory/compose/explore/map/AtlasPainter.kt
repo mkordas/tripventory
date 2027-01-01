@@ -139,22 +139,43 @@ private fun DrawScope.drawPicture(frame: AtlasFrame, store: AtlasStore, key: Atl
     )
 }
 
-/** Runs [draw] in the steps of one tile. [draw] gets the length of one screen pixel in those steps. */
-private inline fun DrawScope.inTile(frame: AtlasFrame, key: AtlasKey, copy: Int, cut: Boolean, crossinline draw: DrawScope.(Float) -> Unit) {
+/** One tile on the screen. [unit] is a screen pixel in the steps of the tile, [seen] the part of it in view. */
+private class TileView(val unit: Float, private val seen: Rect) {
+    val detail = atlasDetail(unit)
+
+    inline fun paths(parts: List<AtlasPart>, draw: (Path) -> Unit) {
+        for (part in parts) if (sees(part)) draw(part.path(detail))
+    }
+
+    // A line along the edge has a box without an area, which Rect.overlaps would miss.
+    fun sees(part: AtlasPart) = part.box.let { it.left <= seen.right && it.right >= seen.left && it.top <= seen.bottom && it.bottom >= seen.top }
+}
+
+/** The part of a drawing in view when it lies at [from] and is enlarged by [scale], with room for the widest line. */
+private fun DrawScope.seen(from: Offset, scale: Float): Rect {
+    val room = 12.dp.toPx()
+    return Rect((-room - from.x) / scale, (-room - from.y) / scale, (size.width + room - from.x) / scale, (size.height + room - from.y) / scale)
+}
+
+/** Runs [draw] in the steps of one tile. */
+private inline fun DrawScope.inTile(frame: AtlasFrame, key: AtlasKey, copy: Int, cut: Boolean, crossinline draw: DrawScope.(TileView) -> Unit) {
     val from = frame.origin(key, copy)
     val side = frame.side(key)
     val scale = side / ATLAS_TILE_EXTENT
+    val view = TileView(1f / scale, seen(from, scale))
     val body: DrawScope.() -> Unit = {
         withTransform({
             translate(from.x, from.y)
             scale(scale, scale, pivot = Offset.Zero)
-        }) { draw(1f / scale) }
+        }) { draw(view) }
     }
     // Cut on whole pixels, as the pictures are, or both neighbours would leave half a pixel and a seam.
     if (cut) clipRect(round(from.x), round(from.y), round(from.x + side), round(from.y + side), block = body) else body()
 }
 
-private fun pen(width: Float) = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+/** Coasts and borders have tens of thousands of corners. Rounding each is slow and cannot be seen on a fine line, only on a [wide] one. */
+private fun pen(width: Float, wide: Boolean = false) =
+    if (wide) Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round) else Stroke(width, cap = StrokeCap.Butt, join = StrokeJoin.Bevel)
 
 internal fun DrawScope.drawAtlasGround(frame: AtlasFrame, store: AtlasStore, plan: AtlasPlan, tint: DrawScope.() -> Unit) {
     drawRect(AtlasInk.sea)
@@ -172,35 +193,37 @@ internal fun DrawScope.drawAtlasGround(frame: AtlasFrame, store: AtlasStore, pla
     }
     val px = density
     for ((key, copy) in coasts) for (shape in store.lines(key).orEmpty()) if (shape.layer == AtlasLayer.LAND) {
-        inTile(frame, key, copy, cut = true) { unit ->
-            for ((width, alpha) in SHALLOWS) drawPath(shape.line, AtlasInk.shallows, alpha, pen(width * px * unit))
+        inTile(frame, key, copy, cut = true) { view ->
+            view.paths(shape.line) { drawPath(it, AtlasInk.shallows, 0.11f, pen(5f * px * view.unit)) }
         }
     }
     // Everything drawn with SrcAtop stays on the land: the relief, the visited countries, towns and ice end exactly at the coast.
-    val townAlpha = ((frame.zoom - 5.0) / 3.0).coerceIn(0.0, 1.0).toFloat()
+    val townAlpha = ((frame.zoom - 5.6) / 2.4).coerceIn(0.0, 1.0).toFloat()
     val canvas = drawContext.canvas
     canvas.saveLayer(Rect(Offset.Zero, size), Paint())
     for ((key, copy) in coasts) for (shape in store.lines(key).orEmpty()) if (shape.layer == AtlasLayer.LAND) {
-        inTile(frame, key, copy, cut = false) { drawPath(checkNotNull(shape.fill), AtlasInk.landText) }
+        inTile(frame, key, copy, cut = false) { view -> view.paths(shape.fill) { drawPath(it, AtlasInk.landText) } }
     }
     for ((key, copy) in frame.tiles(AtlasKind.LAND)) drawPicture(frame, store, key, copy, BlendMode.SrcAtop, worlds)
     // Close by, a picture of two kilometres a pixel would be fog. It sinks into graphite and leaves the stage to the lines.
     val calm = ((frame.zoom - 6.8) / 2.4).coerceIn(0.0, 0.86).toFloat()
     if (calm > 0f) drawRect(AtlasInk.calm, alpha = calm, blendMode = BlendMode.SrcAtop)
     for ((key, copy) in coasts) for (shape in store.lines(key).orEmpty()) when (shape.layer) {
-        AtlasLayer.ICE -> inTile(frame, key, copy, cut = true) { drawPath(checkNotNull(shape.fill), AtlasInk.ice, blendMode = BlendMode.SrcAtop) }
+        AtlasLayer.ICE -> inTile(frame, key, copy, cut = true) { view -> view.paths(shape.fill) { drawPath(it, AtlasInk.ice, blendMode = BlendMode.SrcAtop) } }
         // From afar the painted lights say it all; close by they blur, and the built-up area takes over.
-        AtlasLayer.TOWN -> inTile(frame, key, copy, cut = true) { drawPath(checkNotNull(shape.fill), AtlasInk.town, townAlpha, blendMode = BlendMode.SrcAtop) }
+        AtlasLayer.TOWN -> if (townAlpha > 0f) inTile(frame, key, copy, cut = true) { view ->
+            view.paths(shape.fill) { drawPath(it, AtlasInk.town, townAlpha, blendMode = BlendMode.SrcAtop) }
+        }
         else -> Unit
     }
     tint()
     canvas.restore()
     for ((key, copy) in coasts) for (shape in store.lines(key).orEmpty()) if (shape.layer == AtlasLayer.LAND) {
-        inTile(frame, key, copy, cut = true) { unit -> drawPath(shape.line, AtlasInk.coast, style = pen(0.6f * px * unit)) }
+        inTile(frame, key, copy, cut = true) { view ->
+            view.paths(shape.line) { drawPath(it, AtlasInk.coast, style = pen(0.6f * px * view.unit)) }
+        }
     }
 }
-
-private val SHALLOWS = listOf(16f to 0.035f, 9f to 0.05f, 4f to 0.07f)
 
 private const val EQUATOR_M = 40_075_016.7
 
@@ -231,37 +254,41 @@ internal fun DrawScope.drawAtlasLines(frame: AtlasFrame, store: AtlasStore, kind
     val px = density
     val tiles = frame.tiles(kind).mapNotNull { (key, copy) -> store.lines(key)?.let { Triple(key, copy, it) } }
     val near = kind == AtlasKind.LINES_NEAR
-    fun pass(layer: AtlasLayer, draw: DrawScope.(AtlasShape, Float) -> Unit) {
-        for ((key, copy, shapes) in tiles) if (shapes.any { it.layer == layer }) inTile(frame, key, copy, cut = true) { unit ->
-            for (shape in shapes) if (shape.layer == layer) draw(shape, px * unit)
+    fun pass(layer: AtlasLayer, draw: DrawScope.(AtlasShape, TileView, Float) -> Unit) {
+        for ((key, copy, shapes) in tiles) if (shapes.any { it.layer == layer }) inTile(frame, key, copy, cut = true) { view ->
+            for (shape in shapes) if (shape.layer == layer) draw(shape, view, px * view.unit)
         }
     }
     val growth = (0.5 + zoom / 9.0).toFloat().coerceAtMost(1.9f)
-    if (near) pass(AtlasLayer.REEF) { shape, dp -> drawPath(shape.line, AtlasInk.reef, style = pen(0.8f * dp)) }
+    if (near) pass(AtlasLayer.REEF) { shape, view, dp -> view.paths(shape.line) { drawPath(it, AtlasInk.reef, style = pen(0.8f * dp)) } }
     val metres = frame.metresPerDp(density)
-    pass(AtlasLayer.RIVER) { shape, dp ->
+    pass(AtlasLayer.RIVER) { shape, view, dp ->
         val presence = riverPresence(shape.rank, zoom)
-        if (presence > 0f) drawPath(shape.line, shape.tone.calm, presence, pen(riverWidth(shape.widthM, zoom, metres) * dp))
-    }
-    if (zoom >= 4.4) pass(AtlasLayer.REGION) { shape, dp -> drawPath(shape.line, AtlasInk.region, style = pen(0.7f * dp)) }
-    pass(AtlasLayer.LAKE) { shape, dp ->
-        if (showsLake(shape.rank, zoom)) {
-            // Far away the lakes are already in the picture; there only the shore line is added.
-            if (near) drawPath(checkNotNull(shape.fill), lerp(AtlasInk.lake, shape.tone.ink, 0.22f))
-            drawPath(shape.line, shape.tone.calm, alpha = if (near) 0.75f else 0.35f, style = pen(0.5f * dp))
+        if (presence > 0f) {
+            val width = riverWidth(shape.widthM, zoom, metres)
+            view.paths(shape.line) { drawPath(it, shape.tone.calm, presence, pen(width * dp, wide = width > 2f)) }
         }
     }
-    if (near && zoom >= 7.0) pass(AtlasLayer.RAIL) { shape, dp -> drawPath(shape.line, AtlasInk.rail, style = pen(0.7f * dp)) }
+    val regions = ((zoom - 5.3) / 0.8).coerceIn(0.0, 1.0).toFloat()
+    if (regions > 0f) pass(AtlasLayer.REGION) { shape, view, dp -> view.paths(shape.line) { drawPath(it, AtlasInk.region, regions, style = pen(0.7f * dp)) } }
+    pass(AtlasLayer.LAKE) { shape, view, dp ->
+        if (showsLake(shape.rank, zoom)) {
+            // Far away the lakes are already in the picture; there only the shore line is added.
+            if (near) view.paths(shape.fill) { drawPath(it, lerp(AtlasInk.lake, shape.tone.ink, 0.22f)) }
+            view.paths(shape.line) { drawPath(it, shape.tone.calm, alpha = if (near) 0.75f else 0.35f, style = pen(0.5f * dp)) }
+        }
+    }
+    if (near && zoom >= 7.0) pass(AtlasLayer.RAIL) { shape, view, dp -> view.paths(shape.line) { drawPath(it, AtlasInk.rail, style = pen(0.7f * dp)) } }
     if (near) {
         val roadAlpha = ((zoom - 4.2) / 3.2).coerceIn(0.35, 0.9).toFloat()
-        pass(AtlasLayer.ROAD) { shape, dp -> if (showsRoad(shape.rank, zoom)) drawPath(shape.line, AtlasInk.roadEdge, style = pen((1.8f - 0.4f * shape.rank) * growth * dp)) }
-        pass(AtlasLayer.ROAD) { shape, dp -> if (showsRoad(shape.rank, zoom)) drawPath(shape.line, AtlasInk.road, roadAlpha, pen((0.95f - 0.24f * shape.rank) * growth * dp)) }
+        if (zoom >= 7.0) pass(AtlasLayer.ROAD) { shape, view, dp -> if (showsRoad(shape.rank, zoom)) view.paths(shape.line) { drawPath(it, AtlasInk.roadEdge, style = pen((1.8f - 0.4f * shape.rank) * growth * dp)) } }
+        pass(AtlasLayer.ROAD) { shape, view, dp -> if (showsRoad(shape.rank, zoom)) view.paths(shape.line) { drawPath(it, AtlasInk.road, roadAlpha, pen((0.95f - 0.24f * shape.rank) * growth * dp)) } }
     }
-    pass(AtlasLayer.BORDER) { shape, dp ->
+    pass(AtlasLayer.BORDER) { shape, view, dp ->
         // A line that is not agreed upon is fainter, never missing and never equal to an agreed border.
         val weight = if (shape.rank == 0) 1f else 0.45f
-        drawPath(shape.line, AtlasInk.borderHalo, weight, pen((if (near) 2.8f else 1.8f) * dp))
-        drawPath(shape.line, AtlasInk.border, weight, pen((if (near) 1f else 0.65f) * dp))
+        view.paths(shape.line) { drawPath(it, AtlasInk.borderHalo, weight, pen((if (near) 2.8f else 1.8f) * dp)) }
+        view.paths(shape.line) { drawPath(it, AtlasInk.border, weight, pen((if (near) 1f else 0.65f) * dp)) }
     }
 }
 
@@ -284,19 +311,21 @@ internal fun DrawScope.drawVisitedWaters(frame: AtlasFrame, waters: List<AtlasWa
         translate(frame.x(0.0, copy), frame.y(0.0))
         scale(scale, scale, pivot = Offset.Zero)
     }) {
+        val view = TileView(1f / scale, seen(Offset(frame.x(0.0, copy), frame.y(0.0)), scale))
         for (water in lit) {
+            val reaches = water.reaches.filter { view.sees(it.part) }.map { it to it.part.path(view.detail) }
             val body = water.tone.ink
             val light = water.tone.lit
             // All light first: the brighter course on top hides the joints between the widths.
             fun width(reach: AtlasReach) = if (water.lake) shore else riverWidth(reach.widthM, frame.zoom, metres) * 1.1f + 0.4f
-            for (reach in water.reaches) {
-                if (water.lake) drawPath(reach.path, body, 0.35f)
-                for ((spread, alpha) in GLOW) drawPath(reach.path, body, alpha, Stroke((width(reach) + spread) * unit, join = StrokeJoin.Round))
+            for ((reach, path) in reaches) {
+                if (water.lake) drawPath(path, body, 0.35f)
+                for ((spread, alpha) in GLOW) drawPath(path, body, alpha, Stroke((width(reach) + spread) * unit, join = StrokeJoin.Round))
             }
-            for (reach in water.reaches) drawPath(reach.path, AtlasInk.halo, 0.55f, pen((width(reach) + SEAM) * unit))
+            for ((reach, path) in reaches) drawPath(path, AtlasInk.halo, 0.55f, pen((width(reach) + SEAM) * unit, wide = true))
             // A band of the water's own colour with a fine bright thread in it: neither a bare GPS line nor a dashed or golden flight.
-            for (reach in water.reaches) drawPath(reach.path, body, style = pen(width(reach) * unit))
-            for (reach in water.reaches) drawPath(reach.path, light, style = pen(width(reach) * 0.42f * unit))
+            for ((reach, path) in reaches) drawPath(path, body, style = pen(width(reach) * unit, wide = true))
+            for ((reach, path) in reaches) drawPath(path, light, style = pen(width(reach) * 0.42f * unit, wide = true))
             for ((x, y) in water.points) {
                 for ((spread, alpha) in GLOW) drawCircle(body, (3f + spread) * unit, Offset(x, y), alpha)
                 drawCircle(light, 3f * unit, Offset(x, y))

@@ -1,7 +1,5 @@
 package io.tripventory.compose.explore.map
 
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathFillType
 import kotlin.math.pow
 
 /** Tiles of the bundled world map. Pictures and lines: `scripts/atlas`, format: `docs/architecture/OFFLINE_ATLAS.md`. */
@@ -36,11 +34,11 @@ internal enum class WaterTone { BLUE, GREEN, EMERALD, MILKY, SILT, OCHRE, TEA, R
 
 /** [widthM] is the estimated width of a river in metres, else 0. */
 internal class AtlasShape(
-    val layer: AtlasLayer, val rank: Int, val fill: Path?, val line: Path, val tone: WaterTone = WaterTone.BLUE, val widthM: Float = 0f,
+    val layer: AtlasLayer, val rank: Int, val fill: List<AtlasPart>, val line: List<AtlasPart>, val tone: WaterTone = WaterTone.BLUE, val widthM: Float = 0f,
 )
 
 /** Part of a course with one width. */
-internal class AtlasReach(val widthM: Float, val path: Path)
+internal class AtlasReach(val widthM: Float, val part: AtlasPart)
 
 /** Widths are stored in half octaves of metres. */
 private fun widthOf(code: Int): Float = 2.0.pow(code / 2.0).toFloat()
@@ -141,39 +139,31 @@ internal fun decodeAtlasLines(bytes: ByteArray): List<AtlasShape> {
         val kind = reader.byte()
         val water = layer == AtlasLayer.RIVER || layer == AtlasLayer.LAKE
         val widthM = if (layer == AtlasLayer.RIVER) widthOf(reader.byte()) else 0f
-        val fill = if (layer.area) Path().apply { fillType = PathFillType.EvenOdd } else null
-        val line = Path()
-        repeat(reader.number()) {
-            val p = reader.shape()
-            fill?.trace(p, close = true)
-            if (fill == null) line.trace(p, close = false) else line.shore(p)
-        }
+        val runs = List(reader.number()) { reader.shape() }
+        // Towns have thousands of small areas. Land, lakes and ice are few, and land must be filled as a whole.
+        val fill = if (!layer.area) emptyList() else if (layer == AtlasLayer.TOWN) areasInParts(runs) else listOf(AtlasPart(runs, closed = true))
+        // A river is half transparent: a cut in the middle of it would show as a dot.
+        val line = linesInParts(if (layer.area) runs.flatMap(::shores) else runs, whole = layer == AtlasLayer.RIVER)
         shapes += if (water) AtlasShape(layer, kind and 15, fill, line, WaterTone.entries[kind shr 4], widthM) else AtlasShape(layer, kind, fill, line)
     }
     require(reader.finished) { "Unexpected data after the lines of the offline atlas" }
     return shapes
 }
 
-private fun Path.trace(p: IntArray, close: Boolean) {
-    for (i in p.indices step 2) {
-        if (i == 0) moveTo(p[0].toFloat(), p[1].toFloat()) else lineTo(p[i].toFloat(), p[i + 1].toFloat())
-    }
-    if (close && p.isNotEmpty()) close()
-}
-
-private fun Path.shore(p: IntArray) {
-    var open = false
+/** The edges of a ring that are a real shore. */
+private fun shores(p: IntArray): List<IntArray> {
+    val runs = ArrayList<IntArray>()
+    var from = -1
     val n = p.size / 2
-    for (i in 0 until n) {
-        val j = (i + 1) % n
-        if (isTileCut(p[i * 2], p[i * 2 + 1], p[j * 2], p[j * 2 + 1])) {
-            open = false
-            continue
+    for (i in 0..n) {
+        val edge = i < n && ((i + 1) % n).let { j -> !isTileCut(p[i * 2], p[i * 2 + 1], p[j * 2], p[j * 2 + 1]) }
+        if (edge && from < 0) from = i
+        if (!edge && from >= 0) {
+            runs += IntArray((i - from + 1) * 2) { k -> p[(from * 2 + k) % p.size] }
+            from = -1
         }
-        if (!open) moveTo(p[i * 2].toFloat(), p[i * 2 + 1].toFloat())
-        open = true
-        lineTo(p[j * 2].toFloat(), p[j * 2 + 1].toFloat())
     }
+    return runs
 }
 
 internal fun decodeAtlasPoints(bytes: ByteArray): AtlasPoints {
@@ -225,10 +215,7 @@ internal fun decodeAtlasWaters(bytes: ByteArray): List<AtlasWater> {
         val lines = shapes.filter { it.second.size > 2 }
         // A lake is one shore with its islands, a river one path for each width.
         val reaches = lines.groupBy { it.first }.map { (code, group) ->
-            AtlasReach(widthOf(code), Path().apply {
-                fillType = PathFillType.EvenOdd
-                group.forEach { trace(it.second, close = lake) }
-            })
+            AtlasReach(widthOf(code), AtlasPart(group.map { it.second }, closed = lake))
         }
         AtlasWater(ids, lake, WaterTone.entries[look shr 1], reaches, points)
     }.also { require(reader.finished) { "Unexpected data after the waters of the offline atlas" } }

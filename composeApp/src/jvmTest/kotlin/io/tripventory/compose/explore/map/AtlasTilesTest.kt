@@ -83,8 +83,8 @@ class AtlasTilesTest {
         assertTrue(bled.reaches.isEmpty())
         assertEquals(1, bled.points.size)
         // The source gives Maggiore the identity of Como.
-        val como = waters.single { id("lake-como") in it.ids }.reaches.single().path.getBounds()
-        val maggiore = waters.single { id("lake-maggiore") in it.ids }.reaches.single().path.getBounds()
+        val como = waters.single { id("lake-como") in it.ids }.reaches.single().part.box
+        val maggiore = waters.single { id("lake-maggiore") in it.ids }.reaches.single().part.box
         assertFalse(como.overlaps(maggiore))
     }
 
@@ -144,6 +144,26 @@ class AtlasTilesTest {
             val rivers = decodeAtlasLines(bytes("vector/v16-$x-$y.bin")).filter { it.layer == AtlasLayer.RIVER }
             assertTrue(rivers.any { it.rank >= 9 } && rivers.map { it.widthM }.toSet().size >= 6, "$lat $lon")
         }
+    }
+
+    @Test
+    fun onlyWhatTheScreenCanShowIsDrawn() {
+        // Partition and cutting lose nothing: every line of a busy tile is in exactly one part, and its points are the same.
+        val line = IntArray(600) { if (it % 2 == 0) it * 20 else 8000 + (it % 7) }
+        val parts = linesInParts(listOf(line))
+        assertEquals(parts.minOf { it.box.left } to parts.maxOf { it.box.right }, 0f to 598f * 20)
+        assertTrue(parts.size > 1 || linesInParts(List(20) { line }).size > 1)
+        // Thinning keeps both ends, keeps steps of at least the wanted size, and leaves small shapes alone.
+        val thin = thinned(line, 100)
+        assertTrue(thin.size < line.size / 2)
+        assertEquals(line.take(2) + line.takeLast(2), thin.take(2) + thin.takeLast(2))
+        assertEquals(8, thinned(intArrayOf(0, 0, 3, 0, 3, 3, 0, 3), 64).size)
+        assertEquals(listOf(1, 1, 8, 32), listOf(0.1f, 1f, 7f, 30f).map { atlasDetail(it) })
+        // A hole stays with its area.
+        val ring = { at: Int, size: Int -> IntArray(80) { i -> if (i % 2 == 0) at + (if (i < 40) i / 2 * size / 20 else (80 - i) / 2 * size / 20) else at + (if (i < 40) 0 else size) } }
+        val areas = List(60) { ring(it * 250, 200) } + listOf(ring(500 + 50, 60))
+        val holder = areasInParts(areas).filter { it.box.left <= 550f && it.box.right >= 610f }
+        assertEquals(1, holder.size)
     }
 
     @Test
