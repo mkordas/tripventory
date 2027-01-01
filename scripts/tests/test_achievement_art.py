@@ -18,6 +18,10 @@ def data_lines(path):
             if line and not line.startswith("#")]
 
 
+def primary_refs():
+    return dict(line.split("\t")[:2] for line in data_lines(CAT / "sets/unesco-primary.tsv")[1:])
+
+
 def canonical_id(parent, links):
     # Mirrors CuratedSightCatalogLoader and UnescoCatalogLoader, including curated owners.
     if parent.startswith("unesco-"):
@@ -26,6 +30,8 @@ def canonical_id(parent, links):
             digest = hashlib.md5(f"UNESCO_WHC:SITE:{ref}".encode(), usedforsecurity=False)
             return uuid.UUID(bytes=digest.digest(), version=3)
         parent = links[ref]
+    if parent in primary_refs():
+        return canonical_id("unesco-" + primary_refs()[parent], {})
     digest = hashlib.md5(f"TRIPVENTORY_SIGHT:{parent}".encode(), usedforsecurity=False)
     return uuid.UUID(bytes=digest.digest())
 

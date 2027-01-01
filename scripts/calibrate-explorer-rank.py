@@ -372,7 +372,7 @@ def load_bundled_catalogue():
             slug_meta.setdefault(slug, {"slug": slug, "countries": set(c for c in r["countries"].split("|") if c), "sets": set()})
             slug_meta[slug]["sets"].add(fname)
 
-    curated_to_unesco = {r["slug"].strip(): r["unesco_ref"].strip() for r in read_tsv(CAT / "sets/unesco-curated-map.tsv")}
+    curated_to_unesco = {r["slug"].strip(): r["unesco_ref"].strip() for name in ("unesco-curated-map", "unesco-primary") for r in read_tsv(CAT / f"sets/{name}.tsv")}
     unesco_to_curated = {}
     for slug, ref in curated_to_unesco.items():
         unesco_to_curated.setdefault(ref, []).append(slug)
@@ -733,7 +733,7 @@ def evaluate_fixture(
             if TIER_ORDINAL[ac["tier"]] >= TIER_ORDINAL["RARE"]:
                 rare_aircraft.add(icao)
 
-    # Sights & UNESCO canonical deduplication via unesco-curated-map.tsv
+    # Sights & UNESCO canonical deduplication via unesco-curated-map.tsv and unesco-primary.tsv
     c2u = cat_data["curatedToUnesco"]
     u2c = cat_data["unescoToCurated"]
     effective_refs = set(ref_set)

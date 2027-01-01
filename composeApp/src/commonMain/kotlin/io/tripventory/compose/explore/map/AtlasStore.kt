@@ -190,6 +190,9 @@ internal class AtlasStore(
     /** True when asking again cannot bring more. */
     fun settled(key: AtlasKey): Boolean = ready(key) || absent(key) || key.path in broken
 
+    /** True when the whole world and the [points] are there, or cannot come. Neither is part of a piece, so the sheet has to ask. */
+    fun groundSettled(points: Collection<AtlasKey>): Boolean = settled(BASE) && points.all(::settled)
+
     private fun ready(key: AtlasKey) = when {
         key.kind.picture -> picture(key) != null
         key.kind == AtlasKind.POINTS -> key in points

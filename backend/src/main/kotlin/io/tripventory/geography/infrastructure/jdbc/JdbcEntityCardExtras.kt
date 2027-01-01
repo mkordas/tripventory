@@ -47,6 +47,8 @@ class JdbcEntityCardExtras(private val jdbc: JdbcTemplate, private val worldSets
             val node = runCatching { mapper.readTree(json) }.getOrNull() ?: return@forEach
             if (role == "COMPONENT_POINT") collect(node, components, outlines) else collect(node, points, outlines)
         }
+        // The only component of a place is the place itself. A second dot next to it would look like another place.
+        if (components.size == 1 && (points.isNotEmpty() || outlines.isNotEmpty())) components.clear()
         return EntityGeometryDto(points.take(MAX_POINTS), outlines.sortedByDescending { it.size }.take(MAX_RINGS).map(::thin), components.take(MAX_POINTS))
             .takeUnless { it.isEmpty }
     }

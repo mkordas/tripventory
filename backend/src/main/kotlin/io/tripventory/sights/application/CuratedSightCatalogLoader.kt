@@ -71,6 +71,14 @@ class CuratedSightCatalogLoader {
         fun sightId(slug: String): UUID =
             UnescoCatalogLoader.primaryRefsBySlug[slug]?.let(UnescoCatalogLoader::entityId) ?: deterministicUuid("TRIPVENTORY_SIGHT:$slug")
 
+        /** Ids such a place had before, each with the id that stays. Older apps and waiting offline changes still use them. */
+        val replacedIds: Map<UUID, UUID> by lazy {
+            UnescoCatalogLoader.primaryRefsBySlug.entries.associate { (slug, ref) -> deterministicUuid("TRIPVENTORY_SIGHT:$slug") to UnescoCatalogLoader.entityId(ref) }
+        }
+
+        /** The id a place has today. */
+        fun currentId(id: UUID): UUID = replacedIds[id] ?: id
+
         fun deterministicUuid(seed: String): UUID {
             val bytes = MessageDigest.getInstance("MD5").digest(seed.toByteArray(StandardCharsets.UTF_8))
             val hex = bytes.joinToString("") { "%02x".format(it) }

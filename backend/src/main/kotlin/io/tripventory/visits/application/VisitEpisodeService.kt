@@ -1,5 +1,6 @@
 package io.tripventory.visits.application
 
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
@@ -84,10 +85,11 @@ class VisitEpisodeService(
 ) {
     @Transactional
     fun create(userId: UUID, command: CreateVisitCommand): VisitEpisode {
-        if (command.source == VisitSource.GPS_AUTOMATIC) {
-            return createGpsAutomatic(userId, command)
+        val current = command.copy(geoEntityId = CuratedSightCatalogLoader.currentId(command.geoEntityId))
+        if (current.source == VisitSource.GPS_AUTOMATIC) {
+            return createGpsAutomatic(userId, current)
         }
-        return createDirect(userId, command)
+        return createDirect(userId, current)
     }
 
     /**

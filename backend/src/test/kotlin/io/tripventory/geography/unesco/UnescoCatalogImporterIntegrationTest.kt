@@ -120,7 +120,7 @@ class UnescoCatalogImporterIntegrationTest {
     }
 
     @Test
-    fun `Great Wall and Iguazu expose related UNESCO properties without merging identities`() {
+    fun `the Great Wall is its UNESCO property and Iguazu only points at two`() {
         startup.relatedProperties.getOrThrow()
     }
 
@@ -129,19 +129,19 @@ class UnescoCatalogImporterIntegrationTest {
             io.tripventory.geography.api.LanguagePreferences.fromAcceptLanguage("en"))
         val wall = rows.single { it.rank == 9 }
         val falls = rows.single { it.rank == 6 }
-        assertEquals(listOf("438"), wall.relatedUnescoRefs)
-        assertEquals("CULTURAL", wall.relatedUnescoKind)
+        assertEquals(UnescoCatalogLoader.entityId("438").toString(), wall.geoEntityId)
+        assertEquals("438", wall.unescoRef)
+        assertEquals("CULTURAL", wall.unescoKind)
+        assertTrue("WORLD_UNESCO" in wall.worldSetCodes && wall.relatedUnescoRefs.isEmpty())
         assertEquals(listOf("303", "355"), falls.relatedUnescoRefs)
         assertEquals("NATURAL", falls.relatedUnescoKind)
-        for (row in listOf(wall, falls)) {
-            assertEquals(null, row.unescoRef)
-            assertEquals(null, row.unescoKind)
-            assertTrue("WORLD_UNESCO" !in row.worldSetCodes)
-        }
-        val owners = jdbc.query("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id IN ('303', '355', '438')",
+        assertEquals(null, falls.unescoRef)
+        assertEquals(null, falls.unescoKind)
+        assertTrue("WORLD_UNESCO" !in falls.worldSetCodes)
+        val owners = jdbc.query("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id IN ('303', '355')",
             { rs, _ -> rs.getObject(1, UUID::class.java) })
-        assertEquals(3, owners.toSet().size)
-        assertTrue(owners.none { it.toString() == falls.geoEntityId || it.toString() == wall.geoEntityId })
+        assertEquals(2, owners.toSet().size)
+        assertTrue(owners.none { it.toString() == falls.geoEntityId })
         assertEquals(loader.sites.size, count(
             "SELECT COUNT(*)::int FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id " +
                 "WHERE c.collection_code = 'WORLD_UNESCO' AND e.active"
@@ -256,7 +256,7 @@ class UnescoCatalogImporterIntegrationTest {
 
     private fun readStartupMembership(worldUnesco: () -> List<SightCatalogItemDto>): Pair<String, UUID> {
         assertTrue(sightRepository.unescoEditionAvailable())
-        val ref = loader.sites.first { site -> site.unescoRef !in loader.curatedLinks.map { it.unescoRef } }.unescoRef
+        val ref = loader.sites.last { site -> site.unescoRef !in loader.curatedLinks.map { it.unescoRef } + UnescoCatalogLoader.primaryRefsBySlug.values }.unescoRef
         val id = jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = ?", UUID::class.java, ref)!!
         assertEquals(mapOf(id to loader.kindsByRef.getValue(ref)), sightRepository.resolveUnescoKinds(setOf(id)))
         val rows = worldUnesco()

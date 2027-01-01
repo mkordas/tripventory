@@ -5,7 +5,7 @@
 - Add nine charter operators and twenty additional client-only airlines to the backend catalogue. The latter use a public operator directory and approximate service years, with official carrier history where available. No claim of global completeness.
 - Update Naoero in English, French, Spanish and German (UN https://www.un.org/en/about-us/member-states/naoero ; WIPO https://www.wipo.int/documents/d/cws/docs-en-circulars-files-cws-217.pdf ; German official list https://www.auswaertiges-amt.de/resource/blob/215256/e13a148b838b0734f6fca63b15029c9f/laenderverzeichnis-data.pdf). Keep ISO codes and Polish exonym stable pending national naming authority guidance.
 - Correct Antarctica permanent population to zero, explain selected capital targets and improve three Polish strings.
-- Keep Great Wall and UNESCO 438 separate until an explicit art/identity migration or non-merging designation model is approved. CI correctly rejected the identity link because it changed pinned art ownership.
+- Keep Great Wall and UNESCO 438 separate until an explicit art/identity migration or non-merging designation model is approved. CI correctly rejected the identity link because it changed pinned art ownership. Done on 2027-01-01 (OP-08): one record with the UNESCO id, and both drawings stay pinned.
 - Extend data-doctor with independent UNESCO 1567 count and airline client coverage diagnostics; regression tests cover corrected aircraft and charter identities.
 
 ## Unresolved evidence and release blockers

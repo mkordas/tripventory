@@ -29,12 +29,18 @@ hatra	unesco:277	SAME_ENTITY	https://whc.unesco.org/en/list/277/	Existing review
 hawaii-volcanoes-national-park	unesco:409	SAME_ENTITY	https://whc.unesco.org/en/list/409/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 hegra-alula	unesco:1293	SAME_ENTITY	https://whc.unesco.org/en/list/1293/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 hoi-an-ancient-town	unesco:948	SAME_ENTITY	https://whc.unesco.org/en/list/948/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
+issyk-kul-lake	curated:issyk-kul	SAME_ENTITY	https://en.wikipedia.org/?curid=231745	The same lake under another spelling of its name; the place of the lake set is the one record.
 jodrell-bank-observatory	unesco:1594	SAME_ENTITY	https://whc.unesco.org/en/list/1594/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
+jokulsarlon-glacier-lagoon	curated:jokulsarlon	SAME_ENTITY	https://en.wikipedia.org/?curid=685244	The same lake under another spelling of its name; the place of the lake set is the one record.
 kazanlak-thracian-tomb	unesco:44	SAME_ENTITY	https://whc.unesco.org/en/list/44/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
+khuvsgul-lake	curated:khovsgol	SAME_ENTITY	https://en.wikipedia.org/?curid=1573608	The same lake under another spelling of its name; the place of the lake set is the one record.
 kizhi-pogost	unesco:544	SAME_ENTITY	https://whc.unesco.org/en/list/544/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 kondoa-rock-art-sites	unesco:1183	SAME_ENTITY	https://whc.unesco.org/en/list/1183/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 kuk-early-agricultural-site	unesco:887	SAME_ENTITY	https://whc.unesco.org/en/list/887/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 kunya-urgench	unesco:1199	SAME_ENTITY	https://whc.unesco.org/en/list/1199/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
+lac-d-annecy	curated:lake-annecy	SAME_ENTITY	https://en.wikipedia.org/?curid=288274	The same lake under another spelling of its name; the place of the lake set is the one record.
+lake-kawaguchiko	curated:lake-kawaguchi	SAME_ENTITY	https://en.wikipedia.org/?curid=2182483	The same lake under another spelling of its name; the place of the lake set is the one record.
+lake-saimaa	curated:saimaa	SAME_ENTITY	https://en.wikipedia.org/?curid=268037	The same lake under another spelling of its name; the place of the lake set is the one record.
 lamu-old-town	unesco:1055	SAME_ENTITY	https://whc.unesco.org/en/list/1055/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 las-medulas	unesco:803	SAME_ENTITY	https://whc.unesco.org/en/list/803/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 longmen-grottoes	unesco:1003	SAME_ENTITY	https://whc.unesco.org/en/list/1003/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
@@ -45,6 +51,7 @@ matobo-hills	unesco:306	SAME_ENTITY	https://whc.unesco.org/en/list/306/	Existing
 mesa-verde-national-park	unesco:27	SAME_ENTITY	https://whc.unesco.org/en/list/27/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 mir-castle	unesco:625	SAME_ENTITY	https://whc.unesco.org/en/list/625/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 mohenjo-daro	unesco:138	SAME_ENTITY	https://whc.unesco.org/en/list/138/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
+nahuel-huapi-lake	curated:nahuel-huapi	SAME_ENTITY	https://en.wikipedia.org/?curid=2511937	The same lake under another spelling of its name; the place of the lake set is the one record.
 old-quebec	unesco:300	SAME_ENTITY	https://whc.unesco.org/en/list/300/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 old-town-lijiang	unesco:811	SAME_ENTITY	https://whc.unesco.org/en/list/811/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 osun-osogbo-sacred-grove	unesco:1118	SAME_ENTITY	https://whc.unesco.org/en/list/1118/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
@@ -71,6 +78,7 @@ villa-d-este-tivoli	unesco:1025	SAME_ENTITY	https://whc.unesco.org/en/list/1025/
 villa-romana-del-casale	unesco:832	SAME_ENTITY	https://whc.unesco.org/en/list/832/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 vinales-valley	unesco:840	SAME_ENTITY	https://whc.unesco.org/en/list/840/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 vlkolinec	unesco:622	SAME_ENTITY	https://whc.unesco.org/en/list/622/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
+west-lake-hangzhou	unesco:1334	SAME_ENTITY	https://whc.unesco.org/en/list/1334/	Exact title and scope of the property, which is also the place of the lake set.
 wurzburg-residence	unesco:169	SAME_ENTITY	https://whc.unesco.org/en/list/169/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 yin-xu	unesco:1114	SAME_ENTITY	https://whc.unesco.org/en/list/1114/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.
 yungang-grottoes	unesco:1039	SAME_ENTITY	https://whc.unesco.org/en/list/1039/	Existing reviewed exact title and property scope; coordinate evidence does not confer visit credit.

@@ -118,6 +118,17 @@ class AtlasSheetTest {
         assertEquals(started, sheet().repaints - kept, "painted for nothing")
     }
 
+    /** Neither the whole world nor the points belong to a piece. Without them the flat map would stay, or the town names would be missing. */
+    @Test
+    fun theWholeWorldIsAskedForAgainWhenOnlyItFailed() {
+        val failures = java.util.concurrent.ConcurrentHashMap<String, Int>()
+        map(6.4, 800, 1000, ImageBudget(64L * 1024 * 1024), { path ->
+            if ((path.startsWith("relief/m1") || path.startsWith("vector/p")) && failures.merge(path, 1, Int::plus) == 1) throw IOException("bad gateway") else folder.resolve(path).readBytes()
+        }) {
+            assertTrue(run(seconds = 60) { store().painted && failures.values.all { it > 1 } }, "asked only once: $failures")
+        }
+    }
+
     @Test
     fun aMissingTileLeavesTheRestPainted() {
         val failed = java.util.concurrent.atomic.AtomicInteger()

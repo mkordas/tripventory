@@ -58,11 +58,20 @@ The owner explicitly prefers Everest over the larger, less recognizable park as 
 
 The seven same-entity rows and Everest RELATED_ONLY row are now in `canonical-migrations.tsv`; the publication gate validates the actual catalogue identities and separate relation. `pending-canonical-migrations.tsv` is empty. The importer fails closed if an affected legacy owner has user evidence or an unexpected identity; no existing user data is deleted. Fresh and legacy-owner regression tests cover ownership and the Everest/Sagarmatha distinction, including an explicit Want-revision conflict. The art registry uses 1,474 active canonical keys, 100 aliases, unchanged reserved shard ownership and draft briefs for the affected subjects. No reviewed artwork or compiled signature pack was replaced. Tests and live deployment must be verified before calling the operational migration complete.
 
-## Places of curated sets that keep the UNESCO record
+## Curated places with the id of their UNESCO property
 
-The owner decided on 2027-01-01 that every place exists once in the app and that the UNESCO id is the primary one. `unesco-primary.tsv` lists the curated places whose UNESCO record came first: Lake Baikal (754) and West Lake (1334), which joined the lake sets. The curated slug then has the id of the property, so no visit moves and nothing is merged at runtime. The name, category, country and point come from the curated row.
+The owner decided on 2027-01-01 that every place exists once in the app and that the UNESCO id is the primary one (OP-08). `unesco-primary.tsv` lists the curated places that are a UNESCO property and have its id: Lake Baikal (754), West Lake (1334), the Great Wall (438), Vatnajökull (1604) and the Galápagos Islands (1). The name, category, country, point and drawing come from the curated row.
 
-Still two records of one place, each possibly with visits, achievements and a reviewed drawing: `great-wall` and 438, `vatnajokull` and 1604, `galapagos-santa-cruz` and 1. They need a migration of their own that moves the history to the UNESCO record. `everest` with 120 and `iguazu-falls` with 303 and 355 are different places and stay apart.
+The last three had two records in production. `JdbcReplacedPlaceMerge` joins them in the transaction of the catalogue import:
+
+- Visits, receipts of automatic visits, wishes, confirmed achievements, members of own collections, journeys and live moments move to the UNESCO record. Ids, dates and notes stay.
+- Two open wishes for one place become one open and one closed wish. Two visits in one stay stay two visits, and one of them leaves the stay.
+- The old record stays as a `MERGED` pointer. `CuratedSightCatalogLoader.currentId` leads requests with an old id to the place, so older apps and waiting offline changes still work.
+- The step runs at every start, because an older version may still write to the old record while both run.
+
+Checked on PostGIS with synthetic history: `main`, this version, `main` again, this version again. A rollback to an older backend creates the curated record again without its history, which stays on the UNESCO record. The next start of a current version joins them again.
+
+The reviewed drawings of the three UNESCO records stay in the edition but are no longer shown. `everest` with 120 and `iguazu-falls` with 303 and 355 are different places and stay apart. The places of `unesco-curated-map.tsv` already are one record each and keep their id, because a change would only rename it.
 
 ## Le Morne Brabant and UNESCO 1259 (TV-1270)
 

@@ -1,5 +1,6 @@
 package io.tripventory.visits.application
 
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.infrastructure.jdbc.JdbcEntityCardExtras
@@ -49,7 +50,7 @@ class HereNowService(
 ) {
     @Transactional
     fun capture(userId: UUID, command: HereNowCommand, acceptLanguage: String? = null): HereNowResponseDto {
-        val place = loadPlace(command.placeId)
+        val place = loadPlace(CuratedSightCatalogLoader.currentId(command.placeId))
         if (place.lifecycleStatus != "ACTIVE") {
             throw ConflictException("Live check-in is available only for active attractions and visible cities.")
         }

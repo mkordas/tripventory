@@ -100,7 +100,7 @@ internal class AtlasSheet(private val store: AtlasStore) {
             }
             while (true) {
                 val done = paintAll(level, camera, overlay)
-                if (done.spots.all { level.pieces[it]?.complete == true }) {
+                if (done.spots.all { level.pieces[it]?.complete == true } && store.groundSettled(done.points)) {
                     snapshotFlow { view(level, camera) }.first { it != done }
                 } else if (withTimeoutOrNull(RETRY_MS) { snapshotFlow { view(level, camera) }.first { it != done } } == null && store.reachable) {
                     tryAgain() // Something could not be read. In a browser it may be there later.
