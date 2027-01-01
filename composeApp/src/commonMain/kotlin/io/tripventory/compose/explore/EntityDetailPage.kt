@@ -952,23 +952,24 @@ internal fun EntityDetailPage(
                 placeSets(card)
                 card.publishedScore?.let { published ->
                     val airportScore = card.entityType == "AIRPORT"
-                    val unrankedTotal: (@Composable () -> Unit)? = if (published.officialRank) null else {
-                        {
-                            Box(Modifier.testTag("sight-score-unranked-total")) { SightScoreBadge(published.score) }
+                    // The single canonical total and its author already appear beside the place name.
+                    EntitySection(strings.text(if (airportScore) UiTextAviation.AIRPORT_SCORE_TITLE else UiTextWorld.SIGHT_SCORE_TITLE)) {
+                        if (published.officialRank) {
+                            Text(
+                                strings.text(
+                                    if (airportScore) UiTextAviation.AIRPORT_SCORE_RANK else UiTextWorld.SIGHT_SCORE_RANK,
+                                    strings.integer(published.rank.toLong()),
+                                    strings.integer(published.rankedCount.toLong()),
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
                         }
-                    }
-                    EntitySection(strings.text(if (airportScore) UiTextAviation.AIRPORT_SCORE_TITLE else UiTextWorld.SIGHT_SCORE_TITLE), trailing = unrankedTotal) {
                         val detailInterests = exploreStore?.personalInterests?.collectAsState()?.value.orEmpty()
                         val detailCurrency = exploreStore?.personalConstraints?.collectAsState()?.value?.admissionCurrency
                         SightScoreProfile(
                             score = published.score,
-                            showSummary = published.officialRank,
-                            showAuthor = false, // named beside the score in the header
-                            heading = if (published.officialRank) strings.text(
-                                if (airportScore) UiTextAviation.AIRPORT_SCORE_RANK else UiTextWorld.SIGHT_SCORE_RANK,
-                                strings.integer(published.rank.toLong()),
-                                strings.integer(published.rankedCount.toLong()),
-                            ) else null,
+                            showSummary = false,
+                            showAuthor = false,
                             airport = airportScore,
                             personalInterests = detailInterests,
                             preferredCurrency = detailCurrency,

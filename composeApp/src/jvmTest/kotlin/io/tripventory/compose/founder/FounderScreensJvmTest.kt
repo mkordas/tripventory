@@ -131,6 +131,19 @@ class FounderScreensJvmTest {
     }
 
     @Test
+    fun `the detail breakdown repeats neither the header total nor its byline`() {
+        for (airport in listOf(false, true)) {
+            Screen(390, 1400, "en", 1f, null) {
+                SightScoreProfile(score, showSummary = false, showAuthor = false, airport = airport)
+            }.use { page ->
+                assertNotNull(page.tag("sight-score-profile"))
+                assertNull(page.tag("sight-score-ranked-total"))
+                assertNull(page.tag("founder-byline"))
+            }
+        }
+    }
+
+    @Test
     fun `an unpublished candidate has no author line`() {
         Screen(390, 1200, "en", 1f, null) { SightScoreProfile(score, showAuthor = false) }.use { assertNull(it.tag("founder-byline")) }
     }
