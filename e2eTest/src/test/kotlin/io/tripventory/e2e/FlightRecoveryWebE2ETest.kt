@@ -584,7 +584,35 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         val created = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         val flightId = JsonParser.parseString(created).asJsonObject.get("id").asString
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-item-$flightId").clickComposeInMainList()
+        page.waitForReadyFlightHistory()
+        val flightCard = page.locator("#flight-item-$flightId")
+        assertThat(flightCard).containsText("LH1363")
+        flightCard.scrollComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L)
+        // The previous trace clicked just below the real card after history hydration
+        // shifted the canvas. Require both painted card borders and its actual fill.
+        val target = flightCard.requireStablePaintedBounds(
+            browserBottomInset = 90.0, verticalInset = 0.0, minimumTargetHeight = 80.0,
+            reframeOnShift = true,
+            paintReady = { image ->
+                val w = image.width
+                val h = image.height
+                fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 8
+                }
+                fun borderAt(y: Int) = (w / 10 until w * 9 / 10).count { x ->
+                    near(image.getRGB(x, y), 0x343D52)
+                } >= w / 3
+                val fill = (h / 4 until h * 3 / 4).sumOf { y ->
+                    (w / 10 until w * 9 / 10).count { x -> near(image.getRGB(x, y), 0x171E2D) }
+                }
+                val area = (h / 4 until h * 3 / 4).count() * (w / 10 until w * 9 / 10).count()
+                (0 until h / 8).any(::borderAt) &&
+                    (h * 7 / 8 until h).any(::borderAt) && fill * 100 >= area * 65
+            },
+        )
+        check(flightCard.isEnabled())
+        page.touchscreen().tap(target.x + target.width / 2.0, target.y + target.height / 2.0)
+        page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$flightId") }
         page.locator("#flight-detail-number").waitFor()
         val support = page.locator("#error-banner-support-code")
         val viewport = requireNotNull(page.viewportSize())
