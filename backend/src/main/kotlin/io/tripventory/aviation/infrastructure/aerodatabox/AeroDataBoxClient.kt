@@ -104,7 +104,7 @@ class AeroDataBoxClient(
             admission = reserveAttempt(operation, journeyLegKey)
         }
         val attempt = admission.attempt ?: run {
-            if (admission.reason == "shared_budget") onLocalDenial()
+            if (admission.reason != "backoff") onLocalDenial()
             unavailable(checkNotNull(admission.reason))
         }
         return try {

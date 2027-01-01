@@ -32,6 +32,56 @@ class AeroDataBoxClientTest {
     private val client = fakeAeroDataBoxClient(builder.build(), clock, metrics, quota = 3, circuitThreshold = 2)
 
     @Test
+    fun radarUpstreamFailuresDebitOnceAndDoNotRetryDuringCooldown() {
+        for (status in listOf(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN, HttpStatus.TOO_MANY_REQUESTS,
+            HttpStatus.BAD_GATEWAY, HttpStatus.OK, HttpStatus.REQUEST_TIMEOUT)) {
+            val transport = RestClient.builder().baseUrl(base)
+            val mock = MockRestServiceServer.bindTo(transport).build()
+            val expected = mock.expect(requestTo("$base/flights/reg/SYNTH/2026-12-05?dateLocalRole=Both&withLocation=true"))
+            when (status) {
+                HttpStatus.REQUEST_TIMEOUT -> expected.andRespond { throw java.net.SocketTimeoutException("synthetic") }
+                HttpStatus.OK -> expected.andRespond(withStatus(status)
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON).body("{"))
+                else -> expected.andRespond(withStatus(status).header(HttpHeaders.RETRY_AFTER, "120"))
+            }
+            val api = fakeAeroDataBoxClient(transport.build(), clock)
+            var debits = 0
+            api.sharedBudget = { op, _ -> assertEquals("RADAR", op); debits++; true }
+            repeat(2) {
+                assertFailsWith<ServiceUnavailableException> {
+                    api.movements("SYNTH", java.time.LocalDate.parse("2026-12-05")) { error("unexpected local refusal") }
+                }
+                if (status == HttpStatus.TOO_MANY_REQUESTS) clock.advanceSeconds(61)
+            }
+            mock.verify()
+            assertEquals(1, debits, status.toString())
+        }
+    }
+
+    @Test
+    fun radarLocalDenialDoesNotPoisonAnotherFlight() {
+        var allowed = false
+        var denied = 0
+        client.sharedBudget = { _, _ -> allowed }
+        val date = java.time.LocalDate.parse("2026-12-05")
+        server.expect(requestTo("$base/flights/reg/SYNTH/$date?dateLocalRole=Both&withLocation=true")).andRespond(withNoContent())
+        assertFailsWith<ServiceUnavailableException> { client.movements("SYNTH", date) { denied++ } }
+        allowed = true
+        assertEquals(emptyList(), client.movements("SYNTH", date) { denied++ })
+        // A process-local quota cap must not install a provider failure in the shared cache.
+        val capped = AeroDataBoxClient(builder.build(), AeroDataBoxProperties().apply {
+            quotaRequests = 1
+            quotaWindow = Duration.ofMinutes(1)
+            minRequestInterval = Duration.ofSeconds(1)
+            boardReserveRequests = 1
+        }, metrics, clock)
+        capped.sharedBudget = { _, _ -> error("Local admission must precede durable debit") }
+        assertFailsWith<ServiceUnavailableException> { capped.movements("SYNTH", date) { denied++ } }
+        assertEquals(2, denied)
+        server.verify()
+    }
+
+    @Test
     fun planReservesTwoUnitsAndLeavesOneForSearch() {
         server.expect(requestTo("$base/plan")).andRespond(withNoContent())
         server.expect(requestTo("$base/search")).andRespond(withNoContent())
