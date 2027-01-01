@@ -39,7 +39,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 27 | TV-863 | unesco-natural/01 | 38 | 38 | 38 | 38 | 38 | [Approved](27/approval.json) · [Ticket](../../implementation/status/TV-863.md) |
 | 28 | TV-864 | unesco-natural/02 | 40 | 40 | 40 | 40 | 40 | [Approved](28/approval.json) · [Ticket](../../implementation/status/TV-864.md) |
 | 29 | TV-865 | unesco-natural/03 | 40 | 40 | 40 | 40 | 16 | [16 approved, 24 pending](29/approval-G5-02.json) · [Ticket](../../implementation/status/TV-865.md) |
-| 30 | TV-866 | unesco-natural/04 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-866.md) |
+| 30 | TV-866 | unesco-natural/04 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-866.md) |
 | 31 | TV-867 | unesco-natural/05 | 38 | 3 | 3 | 3 | 3 | Pending |
 | 32 | TV-868 | unesco-natural/06 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 33 | TV-872 | unesco-cultural/19 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -476,4 +476,11 @@ Review evidence is filed under the numbered directories in this campaign. No mer
 
 ## TV-866
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/1f9dde757a5f47cceabee6de100d6669e02e4058) adds 39 drawings with 96 source citations. Queued for combined G5 review.
+
+- [app](30/app.png) · [comparison-1](30/comparison-1.png) · [comparison-2](30/comparison-2.png) · [comparison-3](30/comparison-3.png) · [dark-1](30/dark-1.png) · [dark-2](30/dark-2.png) · [dark-3](30/dark-3.png) · [detail](30/detail.png) · [map](30/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-natural/04) cover 46 blind answers. The first reviewer matched 38 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-natural/04/contact-sheet.png) has SHA-256 `643c72c81c4294d4b42e039c7e8911925cffdaad0ccc9e739f5202aceb318544`. The preview uses 48,548 bytes plus a 919-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 1077 keys and opens 131 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv866-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+The revised Pariou crater, solid basalt column caps, peat pool edges and Ilulissat shoreline survive reduction. Eleven initial factual misses led to changes including reed beds, shale and fjord shores at ICON size. Teide was mistaken for Etna seven times. The final view pairs the low summit with flowering Echium wildpretii. An independent reviewer identified the plant and chose Teide. Earlier attempts remain in the record. All earlier 29 shards passed validation. JVM map and detail previews cover the Pamir, Dinosaur Provincial Park, Messel and Ilulissat.
