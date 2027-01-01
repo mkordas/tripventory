@@ -50,7 +50,6 @@ import io.tripventory.shared.domain.AppRoute
 
 private const val RATING_GUIDE_URL = "https://github.com/mkordas/tripventory/blob/main/docs/research/top-1000/RATING_GUIDE.md"
 private val FACT_CODES = listOf("PARKING_PRICE", "TICKET_PRICE", "OPENING_HOURS", "ACCESS_ROUTE", "TRAIL_CONDITION", "LOUNGE_ACCESS", "TRANSFER_TIME")
-private val MONTH_REQUIRED = setOf(FounderMarkKind.TRAIL_TESTED, FounderMarkKind.DRONE_TESTED)
 
 /** One place under review: the read-only score, the evidence, the note, the labels and the checked facts. */
 @Composable
@@ -61,12 +60,13 @@ internal fun FounderStudioPlaceScreen(founder: FounderScope, placeId: String, pl
             Text(place.name, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
             ReadOnlyRating(place, places)
             Text(strings.text(if (place.visitProven) UiTextFounder.VISIT_YES else UiTextFounder.VISIT_NO), style = MaterialTheme.typography.bodyMedium)
+            if (place.transitOnly) FounderNote(strings.text(UiTextFounder.VISIT_TRANSIT), Modifier.testTag("founder-transit"))
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 FounderEditor(
                     founder, place.subject ?: FounderSubjectDto("", FounderSubjectKind.PLACE_TAKE.name, geoEntityId = placeId), places, showPreview = maxWidth.value >= 840f,
                     ensure = { place.subject ?: founder.api.create(CreateFounderSubjectRequestDto(FounderSubjectKind.PLACE_TAKE.name, geoEntityId = placeId)) },
                     onChange = { replace(place.copy(subject = it)) }, onConflict = reload, draftKey = "place:$placeId",
-                    published = FounderPlaceDto(placeId, marks = place.marks.filter { mark -> place.visitProven || !needsVisit(mark.kind) }, facts = place.facts.map { it.fact }),
+                    published = FounderPlaceDto(placeId, marks = place.marks.filter { mark -> !mark.needsAttestation && (place.visitProven || !needsVisit(mark.kind)) }, facts = place.facts.map { it.fact }),
                 )
             }
             Marks(founder, place, replace)
@@ -104,9 +104,14 @@ private fun Marks(founder: FounderScope, place: FounderStudioPlaceDto, replace: 
     val focus = LocalFocusManager.current
     val action = rememberFounderAction(place.geoEntityId)
     var month by remember(place.geoEntityId) { mutableStateOf("") }
+    var detail by remember(place.geoEntityId) { mutableStateOf("") }
+    var attested by remember(place.geoEntityId) { mutableStateOf(false) }
     val active = place.marks.associateBy { it.kind }
     FounderGroup(strings.text(UiTextFounder.MARKS_TITLE), "founder-marks-editor") {
         StepMonthField(month, { month = it }, strings.text(UiTextFounder.MARKS_MONTH), "founder-mark-month")
+        OutlinedTextField(detail, { detail = it }, label = { Text(strings.text(UiTextFounder.MARKS_DETAIL)) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("founder-mark-detail"))
+        // A visit alone never proves a hike, a flight of the drone or time in a terminal.
+        CheckRow(strings.text(UiTextFounder.MARKS_ATTEST), attested, "founder-mark-attest") { attested = it }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             FounderMarkKind.entries.filter { it != FounderMarkKind.AIRPORT_TESTED || place.entityType == "AIRPORT" }.forEach { kind ->
                 val mark = active[kind.name]
@@ -114,15 +119,19 @@ private fun Marks(founder: FounderScope, place: FounderStudioPlaceDto, replace: 
                 FilterChip(
                     selected = mark != null, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-mark-${kind.name.lowercase()}"),
                     // A label that claims a visit stays unavailable until the founder's own history proves it.
-                    enabled = !action.busy && (mark != null || (place.visitProven || !kind.needsVisit) && (dated != null || kind !in MONTH_REQUIRED)),
+                    enabled = !action.busy && (mark != null || (place.visitProven || !kind.needsVisit) && (dated != null || !kind.needsMonth) && (attested || !kind.needsAttestation)),
                     label = { Text(mark?.let { markLabel(strings, it) } ?: strings.text(UiTextFounder.mark(kind.name))) },
                     onClick = {
                         focus.clearFocus(force = true)
-                        action.run({ founder.api.setMark(place.geoEntityId, SetFounderMarkRequestDto(kind.name, mark == null, dated.takeIf { mark == null })) }, replace)
+                        action.run({ founder.api.setMark(place.geoEntityId, SetFounderMarkRequestDto(
+                            kind.name, mark == null, dated.takeIf { mark == null }, attested = mark == null && kind.needsAttestation && attested,
+                            detail = detail.trim().takeIf { mark == null && kind.needsAttestation && it.isNotEmpty() },
+                        )) }) { attested = false; detail = ""; replace(it) }
                     },
                 )
             }
         }
+        if (place.marks.any { it.needsAttestation }) FounderNote(strings.text(UiTextFounder.MARKS_WAITING))
         action.error?.let { ErrorBanner(it) }
     }
 }

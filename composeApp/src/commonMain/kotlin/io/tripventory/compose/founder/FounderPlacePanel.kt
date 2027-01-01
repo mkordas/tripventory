@@ -55,7 +55,7 @@ private const val LEAD_MARKS = 2
  */
 @Composable
 internal fun FounderPlacePanel(entityId: String) {
-    val founder = LocalFounder.current ?: return
+    val founder = LocalFounder.current?.takeIf { !it.hidden } ?: return
     var content by remember(entityId, founder) { mutableStateOf<FounderPlaceDto?>(null) }
     // Nothing is requested while disconnected. Reconnecting asks again, so a withdrawn note disappears.
     val disconnected by OfflineMode.disconnected.collectAsState()
@@ -74,7 +74,9 @@ internal fun FounderTake(content: FounderPlaceDto) {
     var expanded by remember(content) { mutableStateOf(false) }
     FounderPanel(strings.text(UiTextFounder.TAKE_TITLE), Modifier.testTag("founder-take")) {
         FounderMarks(if (expanded) content.marks else content.marks.take(LEAD_MARKS))
-        FounderTexts(lead, hideFirstLabel = lead.firstOrNull()?.field == FounderTextField.VERDICT.name)
+        // Flying rules change without notice, so the label never reads as permission.
+        if (content.marks.any { it.kind == FounderMarkKind.DRONE_TESTED.name }) FounderNote(strings.text(UiTextFounder.DRONE_NOTE))
+        FounderTexts(lead, hideFirstLabel = lead.firstOrNull()?.let { FounderTextField.opens(it.field) } == true)
         if (expanded) FounderTexts(rest)
         if (rest.isNotEmpty() || content.marks.size > LEAD_MARKS) {
             FounderLink(strings.text(if (expanded) UiTextFounder.TAKE_LESS else UiTextFounder.TAKE_MORE), Modifier.testTag("founder-take-more")) { expanded = !expanded }
@@ -95,10 +97,7 @@ private fun FounderPanel(title: String, modifier: Modifier, content: @Composable
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FounderMonogram(44.dp)
-                Column {
-                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                    Text(LocalUiStrings.current.text(UiTextFounder.ROLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             }
             content()
         }
@@ -116,10 +115,15 @@ internal fun FounderTextLanguage(locale: String?) {
 
 internal fun languageName(locale: String): String = UiLanguages.supported.firstOrNull { it.code == locale }?.nativeName ?: locale
 
-/** "Been there · June 2026". A future plan carries no month. */
+/** "June 2026" from an ISO date or month. */
+private fun monthName(strings: UiStrings, value: String): String? =
+    value.takeIf { it.length >= 7 }?.let { it.substring(5, 7).toIntOrNull()?.let { month -> strings.shortMonthName(month) + " " + it.take(4) } }
+
+/** "Visited · June 2026". A future plan carries no month. */
 internal fun markLabel(strings: UiStrings, mark: FounderMarkDto): String {
-    val month = mark.month?.takeIf { it.length >= 7 }?.let { value -> value.substring(5, 7).toIntOrNull()?.let { strings.shortMonthName(it) + " " + value.take(4) } }
-    return listOfNotNull(strings.text(UiTextFounder.mark(mark.kind)), month).joinToString(" · ")
+    val month = mark.month?.let { monthName(strings, it) }
+    val name = if (mark.editorial) UiTextFounder.MARK_EDITORIAL else if (mark.transit) UiTextFounder.MARK_TRANSIT else UiTextFounder.mark(mark.kind)
+    return listOfNotNull(strings.text(name), mark.detail, month).joinToString(" · ")
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -146,7 +150,7 @@ internal fun FounderTexts(texts: List<FounderTextDto>, hideFirstLabel: Boolean =
         val leading = index == 0 && hideFirstLabel
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (!leading) Text(strings.text(UiTextFounder.field(text.field)), style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.semantics { heading() })
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { heading() })
             if (leading) Text(text.body, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 4.dp)) else FounderProse(text.body)
         }
     }
@@ -159,8 +163,8 @@ internal fun FounderFacts(facts: List<FounderFactDto>) {
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.medium).padding(16.dp).testTag("founder-facts"),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Filled.CheckCircle, contentDescription = null, Modifier.size(18.dp), tint = TripventorySemanticColors.success)
-            Text(strings.text(UiTextFounder.FACTS_TITLE), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+            if (facts.all { it.verified }) Icon(Icons.Filled.CheckCircle, contentDescription = null, Modifier.size(18.dp), tint = TripventorySemanticColors.success)
+            Text(strings.text(if (facts.all { it.verified }) UiTextFounder.FACTS_TITLE else UiTextFounder.FACTS_OBSERVED), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         }
         facts.forEach { fact -> FounderFactLine(fact) }
     }
@@ -173,7 +177,8 @@ internal fun FounderFactLine(fact: FounderFactDto) {
         Text(listOfNotNull(strings.text(UiTextFounder.fact(fact.fact)), fact.scope.takeIf(String::isNotBlank)).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(fact.value, style = MaterialTheme.typography.titleLarge)
-        Text(strings.text(UiTextFounder.FACT_CHECKED, strings.date(fact.checkedOn), strings.date(fact.validUntil), fact.source),
+        Text(if (fact.verified) strings.text(UiTextFounder.FACT_CHECKED, strings.date(fact.checkedOn), strings.date(fact.validUntil), fact.source)
+            else strings.text(UiTextFounder.FACT_OBSERVED, monthName(strings, fact.checkedOn).orEmpty(), fact.source),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

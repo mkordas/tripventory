@@ -14,6 +14,8 @@ import java.util.UUID
 data class FounderProperties(
     /** Off hides all founder content and the Studio. Stored drafts stay. */
     val enabled: Boolean = true,
+    /** Accounts that may prepare drafts and nothing else. Empty by default; no role or administrator gets this on its own. */
+    val editorUserIds: List<String> = emptyList(),
 )
 
 @Configuration
@@ -31,6 +33,7 @@ class FounderAccess(
     private val actors: MotionEditorialActorProvider,
     ownerProperties: MotionProductOwnerProperties,
 ) {
+    private val editors: Set<UUID> = properties.editorUserIds.filter { it.isNotBlank() }.mapTo(hashSetOf()) { UUID.fromString(it.trim()) }
     private val boundAccount: UUID? = ownerProperties.userIds.singleOrNull()?.let { UUID.fromString(it.trim()) }
 
     /** Account whose published content is shown, or null when there is none to show. */
@@ -41,6 +44,18 @@ class FounderAccess(
         val actor = actors.requireActor()
         return actor.userId == founder && authorizer.isProductOwner(actor)
     }
+
+    /** An invited editor who is not the founder. Checked on every call, so removing the account from the configuration ends the access. */
+    fun isEditor(): Boolean = founderId != null && actors.requireActor().userId in editors
+
+    /** The founder's account, for someone who may write drafts into it. */
+    fun requireDraftAccess(): UUID {
+        if (!isFounder() && !isEditor()) throw ForbiddenException("This area is available only to the founder.")
+        return founderId!!
+    }
+
+    /** The editor to name in the audit, or null when the founder acts. */
+    fun editorId(): UUID? = if (isFounder()) null else actors.requireActor().userId
 
     fun requireFounder(): UUID {
         if (!isFounder()) throw ForbiddenException("This area is available only to the founder.")

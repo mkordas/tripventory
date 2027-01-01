@@ -1,11 +1,13 @@
-I couldn’t find the travel app I wanted. So I built it.
+How much of the world fits between Friday and Monday?
 
-Hey, I’m Michał Kordas. I’m a software engineer, photographer and traveler from Kraków, Poland. I’m trying to visit every country in the world.
+I’m Michał Kordas. I lead a software team in Kraków, Poland, and I photograph the places I travel to. I want to visit every country in the world. Along the way, I’m building Tripventory.
 
-Give me a long weekend and I’ll try to fit in a mountain trail, a flight into an unusual airport and at least one good specialty coffee. I usually travel with hand luggage. Making room for a wildlife lens is the hard part.
+When I suggest a quiet walk by the lake, it’s worth asking whether you’ll need a helmet and a harness. My December stroll at Lake Garda took me up the Cima Capi via ferrata, with a whole lot of lake beneath my boots.
 
-In January 2024 I had visited 57 countries. By September 2026 that number had grown to 133. Along the way I started caring as much about the details as the count. Where did I stand to take that picture? Was the detour worth it? What would I change if I had just one afternoon there?
+In January 2024 I’d visited 57 countries. By September 2026 I was up to 133. I remember both numbers, but when someone asks me about Saba, the first thing I tell them is that I could walk from the tiny terminal to the cliffs in two minutes.
 
-Those are the questions I want Tripventory to answer. I build it in Kraków and take it with me on the road. When you open one of my journeys, I want you to be able to take the parts you like and make the trip your own.
+Those are the details I look for when I plan a trip. Where should I stand with my camera? Is one view worth an extra hour on the road? What would I keep if I had three hours between trains instead of a whole day?
 
-I’ve spent years exploring the world. Now I’m building something to help you explore yours.
+Tripventory lets me put a place on the map and write down what made me stop there. Take a whole day from one of my routes or just the one stop that caught your eye.
+
+And if you get there in better light and come home with a better photo, I’d love to see it.

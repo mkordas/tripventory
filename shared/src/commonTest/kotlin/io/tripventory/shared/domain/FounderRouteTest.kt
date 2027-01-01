@@ -33,7 +33,9 @@ class FounderRouteTest {
 
     @Test
     fun `a place page leads with the verdict and then useful advice`() {
-        assertEquals(listOf("VERDICT", "INSIDER_TIP", "VIEWPOINT"), FounderTextField.lead(FounderTextField.entries.map { it.name }))
+        assertEquals(listOf("VERDICT", "INSIDER_TIP"), FounderTextField.lead(FounderTextField.entries.map { it.name }))
+        assertEquals(listOf("FIRST_IMPRESSION", "INSIDER_TIP"), FounderTextField.lead(listOf("INSIDER_TIP", "FIRST_IMPRESSION")))
+        assertEquals(listOf("VIEWPOINT"), FounderTextField.lead(listOf("VIEWPOINT")))
         assertEquals(emptyList(), FounderTextField.lead(listOf("UNKNOWN_FIELD")))
     }
 }

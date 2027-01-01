@@ -8,6 +8,7 @@ import io.tripventory.shared.api.FounderPointDto
 import io.tripventory.shared.api.FounderSubjectKind
 import io.tripventory.shared.api.FounderTextDto
 import io.tripventory.shared.api.FounderTextField
+import io.tripventory.shared.api.FounderViewerPreferenceDto
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
@@ -18,19 +19,24 @@ enum class RevisionState { DRAFT, APPROVED, SCHEDULED, PUBLISHED, SUPERSEDED, WI
 
 data class FounderSubject(
     val id: UUID, val kind: FounderSubjectKind, val geoEntityId: UUID?, val slug: String?, val completedOn: LocalDate?,
+    val topic: String? = null, val featured: Boolean = false,
 )
 
 data class FounderRevision(
     val id: UUID, val subjectId: UUID, val locale: String, val revision: Int, val state: RevisionState, val rowVersion: Long,
-    val translatedFrom: UUID?, val releaseOn: LocalDate?, val publishedOn: LocalDate?, val texts: List<FounderTextDto> = emptyList(),
+    val translatedFrom: UUID?, val releaseOn: LocalDate?, val publishedOn: LocalDate?,
+    /** The frozen list of places this text was approved with. */
+    val editionId: UUID?, val texts: List<FounderTextDto> = emptyList(),
 ) {
     fun isLive(today: LocalDate): Boolean =
         state == RevisionState.PUBLISHED || (state == RevisionState.SCHEDULED && releaseOn != null && releaseOn <= today)
 }
 
 data class FounderStop(val position: Int, val geoEntityId: UUID, val day: Int?)
-data class FounderMark(val geoEntityId: UUID, val kind: FounderMarkKind, val month: LocalDate?)
-data class FounderFact(val id: UUID, val geoEntityId: UUID, val fact: FounderFactDto)
+data class FounderMark(
+    val geoEntityId: UUID, val kind: FounderMarkKind, val month: LocalDate?, val attestedOn: LocalDate? = null, val detail: String? = null,
+)
+data class FounderFact(val id: UUID, val geoEntityId: UUID, val fact: FounderFactDto, val sourceVersion: String?)
 data class FounderEntity(val id: UUID, val entityType: String, val active: Boolean)
 data class FounderLook(val point: FounderPointDto?, val artKey: String?, val categoryCode: String?)
 data class StoredPlan(val id: UUID, val title: String, val startsOn: LocalDate, val digest: String)
@@ -57,9 +63,9 @@ class JdbcFounderRepository(private val jdbc: JdbcTemplate) {
 
     /** Returns false when the same subject already exists. */
     fun insertSubject(owner: UUID, subject: FounderSubject): Boolean = jdbc.update(
-        """INSERT INTO founder_subject(id, owner_user_id, kind, geo_entity_id, slug, completed_on)
-           VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""",
-        subject.id, owner, subject.kind.name, subject.geoEntityId, subject.slug, subject.completedOn,
+        """INSERT INTO founder_subject(id, owner_user_id, kind, geo_entity_id, slug, completed_on, topic)
+           VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""",
+        subject.id, owner, subject.kind.name, subject.geoEntityId, subject.slug, subject.completedOn, subject.topic,
     ) == 1
 
     /** Newest first. [states] is never empty. */
@@ -72,20 +78,32 @@ class JdbcFounderRepository(private val jdbc: JdbcTemplate) {
         return withTexts(rows)
     }
 
-    /** Takes the row lock, so two devices cannot move the same revision at once. */
-    fun lockRevision(owner: UUID, id: UUID): FounderRevision? = withTexts(jdbc.query(
-        """SELECT r.* FROM founder_revision r JOIN founder_subject s ON s.id = r.subject_id
-           WHERE s.owner_user_id = ? AND r.id = ? FOR UPDATE OF r""",
+    fun revision(owner: UUID, id: UUID): FounderRevision? = withTexts(jdbc.query(
+        "SELECT r.* FROM founder_revision r JOIN founder_subject s ON s.id = r.subject_id WHERE s.owner_user_id = ? AND r.id = ?",
         { rs, _ -> rs.revision() }, owner, id,
     )).firstOrNull()
 
+    /** The one lock for every change of a page: texts, places, approval and publication. */
     fun lockSubject(id: UUID) { jdbc.queryForList("SELECT 1 FROM founder_subject WHERE id = ? FOR UPDATE", id) }
+
+    /** A schedule whose day has come is the live text. Recording that first keeps later changes from bringing the older text back. */
+    fun settle(subject: UUID, today: LocalDate) {
+        jdbc.update(
+            """UPDATE founder_revision p SET state = 'SUPERSEDED', row_version = row_version + 1, updated_at = now()
+               WHERE p.subject_id = ? AND p.state = 'PUBLISHED' AND EXISTS (SELECT 1 FROM founder_revision s
+                   WHERE s.subject_id = p.subject_id AND s.locale = p.locale AND s.state = 'SCHEDULED' AND s.release_on <= ?)""", subject, today,
+        )
+        jdbc.update(
+            "UPDATE founder_revision SET state = 'PUBLISHED', row_version = row_version + 1, updated_at = now() WHERE subject_id = ? AND state = 'SCHEDULED' AND release_on <= ?",
+            subject, today,
+        )
+    }
 
     private fun withTexts(rows: List<FounderRevision>): List<FounderRevision> {
         if (rows.isEmpty()) return rows
         val texts = jdbc.query(
-            "SELECT revision_id, field, body FROM founder_revision_text WHERE revision_id = ANY(?)",
-            { rs, _ -> rs.getObject(1, UUID::class.java) to FounderTextDto(rs.getString(2), rs.getString(3)) },
+            "SELECT revision_id, field, body, firsthand FROM founder_revision_text WHERE revision_id = ANY(?)",
+            { rs, _ -> rs.getObject(1, UUID::class.java) to FounderTextDto(rs.getString(2), rs.getString(3), rs.getBoolean(4)) },
             rows.map { it.id }.toTypedArray(),
         ).groupBy({ it.first }, { it.second })
         return rows.map { row -> row.copy(texts = texts[row.id].orEmpty().sortedBy { FounderTextField.valueOf(it.field).ordinal }) }
@@ -104,15 +122,15 @@ class JdbcFounderRepository(private val jdbc: JdbcTemplate) {
 
     /** An edit always returns an approved text to draft. */
     fun reopenDraft(id: UUID, expectedRowVersion: Long, translatedFrom: UUID?) = requireMoved(jdbc.update(
-        """UPDATE founder_revision SET state = 'DRAFT', approved_at = NULL, translated_from = ?, row_version = row_version + 1, updated_at = now()
+        """UPDATE founder_revision SET state = 'DRAFT', approved_at = NULL, edition_id = NULL, translated_from = ?, row_version = row_version + 1, updated_at = now()
            WHERE id = ? AND row_version = ? AND state IN ('DRAFT', 'APPROVED')""",
         translatedFrom, id, expectedRowVersion,
     ))
 
     fun replaceTexts(id: UUID, texts: List<FounderTextDto>) {
         jdbc.update("DELETE FROM founder_revision_text WHERE revision_id = ?", id)
-        jdbc.batchUpdate("INSERT INTO founder_revision_text(revision_id, field, body) VALUES (?, ?, ?)",
-            texts.map { arrayOf<Any>(id, it.field, it.body) })
+        jdbc.batchUpdate("INSERT INTO founder_revision_text(revision_id, field, body, firsthand) VALUES (?, ?, ?, ?)",
+            texts.map { arrayOf<Any>(id, it.field, it.body, it.firsthand == true) })
     }
 
     fun move(id: UUID, expectedRowVersion: Long, from: RevisionState, to: RevisionState, releaseOn: LocalDate? = null) = requireMoved(jdbc.update(
@@ -133,19 +151,37 @@ class JdbcFounderRepository(private val jdbc: JdbcTemplate) {
         to.name, subject, locale, locale, from.map { it.name }.toTypedArray(),
     )
 
-    fun stops(subjects: Collection<UUID>, state: String): Map<UUID, List<FounderStop>> {
-        if (subjects.isEmpty()) return emptyMap()
+    fun bindEdition(revision: UUID, edition: UUID?) {
+        jdbc.update("UPDATE founder_revision SET edition_id = ? WHERE id = ?", edition, revision)
+    }
+
+    /** The places of each frozen or edited list, in order. */
+    fun stops(editions: Collection<UUID>): Map<UUID, List<FounderStop>> {
+        if (editions.isEmpty()) return emptyMap()
         return jdbc.query(
-            """SELECT e.subject_id, i.position, i.geo_entity_id, i.day_no FROM founder_edition e
-               JOIN founder_edition_item i ON i.edition_id = e.id
-               WHERE e.subject_id = ANY(?) AND e.state = ? ORDER BY e.subject_id, i.position""",
+            "SELECT edition_id, position, geo_entity_id, day_no FROM founder_edition_item WHERE edition_id = ANY(?) ORDER BY edition_id, position",
             { rs, _ -> rs.getObject(1, UUID::class.java) to FounderStop(rs.getInt(2), rs.getObject(3, UUID::class.java), rs.getObject(4) as Int?) },
-            subjects.toTypedArray(), state,
+            editions.toTypedArray(),
         ).groupBy({ it.first }, { it.second })
     }
 
-    fun saveDraftStops(subject: UUID, stops: List<FounderStop>, repeatable: Boolean) {
-        jdbc.update("DELETE FROM founder_edition WHERE subject_id = ? AND state = 'DRAFT'", subject)
+    /** The list being edited, per page. */
+    fun workingEditions(subjects: Collection<UUID>): Map<UUID, UUID> = if (subjects.isEmpty()) emptyMap() else jdbc.query(
+        "SELECT subject_id, id FROM founder_edition WHERE subject_id = ANY(?) AND state = 'DRAFT'",
+        { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getObject(2, UUID::class.java) }, subjects.toTypedArray(),
+    ).toMap()
+
+    /** Starts a new list. A text already approved with the old list keeps it only when it was scheduled or published. */
+    fun replaceWorkingStops(subject: UUID, stops: List<FounderStop>, repeatable: Boolean) {
+        jdbc.update(
+            """UPDATE founder_revision SET state = 'DRAFT', approved_at = NULL, edition_id = NULL, row_version = row_version + 1, updated_at = now()
+               WHERE subject_id = ? AND state = 'APPROVED' AND translated_from IS NULL""", subject,
+        )
+        jdbc.update(
+            """DELETE FROM founder_edition e WHERE e.subject_id = ? AND e.state = 'DRAFT'
+               AND NOT EXISTS (SELECT 1 FROM founder_revision r WHERE r.edition_id = e.id)""", subject,
+        )
+        jdbc.update("UPDATE founder_edition SET state = 'SUPERSEDED', updated_at = now() WHERE subject_id = ? AND state = 'DRAFT'", subject)
         val id = UUID.randomUUID()
         jdbc.update(
             """INSERT INTO founder_edition(id, subject_id, edition, state)
@@ -155,17 +191,25 @@ class JdbcFounderRepository(private val jdbc: JdbcTemplate) {
             stops.map { arrayOf<Any?>(id, it.position, it.geoEntityId, it.day, repeatable) })
     }
 
-    fun publishStops(subject: UUID): Boolean {
-        val draft = jdbc.queryForList("SELECT id FROM founder_edition WHERE subject_id = ? AND state = 'DRAFT'", UUID::class.java, subject).firstOrNull() ?: return false
-        jdbc.update("UPDATE founder_edition SET state = 'SUPERSEDED', updated_at = now() WHERE subject_id = ? AND state = 'PUBLISHED'", subject)
-        jdbc.update("UPDATE founder_edition SET state = 'PUBLISHED', published_at = now(), updated_at = now() WHERE id = ?", draft)
-        return true
+    fun feature(owner: UUID, journey: UUID?) {
+        jdbc.update("UPDATE founder_subject SET featured = FALSE WHERE owner_user_id = ? AND featured", owner)
+        if (journey != null) jdbc.update("UPDATE founder_subject SET featured = TRUE WHERE owner_user_id = ? AND id = ?", owner, journey)
     }
 
+    fun acceptedPackItems(owner: UUID, pack: String): Set<Pair<String, String>> = jdbc.query(
+        "SELECT item, locale FROM founder_pack_acceptance WHERE owner_user_id = ? AND pack = ?", { rs, _ -> rs.getString(1) to rs.getString(2) }, owner, pack,
+    ).toSet()
+
+    /** False when this text was already taken. */
+    fun acceptPackItem(owner: UUID, pack: String, item: String, locale: String): Boolean = jdbc.update(
+        "INSERT INTO founder_pack_acceptance(owner_user_id, pack, item, locale) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING", owner, pack, item, locale,
+    ) == 1
+
     fun marks(owner: UUID, places: Collection<UUID>?): List<FounderMark> = jdbc.query(
-        """SELECT geo_entity_id, kind, observed_month FROM founder_mark
+        """SELECT geo_entity_id, kind, observed_month, attested_on, detail FROM founder_mark
            WHERE owner_user_id = ? AND revoked_at IS NULL AND (?::uuid[] IS NULL OR geo_entity_id = ANY(?::uuid[])) ORDER BY published_at DESC, id""",
-        { rs, _ -> FounderMark(rs.getObject(1, UUID::class.java), FounderMarkKind.valueOf(rs.getString(2)), rs.getObject(3, LocalDate::class.java)) },
+        { rs, _ -> FounderMark(rs.getObject(1, UUID::class.java), FounderMarkKind.valueOf(rs.getString(2)), rs.getObject(3, LocalDate::class.java),
+            rs.getObject(4, LocalDate::class.java), rs.getString(5)) },
         owner, places?.toTypedArray(), places?.toTypedArray(),
     )
 
@@ -174,8 +218,9 @@ class JdbcFounderRepository(private val jdbc: JdbcTemplate) {
     }
 
     fun insertMark(owner: UUID, mark: FounderMark) {
-        jdbc.update("INSERT INTO founder_mark(id, owner_user_id, geo_entity_id, kind, observed_month, published_at) VALUES (?, ?, ?, ?, ?, now())",
-            UUID.randomUUID(), owner, mark.geoEntityId, mark.kind.name, mark.month)
+        jdbc.update("""INSERT INTO founder_mark(id, owner_user_id, geo_entity_id, kind, observed_month, attested_on, detail, published_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, now())""",
+            UUID.randomUUID(), owner, mark.geoEntityId, mark.kind.name, mark.month, mark.attestedOn, mark.detail)
     }
 
     /** Unrevoked checks, including expired ones; the caller applies the validity date. */
@@ -184,19 +229,22 @@ class JdbcFounderRepository(private val jdbc: JdbcTemplate) {
            ORDER BY valid_until, fact, scope""",
         { rs, _ -> FounderFact(rs.getObject("id", UUID::class.java), rs.getObject("geo_entity_id", UUID::class.java), FounderFactDto(
             rs.getString("fact"), rs.getString("scope"), rs.getString("checked_value"), rs.getString("source"),
-            rs.getObject("checked_on", LocalDate::class.java).toString(), rs.getObject("valid_until", LocalDate::class.java).toString())) },
+            rs.getObject("checked_on", LocalDate::class.java).toString(), rs.getObject("valid_until", LocalDate::class.java).toString()),
+            rs.getString("source_version")) },
         owner, place, place,
     )
 
-    fun insertFact(id: UUID, owner: UUID, place: UUID, fact: FounderFactDto) {
+    /** Terminals, car parks and zones are separate scopes; only the same one replaces an earlier check. */
+    fun insertFact(id: UUID, owner: UUID, place: UUID, fact: FounderFactDto, sourceVersion: String?) {
+        val scope = fact.scope.lowercase().replace(Regex("\\s+"), " ")
         jdbc.update(
             """UPDATE founder_fact_check SET revoked_at = now(), revoked_reason = 'RECHECKED'
-               WHERE owner_user_id = ? AND geo_entity_id = ? AND fact = ? AND scope = ? AND revoked_at IS NULL""", owner, place, fact.fact, fact.scope,
+               WHERE owner_user_id = ? AND geo_entity_id = ? AND fact = ? AND scope_key = ? AND revoked_at IS NULL""", owner, place, fact.fact, scope,
         )
         jdbc.update(
-            """INSERT INTO founder_fact_check(id, owner_user_id, geo_entity_id, fact, scope, checked_value, source, checked_on, valid_until, published_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, now())""",
-            id, owner, place, fact.fact, fact.scope, fact.value, fact.source, LocalDate.parse(fact.checkedOn), LocalDate.parse(fact.validUntil),
+            """INSERT INTO founder_fact_check(id, owner_user_id, geo_entity_id, fact, scope, scope_key, checked_value, source, source_version, checked_on, valid_until, published_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())""",
+            id, owner, place, fact.fact, fact.scope, scope, fact.value, fact.source, sourceVersion, LocalDate.parse(fact.checkedOn), LocalDate.parse(fact.validUntil),
         )
     }
 
@@ -212,8 +260,8 @@ class JdbcFounderRepository(private val jdbc: JdbcTemplate) {
         else jdbc.update("DELETE FROM founder_public_metric WHERE owner_user_id = ? AND metric = ?", owner, metric)
     }
 
-    fun audit(owner: UUID, action: String, target: UUID?) {
-        jdbc.update("INSERT INTO founder_audit(owner_user_id, action, target_id) VALUES (?, ?, ?)", owner, action, target)
+    fun audit(owner: UUID, action: String, target: UUID?, editor: UUID? = null) {
+        jdbc.update("INSERT INTO founder_audit(owner_user_id, action, target_id, actor_user_id) VALUES (?, ?, ?, ?)", owner, action, target, editor)
     }
 
     fun entities(ids: Collection<UUID>): Map<UUID, FounderEntity> = if (ids.isEmpty()) emptyMap() else jdbc.query(
@@ -254,6 +302,35 @@ class JdbcFounderRepository(private val jdbc: JdbcTemplate) {
         UUID::class.java, iata,
     ).singleOrNull()
 
+    /** Places the traveller wants to see. Saved by hand or in a group; visits do not matter here. */
+    fun wishlist(user: UUID): Set<UUID> = jdbc.queryForList(
+        "SELECT geo_entity_id FROM place_want_episode WHERE user_id = ? AND closed_at IS NULL", UUID::class.java, user).filterNotNull().toSet()
+
+    fun preference(user: UUID): FounderViewerPreferenceDto = jdbc.query(
+        "SELECT hidden, hint_dismissed FROM founder_viewer_preference WHERE user_id = ?",
+        { rs, _ -> FounderViewerPreferenceDto(rs.getBoolean(1), rs.getBoolean(2)) }, user).firstOrNull() ?: FounderViewerPreferenceDto()
+
+    fun savePreference(user: UUID, value: FounderViewerPreferenceDto) {
+        jdbc.update(
+            """INSERT INTO founder_viewer_preference(user_id, hidden, hint_dismissed) VALUES (?, ?, ?)
+               ON CONFLICT (user_id) DO UPDATE SET hidden = EXCLUDED.hidden, hint_dismissed = EXCLUDED.hint_dismissed, updated_at = now()""",
+            user, value.hidden, value.hintDismissed)
+    }
+
+    fun placeByIdentifier(type: String, value: String, entityType: String): UUID? = jdbc.queryForList(
+        """SELECT DISTINCT i.geo_entity_id FROM geo_entity_identifier i JOIN geo_entity e ON e.id = i.geo_entity_id
+           WHERE i.identifier_type = ? AND i.identifier_value = ? AND e.entity_type = ? AND e.lifecycle_status = 'ACTIVE' LIMIT 2""",
+        UUID::class.java, type, value, entityType,
+    ).singleOrNull()
+
+    fun placeByName(name: String, entityType: String): UUID? = jdbc.queryForList(
+        "SELECT id FROM geo_entity WHERE lower(canonical_name) = lower(?) AND entity_type = ? AND lifecycle_status = 'ACTIVE' LIMIT 2", UUID::class.java, name, entityType,
+    ).singleOrNull()
+
+    fun iata(airport: UUID): String? = jdbc.queryForList(
+        "SELECT identifier_value FROM geo_entity_identifier WHERE geo_entity_id = ? AND identifier_type = 'IATA' LIMIT 2", String::class.java, airport,
+    ).singleOrNull()
+
     fun planByRequest(user: UUID, request: UUID): StoredPlan? = jdbc.query(
         "SELECT id, title, starts_on, request_digest FROM travel_plan WHERE user_id = ? AND request_id = ?", { rs, _ -> rs.plan() }, user, request,
     ).firstOrNull()
@@ -283,13 +360,15 @@ class JdbcFounderRepository(private val jdbc: JdbcTemplate) {
 
     private fun ResultSet.subject() = FounderSubject(
         getObject("id", UUID::class.java), FounderSubjectKind.valueOf(getString("kind")), getObject("geo_entity_id", UUID::class.java),
-        getString("slug"), getObject("completed_on", LocalDate::class.java),
+        getString("slug"), getObject("completed_on", LocalDate::class.java), getString("topic"), getBoolean("featured"),
     )
 
     private fun ResultSet.revision() = FounderRevision(
         getObject("id", UUID::class.java), getObject("subject_id", UUID::class.java), getString("locale"), getInt("revision"),
         RevisionState.valueOf(getString("state")), getLong("row_version"), getObject("translated_from", UUID::class.java),
-        getObject("release_on", LocalDate::class.java), getTimestamp("published_at")?.toInstant()?.atZone(java.time.ZoneOffset.UTC)?.toLocalDate(),
+        getObject("release_on", LocalDate::class.java),
+        getObject("release_on", LocalDate::class.java) ?: getTimestamp("published_at")?.toInstant()?.atZone(java.time.ZoneOffset.UTC)?.toLocalDate(),
+        getObject("edition_id", UUID::class.java),
     )
 
     private fun ResultSet.plan() = StoredPlan(getObject(1, UUID::class.java), getString(2), getObject(3, LocalDate::class.java), getString(4))

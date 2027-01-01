@@ -12,6 +12,7 @@ import io.tripventory.shared.api.FounderIdentity
 import io.tripventory.shared.api.FounderListingDto
 import io.tripventory.shared.api.FounderSubjectKind
 import io.tripventory.shared.api.FounderTextField
+import io.tripventory.shared.api.FounderTopic
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -55,12 +56,15 @@ class PublicFounderController(
         )
         val figuresHtml = if (figures.isEmpty()) "" else
             """<dl class="founder-stats">${figures.joinToString("") { (value, key) -> """<div><dt>${html.t(loc, key)}</dt><dd class="tnum">$value</dd></div>""" }}</dl>
-            <p class="micro muted">${html.t(loc, "founder.stat.note")} <a href="${loc.pathPrefix}/methodology">${html.t(loc, "common.methodology_link")}</a></p>"""
+            <p class="micro muted">${html.t(loc, "founder.stat.note", rules(profile.countingRules, loc))} <a href="${loc.pathPrefix}/methodology">${html.t(loc, "common.methodology_link")}</a></p>"""
         var heroMap = ""
         val mapHtml = if (profile.countries.isEmpty()) "" else {
-            val visited = profile.countries.mapTo(hashSetOf()) { it.mapKey }
+            val visited = profile.countries.associateBy { it.mapKey }
             val paths = catalogue.mapGeometry.payload.paths.entries.joinToString("") { (key, d) ->
-                """<path class="${if (key in visited) "map-land-static is-visited" else "map-land-static"}" d="$d"/>"""
+                val country = visited[key] ?: return@joinToString """<path class="map-land-static" d="$d"/>"""
+                val shape = """<path class="map-land-static is-visited" d="$d"><title>${html.esc(country.name)}</title></path>"""
+                // The list below the map holds the same links for a keyboard and a screen reader.
+                catalogue.countriesByKey[key]?.let { """<a href="${loc.pathPrefix}/countries/${it.slug}" tabindex="-1">$shape</a>""" } ?: shape
             }
             val list = profile.countries.sortedBy { it.name }.joinToString("") { country ->
                 val label = "${country.flagEmoji.orEmpty()} ${html.esc(country.name)}"
@@ -69,7 +73,9 @@ class PublicFounderController(
             }
             heroMap = """<div class="hero-map-frame founder-map"><svg class="world-svg" viewBox="110 24 800 385" aria-hidden="true">$paths</svg></div>"""
             """<section class="story-section founder-map" id="map" aria-labelledby="map-title"><h2 id="map-title">${html.t(loc, "founder.map.title")}</h2>
-              <details open><summary>${html.t(loc, "founder.map.list", profile.countries.size)}</summary><div class="dir-grid">$list</div></details></section>"""
+              <p class="muted">${summary(profile.countries.map { it.name }.sorted(), loc)}</p>
+              <details><summary>${html.t(loc, "founder.map.list", profile.countries.size)}</summary><div class="dir-grid">$list</div></details>
+              <p><a class="btn-secondary" href="/app/#/michal/compare">${html.t(loc, "founder.compare")}</a></p></section>"""
         }
         val story = html.body(profile.texts, FounderTextField.STORY)?.let { """<section class="founder-prose"${html.lang(profile.locale, loc)}>${html.paragraphs(it)}</section>""" }.orEmpty()
         val body = """
@@ -88,16 +94,26 @@ class PublicFounderController(
           $heroMap
         </section>
         $figuresHtml
-        ${listings(loc, "journeys", "founder.journeys", profile.journeys)}
+        ${listings(loc, "journeys", "founder.featured", profile.journeys.filter { it.featured })}
+        ${listings(loc, "journeys", "founder.journeys", profile.journeys.filter { !it.featured })}
         ${listings(loc, "collections", "founder.collections", profile.collections)}
         $story
-        ${listings(loc, "stories", "founder.stories", profile.stories)}
+        ${listings(loc, "stories", "founder.stories", profile.stories.filter { it.topic == null })}
+        ${FounderTopic.entries.joinToString("") { topic -> listings(loc, "stories", "founder.topic.${topic.name.lowercase()}", profile.stories.filter { it.topic == topic.name }) }}
         $mapHtml
         $closing
         """.trimIndent()
         val jsonLd = JsonLdBuilder.graph(JsonLdBuilder.person(url, profile.name, FounderIdentity.INSTAGRAM_URL))
         return page(loc, FounderIdentity.PUBLIC_PATH, "${profile.name} | Tripventory", intro, jsonLd, body)
     }
+
+    /** What the picture says, in words: how many countries and the first few names. */
+    private fun summary(names: List<String>, loc: PublicLocale): String =
+        if (names.size <= SUMMARY_NAMES) html.t(loc, "founder.map.one", names.joinToString(", "))
+        else html.t(loc, "founder.map.summary", names.size, names.take(SUMMARY_NAMES).joinToString(", "))
+
+    private fun rules(rules: List<String>, loc: PublicLocale): String =
+        i18n.get(loc, if (rules.toSet() == setOf("un_member", "un_observer")) "founder.rules.un" else "founder.rules.custom", rules.size)
 
     private fun listings(loc: PublicLocale, section: String, titleKey: String, items: List<FounderListingDto>): String {
         if (items.isEmpty()) return ""
@@ -106,7 +122,8 @@ class PublicFounderController(
             """<a class="atlas-card founder-card" href="${loc.pathPrefix}${FounderIdentity.PUBLIC_PATH}/$section/${item.slug}"${html.lang(item.locale, loc)}>${html.atlas(item.cover, connected = section == "journeys")}<h3>${html.esc(item.title)}</h3>
               ${item.intro?.let { """<p class="muted small">${html.esc(it.take(180))}</p>""" }.orEmpty()}$count</a>"""
         }
-        return """<section class="story-section" aria-labelledby="$section-title"><h2 id="$section-title">${html.t(loc, titleKey)}</h2><div class="card-grid founder-cards">$cards</div></section>"""
+        val anchor = titleKey.replace('.', '-')
+        return """<section class="story-section" aria-labelledby="$anchor"><h2 id="$anchor">${html.t(loc, titleKey)}</h2><div class="card-grid founder-cards">$cards</div></section>"""
     }
 
     private fun guide(loc: PublicLocale, section: String, slug: String): ResponseEntity<String> {
@@ -139,9 +156,10 @@ class PublicFounderController(
           ${if (action.isEmpty()) "" else """<div class="cta-row">$action</div>"""}
         </section>
         ${html.atlas(guide.stops.mapNotNull { it.point }, connected = kind == FounderSubjectKind.JOURNEY)}
-        <div class="founder-guide-body">${stops(guide, loc)}${if (texts.isEmpty()) "" else """<section class="founder-prose"${html.lang(guide.locale, loc)}>$texts</section>"""}</div>
+        ${if (kind == FounderSubjectKind.JOURNEY && guide.stops.size > 1) """<p class="micro muted">${html.t(loc, "founder.route.note")}</p>""" else ""}
+        <div class="founder-guide-body"><div>${stops(guide, loc)}${if (action.isEmpty() || guide.stops.size < 6) "" else """<div class="cta-row">$action</div>"""}</div>${if (texts.isEmpty()) "" else """<section class="founder-prose"${html.lang(guide.locale, loc)}>$texts</section>"""}</div>
         """.trimIndent()
-        return page(loc, path, "${guide.title} | Tripventory", intro ?: guide.title, "", body)
+        return page(loc, path, "${guide.title} | Tripventory", intro?.ifBlank { null } ?: guide.title, "", body)
     }
 
     private fun stops(guide: FounderGuideDto, loc: PublicLocale): String {
@@ -164,4 +182,6 @@ class PublicFounderController(
             """<section class="page-head"><h1>${html.t(loc, "error.not_found.h1")}</h1><p class="muted">${html.t(loc, "error.not_found.body")}</p><a class="btn-primary" href="${loc.pathPrefix}/explore">${html.t(loc, "nav.explore")}</a></section>""",
         ),
     )
+
+    private companion object { const val SUMMARY_NAMES = 5 }
 }

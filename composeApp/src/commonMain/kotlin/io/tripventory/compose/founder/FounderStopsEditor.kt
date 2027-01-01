@@ -49,7 +49,7 @@ internal fun FounderStopsEditor(founder: FounderScope, subject: FounderSubjectDt
     val focus = LocalFocusManager.current
     val action = rememberFounderAction(subject.id)
     val journey = subject.kind == FounderSubjectKind.JOURNEY.name
-    val saved = subject.draftStops.ifEmpty { subject.publishedStops }
+    val saved = subject.draftStops
     var stops by remember(subject.id, saved) { mutableStateOf(saved) }
     var query by remember(subject.id) { mutableStateOf("") }
     var found by remember(subject.id) { mutableStateOf(emptyList<PlaceDto>()) }
@@ -97,7 +97,7 @@ internal fun FounderStopsEditor(founder: FounderScope, subject: FounderSubjectDt
         if (stops.map { it.geoEntityId to it.day } != saved.map { it.geoEntityId to it.day } && stops.isNotEmpty()) {
             Button(enabled = !action.busy, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-stops-save"), onClick = {
                 focus.clearFocus(force = true)
-                val request = SaveFounderStopsRequestDto(stops.map { FounderStopInputDto(it.geoEntityId, it.day.takeIf { journey }) })
+                val request = SaveFounderStopsRequestDto(stops.map { FounderStopInputDto(it.geoEntityId, it.day.takeIf { journey }) }, subject.stopsVersion)
                 action.run({ founder.api.saveStops(subject.id, request) }, onChange)
             }) { Text(strings.text(UiTextFounder.STOPS_SAVE)) }
         }
@@ -105,7 +105,7 @@ internal fun FounderStopsEditor(founder: FounderScope, subject: FounderSubjectDt
     }
 }
 
-private val STOP_TYPES = setOf("CITY", "AIRPORT", "ATTRACTION")
+internal val STOP_TYPES = setOf("CITY", "AIRPORT", "ATTRACTION")
 
 @Composable
 private fun DayButton(symbol: String, description: String, onClick: () -> Unit) {

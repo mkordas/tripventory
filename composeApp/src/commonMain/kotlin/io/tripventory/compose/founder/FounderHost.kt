@@ -47,8 +47,8 @@ internal fun FounderHost(route: AppRoute.Founder, places: TravelDataApi, maxCont
     key(route, founder) {
         val scroll = remember { founder.scrolls.getOrPut(route) { ScrollState(0) } }
         val section = FounderSection.of(route)
-        // The Studio keeps its editor and its list side by side on wide screens; reading pages stay narrow.
-        val width = if (section == FounderSection.STUDIO) maxContentWidth else minOf(maxContentWidth, 760.dp)
+        // The Studio keeps its editor and its list side by side on wide screens; the profile pairs its opening with the map, and reading pages stay narrow.
+        val width = when (section) { FounderSection.STUDIO -> maxContentWidth; null -> minOf(maxContentWidth, 1120.dp); else -> minOf(maxContentWidth, 760.dp) }
         Box(modifier.fillMaxSize().testTag("founder-page").verticalScroll(scroll), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = width).fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 48.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)) {

@@ -12,6 +12,7 @@ import io.tripventory.shared.explore.Counts
 import io.tripventory.shared.explore.ExploreAreaLink
 import io.tripventory.shared.explore.ExploreCatalogue
 import io.tripventory.shared.explore.ExploreFilter
+import io.tripventory.shared.explore.ExploreFounderFacet
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExploreLinkCodec
 import io.tripventory.shared.explore.ExploreQuery
@@ -137,7 +138,8 @@ internal data class ExploreUiState(
             query.filter.bestInMonth != null ||
             query.filter.detourLevels.isNotEmpty() ||
             query.filter.stepFreeOnly ||
-            query.filter.excludeHighCrowdRisk
+            query.filter.excludeHighCrowdRisk ||
+            query.filter.founderFacets.isNotEmpty()
 }
 
 /**
@@ -569,6 +571,30 @@ internal class ExploreViewModel(val accountNamespace: String) {
             copy(detourLevels = if (detourLevels == target) emptySet() else target)
         })
     }
+
+    /** Toggles one public founder label. Several labels form a union, like every other facet. */
+    internal fun toggleFounderFacet(facet: ExploreFounderFacet, places: Map<ExploreFounderFacet, Set<String>>) {
+        val active = _uiState.value.query.filter.founderFacets
+        applyFounderFacets(if (facet in active) active - facet else active + facet, places)
+    }
+
+    /** From the empty wishlist: every place the founder would go back to, anywhere. */
+    internal fun showFounderReturns(places: Map<ExploreFounderFacet, Set<String>>) {
+        setStatus(ExploreStatusFilter.ALL)
+        applyFounderFacets(setOf(ExploreFounderFacet.WOULD_RETURN), places)
+        searchEverywhere()
+    }
+
+    /** Follows a new answer from the server, so a withdrawn label leaves an open filter too. */
+    internal fun refreshFounderPlaces(places: Map<ExploreFounderFacet, Set<String>>) {
+        val filter = _uiState.value.query.filter
+        if (filter.founderFacets.isNotEmpty() && founderIds(filter.founderFacets, places) != filter.founderIds) applyFounderFacets(filter.founderFacets, places)
+    }
+
+    private fun applyFounderFacets(facets: Set<ExploreFounderFacet>, places: Map<ExploreFounderFacet, Set<String>>) =
+        applyFilter({ copy(founderFacets = facets, founderIds = founderIds(facets, places)) })
+
+    private fun founderIds(facets: Set<ExploreFounderFacet>, places: Map<ExploreFounderFacet, Set<String>>) = facets.flatMapTo(linkedSetOf()) { places[it].orEmpty() }
 
     /** Toggles filtering to attractions confirmed step-free (unknown records never match). */
     fun toggleStepFreeOnly() {

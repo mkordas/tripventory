@@ -834,6 +834,8 @@ class ExploreIndex(
         val detourLevels = filter.detourLevels
         val stepFreeOnly = filter.stepFreeOnly
         val excludeHighCrowdRisk = filter.excludeHighCrowdRisk
+        val founderOnly = filter.founderFacets.isNotEmpty()
+        val founderIds = filter.founderIds
         val queryTokens = filter.queryText?.let { ExploreText.tokenize(ExploreText.fold(it)) }?.takeIf { it.isNotEmpty() }
 
         val hasStaticConstraints: Boolean =
@@ -851,12 +853,14 @@ class ExploreIndex(
                 detourLevels.isNotEmpty() ||
                 stepFreeOnly ||
                 excludeHighCrowdRisk ||
+                founderOnly ||
                 queryTokens != null
 
         fun matchesStatic(entry: Entry): Boolean {
             if (!hasStaticConstraints) return true
             val p = entry.place
             if (ids.isNotEmpty() && p.id !in ids) return false
+            if (founderOnly && p.id !in founderIds) return false
             if (unescoKinds.isNotEmpty() && (p.unescoKind == null || p.unescoKind !in unescoKinds)) return false
             if (categories.isNotEmpty() && (p.categoryCode == null || p.categoryCode.trim().uppercase() !in categories)) return false
             if (rarities.isNotEmpty() && (p.rarity == null || p.rarity !in rarities)) return false

@@ -104,6 +104,10 @@ class ExperienceCatalogueSource {
 
     fun catalogue(today: LocalDate): ExperienceCatalogue = cache.get(today)
 
+    /** The place's own recorded factors. Empty for a place without them. */
+    internal fun factorsOf(entityId: UUID, today: LocalDate): List<ExperienceFactorRecord> =
+        keyByEntityId[entityId]?.let { catalogue(today).factorsOf(it) }.orEmpty()
+
     // Coverage and snapshot summaries measure authored guide content independently of recommendations.
     internal fun buildGuide(
         attractionId: UUID,

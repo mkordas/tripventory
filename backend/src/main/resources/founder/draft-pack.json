@@ -1,0 +1,355 @@
+{
+  "id": "2026-12",
+  "items": [
+    {
+      "id": "profile",
+      "kind": "PROFILE",
+      "texts": {}
+    },
+    {
+      "id": "landing",
+      "kind": "PROFILE",
+      "texts": {
+        "pl": [
+          {
+            "field": "LANDING_LEAD",
+            "body": "Chcesz moją trasę?"
+          },
+          {
+            "field": "LANDING_BODY",
+            "body": "Teraz mogę pokazać Ci całą trasę, a Ty wybierzesz z niej to, co pasuje do Twojego wyjazdu."
+          }
+        ],
+        "en": [
+          {
+            "field": "LANDING_LEAD",
+            "body": "Want my itinerary?"
+          },
+          {
+            "field": "LANDING_BODY",
+            "body": "Now I can share the whole route and you can pick the stops that fit your trip."
+          }
+        ]
+      }
+    },
+    {
+      "id": "madonna-della-corona",
+      "kind": "PLACE_TAKE",
+      "place": {
+        "name": "Santuario Madonna della Corona",
+        "entityType": "ATTRACTION",
+        "identifier": "SIGHT:madonna-della-corona"
+      },
+      "texts": {
+        "pl": [
+          {
+            "field": "FIRST_IMPRESSION",
+            "body": "Najpierw szukałem wzrokiem kościoła. Chwilę później próbowałem zrozumieć, jak w ogóle udało się go tam zbudować."
+          },
+          {
+            "field": "INSIDER_TIP",
+            "body": "Zostaw w kadrze trochę skały nad dachem i przepaści pod budynkiem. Dopiero wtedy widać, gdzie właściwie stoi ten kościół."
+          }
+        ],
+        "en": [
+          {
+            "field": "FIRST_IMPRESSION",
+            "body": "First I was trying to spot the church. A moment later I was trying to work out how anyone had managed to build it there."
+          },
+          {
+            "field": "INSIDER_TIP",
+            "body": "Leave some rock above the roof and some of the drop below the building in your frame. That’s when you see what a remarkable spot this is for a church."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cima-capi",
+      "kind": "PLACE_TAKE",
+      "place": {
+        "name": "Cima Capi",
+        "entityType": "ATTRACTION",
+        "identifier": "SIGHT:cima-capi-via-ferrata-fausto-susatti"
+      },
+      "texts": {
+        "pl": [
+          {
+            "field": "VERDICT",
+            "body": "„Mamo, to tylko spacer nad jeziorem”. Technicznie rzecz biorąc, przez sporą część trasy jezioro rzeczywiście było pode mną."
+          },
+          {
+            "field": "BEST_FOR",
+            "body": "Dla osób, które lubią ekspozycję i mają doświadczenie na ferratach.",
+            "firsthand": false
+          }
+        ],
+        "en": [
+          {
+            "field": "VERDICT",
+            "body": "“Mum, it’s just a walk by the lake.” Technically, the lake was right below me for a good part of it."
+          },
+          {
+            "field": "BEST_FOR",
+            "body": "For people who enjoy exposure and have via ferrata experience.",
+            "firsthand": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "saba-airport",
+      "kind": "PLACE_TAKE",
+      "place": {
+        "name": "Juancho E. Yrausquin Airport",
+        "entityType": "AIRPORT",
+        "identifier": "IATA:SAB"
+      },
+      "texts": {
+        "pl": [
+          {
+            "field": "SURPRISE",
+            "body": "Zapamiętałem też to, co było po lądowaniu. Maleńki terminal, dwie minuty pieszo i już stałem przy skałach nad oceanem."
+          },
+          {
+            "field": "VERDICT",
+            "body": "Przy ocenie lotniska ma dla mnie znaczenie nawet to, co mogę zobaczyć w kwadrans po wyjściu z terminalu. Na Sabie ten kwadrans wystarczył z zapasem."
+          }
+        ],
+        "en": [
+          {
+            "field": "SURPRISE",
+            "body": "What happened after landing stuck with me too. A tiny terminal, a two-minute walk and there I was, by the cliffs above the ocean."
+          },
+          {
+            "field": "VERDICT",
+            "body": "When I rate an airport, I care about what I can see in the first fifteen minutes outside the terminal. On Saba I had time to spare."
+          }
+        ]
+      }
+    },
+    {
+      "id": "limone-sul-garda",
+      "kind": "PLACE_TAKE",
+      "place": {
+        "name": "Limone sul Garda",
+        "entityType": "CITY"
+      },
+      "texts": {
+        "pl": [
+          {
+            "field": "SURPRISE",
+            "body": "Przyjechałem tu z myślą o cytrynach. Po zmroku chodziłem z aparatem od jednej rozświetlonej fasady do drugiej."
+          }
+        ],
+        "en": [
+          {
+            "field": "SURPRISE",
+            "body": "I came for the lemons. After dark I found myself walking from one illuminated façade to the next, camera in hand."
+          }
+        ]
+      }
+    },
+    {
+      "id": "saint-barthelemy-airport",
+      "kind": "PLACE_TAKE",
+      "place": {
+        "name": "Saint-Barthélemy Airport",
+        "entityType": "AIRPORT",
+        "identifier": "IATA:SBH"
+      },
+      "texts": {
+        "pl": [
+          {
+            "field": "VERDICT",
+            "body": "Są lotniska, na których od razu szukam wyjścia. Tu najchętniej zostałbym jeszcze na kilka lądowań."
+          }
+        ],
+        "en": [
+          {
+            "field": "VERDICT",
+            "body": "At some airports I head straight for the exit. Here I’d happily stay for a few more landings."
+          }
+        ]
+      }
+    },
+    {
+      "id": "three-hours-in-milan",
+      "kind": "STORY",
+      "slug": "three-hours-in-milan",
+      "texts": {
+        "pl": [
+          {
+            "field": "TITLE",
+            "body": "Co mają wspólnego Java i trzy godziny w Mediolanie?"
+          },
+          {
+            "field": "INTRO",
+            "body": "Zaczynam od ograniczeń. O 12.30 wychodzę z Milano Centrale. O 15.30 mam być z powrotem. Duomo już widziałem. Co teraz?"
+          },
+          {
+            "field": "STORY",
+            "body": "Jako programista lubię takie zadania. Na mapie mam kilkadziesiąt punktów, w kieszeni trzy godziny i dokładnie zero ochoty na powtórkę poprzedniego wyjazdu. Najciekawsze pytanie brzmi, czy warto zejść do metra, skoro po drodze mogę zobaczyć coś, czego jeszcze nie znam. Chciałbym, żeby Tripventory pamiętało, gdzie już byłem. Wtedy te trzy godziny mogę poświęcić na odkrywanie kolejnego kawałka miasta."
+          }
+        ],
+        "en": [
+          {
+            "field": "TITLE",
+            "body": "What does Java have to do with three hours in Milan?"
+          },
+          {
+            "field": "INTRO",
+            "body": "I start with the constraints. Leave Milano Centrale at 12:30. Be back by 15:30. I’ve already seen the Duomo. Now what?"
+          },
+          {
+            "field": "STORY",
+            "body": "The software engineer in me loves a problem like this. Dozens of pins, three hours and no desire to repeat my last visit. Is it worth taking the metro when I could walk past something I’ve never seen before? I want Tripventory to remember where I’ve been so I can spend those three hours getting to know another part of the city."
+          }
+        ]
+      }
+    },
+    {
+      "id": "making-room-for-600-mm",
+      "kind": "STORY",
+      "slug": "making-room-for-600-mm",
+      "texts": {
+        "pl": [
+          {
+            "field": "TITLE",
+            "body": "Najtrudniejsze 600 milimetrów w podróży"
+          },
+          {
+            "field": "INTRO",
+            "body": "Lubię latać z bagażem podręcznym. Lubię też fotografować dzikie zwierzęta. Te dwie pasje spotykają się przy zamku plecaka."
+          },
+          {
+            "field": "STORY",
+            "body": "Nikon Z8 i obiektyw 180–600 mm mają w moim plecaku całkiem mocną pozycję negocjacyjną. Do tego dron, kamera 360 i nagle zaczynam się zastanawiać, ile tak naprawdę potrzebuję koszulek. A później gdzieś w oddali pojawia się zwierzę i już wiem, dlaczego po raz kolejny wygrał obiektyw."
+          }
+        ],
+        "en": [
+          {
+            "field": "TITLE",
+            "body": "Making room for 600 mm"
+          },
+          {
+            "field": "INTRO",
+            "body": "I like flying with hand luggage. I also love wildlife photography. Those two interests meet at the zip on my backpack."
+          },
+          {
+            "field": "STORY",
+            "body": "My Nikon Z8 and 180–600 mm lens have a strong bargaining position. Add a drone and a 360 camera and I start to wonder how many shirts I really need. Then I spot an animal in the distance and remember why the lens won again."
+          }
+        ]
+      },
+      "topic": "PHOTOGRAPHY"
+    },
+    {
+      "id": "airports-worth-booking",
+      "kind": "COLLECTION",
+      "slug": "airports-worth-booking",
+      "texts": {
+        "pl": [
+          {
+            "field": "TITLE",
+            "body": "Lotniska, dla których wybrałbym lot"
+          },
+          {
+            "field": "INTRO",
+            "body": "Podejście do lądowania, widok z terminalu i pierwszy kwadrans po wyjściu. Czasem już wtedy mam najlepsze zdjęcie dnia."
+          }
+        ],
+        "en": [
+          {
+            "field": "TITLE",
+            "body": "Airports I’d book a flight for"
+          },
+          {
+            "field": "INTRO",
+            "body": "The approach, the view from the terminal and the first fifteen minutes outside. Sometimes I already have my favorite shot of the day."
+          }
+        ]
+      }
+    },
+    {
+      "id": "weekend-from-krakow",
+      "kind": "COLLECTION",
+      "slug": "weekend-from-krakow",
+      "texts": {
+        "pl": [
+          {
+            "field": "TITLE",
+            "body": "Weekend z Krakowa"
+          },
+          {
+            "field": "INTRO",
+            "body": "Ile da się zobaczyć, jeśli w piątek zamykam laptop, a w poniedziałek rano muszę go znowu otworzyć?"
+          }
+        ],
+        "en": [
+          {
+            "field": "TITLE",
+            "body": "A weekend from Kraków"
+          },
+          {
+            "field": "INTRO",
+            "body": "How far can I get between closing my laptop on Friday and opening it again on Monday morning?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "worth-the-detour",
+      "kind": "COLLECTION",
+      "slug": "worth-the-detour",
+      "texts": {
+        "pl": [
+          {
+            "field": "TITLE",
+            "body": "Miejsca, dla których nadkładam drogi"
+          },
+          {
+            "field": "INTRO",
+            "body": "Przy każdym z tych miejsc chcę odpowiedzieć na jedno pytanie. Czy pojechałbym tu drugi raz, wiedząc, ile zajmie dojazd?"
+          }
+        ],
+        "en": [
+          {
+            "field": "TITLE",
+            "body": "Places worth the detour"
+          },
+          {
+            "field": "INTRO",
+            "body": "I ask myself one question about every stop here. Knowing how long it takes to get there, would I make that drive again?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "garda-from-above",
+      "kind": "COLLECTION",
+      "slug": "garda-from-above",
+      "texts": {
+        "pl": [
+          {
+            "field": "TITLE",
+            "body": "Garda z góry"
+          },
+          {
+            "field": "INTRO",
+            "body": "Kilka sposobów na zobaczenie jeziora z góry. Przy każdym zaznaczam, czy wystarczy aparat, czy trzeba też spakować sprzęt na ferratę."
+          }
+        ],
+        "en": [
+          {
+            "field": "TITLE",
+            "body": "Garda from above"
+          },
+          {
+            "field": "INTRO",
+            "body": "A few ways to see the lake from above. For each one I’ll tell you whether to bring just your camera or your via ferrata gear too."
+          }
+        ]
+      }
+    }
+  ]
+}

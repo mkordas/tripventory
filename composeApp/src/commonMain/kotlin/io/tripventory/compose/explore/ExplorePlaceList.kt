@@ -84,6 +84,7 @@ internal fun ExplorePlaceList(
     onDismissOverlap: () -> Unit,
     onClearFilters: () -> Unit,
     onSearchEverywhere: () -> Unit,
+    onShowFounderReturns: (Map<io.tripventory.shared.explore.ExploreFounderFacet, Set<String>>) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
@@ -229,6 +230,11 @@ internal fun ExplorePlaceList(
                         } else null,
                         centered = true,
                     )
+                    if (screenState == ScreenStateKind.EMPTY && !uiState.statusFilterPending && uiState.stateKnown &&
+                        uiState.stateSnapshot.state.wantEpisodesByPlace.values.all { rows -> rows.all { it.closedOn != null } } &&
+                        uiState.query.filter.status == io.tripventory.shared.explore.ExploreStatusFilter.WANT) {
+                        io.tripventory.compose.founder.FounderWishlistHint(onShowFounderReturns)
+                    }
                     if (catalogue != null && (screenState == ScreenStateKind.EMPTY || uiState.statusFilterPending)) {
                         if (uiState.hasActiveFilters) {
                             androidx.compose.material3.FilledTonalButton(

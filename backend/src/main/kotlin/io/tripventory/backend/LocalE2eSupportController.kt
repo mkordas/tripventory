@@ -35,6 +35,8 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM founder_fact_check WHERE owner_user_id = ?", userId)
         jdbc.update("DELETE FROM founder_public_metric WHERE owner_user_id = ?", userId)
         jdbc.update("DELETE FROM founder_audit WHERE owner_user_id = ?", userId)
+        jdbc.update("DELETE FROM founder_pack_acceptance WHERE owner_user_id = ?", userId)
+        jdbc.update("DELETE FROM founder_viewer_preference WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM travel_plan WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM private_demo_account WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM travel_journey_order_edge WHERE user_id = ?", userId)

@@ -2,15 +2,19 @@ package io.tripventory.founder.api
 
 import io.tripventory.common.NotFoundException
 import io.tripventory.founder.application.FounderAccess
+import io.tripventory.founder.application.FounderPackService
 import io.tripventory.founder.application.FounderPublicService
 import io.tripventory.founder.application.FounderStudioService
 import io.tripventory.founder.application.FounderTravellerService
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.shared.api.AcceptFounderPackTextRequestDto
 import io.tripventory.shared.api.CheckFounderFactRequestDto
 import io.tripventory.shared.api.CopyFounderJourneyRequestDto
 import io.tripventory.shared.api.CreateFounderSubjectRequestDto
 import io.tripventory.shared.api.FounderCompareDto
 import io.tripventory.shared.api.FounderGuideDto
+import io.tripventory.shared.api.FounderMarkedPlacesDto
+import io.tripventory.shared.api.FounderPackDto
 import io.tripventory.shared.api.FounderPlaceDto
 import io.tripventory.shared.api.FounderProfileDto
 import io.tripventory.shared.api.FounderProgressDto
@@ -19,8 +23,10 @@ import io.tripventory.shared.api.FounderStudioDto
 import io.tripventory.shared.api.FounderStudioPlaceDto
 import io.tripventory.shared.api.FounderSubjectDto
 import io.tripventory.shared.api.FounderSubjectKind
+import io.tripventory.shared.api.FounderViewerPreferenceDto
 import io.tripventory.shared.api.FounderTransitionRequestDto
 import io.tripventory.shared.api.RevokeFounderFactRequestDto
+import io.tripventory.shared.api.SaveFounderCollectionRequestDto
 import io.tripventory.shared.api.SaveFounderDraftRequestDto
 import io.tripventory.shared.api.SaveFounderStopsRequestDto
 import io.tripventory.shared.api.SetFounderMarkRequestDto
@@ -46,6 +52,9 @@ class FounderPublicController(private val founder: FounderPublicService) {
     @GetMapping
     fun profile(@RequestParam(defaultValue = "en") lang: String): ResponseEntity<FounderProfileDto> =
         open(founder.profile(lang) ?: throw NotFoundException("This profile is not available."))
+
+    @GetMapping("/marks")
+    fun marks(): ResponseEntity<FounderMarkedPlacesDto> = open(founder.markedPlaces())
 
     @GetMapping("/places/{id}")
     fun place(@PathVariable id: UUID, @RequestParam(defaultValue = "en") lang: String): ResponseEntity<FounderPlaceDto> = open(founder.place(id, lang))
@@ -77,11 +86,20 @@ class FounderTravellerController(
     fun compare(@RequestParam(defaultValue = "en") lang: String): ResponseEntity<FounderCompareDto> =
         private(founder.compare(currentUser.requireUserId(), lang))
 
+    @GetMapping("/founder/preference")
+    fun preference(): ResponseEntity<FounderViewerPreferenceDto> = private(traveller.preference(currentUser.requireUserId()))
+
+    @PutMapping("/founder/preference")
+    fun savePreference(@RequestBody request: FounderViewerPreferenceDto): ResponseEntity<FounderViewerPreferenceDto> =
+        private(traveller.savePreference(currentUser.requireUserId(), request))
+
     @GetMapping("/founder/collections/{slug}/progress")
-    fun progress(@PathVariable slug: String): ResponseEntity<FounderProgressDto> = private(founder.progress(currentUser.requireUserId(), slug))
+    fun progress(@PathVariable slug: String, @RequestParam(defaultValue = "en") lang: String): ResponseEntity<FounderProgressDto> =
+        private(founder.progress(currentUser.requireUserId(), slug, lang))
 
     @PostMapping("/founder/collections/{slug}/save-all")
-    fun saveAll(@PathVariable slug: String): ResponseEntity<FounderSaveAllResultDto> = private(traveller.saveAll(currentUser.requireUserId(), slug))
+    fun saveAll(@PathVariable slug: String, @RequestBody(required = false) request: SaveFounderCollectionRequestDto?): ResponseEntity<FounderSaveAllResultDto> =
+        private(traveller.saveAll(currentUser.requireUserId(), slug, request ?: SaveFounderCollectionRequestDto()))
 
     @PostMapping("/founder/journeys/{slug}/copy")
     fun copy(@PathVariable slug: String, @RequestBody request: CopyFounderJourneyRequestDto): ResponseEntity<TravelPlanDto> =
@@ -101,16 +119,23 @@ class FounderTravellerController(
 /** Founder only. The service checks the server-side account binding before any read or write. */
 @RestController
 @RequestMapping("/api/v1/founder/studio")
-class FounderStudioController(private val access: FounderAccess, private val studio: FounderStudioService) {
-    /** False for everyone else. It reveals nothing about the founder's account. */
+class FounderStudioController(private val access: FounderAccess, private val studio: FounderStudioService, private val packs: FounderPackService) {
+    /** True for the founder and for an invited draft editor, false for everyone else. It reveals nothing about the founder's account. */
     @GetMapping("/access")
-    fun access(): ResponseEntity<Boolean> = private(access.isFounder())
+    fun access(): ResponseEntity<Boolean> = private(access.isFounder() || access.isEditor())
 
     @GetMapping
     fun overview(@RequestParam(defaultValue = "en") lang: String): ResponseEntity<FounderStudioDto> = private(studio.overview(lang))
 
     @PostMapping("/starter")
     fun starter(): ResponseEntity<FounderSubjectDto> = private(studio.importStarter())
+
+    @GetMapping("/pack")
+    fun pack(): ResponseEntity<FounderPackDto> = private(packs.pack())
+
+    @PostMapping("/pack/{item}/{locale}")
+    fun acceptPack(@PathVariable item: String, @PathVariable locale: String, @RequestBody request: AcceptFounderPackTextRequestDto): ResponseEntity<FounderSubjectDto> =
+        private(packs.accept(item, locale, request))
 
     @PutMapping("/metrics")
     fun metric(@RequestBody request: SetFounderMetricRequestDto, @RequestParam(defaultValue = "en") lang: String): ResponseEntity<FounderStudioDto> {
@@ -145,6 +170,9 @@ class FounderStudioController(private val access: FounderAccess, private val stu
     @PutMapping("/subjects/{id}/stops")
     fun saveStops(@PathVariable id: UUID, @RequestBody request: SaveFounderStopsRequestDto): ResponseEntity<FounderSubjectDto> =
         private(studio.saveStops(id, request))
+
+    @PutMapping("/subjects/{id}/featured")
+    fun feature(@PathVariable id: UUID, @RequestParam featured: Boolean): ResponseEntity<FounderStudioDto> = private(studio.feature(id, featured))
 
     @PostMapping("/subjects/{id}/withdraw")
     fun withdraw(@PathVariable id: UUID): ResponseEntity<FounderSubjectDto> = private(studio.withdraw(id))

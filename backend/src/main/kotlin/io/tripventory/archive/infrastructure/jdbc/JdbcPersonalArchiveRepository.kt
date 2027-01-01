@@ -494,6 +494,8 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         counts["founder_fact_check"] = jdbc.update("DELETE FROM founder_fact_check WHERE owner_user_id = ?", userId)
         counts["founder_public_metric"] = jdbc.update("DELETE FROM founder_public_metric WHERE owner_user_id = ?", userId)
         counts["founder_audit"] = jdbc.update("DELETE FROM founder_audit WHERE owner_user_id = ?", userId)
+        counts["founder_pack_acceptance"] = jdbc.update("DELETE FROM founder_pack_acceptance WHERE owner_user_id = ?", userId)
+        counts["founder_viewer_preference"] = jdbc.update("DELETE FROM founder_viewer_preference WHERE user_id = ?", userId)
         counts["travel_plan"] = jdbc.update("DELETE FROM travel_plan WHERE user_id = ?", userId)
         counts["discovery_prompt_dismissal"] = jdbc.update("DELETE FROM discovery_prompt_dismissal WHERE user_id = ?", userId)
         counts["flight_quality_issue"] = jdbc.update("DELETE FROM flight_quality_issue WHERE user_id = ?", userId)

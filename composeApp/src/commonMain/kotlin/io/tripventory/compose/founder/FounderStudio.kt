@@ -55,6 +55,7 @@ import io.tripventory.shared.api.FounderSubjectDto
 import io.tripventory.shared.api.FounderSubjectKind
 import io.tripventory.shared.api.FounderTextDto
 import io.tripventory.shared.api.FounderTextField
+import io.tripventory.shared.api.FounderTopic
 import io.tripventory.shared.api.SaveFounderDraftRequestDto
 import io.tripventory.shared.api.SetFounderMetricRequestDto
 import io.tripventory.shared.domain.AppRoute
@@ -125,6 +126,7 @@ private fun StudioOverview(founder: FounderScope, studio: FounderStudioDto, plac
     var openId by remember { mutableStateOf<String?>(null) }
     val open = studio.subjects.firstOrNull { it.id == openId }
     fun update(subject: FounderSubjectDto) = replace(studio.copy(subjects = studio.subjects.filter { it.id != subject.id } + subject))
+    LaunchedEffect(studio.canPublish) { founder.canPublish = studio.canPublish }
     LaunchedEffect(studio.visitedWithoutTake) { founder.studioQueue = studio.visitedWithoutTake.map { it.geoEntityId } }
     val list: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
@@ -135,8 +137,12 @@ private fun StudioOverview(founder: FounderScope, studio: FounderStudioDto, plac
                     studio.expiringFacts.map { FounderQueuePlaceDto(it.geoEntityId, it.placeName) }.distinctBy { it.geoEntityId })
             }
             Pages(founder, studio, openId) { focus.clearFocus(force = true); openId = it }
+            FounderPack(founder, places) { subject ->
+                update(subject)
+                subject.geoEntityId?.let { founder.navigate(AppRoute.Founder(FounderSection.STUDIO.segment, it)) } ?: run { openId = subject.id }
+            }
             NewPage(founder, studio) { update(it); openId = it.id }
-            Metrics(founder, studio, replace)
+            if (studio.canPublish) Metrics(founder, studio, replace)
         }
     }
     Column(Modifier.testTag("founder-studio"), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -145,6 +151,7 @@ private fun StudioOverview(founder: FounderScope, studio: FounderStudioDto, plac
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val wide = maxWidth >= WIDE
             val editor: @Composable (FounderSubjectDto) -> Unit = { subject ->
+                if (subject.kind == FounderSubjectKind.JOURNEY.name && studio.canPublish) Featured(founder, subject, replace)
                 FounderEditor(founder, subject, places, showPreview = wide, ensure = { subject }, onChange = ::update, onConflict = reload)
             }
             when {
@@ -160,6 +167,14 @@ private fun StudioOverview(founder: FounderScope, studio: FounderStudioDto, plac
             }
         }
     }
+}
+
+/** Puts one published journey first on the profile. Choosing another one replaces it. */
+@Composable
+private fun Featured(founder: FounderScope, subject: FounderSubjectDto, replace: (FounderStudioDto) -> Unit) {
+    val action = rememberFounderAction(subject.id)
+    CheckRow(LocalUiStrings.current.text(UiTextFounder.EDIT_FEATURED), subject.featured, "founder-featured", !action.busy) { on -> action.run({ founder.api.feature(subject.id, on) }, replace) }
+    action.error?.let { ErrorBanner(it) }
 }
 
 @Composable
@@ -241,6 +256,7 @@ private fun NewPage(founder: FounderScope, studio: FounderStudioDto, onCreated: 
     var kind by remember { mutableStateOf(FounderSubjectKind.JOURNEY) }
     var slug by remember { mutableStateOf("") }
     var completedOn by remember { mutableStateOf("") }
+    var topic by remember { mutableStateOf<FounderTopic?>(null) }
     val profileStarted = studio.subjects.any { it.kind == FounderSubjectKind.PROFILE.name && it.revisions.isNotEmpty() }
     FounderGroup(strings.text(UiTextFounder.STUDIO_NEW), "founder-new") {
         if (!profileStarted) {
@@ -253,6 +269,12 @@ private fun NewPage(founder: FounderScope, studio: FounderStudioDto, onCreated: 
                 FilterChip(selected = option == kind, onClick = { kind = option }, label = { Text(strings.text(UiTextFounder.kind(option.name))) }, modifier = Modifier.heightIn(min = 48.dp))
             }
         }
+        if (kind == FounderSubjectKind.STORY) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FounderTopic.entries.forEach { option ->
+                FilterChip(selected = option == topic, onClick = { topic = option.takeIf { it != topic } }, label = { Text(strings.text(UiTextFounder.topic(option.name))) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("founder-topic-${option.name.lowercase()}"))
+            }
+        }
         OutlinedTextField(slug, { slug = it }, label = { Text(strings.text(UiTextFounder.STUDIO_SLUG)) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("founder-new-slug"))
         if (kind == FounderSubjectKind.JOURNEY) StepDateField(completedOn, { completedOn = it }, strings.text(UiTextFounder.STUDIO_COMPLETED), "founder-new-completed", optional = false)
         Button(
@@ -260,7 +282,8 @@ private fun NewPage(founder: FounderScope, studio: FounderStudioDto, onCreated: 
             modifier = Modifier.heightIn(min = 48.dp).testTag("founder-new-create"),
             onClick = {
                 focus.clearFocus(force = true)
-                val request = CreateFounderSubjectRequestDto(kind.name, slug = slug.trim(), completedOn = completedOn.takeIf { kind == FounderSubjectKind.JOURNEY })
+                val request = CreateFounderSubjectRequestDto(kind.name, slug = slug.trim(), completedOn = completedOn.takeIf { kind == FounderSubjectKind.JOURNEY },
+                    topic = topic?.name.takeIf { kind == FounderSubjectKind.STORY })
                 action.run({ founder.api.create(request) }) { slug = ""; completedOn = ""; onCreated(it) }
             },
         ) { Text(strings.text(UiTextFounder.STUDIO_CREATE)) }
@@ -273,7 +296,7 @@ private fun NewPage(founder: FounderScope, studio: FounderStudioDto, onCreated: 
             val title = strings.text(UiTextFounder.prompt(prompt))
             FounderLink(title, enabled = !action.busy) {
                 action.run({
-                    val subject = founder.api.create(CreateFounderSubjectRequestDto(FounderSubjectKind.STORY.name, slug = prompt))
+                    val subject = founder.api.create(CreateFounderSubjectRequestDto(FounderSubjectKind.STORY.name, slug = prompt, topic = FounderTopic.QUESTIONS.name))
                     // Only the question itself is filled in. The answer is the founder's to write.
                     if (subject.revisions.isNotEmpty() || strings.language.code !in FOUNDER_LOCALES) subject
                     else founder.api.saveDraft(subject.id, SaveFounderDraftRequestDto(strings.language.code, listOf(FounderTextDto(FounderTextField.TITLE.name, title))))

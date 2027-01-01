@@ -8,6 +8,7 @@ import io.tripventory.publicweb.catalogue.PublicWebI18n
 import io.tripventory.shared.api.FounderFactDto
 import io.tripventory.shared.api.FounderIdentity
 import io.tripventory.shared.api.FounderMarkDto
+import io.tripventory.shared.api.FounderMarkKind
 import io.tripventory.shared.api.FounderPlaceDto
 import io.tripventory.shared.api.FounderPointDto
 import io.tripventory.shared.api.FounderProfileDto
@@ -17,6 +18,8 @@ import io.tripventory.shared.api.FounderTextField
 import org.springframework.http.CacheControl
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 
@@ -47,7 +50,7 @@ class FounderHtml(
         <section class="founder-take" aria-labelledby="founder-take-title"${lang(content.locale, loc)}>
           <header>${monogram()}<div lang="${loc.code}"><h2 id="founder-take-title">${t(loc, "founder.take.title")}</h2><p class="small muted">${t(loc, "founder.role")}</p></div></header>
           ${marks(content.marks, loc)}
-          ${lead.joinToString("") { text(it, texts.getValue(it), loc, hideLabel = it == FounderTextField.VERDICT.name) }}
+          ${lead.joinToString("") { text(it, texts.getValue(it), loc, hideLabel = it == lead.first() && FounderTextField.opens(it)) }}
           ${if (rest.isEmpty()) "" else """<details><summary lang="${loc.code}">${t(loc, "founder.take.more")}</summary>${rest.joinToString("") { text(it, texts.getValue(it), loc) }}</details>"""}
           ${facts(content.facts, loc)}
         </section>
@@ -55,8 +58,9 @@ class FounderHtml(
     }
 
     fun band(profile: FounderProfileDto, loc: PublicLocale): String {
-        val headline = body(profile.texts, FounderTextField.HEADLINE) ?: body(profile.texts, FounderTextField.INTRO).orEmpty()
-        val closing = body(profile.texts, FounderTextField.CLOSING)?.let { """<p class="muted"${lang(profile.locale, loc)}>${esc(it)}</p>""" }.orEmpty()
+        // The landing page has its own two lines when the founder approved them, so the profile headline is not repeated word for word.
+        val headline = body(profile.texts, FounderTextField.LANDING_LEAD) ?: body(profile.texts, FounderTextField.HEADLINE).orEmpty()
+        val closing = (body(profile.texts, FounderTextField.LANDING_BODY) ?: body(profile.texts, FounderTextField.INTRO))?.let { """<p class="muted"${lang(profile.locale, loc)}>${esc(it)}</p>""" }.orEmpty()
         val count = profile.stats.countries?.let { """<p class="founder-figure tnum">${t(loc, "founder.band.countries", it)}</p>""" }.orEmpty()
         return """
         <section class="founder-band" aria-labelledby="founder-band-title">
@@ -76,14 +80,19 @@ class FounderHtml(
 
     fun marks(marks: List<FounderMarkDto>, loc: PublicLocale): String = if (marks.isEmpty()) "" else
         """<ul class="founder-marks" lang="${loc.code}">""" + marks.joinToString("") { mark ->
-            val month = mark.month?.let { " · " + it.takeLast(2) + "/" + it.take(4) }.orEmpty()
-            """<li class="mark-${mark.kind.lowercase()}">${t(loc, "founder.mark.${mark.kind.lowercase()}")}<span class="tnum">$month</span></li>"""
-        } + "</ul>"
+            val label = t(loc, if (mark.transit) "founder.mark.transit" else "founder.mark.${mark.kind.lowercase()}")
+            val more = listOfNotNull(mark.detail?.let(::esc), mark.month?.let { month(it, loc) }, t(loc, "founder.mark.editorial").takeIf { mark.editorial })
+            """<li class="mark-${mark.kind.lowercase()}">${(listOf(label) + more).joinToString(" · ")}</li>"""
+        } + "</ul>" + if (marks.any { it.kind == FounderMarkKind.DRONE_TESTED.name }) """<p class="micro muted" lang="${loc.code}">${t(loc, "founder.mark.drone_note")}</p>""" else ""
+
+    /** "2025-06" or a full day as "June 2025", without the day. */
+    private fun month(value: String, loc: PublicLocale): String =
+        YearMonth.parse(value.take(7)).format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.forLanguageTag(loc.code)))
 
     private fun facts(facts: List<FounderFactDto>, loc: PublicLocale): String = if (facts.isEmpty()) "" else
-        """<div class="founder-facts" lang="${loc.code}"><h3>${t(loc, "founder.facts.title")}</h3><dl>""" + facts.joinToString("") { fact ->
+        """<div class="founder-facts${if (facts.all { it.verified }) " is-verified" else ""}" lang="${loc.code}"><h3>${t(loc, if (facts.all { it.verified }) "founder.facts.title" else "founder.facts.observed")}</h3><dl>""" + facts.joinToString("") { fact ->
             val scope = fact.scope.takeIf { it.isNotBlank() }?.let { " · ${esc(it)}" }.orEmpty()
-            """<div><dt>${t(loc, "founder.fact.${fact.fact.lowercase()}")}$scope</dt><dd>${esc(fact.value)}<span class="micro muted">${t(loc, "founder.fact.checked", fact.checkedOn, fact.validUntil, fact.source)}</span></dd></div>"""
+            """<div><dt>${t(loc, "founder.fact.${fact.fact.lowercase()}")}$scope</dt><dd>${esc(fact.value)}<span class="micro muted">${if (fact.verified) t(loc, "founder.fact.checked", fact.checkedOn, fact.source) else t(loc, "founder.fact.observed", month(fact.checkedOn, loc), fact.source)}</span></dd></div>"""
         } + "</dl></div>"
 
     fun text(field: String, body: String, loc: PublicLocale, hideLabel: Boolean = false): String {
@@ -143,6 +152,9 @@ class FounderHtml(
 
         /** Pages that carry founder content revalidate on every view, so a withdrawal shows at once. */
         fun fresh(response: ResponseEntity<String>, hasFounderContent: Boolean): ResponseEntity<String> =
-            if (!hasFounderContent) response else ResponseEntity.ok().cacheControl(CacheControl.noCache()).body(response.body)
+            if (!hasFounderContent) response else ResponseEntity.status(response.statusCode).headers { headers ->
+                headers.addAll(response.headers)
+                headers.setCacheControl(CacheControl.noCache())
+            }.body(response.body)
     }
 }

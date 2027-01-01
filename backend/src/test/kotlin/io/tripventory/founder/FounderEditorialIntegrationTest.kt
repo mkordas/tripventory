@@ -35,6 +35,7 @@ import io.tripventory.shared.api.FounderTextDto
 import io.tripventory.shared.api.FounderTransitionRequestDto
 import io.tripventory.shared.api.SaveFounderDraftRequestDto
 import io.tripventory.shared.api.SaveFounderStopsRequestDto
+import io.tripventory.shared.api.SaveFounderCollectionRequestDto
 import io.tripventory.shared.api.SetFounderMarkRequestDto
 import io.tripventory.shared.api.SetFounderMetricRequestDto
 import io.tripventory.testing.SharedPostgisContainer
@@ -65,42 +66,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** TV-1300: founder content against the real schema. All people, places' notes and dates here are synthetic. */
-@Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("local")
-class FounderEditorialIntegrationTest {
-    @LocalServerPort private var port = 0
-    @Autowired private lateinit var jdbc: JdbcTemplate
-    @Autowired private lateinit var transactions: TransactionTemplate
-    @Autowired private lateinit var repository: JdbcFounderRepository
-    @Autowired private lateinit var footprint: UserFootprintService
-    @Autowired private lateinit var entities: UserFootprintRepository
-    @Autowired private lateinit var countries: CountryCatalogService
-    @Autowired private lateinit var catalogue: PublicCatalogueFacade
-    @Autowired private lateinit var explore: ExploreService
-    @Autowired private lateinit var traveller: FounderTravellerService
-    @Autowired private lateinit var studio: FounderStudioService
-    @Autowired private lateinit var public: FounderPublicService
-    @Autowired private lateinit var archive: PersonalArchiveService
-    @Autowired private lateinit var editorial: EditorialCandidateScores
-    private val scores by lazy { JdbcPublishedSightScores(jdbc, editorial) }
-
-    private val clock = MutableClock(Instant.parse("2026-10-20T12:00:00Z"))
-    private val viewer: UUID = UUID.fromString("22222222-2222-4222-8222-222222222222")
-    private lateinit var places: List<UUID>
-
-    @BeforeEach
-    fun clean() {
-        listOf("founder_subject", "founder_mark", "founder_fact_check", "founder_public_metric", "founder_audit", "travel_plan",
-            "place_want_operation", "place_want_revision", "place_want_episode", "visit_episode").forEach { jdbc.update("DELETE FROM $it") }
-        jdbc.update("INSERT INTO app_user(id) VALUES (?), (?) ON CONFLICT DO NOTHING", FOUNDER, viewer)
-        places = jdbc.queryForList(
-            """SELECT e.id FROM geo_entity e JOIN current_sight_score s ON s.geo_entity_id = e.id
-               WHERE e.entity_type = 'ATTRACTION' AND e.lifecycle_status = 'ACTIVE' ORDER BY s.score_ordinal LIMIT 5""", UUID::class.java,
-        ).filterNotNull()
-    }
-
+class FounderEditorialIntegrationTest : FounderIntegrationTestBase() {
     @Test
     fun `a draft stays private and an edit leaves the live text in place`() {
         val subject = create(FounderSubjectKind.PLACE_TAKE, place = places[0])
@@ -139,16 +105,16 @@ class FounderEditorialIntegrationTest {
     @Test
     fun `a translation disappears as soon as its original changes`() {
         val subject = create(FounderSubjectKind.PROFILE)
-        val english = publish(studio.saveDraft(id(subject), draft("en", "INTRO" to "Hello")))
+        val english = publish(studio.saveDraft(id(subject), draft("en", "HEADLINE" to "Headline", "INTRO" to "Hello")))
         val source = english.revisions.single { it.state == "PUBLISHED" }.id
-        publish(studio.saveDraft(id(subject), draft("pl", "INTRO" to "Cześć", from = source)), "pl")
+        publish(studio.saveDraft(id(subject), draft("pl", "HEADLINE" to "Nagłówek", "INTRO" to "Cześć", from = source)), "pl")
         assertEquals("pl", public.profile("pl")!!.locale)
 
-        publish(studio.saveDraft(id(subject), draft("en", "INTRO" to "Hello again")))
+        publish(studio.saveDraft(id(subject), draft("en", "HEADLINE" to "Headline", "INTRO" to "Hello again")))
         val stale = public.profile("pl")!!
-        assertEquals("en" to "Hello again", stale.locale to stale.texts.single().body)
+        assertEquals("en" to "Hello again", stale.locale to stale.texts.single { it.field == "INTRO" }.body)
         assertTrue(studio.overview("en").subjects.single().revisions.single { it.locale == "pl" }.stale)
-        assertFailsWith<ConflictException> { studio.saveDraft(id(subject), draft("pl", "INTRO" to "Cześć", from = source)) }
+        assertFailsWith<ConflictException> { studio.saveDraft(id(subject), draft("pl", "HEADLINE" to "Nagłówek", "INTRO" to "Cześć", from = source)) }
     }
 
     @Test
@@ -168,7 +134,7 @@ class FounderEditorialIntegrationTest {
         val future = at.studio.create(CreateFounderSubjectRequestDto("JOURNEY", slug = "synthetic-loop", completedOn = "2026-10-25"))
         at.studio.saveStops(id(future), SaveFounderStopsRequestDto(listOf(FounderStopInputDto(places[0].toString(), 1))))
         val text = at.studio.saveDraft(id(future), draft("en", "TITLE" to "Synthetic loop"))
-        at.studio.approve(revision(text), FounderTransitionRequestDto(0))
+        at.studio.approve(revision(text), FounderTransitionRequestDto(0, expectedStopsVersion = working(text).stopsVersion))
         assertFailsWith<ConflictException> { at.studio.publish(revision(text), FounderTransitionRequestDto(1)) }
         assertFailsWith<ConflictException> { at.studio.publish(revision(text), FounderTransitionRequestDto(1, "2026-10-25")) }
         at.studio.publish(revision(text), FounderTransitionRequestDto(1, "2026-10-26"))
@@ -220,7 +186,7 @@ class FounderEditorialIntegrationTest {
     @Test
     fun `figures appear only when released and follow the live count`() {
         assertEquals(404, get("/api/v1/public/web/founder").statusCode())
-        publish(studio.saveDraft(id(create(FounderSubjectKind.PROFILE)), draft("en", "INTRO" to "Hello")))
+        publish(studio.saveDraft(id(create(FounderSubjectKind.PROFILE)), draft("en", "HEADLINE" to "Headline", "INTRO" to "Hello")))
         visit(FOUNDER, places[0])
         assertNull(public.profile("en")!!.stats.countries)
         assertTrue(public.profile("en")!!.countries.isEmpty())
@@ -251,10 +217,12 @@ class FounderEditorialIntegrationTest {
     fun `save all adds only missing places and repeats safely`() {
         collection("synthetic-five", places)
         visit(viewer, places[0])
-        assertEquals(1 to 5, traveller.let { public.progress(viewer, "synthetic-five") }.let { it.visited to it.total })
-        val first = traveller.saveAll(viewer, "synthetic-five")
+        assertEquals(1 to 5, traveller.let { public.progress(viewer, "synthetic-five", "en") }.let { it.visited to it.total })
+        val seen = SaveFounderCollectionRequestDto(public.guide(FounderSubjectKind.COLLECTION, "synthetic-five", "en").version)
+        assertFailsWith<ConflictException> { traveller.saveAll(viewer, "synthetic-five", SaveFounderCollectionRequestDto("old")) }
+        val first = traveller.saveAll(viewer, "synthetic-five", seen)
         assertEquals(listOf(4, 1, 0), listOf(first.added, first.alreadySaved, first.unavailable))
-        val again = traveller.saveAll(viewer, "synthetic-five")
+        val again = traveller.saveAll(viewer, "synthetic-five", seen)
         assertEquals(listOf(0, 5, 0), listOf(again.added, again.alreadySaved, again.unavailable))
         assertEquals(4, count("place_want_episode", viewer))
         assertEquals(1, count("visit_episode", viewer))
@@ -262,11 +230,10 @@ class FounderEditorialIntegrationTest {
 
     @Test
     fun `a copied journey is one independent plan without history`() {
-        val subject = studio.create(CreateFounderSubjectRequestDto("JOURNEY", slug = "synthetic-alps", completedOn = "2026-05-10"))
-        studio.saveStops(id(subject), SaveFounderStopsRequestDto(listOf(1, 1, 2, 4).mapIndexed { i, day -> FounderStopInputDto(places[i].toString(), day) }))
-        publish(studio.saveDraft(id(subject), draft("en", "TITLE" to "Synthetic Alps")))
+        val subject = journey("synthetic-alps", "Synthetic Alps", 0 to 1, 1 to 1, 2 to 2, 3 to 4)
         assertFalse("2026-05" in get("/api/v1/public/web/founder/journeys/synthetic-alps").body(), "the real travel dates stay private")
-        val stops = public.guide(FounderSubjectKind.JOURNEY, "synthetic-alps", "en").stops
+        val guide = public.guide(FounderSubjectKind.JOURNEY, "synthetic-alps", "en")
+        val stops = guide.stops
         assertTrue(stops.all { it.point != null && it.categoryCode != null }, "the map and the artwork use catalogue data")
         val guidePage = get("/michal/journeys/synthetic-alps").body()
         assertEquals(4, "class=\"stop\"".toRegex().findAll(guidePage).count())
@@ -274,7 +241,7 @@ class FounderEditorialIntegrationTest {
         assertFalse("has yet to visit" in guidePage, "a finished journey is not a selection of unseen places")
         val visits = count("visit_episode", viewer)
         // 28 March 2027 is the start of daylight saving time in most of Europe.
-        val request = CopyFounderJourneyRequestDto(UUID.randomUUID().toString(), "2027-03-27", listOf(2, 3, 4))
+        val request = CopyFounderJourneyRequestDto(UUID.randomUUID().toString(), "2027-03-27", listOf(2, 3, 4), guide.version)
         val plan = traveller.copyJourney(viewer, "synthetic-alps", request)
         assertEquals(listOf("2027-03-27", "2027-03-28", "2027-03-30"), plan.stops.map { it.plannedOn })
         studio.withdraw(id(subject))
@@ -315,7 +282,7 @@ class FounderEditorialIntegrationTest {
         )
         denied.forEach { access ->
             assertFalse(access.isFounder())
-            val closed = FounderStudioService(access, repository, public, footprint)
+            val closed = FounderStudioService(access, repository, public, footprint, evidence) { _, _, _ -> null }
             val any = UUID.randomUUID()
             val calls: List<() -> Any> = listOf(
                 { closed.overview("en") }, { closed.place(places[0], "en") }, { closed.importStarter() }, { closed.withdraw(any) },
@@ -324,7 +291,7 @@ class FounderEditorialIntegrationTest {
                 { closed.discardDraft(any, 0) }, { closed.saveStops(any, SaveFounderStopsRequestDto(emptyList())) },
                 { closed.setMark(places[0], SetFounderMarkRequestDto("FOUNDERS_PICK", true), "en") }, { closed.revokeFact(any, "CONFLICT") },
                 { closed.checkFact(places[0], CheckFounderFactRequestDto(FounderFactDto("PARKING_PRICE", "", "1", "x", "2026-01-01", "2026-01-02")), "en") },
-                { closed.setMetric(SetFounderMetricRequestDto("COUNTRIES", true)) },
+                { closed.setMetric(SetFounderMetricRequestDto("COUNTRIES", true)) }, { closed.feature(any, true) },
             )
             calls.forEach { call -> assertFailsWith<ForbiddenException> { call() } }
         }
@@ -334,7 +301,7 @@ class FounderEditorialIntegrationTest {
 
     @Test
     fun `switched off or unbound the public side is empty and nothing is lost`() {
-        publish(studio.saveDraft(id(create(FounderSubjectKind.PROFILE)), draft("en", "INTRO" to "Hello")))
+        publish(studio.saveDraft(id(create(FounderSubjectKind.PROFILE)), draft("en", "HEADLINE" to "Headline", "INTRO" to "Hello")))
         studio.setMark(places[0], SetFounderMarkRequestDto("FOUNDERS_PICK", true), "en")
         val bound = MotionProductOwnerProperties(userIds = listOf(FOUNDER.toString()))
         listOf(access(bound, FOUNDER, enabled = false), access(MotionProductOwnerProperties(), FOUNDER)).forEach {
@@ -397,8 +364,8 @@ class FounderEditorialIntegrationTest {
         val place = ExploreIdentity.sightId(slug)
         val before = get("/places/$slug").body()
         assertEquals(1, "score-big".toRegex().findAll(before).count())
-        assertEquals(1, "By Michał Kordas · Founder".toRegex().findAll(before).count())
-        assertTrue("Autor oceny · Michał Kordas" in get("/pl/places/$slug").body())
+        assertEquals(1, "Rated by Michał Kordas · Founder".toRegex().findAll(before).count())
+        assertTrue("Ocenił Michał Kordas · twórca Tripventory" in get("/pl/places/$slug").body())
         assertFalse("founder-take" in before)
         listOf("/michal", "/pl/michal", "/michal/stories/none", "/michal/other/none").forEach { assertEquals(404, get(it).statusCode(), it) }
         assertFalse("founder-band" in get("/").body())
@@ -414,7 +381,7 @@ class FounderEditorialIntegrationTest {
         publish(studio.saveDraft(id(note), draft("en", "VERDICT" to "<script>alert(1)</script> worth it")))
 
         val home = get("/")
-        assertTrue("I couldn’t find the travel app I wanted" in home.body() && "Countries visited: ${countries.visitedCount(FOUNDER)}" in home.body())
+        assertTrue("How much of the world fits between Friday and Monday" in home.body() && "Countries visited: ${countries.visitedCount(FOUNDER)}" in home.body())
         assertTrue(home.body().indexOf("hero-ctas") < home.body().indexOf("founder-band"), "the product action stays first")
         assertEquals("no-cache", home.headers().firstValue("Cache-Control").get())
         val page = get("/places/$slug").body()
@@ -423,7 +390,7 @@ class FounderEditorialIntegrationTest {
         assertEquals(scorePanel(before), scorePanel(page), "a note never changes the score")
         val polish = get("/pl/michal")
         assertEquals(200, polish.statusCode())
-        assertTrue("lang=\"en\"" in polish.body() && "Założyciel Tripventory" in polish.body())
+        assertTrue("lang=\"en\"" in polish.body() && "Twórca Tripventory" in polish.body())
         assertFalse("Mieszkam w Krakowie" in polish.body(), "the Polish text is still a draft")
         assertFalse(FOUNDER.toString() in polish.body())
         assertTrue("/michal</loc>" in get("/sitemap-founder-1.xml").body())
@@ -436,77 +403,4 @@ class FounderEditorialIntegrationTest {
     }
 
     private fun scorePanel(page: String) = page.substringAfter("score-header").substringBefore("score-bars").replace(Regex("\\s+"), " ")
-
-    private class Services(val studio: FounderStudioService, val public: FounderPublicService)
-
-    /** The same services on a clock this test controls. */
-    private fun fixed(): Services {
-        val access = access(MotionProductOwnerProperties(userIds = listOf(FOUNDER.toString())), FOUNDER)
-        val reader = publicService(access, clock)
-        return Services(FounderStudioService(access, repository, reader, footprint), reader)
-    }
-
-    private fun publicService(access: FounderAccess, clock: Clock) =
-        FounderPublicService(access, repository, footprint, entities, countries, catalogue, clock)
-
-    private fun access(properties: MotionProductOwnerProperties, actor: UUID, enabled: Boolean = true) = FounderAccess(
-        FounderProperties(enabled), MotionProductOwnerAuthorizer(properties),
-        object : MotionEditorialActorProvider { override fun requireActor() = MotionAuthoringActor(userId = actor) }, properties,
-    )
-
-    private fun create(kind: FounderSubjectKind, place: UUID? = null) = studio.create(CreateFounderSubjectRequestDto(kind.name, place?.toString()))
-    private fun id(subject: FounderSubjectDto) = UUID.fromString(subject.id)
-    private fun working(subject: FounderSubjectDto, locale: String = "en") =
-        subject.revisions.single { it.locale == locale && (it.state == "DRAFT" || it.state == "APPROVED") }
-    private fun revision(subject: FounderSubjectDto) = UUID.fromString(working(subject).id)
-
-    private fun publish(subject: FounderSubjectDto, locale: String = "en"): FounderSubjectDto {
-        val draft = working(subject, locale)
-        studio.approve(UUID.fromString(draft.id), FounderTransitionRequestDto(draft.rowVersion))
-        return studio.publish(UUID.fromString(draft.id), FounderTransitionRequestDto(draft.rowVersion + 1))
-    }
-
-    private fun collection(slug: String, members: List<UUID>) {
-        val subject = studio.create(CreateFounderSubjectRequestDto("COLLECTION", slug = slug))
-        studio.saveStops(id(subject), SaveFounderStopsRequestDto(members.map { FounderStopInputDto(it.toString()) }))
-        publish(studio.saveDraft(id(subject), draft("en", "TITLE" to "Synthetic collection")))
-    }
-
-    private fun draft(locale: String, vararg texts: Pair<String, String>, version: Long? = null, from: String? = null) =
-        SaveFounderDraftRequestDto(locale, texts.map { FounderTextDto(it.first, it.second) }, version, from)
-
-    private fun visit(user: UUID, place: UUID) {
-        val activity = UUID.randomUUID()
-        jdbc.update("INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'VISIT', 'COMPLETED')", activity, user)
-        jdbc.update(
-            """INSERT INTO visit_episode(id, user_id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, source)
-               VALUES (?, ?, ?, ?, 'EXACT_DAY', DATE '2024-05-11', DATE '2024-05-11', 'MANUAL_USER')""", UUID.randomUUID(), user, activity, place,
-        )
-    }
-
-    private fun count(table: String, user: UUID) = jdbc.queryForObject("SELECT count(*) FROM $table WHERE user_id = ?", Int::class.java, user)!!
-
-    private fun get(path: String): HttpResponse<String> = HttpClient.newHttpClient().send(
-        HttpRequest.newBuilder(URI("http://localhost:$port$path")).build(), HttpResponse.BodyHandlers.ofString())
-
-    private class MutableClock(var now: Instant) : Clock() {
-        override fun instant(): Instant = now
-        override fun getZone(): ZoneId = ZoneOffset.UTC
-        override fun withZone(zone: ZoneId): Clock = this
-    }
-
-    companion object {
-        private val FOUNDER: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
-
-        @JvmStatic
-        @DynamicPropertySource
-        fun registerProperties(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_founder_test") }
-            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
-            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
-            registry.add("tripventory.demo-data.enabled") { "false" }
-            registry.add("tripventory.local.user-id") { FOUNDER.toString() }
-            registry.add("tripventory.motion.product-owner.user-ids[0]") { FOUNDER.toString() }
-        }
-    }
 }

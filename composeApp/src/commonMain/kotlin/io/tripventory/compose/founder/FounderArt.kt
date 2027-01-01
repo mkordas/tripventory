@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextLayoutResult
@@ -83,7 +86,7 @@ internal fun FounderRule(modifier: Modifier = Modifier) {
 
 /**
  * A still picture of the offline atlas. Without [points] it shows the world with [fills] by country key.
- * With points it frames them, and [connected] draws the route in order. It is decoration: the same content is always in text beside it.
+ * With points it frames them, and [connected] draws the route in order. Assistive technology skips it: the same content is always in text beside it.
  */
 @Composable
 internal fun FounderAtlas(
@@ -92,7 +95,10 @@ internal fun FounderAtlas(
     points: List<FounderPointDto> = emptyList(),
     connected: Boolean = false,
     labels: List<String> = emptyList(),
+    /** Makes the world view touchable: called with the key of the tapped country. */
+    onPick: ((String?) -> Unit)? = null,
 ) {
+    val fillsNow by rememberUpdatedState(fills)
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurface)
     var rings by remember { mutableStateOf(WorldMapData.rings) }
@@ -105,7 +111,11 @@ internal fun FounderAtlas(
     val ocean = MaterialTheme.colorScheme.primary
     val border = MaterialTheme.colorScheme.surfaceContainerLowest
     val gold = MaterialTheme.colorScheme.tertiary
-    Spacer(modifier.clipToBounds().clearAndSetSemantics {}.drawWithCache {
+    val pick by rememberUpdatedState(onPick)
+    val touch = if (onPick == null) Modifier else Modifier.pointerInput(rings) {
+        detectTapGestures { at -> pick?.invoke(countryAt(rings, fillsNow, at, size.width.toFloat(), size.height.toFloat())) }
+    }
+    Spacer(modifier.clipToBounds().clearAndSetSemantics {}.then(touch).drawWithCache {
         val picture = atlasPicture(rings, fills, points, size.width, size.height, close = labels.isNotEmpty())
         val hairline = Stroke(0.6.dp.toPx(), join = StrokeJoin.Round)
         val glow = Brush.radialGradient(listOf(ocean.copy(alpha = 0.13f), ocean.copy(alpha = 0.02f)), Offset(size.width * 0.5f, size.height * 0.35f), max(size.width, size.height) * 0.65f)
@@ -197,6 +207,25 @@ private fun atlasPicture(rings: List<WorldMapRing>, fills: Map<String, Color>, p
 }
 
 private const val SPECK = 4f
+
+/** The country under a touch in the world view. A country too small to hit directly is found near its dot. */
+private fun countryAt(rings: List<WorldMapRing>, fills: Map<String, Color>, at: Offset, width: Float, height: Float): String? {
+    val baseHeight = width / WorldMapProjection.ASPECT_RATIO
+    val view = inhabitedWorld(width, height, baseHeight)
+    fun place(longitude: Double, latitude: Double): Offset {
+        val (x, y) = WorldMapProjection.projectUnwrapped(longitude, latitude)
+        return Offset(x * width * view.zoom + view.translateX, y * baseHeight * view.zoom + view.translateY)
+    }
+    val shown = rings.filter { it.countryKey in fills }
+    val direct = WorldMapProjection.unproject((at.x - view.translateX) / (width * view.zoom), (at.y - view.translateY) / (baseHeight * view.zoom))
+        ?.let { (longitude, latitude) -> WorldMapData.countriesAt(longitude, latitude).firstOrNull { it in fills } }
+    if (direct != null) return direct
+    return shown.map { it.countryKey to (place((it.minLon + it.maxLon) / 2.0, (it.minLat + it.maxLat) / 2.0) - at).getDistance() }
+        .minByOrNull { it.second }?.takeIf { it.second < TOUCH_REACH * width }?.first
+}
+
+/** Share of the picture's width around a touch that still counts as the nearest country. */
+private const val TOUCH_REACH = 0.03f
 
 /** Width to height of the world without Antarctica. */
 internal const val ATLAS_WORLD_RATIO = 2.35f

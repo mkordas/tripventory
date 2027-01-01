@@ -81,6 +81,7 @@ object ExploreLinkCodec {
         filter.status != ExploreStatusFilter.ALL ||
             filter.ids.isNotEmpty() ||
             filter.autoVisitModes.isNotEmpty() ||
+            filter.founderFacets.isNotEmpty() ||
             sort == ExploreSort.DATE_INKED ||
             sort == ExploreSort.DATE_WANTED
 

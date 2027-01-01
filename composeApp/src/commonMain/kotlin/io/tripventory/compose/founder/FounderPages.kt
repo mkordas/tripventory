@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -53,8 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.CountryFlag
 import io.tripventory.compose.LocalUiStrings
-import io.tripventory.compose.StepDateField
 import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.compose.ApiCallException
+import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextFounder
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.common.ErrorBanner
@@ -63,7 +64,7 @@ import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.explore.CollectionArtwork
 import io.tripventory.compose.story.EarthHorizonArt
-import io.tripventory.shared.api.CopyFounderJourneyRequestDto
+import io.tripventory.shared.api.FOUNDER_GUIDE_CHANGED
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.FounderCountryDto
 import io.tripventory.shared.api.FounderGuideDto
@@ -73,74 +74,131 @@ import io.tripventory.shared.api.FounderProfileDto
 import io.tripventory.shared.api.FounderProgressDto
 import io.tripventory.shared.api.FounderStopDto
 import io.tripventory.shared.api.FounderTextField
+import io.tripventory.shared.api.FounderTopic
+import io.tripventory.shared.api.SaveFounderCollectionRequestDto
 import io.tripventory.shared.domain.AppRoute
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.launch
 
 private fun FounderProfileDto.body(field: FounderTextField) = texts.firstOrNull { it.field == field.name }?.body
 
+/** Side by side from this width, measured against the reader's text size. */
+private val PROFILE_WIDE = 840.dp
+
 @Composable
 internal fun FounderProfileScreen(founder: FounderScope, route: AppRoute.Founder) {
-    val strings = LocalUiStrings.current
-    Column(Modifier.testTag("founder-profile"), verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        Box(Modifier.fillMaxWidth()) {
-            EarthHorizonArt(200.dp, fadeEdges = true)
-            Column(Modifier.padding(top = 128.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                FounderMonogram(88.dp, Modifier.padding(bottom = 12.dp))
-                FounderKicker(strings.text(UiTextFounder.ROLE))
-                Text(FounderIdentity.NAME, style = MaterialTheme.typography.displayMedium, modifier = Modifier.semantics { heading() })
-            }
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("founder-profile")) {
+        val wide = maxWidth >= PROFILE_WIDE * LocalDensity.current.fontScale
+        // A quiet horizon behind the opening. It never competes with the map.
+        Box(Modifier.fillMaxWidth().alpha(if (wide) 0.45f else 1f)) { EarthHorizonArt(if (wide) 280.dp else 200.dp, fadeEdges = true) }
+        Column(Modifier.padding(top = if (wide) 56.dp else 128.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+            FounderLoader(founder, { founder.api.profile() }, founder.pages[route] as? FounderProfileDto, { founder.remember(route, it) },
+                before = { Name(Modifier) }) { profile, _, _ -> PublishedProfile(founder, profile, wide) }
+            FounderStudioEntry(founder)
         }
-        FounderStudioEntry(founder)
-        FounderLoader(founder, { founder.api.profile() }, founder.pages[route] as? FounderProfileDto, { founder.remember(route, it) }) { profile, _, _ ->
-            Column(verticalArrangement = Arrangement.spacedBy(36.dp)) { PublishedProfile(founder, profile) }
-        }
+    }
+}
+
+@Composable
+private fun Name(modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FounderMonogram(88.dp, Modifier.padding(bottom = 12.dp))
+        FounderKicker(LocalUiStrings.current.text(UiTextFounder.ROLE))
+        Text(FounderIdentity.NAME, style = MaterialTheme.typography.displayMedium, modifier = Modifier.semantics { heading() })
     }
 }
 
 internal fun FounderScope.remember(route: AppRoute.Founder, page: Any?) { if (page == null) pages -= route else pages[route] = page }
 
+/** Who he is and one thing to do, the map, a journey to start with, his story, then everything else. Empty parts take no room. */
 @Composable
-private fun PublishedProfile(founder: FounderScope, profile: FounderProfileDto) {
+private fun PublishedProfile(founder: FounderScope, profile: FounderProfileDto, wide: Boolean) {
     val strings = LocalUiStrings.current
     val links = LocalUriHandler.current
-    val focus = LocalFocusManager.current
-    var map by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        profile.body(FounderTextField.HEADLINE)?.let { Text(it, style = MaterialTheme.typography.headlineSmall) }
-        profile.body(FounderTextField.INTRO)?.let { FounderProse(it) }
+    val opening: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Name(Modifier)
+            profile.body(FounderTextField.HEADLINE)?.let { Text(it, style = MaterialTheme.typography.headlineSmall) }
+            profile.body(FounderTextField.INTRO)?.let { FounderProse(it) }
+            if (profile.countries.isNotEmpty()) Button(
+                onClick = { founder.navigate(AppRoute.Founder(FounderSection.COMPARE.segment)) }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-compare-open"),
+            ) { Text(strings.text(UiTextFounder.COMPARE_TITLE)) }
+        }
     }
+    Column(verticalArrangement = Arrangement.spacedBy(40.dp)) {
+        if (wide && profile.countries.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(48.dp), verticalAlignment = Alignment.CenterVertically) {
+            opening(Modifier.weight(5f))
+            FounderWorld(founder, profile.countries, Modifier.weight(7f))
+        } else {
+            opening(Modifier)
+            if (profile.countries.isNotEmpty()) FounderWorld(founder, profile.countries, Modifier)
+        }
+        Figures(profile)
+        val (featured, journeys) = profile.journeys.partition { it.featured }
+        Listings(founder, UiTextFounder.FEATURED, FounderSection.JOURNEY, featured, tag = "featured")
+        profile.body(FounderTextField.STORY)?.let { FounderProse(it) }
+        Listings(founder, UiTextFounder.JOURNEYS, FounderSection.JOURNEY, journeys)
+        Listings(founder, UiTextFounder.COLLECTIONS, FounderSection.COLLECTION, profile.collections)
+        Listings(founder, UiTextFounder.STORIES, FounderSection.STORY, profile.stories.filter { story -> FounderTopic.entries.none { it.name == story.topic } })
+        FounderTopic.entries.forEach { topic ->
+            Listings(founder, UiTextFounder.topic(topic.name), FounderSection.STORY, profile.stories.filter { it.topic == topic.name }, tag = topic.name.lowercase())
+        }
+        profile.body(FounderTextField.CLOSING)?.let {
+            Column(Modifier.widthIn(max = 620.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { FounderRule(); Text(it, style = MaterialTheme.typography.headlineSmall) }
+        }
+        FounderTextLanguage(profile.locale)
+        FounderLink(strings.text(UiTextFounder.INSTAGRAM)) { links.openUri(FounderIdentity.INSTAGRAM_URL) }
+        FounderVisibilityChoice(founder)
+    }
+}
+
+/** The countries he has made public. Tapping one names it; the full list opens only on request. */
+@Composable
+private fun FounderWorld(founder: FounderScope, countries: List<FounderCountryDto>, modifier: Modifier) {
+    val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    val gold = MaterialTheme.colorScheme.tertiary
+    val picked = MaterialTheme.colorScheme.primary
+    var listed by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf<FounderCountryDto?>(null) }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FounderAtlas(
+            Modifier.fillMaxWidth().aspectRatio(ATLAS_WORLD_RATIO).clip(MaterialTheme.shapes.large).testTag("founder-map"),
+            fills = remember(countries, gold, picked, selected) { countries.associate { it.mapKey to if (it == selected) picked else gold } },
+            onPick = { key -> selected = countries.firstOrNull { it.mapKey == key } },
+        )
+        val names = countries.map { it.name }.sorted()
+        Text(
+            if (names.size <= SUMMARY_NAMES) strings.text(UiTextFounder.MAP_ONE, names.joinToString(", "))
+            else strings.text(UiTextFounder.MAP_SUMMARY, strings.integer(names.size.toLong()), names.take(SUMMARY_NAMES).joinToString(", ")),
+            Modifier.testTag("founder-map-summary"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        selected?.let { Box(Modifier.testTag("founder-map-selected")) { FounderCountries(founder, listOf(it)) } }
+        OutlinedButton(onClick = { focus.clearFocus(force = true); listed = !listed }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-map-toggle")) {
+            Text(strings.text(if (listed) UiTextFounder.MAP_HIDE else UiTextFounder.MAP_SHOW))
+        }
+        if (listed) FounderCountries(founder, countries)
+    }
+}
+
+private const val SUMMARY_NAMES = 5
+
+@Composable
+private fun Figures(profile: FounderProfileDto) {
+    val strings = LocalUiStrings.current
     val stats = listOfNotNull(
         profile.stats.countries?.let { UiTextFounder.STAT_COUNTRIES to it },
         profile.stats.continents?.let { UiTextFounder.STAT_CONTINENTS to it },
         profile.stats.airports?.let { UiTextFounder.STAT_AIRPORTS to it },
     )
-    if (stats.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { FounderStats(stats); FounderNote(strings.text(UiTextFounder.STAT_NOTE)) }
-    if (profile.countries.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val gold = MaterialTheme.colorScheme.tertiary
-        FounderAtlas(
-            Modifier.fillMaxWidth().aspectRatio(ATLAS_WORLD_RATIO).clip(MaterialTheme.shapes.large).testTag("founder-map"),
-            fills = remember(profile.countries, gold) { profile.countries.associate { it.mapKey to gold } },
-        )
-        OutlinedButton(onClick = { focus.clearFocus(force = true); map = !map }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-map-toggle")) {
-            Text(strings.text(if (map) UiTextFounder.MAP_HIDE else UiTextFounder.MAP_SHOW))
-        }
-        if (map) FounderCountries(founder, profile.countries)
+    if (stats.isEmpty() && profile.countries.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (stats.isNotEmpty()) FounderStats(stats)
+        if (profile.countingRules.isNotEmpty()) FounderNote(strings.text(UiTextFounder.STAT_NOTE, countingRules(strings, profile.countingRules)))
     }
-    profile.body(FounderTextField.STORY)?.let { FounderProse(it) }
-    Listings(founder, UiTextFounder.JOURNEYS, FounderSection.JOURNEY, profile.journeys)
-    Listings(founder, UiTextFounder.COLLECTIONS, FounderSection.COLLECTION, profile.collections)
-    Listings(founder, UiTextFounder.STORIES, FounderSection.STORY, profile.stories)
-    profile.body(FounderTextField.CLOSING)?.let {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { FounderRule(); Text(it, style = MaterialTheme.typography.headlineSmall) }
-    }
-    FounderTextLanguage(profile.locale)
-    OutlinedButton(onClick = { founder.navigate(AppRoute.Founder(FounderSection.COMPARE.segment)) }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-compare-open")) {
-        Text(strings.text(UiTextFounder.COMPARE_TITLE))
-    }
-    FounderLink(strings.text(UiTextFounder.INSTAGRAM)) { links.openUri(FounderIdentity.INSTAGRAM_URL) }
 }
+
+/** The names of the country groups his settings count, as in everyone's own settings. */
+private fun countingRules(strings: UiStrings, rules: List<String>) = rules.joinToString(", ") { strings.text("country.category.$it") }
 
 @Composable
 private fun FounderStats(stats: List<Pair<String, Int>>) {
@@ -183,10 +241,10 @@ internal fun FounderCountries(founder: FounderScope, countries: List<FounderCoun
 }
 
 @Composable
-private fun Listings(founder: FounderScope, title: String, section: FounderSection, items: List<FounderListingDto>) {
+private fun Listings(founder: FounderScope, title: String, section: FounderSection, items: List<FounderListingDto>, tag: String = section.segment) {
     val strings = LocalUiStrings.current
     if (items.isEmpty()) return
-    Column(Modifier.fillMaxWidth().testTag("founder-${section.segment}-list"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxWidth().testTag("founder-$tag-list"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(strings.text(title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val columns = if (items.size > 1 && maxWidth >= 600.dp * LocalDensity.current.fontScale) 2 else 1
@@ -235,7 +293,7 @@ private fun listTitle(section: FounderSection) = when (section) {
 @Composable
 internal fun FounderGuideScreen(founder: FounderScope, route: AppRoute.Founder, section: FounderSection, slug: String) {
     val strings = LocalUiStrings.current
-    FounderLoader(founder, { founder.api.guide(section, slug) }, founder.pages[route] as? FounderGuideDto, { founder.remember(route, it) }) { guide, _, _ ->
+    FounderLoader(founder, { founder.api.guide(section, slug) }, founder.pages[route] as? FounderGuideDto, { founder.remember(route, it) }) { guide, _, reload ->
         Column(Modifier.testTag("founder-guide"), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FounderKicker(strings.text(listTitle(section)))
@@ -254,12 +312,12 @@ internal fun FounderGuideScreen(founder: FounderScope, route: AppRoute.Founder, 
             when (section) {
                 FounderSection.COLLECTION -> {
                     FounderNote(strings.text(UiTextFounder.SELECTED_BY, FounderIdentity.NAME))
-                    CollectionActions(founder, slug)
+                    CollectionActions(founder, guide, reload)
                     Stops(founder, guide.stops)
                 }
                 FounderSection.JOURNEY -> {
-                    Stops(founder, guide.stops)
-                    if (guide.stops.isNotEmpty()) JourneyCopy(founder, slug, guide.stops)
+                    if (points.size > 1) FounderNote(strings.text(UiTextFounder.ROUTE_NOTE))
+                    JourneyStops(founder, guide, reload)
                 }
                 else -> Unit
             }
@@ -305,7 +363,7 @@ internal fun Stops(founder: FounderScope, stops: List<FounderStopDto>) {
 }
 
 @Composable
-private fun CollectionActions(founder: FounderScope, slug: String) {
+private fun CollectionActions(founder: FounderScope, guide: FounderGuideDto, reload: () -> Unit) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -313,7 +371,7 @@ private fun CollectionActions(founder: FounderScope, slug: String) {
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<UserFacingError?>(null) }
-    LaunchedEffect(slug) { progress = cancellableRunCatching { founder.api.progress(slug) }.getOrNull() }
+    LaunchedEffect(guide.slug, guide.version) { progress = cancellableRunCatching { founder.api.progress(guide.slug) }.getOrNull() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         progress?.let {
             Text(strings.text(UiTextFounder.PROGRESS, strings.integer(it.visited.toLong()), strings.integer(it.total.toLong())), style = MaterialTheme.typography.titleMedium)
@@ -328,70 +386,18 @@ private fun CollectionActions(founder: FounderScope, slug: String) {
             onClick = {
                 focus.clearFocus(force = true); busy = true; error = null
                 scope.launch {
-                    cancellableRunCatching { founder.api.saveAll(slug) }
+                    cancellableRunCatching { founder.api.saveAll(guide.slug, SaveFounderCollectionRequestDto(guide.version, guide.locale)) }
                         .onSuccess { result = strings.text(UiTextFounder.SAVE_ALL_DONE, it.added, it.alreadySaved, it.unavailable) }
-                        .onFailure { error = userFacingError(it, strings.text(UiTextFounder.ACTION_FAILED)) }
+                        .onFailure {
+                            // The list below is replaced by the current one; nothing is saved until the traveller asks again.
+                            if ((it as? ApiCallException)?.conflict == FOUNDER_GUIDE_CHANGED) { result = strings.text(UiTextFounder.SAVE_ALL_CHANGED); reload() }
+                            else error = userFacingError(it, strings.text(UiTextFounder.ACTION_FAILED))
+                        }
                     busy = false
                 }
             },
         ) { Text(strings.text(UiTextFounder.SAVE_ALL)) }
         result?.let { ScreenStateNotice(it, tag = "founder-save-all-result") }
-        error?.let { ErrorBanner(it) }
-    }
-}
-
-/** Picks stops, moves them to the traveller's own first day and makes an independent plan. A repeated tap reuses the same request. */
-@OptIn(ExperimentalUuidApi::class)
-@Composable
-private fun JourneyCopy(founder: FounderScope, slug: String, stops: List<FounderStopDto>) {
-    val strings = LocalUiStrings.current
-    val focus = LocalFocusManager.current
-    val scope = rememberCoroutineScope()
-    var open by remember { mutableStateOf(false) }
-    var chosen by remember { mutableStateOf(stops.map { it.position }.toSet()) }
-    var startsOn by remember { mutableStateOf("") }
-    val request = remember(chosen, startsOn) { CopyFounderJourneyRequestDto(Uuid.random().toString(), startsOn, chosen.sorted()) }
-    var busy by remember { mutableStateOf(false) }
-    var done by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<UserFacingError?>(null) }
-    if (done) {
-        Column(Modifier.testTag("founder-copy-done"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ScreenStateNotice(strings.text(UiTextFounder.COPY_DONE))
-            Button(onClick = { founder.navigate(AppRoute.RoadTrips) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(strings.text(UiTextFounder.COPY_OPEN)) }
-        }
-        return
-    }
-    if (!open) {
-        Button(onClick = { focus.clearFocus(force = true); open = true }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-copy")) { Text(strings.text(UiTextFounder.COPY_TITLE)) }
-        return
-    }
-    FounderGroup(strings.text(UiTextFounder.COPY_TITLE), "founder-copy-form") {
-        FounderNote(strings.text(UiTextFounder.COPY_INTRO))
-        stops.forEach { stop ->
-            val checked = stop.position in chosen
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .clickable(role = Role.Checkbox) { chosen = if (checked) chosen - stop.position else chosen + stop.position }
-                    .semantics(mergeDescendants = true) {},
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(checked, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
-                Text(listOfNotNull(stop.day?.let { strings.text(UiTextFounder.DAY, it.toString()) }, stop.name).joinToString(" · "))
-            }
-        }
-        StepDateField(startsOn, { startsOn = it }, strings.text(UiTextFounder.COPY_START), "founder-copy-start", allowFuture = true, optional = false)
-        Button(
-            enabled = !busy && chosen.isNotEmpty() && startsOn.isNotBlank(), modifier = Modifier.heightIn(min = 48.dp).testTag("founder-copy-confirm"),
-            onClick = {
-                focus.clearFocus(force = true); busy = true; error = null
-                scope.launch {
-                    cancellableRunCatching { founder.api.copyJourney(slug, request) }
-                        .onSuccess { done = true }
-                        .onFailure { error = userFacingError(it, strings.text(UiTextFounder.ACTION_FAILED)) }
-                    busy = false
-                }
-            },
-        ) { Text(strings.text(UiTextFounder.COPY_CONFIRM, strings.integer(chosen.size.toLong()))) }
         error?.let { ErrorBanner(it) }
     }
 }
@@ -421,6 +427,12 @@ internal fun FounderCompareScreen(founder: FounderScope, route: AppRoute.Founder
                             Text(strings.text(group.title, strings.integer(group.countries.size.toLong())), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                         }
                         FounderCountries(founder, group.countries)
+                    }
+                }
+                if (result.countingRules.isNotEmpty()) FounderNote(strings.text(UiTextFounder.COMPARE_RULES, countingRules(strings, result.countingRules)))
+                result.taste?.let { taste ->
+                    FounderGroup(strings.text(UiTextFounder.TASTE_TITLE, strings.integer(taste.percent.toLong())), "founder-taste") {
+                        FounderNote(strings.text(UiTextFounder.TASTE_NOTE, strings.integer(taste.shared.toLong()), strings.integer(taste.total.toLong())))
                     }
                 }
                 if (result.sharedPicks.isNotEmpty()) {

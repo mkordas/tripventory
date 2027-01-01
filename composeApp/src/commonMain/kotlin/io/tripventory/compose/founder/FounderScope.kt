@@ -22,6 +22,8 @@ import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.shared.api.FounderMarkedPlacesDto
+import io.tripventory.shared.api.FounderViewerPreferenceDto
 import io.tripventory.shared.domain.AppRoute
 
 internal enum class FounderSection(val segment: String, val apiPath: String = "") {
@@ -39,6 +41,20 @@ internal class FounderScope(val api: FounderApi, val navigate: (AppRoute) -> Uni
     val scrolls = mutableMapOf<AppRoute.Founder, ScrollState>()
     /** Order of the Studio's review queue, for "Next place". */
     var studioQueue: List<String> = emptyList()
+    /** False for an invited editor. It only hides buttons; the server decides. */
+    var canPublish by mutableStateOf(true)
+
+    /** The traveller's own choice from their account. Null until it is known; nothing of his is hidden or hinted before that. */
+    var preference by mutableStateOf<FounderViewerPreferenceDto?>(null)
+        private set
+    /** Every public label at once, so no list or map asks place by place. */
+    var marked by mutableStateOf(FounderMarkedPlacesDto())
+        private set
+    val hidden: Boolean get() = preference?.hidden == true
+
+    suspend fun loadPreference() { cancellableRunCatching { api.preference() }.onSuccess { preference = it } }
+    suspend fun loadMarked() { cancellableRunCatching { api.markedPlaces() }.onSuccess { marked = it } }
+    suspend fun savePreference(value: FounderViewerPreferenceDto) { preference = api.savePreference(value) }
 }
 
 /** Null in isolated previews and tests: the byline still names the author, without a link to the profile. */
@@ -52,7 +68,9 @@ internal fun rememberFounderScope(
     DisposableEffect(api) { onDispose { api.close() } }
     val go by rememberUpdatedState(navigate)
     val leave by rememberUpdatedState(back)
-    return remember(api) { FounderScope(api, { go(it) }, { leave() }) }
+    val scope = remember(api) { FounderScope(api, { go(it) }, { leave() }) }
+    LaunchedEffect(scope) { scope.loadPreference() }
+    return scope
 }
 
 internal sealed interface FounderLoad<out T> {
@@ -64,7 +82,7 @@ internal sealed interface FounderLoad<out T> {
 
 /** Loads one page and shows its loading, missing and failed states. [content] can replace the value after an edit. */
 @Composable
-internal fun <T : Any> FounderLoader(key: Any?, load: suspend () -> T, initial: T? = null, onLoaded: (T?) -> Unit = {}, content: @Composable (value: T, replace: (T) -> Unit, reload: () -> Unit) -> Unit) {
+internal fun <T : Any> FounderLoader(key: Any?, load: suspend () -> T, initial: T? = null, onLoaded: (T?) -> Unit = {}, before: @Composable () -> Unit = {}, content: @Composable (value: T, replace: (T) -> Unit, reload: () -> Unit) -> Unit) {
     val strings = LocalUiStrings.current
     var attempt by remember(key) { mutableIntStateOf(0) }
     var state by remember(key) { mutableStateOf<FounderLoad<T>>(initial?.let { FounderLoad.Ready(it) } ?: FounderLoad.Loading) }
@@ -78,6 +96,7 @@ internal fun <T : Any> FounderLoader(key: Any?, load: suspend () -> T, initial: 
             },
         )
     }
+    if (state !is FounderLoad.Ready) before()
     when (val current = state) {
         FounderLoad.Loading -> LoadingState(tag = "founder-loading")
         FounderLoad.Missing -> EmptyState(Modifier, message = strings.text(UiTextFounder.UNPUBLISHED))

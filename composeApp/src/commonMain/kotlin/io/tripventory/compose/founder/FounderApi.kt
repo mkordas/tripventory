@@ -24,11 +24,14 @@ import io.tripventory.compose.apiCallException
 import io.tripventory.compose.observeConnectivity
 import io.tripventory.compose.platformApiBaseUrl
 import io.tripventory.compose.withAccessTokenRetry
+import io.tripventory.shared.api.AcceptFounderPackTextRequestDto
 import io.tripventory.shared.api.CheckFounderFactRequestDto
 import io.tripventory.shared.api.CopyFounderJourneyRequestDto
 import io.tripventory.shared.api.CreateFounderSubjectRequestDto
 import io.tripventory.shared.api.FounderCompareDto
 import io.tripventory.shared.api.FounderGuideDto
+import io.tripventory.shared.api.FounderMarkedPlacesDto
+import io.tripventory.shared.api.FounderPackDto
 import io.tripventory.shared.api.FounderPlaceDto
 import io.tripventory.shared.api.FounderProfileDto
 import io.tripventory.shared.api.FounderProgressDto
@@ -37,7 +40,9 @@ import io.tripventory.shared.api.FounderStudioDto
 import io.tripventory.shared.api.FounderStudioPlaceDto
 import io.tripventory.shared.api.FounderSubjectDto
 import io.tripventory.shared.api.FounderTransitionRequestDto
+import io.tripventory.shared.api.FounderViewerPreferenceDto
 import io.tripventory.shared.api.RevokeFounderFactRequestDto
+import io.tripventory.shared.api.SaveFounderCollectionRequestDto
 import io.tripventory.shared.api.SaveFounderDraftRequestDto
 import io.tripventory.shared.api.SaveFounderStopsRequestDto
 import io.tripventory.shared.api.SetFounderMarkRequestDto
@@ -50,13 +55,16 @@ internal interface FounderPublicApi {
     suspend fun profile(): FounderProfileDto
     suspend fun place(id: String): FounderPlaceDto
     suspend fun guide(section: FounderSection, slug: String): FounderGuideDto
+    suspend fun markedPlaces(): FounderMarkedPlacesDto
 }
 
 /** The signed-in traveller's own actions. */
 internal interface FounderTravellerApi {
     suspend fun compare(): FounderCompareDto
     suspend fun progress(slug: String): FounderProgressDto
-    suspend fun saveAll(slug: String): FounderSaveAllResultDto
+    suspend fun saveAll(slug: String, request: SaveFounderCollectionRequestDto): FounderSaveAllResultDto
+    suspend fun preference(): FounderViewerPreferenceDto
+    suspend fun savePreference(value: FounderViewerPreferenceDto): FounderViewerPreferenceDto
     suspend fun copyJourney(slug: String, request: CopyFounderJourneyRequestDto): TravelPlanDto
     suspend fun plans(): List<TravelPlanDto>
     suspend fun deletePlan(id: String)
@@ -67,6 +75,9 @@ internal interface FounderStudioApi {
     suspend fun access(): Boolean
     suspend fun overview(): FounderStudioDto
     suspend fun importStarter(): FounderSubjectDto
+    suspend fun pack(): FounderPackDto
+    suspend fun acceptPack(item: String, locale: String, request: AcceptFounderPackTextRequestDto): FounderSubjectDto
+    suspend fun feature(subjectId: String, featured: Boolean): FounderStudioDto
     suspend fun setMetric(request: SetFounderMetricRequestDto): FounderStudioDto
     suspend fun studioPlace(id: String): FounderStudioPlaceDto
     suspend fun setMark(placeId: String, request: SetFounderMarkRequestDto): FounderStudioPlaceDto
@@ -99,12 +110,16 @@ internal class KtorFounderApi(
     override suspend fun place(id: String): FounderPlaceDto = open { http.get("$public/places/${id.encodeURLPathPart()}") { lang() }.body() }
     override suspend fun guide(section: FounderSection, slug: String): FounderGuideDto =
         open { http.get("$public/${section.apiPath}/${slug.encodeURLPathPart()}") { lang() }.body() }
+    override suspend fun markedPlaces(): FounderMarkedPlacesDto = open { http.get("$public/marks").body() }
 
     override suspend fun compare(): FounderCompareDto = signed { http.get("$traveller/compare") { auth(it) }.body() }
     override suspend fun progress(slug: String): FounderProgressDto =
         signed { http.get("$traveller/collections/${slug.encodeURLPathPart()}/progress") { auth(it) }.body() }
-    override suspend fun saveAll(slug: String): FounderSaveAllResultDto =
-        signed { http.post("$traveller/collections/${slug.encodeURLPathPart()}/save-all") { auth(it) }.body() }
+    override suspend fun saveAll(slug: String, request: SaveFounderCollectionRequestDto): FounderSaveAllResultDto =
+        signed { http.post("$traveller/collections/${slug.encodeURLPathPart()}/save-all") { auth(it); json(request) }.body() }
+    override suspend fun preference(): FounderViewerPreferenceDto = signed { http.get("$traveller/preference") { auth(it) }.body() }
+    override suspend fun savePreference(value: FounderViewerPreferenceDto): FounderViewerPreferenceDto =
+        signed { http.put("$traveller/preference") { auth(it); json(value) }.body() }
     override suspend fun copyJourney(slug: String, request: CopyFounderJourneyRequestDto): TravelPlanDto =
         signed { http.post("$traveller/journeys/${slug.encodeURLPathPart()}/copy") { auth(it); json(request) }.body() }
     override suspend fun plans(): List<TravelPlanDto> = signed { http.get("$baseUrl/api/v1/travel-plans") { auth(it) }.body() }
@@ -113,6 +128,11 @@ internal class KtorFounderApi(
     override suspend fun access(): Boolean = signed { http.get("$studio/access") { auth(it) }.body() }
     override suspend fun overview(): FounderStudioDto = signed { http.get(studio) { auth(it) }.body() }
     override suspend fun importStarter(): FounderSubjectDto = signed { http.post("$studio/starter") { auth(it) }.body() }
+    override suspend fun pack(): FounderPackDto = signed { http.get("$studio/pack") { auth(it) }.body() }
+    override suspend fun acceptPack(item: String, locale: String, request: AcceptFounderPackTextRequestDto): FounderSubjectDto =
+        signed { http.post("$studio/pack/${item.encodeURLPathPart()}/$locale") { auth(it); json(request) }.body() }
+    override suspend fun feature(subjectId: String, featured: Boolean): FounderStudioDto =
+        signed { http.put(subject(subjectId, "featured")) { auth(it); parameter("featured", featured) }.body() }
     override suspend fun setMetric(request: SetFounderMetricRequestDto): FounderStudioDto =
         signed { http.put("$studio/metrics") { auth(it); json(request) }.body() }
     override suspend fun studioPlace(id: String): FounderStudioPlaceDto = signed { http.get(place(id, "")) { auth(it) }.body() }

@@ -360,7 +360,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .score-byline, .founder-take, .founder-guide-body, .founder-prose { --signature: var(--gold); }
 [data-theme="light"] :is(.score-byline, .founder-take, .founder-guide-body, .founder-prose) { --signature: #7A5812; }
 .score-byline { margin: 6px 0 0; font-size: 0.9rem; color: var(--signature); }
-.score-byline a { display: inline-block; padding: 12px 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.score-byline a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; margin-left: -12px; border-radius: 10px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .founder-monogram { display: inline-grid; place-items: center; flex: none; width: 104px; height: 104px; border: 1px solid var(--gold); border-radius: 50%; background: radial-gradient(circle at 32% 24%, var(--surface-elev), var(--bg)); box-shadow: 0 0 0 6px var(--bg), 0 0 0 7px var(--border-strong); color: var(--gold); font-family: Georgia, "Times New Roman", serif; font-size: 2.2rem; letter-spacing: 0.04em; }
 .founder-quote, .founder-verdict, .founder-band h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -0.01em; line-height: 1.32; color: var(--ink); text-wrap: balance; }
 
@@ -370,6 +370,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .founder-hero h1 { font-size: clamp(2.5rem, 5.4vw, 4.4rem); }
 .founder-hero .founder-quote { max-width: 30ch; margin: 0 0 16px; font-size: clamp(1.35rem, 2.1vw, 1.75rem); }
 .founder-map .is-visited { fill: var(--gold); }
+.founder-map a .is-visited { transition: fill 0.15s ease; }
+.founder-map a:hover .is-visited { fill: var(--glacier); }
 .founder-map summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; color: var(--glacier); }
 .founder-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); margin: 0 0 10px; padding: 26px 0; border-block: 1px solid var(--border); }
 .founder-stats div { display: flex; flex-direction: column-reverse; padding-left: 24px; border-left: 1px solid var(--border-strong); }
@@ -431,7 +433,8 @@ a.founder-stop:hover::after { border-color: var(--gold); transform: translateX(4
 .founder-marks li { padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-elev); }
 .founder-marks .mark-founders_pick { border-color: var(--border-strong); color: var(--signature); }
 .founder-facts { margin-top: 22px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
-.founder-facts h3 { margin: 0 0 10px; color: var(--emerald); }
+.founder-facts h3 { margin: 0 0 10px; }
+.founder-facts.is-verified h3 { color: var(--emerald); }
 .founder-facts dl { margin: 0; }
 .founder-facts dt { color: var(--muted); font-size: 0.9rem; }
 .founder-facts dd { margin: 0 0 12px; font-size: 1.15rem; font-weight: 600; }

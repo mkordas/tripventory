@@ -36,6 +36,7 @@ import io.tripventory.compose.LocalAccountReadCache
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StepDateField
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextFounder
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.ScreenStateNotice
@@ -59,7 +60,13 @@ private const val LOCAL_SAVE_DELAY_MS = 400L
 
 /** Text typed on this device and not saved yet, with the server version it started from. */
 @Serializable
-internal data class FounderLocalDraft(val texts: Map<String, String>, val base: Long? = null)
+internal data class FounderLocalDraft(
+    val texts: Map<String, String>, val base: Long? = null,
+    /** Fields of a place note that do not come from being there. */
+    val general: Set<String> = emptySet(),
+)
+
+private fun List<FounderTextDto>.general(): Set<String> = filter { it.firsthand == false }.map { it.field }.toSet()
 
 /** Unsaved Studio text of the signed-in account. It survives a restart and is erased with the account's local data. */
 internal class FounderDraftStore(private val cache: OfflineReadCache?) {
@@ -124,22 +131,26 @@ private fun LocaleEditor(
     val working = subject.working(locale)
     val live = subject.live(locale)
     val saved = remember(working, live) { (working ?: live)?.texts.orEmpty().associate { it.field to it.body } }
+    val savedGeneral = remember(working, live) { (working ?: live)?.texts.orEmpty().general() }
     val recovered = remember { store.read(draftKey, locale) }
     // The version this text started from. A different server version means another device saved in between.
     var base by remember { mutableStateOf(recovered?.base ?: working?.rowVersion.takeIf { recovered == null }) }
     var texts by remember { mutableStateOf(recovered?.texts ?: saved) }
+    var general by remember { mutableStateOf(recovered?.general ?: savedGeneral) }
     var translates by remember(working?.id) { mutableStateOf(false) }
     var notice by remember { mutableStateOf(if (recovered != null) UiTextFounder.EDIT_RESTORED else null) }
     var preview by remember { mutableStateOf(false) }
-    val unsaved = texts.filterValues(String::isNotBlank) != saved
+    val written = texts.filterValues(String::isNotBlank)
+    val unsaved = written != saved || general.intersect(written.keys) != savedGeneral
     val conflict = unsaved && base != working?.rowVersion
-    LaunchedEffect(texts, base, unsaved) {
+    LaunchedEffect(texts, general, base, unsaved) {
         delay(LOCAL_SAVE_DELAY_MS)
-        store.write(draftKey, locale, if (unsaved) FounderLocalDraft(texts, base) else null)
+        store.write(draftKey, locale, if (unsaved) FounderLocalDraft(texts, base, general) else null)
     }
     fun accept(next: FounderSubjectDto, message: String?) {
         val revision = next.working(locale)
         texts = (revision ?: next.live(locale))?.texts.orEmpty().associate { it.field to it.body }
+        general = (revision ?: next.live(locale))?.texts.orEmpty().general()
         base = revision?.rowVersion
         notice = message
         store.write(draftKey, locale, null)
@@ -153,7 +164,7 @@ private fun LocaleEditor(
         ScreenStateNotice(strings.text(UiTextFounder.EDIT_CONFLICT), tag = "founder-conflict-notice")
         FounderTexts(saved.map { FounderTextDto(it.key, it.value) })
         FlowRow {
-            TextButton(onClick = { focus.clearFocus(force = true); texts = saved; base = working?.rowVersion; notice = null }, modifier = Modifier.heightIn(min = 48.dp)) { Text(strings.text(UiTextFounder.EDIT_USE_SAVED)) }
+            TextButton(onClick = { focus.clearFocus(force = true); texts = saved; general = savedGeneral; base = working?.rowVersion; notice = null }, modifier = Modifier.heightIn(min = 48.dp)) { Text(strings.text(UiTextFounder.EDIT_USE_SAVED)) }
             TextButton(onClick = { focus.clearFocus(force = true); base = working?.rowVersion }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-keep-mine")) { Text(strings.text(UiTextFounder.EDIT_KEEP_MINE)) }
         }
     }
@@ -164,13 +175,16 @@ private fun LocaleEditor(
             singleLine = field == FounderTextField.TITLE, minLines = if (field == FounderTextField.STORY) 5 else 1,
             modifier = Modifier.fillMaxWidth().testTag("founder-field-${field.name.lowercase()}"),
         )
+        // Advice can be true without a visit. He says which it is, and a first-hand one needs the visit to be public.
+        if (kind == FounderSubjectKind.PLACE_TAKE && !field.firsthand && !texts[field.name].isNullOrBlank()) {
+            val own = field.name !in general
+            CheckRow(strings.text(UiTextFounder.EDIT_FIRSTHAND), own, "founder-firsthand-${field.name.lowercase()}") { general = if (own) general + field.name else general - field.name; notice = null }
+        }
     }
+    FounderVoice("$draftKey|$locale", cache)
     // Saving over a live translation keeps its link only when the founder confirms it again.
     subject.revisions.firstOrNull { it.locale != locale && it.state == "PUBLISHED" }?.let { original ->
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(translates, role = Role.Checkbox) { translates = it }, verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(translates, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
-            Text(strings.text(UiTextFounder.EDIT_TRANSLATION, languageName(original.locale)), style = MaterialTheme.typography.bodyMedium)
-        }
+        CheckRow(strings.text(UiTextFounder.EDIT_TRANSLATION, languageName(original.locale)), translates) { translates = it }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
@@ -178,11 +192,13 @@ private fun LocaleEditor(
             onClick = {
                 focus.clearFocus(force = true)
                 val original = subject.revisions.firstOrNull { it.locale != locale && it.state == "PUBLISHED" }?.id.takeIf { translates }
-                val request = SaveFounderDraftRequestDto(locale, texts.filterValues(String::isNotBlank).map { FounderTextDto(it.key, it.value) }, base, original)
+                val request = SaveFounderDraftRequestDto(locale, written.map {
+                    FounderTextDto(it.key, it.value, if (kind == FounderSubjectKind.PLACE_TAKE) it.key !in general else null)
+                }, base, original)
                 action.run({ founder.api.saveDraft(ensure().id, request) }) { accept(it, UiTextFounder.EDIT_SAVED) }
             },
         ) { Text(strings.text(UiTextFounder.EDIT_SAVE)) }
-        if (unsaved && !conflict) TextButton(onClick = { focus.clearFocus(force = true); texts = saved; notice = null }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-undo")) { Text(strings.text(UiTextFounder.EDIT_UNDO)) }
+        if (unsaved && !conflict) TextButton(onClick = { focus.clearFocus(force = true); texts = saved; general = savedGeneral; notice = null }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-undo")) { Text(strings.text(UiTextFounder.EDIT_UNDO)) }
         if (!showPreview) TextButton(onClick = { focus.clearFocus(force = true); preview = !preview }, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-preview-toggle")) { Text(strings.text(UiTextFounder.EDIT_PREVIEW)) }
     }
     if (showPreview || preview) Preview(subject, texts, locale, published)
@@ -190,8 +206,18 @@ private fun LocaleEditor(
     action.error?.let {
         ErrorBanner(it)
         // A refused write can mean another device was faster; the fresh page then shows both versions.
-        TextButton(onClick = { focus.clearFocus(force = true); action.error = null; onConflict() }, modifier = Modifier.heightIn(min = 48.dp)) { Text(strings.text(io.tripventory.compose.UiText.STATE_RETRY)) }
+        TextButton(onClick = { focus.clearFocus(force = true); action.error = null; onConflict() }, modifier = Modifier.heightIn(min = 48.dp)) { Text(strings.text(UiText.STATE_RETRY)) }
     }
+}
+
+@Composable
+internal fun CheckRow(label: String, checked: Boolean, tag: String? = null, enabled: Boolean = true, onChange: (Boolean) -> Unit) = Row(
+    Modifier.fillMaxWidth().then(if (tag == null) Modifier else Modifier.testTag(tag))
+        .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange).heightIn(min = 48.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Checkbox(checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.padding(end = 12.dp))
+    Text(label, style = MaterialTheme.typography.bodyMedium)
 }
 
 private val FIELD_ORDER = listOf(FounderTextField.TITLE, FounderTextField.HEADLINE) + FounderTextField.entries.filter { it != FounderTextField.TITLE && it != FounderTextField.HEADLINE }
@@ -220,28 +246,44 @@ private fun Release(founder: FounderScope, action: FounderAction, working: Found
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var releaseOn by remember(working?.id) { mutableStateOf("") }
+    var withdrawing by remember(live?.id) { mutableStateOf(false) }
+    // Names the exact text and list of places on this screen. A newer one on the server is refused.
+    fun exact(revision: FounderRevisionDto, date: String? = null) = FounderTransitionRequestDto(revision.rowVersion, date, revision.stopsVersion)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!founder.canPublish) { FounderNote(strings.text(UiTextFounder.STUDIO_EDITOR), Modifier.testTag("founder-editor-role")); return@Column }
+        if (working?.state == "DRAFT" && working.missing.isNotEmpty()) {
+            FounderNote(strings.text(UiTextFounder.EDIT_MISSING, working.missing.joinToString(", ") { strings.text(UiTextFounder.field(it)) }), Modifier.testTag("founder-missing"))
+        }
         when (working?.state) {
-            "DRAFT" -> Button(enabled = !action.busy, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-approve"), onClick = {
-                focus.clearFocus(force = true); action.run({ founder.api.approve(working.id, FounderTransitionRequestDto(working.rowVersion)) }) { accept(it, null) }
+            "DRAFT" -> Button(enabled = !action.busy && working.missing.isEmpty(), modifier = Modifier.heightIn(min = 48.dp).testTag("founder-approve"), onClick = {
+                focus.clearFocus(force = true); action.run({ founder.api.approve(working.id, exact(working)) }) { accept(it, null) }
             }) { Text(strings.text(UiTextFounder.EDIT_APPROVE)) }
             "APPROVED" -> {
                 Button(enabled = !action.busy, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-publish"), onClick = {
-                    focus.clearFocus(force = true); action.run({ founder.api.publish(working.id, FounderTransitionRequestDto(working.rowVersion)) }) { accept(it, null) }
+                    focus.clearFocus(force = true); action.run({ founder.api.publish(working.id, exact(working)) }) { accept(it, null) }
                 }) { Text(strings.text(UiTextFounder.EDIT_PUBLISH)) }
                 StepDateField(releaseOn, { releaseOn = it }, strings.text(UiTextFounder.EDIT_PUBLISH_ON), "founder-release-on", allowFuture = true, showToday = false)
                 if (releaseOn.isNotBlank()) OutlinedButton(enabled = !action.busy, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-schedule"), onClick = {
-                    focus.clearFocus(force = true); action.run({ founder.api.publish(working.id, FounderTransitionRequestDto(working.rowVersion, releaseOn)) }) { accept(it, null) }
+                    focus.clearFocus(force = true); action.run({ founder.api.publish(working.id, exact(working, releaseOn)) }) { accept(it, null) }
                 }) { Text(strings.text(UiTextFounder.EDIT_SCHEDULE)) }
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (live != null) OutlinedButton(enabled = !action.busy, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-withdraw"), onClick = {
-                focus.clearFocus(force = true); action.run({ founder.api.withdraw(subject.id) }) { accept(it, null) }
+            if (live != null && !withdrawing) OutlinedButton(enabled = !action.busy, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-withdraw"), onClick = {
+                focus.clearFocus(force = true); withdrawing = true
             }) { Text(strings.text(UiTextFounder.EDIT_WITHDRAW)) }
             if (working != null) TextButton(enabled = !action.busy, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-discard"), onClick = {
                 focus.clearFocus(force = true); action.run({ founder.api.discard(working.id, working.rowVersion) }) { accept(it, null) }
             }) { Text(strings.text(UiTextFounder.EDIT_DISCARD), color = MaterialTheme.colorScheme.error) }
+        }
+        if (live != null && withdrawing) Column(Modifier.testTag("founder-withdraw-impact"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FounderNote(strings.text(UiTextFounder.EDIT_WITHDRAW_IMPACT))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = !action.busy, modifier = Modifier.heightIn(min = 48.dp).testTag("founder-withdraw-confirm"), onClick = {
+                    focus.clearFocus(force = true); action.run({ founder.api.withdraw(subject.id) }) { withdrawing = false; accept(it, null) }
+                }) { Text(strings.text(UiTextFounder.EDIT_WITHDRAW)) }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { focus.clearFocus(force = true); withdrawing = false }) { Text(strings.text(UiText.COMMON_CANCEL)) }
+            }
         }
     }
 }

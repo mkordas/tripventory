@@ -288,7 +288,8 @@ internal fun ExploreCompactFilterSummary(filter: ExploreFilter, onClear: (() -> 
     val detour = if (filter.detourLevels.isNotEmpty()) strings.text(UiTextExperience.FILTER_DETOUR) else null
     val stepFree = if (filter.stepFreeOnly) strings.text(UiTextExperience.FILTER_STEP_FREE) else null
     val avoidCrowds = if (filter.excludeHighCrowdRisk) strings.text(UiTextExperience.FILTER_AVOID_PEAK_CROWDS) else null
-    val labels = listOfNotNull(status, minimum, top, bestInMonth, detour, stepFree, avoidCrowds) +
+    val founder = filter.founderFacets.sorted().map { strings.text(io.tripventory.compose.UiTextFounder.facet(it.name)) }
+    val labels = listOfNotNull(status, minimum, top, bestInMonth, detour, stepFree, avoidCrowds) + founder +
         categories + rarities + sets + countries + continents
     if (labels.isEmpty()) return
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {

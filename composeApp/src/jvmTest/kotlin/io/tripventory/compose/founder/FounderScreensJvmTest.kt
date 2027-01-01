@@ -51,6 +51,7 @@ class FounderScreensJvmTest {
     @AfterTest fun stop() = clearSkikoComposeImplementation()
 
     private val api = FakeFounderApi()
+    private var voice: FounderVoiceTools? = null
     private val visited = mutableListOf<AppRoute>()
     private val scope = FounderScope(api, { visited += it }, { visited += AppRoute.Overview })
     private val score = SightScore(910, 820, 760, 900, 880, "Sample reason", "Sample source")
@@ -67,7 +68,7 @@ class FounderScreensJvmTest {
         private var clock = 0L
         val scene = ImageComposeScene(width, height, density = Density(1f, fontScale)) {
             TripventoryTheme {
-                CompositionLocalProvider(LocalUiStrings provides UiStrings(UiLanguages.fromTag(language)), LocalFounder provides scope,
+                CompositionLocalProvider(LocalUiStrings provides UiStrings(UiLanguages.fromTag(language)), LocalFounder provides scope, LocalFounderVoice provides (voice ?: FounderVoiceTools({ false }, { io.tripventory.compose.platform.createPlatformStoryAudioSession(it) }, { error("no player") })),
                     LocalAccountReadCache provides cache?.let { "account" to it }) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() }
                 }
@@ -103,7 +104,7 @@ class FounderScreensJvmTest {
 
     @Test
     fun `the score is drawn once and its author is one separate button`() {
-        for ((language, byline) in listOf("en" to "By Michał Kordas · Founder", "pl" to "Autor oceny · Michał Kordas")) {
+        for ((language, byline) in listOf("en" to "Rated by Michał Kordas · Founder", "pl" to "Ocenił Michał Kordas · twórca Tripventory")) {
             Screen(390, 1400, language, 1f, null) { Column(Modifier.padding(16.dp)) { SightScoreProfile(score) } }.use { page ->
                 assertEquals(1, page.texts().count { it == byline })
                 val total = UiStrings(UiLanguages.fromTag(language)).decimal(score.displayedTenths(null) / 10.0, 1)
@@ -125,14 +126,14 @@ class FounderScreensJvmTest {
     }
 
     @Test
-    fun `a place note leads with three texts and two labels and never repeats the score`() {
+    fun `a place note leads with one observation one tip and two labels and never repeats the score`() {
         Screen(390, 1100, "en", 1f, null) { Column(Modifier.padding(16.dp)) { FounderPlacePanel("x") } }.use { page ->
-            assertTrue(page.shows("Sample verdict") && page.shows("Sample tip") && page.shows("yes, half a day"))
-            assertFalse(page.shows("Sample first impression"))
-            assertFalse(page.shows("Trail tested"))
+            assertTrue(page.shows("Sample verdict") && page.shows("Sample tip"))
+            assertFalse(page.shows("Sample first impression") || page.shows("yes, half a day"))
+            assertFalse(page.shows("I walked this trail"))
             page.save("take-phone")
             page.click("founder-take-more")
-            assertTrue(page.shows("Sample first impression") && page.shows("Trail tested · Jun 2025"))
+            assertTrue(page.shows("Sample first impression") && page.shows("I walked this trail · Jun 2025"))
             page.save("take-phone-expanded")
         }
         api.place = api.place.copy(texts = emptyList(), marks = emptyList(), facts = emptyList())
@@ -150,8 +151,6 @@ class FounderScreensJvmTest {
             page.click("founder-open-lake-garda")
             assertEquals<AppRoute>(AppRoute.Founder("journey", "lake-garda"), visited.last())
         }
-        screen(AppRoute.Founder(), width = 1280, height = 1600, language = "pl").use { it.save("profile-desktop-pl") }
-        screen(AppRoute.Founder(), height = 3600, language = "pl", fontScale = 2f).use { it.save("profile-phone-pl-200") }
         api.published = false
         scope.pages.clear()
         screen(AppRoute.Founder(), height = 800).use { page -> assertNotNull(page.tag("screen-state-empty")); page.save("profile-unpublished") }
@@ -189,12 +188,130 @@ class FounderScreensJvmTest {
             page.click("founder-copy-start-today")
             api.failNext = ApiCallException(503, "Service busy.")
             page.click("founder-copy-confirm")
+            assertNotNull(page.tag("founder-copy-pending"))
             page.click("founder-copy-confirm")
             assertNotNull(page.tag("founder-copy-done"))
             assertEquals(2, api.copies.size)
             assertEquals(api.copies[0], api.copies[1])
             assertEquals(listOf(1, 2, 3), api.copies[0].positions)
+            assertEquals("v1", api.copies[0].version)
             page.save("journey-copied-phone")
+        }
+    }
+
+    @Test
+    fun `a lost answer is repeated with the same request after a restart and never for another account`() {
+        val settings = io.tripventory.compose.autovisit.MapSettings()
+        val cache = OfflineReadCache(settings, "account-a")
+        val journey = AppRoute.Founder("journey", "lake-garda")
+        screen(journey, cache = cache).use { page ->
+            page.click("founder-copy")
+            page.click("founder-copy-stop-2")
+            page.click("founder-copy-start")
+            page.click("founder-copy-start-today")
+            api.failNext = ApiCallException(503, "Service busy.")
+            page.click("founder-copy-confirm")
+        }
+        // Published anew meanwhile. The copy the server may already hold is settled first.
+        scope.pages.clear()
+        api.version = "v2"
+        screen(journey, cache = OfflineReadCache(settings, "account-b")).use { assertNull(it.tag("founder-copy-form")) }
+        screen(journey, cache = cache).use { page ->
+            assertNotNull(page.tag("founder-copy-pending"))
+            page.click("founder-copy-confirm")
+            assertNotNull(page.tag("founder-copy-done"))
+        }
+        assertEquals(api.copies[0], api.copies[1])
+        assertEquals(listOf(1, 3), api.copies[1].positions)
+        assertNull(FounderCopyStore(cache).read("lake-garda"))
+    }
+
+    @Test
+    fun `a changed journey saves nothing shows the difference and asks for a new choice`() {
+        screen(AppRoute.Founder("journey", "lake-garda"), height = 1500).use { page ->
+            page.click("founder-copy")
+            page.click("founder-copy-start")
+            page.click("founder-copy-start-today")
+            api.version = "v2"
+            api.stops = listOf(api.stops[1].copy(position = 1), api.stops[2].copy(position = 2), api.longStops[4].copy(position = 3))
+            api.failNext = ApiCallException(409, "The journey has changed.", conflict = io.tripventory.shared.api.FOUNDER_GUIDE_CHANGED)
+            page.click("founder-copy-confirm")
+            assertNull(page.tag("founder-copy-done"))
+            assertTrue(page.shows("Removed: Riva del Garda") && page.shows("Added: Malcesine"))
+            assertFalse(page.shows("Moved:"))
+            assertFalse(page.enabled("founder-copy-confirm"))
+            page.save("journey-changed-phone")
+            page.click("founder-copy-stop-1")
+            page.click("founder-copy-confirm")
+            assertNotNull(page.tag("founder-copy-done"))
+            assertEquals(listOf(1) to "v2", api.copies.last().let { it.positions to it.version })
+            assertTrue(api.copies[0].requestId != api.copies[1].requestId)
+        }
+    }
+
+    /** What the founder reads before he decides: his own drafts in their real length, in both languages and at large text. */
+    @Test
+    fun `captures with the shipped drafts`() {
+        for (language in listOf("pl", "en")) {
+            api.real = language
+            api.place = io.tripventory.shared.api.FounderPlaceDto("x", language, ShippedDrafts.texts("madonna-della-corona", language),
+                listOf(io.tripventory.shared.api.FounderMarkDto("BEEN_THERE", "2026-12")))
+            scope.pages.clear()
+            screen(AppRoute.Founder(), height = 3600, language = language).use { it.save("real-profile-phone-$language") }
+            screen(AppRoute.Founder(), width = 1280, height = 1800, language = language).use { it.save("real-profile-desktop-$language") }
+            Screen(390, 620, language, 1f, null) { Column(Modifier.padding(16.dp)) { FounderPlacePanel("x") } }.use { it.save("real-note-phone-$language") }
+            screen(AppRoute.Founder("journey", "lake-garda"), height = 1900, language = language).use { page ->
+                page.save("real-journey-phone-$language")
+                page.click("founder-copy-end"); page.save("real-journey-copy-phone-$language")
+            }
+            screen(AppRoute.Founder("collection", "garda-from-above"), height = 1300, language = language).use { it.save("real-collection-phone-$language") }
+            screen(AppRoute.Founder("story", "three-hours-in-milan"), height = 1000, language = language).use { it.save("real-story-phone-$language") }
+        }
+        Screen(390, 1300, "pl", 2f, null) { Column(Modifier.padding(16.dp)) { FounderPlacePanel("x") } }.use { it.save("real-note-phone-en-200") }
+        screen(AppRoute.Founder(), height = 6400, language = "pl", fontScale = 2f).use { it.save("real-profile-phone-pl-200") }
+    }
+
+    @Test
+    fun `a traveller can hide his notes and the choice is saved with the account`() {
+        kotlinx.coroutines.runBlocking { scope.loadPreference() }
+        screen(AppRoute.Founder()).use { page -> page.click("founder-visibility") }
+        assertTrue(api.preference.hidden)
+        Screen(390, 300, "en", 1f, null) { FounderPlacePanel("x") }.use { assertNull(it.tag("founder-take")) }
+    }
+
+    @Test
+    fun `a proposed text is read first and taken one by one`() {
+        api.founderAccount = true
+        val mine = listOf(io.tripventory.shared.api.FounderTextDto("SURPRISE", "My own words."))
+        api.pack = io.tripventory.shared.api.FounderPackDto("2026-12", listOf(
+            io.tripventory.shared.api.FounderPackItemDto("limone-sul-garda", "PLACE_TAKE", "Limone sul Garda", "x", true, listOf(
+                io.tripventory.shared.api.FounderPackTextDto("pl", ShippedDrafts.texts("limone-sul-garda", "pl"), mine, replaces = true, expectedRowVersion = 4),
+                io.tripventory.shared.api.FounderPackTextDto("en", ShippedDrafts.texts("limone-sul-garda", "en")))),
+            io.tripventory.shared.api.FounderPackItemDto("somewhere", "PLACE_TAKE", "Somewhere", null, false, listOf(
+                io.tripventory.shared.api.FounderPackTextDto("en", mine)))))
+        screen(AppRoute.Founder("studio"), height = 4600).use { page ->
+            assertFalse("pack" in api.calls)
+            page.click("founder-pack-open")
+            page.click("founder-pack-toggle-somewhere")
+            assertFalse(page.enabled("founder-pack-take-en"))
+            page.click("founder-pack-toggle-somewhere")
+            page.click("founder-pack-toggle-limone-sul-garda")
+            assertTrue(page.shows("My own words."))
+            page.save("studio-phone-pack")
+            page.click("founder-pack-take-pl")
+            assertEquals(Triple("limone-sul-garda", "pl", true to 4L), api.taken.single().let { Triple(it.first, it.second, it.third.replace to it.third.expectedRowVersion) })
+        }
+    }
+
+    @Test
+    fun `an invited editor sees no approval and no public figures`() {
+        api.founderAccount = true
+        api.canPublish = false
+        screen(AppRoute.Founder("studio"), height = 3400).use { page ->
+            assertNull(page.tag("founder-metrics"))
+            page.click("founder-page-worth-flying-for")
+            assertNotNull(page.tag("founder-editor-role"))
+            assertNull(page.tag("founder-withdraw"))
         }
     }
 
@@ -202,7 +319,13 @@ class FounderScreensJvmTest {
     fun `the comparison labels gaps as the viewer's own map`() {
         screen(AppRoute.Founder("compare"), height = 1100).use { page ->
             assertTrue(page.shows("Only on your map: 1") && page.shows("Only on Michał’s map: 2"))
+            assertNull(page.tag("founder-taste"))
             page.save("compare-phone")
+        }
+        api.taste = io.tripventory.shared.api.FounderTasteDto(3, 14)
+        scope.pages.clear()
+        screen(AppRoute.Founder("compare"), height = 1100).use { page ->
+            assertTrue(page.shows("21% in common") && page.shows("3 of 14 different places"))
         }
     }
 
@@ -238,6 +361,7 @@ class FounderScreensJvmTest {
             assertEquals("Edited title", api.savedDraft!!.texts.first { it.field == "TITLE" }.body)
             page.save("studio-phone-editor")
             page.click("founder-approve")
+            assertEquals("s-1", api.approved!!.expectedStopsVersion)
             assertFalse("publish" in api.calls)
             page.save("studio-phone-approved")
             page.click("founder-publish")
@@ -273,6 +397,44 @@ class FounderScreensJvmTest {
     }
 
     @Test
+    fun `a voice reminder stays on the device can be heard and is deleted`() {
+        api.founderAccount = true
+        val played = mutableListOf<String>()
+        val recorder = object : io.tripventory.compose.platform.StoryAudioSession by io.tripventory.compose.platform.createPlatformStoryAudioSession() {
+            lateinit var chunk: (io.tripventory.compose.platform.StoryAudioChunk) -> Unit
+            override fun start(onChunk: (io.tripventory.compose.platform.StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) { chunk = onChunk; onStarted(true) }
+            override fun finish(onComplete: () -> Unit) { chunk(io.tripventory.compose.platform.StoryAudioChunk(0, "audio/mp4", "AAAA", 7)); onComplete() }
+        }
+        voice = FounderVoiceTools({ true }, { recorder }, {
+            object : io.tripventory.compose.platform.VoicePlayer {
+                override fun play(mimeType: String, base64: String, onEnd: (Boolean) -> Unit) { played += base64; onEnd(true) }
+                override fun stop() = Unit
+            }
+        })
+        val settings = io.tripventory.compose.autovisit.MapSettings()
+        val cache = OfflineReadCache(settings, "founder")
+        screen(AppRoute.Founder("studio"), height = 3000, cache = cache).use { page ->
+            page.click("founder-page-worth-flying-for")
+            page.click("founder-voice-record")
+            page.click("founder-voice-stop")
+            page.click("founder-voice-play")
+            page.save("studio-phone-voice")
+        }
+        assertEquals(listOf("AAAA"), played)
+        assertNull(api.savedDraft)
+        assertNull(FounderVoiceStore(OfflineReadCache(settings, "someone-else")).read("s1|en"))
+        screen(AppRoute.Founder("studio"), height = 3000, cache = cache).use { page ->
+            page.click("founder-page-worth-flying-for")
+            page.click("founder-voice-delete")
+            assertNotNull(page.tag("founder-voice-record"))
+        }
+        assertNull(FounderVoiceStore(cache).read("s1|en"))
+        FounderVoiceStore(cache).write("s1|en", FounderVoiceDraft(1, emptyList()))
+        cache.clearAll()
+        assertNull(FounderVoiceStore(cache).read("s1|en"))
+    }
+
+    @Test
     fun `a place review shows the rating key and blocks visit claims without evidence`() {
         api.founderAccount = true
         api.visitProven = false
@@ -283,6 +445,14 @@ class FounderScreensJvmTest {
             assertTrue(page.enabled("founder-mark-founders_pick"))
             assertTrue("create" !in api.calls)
             page.save("studio-phone-place")
+        }
+        api.visitProven = true
+        screen(AppRoute.Founder("studio", "00000000-0000-4000-8000-000000000002"), height = 3200).use { page ->
+            assertFalse(page.enabled("founder-mark-trail_tested"))
+            page.type("founder-field-best_for", "People with experience.")
+            page.click("founder-firsthand-best_for")
+            page.click("founder-save")
+            assertEquals(false, api.savedDraft!!.texts.single { it.field == "BEST_FOR" }.firsthand)
         }
     }
 }

@@ -72,6 +72,7 @@ import io.tripventory.compose.explore.lens.uncollectedPlaceIds
 import io.tripventory.compose.OneShotLocationResult
 import io.tripventory.compose.rememberOneShotLocation
 import io.tripventory.compose.explore.lens.DreamMapLens
+import io.tripventory.compose.founder.FounderFilterStrip
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.explore.ExploreAreaLink
 import io.tripventory.shared.explore.GeoPoint
@@ -401,6 +402,7 @@ internal fun ExploreMapScreen(
         uiState.query.filter.detourLevels.isNotEmpty(),
         uiState.query.filter.stepFreeOnly,
         uiState.query.filter.excludeHighCrowdRisk,
+        uiState.query.filter.founderFacets.isNotEmpty(),
     ).count { it }
     val phoneBadgeCount = explorePhoneControlBadgeCount(
         activeFilterCount = activeFilterCount,
@@ -726,6 +728,7 @@ internal fun ExploreMapScreen(
                             onToggleStepFree = viewModel::toggleStepFreeOnly,
                             onToggleExcludeHighCrowdRisk = viewModel::toggleExcludeHighCrowdRisk,
                         )
+                        FounderFilterStrip(uiState.query.filter.founderFacets, viewModel::toggleFounderFacet, viewModel::refreshFounderPlaces)
                         if (uiState.stateKnown) {
                             TextButton(
                                 onClick = { viewModel.applyScoreShortcut(ExploreScoreShortcut.HIDDEN_GEMS) },
