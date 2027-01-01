@@ -78,7 +78,7 @@ internal val WaterTone.ink: Color
         WaterTone.EMERALD -> Color(0xFF2FB39A)
         WaterTone.MILKY -> Color(0xFF7FB3B5)
         WaterTone.SILT -> Color(0xFFA98D60)
-        WaterTone.OCHRE -> Color(0xFFC18F3D)
+        WaterTone.OCHRE -> Color(0xFFB4794F)
         WaterTone.TEA -> Color(0xFF9A5E42)
         WaterTone.ROSE -> Color(0xFFB9747E)
     }

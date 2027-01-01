@@ -34,6 +34,9 @@ internal expect fun ImageBitmap.finished(): ImageBitmap
 /** In a browser the files of the app come from the server. */
 internal expect val bundledFilesNeedNetwork: Boolean
 
+/** A browser has one thread for everything. The map takes its turn when nothing else waits, at the latest after [atMostMs]. */
+internal expect suspend fun whenIdle(atMostMs: Int)
+
 /** What is painted besides the tiles of the atlas. */
 internal data class AtlasOverlay(
     val rings: List<WorldMapRing>, val countries: Set<String>, val waters: List<AtlasWater>, val places: Set<String>, val density: Float,
@@ -150,6 +153,7 @@ internal class AtlasSheet(private val store: AtlasStore) {
             val plan = plan(level, camera)
             val tiles = store.copy(keys)
             val complete = keys.all(store::settled)
+            whenIdle(if (repaints == 0) 1000 else 100)
             painted++
             val image = withContext(lane) { piece(level.side, frame, tiles, plan, overlay, shapes(overlay)) }
             val kept = level.pieces - spot

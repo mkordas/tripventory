@@ -197,9 +197,9 @@ fun AtlasBasemap(
     val store = remember { AtlasStore(scope) }
     val sheet = remember { AtlasSheet(store) }
     DisposableEffect(store) { onDispose { sheet.clear(); store.close() } }
+    // A browser fetches the tiles. When the connection returns it asks again for those it missed.
+    val disconnected by OfflineMode.disconnected.collectAsState()
     if (!labelsOnly) {
-        // A browser fetches the tiles. When the connection returns it asks again for those it missed.
-        val disconnected by OfflineMode.disconnected.collectAsState()
         val overlay = AtlasOverlay(visibleRings, visitedCountryKeys, store.waters, visitedPlaceIds, camera.density)
         LaunchedEffect(sheet, camera) { sheet.followZoom(camera) }
         LaunchedEffect(sheet, camera, overlay, disconnected) { sheet.paint(camera, overlay) }
@@ -228,6 +228,8 @@ fun AtlasBasemap(
             palette = FlatAtlasPalette,
         )
         if (painted && !camera.covered) {
+            // Tiles that cannot be fetched now leave a blur. The countries come with the app and keep the place readable.
+            if (bundledFilesNeedNetwork && disconnected && !sheet.rests(camera)) drawCountryOutlines(frame, geometry, copies)
             drawAtlasRim()
             val controls = listOfNotNull(mapControlsBounds)
             val marks = markers().map { Rect(it, 20.dp.toPx()) }
@@ -285,6 +287,18 @@ internal fun DrawScope.drawVisitedCountries(
             drawPath(ring.path, AtlasInk.visited, alpha, blendMode = blend)
             if (!onLand) drawPath(ring.path, AtlasInk.visitedLine, alpha * 0.8f, line)
         }
+    }
+}
+
+private fun DrawScope.drawCountryOutlines(frame: AtlasFrame, geometry: MercatorAtlasGeometry, copies: List<Int>) {
+    val scale = (frame.world / ATLAS_BASE_WORLD).toFloat()
+    val line = Stroke(0.95.dp.toPx() / scale)
+    for (copy in copies) withTransform({
+        translate(frame.x(0.0, copy), frame.y(0.0))
+        scale(scale, scale, pivot = Offset.Zero)
+    }) {
+        for (ring in geometry.rings) drawPath(ring.path, FlatAtlasPalette.unvisitedLand, 0.45f)
+        for (ring in geometry.rings) drawPath(ring.path, FlatAtlasPalette.border, 1f, line)
     }
 }
 

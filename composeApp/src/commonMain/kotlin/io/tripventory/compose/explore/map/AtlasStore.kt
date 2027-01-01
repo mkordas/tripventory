@@ -210,6 +210,7 @@ internal class AtlasStore(
 
     private suspend fun <T> optional(path: String, decode: (ByteArray) -> T): T? {
         val bytes = orNull { file(path) } ?: return null
+        whenIdle(if (painted) 100 else 1000)
         return orNull { withContext(Dispatchers.Default) { decode(bytes) } }.also { if (it == null) broken += path }
     }
 
