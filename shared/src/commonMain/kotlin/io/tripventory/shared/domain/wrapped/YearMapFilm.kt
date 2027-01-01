@@ -44,8 +44,10 @@ data class YearMapFilmData(
     val inYear: Int,
     /** First visits according to the records. Null when they cannot tell or when the figure says nothing. */
     val newCount: Int? = null,
-    /** All countries up to the end of the year. Null when unknown or hidden. */
+    /** Countries with a confirmed visit up to the end of the year. Null when it says nothing or is hidden. */
     val total: Int? = null,
+    /** There are visits whose place in time is not known, so [total] is the least that is certain and the film says so. */
+    val totalAtLeast: Boolean = false,
     /** The year is not over yet. */
     val ongoing: Boolean = false,
     val milestone: YearMapMilestone? = null,
@@ -68,10 +70,13 @@ data class YearMapPrivacy(val figuresOnly: Boolean = false, val showEarlier: Boo
 data class YearMapHistory(
     val year: Int,
     val countries: List<YearMapCountry>,
-    /** Countries on record without any date. They count towards [total] only when no later year could claim them. */
+    /** Countries on record without any date. They are in no film: a missing date never proves an earlier visit. */
     val undated: Int = 0,
     val newCount: Int? = null,
     val total: Int? = null,
+    val totalAtLeast: Boolean = false,
+    /** At least one visit is known only to a month or a year, so the order within the film is not exact. */
+    val approximateOrder: Boolean = false,
     val ongoing: Boolean = false,
     val milestone: YearMapMilestone? = null,
     val peakMonth: Int? = null,
@@ -84,7 +89,7 @@ data class YearMapHistory(
         // With the earlier countries gone, a return would still tell that the country was visited before; that is the person's year, so it stays.
         val shown = if (privacy.figuresOnly) emptyList() else if (privacy.showEarlier) countries else visited
         return YearMapFilmData(
-            year, shown, visited.size, newCount, total.takeIf { privacy.showTotal }, ongoing,
+            year, shown, visited.size, newCount, total.takeIf { privacy.showTotal }, totalAtLeast && privacy.showTotal && total != null, ongoing,
             // The milestone names a country and tells the lifetime total.
             milestone.takeIf { privacy.showTotal && !privacy.figuresOnly }, peakMonth.takeIf { !privacy.figuresOnly }, privacy.figuresOnly,
         )
@@ -105,20 +110,20 @@ object YearMapPlanner {
     /**
      * @param inYear rows of the year, with the statuses of the annual analytics (`NEW`, `REVISITED`, `FIRST_UNKNOWN`, `POSSIBLE`).
      * @param before rows of everything up to the last day of the year before.
-     * @param undated countries on record without any date.
-     * @param laterRecords whether a later year has visits; then nobody knows on which side of the year an undated one lies.
+     * @param undated countries on record without any date. They may belong to any year, later ones included.
      */
     fun plan(
         year: Int, inYear: List<YearMapEvidence>, before: List<YearMapEvidence>, undated: List<YearMapEvidence> = emptyList(),
-        laterRecords: Boolean = false, ongoing: Boolean = false,
+        ongoing: Boolean = false,
     ): YearMapHistory {
         val certain = setOf("NEW", "REVISITED", "FIRST_UNKNOWN")
-        val rows = inYear.filter { it.status in certain }.distinctBy { it.key }
+        // Two rows of one country are one country; a known return is the stronger statement.
+        val rows = inYear.filter { it.status in certain }.sortedBy { if (it.status == "REVISITED") 0 else if (it.status == "FIRST_UNKNOWN") 1 else 2 }.distinctBy { it.key }
         val keys = rows.mapTo(hashSetOf()) { it.key }
         val possible = inYear.any { it.status !in certain && it.key !in keys } || before.any { it.status !in certain }
         val earlierRows = before.filter { it.status in certain }.distinctBy { it.key }
-        // Nothing before the year: "new" would only mean that the records begin here.
-        val history = earlierRows.isNotEmpty() || undated.isNotEmpty()
+        // Nothing confirmed before the year: "new" would only mean that the records begin here. An undated visit proves nothing either.
+        val history = earlierRows.isNotEmpty()
         val visited = rows.map { row ->
             val status = when {
                 row.status == "REVISITED" -> YearMapStatus.RETURN
@@ -133,16 +138,19 @@ object YearMapPlanner {
         val firstDay = rows.associate { it.key to it.firstDay }
         // Months first, in order of the first day; the key settles equal days, so every opening shows the same film.
         val ordered = visited.sortedWith(compareBy<YearMapCountry> { it.month == null }.thenBy { if (it.month == null) "" else firstDay[it.key].orEmpty() }.thenBy { it.key })
-        val undatedCounted = undated.filter { it.key !in keys }.takeIf { !laterRecords }.orEmpty()
-        val earlier = (earlierRows + undatedCounted).filter { it.key !in keys }.distinctBy { it.key }
+        val earlier = earlierRows.filter { it.key !in keys }
             .map { YearMapCountry(it.key, YearMapStatus.EARLIER, it.flagEmoji) }.sortedBy { it.key }
-        val totalKnown = !possible && history && (undated.isEmpty() || !laterRecords)
-        val total = (ordered.size + earlier.size).takeIf { totalKnown }
+        val confirmed = keys + earlier.map { it.key }
+        val loose = undated.filterTo(hashSetOf()) { it.key !in confirmed }
+        val atLeast = possible || loose.isNotEmpty()
+        val total = (ordered.size + earlier.size).takeIf { history }
+        val coarse = rows.any { it.coarse }
         val fresh = ordered.filter { it.status == YearMapStatus.NEW }
         val newKnown = history && ordered.none { it.status == YearMapStatus.VISITED }
         return YearMapHistory(
-            year, ordered + earlier, undated.size, fresh.size.takeIf { newKnown }, total, ongoing,
-            milestone(total, fresh, firstDay).takeIf { newKnown }, peak(fresh).takeIf { newKnown },
+            year, ordered + earlier, loose.size, fresh.size.takeIf { newKnown }, total, atLeast && total != null, coarse || ordered.any { it.month == null }, ongoing,
+            // A round number needs every visit before it in its place: a day that stands for a whole month is not one.
+            milestone(total, fresh, firstDay).takeIf { newKnown && !atLeast && !coarse }, peak(fresh).takeIf { newKnown },
         )
     }
 
@@ -207,6 +215,7 @@ data class YearMapFilmFile(
             require(if (film.figuresOnly) film.countries.isEmpty() && film.milestone == null && film.peakMonth == null else film.visited.size == film.inYear)
             require(film.newCount == null || film.newCount in 0..film.inYear)
             require(film.total == null || film.total in film.inYear..MAX_COUNTRIES)
+            require(!film.totalAtLeast || (film.total != null && film.milestone == null))
             require(film.peakMonth == null || film.peakMonth in 1..12)
             film.milestone?.let { m -> require(film.total != null && m.number in 1..film.total && film.visited.any { it.key == m.key && it.status == YearMapStatus.NEW }) }
             for (country in film.countries) {

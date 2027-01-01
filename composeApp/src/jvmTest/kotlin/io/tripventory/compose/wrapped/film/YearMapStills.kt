@@ -31,6 +31,9 @@ class YearMapStills {
                 "busy" -> YearMapFixture.busy.film(YearMapPrivacy())
                 "returns" -> YearMapFixture.returns.film(YearMapPrivacy())
                 "ongoing" -> YearMapFixture.demo.copy(ongoing = true).film(YearMapPrivacy(showEarlier = false))
+                "europe" -> YearMapFixture.europe.film(YearMapPrivacy())
+                "crowd" -> YearMapFixture.crowd.film(YearMapPrivacy())
+                "uncertain" -> YearMapFixture.uncertain.film(YearMapPrivacy())
                 "figures" -> YearMapFixture.demo.film(YearMapPrivacy(figuresOnly = true))
                 else -> checkNotNull(YearMapFilmFile.decode(File(name).readText())).film
             }

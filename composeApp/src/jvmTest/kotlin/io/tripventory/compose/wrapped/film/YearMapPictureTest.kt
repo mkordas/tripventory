@@ -47,7 +47,7 @@ class YearMapPictureTest {
     }
 
     @Test fun theLoopJoinsWithoutAJumpOrARepeatedFrame() {
-        for (film in listOf(demo, YearMapFixture.busy.film(open), YearMapFixture.one.film(open), YearMapFixture.demo.film(YearMapPrivacy(figuresOnly = true)))) source(film).use { source ->
+        for (film in listOf(demo, YearMapFixture.busy.film(open), YearMapFixture.europe.film(open), YearMapFixture.one.film(open), YearMapFixture.demo.film(YearMapPrivacy(figuresOnly = true)))) source(film).use { source ->
             val last = source.frameCount - 1
             val seam = difference(source.picture(last), source.picture(0))
             val next = difference(source.picture(0), source.picture(1))
@@ -71,9 +71,9 @@ class YearMapPictureTest {
             assertEquals(1f, s.script.opened(0, 26f))
             assertEquals(26f, s.script.opened(1_500_000, 26f), 0.01f)
             assertEquals(26f, s.script.opened(s.script.timeline.closeMicros, 26f), 0.01f)
-            // No paper is left in the corners once the year is open.
+            // No paper is left at the edges once the year is open: the map reaches both sides. Its corners are as dark as the paper.
             val p = s.picture(60 * 11 + 40)
-            for (corner in listOf(0, 179, 180 * 319, 180 * 320 - 1)) assertTrue((p[corner * 4 + 2].toInt() and 255) > 30, "corner $corner")
+            for (edge in listOf(180 * 130, 180 * 131 - 1)) assertTrue((p[edge * 4 + 2].toInt() and 255) > 32, "edge $edge ${p[edge * 4 + 2].toInt() and 255}")
         }
     }
 
@@ -110,7 +110,7 @@ class YearMapPictureTest {
         val islands = YearMapScript(YearMapFixture.islands.film(open), rings)
         for (land in islands.geometry.lands.values) {
             val at = islands.world.matrix().map(land.center)
-            assertTrue(at.x in 15f..1065f && at.y in 480f..1040f, "${land.key} at $at")
+            assertTrue(at.x in 24f..1056f && at.y in 480f..1040f, "${land.key} at $at")
         }
         // Fiji lies on both sides of 180 degrees and stays one group of islands.
         assertTrue(islands.geometry.lands.getValue("FJI").main.width < 0.12f)
@@ -135,8 +135,10 @@ class YearMapPictureTest {
         assertEquals(listOf("kraj", "kraje", "krajów", "krajów", "kraje", "krajów").map { "$it w tym roku" }, listOf(1, 2, 5, 12, 22, 101).map(pl::countries))
         assertEquals(listOf("nowy", "nowe", "nowych", "nowych", "nowe"), listOf(1, 2, 5, 12, 22).map(pl::fresh))
         assertEquals("country this year" to "countries this year", words("en").countries(1) to words("en").countries(101))
-        assertEquals(listOf(3, 2, 23), pl.figures(demo).map { it.first })
+        assertEquals(listOf(3, 2, 23), pl.figures(demo).map { it.value })
         assertEquals(1, pl.figures(YearMapFixture.one.film(YearMapPrivacy(showTotal = false))).size)
+        assertEquals(listOf("3 kraje w tym roku", "co najmniej 22 łącznie"), pl.figures(YearMapFixture.uncertain.film(open)).map { it.spoken })
+        assertEquals("22+", pl.figures(YearMapFixture.uncertain.film(open)).last().shown)
         for (code in YearMapFilmFile.LOCALES) {
             val text = words(code).transcript(demo).joinToString()
             assertFalse("yearMap." in text || "{" in text, text)
@@ -171,7 +173,8 @@ class YearMapPictureTest {
         val calls = mutableListOf<String>()
         val history = loadYearMap(api(calls = calls), 2026, 2027)
         assertEquals(listOf("JPN", "ITA", "PER"), history.countries.filter { it.status.inYear }.map { it.key })
-        assertEquals(listOf(2, 5, 1), listOf(history.newCount, history.total, history.undated))
+        assertEquals(listOf(2, 4, 1), listOf(history.newCount, history.total, history.undated))
+        assertTrue(history.totalAtLeast && history.countries.none { it.key == "CUB" })
         assertEquals(5, calls.size)
         assertFalse(history.ongoing)
         assertTrue(loadYearMap(api(), 2026, 2026).ongoing)
@@ -202,5 +205,70 @@ class YearMapPictureTest {
             assertEquals((0 until 900).toList(), seen)
             assertEquals("tripventory-year-on-the-map-2026-4k60.mp4", saved.file.name)
         } finally { out.deleteRecursively() }
+    }
+
+    /** Words of the whole poster in every language, at the narrowest and the widest figures: inside the room that Reels leaves, without an ellipsis, and apart. */
+    @Test fun thePosterFitsEveryLanguageAndEveryFigure() {
+        for (locale in YearMapFilmFile.LOCALES) for ((new, year, total) in listOf(Triple(1, 2, 3), Triple(2, 3, 23), Triple(1, 1, 2), Triple(5, 12, 22), Triple(12, 22, 101), Triple(20, 23, 133), Triple(133, 133, 154), Triple(0, 5, 5))) {
+            for (atLeast in listOf(false, true)) {
+                val film = YearMapFilmData(2026, inYear = year, newCount = new, total = total, totalAtLeast = atLeast, figuresOnly = true)
+                YearMapFrameSource(YearMapFilmFile(locale = locale, film = film), 540, 960, workers = 1).use { s ->
+                    val boxes = s.posterBoxes()
+                    assertEquals(1 + (if (new > 0 && year > 1) 1 else 0) + (if (total > year) 1 else 0), boxes.size, "$locale $new/$year/$total")
+                    for (box in boxes) assertTrue(box.left >= 150f && box.right <= 930f && box.bottom <= 1425f, "$locale $new/$year/$total $box")
+                    for (i in boxes.indices) for (j in 0 until i) assertFalse(boxes[i].overlaps(boxes[j]), "$locale $new/$year/$total ${boxes[i]} ${boxes[j]}")
+                    val all = boxes.minOf { it.left } to boxes.maxOf { it.right }
+                    assertEquals(540f, (all.first + all.second) / 2, 45f, "$locale $new/$year/$total stands in the middle")
+                }
+            }
+        }
+    }
+
+    private fun luminance(rgb: Int): Double = listOf(16, 8, 0).map { ((rgb shr it) and 255) / 255.0 }.map { if (it <= 0.04045) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }.let { 0.2126 * it[0] + 0.7152 * it[1] + 0.0722 * it[2] }
+    private fun contrast(a: Int, b: Int): Double { val (x, y) = listOf(luminance(a), luminance(b)).sorted(); return (y + 0.05) / (x + 0.05) }
+
+    /** Measured in the finished picture, with its light and shades, not between the values of the palette. */
+    @Test fun kindsOfCountriesAndWordsStandApartInThePicture() {
+        source(YearMapFixture.uncertain.film(open), 1080).use { s ->
+            val n = (s.script.timeline.moments[1].endMicros * 60 / 1_000_000).toInt() - 20
+            val matrix = s.script.camera(s.script.timeline.microsAt(n)).matrix()
+            val p = s.picture(n)
+            fun at(x: Int, y: Int) = (y * 1080 + x).let { i -> ((p[i * 4].toInt() and 255) shl 16) or ((p[i * 4 + 1].toInt() and 255) shl 8) or (p[i * 4 + 2].toInt() and 255) }
+            fun place(lon: Double, lat: Double) = matrix.map(YearMapProjection.point(s.script.geometry.relative(lon), lat)).let { at(it.x.toInt(), it.y.toInt()) }
+            val spain = place(-3.7, 40.4); val portugal = place(-8.0, 40.2); val algeria = place(3.0, 35.0); val sea = place(4.5, 39.0 - 1.2)
+            println("CONTRAST visited/earlier ${contrast(spain, portugal)} earlier/land ${contrast(portugal, algeria)} land/sea ${contrast(algeria, sea)}")
+            assertTrue(contrast(spain, portugal) > 3, "a visit of the year and the past")
+            assertTrue(contrast(portugal, algeria) > 1.45, "the past and land without a visit")
+            assertTrue(contrast(algeria, sea) > 1.2, "land and sea; the coast has a line of its own")
+            // The palette itself: a return and a first visit differ in a grey copy from the past and from each other.
+            fun rgb(c: androidx.compose.ui.graphics.Color) = ((c.red * 255).toInt() shl 16) or ((c.green * 255).toInt() shl 8) or (c.blue * 255).toInt()
+            val c = io.tripventory.compose.wrapped.YearMapPalette
+            println("CONTRAST return/earlier ${contrast(rgb(c.returning), rgb(c.earlier))} new/return ${contrast(rgb(c.fresh), rgb(c.returning))} edge/return ${contrast(rgb(c.returningEdge), rgb(c.returning))} quiet/ink ${contrast(rgb(c.quietType), rgb(c.ink))}")
+            assertTrue(contrast(rgb(c.returning), rgb(c.earlier)) > 1.9 && contrast(rgb(c.fresh), rgb(c.returning)) > 1.5)
+            assertTrue(contrast(rgb(c.returningEdge), rgb(c.earlier)) > 3, "the edge of a return stays visible beside the past")
+            for (word in listOf(c.type, c.quietType, c.fresh, c.returning, c.milestone)) assertTrue(contrast(rgb(word), rgb(c.ocean)) > 4.5)
+        }
+    }
+
+    @Test fun aYearInOneRegionEndsOnTheRegionAndTheOthersOnTheWorld() {
+        source(YearMapFixture.europe.film(open)).use { s ->
+            assertTrue(s.script.regional && s.script.poster.scale > 2.2 * s.script.world.scale)
+            // The world is shown in between.
+            assertEquals(s.script.world.scale, s.script.camera(s.script.timeline.overviewMicros + 1_100_000).scale, 1e-6)
+            for (c in s.script.film.visited) assertTrue(s.script.poster.matrix().map(s.script.geometry.lands.getValue(c.key).center).let { it.x in 120f..960f && it.y in 540f..925f })
+        }
+        source(demo).use { s -> assertFalse(s.script.regional); assertEquals(s.script.world, s.script.poster) }
+        source(YearMapFixture.europe.film(YearMapPrivacy(figuresOnly = true))).use { s -> assertFalse(s.script.regional, "figures only must not tell that the year stayed in one region") }
+    }
+
+    @Test fun aLostConnectionKeepsAFilmAndARefusalDoesNot() = runBlocking {
+        val shelf = YearMapShelf()
+        assertEquals(null to true, shelf.load(2026) { throw java.io.IOException("offline") })
+        assertEquals(YearMapFixture.demo to false, shelf.load(2026) { YearMapFixture.demo })
+        assertEquals(YearMapFixture.demo to true, shelf.load(2026) { throw java.io.IOException("offline") })
+        assertEquals(null to true, shelf.load(2025) { throw java.io.IOException("offline") })
+        assertEquals(YearMapFixture.demo to true, shelf.load(2026) { throw io.tripventory.compose.apiCallException(503, "") })
+        assertEquals(null to true, shelf.load(2026) { throw io.tripventory.compose.apiCallException(403, "") })
+        assertEquals(null, shelf[2026])
     }
 }

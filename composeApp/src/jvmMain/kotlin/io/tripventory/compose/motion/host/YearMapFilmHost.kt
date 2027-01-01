@@ -85,12 +85,14 @@ internal class YearMapFrameSource(
         pixels.copyInto(into)
     }
 
+    internal fun posterBoxes() = pool.submit(Callable { canvases.get().painter.posterBoxes() }).get()
+
     override fun close() { pool.shutdownNow() }
 
     /** Compose builds the native side of a path when it is first drawn, so workers must not share one: each has a map of its own. */
     private inner class Worker {
         private val surface = Surface.makeRaster(ImageInfo(width, height, ColorType.RGBA_8888, ColorAlphaType.PREMUL))
-        private val painter = YearMapPainter(YearMapScript(film, rings), words, TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 64), TravelFilmFrameSource.filmFonts(), mark())
+        val painter = YearMapPainter(YearMapScript(film, rings), words, TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 64), TravelFilmFrameSource.filmFonts(), mark())
 
         fun render(micros: Long): ByteArray {
             painter.draw(surface.canvas.asComposeCanvas(), Size(width.toFloat(), height.toFloat()), micros)

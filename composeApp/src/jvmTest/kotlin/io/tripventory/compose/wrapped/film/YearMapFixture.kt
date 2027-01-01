@@ -1,6 +1,7 @@
 package io.tripventory.compose.wrapped.film
 
 import io.tripventory.compose.globe.isoFlagEmoji
+import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.domain.wrapped.YearMapEvidence
 import io.tripventory.shared.domain.wrapped.YearMapHistory
 import io.tripventory.shared.domain.wrapped.YearMapPlanner
@@ -24,4 +25,11 @@ internal object YearMapFixture {
         row("BOL", "2026-09-01"), row("MEX", "2026-10-02"), row("GTM", "2026-10-10"), row("CAN", "2026-11-04"), row("ISL", "2026-12-01"),
     ), before(EARLIER + "POL LTU LVA EST FIN ROU BGR SRB SVN MNE".split(' ')))
     val returns: YearMapHistory = YearMapPlanner.plan(2026, listOf(row("ITA", "2026-02-10", "REVISITED"), row("THA", "2026-11-02", "REVISITED")), before(EARLIER))
+    /** Two neighbours in Europe, as on the review screenshots. */
+    val europe: YearMapHistory = YearMapPlanner.plan(2025, listOf(row("DEU", "2025-05-01", "REVISITED"), row("FRA", "2025-05-02")), before(listOf("DEU", "POL")))
+    /** 133 countries of one year, more than any real one: the widest figures and the densest map. */
+    val crowd: YearMapHistory = YearMapPlanner.plan(2026, WorldMapData.rings.map { it.countryKey }.distinct()
+        .filter { it.length == 3 && it !in EARLIER && it != "ATA" }.sorted().take(133).mapIndexed { i, key -> row(key, "2026-${(i / 12 + 1).toString().padStart(2, '0')}-${(i % 12 + 1).toString().padStart(2, '0')}") }, before(EARLIER))
+    /** A visit without certain history and a country without a date. */
+    val uncertain: YearMapHistory = YearMapPlanner.plan(2026, listOf(row("JPN", "2026-03-04"), row("ESP", "2026-05-10", "FIRST_UNKNOWN"), row("ITA", "2026-08-02", "REVISITED")), before(EARLIER), undated = listOf(row("CUB", null)))
 }

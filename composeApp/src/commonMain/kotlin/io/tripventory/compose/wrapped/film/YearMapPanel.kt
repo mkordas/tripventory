@@ -34,10 +34,12 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
@@ -62,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TravelDataApi
@@ -103,6 +106,9 @@ import io.tripventory.shared.domain.wrapped.YearMapHistory
 import io.tripventory.shared.domain.wrapped.YearMapPrivacy
 import io.tripventory.shared.domain.wrapped.YearMapTimeline
 import kotlin.time.Clock
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.Font
@@ -111,7 +117,27 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 private sealed interface YearMapLoad {
     data object Loading : YearMapLoad
     data object Failed : YearMapLoad
-    class Ready(val history: YearMapHistory, val rings: List<WorldMapRing>, val mark: ImageBitmap?) : YearMapLoad
+    /** [kept]: the server could not be reached, so this is what it said before. */
+    data class Ready(val history: YearMapHistory, val kept: Boolean = false) : YearMapLoad
+}
+
+/**
+ * The years that this account has opened while the Studio is open, in memory only. A lost connection does not take a film away
+ * that is already on the screen; an answer of the server that refuses the data does. Nothing is written to the device.
+ */
+internal class YearMapShelf {
+    private val years = HashMap<Int, YearMapHistory>()
+    operator fun get(year: Int): YearMapHistory? = years[year]
+    suspend fun load(year: Int, read: suspend () -> YearMapHistory): Pair<YearMapHistory?, Boolean> = try {
+        read().also { years[year] = it } to false
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // A refusal, or an answer that no longer fits the map, ends the older film as well. A server that is down or unreachable does not.
+        val refused = (e as? ApiCallException)?.let { it.statusCode in 400..499 } ?: (e is IllegalStateException)
+        if (refused) years.remove(year)
+        years[year] to true
+    }
 }
 
 /**
@@ -122,22 +148,27 @@ private sealed interface YearMapLoad {
 internal fun YearMapPanel(
     api: TravelDataApi, year: Int?, periods: @Composable () -> Unit,
     saveFile: (fileName: String, mimeType: String, bytes: ByteArray, share: Boolean) -> Boolean, modifier: Modifier = Modifier,
+    shelf: YearMapShelf = remember(api) { YearMapShelf() },
 ) {
     val strings = LocalUiStrings.current
     val currentYear = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year }
     var attempt by remember { mutableIntStateOf(0) }
-    var load by remember(year, attempt) { mutableStateOf<YearMapLoad>(YearMapLoad.Loading) }
+    var load by remember(year, shelf) { mutableStateOf(year?.let { shelf[it] }?.let { YearMapLoad.Ready(it) } ?: YearMapLoad.Loading) }
+    var rings by remember { mutableStateOf<List<WorldMapRing>>(emptyList()) }
+    var mark by remember { mutableStateOf<ImageBitmap?>(null) }
     // These choices belong to the person and survive another year.
     var privacy by remember { mutableStateOf(YearMapPrivacy()) }
     var locale by remember { mutableStateOf(strings.language.code) }
     var ready by remember { mutableStateOf(strings) }
     LaunchedEffect(year, attempt) {
         if (year == null) return@LaunchedEffect
-        load = cancellableRunCatching {
-            val rings = WorldMapData.ensureLoaded()
-            val mark = cancellableRunCatching { readBundledResourceBytes(YEAR_MAP_MARK).decodeToImageBitmap() }.getOrNull()
-            YearMapLoad.Ready(loadYearMap(api, year, currentYear), rings, mark)
-        }.getOrDefault(YearMapLoad.Failed)
+        if (load == YearMapLoad.Failed) load = YearMapLoad.Loading
+        if (rings.isEmpty()) {
+            mark = cancellableRunCatching { readBundledResourceBytes(YEAR_MAP_MARK).decodeToImageBitmap() }.getOrNull()
+            rings = cancellableRunCatching { WorldMapData.ensureLoaded() }.getOrDefault(emptyList())
+        }
+        val (history, kept) = shelf.load(year) { loadYearMap(api, year, currentYear) }
+        load = if (history == null || rings.isEmpty()) YearMapLoad.Failed else YearMapLoad.Ready(history, kept)
     }
     var named by remember { mutableStateOf(false) }
     LaunchedEffect(locale) {
@@ -160,12 +191,16 @@ internal fun YearMapPanel(
                 Text(strings.text(UiTextYearMap.EMPTY, year), modifier = Modifier.testTag("year-map-empty"))
                 if (state.history.undated > 0) StudioNote(strings.text(UiTextYearMap.NOTE_UNDATED, state.history.undated), "year-map-note-undated", warning = true)
             }
-            state is YearMapLoad.Ready && named -> {
-                val film = remember(state, privacy) { state.history.film(privacy) }
-                val script = remember(state, film) { YearMapScript(film, state.rings) }
+            state is YearMapLoad.Ready && named && rings.isNotEmpty() -> {
+                val film = remember(state.history, privacy) { state.history.film(privacy) }
+                val script = remember(film, rings) { YearMapScript(film, rings) }
+                if (state.kept) {
+                    StudioNote(strings.text(UiTextYearMap.KEPT), "year-map-kept", warning = true)
+                    TextButton(onClick = { attempt++ }, modifier = Modifier.testTag("year-map-retry")) { Text(strings.text(UiText.STATE_RETRY)) }
+                }
                 // Another choice is another film: no frame, message or cover of the previous one can stay.
                 key(script, ready) {
-                    YearMapPlayer(script, YearMapWords(ready), state, privacy, { privacy = it }, locale, { locale = it }, periods, saveFile)
+                    YearMapPlayer(script, rings, mark, YearMapWords(ready), state.history, privacy, { privacy = it }, locale, { locale = it }, periods, saveFile)
                 }
             }
             else -> {
@@ -181,7 +216,7 @@ internal fun YearMapPanel(
 
 @Composable
 private fun YearMapPlayer(
-    script: YearMapScript, words: YearMapWords, loaded: YearMapLoad.Ready, privacy: YearMapPrivacy, onPrivacy: (YearMapPrivacy) -> Unit,
+    script: YearMapScript, rings: List<WorldMapRing>, mark: ImageBitmap?, words: YearMapWords, history: YearMapHistory, privacy: YearMapPrivacy, onPrivacy: (YearMapPrivacy) -> Unit,
     locale: String, onLocale: (String) -> Unit, periods: @Composable () -> Unit, saveFile: (String, String, ByteArray, Boolean) -> Boolean,
 ) {
     val strings = LocalUiStrings.current
@@ -191,7 +226,8 @@ private fun YearMapPlayer(
     val last = total - 1
     val fonts = TravelFilmFonts(collectorFontFamily(), FontFamily(Font(Res.font.geist_black)), FontFamily(Font(Res.font.atlas_flags)))
     val measurer = rememberTextMeasurer(cacheSize = 64)
-    val painter = remember(script, words, measurer, fonts.text, fonts.display, fonts.flags, loaded.mark) { YearMapPainter(script, words, measurer, fonts, loaded.mark) }
+    val painter = remember(script, words, measurer, fonts.text, fonts.display, fonts.flags, mark) { YearMapPainter(script, words, measurer, fonts, mark) }
+    val exportMeasurer = rememberTextMeasurer(cacheSize = 64)
     var systemReduced by remember { mutableStateOf(platformPrefersReducedMotion()) }
     LaunchedEffect(Unit) {
         val scale = coroutineContext[MotionDurationScale] ?: return@LaunchedEffect
@@ -282,9 +318,10 @@ private fun YearMapPlayer(
                         drawRect(dim, Offset(safe.right, safe.top), Size(size.width - safe.right, safe.height))
                     }
                 }
-                if (!opened) Box(Modifier.size(76.dp).background(Color.Black.copy(alpha = 0.55f), CircleShape)
+                // Below the signature, where the film keeps room for the buttons of Instagram: it covers neither the map nor a figure.
+                if (!opened) Box(Modifier.align(BiasAlignment(0f, 0.86f)).size(56.dp).background(Color.Black.copy(alpha = 0.55f), CircleShape)
                     .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(40.dp))
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
                 }
             }
         }
@@ -300,10 +337,10 @@ private fun YearMapPlayer(
         fun Details() {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("${strings.text(UiTextYearMap.TITLE)} ${film.year}", style = MaterialTheme.typography.titleLarge)
-                Text(words.figures(film).joinToString(" · ") { (n, label) -> "$n $label" }, style = MaterialTheme.typography.bodyMedium,
+                Text(words.figures(film).joinToString(" · ") { it.spoken }, style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("year-map-summary"))
             }
-            if (loaded.history.undated > 0) StudioNote(strings.text(UiTextYearMap.NOTE_UNDATED, loaded.history.undated), "year-map-note-undated", warning = true)
+            if (history.undated > 0) StudioNote(strings.text(UiTextYearMap.NOTE_UNDATED, history.undated), "year-map-note-undated", warning = true)
             WrappedFilterCard {
                 periods()
                 WrappedFilterGroup(strings.text(UiTextYearMap.GROUP_SHOW)) {
@@ -324,11 +361,16 @@ private fun YearMapPlayer(
                 }), "year-map-privacy")
                 if (film.earlier.isNotEmpty()) StudioNote(strings.text(UiTextYearMap.PRIVACY_EARLIER), "year-map-privacy-earlier")
             }
-            YearMapExport(film, words.locale, length, { timeline.closeMicros - 500_000 }, painter, saveFile)
+            YearMapExport(film, words.locale, length, wide, { timeline.closeMicros - 500_000 }, painter, saveFile) { output ->
+                // A map and a painter of its own: the encoder works beside the preview and must not share their paths.
+                val own = YearMapScript(film, rings)
+                val drawn = YearMapPainter(own, words, exportMeasurer, fonts, mark)
+                FilmVideoFrames(output, own.timeline.frames(output.fps), { own.timeline.microsAt(it, output.fps) }) { canvas, size, micros -> drawn.draw(canvas, size, micros) }
+            }
             StudioDrawer(strings.text(UiTextYearMap.TRANSCRIPT), StatIcons.Info, details, "year-map-transcript", { details = !details }) {
                 for (line in transcript) Text(line, style = MaterialTheme.typography.bodyMedium)
                 if (film.newCount != null) StudioNote(strings.text(UiTextYearMap.NOTE_NEW), "year-map-note-new")
-                if (!film.figuresOnly && !film.chronological) StudioNote(strings.text(UiTextYearMap.NOTE_ORDER), "year-map-note-order")
+                if (!film.figuresOnly && history.approximateOrder) StudioNote(strings.text(UiTextYearMap.NOTE_ORDER), "year-map-note-order")
             }
         }
 
@@ -342,41 +384,98 @@ private fun YearMapPlayer(
     }
 }
 
+/**
+ * What can leave the app. The cover is always there. A video is offered only where this device really makes one; otherwise the
+ * size and the frame rate stand with the project for a computer, so nothing here promises a video that the phone cannot make.
+ */
 @Composable
 private fun YearMapExport(
-    film: YearMapFilmData, locale: String, length: String, coverMicros: () -> Long, painter: YearMapPainter, saveFile: (String, String, ByteArray, Boolean) -> Boolean,
+    film: YearMapFilmData, locale: String, length: String, wide: Boolean, coverMicros: () -> Long, painter: YearMapPainter,
+    saveFile: (String, String, ByteArray, Boolean) -> Boolean, frames: (TravelFilmOutput) -> FilmVideoFrames,
 ) {
     val strings = LocalUiStrings.current
+    val exporter = LocalFilmVideoExporter.current
+    // Leaving the film, changing what it shows or changing the account ends this scope and the unfinished video with it.
+    val scope = rememberCoroutineScope()
     var output by remember { mutableStateOf(TravelFilmOutput(TravelFilmQuality.ULTRA_HD, 60, motionBlur = false)) }
     var result by remember { mutableStateOf<String?>(null) }
+    var job by remember { mutableStateOf<Job?>(null) }
+    var percent by remember { mutableIntStateOf(0) }
+    var handing by remember { mutableStateOf(false) }
+    var computer by remember { mutableStateOf(wide) }
     fun cover(share: Boolean) {
         val bytes = cancellableRunCatching { encodePng(painter.cover(coverMicros())) }.getOrNull()
         val done = bytes != null && saveFile("tripventory-${film.slug}.png", "image/png", bytes, share)
         result = if (done) UiTextYearMap.COVER_SAVED else UiTextTravelFilm.EXPORT_FAILED
     }
-    WrappedFilterCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { cover(false) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("year-map-save-cover")) { Text(strings.text(UiTextYearMap.SAVE_COVER)) }
-            OutlinedButton(onClick = { cover(true) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("year-map-share-cover")) { Text(strings.text(UiTextYearMap.SHARE_COVER)) }
+    fun video(share: Boolean) {
+        val target = exporter ?: return
+        if (job != null || !target.supports(output)) return
+        val chosen = output
+        result = null; percent = 0; handing = false
+        job = scope.launch {
+            try {
+                val own = coroutineContext[Job]
+                val done = target.export("tripventory-${film.slug}.mp4", share, { own?.isActive == true }, { frames(chosen) }, { handing = true }) { percent = it }
+                result = if (done) "motion.export.saved_notice" else "motion.export.failed"
+            } catch (e: CancellationException) {
+                // After the handover nobody can promise that no copy exists.
+                result = if (handing) null else "motion.export.cancelled"
+                throw e
+            } catch (_: Exception) {
+                result = "motion.export.failed"
+            } finally {
+                job = null
+            }
         }
+    }
+
+    @Composable
+    fun Profile() {
         WrappedFilterGroup(strings.text(UiTextTravelFilm.EXPORT_QUALITY)) {
             for ((quality, label) in listOf(TravelFilmQuality.FULL_HD to "1080p", TravelFilmQuality.ULTRA_HD to "4K"))
-                WrappedChip(label, null, output.quality == quality, "year-map-${label.lowercase()}") { output = output.copy(quality = quality); result = null }
-            for (fps in listOf(30, 60)) WrappedChip("$fps fps", null, output.fps == fps, "year-map-$fps") { output = output.copy(fps = fps); result = null }
+                WrappedChip(label, null, output.quality == quality, "year-map-${label.lowercase()}", enabled = job == null) { output = output.copy(quality = quality); result = null }
+            for (fps in listOf(30, 60)) WrappedChip("$fps fps", null, output.fps == fps, "year-map-$fps", enabled = job == null) { output = output.copy(fps = fps); result = null }
         }
         val profile = output.profile
         Text(strings.text(UiTextYearMap.PROFILE, "${profile.width} × ${profile.height}", profile.fps, length), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("year-map-profile"))
+    }
+
+    WrappedFilterCard {
+        if (exporter != null) {
+            Profile()
+            if (job != null) {
+                Text(strings.text(UiTextYearMap.VIDEO_PROGRESS, percent), modifier = Modifier.testTag("year-map-video-progress").semantics { liveRegion = LiveRegionMode.Polite })
+                OutlinedButton(onClick = { job?.cancel() }, enabled = !handing, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("year-map-video-cancel")) { Text(strings.text("motion.export.cancel")) }
+            } else {
+                val able = remember(exporter, output) { exporter.supports(output) }
+                Button(onClick = { video(false) }, enabled = able, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("year-map-save-video")) { Text(strings.text("motion.export.save_video")) }
+                OutlinedButton(onClick = { video(true) }, enabled = able, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("year-map-share-video")) { Text(strings.text("motion.export.share_video")) }
+                if (!able) Text(strings.text(UiTextYearMap.VIDEO_UNSUPPORTED), style = MaterialTheme.typography.bodySmall)
+            }
+            StudioNote(strings.text("motion.export.mobile_silent_local_note"), "year-map-video-local")
+        }
+        @Composable
+        fun Covers(save: Modifier, share: Modifier) {
+            val first = save.heightIn(min = 48.dp).testTag("year-map-save-cover")
+            if (exporter == null) Button(onClick = { cover(false) }, modifier = first) { Text(strings.text(UiTextYearMap.SAVE_COVER)) }
+            else OutlinedButton(onClick = { cover(false) }, modifier = first) { Text(strings.text(UiTextYearMap.SAVE_COVER)) }
+            OutlinedButton(onClick = { cover(true) }, modifier = share.heightIn(min = 48.dp).testTag("year-map-share-cover")) { Text(strings.text(UiTextYearMap.SHARE_COVER)) }
+        }
+        // Large text keeps whole words: the two buttons then stand under each other.
+        if (LocalDensity.current.fontScale > 1.3f) Covers(Modifier.fillMaxWidth(), Modifier.fillMaxWidth())
+        else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Covers(Modifier.weight(1f), Modifier.weight(1f)) }
+        result?.let { Text(strings.text(it), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("year-map-result").semantics { liveRegion = LiveRegionMode.Polite }) }
+    }
+    StudioDrawer(strings.text(UiTextYearMap.COMPUTER), TripventoryIcons.Download, computer, "year-map-computer", { computer = !computer }) {
+        if (exporter == null) Profile()
         OutlinedButton(
             onClick = {
                 val bytes = YearMapFilmFile.encode(YearMapFilmFile(locale = locale, film = film, output = output)).encodeToByteArray()
-                result = if (saveFile("tripventory-${film.slug}.json", "application/json", bytes, false)) UiTextTravelFilm.EXPORT_SAVED else UiTextTravelFilm.EXPORT_FAILED
+                result = if (saveFile("tripventory-${film.slug}.json", "application/json", bytes, false)) UiTextYearMap.PROJECT_SAVED else UiTextTravelFilm.EXPORT_FAILED
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("year-map-save-file"),
-        ) {
-            Icon(TripventoryIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(strings.text(UiTextTravelFilm.EXPORT_FILE), Modifier.padding(start = 8.dp))
-        }
+        ) { Text(strings.text(UiTextYearMap.SAVE_PROJECT)) }
         Text(strings.text(UiTextYearMap.FILE_HELP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        result?.let { Text(strings.text(it), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("year-map-result").semantics { liveRegion = LiveRegionMode.Polite }) }
     }
 }

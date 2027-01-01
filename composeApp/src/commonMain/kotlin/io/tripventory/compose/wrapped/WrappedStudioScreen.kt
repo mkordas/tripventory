@@ -157,6 +157,7 @@ internal fun WrappedStudioScreen(
     var travelFilm by remember(api, accountNamespace) { mutableStateOf(false) }
     // "My year on the map": the countries of one year. Never open together with the Travel film.
     var yearMap by remember(api, accountNamespace) { mutableStateOf(false) }
+    val yearMapShelf = remember(api, accountNamespace) { io.tripventory.compose.wrapped.film.YearMapShelf() }
     val selectionVisible = useSelection && studioTab == WrappedStudioTab.VIDEO && !travelFilm && !yearMap && year == null && !rangeMode
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     var linkBusy by remember { mutableStateOf(false) }
@@ -416,7 +417,7 @@ internal fun WrappedStudioScreen(
                 if (!isDesktopWidth) Styles()
                 if (yearMap) androidx.compose.runtime.key(api, accountNamespace) {
                     YearMapPanel(
-                        api = api, year = year?.takeIf { it in years }, periods = { Periods() },
+                        api = api, year = year?.takeIf { it in years }, periods = { Periods() }, shelf = yearMapShelf,
                         saveFile = { name, mime, bytes, share -> !demoRestricted && saveFile(name, mime, bytes, share) },
                     )
                 } else if (travelFilm) TravelFilmPanel(

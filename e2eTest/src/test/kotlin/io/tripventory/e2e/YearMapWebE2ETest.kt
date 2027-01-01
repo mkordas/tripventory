@@ -42,7 +42,7 @@ class YearMapWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#wrapped-period-2025[aria-selected=true]")).isVisible()
         val preview = page.locator("#year-map-preview")
         assertThat(preview).hasAccessibleName(java.util.regex.Pattern.compile("My year on the map, 2025.*Germany.*France.*May, new.*"), LocatorAssertions.HasAccessibleNameOptions().setTimeout(60_000.0))
-        assertThat(page.locator("#year-map-profile")).containsText("2160 × 3840")
+        assertEquals(0, page.locator("#year-map-save-video").count(), "The browser has no cleared encoder, so it offers no video")
         assertEquals(0, page.locator("#year-map-pause").count(), "The film must not start by itself")
         preview.scrollComposeIntoView()
         capture()
@@ -54,6 +54,9 @@ class YearMapWebE2ETest : WebE2ESupport() {
         page.locator("#year-map-pause").waitFor()
         tap("year-map-pause")
         page.locator("#year-map-play").waitFor()
+        // The project for a computer names its size; on a phone it waits in a closed drawer.
+        if (page.locator("#year-map-profile").count() == 0) tap("year-map-computer")
+        assertThat(page.locator("#year-map-profile")).containsText("2160 × 3840")
         assertTrue(uploads.isEmpty(), "Nothing leaves the device: $uploads")
     }
 }

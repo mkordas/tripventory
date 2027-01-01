@@ -29,7 +29,7 @@ internal suspend fun loadYearMap(api: TravelDataApi, year: Int, currentYear: Int
     val all = lifetime.await()
     YearMapPlanner.plan(
         year, inYear.await().evidence(), before.await().evidence(), undated = all.filter { it.firstDay == null }.evidence(),
-        laterRecords = all.any { row -> row.lastDay?.take(4)?.toIntOrNull()?.let { it > year } == true }, ongoing = year >= currentYear,
+        ongoing = year >= currentYear,
     )
 }
 

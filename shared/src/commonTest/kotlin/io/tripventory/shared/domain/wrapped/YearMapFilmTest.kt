@@ -1,5 +1,7 @@
 package io.tripventory.shared.domain.wrapped
 
+import io.tripventory.shared.domain.analytics.*
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -39,19 +41,57 @@ class YearMapFilmTest {
         assertEquals(YearMapStatus.VISITED, unknown.countries.single { it.key == "MAR" }.status)
         val undatedVisit = YearMapPlanner.plan(2026, listOf(row("MAR", "2026-10-01", undated = true)), before)
         assertEquals(YearMapStatus.VISITED, undatedVisit.countries.first().status)
-        // A stay across New Year's Eve that may belong to either year counts nowhere and leaves the total open.
+        // A stay across New Year's Eve that may belong to either year counts nowhere, and the total is only the least.
         val possible = YearMapPlanner.plan(2026, rows + row("CUB", "2025-12-30", "POSSIBLE"), before)
         assertEquals(3, possible.film(open).inYear)
-        assertNull(possible.total)
+        assertEquals(23 to true, possible.total to possible.totalAtLeast)
     }
 
-    @Test fun undatedCountriesCountOnlyWhenNoLaterYearCouldClaimThem() {
-        val undated = listOf(row("CUB", null), row("JPN", null))
-        assertEquals(24, YearMapPlanner.plan(2026, rows, before, undated).total)
-        val archive = YearMapPlanner.plan(2026, rows, before, undated, laterRecords = true)
-        assertNull(archive.total)
-        assertFalse(archive.countries.any { it.key == "CUB" })
-        assertEquals(2, archive.undated)
+    @Test fun aMissingDateNeverProvesAnEarlierVisit() {
+        val undated = listOf(row("CUB", null), row("JPN", null), row("CUB", null))
+        val history = YearMapPlanner.plan(2026, rows, before, undated)
+        assertFalse(history.countries.any { it.key == "CUB" }, "nobody knows whether it was before the year")
+        assertEquals(1, history.undated, "Japan has a dated visit, Cuba is one country")
+        // 23 are certain, and the film says that there may be more.
+        val film = history.film(open)
+        assertEquals(23 to true, film.total to film.totalAtLeast)
+        assertNull(film.milestone)
+        val hidden = history.film(YearMapPrivacy(showTotal = false))
+        assertEquals(null to false, hidden.total to hidden.totalAtLeast)
+    }
+
+    @Test fun onlyUndatedRecordsBeforeTheFirstVisitAreNoHistory() {
+        val history = YearMapPlanner.plan(2026, listOf(row("JPN", "2026-03-04"), row("PER", "2026-09-02")), emptyList(), listOf(row("CUB", null)))
+        assertEquals(listOf(YearMapStatus.VISITED, YearMapStatus.VISITED), history.countries.map { it.status })
+        assertNull(history.newCount); assertNull(history.total); assertNull(history.milestone)
+    }
+
+    @Test fun twoRowsOfOneCountryAreOneCountryAndUnknownRowsAreNone() {
+        val history = YearMapPlanner.plan(2026, listOf(row("ITA", "2026-02-01"), row("ITA", "2026-05-10", "REVISITED"), row("QAT", "2026-05-11", "TRANSIT")), before + before)
+        assertEquals(listOf("ITA" to YearMapStatus.RETURN), history.countries.filter { it.status.inYear }.map { it.key to it.status })
+        assertEquals(21, history.total)
+    }
+
+    /** The same facts through the analytics that the annual card shows. Later years, transit at an airport and repeated stays included. */
+    @Test fun theFilmAgreesWithTheAnnualCard() {
+        fun fact(key: String, day: String?, id: String = "$key-$day", kind: AnalyticsKind = AnalyticsKind.COUNTRY) =
+            AnalyticsEvidence(key, kind, day?.let { WrappedSpan(LocalDate.parse(it), LocalDate.parse(it)) }, day != null, AnalyticsSource(kind, id))
+        val facts = AnalyticsFacts(earlier.map { fact(it, "2019-05-01") } + listOf(
+            fact("JPN", "2026-03-04"), fact("JPN", "2026-03-04", "again"), fact("JPN", "2026-11-20"), fact("ITA", "2026-05-10"), fact("PER", "2026-09-02"),
+            fact("DOH", "2026-09-01", kind = AnalyticsKind.AIRPORT), fact("ISL", "2027-01-01"), fact("KOR", "2028-02-01"),
+        ))
+        fun items(period: AnalyticsPeriod) = TravelAnalytics.items(facts, period, AnalyticsItemKind.COUNTRY, AnalyticsStatus.ALL).map { it as AnalyticsEntityItem }
+            .map { YearMapEvidence(it.entityId, it.status.name, null, it.firstDay?.toString(), it.lastDay?.toString(), it.stays, it.staysAtLeast, it.unknownReason == AnalyticsUnknownReason.UNDATED_SOURCE) }
+        for (year in listOf(2026, 2027)) {
+            val history = YearMapPlanner.plan(year, items(AnalyticsPeriod.Year(year)), items(AnalyticsPeriod.Range(LocalDate(1900, 1, 1), LocalDate(year - 1, 12, 31))))
+            val card = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(year), true, LocalDate(2029, 1, 1)).kinds.single { it.kind == AnalyticsKind.COUNTRY }
+            val film = history.film(open)
+            assertEquals(listOf(card.inPeriod, card.new, card.revisited), listOf(film.inYear, film.newCount, film.visited.count { it.status == YearMapStatus.RETURN }), "$year")
+            // Iceland on New Year's Day belongs to 2027, Korea to neither film.
+            assertEquals(if (year == 2026) 23 else 24, film.total)
+            assertFalse(film.countries.any { it.key == "KOR" })
+        }
+        assertEquals(11, YearMapPlanner.plan(2026, items(AnalyticsPeriod.Year(2026)), before).countries.first().againIn)
     }
 
     @Test fun aWholeYearIsNotJanuary() {
@@ -68,11 +108,28 @@ class YearMapFilmTest {
         assertNull(YearMapPlanner.plan(2026, sameDay, before).milestone)
         assertNull(YearMapPlanner.plan(2026, four, before).peakMonth)
         assertEquals(4, YearMapPlanner.plan(2026, sameDay, before).peakMonth)
+        // The first of a month may stand for the whole month, so it puts nobody in the 25th place.
+        val coarse = four.dropLast(1) + row("ARG", "2026-04-01", last = "2026-04-30", coarse = true)
+        assertNull(YearMapPlanner.plan(2026, coarse, before).milestone)
+        assertTrue(YearMapPlanner.plan(2026, coarse, before).approximateOrder)
     }
 
     @Test fun whatIsHiddenIsNotInTheFilm() {
         val quiet = year.film(YearMapPrivacy(showEarlier = false, showTotal = false))
         assertTrue(quiet.earlier.isEmpty() && quiet.total == null && quiet.milestone == null)
+        for (figuresOnly in listOf(true, false)) for (showEarlier in listOf(true, false)) for (showTotal in listOf(true, false)) {
+            val film = year.film(YearMapPrivacy(figuresOnly, showEarlier, showTotal))
+            val saved = YearMapFilmFile.encode(YearMapFilmFile(locale = "pl", film = film))
+            assertEquals(!figuresOnly, "JPN" in saved)
+            assertEquals(!figuresOnly && showEarlier, "THA" in saved)
+            assertEquals(showTotal, "\"total\":23" in saved)
+            assertEquals(3, film.inYear)
+        }
+        // A milestone would say the hidden total aloud.
+        val round = YearMapPlanner.plan(2026, listOf("PER", "CHL", "BOL", "ARG").mapIndexed { i, key -> row(key, "2026-0${i + 1}-10") }, before)
+        assertNotNull(round.film(open).milestone)
+        assertNull(round.film(YearMapPrivacy(showTotal = false)).milestone)
+        assertNull(round.film(YearMapPrivacy(figuresOnly = true)).milestone)
         val figures = year.film(YearMapPrivacy(figuresOnly = true))
         assertTrue(figures.countries.isEmpty() && figures.peakMonth == null)
         val text = YearMapFilmFile.encode(YearMapFilmFile(locale = "pl", film = figures))
