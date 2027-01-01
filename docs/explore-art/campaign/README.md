@@ -27,7 +27,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 15 | TV-851 | unesco-cultural/07 | 40 | 40 | 40 | 40 | 40 | [Approved](15/approval.json) · [Ticket](../../implementation/status/TV-851.md) |
 | 16 | TV-852 | unesco-cultural/08 | 40 | 40 | 40 | 40 | 40 | [Approved](16/approval.json) · [Ticket](../../implementation/status/TV-852.md) |
 | 17 | TV-853 | unesco-cultural/09 | 40 | 40 | 40 | 40 | 7 | [6 new approved, 33 pending](17/approval-G5-01.json) · [Ticket](../../implementation/status/TV-853.md) |
-| 18 | TV-854 | unesco-cultural/10 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-854.md) |
+| 18 | TV-854 | unesco-cultural/10 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-854.md) |
 | 19 | TV-855 | unesco-cultural/11 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 20 | TV-856 | unesco-cultural/12 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 21 | TV-857 | unesco-cultural/13 | 40 | 2 | 2 | 2 | 2 | Pending |
@@ -336,4 +336,11 @@ Publication of TV-850 onward is pending. Local evidence remains under the number
 
 ## TV-854
 
-Preparing 40 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/1f74906a5ab8f1787f30bb850d49c74eaca60a88) adds 40 drawings with 99 source citations. Queued for combined G5 review.
+
+- [app](18/app.png) · [comparison-1](18/comparison-1.png) · [comparison-2](18/comparison-2.png) · [comparison-3](18/comparison-3.png) · [dark-1](18/dark-1.png) · [dark-2](18/dark-2.png) · [dark-3](18/dark-3.png) · [detail](18/detail.png) · [map](18/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/10) cover 42 blind answers. The first reviewer matched 39 of 40 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/10/contact-sheet.png) has SHA-256 `f5f2dbe014fc86465903c8a144f79b3d9a2dde7b09b93796ff1ab125728557f6`. The preview uses 48,934 bytes plus a 929-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 599 keys and opens 83 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv854-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+The revised Sarazm icon keeps rear partitions visible. The view of Kuk uses a NASA satellite reference for its setting and a schematic study of field drains based on the cited text. At Kaesong the first two reviewers read the pavilion as a double roof. A continuous eave and open timber bays clarified the gate on attempt three. All 40 new illustrations passed G1–G4. JVM map and card previews show Kathmandu Valley, Batad, Ayutthaya and Huế. Revalidated all 17 earlier shards.
