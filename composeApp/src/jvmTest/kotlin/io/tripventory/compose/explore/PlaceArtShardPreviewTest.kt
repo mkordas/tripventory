@@ -31,6 +31,7 @@ import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.art.PlaceArtStore
 import io.tripventory.compose.explore.map.AtlasBasemap
 import io.tripventory.compose.explore.map.MapCameraState
+import io.tripventory.compose.explore.map.OneThread
 import io.tripventory.compose.explore.map.MapNodeLayer
 import io.tripventory.compose.explore.map.MapNodeMetadata
 import io.tripventory.compose.map.WorldMapData
@@ -43,7 +44,6 @@ import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.offline.OfflineOutbox
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
@@ -310,7 +310,8 @@ class PlaceArtShardPreviewTest {
                     latitude = point.lat, longitude = point.lon, visited = true, artKey = key,
                 )
         }
-        val scene = ImageComposeScene(size.width, size.height, Density(2f), coroutineContext = Dispatchers.Unconfined) {
+        val thread = OneThread()
+        val scene = ImageComposeScene(size.width, size.height, Density(2f), coroutineContext = thread) {
             TripventoryTheme {
                 CompositionLocalProvider(
                     LocalUiStrings provides UiStrings(UiLanguages.fromTag("pl")),
@@ -337,10 +338,15 @@ class PlaceArtShardPreviewTest {
         try {
             var frame = 0L
             fun capture(tag: String, name: String): SemanticsNode {
-                repeat(6) { scene.render(frame++ * 32_000_000L).close() }
-                val matched = assertNotNull(scene.semanticsOwners.firstNotNullOfOrNull {
-                    find(it.unmergedRootSemanticsNode, tag)
-                }, tag)
+                fun matching() = scene.semanticsOwners.firstNotNullOfOrNull { find(it.unmergedRootSemanticsNode, tag) }
+                // Drawings are decoded in the background, so the number of frames until they show is not fixed.
+                for (n in 0 until 400) {
+                    thread.run()
+                    scene.render(frame++ * 32_000_000L).close()
+                    if (n >= 5 && matching() != null) break
+                    if (n >= 5) Thread.sleep(5)
+                }
+                val matched = assertNotNull(matching(), tag)
                 System.getenv("TRIPVENTORY_EXPLORE_PREVIEW_DIR")?.takeIf { it.isNotBlank() }?.let { dir ->
                     scene.render(frame++ * 32_000_000L).use { image ->
                         File(dir).apply { mkdirs() }.resolve("$id-$name.png")
