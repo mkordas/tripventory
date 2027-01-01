@@ -3595,96 +3595,96 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/08`
 
 ### TV-853 - Draw UNESCO cultural and mixed miniatures, shard 09/26
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-09
-- **Evidence:** [TV-853](status/TV-853.md) · [6 new approved, 33 pending](../explore-art/campaign/17/approval-G5-01.json).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-09
+- **Evidence:** [TV-853](status/TV-853.md) · [Approved](../explore-art/campaign/17/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/09`.
 - **Accept:** every place of `unesco-cultural/09` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/09`
 
 ### TV-854 - Draw UNESCO cultural and mixed miniatures, shard 10/26
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-10
-- **Evidence:** [TV-854](status/TV-854.md) · [40 awaiting G5](../explore-art/campaign/README.md#tv-854).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-10
+- **Evidence:** [TV-854](status/TV-854.md) · [Approved](../explore-art/campaign/18/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/10`.
 - **Accept:** every place of `unesco-cultural/10` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/10`
 
 ### TV-855 - Draw UNESCO cultural and mixed miniatures, shard 11/26
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-11
-- **Evidence:** [TV-855](status/TV-855.md) · [39 awaiting G5](../explore-art/campaign/README.md#tv-855).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-11
+- **Evidence:** [TV-855](status/TV-855.md) · [Approved](../explore-art/campaign/19/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/11`.
 - **Accept:** every place of `unesco-cultural/11` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/11`
 
 ### TV-856 - Draw UNESCO cultural and mixed miniatures, shard 12/26
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-12
-- **Evidence:** [TV-856](status/TV-856.md) · [40 awaiting G5](../explore-art/campaign/README.md#tv-856).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-12
+- **Evidence:** [TV-856](status/TV-856.md) · [Approved](../explore-art/campaign/20/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/12`.
 - **Accept:** every place of `unesco-cultural/12` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/12`
 
 ### TV-857 - Draw UNESCO cultural and mixed miniatures, shard 13/26
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-13
-- **Evidence:** [TV-857](status/TV-857.md) · [38 awaiting G5](../explore-art/campaign/README.md#tv-857).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-13
+- **Evidence:** [TV-857](status/TV-857.md) · [Approved](../explore-art/campaign/21/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/13`.
 - **Accept:** every place of `unesco-cultural/13` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/13`
 
 ### TV-858 - Draw UNESCO cultural and mixed miniatures, shard 14/26
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-14
-- **Evidence:** [TV-858](status/TV-858.md) · [40 awaiting G5](../explore-art/campaign/README.md#tv-858).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-14
+- **Evidence:** [TV-858](status/TV-858.md) · [Approved](../explore-art/campaign/22/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/14`.
 - **Accept:** every place of `unesco-cultural/14` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/14`
 
 ### TV-859 - Draw UNESCO cultural and mixed miniatures, shard 15/26
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-15
-- **Evidence:** [TV-859](status/TV-859.md) · [39 awaiting G5](../explore-art/campaign/README.md#tv-859).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-15
+- **Evidence:** [TV-859](status/TV-859.md) · [Approved](../explore-art/campaign/23/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/15`.
 - **Accept:** every place of `unesco-cultural/15` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/15`
 
 ### TV-860 - Draw UNESCO cultural and mixed miniatures, shard 16/26
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-16
-- **Evidence:** [TV-860](status/TV-860.md) · [40 awaiting G5](../explore-art/campaign/README.md#tv-860).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-16
+- **Evidence:** [TV-860](status/TV-860.md) · [Approved](../explore-art/campaign/24/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/16`.
 - **Accept:** every place of `unesco-cultural/16` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/16`
 
 ### TV-861 - Draw UNESCO cultural and mixed miniatures, shard 17/26
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-17
-- **Evidence:** [TV-861](status/TV-861.md) · [39 awaiting G5](../explore-art/campaign/README.md#tv-861).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-17
+- **Evidence:** [TV-861](status/TV-861.md) · [Approved](../explore-art/campaign/25/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/17`.
 - **Accept:** every place of `unesco-cultural/17` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/17`
 
 ### TV-862 - Draw UNESCO cultural and mixed miniatures, shard 18/26
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-18
-- **Evidence:** [TV-862](status/TV-862.md) · [39 awaiting G5](../explore-art/campaign/README.md#tv-862).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-cultural/shard-18
+- **Evidence:** [TV-862](status/TV-862.md) · [Approved](../explore-art/campaign/26/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-cultural/18`.
 - **Accept:** every place of `unesco-cultural/18` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-cultural/18`
 
 ### TV-863 - Draw UNESCO natural miniatures, shard 01/6
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-01
-- **Evidence:** [TV-863](status/TV-863.md) · [38 awaiting G5](../explore-art/campaign/README.md#tv-863).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-01
+- **Evidence:** [TV-863](status/TV-863.md) · [Approved](../explore-art/campaign/27/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-natural/01`.
 - **Accept:** every place of `unesco-natural/01` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-natural/01`
 
 ### TV-864 - Draw UNESCO natural miniatures, shard 02/6
-**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-02
-- **Evidence:** [TV-864](status/TV-864.md) · [39 awaiting G5](../explore-art/campaign/README.md#tv-864).
+**IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-02
+- **Evidence:** [TV-864](status/TV-864.md) · [Approved](../explore-art/campaign/28/approval.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-natural/02`.
 - **Accept:** every place of `unesco-natural/02` is `REVIEWED` (G1–G4), contact sheet in each PR.
@@ -3692,14 +3692,15 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 
 ### TV-865 - Draw UNESCO natural miniatures, shard 03/6
 **IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-03
-- **Evidence:** [TV-865](status/TV-865.md) · [40 awaiting G5](../explore-art/campaign/README.md#tv-865).
+- **Evidence:** [TV-865](status/TV-865.md) · [16 approved, 24 pending](../explore-art/campaign/29/approval-G5-02.json).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-natural/03`.
 - **Accept:** every place of `unesco-natural/03` is `REVIEWED` (G1–G4), contact sheet in each PR.
 - **Verify:** `scripts/place-art.sh validate --shard unesco-natural/03`
 
 ### TV-866 - Draw UNESCO natural miniatures, shard 04/6
-**PLANNED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-04
+**IN_PROGRESS** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/unesco-natural/shard-04
+- **Evidence:** [TV-866](status/TV-866.md) · [Campaign](../explore-art/campaign/README.md#tv-866).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `unesco-natural/04`.
 - **Accept:** every place of `unesco-natural/04` is `REVIEWED` (G1–G4), contact sheet in each PR.
