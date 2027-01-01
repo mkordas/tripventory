@@ -599,10 +599,36 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Both prior failures clicked a stable semantic rectangle over a different
         // actual painted region. Scroll the real list, require the primary label
         // ink in the option, then make one physical click and prove the exact write.
-        val target = option.requirePaintedShelfAction(labelColor = 0x879CF3, scrollTowardShelf = 1.0)
+        fun painted() = option.requirePaintedShelfAction(labelColor = 0x879CF3, scrollTowardShelf = 1.0)
+        // The implicit move in mouse.click may flush Canvas/semantics reflow.
+        // Seat the pointer before the mutation and verify geometry again.
+        fun seatPointer(): PaintBounds {
+            repeat(3) {
+                val candidate = painted()
+                val x = candidate.x + candidate.width / 2.0
+                val y = candidate.y + candidate.height / 2.0
+                page.mouse().move(x, y)
+                val hovered = painted()
+                val current = requireNotNull(option.boundingBox())
+                if (kotlin.math.abs(hovered.x + hovered.width / 2.0 - x) < 1.0 &&
+                    kotlin.math.abs(hovered.y + hovered.height / 2.0 - y) < 1.0 &&
+                    kotlin.math.abs(current.x - hovered.x) < 1.0 &&
+                    kotlin.math.abs(current.y - hovered.y) < 1.0 &&
+                    kotlin.math.abs(current.width - hovered.width) < 1.0 &&
+                    kotlin.math.abs(current.height - hovered.height) < 1.0) {
+                    check(option.isEnabled() && option.innerText().contains(name))
+                    return hovered
+                }
+            }
+            error("Collection add moved after pointer seating; refusing to click a different painted control")
+        }
+        seatPointer()
         val response = page.waitForResponse(
             { it.request().method() == "PUT" && it.url().endsWith("/api/v1/collections/$collectionId/members/$id") },
-            { page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0) },
+            {
+                page.mouse().down()
+                page.mouse().up()
+            },
         )
         assertEquals(204, response.status(), "Adding the exact catalogue member must succeed")
         option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
