@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mont-saint-michel",
+  "placeSha256": "cfffd7f3528526f8c14ca3965f3d191fb58e1b660dc15127cd9868a71f85ac90",
+  "briefSha256": "1f190e2efed0275d32edde2684ec95761e100ca4ca1854309f205b3099c78d20",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "80-001",
+    "rationale": "Le Mont Saint-Michel et sa baie (80ter-001; pinned 80-001) — The entire fortified island rises from the flats within the main bay component."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg",
+      "title": "Mont-Saint-Michel vu du ciel.jpg",
+      "author": "Amaustan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mont-Saint-Michel vu du ciel.jpg — Amaustan, CC BY-SA 4.0",
+      "features": [
+        "pyramidal island crowned by a needle spire",
+        "stepped ramparts with projecting towers"
+      ],
+      "representativeComponent": "Le Mont Saint-Michel et sa baie (80ter-001; pinned 80-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "80-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mont_Saint_Michel_Normandy.jpg",
+      "title": "Mont Saint Michel Normandy.jpg",
+      "author": "Yogab",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mont Saint Michel Normandy.jpg — Yogab, CC BY-SA 4.0",
+      "features": [
+        "pyramidal island crowned by a needle spire",
+        "stepped ramparts with projecting towers",
+        "shallow tidal channels"
+      ],
+      "representativeComponent": "Le Mont Saint-Michel et sa baie (80ter-001; pinned 80-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "80-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mont_St_Michel_%2B_Jet%C3%A9e_par_Mar%C3%A9e_haute.JPG",
+      "title": "Mont St Michel + Jetée par Marée haute.JPG",
+      "author": "Mathias Neveling",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mont St Michel + Jetée par Marée haute.JPG — Mathias Neveling, CC BY-SA 4.0",
+      "features": [
+        "pyramidal island crowned by a needle spire",
+        "shallow tidal channels"
+      ],
+      "representativeComponent": "Le Mont Saint-Michel et sa baie (80ter-001; pinned 80-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "80-001"
+    }
+  ]
+}
