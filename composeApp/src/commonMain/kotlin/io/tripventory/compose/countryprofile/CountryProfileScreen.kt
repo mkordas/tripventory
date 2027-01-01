@@ -106,7 +106,7 @@ internal fun CountryProfileScreen(
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
 
-    val mobile = remember(api, accountNamespace, countryKey, readCache) { MobileState(readCache) }
+    val mobile = remember(api, accountNamespace, countryKey, readCache) { MobileState(readCache, api) }
     LoadRoamingRules(mobile, readCache)
     var profile by remember(api, accountNamespace, countryKey) { mutableStateOf<CountryProfileDto?>(null) }
     var traveller by remember(api, legacyCurrency) { mutableStateOf(TravellerSettingsDto().migrateLegacyCurrency(legacyCurrency)) }

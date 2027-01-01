@@ -11,6 +11,47 @@ import java.time.ZoneOffset
 /** End-to-end Web verification for the interactive Country Profile (`#/country/<key>`). */
 class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
+    @Tag("mobile")
+    fun `Saba requires explicit product evidence and a compatible device`() = withFailureArtifact {
+        val reads = java.util.concurrent.atomic.AtomicInteger()
+        page.route("**/api/v1/countries/mobile-offers*") { route ->
+            reads.incrementAndGet()
+            val until = java.time.Instant.now().epochSecond + 3600
+            fun offer(key: String, partner: String) = """
+                {"partner":"$partner","sku":"TEST-$key","destinations":["$key"],
+                 "url":"https://supplier.example/TEST-$key","gb":3,"days":7,"hotspot":true,
+                 "priceMinor":1234,"currency":"PLN","decimals":2,"priceUntil":$until,
+                 "linkUntil":$until,"coverageUntil":$until,"availableUntil":$until}
+            """.trimIndent()
+            route.fulfill(Route.FulfillOptions().setContentType("application/json")
+                .setBody("[" + offer("BONAIRE", "MOBIMATTER") + "," + offer("SABA", "AIRALO") + "]"))
+        }
+        page.navigate("$webBaseUrl/#/country/SABA")
+        fun tap(tag: String) {
+            val control = page.locator("#cp-mobile$tag")
+            control.scrollComposeIntoView(bottomInset = 88.0)
+            control.clickCompose(requireWholeBounds = true)
+        }
+        tap("")
+        tap("-pl")
+        tap("-esim-no")
+        assertThat(page.locator("#cp-mobile-compare")).hasCount(0)
+        tap("-esim-yes")
+        check(reads.get() == 0)
+        tap("-compare")
+        val cta = page.locator("#cp-mobile-open-AIRALO")
+        cta.scrollComposeIntoView(bottomInset = 96.0)
+        assertThat(cta).containsText("Airalo")
+        assertThat(page.locator("#cp-mobile-open-MOBIMATTER")).hasCount(0)
+        assertThat(page.locator("#cp-mobile-details")).containsText("12.34 PLN")
+        check(reads.get() == 1)
+        captureEvidence("country-profile-mobile-saba-phone")
+        tap("-gb-5")
+        assertThat(cta).hasCount(0)
+        check(reads.get() == 1)
+    }
+
+    @Test
     @Tag("smoke")
     @Tag("mobile")
     fun `country profile opens directly on phone, switches tabs, toggles checklist and opens landing view`() = withFailureArtifact {
