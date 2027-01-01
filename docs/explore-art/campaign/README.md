@@ -6,7 +6,7 @@ The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Vali
 
 From TV-842 onward the owner wants specific places only. Exclude whole countries and territories from future drawings. The six exclusions listed in [state](state.json) remain in the canonical registry without new artwork. The production queue covers 1,468 subjects. Keep prior decisions including Greenland. Individual islands and UNESCO properties remain eligible when the subject is a distinct place.
 
-From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each shard and record G1–G4 separately. Existing approvals do not count towards the interval. Use the ordered [review queue](state.json) and its evidence commits to identify the exact pending versions. A change of review cadence is not approval.
+G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new drawings or at catalogue end. Finish each shard and record G1–G4 separately. Existing approvals do not count towards the interval. Use the ordered [review queue](state.json) and its evidence commits to identify the exact pending versions. A change of review cadence is not approval.
 
 | Order | Ticket | Shard | Total | Drawn | Validated | Reviewed | Owner approval | Status |
 |---:|---|---|---:|---:|---:|---:|---:|---|
@@ -19,15 +19,15 @@ From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each 
 | 07 | TV-843 | non-unesco/07 | 26 | 26 | 26 | 26 | 26 | [Approved](07/approval.json) · [Ticket](../../implementation/status/TV-843.md) |
 | 08 | TV-844 | non-unesco/08 | 22 | 22 | 22 | 22 | 22 | [Approved](08/approval.json) · [Ticket](../../implementation/status/TV-844.md) |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 39 | 39 | 39 | 39 | [Approved](09/approval.json) · [Ticket](../../implementation/status/TV-845.md) |
-| 10 | TV-846 | unesco-cultural/02 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-846.md) |
-| 11 | TV-847 | unesco-cultural/03 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-847.md) |
-| 12 | TV-848 | unesco-cultural/04 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-848.md) |
-| 13 | TV-849 | unesco-cultural/05 | 39 | 39 | 39 | 39 | 1 | [Awaiting owner review](../../implementation/status/TV-849.md) |
-| 14 | TV-850 | unesco-cultural/06 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-850.md) |
-| 15 | TV-851 | unesco-cultural/07 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-851.md) |
-| 16 | TV-852 | unesco-cultural/08 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-852.md) |
-| 17 | TV-853 | unesco-cultural/09 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-853.md) |
-| 18 | TV-854 | unesco-cultural/10 | 40 | 0 | 0 | 0 | 0 | Pending |
+| 10 | TV-846 | unesco-cultural/02 | 40 | 40 | 40 | 40 | 40 | [Approved](10/approval.json) · [Ticket](../../implementation/status/TV-846.md) |
+| 11 | TV-847 | unesco-cultural/03 | 40 | 40 | 40 | 40 | 40 | [Approved](11/approval.json) · [Ticket](../../implementation/status/TV-847.md) |
+| 12 | TV-848 | unesco-cultural/04 | 40 | 40 | 40 | 40 | 40 | [Approved](12/approval.json) · [Ticket](../../implementation/status/TV-848.md) |
+| 13 | TV-849 | unesco-cultural/05 | 39 | 39 | 39 | 39 | 39 | [Approved](13/approval.json) · [Ticket](../../implementation/status/TV-849.md) |
+| 14 | TV-850 | unesco-cultural/06 | 40 | 40 | 40 | 40 | 40 | [Approved](14/approval.json) · [Ticket](../../implementation/status/TV-850.md) |
+| 15 | TV-851 | unesco-cultural/07 | 40 | 40 | 40 | 40 | 40 | [Approved](15/approval.json) · [Ticket](../../implementation/status/TV-851.md) |
+| 16 | TV-852 | unesco-cultural/08 | 40 | 40 | 40 | 40 | 40 | [Approved](16/approval.json) · [Ticket](../../implementation/status/TV-852.md) |
+| 17 | TV-853 | unesco-cultural/09 | 40 | 40 | 40 | 40 | 7 | [6 new approved, 33 pending](17/approval-G5-01.json) · [Ticket](../../implementation/status/TV-853.md) |
+| 18 | TV-854 | unesco-cultural/10 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-854.md) |
 | 19 | TV-855 | unesco-cultural/11 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 20 | TV-856 | unesco-cultural/12 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 21 | TV-857 | unesco-cultural/13 | 40 | 2 | 2 | 2 | 2 | Pending |
@@ -239,11 +239,11 @@ JVM Compose preview review, fixture data and in-memory pack.
 | Mapungubwe | Pass, gold rhino stands out | Pass, horn and tail visible against dark background |
 | Djémila | Pass, single arch remains legible | Pass, hillside shows through the opening |
 
-Queued for the next combined G5 review. No owner decision recorded.
+[Owner approval](10/approval.json) covers 40 new drawings.
 
 ## TV-847
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/0606aeea8542859bcc8021729246f263cbaf3ca2) adds 39 drawings with 98 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/0606aeea8542859bcc8021729246f263cbaf3ca2) adds 39 drawings with 98 source citations. [Owner approval](11/approval.json) covers 39 new drawings.
 
 - [app](11/app.png) · [comparison-1](11/comparison-1.png) · [comparison-2](11/comparison-2.png) · [comparison-3](11/comparison-3.png) · [dark-1](11/dark-1.png) · [dark-2](11/dark-2.png) · [dark-3](11/dark-3.png) · [detail](11/detail.png) · [map](11/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/03) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
@@ -256,7 +256,7 @@ The JVM map and detail screenshots show the arches at Timgad, the spiral at Sama
 
 ## TV-848
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/5031792fba8089cf24845e0917b13a174f1de031) adds 40 drawings with 98 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/5031792fba8089cf24845e0917b13a174f1de031) adds 40 drawings with 98 source citations. [Owner approval](12/approval.json) covers 40 new drawings.
 
 - [app](12/app.png) · [comparison-1](12/comparison-1.png) · [comparison-2](12/comparison-2.png) · [comparison-3](12/comparison-3.png) · [dark-1](12/dark-1.png) · [dark-2](12/dark-2.png) · [dark-3](12/dark-3.png) · [detail](12/detail.png) · [map](12/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/04) cover 40 blind answers. The first reviewer matched 40 of 40 new icons.
@@ -269,7 +269,7 @@ In the JVM captures the Bahla towers, Hegra façade, Bosra stage and blue door o
 
 ## TV-849
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/ac6936cd0bdab75f02e9ff61ae1ff893b78997fe) adds 38 drawings with 89 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/ac6936cd0bdab75f02e9ff61ae1ff893b78997fe) adds 38 drawings with 89 source citations. [Owner approval](13/approval.json) covers 38 new drawings.
 
 - [app](13/app.png) · [comparison-1](13/comparison-1.png) · [comparison-2](13/comparison-2.png) · [comparison-3](13/comparison-3.png) · [dark-1](13/dark-1.png) · [dark-2](13/dark-2.png) · [dark-3](13/dark-3.png) · [detail](13/detail.png) · [map](13/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/05) cover 40 blind answers. The first reviewer matched 37 of 38 new icons.
@@ -282,7 +282,7 @@ The JVM map and detail views show Shibam’s tower houses, the Jam minaret in it
 
 ## TV-850
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/1e38f555faa4046550d4118c6091b2c2862b2340) adds 39 drawings with 99 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/1e38f555faa4046550d4118c6091b2c2862b2340) adds 39 drawings with 99 source citations. [Owner approval](14/approval.json) covers 39 new drawings.
 
 - [app](14/app.png) · [comparison-1](14/comparison-1.png) · [comparison-2](14/comparison-2.png) · [comparison-3](14/comparison-3.png) · [dark-1](14/dark-1.png) · [dark-2](14/dark-2.png) · [dark-3](14/dark-3.png) · [detail](14/detail.png) · [map](14/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/06) cover 42 blind answers. The first reviewer matched 37 of 39 new icons.
@@ -295,7 +295,7 @@ The JVM map markers and corresponding cards show the Temple of Heaven, the Great
 
 ## TV-851
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/2347d23d4039779d347c6ca9f9dac9c106ba5e40) adds 39 drawings with 95 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/2347d23d4039779d347c6ca9f9dac9c106ba5e40) adds 39 drawings with 95 source citations. [Owner approval](15/approval.json) covers 39 new drawings.
 
 - [app](15/app.png) · [comparison-1](15/comparison-1.png) · [comparison-2](15/comparison-2.png) · [comparison-3](15/comparison-3.png) · [dark-1](15/dark-1.png) · [dark-2](15/dark-2.png) · [dark-3](15/dark-3.png) · [detail](15/detail.png) · [map](15/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/07) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
@@ -308,7 +308,7 @@ The JVM map markers and corresponding cards show Hampi’s stone chariot, Qutb M
 
 ## TV-852
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/f0641d9b3361ca00af6abc2bdb42bbe76e6c9221) adds 39 drawings with 98 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/f0641d9b3361ca00af6abc2bdb42bbe76e6c9221) adds 39 drawings with 98 source citations. [Owner approval](16/approval.json) covers 39 new drawings.
 
 - [app](16/app.png) · [comparison-1](16/comparison-1.png) · [comparison-2](16/comparison-2.png) · [comparison-3](16/comparison-3.png) · [dark-1](16/dark-1.png) · [dark-2](16/dark-2.png) · [dark-3](16/dark-3.png) · [detail](16/detail.png) · [map](16/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/08) cover 40 blind answers. The first reviewer matched 38 of 39 new icons.
@@ -319,7 +319,7 @@ Preserved the approved Mount Fuji illustration. Restored rolling and wooded hill
 
 ## TV-853
 
-[Revision 1](https://github.com/mkordas/tripventory/commit/497d33762ed446473990bf484dfd547e60424f08) adds 39 drawings with 87 source citations. Queued for combined G5 review.
+[Revision 1](https://github.com/mkordas/tripventory/commit/497d33762ed446473990bf484dfd547e60424f08) adds 39 drawings with 87 source citations. [Owner approval](17/approval-G5-01.json) covers 6 new drawings. The remaining 33 await G5-02.
 
 - [app](17/app.png) · [comparison-1](17/comparison-1.png) · [comparison-2](17/comparison-2.png) · [comparison-3](17/comparison-3.png) · [dark-1](17/dark-1.png) · [dark-2](17/dark-2.png) · [dark-3](17/dark-3.png) · [detail](17/detail.png) · [map](17/map.png)
 - [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/09) cover 45 blind answers. The first reviewer matched 35 of 39 new icons.
@@ -330,6 +330,10 @@ Preserved the approved Angkor Wat. Independent G4 reviewers identified Namhansan
 
 ## G5-01
 
-[Owner decision 01](G5-01.tsv) covers exactly 280 new drawings from TV-846 through TV-853 position 07 inclusive. Golden works are excluded. TV-853 was drawn and technically reviewed as a whole. Its remaining 33 drawings are queued for the next decision. Keep them pending if the owner accepts G5-01. Use the SHA-256 values and evidence commits in the manifest when recording approval.
+[Owner decision 01](G5-01.tsv) covers exactly 280 new drawings from TV-846 through TV-853 position 07 inclusive. Golden works are excluded. TV-853 was drawn and technically reviewed as a whole. Its remaining 33 drawings are queued for the next decision. The owner accepted these 280 exact versions at 645db2b039de1cd4f5ef77916252db110c4dd197. The 33 pending drawings start G5-02, leaving 447 new drawings to prepare.
 
 Publication of TV-850 onward is pending. Local evidence remains under the numbered directories in this campaign. No merge or release authorization is implied.
+
+## TV-854
+
+Preparing 40 new drawings.
