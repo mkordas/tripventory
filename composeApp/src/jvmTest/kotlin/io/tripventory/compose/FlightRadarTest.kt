@@ -57,7 +57,7 @@ class FlightRadarTest {
     }
 
     @Test fun serverExpiryWithUnchangedObservationRemovesPrivateProjection() {
-        val flight = SavedFlightOption("test", "ZZ102", "MXP – KRK", "PLANNED")
+        val flight = SavedFlightOption("test", "ZZ102", "MXP – KRK", "PLANNED", departureZone = "Europe/Rome", arrivalZone = "Europe/Warsaw")
         val session = FlightPulseSession(listOf(flight))
         val data = FlightDetailTimesDto(segmentVersion = flight.rowVersion, registration = "SYN-TH",
             receivedAtUtc = "2030-01-03T17:34:00Z", assignmentRevision = 3)
