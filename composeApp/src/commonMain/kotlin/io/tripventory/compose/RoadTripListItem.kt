@@ -34,7 +34,7 @@ import io.tripventory.shared.domain.TravelMode
 
 /** One saved trip: mode badge, name, mode and dates, countries and distance. Kept as compact as the flight list. */
 @Composable
-internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit, locallyRecording: Boolean = false) {
     val mode = TravelMode.fromApi(trip.travelMode)
     val isGps = trip.captureMode == "GPS_RECORDING"
     val name = roadTripDisplayName(trip, strings)
@@ -75,7 +75,7 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () 
                         Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (wide) distance()
-                    if (trip.status == "RECORDING") RecordingPill(strings)
+                    if (isGps && locallyRecording) RecordingPill(strings)
                     TripMoreMenu("road-trip-options-${trip.id}", name) { close ->
                         if (!isGps) DropdownMenuItem(text = { Text(strings.text(UiText.EDIT)) },
                             leadingIcon = { TripGlyph(TripArt.Edit) }, onClick = { close(); onEdit() },
@@ -103,9 +103,10 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () 
                             maxLines = if (trip.firstTimeCountries.isEmpty()) 2 else Int.MAX_VALUE,
                             trailingContent = { if (flowFreshDistance) distance() })
                     }
-                } else if (isGps) {
+                }
+                if (isGps) {
                     Text(strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("road-trip-points-${trip.id}"))
                 }
                 if (!wide && !flowFreshDistance && (!useFlags || trip.countriesVisited.isEmpty())) distance()
             }
@@ -115,7 +116,7 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () 
 
 @Composable
 private fun RecordingPill(strings: UiStrings) {
-    Surface(shape = RoundedCornerShape(50), color = Color(0xFFFBDADA), contentColor = Color(0xFF7F1D1D)) {
+    Surface(shape = RoundedCornerShape(50), color = Color(0xFFFBDADA), contentColor = Color(0xFF7F1D1D), modifier = Modifier.testTag("road-trip-recording-pill")) {
         Text(strings.text(UiText.PILL_RECORDING).uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
     }
 }

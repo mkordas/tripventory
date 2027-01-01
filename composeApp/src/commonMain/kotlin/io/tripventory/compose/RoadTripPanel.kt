@@ -648,8 +648,8 @@ fun RoadTripPanel(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
                         Icon(
-                            if (activeRecordingId != null) TripventoryIcons.FiberManualRecord else TripventoryIcons.MyLocation, contentDescription = null,
-                            tint = if (activeRecordingId != null) Color(0xFFFFB4AB) else MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp)
+                            if (capture.running) TripventoryIcons.FiberManualRecord else TripventoryIcons.MyLocation, contentDescription = null,
+                            tint = if (capture.running) Color(0xFFFFB4AB) else MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp)
                         )
                     }
                     Text(strings.text(UiText.RECORD_CURRENT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -1009,7 +1009,8 @@ fun RoadTripPanel(
                         if (trip.id in pendingDeletes) {
                             RoadTripUndoRow(strings) { undoDelete(trip.id) }
                         } else {
-                            RoadTripListItem(trip, strings, onOpen = { onOpenTrip(trip.id) }, onEdit = { startEditing(trip) }, onDelete = { requestDelete(trip) })
+                            RoadTripListItem(trip, strings, onOpen = { onOpenTrip(trip.id) }, onEdit = { startEditing(trip) }, onDelete = { requestDelete(trip) },
+                                locallyRecording = capture?.running == true && recording?.id == trip.id)
                         }
                     }
                 }

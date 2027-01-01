@@ -14,6 +14,10 @@ on:
         description: Publish whole world to the approved GCS bucket (paid)
         type: boolean
         default: false
+      diagnose_only:
+        description: Diagnose dedicated WIF claim matches only (no cloud exchange, draws or uploads)
+        type: boolean
+        default: false
       bucket_verified:
         description: Confirm actual bucket project, region, Standard, IAM/PAP, CORS, retention and billing were verified externally
         type: boolean
@@ -27,8 +31,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  oidc-diagnosis:
+    if: inputs.diagnose_only && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    environment: map-tiles
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 5
+    env:
+      PUBLISH: ${{ inputs.publish }}
+      BUCKET_VERIFIED: ${{ inputs.bucket_verified }}
+      COUNTRIES: ${{ inputs.countries }}
+      MAP_TILES_WIF_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+    steps:
+      - name: Require diagnosis alone
+        run: |
+          set -euo pipefail
+          [[ "$PUBLISH" == false && "$BUCKET_VERIFIED" == false && -z "$COUNTRIES" ]]
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Compare exact public claim predicates without logging credentials
+        run: python3 scripts/map-tiles/check_oidc_claims.py
+
   publication-preflight:
-    if: inputs.publish && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    if: ${{ !inputs.diagnose_only && inputs.publish && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
     environment: map-tiles
     runs-on: ubuntu-24.04
     permissions:
@@ -62,7 +90,7 @@ jobs:
 
   draw:
     needs: publication-preflight
-    if: always() && !cancelled() && ((inputs.publish && needs.publication-preflight.result == 'success') || (!inputs.publish && needs.publication-preflight.result == 'skipped')) && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    if: always() && !cancelled() && !inputs.diagnose_only && ((inputs.publish && needs.publication-preflight.result == 'success') || (!inputs.publish && needs.publication-preflight.result == 'skipped')) && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
     environment: map-tiles
     runs-on: ubuntu-24.04
     permissions:
@@ -141,7 +169,7 @@ jobs:
 
   index:
     needs: draw
-    if: ${{ !cancelled() && needs.draw.result == 'success' }}
+    if: ${{ !cancelled() && !inputs.diagnose_only && needs.draw.result == 'success' }}
     environment: map-tiles
     runs-on: ubuntu-24.04
     timeout-minutes: 10

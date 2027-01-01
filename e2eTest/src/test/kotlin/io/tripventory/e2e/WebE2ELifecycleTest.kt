@@ -32,6 +32,18 @@ class WebE2ELifecycleTest {
         assertFalse(isSupersededApiRead("POST", "https://fixture.invalid/api/v1/visits", "net::ERR_ABORTED"))
         assertFalse(isSupersededApiRead("POST", "$progress/extra", "net::ERR_ABORTED"))
         assertFalse(isSupersededApiRead("DELETE", progress, "net::ERR_ABORTED"))
+        // CollectionController POST /evidence only queries MemberEvidenceService.explainMembers
+        // in a read-only transaction. Changing or leaving the visible set may supersede this read.
+        val evidence = "https://fixture.invalid/api/v1/collections/evidence"
+        assertTrue(isSupersededApiRead("POST", evidence, "net::ERR_ABORTED"))
+        assertTrue(isSupersededApiRead("POST", evidence, "Load request cancelled"))
+        assertFalse(isSupersededApiRead("POST", evidence, "net::ERR_CONNECTION_RESET"))
+        assertFalse(isSupersededApiRead("POST", evidence, "net::ERR_INTERNET_DISCONNECTED"))
+        assertFalse(isSupersededApiRead("POST", "$evidence/extra", "net::ERR_ABORTED"))
+        assertFalse(isSupersededApiRead("POST", "https://fixture.invalid/api/v1/collections", "net::ERR_ABORTED"))
+        assertFalse(isSupersededApiRead("PUT", evidence, "net::ERR_ABORTED"))
+        assertFalse(isSupersededApiRead("PATCH", evidence, "net::ERR_ABORTED"))
+        assertFalse(isSupersededApiRead("DELETE", evidence, "net::ERR_ABORTED"))
         val impact = "https://fixture.invalid/api/v1/achievements/place-impact"
         assertTrue(isSupersededApiRead("POST", impact, "net::ERR_ABORTED"))
         assertTrue(isSupersededApiRead("POST", impact, "Load request cancelled"))

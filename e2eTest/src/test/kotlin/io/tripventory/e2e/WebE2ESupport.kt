@@ -33,7 +33,8 @@ internal fun isSupersededApiRead(method: String, url: String, failure: String?):
     val cancelled = failure == "net::ERR_ABORTED" || failure == "Load request cancelled"
     if (!cancelled) return false
     return method == "GET" || (method == "POST" && URI.create(url).path in setOf(
-        "/api/v1/collections/progress", "/api/v1/achievements/place-impact", "/api/v1/flights/country-impact",
+        "/api/v1/collections/progress", "/api/v1/collections/evidence",
+        "/api/v1/achievements/place-impact", "/api/v1/flights/country-impact",
     ))
 }
 
