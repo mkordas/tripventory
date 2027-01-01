@@ -48,7 +48,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 36 | TV-875 | unesco-cultural/22 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-875.md) |
 | 37 | TV-876 | unesco-cultural/23 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-876.md) |
 | 38 | TV-877 | unesco-cultural/24 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-877.md) |
-| 39 | TV-878 | unesco-cultural/25 | 39 | 0 | 0 | 0 | 0 | Pending |
+| 39 | TV-878 | unesco-cultural/25 | 39 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-878.md) |
 | 40 | TV-879 | unesco-cultural/26 | 39 | 1 | 1 | 1 | 1 | Pending |
 
 TV-901 remains open until all 40 shards pass the final audit. At G5-02 preparation, TV-817 PRs #1261 and #1267 had merged and #1268 remained open. The ledger’s publication flag refers to release packaging. The draft PR is the review channel. Preserve the approved release pack until the publication gate passes.
@@ -572,3 +572,7 @@ The diagonal Pueblo Bonito plan separates Chaco from other stepped terraces. The
 - 73 JVM tests passed. The preview resolves 1390 keys and opens 163 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv877-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Cerro Rico’s summit notch and the dark Corcovado pedestal passed repeat inspection. G4 first identified St Peter’s Basilica instead of the Vatican City UNESCO listing. A new aerial view of St Peter’s Square, framed by the colonnades around the obelisk and both fountains, passed independent factual and blind motif reviews. The first attempt remains in the history. Two overlapping Gradle writers conflicted on binary test output. The isolated rerun passed. Reviewed JVM markers and details for Cueva de las Manos, Tiwanaku, Brasília and Rapa Nui. All 37 earlier shards passed.
+
+## TV-878
+
+Preparing 39 new drawings.
