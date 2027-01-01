@@ -52,6 +52,8 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -166,7 +168,104 @@ class FingerprintScreenTest {
     @Test
     fun aFailureOffersAnotherTryAndASavedCopySaysHowOldItIs() {
         panel(390, 600, error = ApiCallException(503, "later")) { until("travel-fingerprint-failed"); click("travel-fingerprint-retry"); assertEquals(1, host.reloads) }
-        panel(390, 900, before = history(41), error = ApiCallException(503, "later")) { until("travel-fingerprint-summary") }
+        panel(390, 900, before = history(41), error = ApiCallException(503, "later")) {
+            until("travel-fingerprint-summary")
+            until("travel-fingerprint-copy-note")
+            assertNotNull(host.savedCopyFrom)
+        }
+    }
+
+    @Test
+    fun liveArtworkBecomesAnHonestlyDatedCopyWhenDisconnectedAndFreshAgainOnReconnect() = panel(
+        390, 900, history(41), full = true,
+    ) {
+        until("travel-fingerprint-canvas")
+        val previous = assertNotNull(host.piece)
+        assertNull(host.savedCopyFrom)
+        runBlocking {
+            assertFalse(host.load(api { error("Offline must not call the server") }, true))
+        }
+        val stamp = assertNotNull(host.savedCopyFrom)
+        assertSame(previous, host.piece)
+        until("travel-fingerprint-copy-note")
+        runBlocking {
+            assertFalse(host.load(api { throw ApiCallException(503, "synthetic unavailable") }, false))
+        }
+        assertEquals(stamp, host.savedCopyFrom)
+        assertSame(previous, host.piece)
+        runBlocking {
+            assertTrue(host.load(api { history(41) }, false))
+        }
+        assertNull(host.savedCopyFrom)
+        assertSame(previous, host.piece, "Identical confirmed history must not flash a blank artwork")
+        untilGone("travel-fingerprint-copy-note")
+    }
+
+    @Test
+    fun confirmedRemovalRetiresTheOldArtworkAndShareBeforeRebuilding() = panel(
+        390, 844, history(41), full = true,
+    ) {
+        until("travel-fingerprint-canvas")
+        val old = assertNotNull(host.piece)
+        click("travel-fingerprint-share")
+        until("travel-fingerprint-share-preview")
+        runBlocking { assertTrue(host.load(api { history(0) }, false)) }
+        assertNull(host.piece)
+        assertFalse(host.canExport(old))
+        untilGone("travel-fingerprint-share-preview")
+        untilGone("travel-fingerprint-canvas")
+        until("travel-fingerprint-empty")
+        assertEquals(0, host.source?.countries?.size)
+        runBlocking { assertTrue(host.load(api { history(40) }, false)) }
+        assertNull(host.piece, "No earlier piece can stand in for changed private facts")
+        runBlocking { host.build(UiStrings(UiLanguages.fromTag("en"))) }
+        assertEquals(40, host.piece?.size)
+        until("travel-fingerprint-canvas")
+    }
+
+    @Test
+    fun removedHistoryCannotRenderDuringDelayedLedgerReceipt() = runBlocking {
+        val storage = object : io.tripventory.shared.offline.OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var block = false
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                if (block) { entered.complete(Unit); release.await() }
+            }
+        }
+        val host = TravelFingerprintHost(OfflineReadCache(storage, "removed-history"))
+        assertTrue(host.load(api { history(41) }, false))
+        host.build(UiStrings(UiLanguages.fromTag("en")))
+        val previous = assertNotNull(host.piece)
+        storage.block = true
+        val refresh = async { host.load(api { history(0) }, false) }
+        storage.entered.await()
+        assertNull(host.source)
+        assertNull(host.piece, "The old countries are retired before any receipt suspends")
+        assertFalse(host.canExport(previous))
+        storage.release.complete(Unit)
+        assertTrue(refresh.await())
+        assertEquals(0, host.source?.countries?.size)
+    }
+
+    @Test
+    fun hidingTheOverviewWithdrawsAnExistingOfferButKeepsItsUnseenReveal() = runBlocking {
+        val host = TravelFingerprintHost(OfflineReadCache(MapSettings(), "hidden-overview"))
+        val grown = history(41)
+        assertTrue(host.load(api { grown.copy(countries = grown.countries.dropLast(1)) }, false))
+        assertTrue(host.load(api { grown }, false))
+        val news = assertNotNull(host.news)
+        assertEquals(news, host.offer)
+        host.watchNews(false)
+        assertNull(host.offer)
+        assertEquals(news, host.news, "Hiding the section is not a receipt for viewing the reveal")
+        host.watchNews(true)
+        assertNull(host.offer, "Do not replay a previously withdrawn notification")
+        assertEquals(news, host.news)
     }
 
     @Test

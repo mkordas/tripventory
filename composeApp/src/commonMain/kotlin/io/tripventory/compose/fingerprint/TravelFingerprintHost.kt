@@ -46,7 +46,9 @@ internal class TravelFingerprintHost(
     private var pieceValue: TravelFingerprint? by mutableStateOf(null)
     private var authorizedStamp: PrivateReadRevocations? by mutableStateOf(null)
     val source: TravelFingerprintDto? get() = sourceValue.takeIf { payloadCurrent() }
-    val piece: TravelFingerprint? get() = pieceValue.takeIf { payloadCurrent() }
+    // A previous piece may contain a removed country or corrected private dates. A
+    // fresh authoritative response retires it immediately, not after geometry rebuild.
+    val piece: TravelFingerprint? get() = pieceValue?.takeIf { payloadCurrent() && it.source === sourceValue }
     var loading by mutableStateOf(true)
         private set
     var failed by mutableStateOf(false)
@@ -54,6 +56,7 @@ internal class TravelFingerprintHost(
     /** Set while an older copy is on screen. */
     var savedCopyFrom: String? by mutableStateOf(null)
         private set
+    private var sourceFetchedAt: String? = null
     /** An older server that does not know the fingerprint: then there is nothing to show and nothing to explain. */
     var unsupported by mutableStateOf(false)
         private set
@@ -62,7 +65,8 @@ internal class TravelFingerprintHost(
     val news: FingerprintNews? get() = newsValue.takeIf { payloadCurrent() }
     /** News of this session that a small bar may offer anywhere in the app; it is offered once and taken back when the news are shown. */
     private var offerValue: FingerprintNews? by mutableStateOf(null)
-    val offer: FingerprintNews? get() = offerValue.takeIf { payloadCurrent() }
+    private var offersEnabled by mutableStateOf(true)
+    val offer: FingerprintNews? get() = offerValue.takeIf { offersEnabled && payloadCurrent() }
     /** Shown news stay on screen until the person leaves, and can be watched again. */
     private var latestValue: FingerprintNews? by mutableStateOf(null)
     val latest: FingerprintNews? get() = latestValue.takeIf { payloadCurrent() }
@@ -91,6 +95,11 @@ internal class TravelFingerprintHost(
 
     fun withdrawOffer() { offerValue = null }
 
+    fun watchNews(enabled: Boolean) {
+        offersEnabled = enabled
+        if (!enabled) withdrawOffer()
+    }
+
     fun replay() {
         val shown = latest ?: return
         piece?.performance(shown)?.let(view::perform)
@@ -117,7 +126,7 @@ internal class TravelFingerprintHost(
     fun clear() {
         authorizedStamp = null
         sourceValue = null; pieceValue = null; newsValue = null; offerValue = null; latestValue = null
-        savedCopyFrom = null; loading = false; failed = true; unsupported = false
+        sourceFetchedAt = null; savedCopyFrom = null; loading = false; failed = true; unsupported = false
         view.focusOn(-1); view.seek(1f); view.reset()
     }
 
@@ -125,8 +134,9 @@ internal class TravelFingerprintHost(
         if (authorizedStamp != null && !payloadCurrent()) clear()
     }
 
-    suspend fun load(api: TravelDataApi, disconnected: Boolean) {
-        if (!ownerCurrent()) { clear(); return }
+    /** True only when this observation received and published fresh authorized history. */
+    suspend fun load(api: TravelDataApi, disconnected: Boolean): Boolean {
+        if (!ownerCurrent()) { clear(); return false }
         val initial = cache.privateReadRevocations.value
         if (!payloadCurrent(initial)) clear()
         // Never attach a newer authorization stamp to an older unversioned copy after a refusal or erasure.
@@ -135,11 +145,16 @@ internal class TravelFingerprintHost(
             if (cached != null && ownerCurrent() && initial.currentFor(cache.privateReadRevocations.value, key) && !cache.privateReadDenied(key)) {
                 authorizedStamp = initial
                 sourceValue = cached.result
+                sourceFetchedAt = cached.fetchedAt
                 savedCopyFrom = cached.fetchedAt
             }
         }
         failed = false
-        if (disconnected) { loading = false; failed = source == null; return }
+        if (disconnected) {
+            savedCopyFrom = sourceFetchedAt.takeIf { source != null }
+            loading = false; failed = source == null
+            return false
+        }
         loading = true
         val attempt = cache.beginPrivateRead(key)
         fun current() = ownerCurrent() && cache.currentPrivateRead(key, attempt) && initial.currentFor(cache.privateReadRevocations.value, key)
@@ -152,38 +167,51 @@ internal class TravelFingerprintHost(
             }
             currentCoroutineContext().ensureActive()
             if (cache.privateReadDenied(key)) clear()
-            return
+            return false
         }
         currentCoroutineContext().ensureActive()
-        if (!current()) return
+        if (!current()) return false
         val fresh = response.getOrNull()
         if (fresh != null) {
+            // The server has already disproved the old representation. Hide it before
+            // the source/ledger receipt can suspend, including from an in-flight export.
+            // Retain pieceValue privately only to restore a still-present selection.
+            if (sourceValue != fresh) {
+                sourceValue = null
+                sourceFetchedAt = null
+                savedCopyFrom = null
+            }
             val payload = TravelFingerprintCacheDto(Clock.System.now().toString(), fresh)
             if (!cache.grantTravelFingerprint(attempt, payload, ::current)) {
                 if (cache.privateReadDenied(key)) clear()
-                return
+                else if (current()) { loading = false; failed = true }
+                return false
             }
             currentCoroutineContext().ensureActive()
-            if (!current() || cache.privateReadDenied(key)) return
+            if (!current() || cache.privateReadDenied(key)) return false
             // Only a fresh authorized answer can hold news. The denial recovery retires older ledger bytes.
             val waiting = ledger.waiting()
             val nextNews = ledger.observe(fresh, Clock.System.todayIn(TimeZone.currentSystemDefault())) {
                 current() && !cache.privateReadDenied(key)
             }
             currentCoroutineContext().ensureActive()
-            if (!current() || cache.privateReadDenied(key)) return
+            if (!current() || cache.privateReadDenied(key)) return false
             authorizedStamp = cache.privateReadRevocations.value
             newsValue = nextNews
-            offerValue = if (nextNews != waiting) nextNews else offer?.takeIf { it == nextNews }
-            sourceValue = fresh; savedCopyFrom = null; loading = false; unsupported = false
-            return
+            offerValue = if (!offersEnabled) null else if (nextNews != waiting) nextNews else offer?.takeIf { it == nextNews }
+            // Identical history needs neither a new piece nor a momentary blank artwork.
+            sourceValue = sourceValue?.takeIf { it == fresh } ?: fresh
+            sourceFetchedAt = payload.fetchedAt; savedCopyFrom = null; loading = false; unsupported = false
+            return true
         }
+        savedCopyFrom = sourceFetchedAt.takeIf { source != null }
         unsupported = source == null && (error == null || (error as? io.tripventory.compose.ApiCallException)?.statusCode == 404)
         loading = false
         failed = true
+        return false
     }
 
-    /** Builds the artwork for [source] away from the frame. The old one stays on screen meanwhile. */
+    /** Builds the artwork for [source] away from the frame. An obsolete piece is never shown. */
     suspend fun build(strings: UiStrings) {
         val wanted = source ?: return
         if (piece?.source === wanted && piece?.countries?.isNotEmpty() == true && built == strings.language.code) return
@@ -232,18 +260,20 @@ internal fun rememberTravelFingerprint(
     }
     val readApi = remember(api, owner) { if (owner == null) api else owner.reviewApi(api) }
     host.pendingEdits = pendingEdits
+    host.watchNews(watching)
     val disconnected by OfflineMode.disconnected.collectAsState()
     val denied by readCache.privateReadDenials.collectAsState()
     val revocations by readCache.privateReadRevocations.collectAsState()
     val checked = remember(host) { arrayOf(refreshKey) }
     LaunchedEffect(host, enabled, watching, refreshKey, disconnected, host.reloads) {
         val scopedApi = readApi ?: run { host.clear(); return@LaunchedEffect }
-        if (enabled) { checked[0] = refreshKey; host.load(scopedApi, disconnected) }
-        else if (watching && !disconnected && !pendingEdits && checked[0] != refreshKey) {
+        if (enabled) {
+            if (host.load(scopedApi, disconnected)) checked[0] = refreshKey
+        } else if (watching && !disconnected && !pendingEdits && checked[0] != refreshKey) {
             // An import changes several things in a row; one question afterwards is enough.
+            // A disconnected or failed read did not check this mutation: retry on reconnect.
             delay(1200)
-            checked[0] = refreshKey
-            host.load(scopedApi, disconnected = false)
+            if (host.load(scopedApi, disconnected = false)) checked[0] = refreshKey
         }
     }
     val wanted = enabled || host.offer != null
