@@ -116,6 +116,46 @@ class FounderWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#founder-filter-strip")).hasCount(0)
     }
 
+    @Test
+    @Tag("smoke")
+    fun `a shared journey link survives signing in and opens the copy form`() = withFailureArtifact {
+        val origin = webBaseUrl.trimEnd('/')
+        // The fixture server knows one local traveller and no sign-in, so it gets the requests without the synthetic session.
+        page.route({ it.startsWith("$backendBaseUrl/api/") }) { route ->
+            route.resume(Route.ResumeOptions().setHeaders(route.request().headers().filterKeys { it != "authorization" }))
+        }
+        serveFounder("/journeys/lake-garda") { journey("v1") }
+        // A synthetic sign-in client turns on the real gate. The page itself still comes from its server.
+        page.addInitScript("""new MutationObserver((_, seen) => {
+            const client = document.querySelector('meta[name="google-signin-client_id"]');
+            if (client) { client.content = 'SYNTH-FOUNDER'; seen.disconnect(); }
+        }).observe(document, {childList: true, subtree: true})""")
+        var signedIn = false
+        page.route("$origin/api/v1/auth/sessions/demo") { route ->
+            if (route.request().method() == "POST") signedIn = true
+            route.json(json("enabled" to true).apply {
+                if (signedIn) {
+                    addProperty("accountId", "44444444-4444-4444-8444-444444444444")
+                    addProperty("sessionBinding", "55555555-5555-4555-8555-555555555555")
+                }
+            })
+        }
+        page.route("**/api/v1/auth/sessions/refresh") { route ->
+            if (route.request().method() == "POST") expectedForbiddenResourceUrls += route.request().url()
+            route.json(JsonObject(), if (route.request().method() == "POST") 403 else 200)
+        }
+        page.navigate("$origin/#/michal/journey/lake-garda")
+        assertThat(page.locator("#google-sign-in-button")).isVisible()
+        assertThat(page.locator("#founder-copy")).hasCount(0)
+        page.locator("#demo-code-entry").clickCompose(bottomInset = 0.0, minimumStableMillis = 350L)
+        page.locator("#private-demo-code").fill("synthetic")
+        page.locator("#private-demo-dialog button[type=submit]").click()
+
+        assertThat(page.getByText(JOURNEY)).isVisible()
+        page.locator("#founder-copy").clickCompose(minimumStableMillis = 350L)
+        assertThat(page.locator("#founder-copy-start")).isVisible()
+    }
+
     private fun openPlace(id: String) {
         page.navigate("$webBaseUrl/#/explore/$id")
         page.locator("#entity-name").waitFor()
@@ -134,7 +174,8 @@ class FounderWebE2ETest : WebE2ESupport() {
         page.route({ it.substringBefore('?').endsWith("/api/v1/public/web/founder$path") }) { it.json(body()) }
 
     private fun Route.json(body: JsonObject, status: Int = 200) = fulfill(Route.FulfillOptions().setStatus(status).setContentType("application/json")
-        .setHeaders(mapOf("Access-Control-Allow-Origin" to webBaseUrl, "Access-Control-Allow-Credentials" to "true")).setBody(body.toString()))
+        .setHeaders(mapOf("Access-Control-Allow-Origin" to webBaseUrl, "Access-Control-Allow-Credentials" to "true",
+            "Access-Control-Allow-Headers" to "Authorization, Content-Type, X-Tripventory-Session")).setBody(body.toString()))
 
     private companion object {
         /** Catalogue identity of Cima Capi, the place the shipped note is about. */
