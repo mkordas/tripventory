@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1239": {
-      "owner": "dot-b2003-p1239-reconcile",
-      "expectedHead": "43da11d9cc5fa87c4bbc7045c8feff319048edf9",
-      "baseHead": "b2937964dcd48ad702a86bc73ef16f991a2b4050",
-      "leaseUntil": "2027-01-01T19:16:48.211Z"
-    }
-  }
+  "leases": {}
 }
