@@ -193,6 +193,51 @@ class YearMapFilmTest {
         }
     }
 
+    /** Spain in January and December, known to a month; Brazil new in February and again in November; Poland is home. */
+    private val twice = YearMapPlanner.plan(2026, listOf(
+        row("ESP", "2026-01-01", "REVISITED", last = "2026-12-31", coarse = true).copy(visits = listOf("2026-01-01", "2026-12-01")),
+        row("BRA", "2026-02-03", last = "2026-11-20", stays = 2).copy(visits = listOf("2026-02-03", "2026-11-08")),
+        row("POL", "2026-01-20", "REVISITED", last = "2026-12-28", stays = 3).copy(visits = listOf("2026-01-20", "2026-03-01", "2026-12-28")),
+        row("PER", "2026-11-02"), row("CHL", "2026-11-12"),
+    ), before, home = "POL")
+
+    @Test fun aRepeatedVisitComesBackByNameAndLeavesTheFigureAlone() {
+        val once = twice.film(open)
+        val all = twice.film(YearMapPrivacy(showRepeats = true))
+        assertEquals(listOf("ESP 1", "POL 1", "BRA 2", "PER 11", "CHL 11"), once.steps.map { "${it.country.key} ${it.country.month}" })
+        assertEquals(listOf("ESP 1", "POL 1", "BRA 2", "PER 11", "BRA 11 again", "CHL 11", "ESP 12 again"), all.steps.map { "${it.country.key} ${it.country.month}${if (it.again) " again" else ""}" })
+        // Every figure is the same in both films; a first visit stays new on the map and its repetition is a return.
+        assertEquals(listOf(once.inYear, once.newCount, once.total, once.peakMonth), listOf(all.inYear, all.newCount, all.total, all.peakMonth))
+        assertEquals(once.countries, all.countries)
+        assertEquals(listOf(YearMapStatus.NEW, YearMapStatus.RETURN), all.steps.filter { it.country.key == "BRA" }.map { it.country.status })
+        for (film in listOf(once, all)) {
+            val t = YearMapTimeline(film)
+            assertEquals(film.steps.map { it.country }, t.moments.map { it.country })
+            var count = 0
+            for (m in t.moments) {
+                if (!m.again) count++
+                assertEquals(count, t.countAt(m.settledMicros), m.country.key)
+            }
+            assertEquals(5, t.countAt(t.finaleMicros))
+            assertEquals(film.repeats.isEmpty(), t.pulses.isNotEmpty())
+        }
+        // Two countries with one repetition still fit the slow film.
+        val small = YearMapPlanner.plan(2026, listOf(row("ESP", "2026-01-05", "REVISITED", last = "2026-12-20", stays = 2).copy(visits = listOf("2026-01-05", "2026-12-20"))), before)
+        assertEquals(listOf(false, true), YearMapTimeline(small.film(YearMapPrivacy(showRepeats = true))).moments.map { it.again })
+    }
+
+    @Test fun repeatedVisitsFollowThePrivacyAndTheStrictFile() {
+        assertTrue(twice.film(YearMapPrivacy(figuresOnly = true, showRepeats = true)).repeats.isEmpty())
+        val file = YearMapFilmFile(locale = "pl", film = twice.film(YearMapPrivacy(showRepeats = true)))
+        val text = YearMapFilmFile.encode(file)
+        assertEquals(file, YearMapFilmFile.decode(text))
+        assertFalse("2026-" in text, "no day leaves the app")
+        assertNull(YearMapFilmFile.decode(text.replace("\"after\":5", "\"after\":9")))
+        assertNull(YearMapFilmFile.decode(text.replace("{\"key\":\"ESP\",\"month\":12", "{\"key\":\"THA\",\"month\":12")))
+        // A file from before repeated visits existed still opens.
+        assertNotNull(YearMapFilmFile.decode(YearMapFilmFile.encode(file.copy(film = twice.film(open))).replace(",\"repeats\":[]", "")))
+    }
+
     /** A country that stays longer without a reason looks like a film that hangs. */
     @Test fun aLongRowHasAnEvenRhythmAndStopsOnlyAtAMilestone() {
         fun stays(t: YearMapTimeline) = t.moments.map { it.endMicros - it.settledMicros }

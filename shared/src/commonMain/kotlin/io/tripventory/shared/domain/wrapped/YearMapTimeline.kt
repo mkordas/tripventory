@@ -11,6 +11,8 @@ data class YearMapMoment(
     val settledMicros: Long,
     /** A slow stop: every country of a short film, otherwise only a milestone. */
     val held: Boolean = true,
+    /** The country was here before in this year: the name comes back, the figure stands still. */
+    val again: Boolean = false,
 )
 
 /** Countries that one position of the camera shows, and the time that the way there needs at the usual pace. */
@@ -22,7 +24,8 @@ data class YearMapSight(val countries: List<YearMapCountry>, val startMicros: Lo
 /**
  * The time axis of "My year on the map". Everything follows from the absolute time, so any frame can be drawn on its own and the
  * preview, the cover and the MP4 cannot drift apart. Every country of the year appears with its name, in the order of the
- * calendar, and the figure grows by one with each name: a figure that jumps looks like lost countries.
+ * calendar, and the figure grows by one with each name: a figure that jumps looks like lost countries. A country visited again in
+ * the year may appear once more; then the figure stands still.
  *
  * @param group cuts the countries of the year, kept in their order, into parts that one position of the camera can show.
  */
@@ -30,7 +33,7 @@ class YearMapTimeline(
     val film: YearMapFilmData, group: (List<YearMapCountry>) -> List<YearMapPart> = { listOf(YearMapPart(it)) },
 ) {
     /** Up to three countries get a slow stop each. With more, names follow each other in an even rhythm. */
-    val brisk: Boolean = film.visited.size > FEW
+    val brisk: Boolean = film.steps.size > FEW
     val totalMicros: Long
     /** The mask of the year is fully open. */
     val openMicros = 1_500_000L
@@ -54,13 +57,14 @@ class YearMapTimeline(
 
     init {
         val visited = film.visited
-        val parts = if (brisk) group(visited) else visited.map { YearMapPart(listOf(it)) }
-        check(parts.flatMap { it.countries } == visited) { "Every country of the year once and in its order" }
+        val steps = film.steps
+        val parts = if (brisk) group(steps.map { it.country }) else steps.map { YearMapPart(listOf(it.country)) }
+        check(parts.flatMap { it.countries } == steps.map { it.country }) { "Every name of the year in its order" }
         // No stop without a reason: in a long row a country that stays longer than the others looks like a film that hangs.
-        fun held(country: YearMapCountry) = visited.size <= ALL_HELD || country.key == film.milestone?.key
+        fun held(country: YearMapCountry) = steps.size <= ALL_HELD || (country.key == film.milestone?.key && country.status == YearMapStatus.NEW)
         val usual = when {
-            film.figuresOnly || film.inYear == 1 -> 10_000_000L
-            film.inYear <= 8 -> 15_000_000L
+            film.figuresOnly || steps.size <= 1 -> 10_000_000L
+            steps.size <= 8 -> 15_000_000L
             else -> 20_000_000L
         }
         // Unscaled pace: the way to each part of the world, then the names.
@@ -80,14 +84,15 @@ class YearMapTimeline(
         val moments = ArrayList<YearMapMoment>()
         val sights = ArrayList<YearMapSight>()
         val reveals = LinkedHashMap<String, Long>()
-        if (!brisk) visited.forEachIndexed { i, country ->
-            val length = window / visited.size
+        if (!brisk) steps.forEachIndexed { i, (country, again) ->
+            val length = window / steps.size
             val start = openMicros + length * i
             sights += YearMapSight(listOf(country), start, CAMERA)
-            reveals[country.key] = start + CAMERA - 150_000L
-            moments += YearMapMoment(country, start, if (i == visited.lastIndex) overviewMicros else start + length, start + CAMERA)
+            if (!again) reveals[country.key] = start + CAMERA - 150_000L
+            moments += YearMapMoment(country, start, if (i == steps.lastIndex) overviewMicros else start + length, start + CAMERA, again = again)
         } else {
             var passed = 0L
+            var next = 0
             fun at(unscaled: Long) = openMicros + (unscaled.toDouble() * window / needed).toLong()
             parts.forEachIndexed { i, (countries, travel) ->
                 // The first way begins while the year still opens, so the film never waits on an empty map.
@@ -101,8 +106,9 @@ class YearMapTimeline(
                     val end = at(passed)
                     // The last name of a part stays while the camera starts to leave.
                     val stays = if (n == countries.lastIndex) minOf(at(passed + 200_000L) - end, 250_000L) else 0L
-                    reveals[country.key] = settled - FILL_BRISK
-                    moments += YearMapMoment(country, if (n == 0) start else settled, end + stays, settled, held(country))
+                    val again = steps[next++].again
+                    if (!again) reveals[country.key] = settled - FILL_BRISK
+                    moments += YearMapMoment(country, if (n == 0) start else settled, end + stays, settled, held(country), again)
                 }
             }
         }
@@ -110,7 +116,8 @@ class YearMapTimeline(
         this.sights = sights
         this.reveals = reveals
         // A second stay glows once after everything that came before it has been shown.
-        val returning = visited.filter { it.againIn != null }.sortedWith(compareBy({ it.againIn }, { it.key })).take(3)
+        // With the repeated visits in the film it has already come back under its name.
+        val returning = visited.filter { it.againIn != null && film.repeats.isEmpty() }.sortedWith(compareBy({ it.againIn }, { it.key })).take(3)
         pulses = returning.mapIndexed { i, c -> c.key to overviewMicros + 1_000_000L + i * 350_000L }.toMap()
             .filterValues { it < finaleMicros - 300_000L }
     }

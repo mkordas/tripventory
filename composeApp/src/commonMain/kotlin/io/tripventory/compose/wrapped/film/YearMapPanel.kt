@@ -344,6 +344,12 @@ private fun YearMapPlayer(
             if (history.undated > 0) StudioNote(strings.text(UiTextYearMap.NOTE_UNDATED, history.undated), "year-map-note-undated", warning = true)
             WrappedFilterCard {
                 periods()
+                WrappedFilterGroup(strings.text(UiTextYearMap.GROUP_COUNTRIES)) {
+                    val able = history.repeats.isNotEmpty() && !privacy.figuresOnly
+                    WrappedChip(strings.text(UiTextYearMap.ONCE), null, !(able && privacy.showRepeats), "year-map-once", enabled = !privacy.figuresOnly) { onPrivacy(privacy.copy(showRepeats = false)) }
+                    WrappedChip(strings.text(UiTextYearMap.REPEATS), null, able && privacy.showRepeats, "year-map-repeats", enabled = able) { onPrivacy(privacy.copy(showRepeats = true)) }
+                }
+                if (!privacy.figuresOnly) StudioNote(strings.text(if (history.repeats.isEmpty()) UiTextYearMap.NOTE_NO_REPEATS else UiTextYearMap.NOTE_REPEATS), "year-map-note-repeats")
                 WrappedFilterGroup(strings.text(UiTextYearMap.GROUP_SHOW)) {
                     WrappedChip(strings.text(UiTextYearMap.SHOW_EARLIER), null, privacy.showEarlier && !privacy.figuresOnly, "year-map-earlier", enabled = !privacy.figuresOnly) { onPrivacy(privacy.copy(showEarlier = !privacy.showEarlier)) }
                     WrappedChip(strings.text(UiTextYearMap.SHOW_TOTAL), null, privacy.showTotal, "year-map-total") { onPrivacy(privacy.copy(showTotal = !privacy.showTotal)) }

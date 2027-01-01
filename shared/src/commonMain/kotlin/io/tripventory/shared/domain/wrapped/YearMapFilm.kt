@@ -27,6 +27,13 @@ data class YearMapCountry(
     val againIn: Int? = null,
 )
 
+/** A country visited once more in the same year, in [month]. It follows the first [after] countries of the year and changes no figure. */
+@Serializable
+data class YearMapRepeat(val key: String, val month: Int, val after: Int)
+
+/** One name of the film: a country for the first time in the year, or [again]. */
+data class YearMapStep(val country: YearMapCountry, val again: Boolean = false)
+
 /** The country that made the lifetime total reach a round [number]. Present only when the order of first visits is certain. */
 @Serializable
 data class YearMapMilestone(val number: Int, val key: String)
@@ -54,7 +61,18 @@ data class YearMapFilmData(
     /** The one month with the most first visits, when every first visit has a month. */
     val peakMonth: Int? = null,
     val figuresOnly: Boolean = false,
+    /** Further visits in the year, in order. Empty when the film shows each country once. */
+    val repeats: List<YearMapRepeat> = emptyList(),
 ) {
+    /** The names of the film in order: every country of the year, and the repeated visits between them. */
+    val steps: List<YearMapStep> get() {
+        val first = visited
+        val byKey = first.associateBy { it.key }
+        return (0..first.size).flatMap { i ->
+            listOfNotNull(first.getOrNull(i - 1)?.let { YearMapStep(it) }) + repeats.filter { it.after == i }
+                .map { YearMapStep(byKey.getValue(it.key).copy(status = YearMapStatus.RETURN, month = it.month, againIn = null), again = true) }
+        }
+    }
     val visited: List<YearMapCountry> get() = countries.filter { it.status.inYear }
     val earlier: List<YearMapCountry> get() = countries.filter { !it.status.inYear }
     /** Every visited country has a month, so the film may follow the calendar. */
@@ -64,7 +82,9 @@ data class YearMapFilmData(
 }
 
 /** What the person lets the film show. */
-data class YearMapPrivacy(val figuresOnly: Boolean = false, val showEarlier: Boolean = true, val showTotal: Boolean = true)
+data class YearMapPrivacy(val figuresOnly: Boolean = false, val showEarlier: Boolean = true, val showTotal: Boolean = true,
+    /** Show a country again each time the person came back to it in the year. */
+    val showRepeats: Boolean = false)
 
 /** Countries of one year as the analytics of the account report them, before any choice about privacy. */
 data class YearMapHistory(
@@ -80,6 +100,8 @@ data class YearMapHistory(
     val ongoing: Boolean = false,
     val milestone: YearMapMilestone? = null,
     val peakMonth: Int? = null,
+    /** Further visits of countries of the year. In the film only when the person wants them. */
+    val repeats: List<YearMapRepeat> = emptyList(),
 ) {
     val hasFilm: Boolean get() = countries.any { it.status.inYear }
 
@@ -92,6 +114,7 @@ data class YearMapHistory(
             year, shown, visited.size, newCount, total.takeIf { privacy.showTotal }, totalAtLeast && privacy.showTotal && total != null, ongoing,
             // The milestone names a country and tells the lifetime total.
             milestone.takeIf { privacy.showTotal && !privacy.figuresOnly }, peakMonth.takeIf { !privacy.figuresOnly }, privacy.figuresOnly,
+            repeats.takeIf { privacy.showRepeats && !privacy.figuresOnly }.orEmpty(),
         )
     }
 }
@@ -102,6 +125,8 @@ data class YearMapEvidence(
     val firstDay: String? = null, val lastDay: String? = null, val stays: Int = 0,
     /** At least one record is less precise than a day, so the first and the last day may be the edges of a whole year. */
     val coarse: Boolean = false, val undatedSource: Boolean = false,
+    /** First day of each separate visit in the year, in order, when the records can tell them apart. A month stands as its first day. */
+    val visits: List<String> = emptyList(),
 )
 
 object YearMapPlanner {
@@ -110,11 +135,12 @@ object YearMapPlanner {
     /**
      * @param inYear rows of the year, with the statuses of the annual analytics (`NEW`, `REVISITED`, `FIRST_UNKNOWN`, `POSSIBLE`).
      * @param before rows of everything up to the last day of the year before.
+     * @param home map key of the country where the person lives. Coming home is no further visit.
      * @param undated countries on record without any date. They may belong to any year, later ones included.
      */
     fun plan(
         year: Int, inYear: List<YearMapEvidence>, before: List<YearMapEvidence>, undated: List<YearMapEvidence> = emptyList(),
-        ongoing: Boolean = false,
+        ongoing: Boolean = false, home: String? = null,
     ): YearMapHistory {
         val certain = setOf("NEW", "REVISITED", "FIRST_UNKNOWN")
         // Two rows of one country are one country; a known return is the stronger statement.
@@ -130,16 +156,24 @@ object YearMapPlanner {
                 row.status == "NEW" && history && !row.undatedSource -> YearMapStatus.NEW
                 else -> YearMapStatus.VISITED
             }
-            val first = month(row.firstDay, year)
-            val last = month(row.lastDay, year)
-            val known = first?.takeIf { !row.coarse || first == last }
-            YearMapCountry(row.key, status, row.flagEmoji, known, last?.takeIf { known != null && !row.coarse && row.stays > 1 && it != first })
+            val first = month(row.visits.firstOrNull() ?: row.firstDay, year)
+            val last = month(row.visits.lastOrNull() ?: row.lastDay, year)
+            // Separate visits place the first one even when all of them are known only to a month.
+            val known = first?.takeIf { !row.coarse || first == last || row.visits.isNotEmpty() }
+            val later = if (row.visits.isNotEmpty()) row.visits.size > 1 else !row.coarse && row.stays > 1
+            YearMapCountry(row.key, status, row.flagEmoji, known, last?.takeIf { known != null && later && it > known && row.key != home })
         }
-        val firstDay = rows.associate { it.key to it.firstDay }
+        val firstDay = rows.associate { it.key to (it.visits.firstOrNull() ?: it.firstDay) }
         // Months first, in order of the first day; the key settles equal days, so every opening shows the same film.
         val ordered = visited.sortedWith(compareBy<YearMapCountry> { it.month == null }.thenBy { if (it.month == null) "" else firstDay[it.key].orEmpty() }.thenBy { it.key })
         val earlier = earlierRows.filter { it.key !in keys }
             .map { YearMapCountry(it.key, YearMapStatus.EARLIER, it.flagEmoji) }.sortedBy { it.key }
+        // A further visit stands after every country whose first visit was not later.
+        val dated = ordered.filter { it.month != null }
+        val repeats = rows.filter { it.key != home && dated.any { c -> c.key == it.key } }
+            .flatMap { row -> row.visits.drop(1).mapNotNull { day -> month(day, year)?.let { Triple(day, row.key, it) } } }
+            .sortedWith(compareBy({ it.first }, { it.second }))
+            .map { (day, key, month) -> YearMapRepeat(key, month, dated.count { firstDay[it.key].orEmpty() <= day }) }
         val confirmed = keys + earlier.map { it.key }
         val loose = undated.filterTo(hashSetOf()) { it.key !in confirmed }
         val atLeast = possible || loose.isNotEmpty()
@@ -150,7 +184,7 @@ object YearMapPlanner {
         return YearMapHistory(
             year, ordered + earlier, loose.size, fresh.size.takeIf { newKnown }, total, atLeast && total != null, coarse || ordered.any { it.month == null }, ongoing,
             // A round number needs every visit before it in its place: a day that stands for a whole month is not one.
-            milestone(total, fresh, firstDay).takeIf { newKnown && !atLeast && !coarse }, peak(fresh).takeIf { newKnown },
+            milestone(total, fresh, firstDay).takeIf { newKnown && !atLeast && !coarse }, peak(fresh).takeIf { newKnown }, repeats,
         )
     }
 
@@ -218,6 +252,13 @@ data class YearMapFilmFile(
             require(!film.totalAtLeast || (film.total != null && film.milestone == null))
             require(film.peakMonth == null || film.peakMonth in 1..12)
             film.milestone?.let { m -> require(film.total != null && m.number in 1..film.total && film.visited.any { it.key == m.key && it.status == YearMapStatus.NEW }) }
+            require(film.repeats.size <= MAX_COUNTRIES && film.repeats.map { it.after } == film.repeats.map { it.after }.sorted())
+            val order = film.visited.withIndex().associate { (i, c) -> c.key to i }
+            for (repeat in film.repeats) {
+                val first = requireNotNull(order[repeat.key])
+                val month = requireNotNull(film.visited[first].month)
+                require(repeat.after in first + 1..film.visited.size && repeat.month in month..12)
+            }
             for (country in film.countries) {
                 require(KEY.matches(country.key))
                 require(country.flagEmoji == null || country.flagEmoji.length in 1..32)

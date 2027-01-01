@@ -53,7 +53,7 @@ internal class YearMapWords(private val strings: UiStrings) {
     /** The whole film in words, for a screen reader and for the transcript under the player. */
     fun transcript(film: YearMapFilmData): List<String> = buildList {
         add("${text(UiTextYearMap.TITLE)}, ${year(film)}")
-        for (c in film.visited) add(listOfNotNull(country(c.key), c.month?.let(::month), status(c.status)?.lowercase()).joinToString(", "))
+        for ((c) in film.steps) add(listOfNotNull(country(c.key), c.month?.let(::month), status(c.status)?.lowercase()).joinToString(", "))
         film.milestone?.let { add("${text(UiTextYearMap.MILESTONE, it.number)}: ${country(it.key)}") }
         film.peakMonth?.let { add("${text(UiTextYearMap.PEAK)}: ${month(it)}") }
         add(figures(film).joinToString(", ") { it.spoken })

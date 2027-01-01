@@ -458,6 +458,25 @@ class TravelAnalyticsTest : FunSpec({
         assertEquals(2, longThenLaterItem.stays)
     }
 
+    test("a further visit needs another country or a long gap in between") {
+        fun visits(vararg evidence: AnalyticsEvidence) = TravelAnalytics.items(AnalyticsFacts(evidence = evidence.toList()), AnalyticsPeriod.Year(2024), AnalyticsKind.COUNTRY, AnalyticsStatus.ALL)
+            .map { it as AnalyticsEntityItem }.associate { it.entityId to it.visits.map { v -> v.start.toString() } }
+        fun at(country: String, day: String) = AnalyticsEvidence(country, AnalyticsKind.COUNTRY, WrappedSpan(LocalDate.parse(day), LocalDate.parse(day)), true, AnalyticsSource(AnalyticsKind.COUNTRY, "$country-$day"))
+        fun month(country: String, month: Int) = AnalyticsEvidence(country, AnalyticsKind.COUNTRY, WrappedSpan.month(2024, month), false, AnalyticsSource(AnalyticsKind.COUNTRY, "$country-$month"))
+        // A landing and a sight four days later belong to one journey.
+        assertEquals(listOf("2024-03-01"), visits(at("ES", "2024-03-01"), at("ES", "2024-03-05"))["ES"])
+        assertEquals(listOf("2024-03-01", "2024-03-05"), visits(at("ES", "2024-03-01"), at("PT", "2024-03-03"), at("ES", "2024-03-05"))["ES"])
+        // On a shared day the order is not known.
+        assertEquals(listOf("2024-03-01"), visits(at("FR", "2024-03-01"), at("ES", "2024-03-01"), at("ES", "2024-03-05"))["ES"])
+        assertEquals(listOf("2024-01-10", "2024-12-20"), visits(at("ES", "2024-01-10"), at("ES", "2024-12-20"))["ES"])
+        // Months: neighbours may be one stay, distant ones are not; a month never doubles a day inside or next to it.
+        assertEquals(listOf("2024-01-01", "2024-12-01"), visits(month("ES", 1), month("ES", 12))["ES"])
+        assertEquals(listOf("2024-04-01"), visits(month("AL", 4), month("AL", 5))["AL"])
+        assertEquals(listOf("2024-04-28", "2024-09-01"), visits(at("AL", "2024-04-28"), month("AL", 5), month("AL", 9))["AL"])
+        val year = AnalyticsEvidence("ES", AnalyticsKind.COUNTRY, WrappedSpan.year(2024), false, AnalyticsSource(AnalyticsKind.COUNTRY, "year"))
+        assertEquals(emptyList(), visits(year, at("ES", "2024-01-10"), at("ES", "2024-12-20"))["ES"])
+    }
+
     test("coarse observations cannot inflate the minimum number of stays") {
         val period = AnalyticsPeriod.Year(2024)
         val coarse = listOf(

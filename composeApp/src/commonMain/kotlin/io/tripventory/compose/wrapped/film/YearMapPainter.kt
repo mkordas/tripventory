@@ -71,7 +71,7 @@ internal class YearMapPainter(
     private val texts = HashMap<String, TextLayoutResult>()
     private val starts = timeline.moments.mapTo(hashSetOf()) { it.settledMicros }
     /** In a quick row each country flashes once with its name, so the eye finds it. */
-    private val called = if (timeline.brisk) timeline.moments.associate { it.country.key to it.settledMicros - 120_000 } else emptyMap()
+    private val called = timeline.moments.filter { timeline.brisk || it.again }.groupBy({ it.country.key }, { it.settledMicros - 120_000 })
 
     fun draw(canvas: Canvas, target: Size, micros: Long, reduced: Boolean = false) {
         // Text is set in units of the picture, so every size of the output has the same lines.
@@ -172,7 +172,7 @@ internal class YearMapPainter(
 
     private fun pulse(country: YearMapCountry, micros: Long): Float {
         fun glow(start: Long?, length: Float) = start?.let { sin(((micros - it) / length).coerceIn(0f, 1f) * PI).toFloat() } ?: 0f
-        return max(glow(timeline.pulses[country.key], 620_000f), glow(called[country.key], 480_000f))
+        return max(glow(timeline.pulses[country.key], 620_000f), called[country.key]?.maxOf { glow(it, if (timeline.brisk) 480_000f else 900_000f) } ?: 0f)
     }
 
     private class Mark(val country: YearMapCountry, val at: Offset, val shown: Float, var r: Float)
@@ -226,7 +226,7 @@ internal class YearMapPainter(
             if (moment.country.status != YearMapStatus.NEW) {
                 // No stamp for a return. Among large neighbours a very small one still needs a pointer: one plain, thin ring.
                 val seen = soft(ramp(micros, start, YearMapTimeline.STAMP)) * gone
-                if (timeline.brisk && seen > 0f && land.piece * camera.scale < 52) {
+                if ((timeline.brisk || moment.again) && seen > 0f && land.piece * camera.scale < 52) {
                     drawCircle(P.ink.copy(alpha = 0.7f * seen), 46f, matrix.map(land.center), style = Stroke(13f))
                     drawCircle(P.returningEdge.copy(alpha = seen), 46f, matrix.map(land.center), style = Stroke(5f))
                 }

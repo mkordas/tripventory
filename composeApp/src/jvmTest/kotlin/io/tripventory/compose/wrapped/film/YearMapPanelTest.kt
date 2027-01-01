@@ -28,6 +28,7 @@ import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.TravelAnalyticsItemDto
 import io.tripventory.shared.api.TravelAnalyticsItemsDto
 import io.tripventory.shared.api.TravelAnalyticsPeriodRequest
+import io.tripventory.shared.api.TravelAnalyticsRangeDto
 import io.tripventory.shared.domain.wrapped.TravelFilmOutput
 import io.tripventory.shared.domain.wrapped.TravelFilmQuality
 import io.tripventory.shared.domain.wrapped.YearMapFilmFile
@@ -75,6 +76,7 @@ class YearMapPanelTest {
     }
 
     private var online = true
+    private var twice = false
     private val saved = mutableListOf<Pair<String, ByteArray>>()
 
     private fun screen(encoder: FilmVideoExporter?, width: Int = 390, check: Screen.() -> Unit) {
@@ -84,7 +86,7 @@ class YearMapPanelTest {
                 "equals" -> self === args[0]
                 "hashCode" -> System.identityHashCode(self)
                 "countriesProgress" -> if (!online) throw java.io.IOException("offline") else CountryProgressDto(0, emptyList(), listOf("JPN", "ITA").map { CountryItemDto(it, it, mapKey = it) })
-                "travelAnalyticsItems" -> TravelAnalyticsItemsDto(if ((args[0] as TravelAnalyticsPeriodRequest).year != null) listOf(row("JPN", "NEW", "2026-03-04"), row("ITA", "REVISITED", "2026-05-02")) else listOf(row("ITA", "NEW", "2019-03-04")))
+                "travelAnalyticsItems" -> TravelAnalyticsItemsDto(if ((args[0] as TravelAnalyticsPeriodRequest).year != null) listOf(row("JPN", "NEW", "2026-03-04").let { if (twice) it.copy(stays = 2, lastDay = "2026-11-20", visits = listOf("2026-03-04", "2026-11-20").map { d -> TravelAnalyticsRangeDto(d, d) }) else it }, row("ITA", "REVISITED", "2026-05-02")) else listOf(row("ITA", "NEW", "2019-03-04")))
                 else -> throw UnsupportedOperationException(method.name)
             }
         } as TravelDataApi
@@ -139,6 +141,27 @@ class YearMapPanelTest {
         click("year-map-1080p")
         assertTrue(enabled("year-map-save-video"))
         assertTrue("1080 × 1920" in text("year-map-profile"))
+    }
+
+    @Test fun thePersonChoosesWhetherACountryComesBack() {
+        fun Screen.spoken() = until("year-map-preview").config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
+        screen(null) {
+            until("year-map-preview")
+            assertFalse(enabled("year-map-repeats"))
+            assertTrue("nie widać ponownej wizyty" in text("year-map-note-repeats"))
+        }
+        twice = true
+        screen(null) {
+            // As before, each country once; the other film is one tap away.
+            assertFalse("Listopad" in spoken())
+            click("year-map-repeats"); until("year-map-preview")
+            assertTrue("Japonia, Listopad, powrót" in spoken(), spoken())
+            assertTrue("2 kraje w tym roku" in spoken(), spoken())
+            click("year-map-computer"); click("year-map-save-file")
+            assertEquals(listOf("JPN" to 11), assertNotNull(YearMapFilmFile.decode(saved.last().second.decodeToString())).film.repeats.map { it.key to it.month })
+            click("year-map-once"); until("year-map-preview")
+            assertFalse("Listopad" in spoken())
+        }
     }
 
     @Test fun aColdStartWithoutAConnectionSaysSoAndRecovers() {

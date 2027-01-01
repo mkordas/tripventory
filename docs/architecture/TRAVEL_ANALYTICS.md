@@ -182,6 +182,7 @@ The reads are owner-scoped through `CurrentUserProvider`. An inaccessible ID beh
 
   Rows:
   - an entity row is `{entityId, kind, status, stays, staysAtLeast, firstDay, lastDay, unknownReason, sourceRef}`
+  - a COUNTRY row of one year may also carry `visits`, its separate visits as `{from, to}` in order. `stays` counts runs of recorded days; a later run is a visit of its own only when another country is on record in between or more than 31 days lie between. Records known to a month count only when they stand at least two months apart from any other. The field is absent when there is one exactly dated visit, or when a record is known only to a year
   - a flight row is `{activityId, departureSpan, datePrecision, originIata, destinationIata, diverted, possibleDuplicate}`; dates are rendered at their recorded precision
 
   Names are localized only for the rows returned.

@@ -1,6 +1,7 @@
 package io.tripventory.compose.wrapped.film
 
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.globe.isoFlagEmoji
 import io.tripventory.shared.api.TravelAnalyticsItemDto
 import io.tripventory.shared.api.TravelAnalyticsPeriodRequest
@@ -24,12 +25,17 @@ internal suspend fun loadYearMap(api: TravelDataApi, year: Int, currentYear: Int
         // A country that the map does not know would make the figures and the picture disagree, so there is no film then.
         val country = checkNotNull(countries[row.entityId]) { "Unlisted country" }
         YearMapEvidence(country.mapKey, row.status, country.flagEmoji ?: isoFlagEmoji(country.mapKey), row.firstDay, row.lastDay, row.stays ?: 0,
-            coarse = row.staysAtLeast == true, undatedSource = row.unknownReason == "UNDATED_SOURCE")
+            coarse = row.staysAtLeast == true, undatedSource = row.unknownReason == "UNDATED_SOURCE",
+            visits = row.visits.orEmpty().map { it.from })
     }
     val all = lifetime.await()
+    val rows = inYear.await()
+    // Coming home after each journey is no further visit. Without an answer the home country is treated like the others.
+    val home = if (rows.none { (it.visits?.size ?: 0) > 1 }) null else cancellableRunCatching { api.getTravellerSettings() }.getOrNull()?.homeCountryKey
+        ?.let { key -> listed.await().values.firstOrNull { it.mapKey.equals(key, true) || it.isoAlpha2.equals(key, true) }?.mapKey }
     YearMapPlanner.plan(
-        year, inYear.await().evidence(), before.await().evidence(), undated = all.filter { it.firstDay == null }.evidence(),
-        ongoing = year >= currentYear,
+        year, rows.evidence(), before.await().evidence(), undated = all.filter { it.firstDay == null }.evidence(),
+        ongoing = year >= currentYear, home = home,
     )
 }
 

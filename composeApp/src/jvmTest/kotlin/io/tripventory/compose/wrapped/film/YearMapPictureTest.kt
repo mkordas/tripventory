@@ -124,6 +124,22 @@ class YearMapPictureTest {
         }
     }
 
+    /** The second time in Japan: its name and month come back with the sign of a return, the figure and the colour of the map stay. */
+    @Test fun aRepeatedVisitIsDrawnAndSaid() {
+        val history = io.tripventory.shared.domain.wrapped.YearMapPlanner.plan(2026, listOf(
+            YearMapFixture.row("JPN", "2026-03-04", last = "2026-11-20", stays = 2).copy(visits = listOf("2026-03-04", "2026-11-20")), YearMapFixture.row("PER", "2026-09-02")), listOf(YearMapFixture.row("ITA", "2019-05-01")))
+        source(history.film(YearMapPrivacy(showRepeats = true))).use { s ->
+            val t = s.script.timeline
+            assertEquals(listOf("JPN", "PER", "JPN"), t.moments.map { it.country.key })
+            val said = s.words.transcript(s.script.film)
+            assertEquals(listOf("Japonia, Marzec, nowe", "Peru, Wrzesień, nowe", "Japonia, Listopad, powrót"), said.subList(1, 4))
+            assertEquals(2, t.countAt(t.moments[2].endMicros - 1))
+            val middle = s.script.camera(t.moments[2].endMicros - 100_000).matrix().map(s.script.geometry.lands.getValue("JPN").center)
+            assertTrue(middle.x in 400f..680f, "$middle")
+        }
+        source(history.film(open)).use { s -> assertEquals(listOf("JPN", "PER"), s.script.timeline.moments.map { it.country.key }) }
+    }
+
     /** A quick tour of small neighbours comes close; one picture of half the world would show ten points on one spot. */
     @Test fun neighbouringIslandsShareOneClosePicture() {
         val islands = "SXM MAF AIA BLM VGB VIR PRI".split(' ')
@@ -225,6 +241,21 @@ class YearMapPictureTest {
                 else -> throw UnsupportedOperationException(method.name)
             }
         } as TravelDataApi
+    }
+
+    /** Everyone comes home after a journey; only the home country of the settings is left out, and only when something repeats. */
+    @Test fun comingHomeIsNoFurtherVisit() = runBlocking {
+        fun visits(vararg days: String) = days.map { io.tripventory.shared.api.TravelAnalyticsRangeDto(it, it) }
+        val api = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(TravelDataApi::class.java)) { _, method, args ->
+            when (method.name) {
+                "countriesProgress" -> CountryProgressDto(0, emptyList(), listOf("POL" to "PL", "ESP" to "ES").map { (key, iso) -> CountryItemDto("id-$key", key, mapKey = key, isoAlpha2 = iso) })
+                "getTravellerSettings" -> io.tripventory.shared.countryprofile.TravellerSettingsDto(homeCountryKey = "POL")
+                "travelAnalyticsItems" -> TravelAnalyticsItemsDto(if ((args[0] as TravelAnalyticsPeriodRequest).year == null) emptyList() else listOf("POL", "ESP").map {
+                    TravelAnalyticsItemDto("COUNTRY", "NEW", entityId = "id-$it", stays = 2, staysAtLeast = false, firstDay = "2026-01-05", lastDay = "2026-12-20", visits = visits("2026-01-05", "2026-12-20")) })
+                else -> throw UnsupportedOperationException(method.name)
+            }
+        } as TravelDataApi
+        assertEquals(listOf("ESP"), loadYearMap(api, 2026, 2027).repeats.map { it.key })
     }
 
     @Test fun theCountriesComeFromTheAnalyticsInAFewReads() = runBlocking {
