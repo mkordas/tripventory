@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1271": {
-      "owner": "dot-tv834-aria-01010127",
-      "expectedHead": "9bef4fb2fc383cf7d46d365d156240389b28fe98",
-      "baseHead": "b6372a5d83e356b379b500b58cfa2ac6f013a92d",
-      "leaseUntil": "2027-01-01T00:36:07.516Z"
-    }
-  }
+  "leases": {}
 }
