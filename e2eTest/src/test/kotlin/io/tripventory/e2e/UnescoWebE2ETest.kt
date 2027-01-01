@@ -113,7 +113,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
     // and loading its illustration alone must never count as a page change.
     private fun memberIdentity(row: Locator): Pattern {
         val id = requireNotNull(row.getAttribute("id")).removeSuffix("-published")
-        return Pattern.compile("^" + Pattern.quote(id) + "(?:-published)?$")
+        // Playwright evaluates the pattern in JavaScript, which lacks Java's quote syntax.
+        require(id.matches(Regex("[a-z0-9-]+")))
+        return Pattern.compile("^${id}(?:-published)?$")
     }
 
     private fun openCollectionDeepLink() {
