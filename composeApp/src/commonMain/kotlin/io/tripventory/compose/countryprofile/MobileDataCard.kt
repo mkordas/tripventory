@@ -60,6 +60,7 @@ internal class MobileState(val cache: OfflineReadCache?, val api: TravelDataApi?
     var measured by mutableStateOf<LocalDate?>(null)
     var planned by mutableStateOf(1)
     var days by mutableStateOf(3)
+    val stops = mutableStateOf(listOf<DataRequest>())
     var esim by mutableStateOf<Boolean?>(null)
 
     fun choose(key: String?) {
@@ -74,6 +75,7 @@ internal class MobileState(val cache: OfflineReadCache?, val api: TravelDataApi?
             onboard = false
             planned = 1
             days = 3
+            stops.value = emptyList()
             esim = null
             cache?.remove(OfflineReadCache.KEY_DATA_SIM)
         } else persist()
@@ -238,7 +240,8 @@ internal fun MobileDataCard(
                 if (state.line != null && !state.onboard) {
                     MobileAllowanceFields(state, today)
                     if (state.line == "POL" && state.esim == true && !visit.alreadyConnected &&
-                        !(advice.hasAllowance && advice.verdict == Verdict.INCLUDED) && state.api != null) {
+                        (state.stops.value.isNotEmpty() || !advice.hasAllowance || advice.verdict != Verdict.INCLUDED) &&
+                        state.api != null) {
                         MobileComparison(state.api, state, mapKey, directory, advice)
                     }
                 }

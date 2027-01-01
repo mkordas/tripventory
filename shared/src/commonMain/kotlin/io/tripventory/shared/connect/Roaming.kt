@@ -70,10 +70,10 @@ class RoamingRules private constructor(private val zones: Map<String, Zone>) {
     fun forStay(visit: Visit, today: LocalDate, days: Int): Advice {
         require(days > 0)
         val arrival = decide(visit, today)
-        val pack = visit.allowance ?: return arrival
-        if (!arrival.hasAllowance || arrival.verdict != Verdict.INCLUDED) return arrival
-        return if (visit.day.daysUntil(pack.through) < days - 1) arrival.copy(verdict = Verdict.CHECK)
-            else arrival
+        if (arrival.verdict != Verdict.INCLUDED) return arrival
+        val through = if (arrival.hasAllowance) requireNotNull(visit.allowance).through else reviewBy
+        return if (visit.day.daysUntil(through) >= days - 1) arrival
+            else arrival.copy(verdict = Verdict.CHECK, stale = !arrival.hasAllowance)
     }
 
     // Both sides use canonical map keys. Never fall back to a sovereign, country prefix or BQ.

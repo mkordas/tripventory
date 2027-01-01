@@ -40,6 +40,10 @@ class RoamingTest {
     }
 
     @Test fun coverageMustSpanTheStay() {
+        val last = visit.copy(day = LocalDate(2027, 3, 31))
+        assertEquals(Verdict.INCLUDED, rules.forStay(last, day, 1).verdict)
+        assertTrue(rules.forStay(last, day, 2).stale)
+        assertEquals(Verdict.CHECK, rules.forStay(last, day, 2).verdict)
         val pack = Allowance("POL", setOf("SABA"), day, LocalDate(2026, 1, 3), 1000, day)
         val trip = visit.copy(destination = "SABA", plannedMb = 1000, allowance = pack)
         assertEquals(Verdict.INCLUDED, rules.forStay(trip, day, 3).verdict)

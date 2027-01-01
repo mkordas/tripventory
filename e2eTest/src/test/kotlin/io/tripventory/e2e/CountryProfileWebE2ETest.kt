@@ -106,7 +106,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         mobile.clickCompose(requireWholeBounds = true)
         val polish = page.locator("#cp-mobile-pl")
         polish.clickCompose(requireWholeBounds = true)
-        val expectedMobile = if (LocalDate.now(ZoneOffset.UTC) > LocalDate.of(2027, 3, 31))
+        val expectedMobile = if (LocalDate.now(ZoneOffset.UTC).plusDays(2) > LocalDate.of(2027, 3, 31))
             "Rules need updating" else "Usually included"
         assertThat(page.locator("#cp-mobile-details")).containsText(expectedMobile)
         captureEvidence("country-profile-mobile-isl-phone", stable = true)

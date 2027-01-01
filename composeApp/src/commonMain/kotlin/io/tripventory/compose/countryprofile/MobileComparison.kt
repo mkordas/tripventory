@@ -37,7 +37,7 @@ internal fun MobileComparison(
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val uri = LocalUriHandler.current
-    var extra by remember { mutableStateOf(listOf<DataRequest>()) }
+    var extra by state.stops
     var query by remember { mutableStateOf("") }
     var hotspot by remember { mutableStateOf(false) }
     var fewest by remember { mutableStateOf(false) }
@@ -88,10 +88,12 @@ internal fun MobileComparison(
         return
     }
 
-    val requests = listOf(DataRequest(key, state.days, state.planned)) + extra
+    val route = listOf(DataRequest(key, state.days, state.planned)) + extra
+    // A verified allowance applies only to the initial stay, including when a later stop revisits it.
+    val requests = if (advice.hasAllowance && advice.verdict == Verdict.INCLUDED) extra else route
     val names = remember(directory) { directory.countries.associate { it.key to it.name } }
     Text(strings.text("cp.net.period"))
-    requests.forEachIndexed { index, stop ->
+    route.forEachIndexed { index, stop ->
         Text("${index + 1}. ${names[stop.key] ?: stop.key} · ${stop.gb} GB · ${strings.text("cp.net.days")} ${stop.days}")
         if (index != 0) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -151,7 +153,7 @@ internal fun MobileComparison(
         Text(strings.text("cp.net.total") + " · " + amount(total, precision, unit, strings.language.code))
     }
     val links = if (requests.size == 1 && !hotspot && chosen.isEmpty())
-        active.filter { it.gb == null && key in it.destinations }.take(3) else emptyList()
+        active.filter { it.gb == null && requests.single().key in it.destinations }.take(3) else emptyList()
     if (chosen.isEmpty() && links.isEmpty()) Text(strings.text("cp.net.none"))
     if (chosen.isNotEmpty()) Text(strings.text("cp.net.criteria"))
     (chosen + links).forEach { offer ->
