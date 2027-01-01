@@ -63,7 +63,8 @@ class FlightDetailTimes(
         if (!designator.matches(number)) return null
         val airports = flights.scheduledAirportIds(flight.userId, flight.id) ?: return null
         val times = cache.peek(DetailLeg(number.uppercase(), candidate.localDepartureDate(),
-            candidate.originIata, candidate.destinationIata, airports)) ?: return null
+            candidate.originIata, candidate.destinationIata, airports,
+            expectedArrival = candidate.scheduledArrival.instant, expectedDeparture = candidate.scheduledDeparture.instant)) ?: return null
         if (times.operationalStatus != "ARRIVED") return null
         val scheduled = times.scheduledDepartureUtc?.let { runCatching { Instant.parse(it) }.getOrNull() }
         if (scheduled != candidate.scheduledDeparture.instant) return null
