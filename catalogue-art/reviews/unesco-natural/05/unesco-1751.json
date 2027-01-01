@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1751",
+  "placeSha256": "c66f3d65f49296684d2455b071f0001f5c4f70478974351ca0d4885eaa72a6cb",
+  "briefSha256": "f423ce91a4dd4716991f09e808038ec2ce6c523f41bf77d69f784ab0a45464f7",
+  "author": "Codex /root/south31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:OkefenokeeNWR1.jpg",
+      "title": "OkefenokeeNWR1.jpg",
+      "author": "US Fish and Wildlife Service",
+      "licence": "Public Domain",
+      "attribution": "OkefenokeeNWR1.jpg — US Fish and Wildlife Service, Public Domain",
+      "features": [
+        "swamp cypress with flared base",
+        "sparse tiers of leafy branches",
+        "dark water with broken trunk reflection"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Canal_Run_shadows_%285179305812%29.jpg",
+      "title": "Canal Run shadows (5179305812).jpg",
+      "author": "Stacy Shelton / USFWS",
+      "licence": "CC BY 2.0",
+      "attribution": "Canal Run shadows (5179305812).jpg — Stacy Shelton / USFWS, CC BY 2.0",
+      "features": [
+        "dark water with broken trunk reflection"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

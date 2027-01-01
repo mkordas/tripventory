@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-petronas-towers",
+    "svgSha256": "fed506edc25e24d38cecd46bf0ac57bd69f1a7f6a301d5ef44339fd879e2f5fe",
+    "placeSha256": "8323c1f20a83aa8e9db878fc10cbf663fd9cf1adec45eb4ec4be89537547b34a",
+    "briefSha256": "07ed7c2c47f4798291cad656fa8279c8a314f88fc3a394795feee6bb9fe8206c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d805fb73376b65853da1e2a35555b54a621e3e9949e2484274ab0b92e2062e72",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.675,
+        "nearestArtKey": "sight-mount-sinai",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "paired silver towers with stepped crowns",
+            "mid-height skybridge with diagonal supports",
+            "slender spires above round collars"
+        ],
+        "notes": "Two silver towers step inward beneath rounded collars and needle spires. Sloping braces meet the bridge near mid-height as in the low-angle panorama.",
+        "inputBinding": [
+            "fed506edc25e24d38cecd46bf0ac57bd69f1a7f6a301d5ef44339fd879e2f5fe",
+            "8323c1f20a83aa8e9db878fc10cbf663fd9cf1adec45eb4ec4be89537547b34a",
+            "07ed7c2c47f4798291cad656fa8279c8a314f88fc3a394795feee6bb9fe8206c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d805fb73376b65853da1e2a35555b54a621e3e9949e2484274ab0b92e2062e72",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Forest Research Institute Malaysia Forest Park Selangor",
+                    "Melaka and George Town, Historic Cities of the Straits of Malacca",
+                    "Petronas Towers",
+                    "Archaeological Heritage of the Lenggong Valley",
+                    "The Archaeological Heritage of Niah National Park’s Caves Complex"
+                ],
+                "selectedCandidate": "Petronas Towers",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Petronas Towers",
+                "inputBinding": [
+                    "fed506edc25e24d38cecd46bf0ac57bd69f1a7f6a301d5ef44339fd879e2f5fe",
+                    "8323c1f20a83aa8e9db878fc10cbf663fd9cf1adec45eb4ec4be89537547b34a",
+                    "07ed7c2c47f4798291cad656fa8279c8a314f88fc3a394795feee6bb9fe8206c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d805fb73376b65853da1e2a35555b54a621e3e9949e2484274ab0b92e2062e72",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "914d5fb8f2b3bd309d2fcd192006dab562e1d9baf35568e2f0a7936e05ab104b"
+            }
+        ]
+    }
+}

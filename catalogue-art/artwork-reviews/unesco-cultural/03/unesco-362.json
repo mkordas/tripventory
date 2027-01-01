@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-362",
+    "svgSha256": "0dde7de71baca9017fb16f26af465175f6e7093b3a50bd7a43f71d5bdba6889d",
+    "placeSha256": "6a65bcc6acf47a7e0d61f96ee6b2b04efb28631fd4a9280e561e851d11d61136",
+    "briefSha256": "e8765fcef07d2efa96374205a858d527bd36ddf2ee13abaef681ea03e495630c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "afc859d93fd17654425e797783e1ed392cbad690d553e8ceceb9ab848a7221c2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.828042328042328,
+        "nearestArtKey": "sight-aconcagua",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "whitewashed arched passage",
+            "row of triangular vents",
+            "palm above earthen walls"
+        ],
+        "notes": "Four triangular vents line the white archway. Palm fronds spread above the exposed earthen wall at left.",
+        "inputBinding": [
+            "0dde7de71baca9017fb16f26af465175f6e7093b3a50bd7a43f71d5bdba6889d",
+            "6a65bcc6acf47a7e0d61f96ee6b2b04efb28631fd4a9280e561e851d11d61136",
+            "e8765fcef07d2efa96374205a858d527bd36ddf2ee13abaef681ea03e495630c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "afc859d93fd17654425e797783e1ed392cbad690d553e8ceceb9ab848a7221c2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Old Town of Ghadamès",
+                    "Archaeological Site of Cyrene",
+                    "Archaeological Site of Leptis Magna",
+                    "Archaeological Site of Sabratha",
+                    "Rock-Art Sites of Tadrart Acacus"
+                ],
+                "selectedCandidate": "Old Town of Ghadamès",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Old Town of Ghadamès",
+                "inputBinding": [
+                    "0dde7de71baca9017fb16f26af465175f6e7093b3a50bd7a43f71d5bdba6889d",
+                    "6a65bcc6acf47a7e0d61f96ee6b2b04efb28631fd4a9280e561e851d11d61136",
+                    "e8765fcef07d2efa96374205a858d527bd36ddf2ee13abaef681ea03e495630c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "afc859d93fd17654425e797783e1ed392cbad690d553e8ceceb9ab848a7221c2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "94b1023bea9d96341179a09437a102e2dec246c50586a840f52f530be9b94c32"
+            }
+        ]
+    }
+}

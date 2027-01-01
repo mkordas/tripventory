@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-622",
+  "placeSha256": "c40f526016a33b7b88f70050d08c02740fce45d731a71a755bf433ae344e8b0c",
+  "briefSha256": "466b0bc53dcff9586e8d7b36c175bc8b58f0f6aae51e99bdb772d2fe0a57c2b0",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vlkolinecslovakia001.jpg",
+      "title": "Vlkolinecslovakia001.jpg",
+      "author": "Pilar from Catalunya",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Vlkolinecslovakia001.jpg — Pilar from Catalunya, CC BY-SA 2.0",
+      "features": [
+        "wide projecting eaves below a dark timber gable"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vlkolinec_house_47.jpg",
+      "title": "Vlkolinec house 47.jpg",
+      "author": "Me - Bhu z Crecelu",
+      "licence": "CC BY 3.0",
+      "attribution": "Vlkolinec house 47.jpg — Me - Bhu z Crecelu, CC BY 3.0",
+      "features": [
+        "pale horizontal logs above a deep red cellar",
+        "wide projecting eaves below a dark timber gable",
+        "small framed window over a low cellar door"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

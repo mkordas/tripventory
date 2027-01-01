@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-ephesus",
+  "placeSha256": "70afb2ce852332f224a18ac6b7fafa11493da6c2d40c05fb0d1f102fe474827d",
+  "briefSha256": "447b7baa43bebbd530dd62eda585ed31ccde01672513a9a7038bbfeed004e598",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1018-002",
+    "rationale": "Ancient city of Ephesus (1018-002), Library of Celsus — The broken pediments of the library rise above a wide stepped approach."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ephesus_Celsus_Library_Fa%C3%A7ade.jpg",
+      "title": "Ephesus Celsus Library Façade.jpg",
+      "author": "Benh LIEU SONG",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ephesus Celsus Library Façade.jpg — Benh LIEU SONG, CC BY-SA 3.0",
+      "features": [
+        "two tiers of paired columns",
+        "three broken pediment crowns above open windows",
+        "broad flight of steps"
+      ],
+      "representativeComponent": "Ancient city of Ephesus (1018-002), Library of Celsus",
+      "componentScope": "COMPONENT",
+      "componentRef": "1018-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Library_of_Celsus_side_view.jpg",
+      "title": "Library of Celsus side view.jpg",
+      "author": "Peter K Burian",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Library of Celsus side view.jpg — Peter K Burian, CC BY-SA 4.0",
+      "features": [
+        "two tiers of paired columns"
+      ],
+      "representativeComponent": "Ancient city of Ephesus (1018-002), Library of Celsus",
+      "componentScope": "COMPONENT",
+      "componentRef": "1018-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Library_of_Celsus_02.jpg",
+      "title": "The Library of Celsus 02.jpg",
+      "author": "Mehveuuum",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The Library of Celsus 02.jpg — Mehveuuum, CC BY-SA 4.0",
+      "features": [
+        "three broken pediment crowns above open windows"
+      ],
+      "representativeComponent": "Ancient city of Ephesus (1018-002), Library of Celsus",
+      "componentScope": "COMPONENT",
+      "componentRef": "1018-002"
+    }
+  ]
+}

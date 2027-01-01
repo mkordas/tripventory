@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-934",
+  "placeSha256": "fb765a9ba85c0790e6e55a3fe8ba0d37360f128a503dd9dede61ea991e2d50db",
+  "briefSha256": "c055cca4ca64f3ec1c465818175863be85175565c20ea2df6fc1cfaad753d0d8",
+  "author": "Codex /root/east31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fanal%2C_Madeira%2C_large_laurel_tree_with_mist_coming_in.jpg",
+      "title": "Fanal, Madeira, large laurel tree with mist coming in.jpg",
+      "author": "Gerda Arendt",
+      "licence": "CC0",
+      "attribution": "Fanal, Madeira, large laurel tree with mist coming in.jpg — Gerda Arendt, CC0",
+      "features": [
+        "old laurel with a broad fan of low twisting branches",
+        "short mossy trunk flaring into roots",
+        "fog across open ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ethereal_%27enchanted%27_trees_in_the_fog_in_Fanal_Forest_%2852893162485%29.jpg",
+      "title": "Ethereal 'enchanted' trees in the fog in Fanal Forest (52893162485).jpg",
+      "author": "Bex Walton from London, England",
+      "licence": "CC BY 2.0",
+      "attribution": "Ethereal 'enchanted' trees in the fog in Fanal Forest (52893162485).jpg — Bex Walton from London, England, CC BY 2.0",
+      "features": [
+        "old laurel with a broad fan of low twisting branches",
+        "short mossy trunk flaring into roots",
+        "fog across open ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Foggy_Fanal_forest_in_Seixal%2C_Porto_Moniz%2C_Madeira%2C_2023_May.jpg",
+      "title": "Foggy Fanal forest in Seixal, Porto Moniz, Madeira, 2023 May.jpg",
+      "author": "Ximonic (Simo Räsänen)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Foggy Fanal forest in Seixal, Porto Moniz, Madeira, 2023 May.jpg — Ximonic (Simo Räsänen), CC BY-SA 4.0",
+      "features": [
+        "short mossy trunk flaring into roots",
+        "fog across open ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

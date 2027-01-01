@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-shwedagon-pagoda",
+  "placeSha256": "ba82d05ee0b5a434243d8f4b53332a249374e1a3288b47fa51d021f9c7d8eff6",
+  "briefSha256": "c327b27e4bcdf97301943259746e2f81e2d455d78bf7d76d390cebe00910129e",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/pacific3",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Shwe_Dagon_Pagoda%2C_2011.jpg",
+      "title": "Shwe Dagon Pagoda, 2011.jpg",
+      "author": "Sky89",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Shwe Dagon Pagoda, 2011.jpg — Sky89, CC BY-SA 3.0",
+      "features": [
+        "gilded bell stupa on a terraced base",
+        "tall ribbed tapering spire with finial",
+        "smaller ornate shrines around the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Shwedagon_Pagoda_before_sunset%2C_Yangon%2C_Myanmar.jpg",
+      "title": "Shwedagon Pagoda before sunset, Yangon, Myanmar.jpg",
+      "author": "Vyacheslav Argenberg",
+      "licence": "CC BY 4.0",
+      "attribution": "Shwedagon Pagoda before sunset, Yangon, Myanmar.jpg — Vyacheslav Argenberg, CC BY 4.0",
+      "features": [
+        "smaller ornate shrines around the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Shwedagon-Pano-39314.jpg",
+      "title": "Shwedagon-Pano-39314.jpg",
+      "author": "Xiquinho",
+      "licence": "Public Domain",
+      "attribution": "Shwedagon-Pano-39314.jpg — Xiquinho, Public domain",
+      "features": [
+        "gilded bell stupa on a terraced base",
+        "smaller ornate shrines around the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

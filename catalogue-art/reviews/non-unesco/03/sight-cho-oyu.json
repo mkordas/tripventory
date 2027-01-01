@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-cho-oyu",
+  "placeSha256": "2b568d6f95188ecc8bb0946c1cd4f07e59607109ff66a97b5e80bfdece377522",
+  "briefSha256": "a690b68cfa774c57b14a0d036c09db1594118c43f67bd7b0aa5bc8fe564bbc32",
+  "author": "Codex /root/himal3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chooyu.jpg",
+      "title": "Chooyu.jpg",
+      "author": "Robstar06 at German Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Chooyu.jpg — Robstar06 at German Wikipedia, Public domain",
+      "features": [
+        "broad flat snowy crown",
+        "low horizontal cloud bank",
+        "brown ridge below the clouds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cho_Oyu%2C_Nepal.jpg",
+      "title": "Cho Oyu, Nepal.jpg",
+      "author": "en:User:Swinelin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cho Oyu, Nepal.jpg — en:User:Swinelin, CC BY-SA 3.0",
+      "features": [
+        "broad flat snowy crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

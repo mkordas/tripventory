@@ -1,29 +1,29 @@
 # Living Atlas place-art registry shard non-unesco/07 (TV-812; ticket TV-843).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-sight-gotland	gotland	non-unesco/07	false	BRIEFED		
-sight-blue-mosque	blue-mosque	non-unesco/07	true	BRIEFED		
-sight-mount-ararat	mount-ararat	non-unesco/07	false	BRIEFED		
-sight-alcatraz	alcatraz	non-unesco/07	true	BRIEFED		
-sight-arches	arches	non-unesco/07	false	BRIEFED		
-sight-death-valley	death-valley	non-unesco/07	false	BRIEFED		
-sight-denali	denali	non-unesco/07	false	BRIEFED		
-sight-denali-national-park	denali-national-park	non-unesco/07	false	BRIEFED		
-sight-everglades	everglades	non-unesco/07	false	BRIEFED		
-sight-golden-gate-bridge	golden-gate-bridge	non-unesco/07	true	BRIEFED		
-sight-hawaii-big-island	hawaii-big-island	non-unesco/07	false	BRIEFED		
-sight-hollywood-sign	hollywood-sign	non-unesco/07	true	BRIEFED		
-sight-lincoln-memorial	lincoln-memorial	non-unesco/07	true	BRIEFED		
-sight-mauna-kea	mauna-kea	non-unesco/07	false	BRIEFED		
-sight-mojave	mojave	non-unesco/07	false	BRIEFED		
-sight-mount-rushmore	mount-rushmore	non-unesco/07	true	BRIEFED		
-sight-mount-st-helens	mount-st-helens	non-unesco/07	false	BRIEFED		
-sight-oahu	oahu	non-unesco/07	false	BRIEFED		
-sight-sonoran	sonoran	non-unesco/07	false	BRIEFED		
-sight-space-needle	space-needle	non-unesco/07	true	BRIEFED		
-sight-white-house	white-house	non-unesco/07	true	BRIEFED		
-sight-times-square	times-square	non-unesco/07	true	BRIEFED		
-sight-yellowstone	yellowstone	non-unesco/07	false	BRIEFED		
-sight-yosemite-falls	yosemite-falls	non-unesco/07	false	BRIEFED		
-sight-zion	zion	non-unesco/07	false	BRIEFED		
-sight-st-peters-basilica	st-peters-basilica	non-unesco/07	true	BRIEFED		
+sight-gotland	gotland	non-unesco/07	false	REVIEWED	116f79bda27a8c173ce8b12cb041ca7400359d3e2340e0860050913ca7b11885	
+sight-blue-mosque	blue-mosque	non-unesco/07	true	REVIEWED	ffa8dab96c846df15b5791dc6966af64f8f69cdee1da3a18040a1d9ca904a2d9	
+sight-mount-ararat	mount-ararat	non-unesco/07	false	REVIEWED	5b7945337f53abf388f1c3efce2b9153edaa151ed93f245fd946f8e579b3af12	
+sight-alcatraz	alcatraz	non-unesco/07	true	REVIEWED	cc23304abd3f8c148bff7d12ab48cdc9f485336f9007e47ead618b72afde9e70	
+sight-arches	arches	non-unesco/07	false	REVIEWED	39ac386ed05e8ee3cf54004f87fec1ee7f5cf615e112861096a6db138958b7d9	
+sight-death-valley	death-valley	non-unesco/07	false	REVIEWED	98f01cf8253a54a3ac447837d6992808d79cb86d55411534085247dcabcb6265	
+sight-denali	denali	non-unesco/07	false	REVIEWED	229fe1c848a7d875da6171a8808c6badc3fe5155707054ac07e62ca5c4cdef7d	
+sight-denali-national-park	denali-national-park	non-unesco/07	false	REVIEWED	a104f5c6763dac956e4a4e41cf328696a2216678efd7f79bd2e521cd37ef28bd	
+sight-everglades	everglades	non-unesco/07	false	REVIEWED	594238982509f2113c1d01741c0319c23993893a4277b25b4c2f1fd1b2e056a3	
+sight-golden-gate-bridge	golden-gate-bridge	non-unesco/07	true	REVIEWED	5ca31d6c6dbef99e4fa0ea7b7aa02275046bb72ebdd3474f61f7c3ee792589a9	
+sight-hawaii-big-island	hawaii-big-island	non-unesco/07	false	REVIEWED	0edaf8673211d45f4557c9baa15d9cbedc3e63dc22a247eca202b4242335e70e	
+sight-hollywood-sign	hollywood-sign	non-unesco/07	true	REVIEWED	e51cff11fe6545c0fdcc5288c1fdd223414eae7b9e44b81f663de152f03fb78d	
+sight-lincoln-memorial	lincoln-memorial	non-unesco/07	true	REVIEWED	a212a6ba19a8f1e260c13d1e824d4fbde2df9ac0f093558c2fbdc4aece7717bd	
+sight-mauna-kea	mauna-kea	non-unesco/07	false	REVIEWED	7f74e60695181ebcf77d9c8b78737722c67c65a0ff724eeb5226a81c4359ca81	
+sight-mojave	mojave	non-unesco/07	false	REVIEWED	4c97abd424c00388f27579764c683904f5aea7d19b6547d13f38a25040549cdc	
+sight-mount-rushmore	mount-rushmore	non-unesco/07	true	REVIEWED	9112279a440f9f545a3412b6df68f59686ed4871de82692df205ace2a8939ae0	
+sight-mount-st-helens	mount-st-helens	non-unesco/07	false	REVIEWED	34d3706e9dac23e61be35c45cbbbfb7e3b991ccaf719c0cf6a30a5f9e1ae1c05	
+sight-oahu	oahu	non-unesco/07	false	REVIEWED	00e77f99ecc2437aebb3774f5d6b992c1afe640fd0449c95d8fe8bed8b1efe7e	
+sight-sonoran	sonoran	non-unesco/07	false	REVIEWED	932400863e1c32f95abcaf5f4ebccba208f7ff1d51e88ec8d2c2858d5c93e210	
+sight-space-needle	space-needle	non-unesco/07	true	REVIEWED	050077d5b21949c5b7d410172c713c4a68bf55abb94579040837c602cc0a5002	
+sight-white-house	white-house	non-unesco/07	true	REVIEWED	c2001422b0d0870d49a0a9fb028e1229dbbee4a51c9740783086df6f47e0c7df	
+sight-times-square	times-square	non-unesco/07	true	REVIEWED	50b36dc5864ea1a94f225a16c2bab328f5eca5647017244c492398b8d243e318	
+sight-yellowstone	yellowstone	non-unesco/07	false	REVIEWED	ce77452d56c97448d08b490c7ba280a0b3e8485425e8281dddee066f51c71283	
+sight-yosemite-falls	yosemite-falls	non-unesco/07	false	REVIEWED	9a71994179e7d977ef1ad7e325a82853021df197d345bb9b8d6e93b154365614	
+sight-zion	zion	non-unesco/07	false	REVIEWED	3f10e3902e02d38d7511acb29340e1bd477cd78a8e1c2b480ed7f35cffcb7a75	
+sight-st-peters-basilica	st-peters-basilica	non-unesco/07	true	REVIEWED	41f9e872a1f2196c7f2ff6e306546ed35b558a5217872f64670fe1234141ccaa	

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-276",
+  "placeSha256": "f6472396dc1d287b96e0f72402c0a4d6091eb5fb7dd3cbf8922ee8d034d1ae71",
+  "briefSha256": "8c48fe12c5b7499f7813fbf18b20c79955d11267474fff484d7e7c2ab5fc12cd",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "276-002",
+    "rationale": "Great Mosque Malwiya in Samarra Centre Zone (276rev-002, catalogue 276-002) — The spiral walk gives the freestanding tower its stepped sides."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Samrraa_05.jpg",
+      "title": "Samrraa 05.jpg",
+      "author": "Fakhri Mahmood",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Samrraa 05.jpg — Fakhri Mahmood, CC BY-SA 4.0",
+      "features": [
+        "tapered minaret encircled by a continuous rising ramp",
+        "low rectangular platform"
+      ],
+      "representativeComponent": "Great Mosque Malwiya in Samarra Centre Zone (276rev-002, catalogue 276-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "276-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:001124-MalwiyaMosque-Samerra-IMG_7824-2.jpg",
+      "title": "001124-MalwiyaMosque-Samerra-IMG 7824-2.jpg",
+      "author": "Safa.daneshvar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "001124-MalwiyaMosque-Samerra-IMG 7824-2.jpg — Safa.daneshvar, CC BY-SA 4.0",
+      "features": [
+        "tapered minaret encircled by a continuous rising ramp",
+        "small summit drum with arched openings",
+        "low rectangular platform"
+      ],
+      "representativeComponent": "Great Mosque Malwiya in Samarra Centre Zone (276rev-002, catalogue 276-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "276-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Malwiya_Minaret_%2830553349415%29.jpg",
+      "title": "Malwiya Minaret (30553349415).jpg",
+      "author": "David Stanley from Nanaimo, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "Malwiya Minaret (30553349415).jpg — David Stanley from Nanaimo, Canada, CC BY 2.0",
+      "features": [
+        "tapered minaret encircled by a continuous rising ramp",
+        "small summit drum with arched openings"
+      ],
+      "representativeComponent": "Great Mosque Malwiya in Samarra Centre Zone (276rev-002, catalogue 276-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "276-002"
+    }
+  ]
+}

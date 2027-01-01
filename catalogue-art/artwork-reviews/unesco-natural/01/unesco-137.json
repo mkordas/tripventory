@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-137",
+    "svgSha256": "8cdcec6632c742e8b7b2c1c302d954959c7577d91423042178b3ba1149a536cb",
+    "placeSha256": "1024e2ac4beb9b4cde85f68b2f2cf921117ff3ef09d7343454cc54d40b95cf00",
+    "briefSha256": "2765bec43f3b67d66ddad0f45f4b4fd2ca2af00d8566a0719df12d4ca88d6218",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "466e732cb850786f12e89ba3bf13cec3fd65d4ccb1e1926c53278ca42c6f5c00",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8470066518847007,
+        "nearestArtKey": "unesco-385",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high crown and heavy brow",
+            "wide flat nose above the broad mouth",
+            "great rounded shoulders framed by leaves"
+        ],
+        "notes": "A high crown and substantial brow sit over a flat broad nose and wide mouth. Leaves overlap both rounded shoulders.",
+        "inputBinding": [
+            "8cdcec6632c742e8b7b2c1c302d954959c7577d91423042178b3ba1149a536cb",
+            "1024e2ac4beb9b4cde85f68b2f2cf921117ff3ef09d7343454cc54d40b95cf00",
+            "2765bec43f3b67d66ddad0f45f4b4fd2ca2af00d8566a0719df12d4ca88d6218",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "466e732cb850786f12e89ba3bf13cec3fd65d4ccb1e1926c53278ca42c6f5c00",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Okapi Wildlife Reserve",
+                    "Garamba National Park",
+                    "Virunga National Park",
+                    "Salonga National Park",
+                    "Kahuzi-Biega National Park"
+                ],
+                "selectedCandidate": "Kahuzi-Biega National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Kahuzi-Biega National Park",
+                "inputBinding": [
+                    "8cdcec6632c742e8b7b2c1c302d954959c7577d91423042178b3ba1149a536cb",
+                    "1024e2ac4beb9b4cde85f68b2f2cf921117ff3ef09d7343454cc54d40b95cf00",
+                    "2765bec43f3b67d66ddad0f45f4b4fd2ca2af00d8566a0719df12d4ca88d6218",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "466e732cb850786f12e89ba3bf13cec3fd65d4ccb1e1926c53278ca42c6f5c00",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "85f7601da719184b410b936942bb5c12572a9b837bf31c514e5e9831f3b5aafd"
+            }
+        ]
+    }
+}

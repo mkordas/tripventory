@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1305",
+    "svgSha256": "9a80e038ff613f941bcd3e06559ceb5ddcfff89bb791c8464df3d95dfde5cce3",
+    "placeSha256": "50b39454d7c05ff3817c9751b3b1ae8fda0f1ac09684b42f92d95e3f6e20991f",
+    "briefSha256": "16e9a56cebdbe7dfb900e564d3e8e0519251e14437fa5f7918fac5bc37fd4d66",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9fba622119331cf3d0b78938c7ba73683ff0159f71ead7d41e2540f78f8cba5d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7551020408163265,
+        "nearestArtKey": "unesco-1765",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tapered brick tower with fifteen close eaves",
+            "tall faceted base with arched openings",
+            "small finial"
+        ],
+        "notes": "Fifteen close eaves taper to a small finial. The faceted base below has a high arched door and smaller openings on the angled faces.",
+        "inputBinding": [
+            "9a80e038ff613f941bcd3e06559ceb5ddcfff89bb791c8464df3d95dfde5cce3",
+            "50b39454d7c05ff3817c9751b3b1ae8fda0f1ac09684b42f92d95e3f6e20991f",
+            "16e9a56cebdbe7dfb900e564d3e8e0519251e14437fa5f7918fac5bc37fd4d66",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9fba622119331cf3d0b78938c7ba73683ff0159f71ead7d41e2540f78f8cba5d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "narrow stone stair on a cliff ledge rising under tiled eaves",
+                    "tapered brick tower with fifteen close eaves",
+                    "seated Vairocana in a carved cliff recess",
+                    "battered brick bastions diminishing along the wall",
+                    "oracle bone fragment with a few original incised marks"
+                ],
+                "selectedCandidate": "tapered brick tower with fifteen close eaves",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "tapered brick tower with fifteen close eaves",
+                "inputBinding": [
+                    "9a80e038ff613f941bcd3e06559ceb5ddcfff89bb791c8464df3d95dfde5cce3",
+                    "50b39454d7c05ff3817c9751b3b1ae8fda0f1ac09684b42f92d95e3f6e20991f",
+                    "16e9a56cebdbe7dfb900e564d3e8e0519251e14437fa5f7918fac5bc37fd4d66",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9fba622119331cf3d0b78938c7ba73683ff0159f71ead7d41e2540f78f8cba5d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b4af324fc31b80742950e1c196c5143b7108e4091d4d337577c4155c3f2ebad6"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-277",
+    "svgSha256": "e1a7a40ab7943c0331577b5c38b7d50b8ca8f69f4682a01c9217875e60426c0c",
+    "placeSha256": "628119a324b4d9f3eafe3735d0ef638fb290ddec641d279468829453ef6225f4",
+    "briefSha256": "2498c8ce456e8b48859cae2fb63143196df6332d44d33e10c475a4103c32f809",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1950015c96f69a3f0dc9ee9b82b329d6153cb90d0fa39e171a89de86470f184d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8104738154613467,
+        "nearestArtKey": "unesco-1450",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pediment pierced by a central arch",
+            "two projecting colonnaded wings",
+            "broad stone steps"
+        ],
+        "notes": "An arch cuts into the triangular central pediment. The two colonnaded sides project toward the viewer on either side of wide steps.",
+        "inputBinding": [
+            "e1a7a40ab7943c0331577b5c38b7d50b8ca8f69f4682a01c9217875e60426c0c",
+            "628119a324b4d9f3eafe3735d0ef638fb290ddec641d279468829453ef6225f4",
+            "2498c8ce456e8b48859cae2fb63143196df6332d44d33e10c475a4103c32f809",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1950015c96f69a3f0dc9ee9b82b329d6153cb90d0fa39e171a89de86470f184d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "rounded eroded ziggurat mound",
+                    "tapered minaret encircled by a continuous rising ramp",
+                    "blue glazed brick gate with round arch",
+                    "pediment pierced by a central arch",
+                    "continuous line of brick houses on a high tell"
+                ],
+                "selectedCandidate": "pediment pierced by a central arch",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "pediment pierced by a central arch",
+                "inputBinding": [
+                    "e1a7a40ab7943c0331577b5c38b7d50b8ca8f69f4682a01c9217875e60426c0c",
+                    "628119a324b4d9f3eafe3735d0ef638fb290ddec641d279468829453ef6225f4",
+                    "2498c8ce456e8b48859cae2fb63143196df6332d44d33e10c475a4103c32f809",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1950015c96f69a3f0dc9ee9b82b329d6153cb90d0fa39e171a89de86470f184d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a166e27e5e9725efd3a0c0c5d01d724fa1615c472a1abb432e53ddbf90b7c7f8"
+            }
+        ]
+    }
+}

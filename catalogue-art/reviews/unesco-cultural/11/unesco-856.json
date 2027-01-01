@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-856",
+  "placeSha256": "19a1dcb24be5c7189a41b879f6a6f5895fa986e76e0f291fcd52ea133674304d",
+  "briefSha256": "7364ed54a8f2edc12ac2d7c64e3589376c3027b8c80aa31b4215a3f1d9e485ed",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:01_Houdeng-Goegnies_050323_%282%29.JPG",
+      "title": "01 Houdeng-Goegnies 050323 (2).JPG",
+      "author": "Jean-Pol GRANDMONT",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "01 Houdeng-Goegnies 050323 (2).JPG — Jean-Pol GRANDMONT, CC BY-SA 3.0",
+      "features": [
+        "three lattice uprights forming two lifting bays",
+        "overhead steel truss",
+        "canal basin below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Canal_du_Centre_-_Ascenseur_no_1%2C_Houdeng-Goegnies_%28DSCF7857%29.jpg",
+      "title": "Canal du Centre - Ascenseur no 1, Houdeng-Goegnies (DSCF7857).jpg",
+      "author": "Trougnouf (Benoit Brummer)",
+      "licence": "CC BY 4.0",
+      "attribution": "Canal du Centre - Ascenseur no 1, Houdeng-Goegnies (DSCF7857).jpg — Trougnouf (Benoit Brummer), CC BY 4.0",
+      "features": [
+        "three lattice uprights forming two lifting bays",
+        "overhead steel truss",
+        "canal basin below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

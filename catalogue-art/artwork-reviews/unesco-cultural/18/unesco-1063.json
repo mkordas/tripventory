@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1063",
+    "svgSha256": "bbb3d1381a125ef616460ee71b0d3ab5264b1631ff4afbff9564e69d03d87ab5",
+    "placeSha256": "4bfbbacb9a3f11a67f761b3fbb8bba0f127c3e800310eba214156f4373a6aa66",
+    "briefSha256": "4fb651058c59209d652e0ca5d2e5a89bdf07280152e5c95452f8f0a6436c1bef",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "27183155ea9bc8b65439b00f753452dcfb04e64f7786d1fd1570752358194f6e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8247978436657682,
+        "nearestArtKey": "unesco-1633",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long vineyard slopes",
+            "pale tracks dividing the plantings",
+            "leafy vines on posts"
+        ],
+        "notes": "Long sloping strips of vineyard are divided by pale tracks above a foreground row of leafy vines supported on posts.",
+        "inputBinding": [
+            "bbb3d1381a125ef616460ee71b0d3ab5264b1631ff4afbff9564e69d03d87ab5",
+            "4bfbbacb9a3f11a67f761b3fbb8bba0f127c3e800310eba214156f4373a6aa66",
+            "4fb651058c59209d652e0ca5d2e5a89bdf07280152e5c95452f8f0a6436c1bef",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "27183155ea9bc8b65439b00f753452dcfb04e64f7786d1fd1570752358194f6e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "green dome on a tall drum",
+                    "long vineyard slopes",
+                    "whitewashed houses with dark timber porches",
+                    "central ribbed dome",
+                    "nine round spans in a long pale bridge"
+                ],
+                "selectedCandidate": "long vineyard slopes",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "long vineyard slopes",
+                "inputBinding": [
+                    "bbb3d1381a125ef616460ee71b0d3ab5264b1631ff4afbff9564e69d03d87ab5",
+                    "4bfbbacb9a3f11a67f761b3fbb8bba0f127c3e800310eba214156f4373a6aa66",
+                    "4fb651058c59209d652e0ca5d2e5a89bdf07280152e5c95452f8f0a6436c1bef",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "27183155ea9bc8b65439b00f753452dcfb04e64f7786d1fd1570752358194f6e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "13b8df00b524ebf38c5c6568df9eb25781523b8795aaa35d628a429f7c2fea7b"
+            }
+        ]
+    }
+}

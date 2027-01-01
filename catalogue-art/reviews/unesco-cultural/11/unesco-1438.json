@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1438",
+  "placeSha256": "010ebbe580942587fd32d15b1ace55dcdc6b5778c8ca0a7ce619d6d20e012fe9",
+  "briefSha256": "4c4d2af796c46a8d319d1acbd4b43ff29e596df2a4b11b8a82ba596e401218a7",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tam_Coc_from_Summit_-_August_2023.jpg",
+      "title": "Tam Coc from Summit - August 2023.jpg",
+      "author": "Anass Sedrati",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tam Coc from Summit - August 2023.jpg — Anass Sedrati, CC BY-SA 4.0",
+      "features": [
+        "curving river between steep green karst towers",
+        "narrow rice plots beside the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tam_Coc_by_Tuan_Mai_%22007%22_%288888350545%29.jpg",
+      "title": "Tam Coc by Tuan Mai \"007\" (8888350545).jpg",
+      "author": "Tuan Mai",
+      "licence": "CC BY 2.0",
+      "attribution": "Tam Coc by Tuan Mai \"007\" (8888350545).jpg — Tuan Mai, CC BY 2.0",
+      "features": [
+        "curving river between steep green karst towers",
+        "narrow rice plots beside the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

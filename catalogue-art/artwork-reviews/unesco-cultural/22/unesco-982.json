@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-982",
+    "svgSha256": "0cb4fe526eed46ab426f691e8a4ee380c3b941c6c483090248e58dbdb9ae6145",
+    "placeSha256": "278ecb974beed6f54580c7a044afab496aad3eb76733d6d9c08b90598c692b4c",
+    "briefSha256": "30ebfebc4ca94b9b84b07a4f1ecb957e6910fa3e67fe91fe51bd8c087b5885a0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c574b5e733b0006f2484c2ccf7b6e1f1b9cc359c11fb466e7a7a083d8406692a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8248587570621468,
+        "nearestArtKey": "unesco-597",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three rounded apses below shallow blind arches",
+            "slender single drum with a stepped silver cap",
+            "patterned horizontal frieze"
+        ],
+        "notes": "Three rounded apse fronts sit beneath shallow blind arches and a zigzag frieze. A single narrow drum supports the stepped silver cap.",
+        "inputBinding": [
+            "0cb4fe526eed46ab426f691e8a4ee380c3b941c6c483090248e58dbdb9ae6145",
+            "278ecb974beed6f54580c7a044afab496aad3eb76733d6d9c08b90598c692b4c",
+            "30ebfebc4ca94b9b84b07a4f1ecb957e6910fa3e67fe91fe51bd8c087b5885a0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c574b5e733b0006f2484c2ccf7b6e1f1b9cc359c11fb466e7a7a083d8406692a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historical Centre of the City of Yaroslavl",
+                    "Ensemble of the Ferapontov Monastery",
+                    "Petroglyphs of Lake Onega and the White Sea",
+                    "Cultural Landscape of Kenozero Lake",
+                    "Kizhi Pogost"
+                ],
+                "selectedCandidate": "Ensemble of the Ferapontov Monastery",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Ensemble of the Ferapontov Monastery",
+                "inputBinding": [
+                    "0cb4fe526eed46ab426f691e8a4ee380c3b941c6c483090248e58dbdb9ae6145",
+                    "278ecb974beed6f54580c7a044afab496aad3eb76733d6d9c08b90598c692b4c",
+                    "30ebfebc4ca94b9b84b07a4f1ecb957e6910fa3e67fe91fe51bd8c087b5885a0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c574b5e733b0006f2484c2ccf7b6e1f1b9cc359c11fb466e7a7a083d8406692a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c085bffdc3120bd3b11ff60f5f28eea77ae5665ec8d37f78f6854e3ef20a83f2"
+            }
+        ]
+    }
+}

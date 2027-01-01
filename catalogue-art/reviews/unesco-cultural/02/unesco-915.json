@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-915",
+  "placeSha256": "76b07ec2f3cdb77935f0b62b2dbefb428eb9a6b4cbbd63069d00a29096c96875",
+  "briefSha256": "30f352d1411923165e2336d3d99d0d5c266de597a5b389ad42f31180236113a8",
+  "author": "Codex /root/south10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "915-001",
+    "rationale": "Sterkfontein Caves — A pale inclusion catches the light in rust-coloured matrix."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sterkfontein_Caves_42.jpg",
+      "title": "Sterkfontein Caves 42.jpg",
+      "author": "Mike Peel (www.mikepeel.net)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sterkfontein Caves 42.jpg — Mike Peel (www.mikepeel.net), CC BY-SA 4.0",
+      "features": [
+        "irregular cave arch"
+      ],
+      "representativeComponent": "Sterkfontein Caves",
+      "componentScope": "COMPONENT",
+      "componentRef": "915-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sterkfontein_Caves_26.jpg",
+      "title": "Sterkfontein Caves 26.jpg",
+      "author": "Mike Peel (www.mikepeel.net)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sterkfontein Caves 26.jpg — Mike Peel (www.mikepeel.net), CC BY-SA 4.0",
+      "features": [
+        "fluted cave rock"
+      ],
+      "representativeComponent": "Sterkfontein Caves",
+      "componentScope": "COMPONENT",
+      "componentRef": "915-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sterkfonteingrotte_vertebra.jpg",
+      "title": "Sterkfonteingrotte vertebra.jpg",
+      "author": "Anrie",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sterkfonteingrotte vertebra.jpg — Anrie, CC BY-SA 3.0",
+      "features": [
+        "symbolic fossil-bearing breccia fragment"
+      ],
+      "representativeComponent": "Sterkfontein Caves",
+      "componentScope": "COMPONENT",
+      "componentRef": "915-001"
+    }
+  ]
+}

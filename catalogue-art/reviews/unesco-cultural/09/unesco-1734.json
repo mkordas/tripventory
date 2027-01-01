@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1734",
+  "placeSha256": "67ebb38dbaf9463638ee06221f4a01a79a3d1bae556f5f80ce262c0f59060746",
+  "briefSha256": "bd6abdcdad3d65b13096ba8022fecf475d9a5bc6ed436c53722ac952c5c68569",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:FRIM_Canopy_Walk.JPG",
+      "title": "FRIM Canopy Walk.JPG",
+      "author": "User:Melancholia i",
+      "licence": "Public Domain",
+      "attribution": "FRIM Canopy Walk.JPG — User:Melancholia i, Public Domain",
+      "features": [
+        "narrow suspended walkway converging on a tall tree",
+        "sagging side ropes",
+        "spreading tropical crowns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:FRIM_canopy.JPG",
+      "title": "FRIM canopy.JPG",
+      "author": "Mikenorton",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "FRIM canopy.JPG — Mikenorton, CC BY-SA 3.0",
+      "features": [
+        "spreading tropical crowns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

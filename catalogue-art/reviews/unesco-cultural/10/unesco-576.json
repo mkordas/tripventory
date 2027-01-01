@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-576",
+  "placeSha256": "f741586cb86125b557a9c0cbc1136027800cbbbb3b884f4a40b2adb07a7db390",
+  "briefSha256": "d90b4a3a824c4f8a40b23727c25157549f0d673a4f55b70e939c29662060433d",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:022_Banyan_Buddha_%289183185414%29.jpg",
+      "title": "022 Banyan Buddha (9183185414).jpg",
+      "author": "Photo Dharma from Sadao, Thailand",
+      "licence": "CC BY 2.0",
+      "attribution": "022 Banyan Buddha (9183185414).jpg — Photo Dharma from Sadao, Thailand, CC BY 2.0",
+      "features": [
+        "weathered Buddha head held within tree roots",
+        "branching roots crossing beneath the chin",
+        "textured hair above a calm face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:02d_Wat_Mahathat_%28NgnL%29-08467.jpg",
+      "title": "02d Wat Mahathat (NgnL)-08467.jpg",
+      "author": "No(0)GoodNamesLeft",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "02d Wat Mahathat (NgnL)-08467.jpg — No(0)GoodNamesLeft, CC BY-SA 4.0",
+      "features": [
+        "weathered Buddha head held within tree roots",
+        "branching roots crossing beneath the chin",
+        "textured hair above a calm face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

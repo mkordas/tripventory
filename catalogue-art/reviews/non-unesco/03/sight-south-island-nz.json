@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-south-island-nz",
+  "placeSha256": "5b0fb9047aff237b77fe65375c2f39579a4d14f73ef22a5a20fcc8edea42f6f5",
+  "briefSha256": "96b8faddeaa0ea9a174eafcd8e64ce6e9ef4b0d7d3816c62e18e1ce3400361e1",
+  "author": "Codex /root/pacific3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lake_Tekapo_in_New_Zealand_%2853724091225_a897db05fa_o%29.jpg",
+      "title": "Lake Tekapo in New Zealand (53724091225 a897db05fa o).jpg",
+      "author": "NASA Johnson Space Center",
+      "licence": "Public Domain",
+      "attribution": "Lake Tekapo in New Zealand (53724091225 a897db05fa o).jpg — NASA Johnson Space Center, Public domain",
+      "features": [
+        "long turquoise Lake Tekapo",
+        "snowy alpine ranges above the river mouth",
+        "smaller dark Lake Alexandria beside it"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tekapo_27.jpg",
+      "title": "Tekapo 27.jpg",
+      "author": "Wildman NZ",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tekapo 27.jpg — Wildman NZ, CC BY-SA 4.0",
+      "features": [
+        "snowy alpine ranges above the river mouth"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

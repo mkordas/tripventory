@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1667",
+  "placeSha256": "7eb34ea3a9c110e796e0181eb9db691b4b8c3af984d197552b30fb62350b5aad",
+  "briefSha256": "06266c6023112655d177d92dd2f0059360ad2526f7c336113c383a255e5d04ff",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:04-Koh_Ker-nX-18.jpg",
+      "title": "04-Koh Ker-nX-18.jpg",
+      "author": "PsamatheM",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "04-Koh Ker-nX-18.jpg — PsamatheM, CC BY-SA 4.0",
+      "features": [
+        "seven steeply receding masonry tiers",
+        "broken axial stair",
+        "vegetation on ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:0505280017PThompyramid.jpg",
+      "title": "0505280017PThompyramid.jpg",
+      "author": "(WT-en) Peaceofangkor at English Wikivoyage",
+      "licence": "Public Domain",
+      "attribution": "0505280017PThompyramid.jpg — (WT-en) Peaceofangkor at English Wikivoyage, Public Domain",
+      "features": [
+        "seven steeply receding masonry tiers",
+        "broken axial stair",
+        "vegetation on ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

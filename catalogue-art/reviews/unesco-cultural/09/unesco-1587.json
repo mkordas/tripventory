@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1587",
+  "placeSha256": "c02435882f95af355ed6682b7b86412a313e310d59eaaf5f9e81f66d0f015bb8",
+  "briefSha256": "edb0a7bba8df8785ba0728c111b86c8d380002d53b80723a5042b36f49deaf74",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1587-001",
+    "rationale": "Site 1 (1587-001) — At Site 1 the vessels stand in uneven clusters across open ground."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20171115_Plain_of_Jars_Site_1_Laos_2521_DxO.jpg",
+      "title": "20171115 Plain of Jars Site 1 Laos 2521 DxO.jpg",
+      "author": "Jakub Hałun",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20171115 Plain of Jars Site 1 Laos 2521 DxO.jpg — Jakub Hałun, CC BY-SA 4.0",
+      "features": [
+        "massive weathered stone jar with a hollow rim",
+        "smaller neighbouring jars",
+        "grassy slope"
+      ],
+      "representativeComponent": "Site 1 (1587-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1587-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20171115_Plain_of_Jars_Laos_2540_DxO.jpg",
+      "title": "20171115 Plain of Jars Laos 2540 DxO.jpg",
+      "author": "Jakub Hałun",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20171115 Plain of Jars Laos 2540 DxO.jpg — Jakub Hałun, CC BY-SA 4.0",
+      "features": [
+        "massive weathered stone jar with a hollow rim",
+        "smaller neighbouring jars",
+        "grassy slope"
+      ],
+      "representativeComponent": "Site 1 (1587-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1587-001"
+    }
+  ]
+}

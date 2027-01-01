@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-792",
+    "svgSha256": "562e2a2b3819a4e18464076c1da2bc5eda26073ab8f08c6deefe07719d257832",
+    "placeSha256": "a25f4f5f0c8cb28909f82998df53742a6a89ee9846cba87749f1a69c13aae2d9",
+    "briefSha256": "89b16f6284defe2bfbd3dafe193d208fea282d28ab745eecd0401daa4dc4af2d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c803075a6c9210e71f8f916de1ea2ad184fc2831142009c9c17a58ca23344bd1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5483870967741935,
+        "nearestArtKey": "unesco-366",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "receding single tier of tall round arches",
+            "pink corner masonry around mottled stone piers",
+            "parallel curb below"
+        ],
+        "notes": "A single tier of tall arches recedes to the right above a parallel curb. Rose edges frame the mottled pier faces.",
+        "inputBinding": [
+            "562e2a2b3819a4e18464076c1da2bc5eda26073ab8f08c6deefe07719d257832",
+            "a25f4f5f0c8cb28909f82998df53742a6a89ee9846cba87749f1a69c13aae2d9",
+            "89b16f6284defe2bfbd3dafe193d208fea282d28ab745eecd0401daa4dc4af2d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c803075a6c9210e71f8f916de1ea2ad184fc2831142009c9c17a58ca23344bd1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Monuments Zone of Querétaro",
+                    "Historic Town of Guanajuato and Adjacent Mines",
+                    "Protective town of San Miguel and the Sanctuary of Jesús Nazareno de Atotonilco",
+                    "Franciscan Missions in the Sierra Gorda of Querétaro",
+                    "Historic Centre of Morelia"
+                ],
+                "selectedCandidate": "Historic Monuments Zone of Querétaro",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Historic Monuments Zone of Querétaro",
+                "inputBinding": [
+                    "562e2a2b3819a4e18464076c1da2bc5eda26073ab8f08c6deefe07719d257832",
+                    "a25f4f5f0c8cb28909f82998df53742a6a89ee9846cba87749f1a69c13aae2d9",
+                    "89b16f6284defe2bfbd3dafe193d208fea282d28ab745eecd0401daa4dc4af2d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c803075a6c9210e71f8f916de1ea2ad184fc2831142009c9c17a58ca23344bd1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e73bd04e028a15cde62dd056663e46141703fb31cb7f674e57f220c6dbbea981"
+            }
+        ]
+    }
+}

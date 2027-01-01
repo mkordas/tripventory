@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-653",
+  "placeSha256": "aacbca72d593d3f6b608fb95b9071a83034a607768ed3e6e5a46aec7c0313bc7",
+  "briefSha256": "1462c397e2b1bf0345231ba23e19ddc35ba7bcf9be0322258d1f4924b33e4b63",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tubbataha_Shark.jpg",
+      "title": "Tubbataha Shark.jpg",
+      "author": "Simon Hefti, Schweiz (de:User:Nikswieweg)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tubbataha Shark.jpg — Simon Hefti, Schweiz (de:User:Nikswieweg), CC BY-SA 3.0",
+      "features": [
+        "whitetip reef shark with pale-tipped dorsal fin",
+        "slender remora on the flank",
+        "branching coral below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Coral_reef_in_Tubbataha_Natural_Park.jpg",
+      "title": "Coral reef in Tubbataha Natural Park.jpg",
+      "author": "Catherine Kim (University of Queensland)",
+      "licence": "CC BY 4.0",
+      "attribution": "Coral reef in Tubbataha Natural Park.jpg — Catherine Kim (University of Queensland), CC BY 4.0",
+      "features": [
+        "branching coral below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

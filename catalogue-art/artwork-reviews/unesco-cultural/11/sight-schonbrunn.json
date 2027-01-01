@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-schonbrunn",
+    "svgSha256": "1194213d7ee567b217d38357117089f5bb89c503fc808f431daec81cb7f35c95",
+    "placeSha256": "6d283f85b5e10047a4e3845b00b757aad5c95423f072971632bd3d2873307ece",
+    "briefSha256": "0f92c3b9d09e0736821198e0a4843c143305a6843588065f74b9a759d01cb340",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3abc4b9f4222aa61f2c2dd6426bd15f08ac3f936fb88cb593a3e364483c2fb6f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7755555555555556,
+        "nearestArtKey": "unesco-181",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long yellow palace with raised central block",
+            "paired exterior stairs at the garden entrance",
+            "symmetrical parterre beds flanking a broad walk"
+        ],
+        "notes": "The long yellow wings flank a raised centre with paired exterior stairs. Symmetrical planted beds border a broad walk aligned with the entrance.",
+        "inputBinding": [
+            "1194213d7ee567b217d38357117089f5bb89c503fc808f431daec81cb7f35c95",
+            "6d283f85b5e10047a4e3845b00b757aad5c95423f072971632bd3d2873307ece",
+            "0f92c3b9d09e0736821198e0a4843c143305a6843588065f74b9a759d01cb340",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3abc4b9f4222aa61f2c2dd6426bd15f08ac3f936fb88cb593a3e364483c2fb6f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wachau Cultural Landscape",
+                    "Fertö / Neusiedlersee Cultural Landscape",
+                    "Semmering Railway",
+                    "Historic Centre of Vienna",
+                    "Schönbrunn Palace"
+                ],
+                "selectedCandidate": "Schönbrunn Palace",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Schönbrunn Palace",
+                "inputBinding": [
+                    "1194213d7ee567b217d38357117089f5bb89c503fc808f431daec81cb7f35c95",
+                    "6d283f85b5e10047a4e3845b00b757aad5c95423f072971632bd3d2873307ece",
+                    "0f92c3b9d09e0736821198e0a4843c143305a6843588065f74b9a759d01cb340",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3abc4b9f4222aa61f2c2dd6426bd15f08ac3f936fb88cb593a3e364483c2fb6f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "00d1914452484833ac51b80488073be8fb2c96c87446e45295993fab179ff4ef"
+            }
+        ]
+    }
+}

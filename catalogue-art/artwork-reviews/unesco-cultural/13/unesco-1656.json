@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1656",
+    "svgSha256": "616991ce49379c7a688ab409453e802313be1debb6b217cb773932207bfa0bc3",
+    "placeSha256": "d3beb6a3c6baea3b6052b9d86cb63f8c40c55d4354a8ddde802340014f2d009e",
+    "briefSha256": "c11ccd33a06c0e08969185fabb1fca37e736aa90176a2f56fc67ca468fec38e4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b6aabce505ada8de288c62e03a7f1047d68a88ac6a1ee8473702d10c4b2c10e2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7780487804878049,
+        "nearestArtKey": "unesco-1537",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pale gable wall rising to a dark timber triangle",
+            "rose opening between two lancets above three lower lancets",
+            "arched side gateway"
+        ],
+        "notes": "The pale gable ends in a dark braced timber triangle. A rose sits between two lancets above three lower lancets, with the arched gateway on the shaded left wall.",
+        "inputBinding": [
+            "616991ce49379c7a688ab409453e802313be1debb6b217cb773932207bfa0bc3",
+            "d3beb6a3c6baea3b6052b9d86cb63f8c40c55d4354a8ddde802340014f2d009e",
+            "c11ccd33a06c0e08969185fabb1fca37e736aa90176a2f56fc67ca468fec38e4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b6aabce505ada8de288c62e03a7f1047d68a88ac6a1ee8473702d10c4b2c10e2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "St Servatius with twin pyramidal towers above a stone terrace",
+                    "two tall pinnacled western spires and two shorter domed eastern towers",
+                    "Wartburg Castle's Romanesque palace and square tower",
+                    "pale gable wall rising to a dark timber triangle",
+                    "Goethe’s pale garden house beneath a steep hipped roof"
+                ],
+                "selectedCandidate": "pale gable wall rising to a dark timber triangle",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "pale gable wall rising to a dark timber triangle",
+                "inputBinding": [
+                    "616991ce49379c7a688ab409453e802313be1debb6b217cb773932207bfa0bc3",
+                    "d3beb6a3c6baea3b6052b9d86cb63f8c40c55d4354a8ddde802340014f2d009e",
+                    "c11ccd33a06c0e08969185fabb1fca37e736aa90176a2f56fc67ca468fec38e4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b6aabce505ada8de288c62e03a7f1047d68a88ac6a1ee8473702d10c4b2c10e2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d69b78f7b7b11ce342180901ae3f94f181b6dc576e0ea758d6ce10b7d4483f03"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1464",
+  "placeSha256": "e26471b2d635b79e0fc7e1b88795b218e5cf03704fd6e05b69f76f3227298580",
+  "briefSha256": "213ef8e99fcef8615c65b5344fa13a7286bd06b7f07c6974508c603a0d4b9120",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2007_08_Uruguay_-_Fray_Bentos_-_Anglo_Factory_-_Old_Area.JPG",
+      "title": "2007 08 Uruguay - Fray Bentos - Anglo Factory - Old Area.JPG",
+      "author": "Rkraski at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "2007 08 Uruguay - Fray Bentos - Anglo Factory - Old Area.JPG — Rkraski at English Wikipedia, Public Domain",
+      "features": [
+        "tall brick smokestack",
+        "cluster of industrial roofs and window bays",
+        "massive pale cold store"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_al_Anglo_desde_el_Parque.JPG",
+      "title": "Vista al Anglo desde el Parque.JPG",
+      "author": "Eledu89",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Vista al Anglo desde el Parque.JPG — Eledu89, CC BY-SA 3.0",
+      "features": [
+        "tall brick smokestack",
+        "massive pale cold store"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

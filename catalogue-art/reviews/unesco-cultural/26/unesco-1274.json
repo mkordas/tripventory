@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1274",
+  "placeSha256": "d1f6230f56eeb3ac8f2a73dd90c9dc9b005350f4711db1f8acd03414e436d082",
+  "briefSha256": "5b440eed20b5dc5b7638a2c533fc1765ae2a91c4149034f94e6e1c2c4a8913df",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1274-001",
+    "rationale": "Protective town of San Miguel (1274-001) — The parish church rises like a fan of pointed arches above San Miguel."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:San_Miguel_de_Allende_Collage.jpg",
+      "title": "San Miguel de Allende Collage.jpg",
+      "author": "Microstar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "San Miguel de Allende Collage.jpg — Microstar, CC BY-SA 4.0",
+      "features": [
+        "tall pink pinnacled central tower",
+        "stacked tiers of pointed openings above a steep entrance gable",
+        "low town buildings"
+      ],
+      "representativeComponent": "Protective town of San Miguel (1274-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1274-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:HidalgoStNorthSMA.JPG",
+      "title": "HidalgoStNorthSMA.JPG",
+      "author": "AlejandroLinaresGarcia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "HidalgoStNorthSMA.JPG — AlejandroLinaresGarcia, CC BY-SA 4.0",
+      "features": [
+        "low town buildings"
+      ],
+      "representativeComponent": "Protective town of San Miguel (1274-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1274-001"
+    }
+  ]
+}

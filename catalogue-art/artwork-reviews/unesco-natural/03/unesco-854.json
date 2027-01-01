@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-854",
+    "svgSha256": "742e49e90447bf4b1d2bbecb4ab8e01c85ec5762a7bd1fd259941fc39739eec4",
+    "placeSha256": "c0210b3ce39efa5c2fd78e0527a96a4fe01a929d1990f066d6a958bab69c257f",
+    "briefSha256": "a7e76280fabc5fcbff51ad022b6e6783b179c9d04a9a98bf51fb25a49bd94e21",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f7f8cf90f63ada644a7fd51bdb89af459e17fa13ee3b1ea3166459011003dd74",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7714285714285715,
+        "nearestArtKey": "sight-milford-sound",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tiny wooded islet in broad lake water",
+            "palm crowns above dense low growth",
+            "low distant shore"
+        ],
+        "notes": "Two palm crowns rise above dense low foliage on a small islet in rippled lake water. A separate low gray shore runs behind it on both sides at both sizes.",
+        "inputBinding": [
+            "742e49e90447bf4b1d2bbecb4ab8e01c85ec5762a7bd1fd259941fc39739eec4",
+            "c0210b3ce39efa5c2fd78e0527a96a4fe01a929d1990f066d6a958bab69c257f",
+            "a7e76280fabc5fcbff51ad022b6e6783b179c9d04a9a98bf51fb25a49bd94e21",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f7f8cf90f63ada644a7fd51bdb89af459e17fa13ee3b1ea3166459011003dd74",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two lobes of a dune lake divided by a wooded point",
+                    "curtain of long aerial roots",
+                    "male regent bowerbird with golden crown and nape",
+                    "stepped Mount Lidgbird beside flat-topped Mount Gower",
+                    "tiny wooded islet in broad lake water"
+                ],
+                "selectedCandidate": "tiny wooded islet in broad lake water",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "tiny wooded islet in broad lake water",
+                "inputBinding": [
+                    "742e49e90447bf4b1d2bbecb4ab8e01c85ec5762a7bd1fd259941fc39739eec4",
+                    "c0210b3ce39efa5c2fd78e0527a96a4fe01a929d1990f066d6a958bab69c257f",
+                    "a7e76280fabc5fcbff51ad022b6e6783b179c9d04a9a98bf51fb25a49bd94e21",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f7f8cf90f63ada644a7fd51bdb89af459e17fa13ee3b1ea3166459011003dd74",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e9e7ac08dcddaa45d2e4eb8e386ef3bfe08096da9ca7a1da3200ebe5f3ef70ad"
+            }
+        ]
+    }
+}

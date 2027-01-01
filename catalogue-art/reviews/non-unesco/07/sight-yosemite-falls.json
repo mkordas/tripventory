@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-yosemite-falls",
+  "placeSha256": "40c8912ad1516454da57d99c04468f681fe3f26ad1364eb50e301202c78ace50",
+  "briefSha256": "0e6e887d7ba0a7f14f3eef952019579200cd7cc1cd6d19eb23ddf739dff87c77",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/cities7",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Yosemite_falls_winter_2010.JPG",
+      "title": "Yosemite falls winter 2010.JPG",
+      "author": "chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Yosemite falls winter 2010.JPG — chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "upper and lower waterfall drops",
+        "tall granite wall",
+        "forest at base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Yosemite_Falls_%28Upper_%26_Lower%29_%2825069347367%29.jpg",
+      "title": "Yosemite Falls (Upper & Lower) (25069347367).jpg",
+      "author": "Mike McBey",
+      "licence": "CC BY 2.0",
+      "attribution": "Yosemite Falls (Upper & Lower) (25069347367).jpg — Mike McBey, CC BY 2.0",
+      "features": [
+        "upper and lower waterfall drops",
+        "tall granite wall",
+        "forest at base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

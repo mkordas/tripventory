@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-hagia-sophia",
+    "svgSha256": "70e7b225d862431af9d0d0cdfbdfdd8b8d51851942e7442d3fa6604e75879af6",
+    "placeSha256": "8a50b556a8f431403df489cbd09b4a687f5654792310c6a1eaa0552ef5885896",
+    "briefSha256": "3ac88f2d975c610a15200880e71bb169a776f4c9717cf01a8461b5012f5b5ccd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "db05ac9c38bfdc8862eeebd58982f8c052ed4718b5c0ae5e25040bc8600a0677",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7808564231738035,
+        "nearestArtKey": "unesco-277",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "shallow ribbed dome above massive buttressed walls",
+            "large recessed arch and descending semi-domes",
+            "four slender minarets"
+        ],
+        "notes": "Four needle towers bracket a shallow ribbed dome. Broad piers frame the deep arch, with smaller half domes stepping down to the right.",
+        "inputBinding": [
+            "70e7b225d862431af9d0d0cdfbdfdd8b8d51851942e7442d3fa6604e75879af6",
+            "8a50b556a8f431403df489cbd09b4a687f5654792310c6a1eaa0552ef5885896",
+            "3ac88f2d975c610a15200880e71bb169a776f4c9717cf01a8461b5012f5b5ccd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "db05ac9c38bfdc8862eeebd58982f8c052ed4718b5c0ae5e25040bc8600a0677",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long battered wall of small stone courses",
+                    "large central dome with a ring of small turrets",
+                    "shallow ribbed dome above massive buttressed walls",
+                    "six slender minarets",
+                    "coloured timber-framed upper floors projecting above stone bases"
+                ],
+                "selectedCandidate": "shallow ribbed dome above massive buttressed walls",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "shallow ribbed dome above massive buttressed walls",
+                "inputBinding": [
+                    "70e7b225d862431af9d0d0cdfbdfdd8b8d51851942e7442d3fa6604e75879af6",
+                    "8a50b556a8f431403df489cbd09b4a687f5654792310c6a1eaa0552ef5885896",
+                    "3ac88f2d975c610a15200880e71bb169a776f4c9717cf01a8461b5012f5b5ccd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "db05ac9c38bfdc8862eeebd58982f8c052ed4718b5c0ae5e25040bc8600a0677",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "633de155aa51a2a31bd155ab7b74a18fd3b66ebd24f6a2f86a915925e2453e4e"
+            }
+        ]
+    }
+}

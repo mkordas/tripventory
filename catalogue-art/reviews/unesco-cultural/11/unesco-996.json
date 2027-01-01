@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-996",
+  "placeSha256": "f2aea8c9a70b112fa9886c7f73a3c5d58acf5d6eeff90939681e858944003f20",
+  "briefSha256": "e4b9e22b1435aedf11f82551893b0827db38519d6a057a18598fae5a81b82d38",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bruegge_View_from_Rozenhoedkaai.jpg",
+      "title": "Bruegge View from Rozenhoedkaai.jpg",
+      "author": "Arcalino",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bruegge View from Rozenhoedkaai.jpg — Arcalino, CC BY-SA 3.0",
+      "features": [
+        "gable fronts meeting the water at a bend",
+        "broken reflections below the houses",
+        "upper belfry rising behind the roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Belfry_of_Bruges%2C_view_from_the_canal%2C_Belgium_-_April_2024.jpg",
+      "title": "Belfry of Bruges, view from the canal, Belgium - April 2024.jpg",
+      "author": "Zeete",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Belfry of Bruges, view from the canal, Belgium - April 2024.jpg — Zeete, CC BY-SA 4.0",
+      "features": [
+        "gable fronts meeting the water at a bend",
+        "upper belfry rising behind the roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

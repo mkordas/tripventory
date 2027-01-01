@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-masada",
+    "svgSha256": "e60489cc1d150048839430e13524ea21f4d35fc3f840baaa2f06e36312ed294a",
+    "placeSha256": "8d0bfd4dfbd570211b98fbc0cc204b12041e58f65ebd51f9c2560d9fc7bf6e12",
+    "briefSha256": "2760e9c77ee30910a9785797f697c93276174264d0a64ed07f02dd879b3500f6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "75017ec46eb2f7ea4b9b4a268fabd23a8c14f5b1b422212394a0e7260d4e5af0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8418230563002681,
+        "nearestArtKey": "sight-waitomo",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "flat fortress summit above sheer broken cliffs",
+            "three descending palace terraces on the spur",
+            "round foundation above a rectangular lower terrace"
+        ],
+        "notes": "A flat summit breaks into steep fractured cliffs. Three palace levels project down the left spur, with a circular foundation above the rectangular lowest platform.",
+        "inputBinding": [
+            "e60489cc1d150048839430e13524ea21f4d35fc3f840baaa2f06e36312ed294a",
+            "8d0bfd4dfbd570211b98fbc0cc204b12041e58f65ebd51f9c2560d9fc7bf6e12",
+            "2760e9c77ee30910a9785797f697c93276174264d0a64ed07f02dd879b3500f6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "75017ec46eb2f7ea4b9b4a268fabd23a8c14f5b1b422212394a0e7260d4e5af0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Caves of Maresha and Bet-Guvrin in the Judean Lowlands as a Microcosm of the Land of the Caves",
+                    "Incense Route - Desert Cities in the Negev",
+                    "Western Wall and Old City of Jerusalem",
+                    "Dead Sea",
+                    "Masada"
+                ],
+                "selectedCandidate": "Masada",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Masada",
+                "inputBinding": [
+                    "e60489cc1d150048839430e13524ea21f4d35fc3f840baaa2f06e36312ed294a",
+                    "8d0bfd4dfbd570211b98fbc0cc204b12041e58f65ebd51f9c2560d9fc7bf6e12",
+                    "2760e9c77ee30910a9785797f697c93276174264d0a64ed07f02dd879b3500f6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "75017ec46eb2f7ea4b9b4a268fabd23a8c14f5b1b422212394a0e7260d4e5af0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6ce961f6d42419bda5624e7dfdd7ca36daa4cbddbf4c6d194f58e03dee93e645"
+            }
+        ]
+    }
+}

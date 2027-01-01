@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-cappadocia-fairy-chimneys",
+    "svgSha256": "9df19666258b15d05eb7b4d66850f0a92d5e5832e5bc7eea797cc65080d5fda2",
+    "placeSha256": "89de986f5a726ce224e72fa8aaa13d0b4803f753d5c3f9937ac7f34877e79c93",
+    "briefSha256": "e78292941cb3904a947467b119fc608915e2f48dd2713b7021dba3495ffad792",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6352674ae78883e10d763e489a5200c269c41728483fc85cfed0c517afacca3f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7880299251870324,
+        "nearestArtKey": "unesco-805",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "joined flaring tuff shafts under a split dark cap",
+            "smaller isolated capped pillar",
+            "rolling eroded slopes"
+        ],
+        "notes": "Connected pale flaring shafts rise to a split cap with a dark underside and warm upper face. A detached capped shaft stands left against rolling slopes.",
+        "inputBinding": [
+            "9df19666258b15d05eb7b4d66850f0a92d5e5832e5bc7eea797cc65080d5fda2",
+            "89de986f5a726ce224e72fa8aaa13d0b4803f753d5c3f9937ac7f34877e79c93",
+            "e78292941cb3904a947467b119fc608915e2f48dd2713b7021dba3495ffad792",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6352674ae78883e10d763e489a5200c269c41728483fc85cfed0c517afacca3f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "joined flaring tuff shafts under a split dark cap",
+                    "two thick stone gate flanks with exposed rubble cores",
+                    "receding rows of round wooden posts",
+                    "compact adjoining flat mudbrick roofs at different levels",
+                    "inward leaning stone jambs around an open passage"
+                ],
+                "selectedCandidate": "joined flaring tuff shafts under a split dark cap",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "joined flaring tuff shafts under a split dark cap",
+                "inputBinding": [
+                    "9df19666258b15d05eb7b4d66850f0a92d5e5832e5bc7eea797cc65080d5fda2",
+                    "89de986f5a726ce224e72fa8aaa13d0b4803f753d5c3f9937ac7f34877e79c93",
+                    "e78292941cb3904a947467b119fc608915e2f48dd2713b7021dba3495ffad792",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6352674ae78883e10d763e489a5200c269c41728483fc85cfed0c517afacca3f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "aac6ab41e27fbd183db129dd77ffe3312aef230274e9ae7be5a6e386b6194394"
+            }
+        ]
+    }
+}

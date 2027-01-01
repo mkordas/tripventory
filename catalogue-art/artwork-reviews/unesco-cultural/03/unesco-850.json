@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-850",
+    "svgSha256": "12fe2b82d49ac564c2e00c74fb0f9ef004c7c691e4f2076176803af4b0ff1d71",
+    "placeSha256": "397a62f32612e444e6afa836f85f3cb331738859dc1a98dd4293cedbd91b0fbe",
+    "briefSha256": "50ce10a2ae928293af68011bff67d2b5917c999cd5bc5bf71396fb1c865e29f2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b0f2fdfa37c18df9cbcfc1984a9a44a0ba4f45b9fb078d6d846bd605d5c85648",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8231441048034934,
+        "nearestArtKey": "sight-virunga",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pale monastery beneath a cliff recess",
+            "rows of narrow windows",
+            "wooded terraced slopes"
+        ],
+        "notes": "Narrow windows run along the pale monastery beneath a dark cliff hollow. Trees frame the stepped slopes below.",
+        "inputBinding": [
+            "12fe2b82d49ac564c2e00c74fb0f9ef004c7c691e4f2076176803af4b0ff1d71",
+            "397a62f32612e444e6afa836f85f3cb331738859dc1a98dd4293cedbd91b0fbe",
+            "50ce10a2ae928293af68011bff67d2b5917c999cd5bc5bf71396fb1c865e29f2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b0f2fdfa37c18df9cbcfc1984a9a44a0ba4f45b9fb078d6d846bd605d5c85648",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "six surviving columns",
+                    "slim soaring concrete arch",
+                    "pale monastery beneath a cliff recess",
+                    "high square keep with recessed arch",
+                    "receding row of stone arches"
+                ],
+                "selectedCandidate": "pale monastery beneath a cliff recess",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "pale monastery beneath a cliff recess",
+                "inputBinding": [
+                    "12fe2b82d49ac564c2e00c74fb0f9ef004c7c691e4f2076176803af4b0ff1d71",
+                    "397a62f32612e444e6afa836f85f3cb331738859dc1a98dd4293cedbd91b0fbe",
+                    "50ce10a2ae928293af68011bff67d2b5917c999cd5bc5bf71396fb1c865e29f2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b0f2fdfa37c18df9cbcfc1984a9a44a0ba4f45b9fb078d6d846bd605d5c85648",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8327cb399381c3d052a14a0aac7d8b932196723a5d55a1921c15ecab18eba2d6"
+            }
+        ]
+    }
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1282",
+  "placeSha256": "964e086059d5140e716d37ae16a13d31c99807eb3ad31ad3032044c7001b4db7",
+  "briefSha256": "e8c1ed4d892f95ffe5acc66dc18939e578155cdb4f7f87c1e4394b7b831b24e1",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1282-002",
+    "rationale": "Gästgivars, Vallsta (1282-002) — Pale trim divides the Gästgivars farmhouse into upright panels beneath a long low roof."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:G%C3%A4stgivars.jpg",
+      "title": "Gästgivars.jpg",
+      "author": "Catasa",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gästgivars.jpg — Catasa, CC BY-SA 3.0",
+      "features": [
+        "two-storey red timber front with white vertical strips",
+        "ordered rows of white windows around a framed door",
+        "two chimneys above a pitched roof"
+      ],
+      "representativeComponent": "Gästgivars, Vallsta (1282-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1282-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:G%C3%A4stgivars_Lada.jpg",
+      "title": "Gästgivars Lada.jpg",
+      "author": "Catasa",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gästgivars Lada.jpg — Catasa, CC BY-SA 3.0",
+      "features": [
+        "two-storey red timber front with white vertical strips",
+        "ordered rows of white windows around a framed door"
+      ],
+      "representativeComponent": "Gästgivars, Vallsta (1282-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1282-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:G%C3%A4stgivars_1.jpg",
+      "title": "Gästgivars 1.jpg",
+      "author": "L.G.foto",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gästgivars 1.jpg — L.G.foto, CC BY-SA 4.0",
+      "features": [
+        "two-storey red timber front with white vertical strips",
+        "two chimneys above a pitched roof"
+      ],
+      "representativeComponent": "Gästgivars, Vallsta (1282-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1282-002"
+    }
+  ]
+}

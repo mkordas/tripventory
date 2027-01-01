@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-487",
+    "svgSha256": "12b6e3ac22696f00b85d4ed187cde5c7c6092d84ec5557ac91ce013c975a0b94",
+    "placeSha256": "bf20a40262ee4daebde6766b8ecf706ee8fcb8a5368a9c9b6cfc06db210f7f28",
+    "briefSha256": "11329cf961d9d9b6555a4326119cc0304edaea0b8b3b6cf82145bcea7b462926",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "90c778d87e97ce455a2519ea78a27cb91e9031b29f93400346964e8ebcf91899",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7662337662337663,
+        "nearestArtKey": "unesco-1423",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low raised coral limestone scarp with cave mouths",
+            "dense scrub cap",
+            "open blue South Pacific"
+        ],
+        "notes": "Unequal dark mouths interrupt the pale limestone ledge, with a continuous scrub crown above and a broad blue sea below.",
+        "inputBinding": [
+            "12b6e3ac22696f00b85d4ed187cde5c7c6092d84ec5557ac91ce013c975a0b94",
+            "bf20a40262ee4daebde6766b8ecf706ee8fcb8a5368a9c9b6cfc06db210f7f28",
+            "11329cf961d9d9b6555a4326119cc0304edaea0b8b3b6cf82145bcea7b462926",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "90c778d87e97ce455a2519ea78a27cb91e9031b29f93400346964e8ebcf91899",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Zion National Park",
+                    "Yosemite National Park",
+                    "Arches National Park",
+                    "Henderson Island",
+                    "Lagoons of New Caledonia: Reef Diversity and Associated Ecosystems"
+                ],
+                "selectedCandidate": "Henderson Island",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Henderson Island",
+                "inputBinding": [
+                    "12b6e3ac22696f00b85d4ed187cde5c7c6092d84ec5557ac91ce013c975a0b94",
+                    "bf20a40262ee4daebde6766b8ecf706ee8fcb8a5368a9c9b6cfc06db210f7f28",
+                    "11329cf961d9d9b6555a4326119cc0304edaea0b8b3b6cf82145bcea7b462926",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "90c778d87e97ce455a2519ea78a27cb91e9031b29f93400346964e8ebcf91899",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2252a93d2fe5ac12867580628c2a52d6ecc0542782634337dc9de56e65f6b475"
+            }
+        ]
+    }
+}

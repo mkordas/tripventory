@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-578",
+  "placeSha256": "e836968a51ee95b69101eb1d8d1bd31dbf9e64681343dcdf1320c59f4aa97e16",
+  "briefSha256": "b1a9258b50d8972af27416f5c2efa2c7631f0b1f443d8cc11f1bc1a2809b5018",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stromatolites_in_Shark_Bay.jpg",
+      "title": "Stromatolites in Shark Bay.jpg",
+      "author": "Happy Little Nomad",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Stromatolites in Shark Bay.jpg — Happy Little Nomad, CC BY-SA 2.0",
+      "features": [
+        "knobbly columnar stromatolites",
+        "scattered clusters receding across the flat",
+        "shallow water between heads"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stromatolites_in_Sharkbay.jpg",
+      "title": "Stromatolites in Sharkbay.jpg",
+      "author": "Paul Harrison",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Stromatolites in Sharkbay.jpg — Paul Harrison, CC BY-SA 3.0",
+      "features": [
+        "knobbly columnar stromatolites",
+        "scattered clusters receding across the flat",
+        "shallow water between heads"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

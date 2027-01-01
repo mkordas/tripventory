@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1263",
+  "placeSha256": "df3fbb9a45b2da1670dae829ff70ad716cf7af8d33ef117649f2e9a2cecfcba5",
+  "briefSha256": "88405885f86e61fb0940a42757144ce4abf9eb9cb35f5f27f77a7f46d0f9410c",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1263-001",
+    "rationale": "Socotra A (1263-001) — The tree’s dense crown shades a lattice of bare branches above the stony slope."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dragonblood_tree_in_Socotra_2.jpg",
+      "title": "Dragonblood tree in Socotra 2.jpg",
+      "author": "Alex38",
+      "licence": "CC BY 4.0",
+      "attribution": "Dragonblood tree in Socotra 2.jpg — Alex38, CC BY 4.0",
+      "features": [
+        "dense umbrella crown of a dragon’s blood tree",
+        "stout trunk dividing into a web of raised branches",
+        "dry rock-strewn slope"
+      ],
+      "representativeComponent": "Socotra A (1263-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1263-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dragon%27s_Blood_Trees%2C_Socotra_Island_%2812455632274%29_%28cropped%29.jpg",
+      "title": "Dragon's Blood Trees, Socotra Island (12455632274) (cropped).jpg",
+      "author": "Rod Waddington from Kergunyah, Australia",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Dragon's Blood Trees, Socotra Island (12455632274) (cropped).jpg — Rod Waddington from Kergunyah, Australia, CC BY-SA 2.0",
+      "features": [
+        "dense umbrella crown of a dragon’s blood tree",
+        "stout trunk dividing into a web of raised branches",
+        "dry rock-strewn slope"
+      ],
+      "representativeComponent": "Socotra A (1263-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1263-001"
+    }
+  ]
+}

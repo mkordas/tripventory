@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-palawan",
+  "placeSha256": "25e6e257d35b90fa3ba11a3b02d184dd602c7c88fdf5905f4d7402184bebcaa9",
+  "briefSha256": "f2b170b496949ae623bc2d16a147958e1c3f0a034b625fe12077341780851e67",
+  "author": "Codex /root/isles4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:El_Nido_Palawan_Big_Lagoon.jpg",
+      "title": "El Nido Palawan Big Lagoon.jpg",
+      "author": "nennnn",
+      "licence": "CC BY 2.0",
+      "attribution": "El Nido Palawan Big Lagoon.jpg — nennnn, CC BY 2.0",
+      "features": [
+        "steep forested limestone walls",
+        "narrow turquoise channel between the cliffs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:At_the_Big_Lagoon_El_Nido_the_Philippines.jpg",
+      "title": "At the Big Lagoon El Nido the Philippines.jpg",
+      "author": "Ronavni",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "At the Big Lagoon El Nido the Philippines.jpg — Ronavni, CC BY-SA 4.0",
+      "features": [
+        "steep forested limestone walls",
+        "narrow turquoise channel between the cliffs",
+        "bright kayak on the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

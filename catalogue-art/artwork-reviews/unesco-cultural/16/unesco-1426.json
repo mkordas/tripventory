@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1426",
+    "svgSha256": "4a571fa3a0c0439b2c38c53662f83018949bc40c628134bf9afa7872347c1a8b",
+    "placeSha256": "b7751eabd77cf8cc63ceca8a02f420dab02d8a10b5085060eedee3827939a927",
+    "briefSha256": "6d0c83c3a092ff7cd87de4f939212d75a0982dc230d5ac33a59f6b090fa6e17c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dda2a63d68a9841fe37a472f55abe386a3994d1e2f5ec81818febb2a093c074d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8489583333333334,
+        "nearestArtKey": "unesco-1592",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "four overlapping horse heads descending to the right",
+            "dark manes against pale stone"
+        ],
+        "notes": "Four overlapping profiles descend rightward. The left-facing muzzles tilt down at different angles and dark manes stand out on pale rock.",
+        "inputBinding": [
+            "4a571fa3a0c0439b2c38c53662f83018949bc40c628134bf9afa7872347c1a8b",
+            "b7751eabd77cf8cc63ceca8a02f420dab02d8a10b5085060eedee3827939a927",
+            "6d0c83c3a092ff7cd87de4f939212d75a0982dc230d5ac33a59f6b090fa6e17c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dda2a63d68a9841fe37a472f55abe386a3994d1e2f5ec81818febb2a093c074d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Maison Carrée of Nîmes",
+                    "Decorated Cave of Pont d’Arc, known as Grotte Chauvet-Pont d’Arc, Ardèche",
+                    "Historic Centre of Avignon: Papal Palace, Episcopal Ensemble and Avignon Bridge",
+                    "Pont du Gard (Roman Aqueduct)",
+                    "Roman Theatre and its Surroundings and the \"Triumphal Arch\" of Orange"
+                ],
+                "selectedCandidate": "Decorated Cave of Pont d’Arc, known as Grotte Chauvet-Pont d’Arc, Ardèche",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Decorated Cave of Pont d’Arc, known as Grotte Chauvet-Pont d’Arc, Ardèche",
+                "inputBinding": [
+                    "4a571fa3a0c0439b2c38c53662f83018949bc40c628134bf9afa7872347c1a8b",
+                    "b7751eabd77cf8cc63ceca8a02f420dab02d8a10b5085060eedee3827939a927",
+                    "6d0c83c3a092ff7cd87de4f939212d75a0982dc230d5ac33a59f6b090fa6e17c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dda2a63d68a9841fe37a472f55abe386a3994d1e2f5ec81818febb2a093c074d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bf93bcbb9a0949346de477a61b21baec91f3a755ac21600739578cfa1c095450"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-819",
+    "svgSha256": "73495a0a66a82af609779959cefaacc9ac6c2faf4cbdd03ebd1a223014c7d6f3",
+    "placeSha256": "3137368d9e4b0542c8dedab9e847f65ae7b2438f727dc6de6d87bacae6407fe0",
+    "briefSha256": "0fbc4f2b74b23d04c8ccfa97a321ab962e2bd6210789f510bc84812103317350",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9b51eedce61d9b1bd9e05b37e3b25b7d9afd60aafa1709e39c0efe370f885c52",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8231292517006803,
+        "nearestArtKey": "sight-masai-mara",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tight waterfront row with unequal gables and flat parapets",
+            "stacked galleries on the broad roofed house",
+            "open water along the quay"
+        ],
+        "notes": "Uneven gables and flat parapets line the quay. Horizontal gallery tiers cross the broad house left of the tall narrow gable, with open water below.",
+        "inputBinding": [
+            "73495a0a66a82af609779959cefaacc9ac6c2faf4cbdd03ebd1a223014c7d6f3",
+            "3137368d9e4b0542c8dedab9e847f65ae7b2438f727dc6de6d87bacae6407fe0",
+            "0fbc4f2b74b23d04c8ccfa97a321ab962e2bd6210789f510bc84812103317350",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9b51eedce61d9b1bd9e05b37e3b25b7d9afd60aafa1709e39c0efe370f885c52",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Monticello and the University of Virginia in Charlottesville",
+                    "Lincoln Memorial",
+                    "Historic Area of Willemstad, Inner City and Harbour, Curaçao",
+                    "La Fortaleza and San Juan National Historic Site in Puerto Rico",
+                    "Historic Town of St George and Related Fortifications, Bermuda"
+                ],
+                "selectedCandidate": "Historic Area of Willemstad, Inner City and Harbour, Curaçao",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Historic Area of Willemstad, Inner City and Harbour, Curaçao",
+                "inputBinding": [
+                    "73495a0a66a82af609779959cefaacc9ac6c2faf4cbdd03ebd1a223014c7d6f3",
+                    "3137368d9e4b0542c8dedab9e847f65ae7b2438f727dc6de6d87bacae6407fe0",
+                    "0fbc4f2b74b23d04c8ccfa97a321ab962e2bd6210789f510bc84812103317350",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9b51eedce61d9b1bd9e05b37e3b25b7d9afd60aafa1709e39c0efe370f885c52",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "083e6321950be0a6984bf0d8abed0d60f21b82d7079776b98e3221bf418dc044"
+            }
+        ]
+    }
+}

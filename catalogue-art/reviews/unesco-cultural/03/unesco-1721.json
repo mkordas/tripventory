@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1721",
+  "placeSha256": "357ad5f4f0236779fe553daaffc55e442f7d24d8b22dea0fce11d84f0572e8b4",
+  "briefSha256": "a35fe1fb624caf00a7809525eb46d65797e631ce43a7803bf1577977d29d5422",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Uejhousexviii.jpg",
+      "title": "Uejhousexviii.jpg",
+      "author": "Herrmoody at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Uejhousexviii.jpg — Herrmoody at English Wikipedia, Public Domain",
+      "features": [
+        "two surviving upper arches on a shared column",
+        "broken basalt house wall",
+        "fallen stone blocks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:116_Umm_al-Jimal_general_view.jpg",
+      "title": "116 Umm al-Jimal general view.jpg",
+      "author": "Verity Cridland",
+      "licence": "CC BY 2.0",
+      "attribution": "116 Umm al-Jimal general view.jpg — Verity Cridland, CC BY 2.0",
+      "features": [
+        "broken basalt house wall",
+        "fallen stone blocks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

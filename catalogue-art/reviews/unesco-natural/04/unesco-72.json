@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-72",
+  "placeSha256": "23ede768d9f1fe270c70e24e168f58dfc0c34297418d9b493f099c0793f8c6e9",
+  "briefSha256": "641a28a7af6bd7ab6608f3532e47ed4c736129346501754e7c4209cb43bf7515",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Margerie_Glacier_and_Mount_Fairweather_2.jpg",
+      "title": "Margerie Glacier and Mount Fairweather 2.jpg",
+      "author": "Eric E Castro from San Francisco",
+      "licence": "CC BY 2.0",
+      "attribution": "Margerie Glacier and Mount Fairweather 2.jpg — Eric E Castro from San Francisco, CC BY 2.0",
+      "features": [
+        "broad fractured tidewater front of Margerie Glacier",
+        "rock shoulders framing a snowy skyline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Margerie_Glacier%2C_Glacier_Bay_National_Park%2C_Alaska%2C_USA%2C_2006.jpg",
+      "title": "Margerie Glacier, Glacier Bay National Park, Alaska, USA, 2006.jpg",
+      "author": "Steve Kellam",
+      "licence": "Public Domain",
+      "attribution": "Margerie Glacier, Glacier Bay National Park, Alaska, USA, 2006.jpg — Steve Kellam, Public domain",
+      "features": [
+        "broad fractured tidewater front of Margerie Glacier",
+        "floating ice on the inlet",
+        "rock shoulders framing a snowy skyline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

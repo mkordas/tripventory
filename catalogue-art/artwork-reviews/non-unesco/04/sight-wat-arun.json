@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-wat-arun",
+    "svgSha256": "1b2a0d38da547b90e13203812e79b10d91121dbb0f6fe53bb7c686a6fbb97a3b",
+    "placeSha256": "f8bd72fdd6aa1b747f2a14355f9dcc4de3b4a2606263607c0b09e716b4db0fcc",
+    "briefSha256": "4464c1850923dd958bab09ab8ad54cfba57932c34cf74cb5cb53d4335a5dfb58",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2c3f209799fc86bf616278ba961096b99b07da7821601056f4a54e3c408d8702",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6971830985915493,
+        "nearestArtKey": "sight-shwedagon-pagoda",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tall stepped central prang",
+            "four slim satellite prangs",
+            "golden reflections on the river"
+        ],
+        "notes": "A tall stepped prang rises above two slender spires on each side. Broken gold streaks below the bank echo the river reflections in the evening view.",
+        "inputBinding": [
+            "1b2a0d38da547b90e13203812e79b10d91121dbb0f6fe53bb7c686a6fbb97a3b",
+            "f8bd72fdd6aa1b747f2a14355f9dcc4de3b4a2606263607c0b09e716b4db0fcc",
+            "4464c1850923dd958bab09ab8ad54cfba57932c34cf74cb5cb53d4335a5dfb58",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2c3f209799fc86bf616278ba961096b99b07da7821601056f4a54e3c408d8702",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Ancient Town of Si Thep and its Associated Dvaravati Monuments",
+                    "Historic Town of Sukhothai and Associated Historic Towns",
+                    "Wat Arun",
+                    "Grand Palace, Bangkok",
+                    "Historic City of Ayutthaya"
+                ],
+                "selectedCandidate": "Wat Arun",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Wat Arun",
+                "inputBinding": [
+                    "1b2a0d38da547b90e13203812e79b10d91121dbb0f6fe53bb7c686a6fbb97a3b",
+                    "f8bd72fdd6aa1b747f2a14355f9dcc4de3b4a2606263607c0b09e716b4db0fcc",
+                    "4464c1850923dd958bab09ab8ad54cfba57932c34cf74cb5cb53d4335a5dfb58",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2c3f209799fc86bf616278ba961096b99b07da7821601056f4a54e3c408d8702",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d872a6769cf26016107180076caacb12febfeeac971a47780316be6bd092de61"
+            }
+        ]
+    }
+}

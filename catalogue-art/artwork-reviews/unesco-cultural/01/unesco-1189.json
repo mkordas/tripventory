@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1189",
+    "svgSha256": "8ee8598b767e15e1bf88a6e6c6a715470b5e001d575e6f231ba36b32af0d1253",
+    "placeSha256": "5b44e571ec9284a935c2aa784a671fd9860d7fa93ac21e5a0b9c265f165980f2",
+    "briefSha256": "50468e9df8d474cd737429925c541718227b74159218f5c606479b6d4187c598",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a1db37ffa9aede6d2cb8ba09c05e156a0f6f9f47ff05dd3bbd9dad5ea7acef96",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8479166666666667,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "carved wooden Harari doorway",
+            "white wall with patterned lower band",
+            "narrow alley edge"
+        ],
+        "notes": "A panelled wooden double door sits beneath a projecting gable. A geometric band runs low on the white wall beside the narrow lane at right.",
+        "inputBinding": [
+            "8ee8598b767e15e1bf88a6e6c6a715470b5e001d575e6f231ba36b32af0d1253",
+            "5b44e571ec9284a935c2aa784a671fd9860d7fa93ac21e5a0b9c265f165980f2",
+            "50468e9df8d474cd737429925c541718227b74159218f5c606479b6d4187c598",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a1db37ffa9aede6d2cb8ba09c05e156a0f6f9f47ff05dd3bbd9dad5ea7acef96",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lower Valley of the Awash",
+                    "Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia",
+                    "Harar Jugol, the Fortified Historic Town",
+                    "Tiya",
+                    "Lalibela Rock Churches"
+                ],
+                "selectedCandidate": "Harar Jugol, the Fortified Historic Town",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Harar Jugol, the Fortified Historic Town",
+                "inputBinding": [
+                    "8ee8598b767e15e1bf88a6e6c6a715470b5e001d575e6f231ba36b32af0d1253",
+                    "5b44e571ec9284a935c2aa784a671fd9860d7fa93ac21e5a0b9c265f165980f2",
+                    "50468e9df8d474cd737429925c541718227b74159218f5c606479b6d4187c598",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a1db37ffa9aede6d2cb8ba09c05e156a0f6f9f47ff05dd3bbd9dad5ea7acef96",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "db9c02b9a5745c59055798e460d7ec0755db6af85014d66817942231daa9b869"
+            }
+        ]
+    }
+}

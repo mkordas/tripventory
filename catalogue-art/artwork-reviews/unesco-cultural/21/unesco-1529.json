@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1529",
+    "svgSha256": "80972ea0076d725ac0b05cab7a4857d8422d0b93d15b97e0fe87a651b4a9ede8",
+    "placeSha256": "c785f8c7cb32334881472fbaa97efae5990510837cb3217f2559e54af092dde7",
+    "briefSha256": "363682cba41865706dba1e14cadec5f45a2d4e4607b1d5bce19e38438037c9b7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d44f69ee1e4c55aa6886d9b653016f6f6fe0893b9392129fa9236f5a89fcd4a1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7381703470031545,
+        "nearestArtKey": "unesco-908",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad stone pavement with a low front edge",
+            "pale upright slab before a row of darker stones",
+            "spreading shoreline tree and lagoon"
+        ],
+        "notes": "A low stone edge fronts the paved court. One pale slab stands ahead of dark uprights beside a spreading tree and blue lagoon.",
+        "inputBinding": [
+            "80972ea0076d725ac0b05cab7a4857d8422d0b93d15b97e0fe87a651b4a9ede8",
+            "c785f8c7cb32334881472fbaa97efae5990510837cb3217f2559e54af092dde7",
+            "363682cba41865706dba1e14cadec5f45a2d4e4607b1d5bce19e38438037c9b7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d44f69ee1e4c55aa6886d9b653016f6f6fe0893b9392129fa9236f5a89fcd4a1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hollywood Sign",
+                    "Taputapuātea",
+                    "Te Henua Enata – The Marquesas Islands",
+                    "Golden Gate Bridge",
+                    "Papahānaumokuākea"
+                ],
+                "selectedCandidate": "Taputapuātea",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Taputapuātea",
+                "inputBinding": [
+                    "80972ea0076d725ac0b05cab7a4857d8422d0b93d15b97e0fe87a651b4a9ede8",
+                    "c785f8c7cb32334881472fbaa97efae5990510837cb3217f2559e54af092dde7",
+                    "363682cba41865706dba1e14cadec5f45a2d4e4607b1d5bce19e38438037c9b7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d44f69ee1e4c55aa6886d9b653016f6f6fe0893b9392129fa9236f5a89fcd4a1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a50ffddc346acd6ba92bfb344dbcb784586ea3fa0c5df99ed53e3dfe9abf36db"
+            }
+        ]
+    }
+}

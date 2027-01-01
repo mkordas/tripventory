@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1722",
+  "placeSha256": "ea92a50643ccb82eeefbf4ae4657911b01ef08ad837a4fded7f5935ae06b9496",
+  "briefSha256": "d79ddcc2dd0595916b963d5ce83a00e5f3b994f613a1c4726cade9fe2386f279",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1722-003",
+    "rationale": "West Halladale (1722-003) — Water collects between soft hummocks on the rolling blanket bog west of the railway at Forsinard."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wetland_in_the_Flow_Country%2C_Scotland%2C_UK_-_geograph.org.uk_-_5668315.jpg",
+      "title": "Wetland in the Flow Country, Scotland, UK - geograph.org.uk - 5668315.jpg",
+      "author": "Andrew Tryon",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Wetland in the Flow Country, Scotland, UK - geograph.org.uk - 5668315.jpg — Andrew Tryon, CC BY-SA 2.0",
+      "features": [
+        "lobed pools cut into blanket peat",
+        "low mossy tongues between pools",
+        "distant treeless rise"
+      ],
+      "representativeComponent": "West Halladale (1722-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1722-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Flow_country_-_geograph.org.uk_-_124799.jpg",
+      "title": "Flow country - geograph.org.uk - 124799.jpg",
+      "author": "Steve Neal",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Flow country - geograph.org.uk - 124799.jpg — Steve Neal, CC BY-SA 2.0",
+      "features": [
+        "lobed pools cut into blanket peat",
+        "low mossy tongues between pools",
+        "distant treeless rise"
+      ],
+      "representativeComponent": "West Halladale (1722-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1722-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Classic_Flow_Country_-_geograph.org.uk_-_71711.jpg",
+      "title": "Classic Flow Country - geograph.org.uk - 71711.jpg",
+      "author": "Hugh Venables",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Classic Flow Country - geograph.org.uk - 71711.jpg — Hugh Venables, CC BY-SA 2.0",
+      "features": [
+        "low mossy tongues between pools",
+        "distant treeless rise"
+      ],
+      "representativeComponent": "West Halladale (1722-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1722-003"
+    }
+  ]
+}

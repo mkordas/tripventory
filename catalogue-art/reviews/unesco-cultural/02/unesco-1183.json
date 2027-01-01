@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1183",
+  "placeSha256": "ec6c503db598dd41142e877b15d834d94f045ca4c2941d235fb2d13ac51aa572",
+  "briefSha256": "f881ac467d83b0d6ff97196a02b95463c2490048a3a77d46093191d1118f2c4d",
+  "author": "Codex /root/east10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kondoa_Irangi_Rock_Paintings_%2851506946317%29.jpg",
+      "title": "Kondoa Irangi Rock Paintings (51506946317).jpg",
+      "author": "Nina R from Africa",
+      "licence": "CC BY 2.0",
+      "attribution": "Kondoa Irangi Rock Paintings (51506946317).jpg — Nina R from Africa, CC BY 2.0",
+      "features": [
+        "overhanging rock slab",
+        "sheltered vertical face",
+        "wooded hillside"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:View_from_the_top_of_Rock_art_site.jpg",
+      "title": "View from the top of Rock art site.jpg",
+      "author": "Veronika Berdnikova",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "View from the top of Rock art site.jpg — Veronika Berdnikova, CC BY-SA 4.0",
+      "features": [
+        "wooded hillside"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kondoa_Irangi_Rock_Paintings_%2851507756351%29.jpg",
+      "title": "Kondoa Irangi Rock Paintings (51507756351).jpg",
+      "author": "Nina R from Africa",
+      "licence": "CC BY 2.0",
+      "attribution": "Kondoa Irangi Rock Paintings (51507756351).jpg — Nina R from Africa, CC BY 2.0",
+      "features": [
+        "wooded hillside"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

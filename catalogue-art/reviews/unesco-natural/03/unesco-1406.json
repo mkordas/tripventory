@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1406",
+  "placeSha256": "f808f659b68f325a5761e45e1ff616e16d160b0f813c5a162b1bb25fc87006a1",
+  "briefSha256": "a409c14852ac8cf6065e2f4de062dc2c61b89518e7f403ac6b18efaf3cbfa631",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Himalayn_National_Park_01.jpg",
+      "title": "Himalayn National Park 01.jpg",
+      "author": "Suresh Karia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Himalayn National Park 01.jpg — Suresh Karia, CC BY-SA 4.0",
+      "features": [
+        "snow streaked Himalayan cirque",
+        "dark conifer belt climbing an open meadow"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_Himlayan_National_Park%2C_Himachal_Pradesh%2C_India.jpg",
+      "title": "Great Himlayan National Park, Himachal Pradesh, India.jpg",
+      "author": "Ashish.kambale",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Great Himlayan National Park, Himachal Pradesh, India.jpg — Ashish.kambale, CC BY-SA 4.0",
+      "features": [
+        "snow streaked Himalayan cirque"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-iceland",
+    "svgSha256": "77d4f76882b8969e2c75878220e586d0a06c5fc60713180dffda9436e7fbb78d",
+    "placeSha256": "90baae11ce06b2a64267cf9257fd54b842ab72be5653dc0e18b9d2020f7f18c8",
+    "briefSha256": "ca78eadca3247ea21caf08af0b377d8558df4660f7f1b501b0ee8acd97d83ca6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e14794f58823f19538a25e9580cc8c2bbcc223e9413713b584a98c1d516411a6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north41",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.839622641509434,
+        "nearestArtKey": "unesco-546",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch41",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep bell of Kirkjufell with tilted rock bands",
+            "split waterfall over a dark ledge",
+            "low grassy islet in the stream"
+        ],
+        "notes": "At 48 and 128 px, Kirkjufell rises to a narrow bell-shaped summit right of the falls. Slanting dark rock bands cross its green slopes. Two white curtains spill over a dark ledge on the left, and the stream curls around a low grassy islet on the right, as in the second photograph.",
+        "inputBinding": [
+            "77d4f76882b8969e2c75878220e586d0a06c5fc60713180dffda9436e7fbb78d",
+            "90baae11ce06b2a64267cf9257fd54b842ab72be5653dc0e18b9d2020f7f18c8",
+            "ca78eadca3247ea21caf08af0b377d8558df4660f7f1b501b0ee8acd97d83ca6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e14794f58823f19538a25e9580cc8c2bbcc223e9413713b584a98c1d516411a6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind41a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-504862b9b290",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Faroe Islands",
+                    "Iceland",
+                    "Lofoten",
+                    "Isle of Skye",
+                    "Greenland"
+                ],
+                "selectedCandidate": "Iceland",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind41a",
+                "testId": "g4-504862b9b290",
+                "expectedAnswer": "Iceland",
+                "inputBinding": [
+                    "77d4f76882b8969e2c75878220e586d0a06c5fc60713180dffda9436e7fbb78d",
+                    "90baae11ce06b2a64267cf9257fd54b842ab72be5653dc0e18b9d2020f7f18c8",
+                    "ca78eadca3247ea21caf08af0b377d8558df4660f7f1b501b0ee8acd97d83ca6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e14794f58823f19538a25e9580cc8c2bbcc223e9413713b584a98c1d516411a6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "af9b54c33e2439596563a67b18c9699614b5641a4b7ed7df89ac55a488385314"
+            }
+        ]
+    }
+}

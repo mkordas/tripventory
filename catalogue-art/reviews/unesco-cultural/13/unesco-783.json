@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-783",
+  "placeSha256": "0382aef5ecae8896c0c49987ee102888be49d1e95a9c98fcb6e9ad34463fea7d",
+  "briefSha256": "7259683ad5327209ab9aea36844f4540ce3fea41665509914736c0ba0eb34a83",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "783-006",
+    "rationale": "The Castle Church (783-006) — The round shaft and its intricate cap rise above a rhythm of tall windows."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schlosskirche_Wittenberg_I.jpg",
+      "title": "Schlosskirche Wittenberg I.jpg",
+      "author": "Horst Pomplun",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Schlosskirche Wittenberg I.jpg — Horst Pomplun, CC BY-SA 4.0",
+      "features": [
+        "tall cylindrical tower with pointed open crown and slender spire",
+        "lower pitched church roof with a separate slender turret",
+        "high arched windows between buttresses"
+      ],
+      "representativeComponent": "The Castle Church (783-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "783-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schloss_und_Schlosskirche_Wittenberg_Luftbild_2024_Toni_Klemm.jpg",
+      "title": "Schloss und Schlosskirche Wittenberg Luftbild 2024 Toni Klemm.jpg",
+      "author": "Toniklemm",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Schloss und Schlosskirche Wittenberg Luftbild 2024 Toni Klemm.jpg — Toniklemm, CC BY-SA 4.0",
+      "features": [
+        "tall cylindrical tower with pointed open crown and slender spire",
+        "lower pitched church roof with a separate slender turret",
+        "high arched windows between buttresses"
+      ],
+      "representativeComponent": "The Castle Church (783-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "783-006"
+    }
+  ]
+}

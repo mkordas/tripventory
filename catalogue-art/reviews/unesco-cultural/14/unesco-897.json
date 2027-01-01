@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-897",
+  "placeSha256": "a30dd1b5118c034f1133e7d7c0569ba8e761c04631047d33fe5d09cca926349e",
+  "briefSha256": "e1dc98275b619463d7a6498ec3e771bbea6ffe51f9cb0c07571348ae44374d55",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wartburg_06.jpg",
+      "title": "Wartburg 06.jpg",
+      "author": "Traveler100",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Wartburg 06.jpg — Traveler100, CC BY-SA 3.0",
+      "features": [
+        "Wartburg square keep with overhanging crown",
+        "arcaded palace on the left",
+        "long white wall above a wooded slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Southwest_side%2C_Wartburg%2C_Thuringia%2C_Germany-LCCN2002720785.jpg",
+      "title": "Southwest side, Wartburg, Thuringia, Germany-LCCN2002720785.jpg",
+      "author": "Uncredited photochrom, Library of Congress Prints and Photographs Division",
+      "licence": "Public Domain",
+      "attribution": "Southwest side, Wartburg, Thuringia, Germany-LCCN2002720785.jpg — Uncredited photochrom, Library of Congress Prints and Photographs Division, Public Domain",
+      "features": [
+        "Wartburg square keep with overhanging crown",
+        "arcaded palace on the left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:WAK_WUFA_Burbach_Wartburgblick.jpg",
+      "title": "WAK WUFA Burbach Wartburgblick.jpg",
+      "author": "Metilsteiner",
+      "licence": "CC BY 3.0",
+      "attribution": "WAK WUFA Burbach Wartburgblick.jpg — Metilsteiner, CC BY 3.0",
+      "features": [
+        "long white wall above a wooded slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
