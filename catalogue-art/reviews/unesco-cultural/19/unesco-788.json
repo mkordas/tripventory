@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-788",
+  "placeSha256": "25e6148ae20934abb7820ac78b1cd0325b6660ebdd386d0ac36469fd42224720",
+  "briefSha256": "020b5378162b373c4e654216d6bc122f6f26dcc540d48e1edc1b4e1f1c47ec18",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "788-002",
+    "rationale": "Church of St. Vitale — The outer brick shell reveals the layered geometry of the basilica."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basilica_of_San_Vitale.jpg",
+      "title": "Basilica of San Vitale.jpg",
+      "author": "Commonists",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Basilica of San Vitale.jpg — Commonists, CC BY-SA 4.0",
+      "features": [
+        "tall octagonal brick core of San Vitale",
+        "lower polygonal roofs and projecting apse",
+        "deep round-headed window slots"
+      ],
+      "representativeComponent": "Church of St. Vitale",
+      "componentScope": "COMPONENT",
+      "componentRef": "788-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basilica_di_San_Vitale_%28VI%C2%B0_secolo%29_vista_dalla_Chiesa_di_Santa_Maria_Maggiore_-_panoramio.jpg",
+      "title": "Basilica di San Vitale (VI° secolo) vista dalla Chiesa di Santa Maria Maggiore - panoramio.jpg",
+      "author": "Carlo Pelagalli",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Basilica di San Vitale (VI° secolo) vista dalla Chiesa di Santa Maria Maggiore - panoramio.jpg — Carlo Pelagalli, CC BY-SA 3.0",
+      "features": [
+        "tall octagonal brick core of San Vitale",
+        "lower polygonal roofs and projecting apse",
+        "deep round-headed window slots"
+      ],
+      "representativeComponent": "Church of St. Vitale",
+      "componentScope": "COMPONENT",
+      "componentRef": "788-002"
+    }
+  ]
+}

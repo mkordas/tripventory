@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-963",
+    "svgSha256": "d60179d2c83311bfb7e0a319c77be035cbcd17846cbbe4a45182c6b6373e3c46",
+    "placeSha256": "3f91407c24d437cf2d0e0111c38f4ca83992ef23ee511b23faee079bc8ce20ee",
+    "briefSha256": "d0ff7a7c3e3e648b8b5b6bf0eb9864c80e5c1e099e22d633f162e648d8731bad",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d3065d4a8145c558ef0e29eb0315a3fa4248c97e83ef3dac780184fc2566fc28",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8325123152709359,
+        "nearestArtKey": "unesco-1001",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "ribbed dome on an arcaded drum",
+            "rounded nave roof",
+            "rose above the portal"
+        ],
+        "notes": "The ribbed dome rises over a pierced drum behind a barrel roof. A radial rose sits above the arched portal on the nearer front.",
+        "inputBinding": [
+            "d60179d2c83311bfb7e0a319c77be035cbcd17846cbbe4a45182c6b6373e3c46",
+            "3f91407c24d437cf2d0e0111c38f4ca83992ef23ee511b23faee079bc8ce20ee",
+            "d0ff7a7c3e3e648b8b5b6bf0eb9864c80e5c1e099e22d633f162e648d8731bad",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d3065d4a8145c558ef0e29eb0315a3fa4248c97e83ef3dac780184fc2566fc28",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Venetian Works of Defence between the 16th and 17th Centuries: Stato da Terra – Western Stato da Mar",
+                    "Historical Complex of Split with the Palace of Diocletian",
+                    "The Cathedral of St James in Šibenik",
+                    "Stari Grad Plain",
+                    "Historic City of Trogir"
+                ],
+                "selectedCandidate": "The Cathedral of St James in Šibenik",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "The Cathedral of St James in Šibenik",
+                "inputBinding": [
+                    "d60179d2c83311bfb7e0a319c77be035cbcd17846cbbe4a45182c6b6373e3c46",
+                    "3f91407c24d437cf2d0e0111c38f4ca83992ef23ee511b23faee079bc8ce20ee",
+                    "d0ff7a7c3e3e648b8b5b6bf0eb9864c80e5c1e099e22d633f162e648d8731bad",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d3065d4a8145c558ef0e29eb0315a3fa4248c97e83ef3dac780184fc2566fc28",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5311343c32f3a863a8a4c8c2fa1a414e455bbea599cbe0954a088c64c7f42bb2"
+            }
+        ]
+    }
+}

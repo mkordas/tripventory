@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-abu-simbel",
+    "svgSha256": "a70fe3d63d945932498e4ac5b98f95723b47134863c78e393ffbb33087fd9d53",
+    "placeSha256": "0ec8743444ae0ea50426f14013e73290edaf386e5bbd7e6b05867bc3c0715a09",
+    "briefSha256": "771b0049d3147f19a20f7e7b83cb6030f653cb74c616864f6d7abd4579cd77ae",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "51ed127758223a1673834f5983daece91d8353dbb1179edfe9ec6c87f8d06336",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8005115089514067,
+        "nearestArtKey": "sight-great-mosque-djenne",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "four seated colossi with the second from left broken above the lap",
+            "recessed rectangular doorway",
+            "rock-cut facade"
+        ],
+        "notes": "The second seat from the left lacks its upper figure. Three heads remain against the cut rock, with a rectangular doorway between the pairs of seats.",
+        "inputBinding": [
+            "a70fe3d63d945932498e4ac5b98f95723b47134863c78e393ffbb33087fd9d53",
+            "0ec8743444ae0ea50426f14013e73290edaf386e5bbd7e6b05867bc3c0715a09",
+            "771b0049d3147f19a20f7e7b83cb6030f653cb74c616864f6d7abd4579cd77ae",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "51ed127758223a1673834f5983daece91d8353dbb1179edfe9ec6c87f8d06336",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "four seated colossi with the second from left broken above the lap",
+                    "high buttressed enclosure wall",
+                    "small rectangular tomb opening",
+                    "massive round shafts with flared papyrus capitals",
+                    "three overlapping main pyramids"
+                ],
+                "selectedCandidate": "four seated colossi with the second from left broken above the lap",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "four seated colossi with the second from left broken above the lap",
+                "inputBinding": [
+                    "a70fe3d63d945932498e4ac5b98f95723b47134863c78e393ffbb33087fd9d53",
+                    "0ec8743444ae0ea50426f14013e73290edaf386e5bbd7e6b05867bc3c0715a09",
+                    "771b0049d3147f19a20f7e7b83cb6030f653cb74c616864f6d7abd4579cd77ae",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "51ed127758223a1673834f5983daece91d8353dbb1179edfe9ec6c87f8d06336",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f156d7ba8686ea7f147865b63da9b80e7870e916836c02a20ad55c4f006cf5d5"
+            }
+        ]
+    }
+}

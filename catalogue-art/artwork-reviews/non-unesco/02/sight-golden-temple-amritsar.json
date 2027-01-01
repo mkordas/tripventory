@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-golden-temple-amritsar",
+    "svgSha256": "a840b7fd3c0798d0105354d90e6e2bb07000847e72918cc87c31b597b7e95409",
+    "placeSha256": "91d4a9741e9a36a17132f0e7cfdb16deb84b4e14c66f558dda636414aca3b78f",
+    "briefSha256": "1a4185c4089d7a2af0f1129eba4f20b7f102bac9277bcd6adaaa6e9f74c4f2f2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8e0ec549c5b2815bb6562e4c19acf7c5705ccfa4e7eab0b31bafdda5408b05f4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8115942028985508,
+        "nearestArtKey": "sight-ranthambore",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "gilded Harmandir Sahib with a broad central dome and small domed corner kiosks",
+            "pale buildings along the far bank",
+            "gold reflections in the sacred pool"
+        ],
+        "notes": "The broad gilded dome rises above smaller domed corner kiosks on a long gold facade with a short return. Pale far-bank buildings frame it and broken gold reflections cross the pool as in the Amritsar views.",
+        "inputBinding": [
+            "a840b7fd3c0798d0105354d90e6e2bb07000847e72918cc87c31b597b7e95409",
+            "91d4a9741e9a36a17132f0e7cfdb16deb84b4e14c66f558dda636414aca3b78f",
+            "1a4185c4089d7a2af0f1129eba4f20b7f102bac9277bcd6adaaa6e9f74c4f2f2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8e0ec549c5b2815bb6562e4c19acf7c5705ccfa4e7eab0b31bafdda5408b05f4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Red Fort Complex",
+                    "Qutb Minar and its Monuments, Delhi",
+                    "Humayun's Tomb, Delhi",
+                    "Amber Fort",
+                    "Golden Temple, Amritsar"
+                ],
+                "selectedCandidate": "Golden Temple, Amritsar",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Golden Temple, Amritsar",
+                "inputBinding": [
+                    "a840b7fd3c0798d0105354d90e6e2bb07000847e72918cc87c31b597b7e95409",
+                    "91d4a9741e9a36a17132f0e7cfdb16deb84b4e14c66f558dda636414aca3b78f",
+                    "1a4185c4089d7a2af0f1129eba4f20b7f102bac9277bcd6adaaa6e9f74c4f2f2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8e0ec549c5b2815bb6562e4c19acf7c5705ccfa4e7eab0b31bafdda5408b05f4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "37b65792aa895ee5472bbaa75ceb45b7f02a5c7c2cff6ab2bb9d5a99b4e2d9a7"
+            }
+        ]
+    }
+}

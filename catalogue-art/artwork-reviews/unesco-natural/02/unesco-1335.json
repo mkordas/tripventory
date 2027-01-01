@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1335",
+    "svgSha256": "0918c341cdab6cc97a9b55290bac3c61559406d83c6e870b3d27f80bae9af9bb",
+    "placeSha256": "db5dcc16f81712f4c25510c892e490669d988f30b344f4f4ff96a46e61e3fede",
+    "briefSha256": "ff0bca60887ff6ae9930ff2148808d563aebb838a1825559f0b96c2c6c1e0d05",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f62519d071ead658c2cf1ab69dde1240f9e4a5fc9b410894a62df7509ca62a5b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8443935926773455,
+        "nearestArtKey": "unesco-1188",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad red cliffs with rounded wooded caps",
+            "horizontal bands of sediment",
+            "forest filling the clefts"
+        ],
+        "notes": "Pale and dark horizontal bands wrap red bluffs beneath rounded green crowns. Forest extends up the lower gaps.",
+        "inputBinding": [
+            "0918c341cdab6cc97a9b55290bac3c61559406d83c6e870b3d27f80bae9af9bb",
+            "db5dcc16f81712f4c25510c892e490669d988f30b344f4f4ff96a46e61e3fede",
+            "ff0bca60887ff6ae9930ff2148808d563aebb838a1825559f0b96c2c6c1e0d05",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f62519d071ead658c2cf1ab69dde1240f9e4a5fc9b410894a62df7509ca62a5b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad red cliffs with rounded wooded caps",
+                    "freestanding groups of narrow sandstone pillars",
+                    "blade of granite tilted above a bulky outcrop",
+                    "golden snub-nosed monkey cradling an infant",
+                    "steep blunt tower rising from a spur"
+                ],
+                "selectedCandidate": "broad red cliffs with rounded wooded caps",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "broad red cliffs with rounded wooded caps",
+                "inputBinding": [
+                    "0918c341cdab6cc97a9b55290bac3c61559406d83c6e870b3d27f80bae9af9bb",
+                    "db5dcc16f81712f4c25510c892e490669d988f30b344f4f4ff96a46e61e3fede",
+                    "ff0bca60887ff6ae9930ff2148808d563aebb838a1825559f0b96c2c6c1e0d05",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f62519d071ead658c2cf1ab69dde1240f9e4a5fc9b410894a62df7509ca62a5b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6f5f094d3e11350b9363440c2c55030a583cb824464d4b9de0a706b5a3848e81"
+            }
+        ]
+    }
+}

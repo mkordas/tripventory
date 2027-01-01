@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-276",
+    "svgSha256": "e4faafa56aea09dc89a0ec1aae05f367ef811dcafbc54f64b882ac00c3c4293f",
+    "placeSha256": "f6472396dc1d287b96e0f72402c0a4d6091eb5fb7dd3cbf8922ee8d034d1ae71",
+    "briefSha256": "8c48fe12c5b7499f7813fbf18b20c79955d11267474fff484d7e7c2ab5fc12cd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fd9699b997d8b7e3ae5ff13b6697859f35056646c2df9f7e2b0d91cc2aaa1d8c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7403846153846154,
+        "nearestArtKey": "unesco-1268",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tapered minaret encircled by a continuous rising ramp",
+            "small summit drum with arched openings",
+            "low rectangular platform"
+        ],
+        "notes": "A continuous ramp winds in narrowing turns above a low oblong base. Small dark openings pierce the final drum.",
+        "inputBinding": [
+            "e4faafa56aea09dc89a0ec1aae05f367ef811dcafbc54f64b882ac00c3c4293f",
+            "f6472396dc1d287b96e0f72402c0a4d6091eb5fb7dd3cbf8922ee8d034d1ae71",
+            "8c48fe12c5b7499f7813fbf18b20c79955d11267474fff484d7e7c2ab5fc12cd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fd9699b997d8b7e3ae5ff13b6697859f35056646c2df9f7e2b0d91cc2aaa1d8c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "rounded eroded ziggurat mound",
+                    "tapered minaret encircled by a continuous rising ramp",
+                    "blue glazed brick gate with round arch",
+                    "continuous line of brick houses on a high tell",
+                    "pediment pierced by a central arch"
+                ],
+                "selectedCandidate": "tapered minaret encircled by a continuous rising ramp",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "tapered minaret encircled by a continuous rising ramp",
+                "inputBinding": [
+                    "e4faafa56aea09dc89a0ec1aae05f367ef811dcafbc54f64b882ac00c3c4293f",
+                    "f6472396dc1d287b96e0f72402c0a4d6091eb5fb7dd3cbf8922ee8d034d1ae71",
+                    "8c48fe12c5b7499f7813fbf18b20c79955d11267474fff484d7e7c2ab5fc12cd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fd9699b997d8b7e3ae5ff13b6697859f35056646c2df9f7e2b0d91cc2aaa1d8c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d68f2063d035aed45a35903b56fd071053fa85b1a98fdc3b98aecf8c239d9149"
+            }
+        ]
+    }
+}

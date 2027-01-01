@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-543",
+  "placeSha256": "8d7372a43c0009818853c8f7d5a434fb3840640e047686f623652f6e6d9e42e5",
+  "briefSha256": "7354d91cece6875cb12f4672b4d3abdcc5b42251d00ec2133a50597e061d7698",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kalta_Minor_01.jpg",
+      "title": "Kalta Minor 01.jpg",
+      "author": "Bgag",
+      "licence": "CC0",
+      "attribution": "Kalta Minor 01.jpg — Bgag, CC0",
+      "features": [
+        "short stout tiled minaret with flat rim",
+        "alternating turquoise and patterned bands",
+        "narrow lane between high wall and arcade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kaltaminor%2C_Khiva_%28%D0%9C%D0%B8%D0%BD%D0%B0%D1%80%D0%B5%D1%82_%D0%9A%D0%B0%D0%BB%D1%8C%D1%82%D0%B0_%D0%BC%D0%B8%D0%BD%D0%B0%D1%80%29.jpg",
+      "title": "Kaltaminor, Khiva (Минарет Кальта минар).jpg",
+      "author": "Petar Milošević",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kaltaminor, Khiva (Минарет Кальта минар).jpg — Petar Milošević, CC BY-SA 4.0",
+      "features": [
+        "short stout tiled minaret with flat rim",
+        "alternating turquoise and patterned bands"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

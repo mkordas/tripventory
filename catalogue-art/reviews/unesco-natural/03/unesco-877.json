@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-877",
+  "placeSha256": "1090492c60233364da95819a186593519ee3a4d4d2ff7010bb0529333f359810",
+  "briefSha256": "579a06ecf8a0869e8b20766974b08dcd9d05a59538767579b451cb5f8e1bf01f",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "877-004",
+    "rationale": "Auckland Islands — Enderby Island in the Auckland Islands supports this distinctive crested shag. Dark shore rocks frame the bird."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Auckland_Shag_in_breeding_plumage_from_Enderby_Island.jpg",
+      "title": "Auckland Shag in breeding plumage from Enderby Island.jpg",
+      "author": "Joshua Bergmark (Ornis Birding Expeditions)",
+      "licence": "CC BY 4.0",
+      "attribution": "Auckland Shag in breeding plumage from Enderby Island.jpg — Joshua Bergmark (Ornis Birding Expeditions), CC BY 4.0",
+      "features": [
+        "Auckland shag with upturned forehead crest",
+        "white breast and wing bar"
+      ],
+      "representativeComponent": "Auckland Islands",
+      "componentScope": "COMPONENT",
+      "componentRef": "877-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Auckland_Shag_on_Enderby_Island%2C_2006.jpg",
+      "title": "Auckland Shag on Enderby Island, 2006.jpg",
+      "author": "M. Murphy",
+      "licence": "Public Domain",
+      "attribution": "Auckland Shag on Enderby Island, 2006.jpg — M. Murphy, Public Domain",
+      "features": [
+        "rocky coastal perch"
+      ],
+      "representativeComponent": "Auckland Islands",
+      "componentScope": "COMPONENT",
+      "componentRef": "877-004"
+    }
+  ]
+}

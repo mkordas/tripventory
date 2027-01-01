@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1673",
+  "placeSha256": "04a6ec75e51751c16e4d47f29048ea45c1d690102e3aa08cb94e8a4566286883",
+  "briefSha256": "80cbb00b0683ae59d1b66278a89df087389d52530c5f3ce28531a1a00975bf0a",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Inside_Vjetrenica_cave.JPG",
+      "title": "Inside Vjetrenica cave.JPG",
+      "author": "Boris Maric",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Inside Vjetrenica cave.JPG — Boris Maric, CC BY-SA 4.0",
+      "features": [
+        "low dark opening beneath an uneven limestone roof",
+        "bulging ridged formation on the left",
+        "damp reflective floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vjetrenica_Cave.JPG",
+      "title": "Vjetrenica Cave.JPG",
+      "author": "InDoRoN",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Vjetrenica Cave.JPG — InDoRoN, CC BY-SA 3.0",
+      "features": [
+        "low dark opening beneath an uneven limestone roof"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

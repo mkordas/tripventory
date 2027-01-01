@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1413",
+  "placeSha256": "1acf24b98bdf0f52ab392b0fad636bd145fddd903ecaea0979a8e4c3119db128",
+  "briefSha256": "c6a5e5568d5301fb318e14f0fe94503379e20debad0e4d910e163277f0b3aa33",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Herkules_Monument%2C_Bergpark_Wilhelmsh%C3%B6he%2C_Kassel_2004.jpg",
+      "title": "Herkules Monument, Bergpark Wilhelmshöhe, Kassel 2004.jpg",
+      "author": "Hendrik Thole",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Herkules Monument, Bergpark Wilhelmshöhe, Kassel 2004.jpg — Hendrik Thole, CC BY-SA 3.0",
+      "features": [
+        "Hercules on a steep pyramid above the arcaded Octagon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1104_Herkules_Kassel.jpg",
+      "title": "1104 Herkules Kassel.jpg",
+      "author": "Jens Haines",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "1104 Herkules Kassel.jpg — Jens Haines, CC BY-SA 3.0",
+      "features": [
+        "Hercules on a steep pyramid above the arcaded Octagon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wilhelmshoehe_-_Herkules_mit_Kaskaden.jpg",
+      "title": "Wilhelmshoehe - Herkules mit Kaskaden.jpg",
+      "author": "Unknown authorUnknown author",
+      "licence": "Public Domain",
+      "attribution": "Wilhelmshoehe - Herkules mit Kaskaden.jpg — Unknown authorUnknown author, Public Domain",
+      "features": [
+        "Hercules on a steep pyramid above the arcaded Octagon",
+        "stepped cascades widening downhill",
+        "trees framing the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bergpark_wilhelmshoehe_talblick_ds_05_2006.jpg",
+      "title": "Bergpark wilhelmshoehe talblick ds 05 2006.jpg",
+      "author": "Dirk Schmidt (Celsius auf Wikivoyage)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bergpark wilhelmshoehe talblick ds 05 2006.jpg — Dirk Schmidt (Celsius auf Wikivoyage), CC BY-SA 3.0",
+      "features": [
+        "stepped cascades widening downhill",
+        "trees framing the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

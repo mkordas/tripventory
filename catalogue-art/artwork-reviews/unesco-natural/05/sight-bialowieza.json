@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-bialowieza",
+    "svgSha256": "e720dc44c566fb5e690cf9e99a3f94679bcd03c30cf74e1d1e5ee52b0117714e",
+    "placeSha256": "2e0714497b795d98e0c7920c6be3aad22b0806958b33cf839988e9845df326fd",
+    "briefSha256": "06c73726b9f7850956c4204d6caec9deb52f3805aec9216808595cdfa2202a22",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8d5e1067e934296865b87497d5cc9d77afdccb651d0763a7f7c2e41597b939e7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6561797752808989,
+        "nearestArtKey": "sight-sutherland-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "European bison with high shoulder and lowered horned head",
+            "old broadleaf trunks",
+            "fallen hollow wood"
+        ],
+        "notes": "The bison has steep raised shoulders and a lowered face with a short curved horn. Upright trunks frame it and the pale rim of the hollow log faces forward.",
+        "inputBinding": [
+            "e720dc44c566fb5e690cf9e99a3f94679bcd03c30cf74e1d1e5ee52b0117714e",
+            "2e0714497b795d98e0c7920c6be3aad22b0806958b33cf839988e9845df326fd",
+            "06c73726b9f7850956c4204d6caec9deb52f3805aec9216808595cdfa2202a22",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8d5e1067e934296865b87497d5cc9d77afdccb651d0763a7f7c2e41597b939e7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "European bison with high shoulder and lowered horned head",
+                    "granite ridge with sharp subsidiary pinnacle",
+                    "scalloped rimstone basins stepping below a broad pendant wall",
+                    "receding headlands of bright chalk",
+                    "tall smooth beech trunks rising into leafy crowns"
+                ],
+                "selectedCandidate": "European bison with high shoulder and lowered horned head",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "European bison with high shoulder and lowered horned head",
+                "inputBinding": [
+                    "e720dc44c566fb5e690cf9e99a3f94679bcd03c30cf74e1d1e5ee52b0117714e",
+                    "2e0714497b795d98e0c7920c6be3aad22b0806958b33cf839988e9845df326fd",
+                    "06c73726b9f7850956c4204d6caec9deb52f3805aec9216808595cdfa2202a22",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8d5e1067e934296865b87497d5cc9d77afdccb651d0763a7f7c2e41597b939e7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "20e170a98595a697724fd3837a5fbfdfca6163b531eb4d6b412f89d6f2d8460d"
+            }
+        ]
+    }
+}

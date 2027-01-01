@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-368",
+  "placeSha256": "6bd1153b6352313a4bcb11663017a69f4c619b471c6100738c48afc54057aa99",
+  "briefSha256": "3a1b3f9dec7e2598082012b4815559b9bff172d9826d1f736c75a66a57fe0f79",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "368-018",
+    "rationale": "Lamington National Park — A flash of gold picks out the male among shaded branches."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Regentbowerbirdmale.jpg",
+      "title": "Regentbowerbirdmale.jpg",
+      "author": "Myobatrachidae at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Regentbowerbirdmale.jpg — Myobatrachidae at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "male regent bowerbird with golden crown and nape",
+        "bright wing patch and long dark tail",
+        "feet clasping a branch"
+      ],
+      "representativeComponent": "Lamington National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "368-018"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sericulus_chrysocephalus_-Lamington_NP%2C_Queensland%2C_Australia_-male-8-4c.jpg",
+      "title": "Sericulus chrysocephalus -Lamington NP, Queensland, Australia -male-8-4c.jpg",
+      "author": "Seabamirum from Ithaca",
+      "licence": "CC BY 2.0",
+      "attribution": "Sericulus chrysocephalus -Lamington NP, Queensland, Australia -male-8-4c.jpg — Seabamirum from Ithaca, CC BY 2.0",
+      "features": [
+        "male regent bowerbird with golden crown and nape",
+        "bright wing patch and long dark tail",
+        "feet clasping a branch"
+      ],
+      "representativeComponent": "Lamington National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "368-018"
+    }
+  ]
+}

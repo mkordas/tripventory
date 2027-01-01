@@ -8,8 +8,8 @@ on:
         description: Protomaps daily build to use, yyyymmdd (recent)
         required: true
       countries:
-        description: Dry run country keys (MCO SGP); leave empty for whole-world publication
-        default: 'MCO SGP'
+        description: Enter MCO SGP for a dry run; leave empty for whole-world publication
+        default: ''
       publish:
         description: Publish whole world to the approved GCS bucket (paid)
         type: boolean

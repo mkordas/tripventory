@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-410",
+    "svgSha256": "f19ed8fa53c9431afb64328a73e6451e8da95bf954c2e4e5d8662579a78a0e1c",
+    "placeSha256": "a48816871ce8f49d58a3d4be3a08516efd67de2662647cff8f3ea4070d296567",
+    "briefSha256": "4908284ff83b3e9b6704d51493b032b9f33c68f91b92d7bbfa0c84a2d1051290",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fc356bdca3d080efddfcd717cf798db5ee66e8accf5348fac8e40ce74d705314",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7073170731707317,
+        "nearestArtKey": "sight-huayna-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "roseate spoonbill in flight",
+            "long bill with flattened paddle tip",
+            "mangrove prop roots in shallow water"
+        ],
+        "notes": "Pink wings spread vertically above shallow water and mangrove prop roots. The long bill broadens into a rounded paddle at the left tip.",
+        "inputBinding": [
+            "f19ed8fa53c9431afb64328a73e6451e8da95bf954c2e4e5d8662579a78a0e1c",
+            "a48816871ce8f49d58a3d4be3a08516efd67de2662647cff8f3ea4070d296567",
+            "4908284ff83b3e9b6704d51493b032b9f33c68f91b92d7bbfa0c84a2d1051290",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fc356bdca3d080efddfcd717cf798db5ee66e8accf5348fac8e40ce74d705314",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "banking oceanic manta with pointed wings",
+                    "California sea lion with raised muzzle",
+                    "gray whale rising snout first",
+                    "roseate spoonbill in flight",
+                    "single open monarch butterfly"
+                ],
+                "selectedCandidate": "roseate spoonbill in flight",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "roseate spoonbill in flight",
+                "inputBinding": [
+                    "f19ed8fa53c9431afb64328a73e6451e8da95bf954c2e4e5d8662579a78a0e1c",
+                    "a48816871ce8f49d58a3d4be3a08516efd67de2662647cff8f3ea4070d296567",
+                    "4908284ff83b3e9b6704d51493b032b9f33c68f91b92d7bbfa0c84a2d1051290",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fc356bdca3d080efddfcd717cf798db5ee66e8accf5348fac8e40ce74d705314",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9166cf254c643645f97fc5d8de89140c2050f66f288095c100d136498892a48c"
+            }
+        ]
+    }
+}

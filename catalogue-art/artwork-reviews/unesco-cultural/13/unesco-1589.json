@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1589",
+    "svgSha256": "b6d210679a4d6a9d7d8c0945b5762f71263d327cf75ca55e199a0c96dcb65f36",
+    "placeSha256": "71b527798626da5a9829e5465ed1b33cde48400b4eb3d220b2a33b3f2461a837",
+    "briefSha256": "077e526671a5185fa29f412073b11f7fa6f49812336184c4b90bf4590a54b111",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "916162048b7ab454b680add8da53417a712ccb810b55e4247b949767666b4d07",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8267543859649122,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired pale Kladruber horses with upright ears and long faces",
+            "dark bridles and chest harness",
+            "low stable range with tiled roof behind"
+        ],
+        "notes": "Both pale horses have long faces and pricked ears. Dark bridle and chest straps remain distinct against their necks, with a low red stable roof behind.",
+        "inputBinding": [
+            "b6d210679a4d6a9d7d8c0945b5762f71263d327cf75ca55e199a0c96dcb65f36",
+            "71b527798626da5a9829e5465ed1b33cde48400b4eb3d220b2a33b3f2461a837",
+            "077e526671a5185fa29f412073b11f7fa6f49812336184c4b90bf4590a54b111",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "916162048b7ab454b680add8da53417a712ccb810b55e4247b949767666b4d07",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Pilgrimage Church of St John of Nepomuk at Zelená Hora",
+                    "Charles Bridge",
+                    "Landscape for Breeding and Training of Ceremonial Carriage Horses at Kladruby nad Labem",
+                    "Kutná Hora: Historical Town Centre with the Church of St Barbara and the Cathedral of Our Lady at Sedlec",
+                    "Litomyšl Castle"
+                ],
+                "selectedCandidate": "Landscape for Breeding and Training of Ceremonial Carriage Horses at Kladruby nad Labem",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Landscape for Breeding and Training of Ceremonial Carriage Horses at Kladruby nad Labem",
+                "inputBinding": [
+                    "b6d210679a4d6a9d7d8c0945b5762f71263d327cf75ca55e199a0c96dcb65f36",
+                    "71b527798626da5a9829e5465ed1b33cde48400b4eb3d220b2a33b3f2461a837",
+                    "077e526671a5185fa29f412073b11f7fa6f49812336184c4b90bf4590a54b111",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "916162048b7ab454b680add8da53417a712ccb810b55e4247b949767666b4d07",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0689f802fd10fdc0c61d1af52b8ad958af4c121e69f548956f99193a859a97fc"
+            }
+        ]
+    }
+}

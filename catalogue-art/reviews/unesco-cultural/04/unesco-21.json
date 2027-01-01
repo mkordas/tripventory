@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-21",
+  "placeSha256": "97c0aa81d9f02cf6a174733f5f66ec6b9f5894c76a9dbc73c854458931fecfc3",
+  "briefSha256": "4b2e07274b1cd3f47bcf6be004f6ab850b0a65851563d2959ffe5d21f57ead1f",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_citadel_of_Aleppo_entrance.jpg",
+      "title": "The citadel of Aleppo entrance.jpg",
+      "author": "Sonia-Ibrahim",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The citadel of Aleppo entrance.jpg — Sonia-Ibrahim, CC BY-SA 4.0",
+      "features": [
+        "high gatehouse on a steep mound",
+        "rising stone bridge on tall arches",
+        "lower projecting entrance tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aleppo_Citadel_26_-_Bridge.jpg",
+      "title": "Aleppo Citadel 26 - Bridge.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Aleppo Citadel 26 - Bridge.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "rising stone bridge on tall arches",
+        "lower projecting entrance tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Citadel_of_Aleppo.jpg",
+      "title": "Citadel of Aleppo.jpg",
+      "author": "Memorino",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Citadel of Aleppo.jpg — Memorino, CC BY-SA 3.0",
+      "features": [
+        "high gatehouse on a steep mound",
+        "lower projecting entrance tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

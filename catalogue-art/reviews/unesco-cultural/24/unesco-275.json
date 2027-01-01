@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-275",
+  "placeSha256": "0b8459150908a90a2d32bcfc8098a0d498f0c138480cd600f7c08c3720af6155",
+  "briefSha256": "5d1bb1ffd135fcbbddd3ffaf1bcc681e27b69564ec69389d24401fe070f1b0b6",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "275-002",
+    "rationale": "San Ignacio Miní (275-002) — Two carved jambs remain above the mission walls."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ruins_of_San_Ignacio_Min%C3%AD.jpg",
+      "title": "Ruins of San Ignacio Miní.jpg",
+      "author": "Fernando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ruins of San Ignacio Miní.jpg — Fernando, CC BY-SA 4.0",
+      "features": [
+        "paired broken sandstone portal piers with projecting mouldings",
+        "low uneven flanking walls",
+        "open grass"
+      ],
+      "representativeComponent": "San Ignacio Miní (275-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "275-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ruins_of_San_Ignacio_Min%C3%AD_-_Church_2.jpg",
+      "title": "Ruins of San Ignacio Miní - Church 2.jpg",
+      "author": "Fernando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ruins of San Ignacio Miní - Church 2.jpg — Fernando, CC BY-SA 4.0",
+      "features": [
+        "paired broken sandstone portal piers with projecting mouldings",
+        "low uneven flanking walls"
+      ],
+      "representativeComponent": "San Ignacio Miní (275-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "275-002"
+    }
+  ]
+}

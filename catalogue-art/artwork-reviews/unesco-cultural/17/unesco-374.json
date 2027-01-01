@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-374",
+    "svgSha256": "15c03904d857658b15584080d5090eb3c3db96a650db3ceaf89012862fe789c2",
+    "placeSha256": "3886d456e6f66cd6b87ceb28c28d04ba94173d7aa1ae5658e0250d2134a00f16",
+    "briefSha256": "6995e9c57b363ff5e3f473a1a373c7a1fd60cdbf0be8985566243bf7a9f30d66",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c925b8f8c16cd8ef51dc69d5397b1f1aca8197ec178a0d590541631f2897e654",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8025,
+        "nearestArtKey": "unesco-1423",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "polygonal Eagle Tower crowned with three turrets",
+            "banded curtain wall",
+            "tidal waterfront"
+        ],
+        "notes": "Three turret heads crown the angular Eagle Tower. Horizontal bands continue across the crenellated curtain above a thin strip of rippled water.",
+        "inputBinding": [
+            "15c03904d857658b15584080d5090eb3c3db96a650db3ceaf89012862fe789c2",
+            "3886d456e6f66cd6b87ceb28c28d04ba94173d7aa1ae5658e0250d2134a00f16",
+            "6995e9c57b363ff5e3f473a1a373c7a1fd60cdbf0be8985566243bf7a9f30d66",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c925b8f8c16cd8ef51dc69d5397b1f1aca8197ec178a0d590541631f2897e654",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "narrow iron trough on tall tapering masonry piers",
+                    "steeply tilted dish with deep curved lattice back",
+                    "single open cast-iron arch",
+                    "quarry benches stepping into the mountainside",
+                    "polygonal Eagle Tower crowned with three turrets"
+                ],
+                "selectedCandidate": "polygonal Eagle Tower crowned with three turrets",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "polygonal Eagle Tower crowned with three turrets",
+                "inputBinding": [
+                    "15c03904d857658b15584080d5090eb3c3db96a650db3ceaf89012862fe789c2",
+                    "3886d456e6f66cd6b87ceb28c28d04ba94173d7aa1ae5658e0250d2134a00f16",
+                    "6995e9c57b363ff5e3f473a1a373c7a1fd60cdbf0be8985566243bf7a9f30d66",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c925b8f8c16cd8ef51dc69d5397b1f1aca8197ec178a0d590541631f2897e654",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fe97b371cdc73a421f74f58d8f62546bf7bf489c6c367c65e86edc3e0c7c3817"
+            }
+        ]
+    }
+}

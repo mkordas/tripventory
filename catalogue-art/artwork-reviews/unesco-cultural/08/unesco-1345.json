@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1345",
+    "svgSha256": "0c1f381639e36bba77b88888bdb853d3537f9133db3c1b9de168d296d7e7ef26",
+    "placeSha256": "8fd60ba415432505fed7c1ffbbee7612a0a040d68dd6bfaac4aa16a0fe4a46e6",
+    "briefSha256": "e59fe956b5f6d5250c8ced25ce21b424ac8c73a1b50824e5658fd299e7c3aecc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "630acaab8fdca1b4896b10302ee4b0c4c3dc7fa93040e00bf1805482ab8822a3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7359601449275361,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8294392523364486,
+        "nearestArtKey": "unesco-1508",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "cylindrical tower under a tiled dome",
+            "tall rectangular tile surround",
+            "lower ochre dome at right"
+        ],
+        "notes": "A tall rectangular frame encloses the recess on the cylindrical tower. Its patterned turquoise crown overtops the ochre dome at right.",
+        "inputBinding": [
+            "0c1f381639e36bba77b88888bdb853d3537f9133db3c1b9de168d296d7e7ef26",
+            "8fd60ba415432505fed7c1ffbbee7612a0a040d68dd6bfaac4aa16a0fe4a46e6",
+            "e59fe956b5f6d5250c8ced25ce21b424ac8c73a1b50824e5658fd299e7c3aecc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "630acaab8fdca1b4896b10302ee4b0c4c3dc7fa93040e00bf1805482ab8822a3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Soltaniyeh",
+                    "Alamūt Castle and Related Fortifications",
+                    "Sheikh Safi al-din Khānegāh and Shrine Ensemble in Ardabil",
+                    "Takht-e Soleyman",
+                    "Tabriz Historic Bazaar Complex"
+                ],
+                "selectedCandidate": "Sheikh Safi al-din Khānegāh and Shrine Ensemble in Ardabil",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "Sheikh Safi al-din Khānegāh and Shrine Ensemble in Ardabil",
+                "inputBinding": [
+                    "0c1f381639e36bba77b88888bdb853d3537f9133db3c1b9de168d296d7e7ef26",
+                    "8fd60ba415432505fed7c1ffbbee7612a0a040d68dd6bfaac4aa16a0fe4a46e6",
+                    "e59fe956b5f6d5250c8ced25ce21b424ac8c73a1b50824e5658fd299e7c3aecc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "630acaab8fdca1b4896b10302ee4b0c4c3dc7fa93040e00bf1805482ab8822a3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9f371f5bc63a793dd3b9ff1cc46868a3f83672647d4e1f4ca46ef41e059d0486"
+            }
+        ]
+    }
+}

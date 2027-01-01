@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1029",
+  "placeSha256": "3ca5666bcddfa2266b56dc3225ee6dd185777efc3922d2f68662b8a8949d8190",
+  "briefSha256": "444544f5c1485045ea72246dbb19731ea9b2c1a8922cfb16a229da3b44adc6cc",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1029-007",
+    "rationale": "Bowleaze Cove to Peveril Point (1029bis-007, pinned 1029-007) — The tilted wall drops towards a narrow outer foot with open water visible through the arch."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Durdle_Door_Overview.jpg",
+      "title": "Durdle Door Overview.jpg",
+      "author": "Saffron Blaze",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Durdle Door Overview.jpg — Saffron Blaze, CC BY-SA 3.0",
+      "features": [
+        "irregular limestone arch reaching into the sea",
+        "tilted ribs of the attached cliff",
+        "curved shingle beach"
+      ],
+      "representativeComponent": "Bowleaze Cove to Peveril Point (1029bis-007, pinned 1029-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1029-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20210528_Durdle_Door-11.jpg",
+      "title": "20210528 Durdle Door-11.jpg",
+      "author": "Balon Greyjoy",
+      "licence": "CC0",
+      "attribution": "20210528 Durdle Door-11.jpg — Balon Greyjoy, CC0",
+      "features": [
+        "irregular limestone arch reaching into the sea",
+        "tilted ribs of the attached cliff"
+      ],
+      "representativeComponent": "Bowleaze Cove to Peveril Point (1029bis-007, pinned 1029-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1029-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Beach_at_Durdle_Door_-_geograph.org.uk_-_5314330.jpg",
+      "title": "Beach at Durdle Door - geograph.org.uk - 5314330.jpg",
+      "author": "Des Blenkinsopp",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Beach at Durdle Door - geograph.org.uk - 5314330.jpg — Des Blenkinsopp, CC BY-SA 2.0",
+      "features": [
+        "curved shingle beach"
+      ],
+      "representativeComponent": "Bowleaze Cove to Peveril Point (1029bis-007, pinned 1029-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1029-007"
+    }
+  ]
+}

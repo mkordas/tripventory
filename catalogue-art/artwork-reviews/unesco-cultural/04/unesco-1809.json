@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1809",
+    "svgSha256": "62fa42d20341a7b85e4efe8bdba67038bf4317321194b8a838ad5e25fe6fa103",
+    "placeSha256": "616d21f198dbf2027c6e319e5efa74f37bf72c86e72b2a67324aa739fa4e214a",
+    "briefSha256": "0f7095a4b139e38762bf4b20c6b9e12092397c26f50161affe0592a9b757341b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e98d4831e1873fa37f761464e5031477cfa074160b1cb27770fe0de65bcc24b9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6948717948717948,
+        "nearestArtKey": "unesco-295",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "diminishing row of freestanding shafts",
+            "moulded column bases",
+            "fallen drums in the road"
+        ],
+        "notes": "Freestanding shafts on widening stepped bases diminish to the left. A fallen cylinder and loose drum interrupt the roadway.",
+        "inputBinding": [
+            "62fa42d20341a7b85e4efe8bdba67038bf4317321194b8a838ad5e25fe6fa103",
+            "616d21f198dbf2027c6e319e5efa74f37bf72c86e72b2a67324aa739fa4e214a",
+            "0f7095a4b139e38762bf4b20c6b9e12092397c26f50161affe0592a9b757341b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e98d4831e1873fa37f761464e5031477cfa074160b1cb27770fe0de65bcc24b9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Birthplace of Jesus: Church of the Nativity and the Pilgrimage Route, Bethlehem",
+                    "Ancient Jericho/Tell es-Sultan",
+                    "Hebron/Al-Khalil Old Town",
+                    "Palestine: Land of Olives and Vines – Cultural Landscape of Southern Jerusalem, Battir",
+                    "Sebastia"
+                ],
+                "selectedCandidate": "Sebastia",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Sebastia",
+                "inputBinding": [
+                    "62fa42d20341a7b85e4efe8bdba67038bf4317321194b8a838ad5e25fe6fa103",
+                    "616d21f198dbf2027c6e319e5efa74f37bf72c86e72b2a67324aa739fa4e214a",
+                    "0f7095a4b139e38762bf4b20c6b9e12092397c26f50161affe0592a9b757341b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e98d4831e1873fa37f761464e5031477cfa074160b1cb27770fe0de65bcc24b9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b281e53fbc356573dddda5bbfa3cc8407b418907fa581c58c99946b13b6dab04"
+            }
+        ]
+    }
+}

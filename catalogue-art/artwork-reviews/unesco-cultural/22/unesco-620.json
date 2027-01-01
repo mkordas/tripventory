@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-620",
+    "svgSha256": "2bef1acee83f368f90775c51991097f87dc19b179607a8b16ec7c3e4e73f79ed",
+    "placeSha256": "6ab2f005403753aacd032ec9b6a26fe7b9f49055039bd8dce4a68c9c28a27bea",
+    "briefSha256": "b35b936134dc9f194b485ee6262977ad5bd137ab993eef9d70d6c9b44f4ccece",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "08f22c93679832445d2368b4c741dc68ada7f4c42551b92f3dd102719c146526",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8071428571428572,
+        "nearestArtKey": "sight-eiger",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "ruined upper castle crowning exposed rock",
+            "round keep above broken walls",
+            "lower curtain descending far to the left"
+        ],
+        "notes": "A cylindrical keep and broken summit walls crown exposed rock on the right. The lower curtain steps far down the green slope to the left.",
+        "inputBinding": [
+            "2bef1acee83f368f90775c51991097f87dc19b179607a8b16ec7c3e4e73f79ed",
+            "6ab2f005403753aacd032ec9b6a26fe7b9f49055039bd8dce4a68c9c28a27bea",
+            "b35b936134dc9f194b485ee6262977ad5bd137ab993eef9d70d6c9b44f4ccece",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "08f22c93679832445d2368b4c741dc68ada7f4c42551b92f3dd102719c146526",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "ruined upper castle crowning exposed rock",
+                    "free-standing hall with a tall triangular end and steep roof",
+                    "steep church roof with an onion turret",
+                    "pale horizontal logs above a deep red cellar",
+                    "flared shingled tower base"
+                ],
+                "selectedCandidate": "ruined upper castle crowning exposed rock",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "ruined upper castle crowning exposed rock",
+                "inputBinding": [
+                    "2bef1acee83f368f90775c51991097f87dc19b179607a8b16ec7c3e4e73f79ed",
+                    "6ab2f005403753aacd032ec9b6a26fe7b9f49055039bd8dce4a68c9c28a27bea",
+                    "b35b936134dc9f194b485ee6262977ad5bd137ab993eef9d70d6c9b44f4ccece",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "08f22c93679832445d2368b4c741dc68ada7f4c42551b92f3dd102719c146526",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "90280aa89e9d5dfd257d837236cab5e305ef428091484be9c31dd1b7468b66e9"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-4",
+    "svgSha256": "066b1afb414972cf0145512c015b2e6e3d3d1f881eda31c82ed4569e944a250c",
+    "placeSha256": "8fcbb0ffe33de73611e9b9c61e09024a4ee87231b06a5a8eff03d1ef59276dd5",
+    "briefSha256": "6e91646d903b8d99de92e0957202d981f6f8e2b7d3e11cee8e438e831ed36835",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "33e3bcca0baf893844932666ceb32699a42854a0c44ff1ada89fb980704ebad0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8466076696165191,
+        "nearestArtKey": "sight-gasherbrum-ii",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long turf roof merging into grass walls",
+            "low dark timber entrance",
+            "woven fence and rocky shore"
+        ],
+        "notes": "The turf roof slopes into grassy walls around the low dark entrance. Wavy fence strands span the posts on either side of the path, with rocks and sea beyond.",
+        "inputBinding": [
+            "066b1afb414972cf0145512c015b2e6e3d3d1f881eda31c82ed4569e944a250c",
+            "8fcbb0ffe33de73611e9b9c61e09024a4ee87231b06a5a8eff03d1ef59276dd5",
+            "6e91646d903b8d99de92e0957202d981f6f8e2b7d3e11cee8e438e831ed36835",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "33e3bcca0baf893844932666ceb32699a42854a0c44ff1ada89fb980704ebad0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "open tapered Basque chalupa remains",
+                    "low rectangular fields in long strips",
+                    "high square Château Frontenac tower with a steep copper roof",
+                    "long turf roof merging into grass walls",
+                    "red gabled museum buildings on the wharf"
+                ],
+                "selectedCandidate": "long turf roof merging into grass walls",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "long turf roof merging into grass walls",
+                "inputBinding": [
+                    "066b1afb414972cf0145512c015b2e6e3d3d1f881eda31c82ed4569e944a250c",
+                    "8fcbb0ffe33de73611e9b9c61e09024a4ee87231b06a5a8eff03d1ef59276dd5",
+                    "6e91646d903b8d99de92e0957202d981f6f8e2b7d3e11cee8e438e831ed36835",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "33e3bcca0baf893844932666ceb32699a42854a0c44ff1ada89fb980704ebad0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ddcda4d02eeb428a14a85e1ac80fb384f31af0ccdee14ca5956b5b5d1bdc7f6c"
+            }
+        ]
+    }
+}

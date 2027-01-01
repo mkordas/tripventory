@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-491",
+  "placeSha256": "11396bfe9688f3554e0eb9cfa64c1a8e64c521fee22d2656a5bbbf55cec5eedb",
+  "briefSha256": "db553f6b5c71cc7d5304defe611b40f89f7cd2e3e179196983bf95194da8bdb5",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_great_theater_of_Epidaurus%2C_designed_by_Polykleitos_the_Younger_in_the_4th_century_BC%2C_Sanctuary_of_Asklepeios_at_Epidaurus%2C_Greece_%2814015010416%29.jpg",
+      "title": "The great theater of Epidaurus, designed by Polykleitos the Younger in the 4th century BC, Sanctuary of Asklepeios at Epidaurus, Greece (14015010416).jpg",
+      "author": "Carole Raddato from FRANKFURT, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "The great theater of Epidaurus, designed by Polykleitos the Younger in the 4th century BC, Sanctuary of Asklepeios at Epidaurus, Greece (14015010416).jpg — Carole Raddato from FRANKFURT, Germany, CC BY-SA 2.0",
+      "features": [
+        "curving fan of stone seating in two banks",
+        "radial stairways",
+        "open circular orchestra"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Epidaurus_Theater.jpg",
+      "title": "Epidaurus Theater.jpg",
+      "author": "Morn",
+      "licence": "Public Domain",
+      "attribution": "Epidaurus Theater.jpg — Morn, Public Domain",
+      "features": [
+        "curving fan of stone seating in two banks",
+        "radial stairways",
+        "open circular orchestra"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-chitwan",
+    "svgSha256": "2d6e81b83a410045b8da1ad5cb1128d91b39b86fcdbec7646c5211ae78517bfa",
+    "placeSha256": "e37da4a3e5fee08fec195255984c97adea9b0f6c51b3ba6b7159e085dbd6270b",
+    "briefSha256": "efb0dff32940c7f5828c36dd49c742cc2173796c9735bed50482e8d4c6445b39",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8799f13cffa7f97ae890491c39f171328973a07b2f9ebe83e80815df55eb30f3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7626728110599078,
+        "nearestArtKey": "unesco-734",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "greater one-horned rhinoceros with upright ears",
+            "armour-like shoulder folds",
+            "tall grass against forest"
+        ],
+        "notes": "A single horn and upright ears face forward beside curved shoulder plates. Tall grass frames the legs and tree crowns rise behind the back in both sizes.",
+        "inputBinding": [
+            "2d6e81b83a410045b8da1ad5cb1128d91b39b86fcdbec7646c5211ae78517bfa",
+            "e37da4a3e5fee08fec195255984c97adea9b0f6c51b3ba6b7159e085dbd6270b",
+            "efb0dff32940c7f5828c36dd49c742cc2173796c9735bed50482e8d4c6445b39",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8799f13cffa7f97ae890491c39f171328973a07b2f9ebe83e80815df55eb30f3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Chitwan National Park",
+                    "Nanda Devi and Valley of Flowers National Parks",
+                    "Sagarmatha National Park",
+                    "Jim Corbett National Park",
+                    "Manas Wildlife Sanctuary"
+                ],
+                "selectedCandidate": "Chitwan National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Chitwan National Park",
+                "inputBinding": [
+                    "2d6e81b83a410045b8da1ad5cb1128d91b39b86fcdbec7646c5211ae78517bfa",
+                    "e37da4a3e5fee08fec195255984c97adea9b0f6c51b3ba6b7159e085dbd6270b",
+                    "efb0dff32940c7f5828c36dd49c742cc2173796c9735bed50482e8d4c6445b39",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8799f13cffa7f97ae890491c39f171328973a07b2f9ebe83e80815df55eb30f3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "047625dc643cc8fe3338642b61f934e11dc18a37293b5a9d4848f3486b413b00"
+            }
+        ]
+    }
+}

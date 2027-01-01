@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-886",
+    "svgSha256": "cb9ba346046a5a79fa049cff1aa30f45bc63f03af2c89b181deb854b7675615a",
+    "placeSha256": "0058262f363b5fffa09ed541b8286277ee3d50e239bfa96f6bf2a7072008c0f6",
+    "briefSha256": "c58a4002fc19dec1ccf10c8780dfc2b9f3486967986182f27eb18e2ade226997",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "22ed08958ffad379b01511ea1d7795ee7ff5a0491cec2ab5de7b9b3f24c96482",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8482384823848238,
+        "nearestArtKey": "sight-kinkaku-ji",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square brick body beneath a pale broad dome",
+            "arched upper gallery below a second ring of openings",
+            "small axial door within a tall inset"
+        ],
+        "notes": "The broad pale dome rests on a ring of small openings above larger arched galleries on the square block. A tall inset frames the small central doorway.",
+        "inputBinding": [
+            "cb9ba346046a5a79fa049cff1aa30f45bc63f03af2c89b181deb854b7675615a",
+            "0058262f363b5fffa09ed541b8286277ee3d50e239bfa96f6bf2a7072008c0f6",
+            "c58a4002fc19dec1ccf10c8780dfc2b9f3486967986182f27eb18e2ade226997",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "22ed08958ffad379b01511ea1d7795ee7ff5a0491cec2ab5de7b9b3f24c96482",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square brick body beneath a pale broad dome",
+                    "split earthen mound with path climbing into the cleft",
+                    "tall isolated rectangular portal with deep pointed recess",
+                    "very tall tapering brick shaft with blunt narrow summit",
+                    "tapered Kalyan minaret with wide pierced crown"
+                ],
+                "selectedCandidate": "square brick body beneath a pale broad dome",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "square brick body beneath a pale broad dome",
+                "inputBinding": [
+                    "cb9ba346046a5a79fa049cff1aa30f45bc63f03af2c89b181deb854b7675615a",
+                    "0058262f363b5fffa09ed541b8286277ee3d50e239bfa96f6bf2a7072008c0f6",
+                    "c58a4002fc19dec1ccf10c8780dfc2b9f3486967986182f27eb18e2ade226997",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "22ed08958ffad379b01511ea1d7795ee7ff5a0491cec2ab5de7b9b3f24c96482",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "52be016513d1de3426899a9fde04b81365367f44145d6088986a2a460e7bbd07"
+            }
+        ]
+    }
+}

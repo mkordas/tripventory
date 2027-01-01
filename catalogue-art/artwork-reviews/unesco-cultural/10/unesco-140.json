@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-140",
+    "svgSha256": "eb56137650006c45cacf32008c656df10b19ca41c81978c0d42742b15d372544",
+    "placeSha256": "d54b5f4cab77f9341b6776367a7f35b8c783009992d03e4b5b1010d41e4d7c62",
+    "briefSha256": "3a0bc8b8904d645aecb67e1a38ce706949afb242942dd0cae0a4b56c46d86e70",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b6ae28a91f6aacfe1e8d642595f9ba473f75b80f7b69430704a6437d8d1843fc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8422535211267606,
+        "nearestArtKey": "sight-lalibela",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "terraced cluster of stone courts",
+            "repeated deep niches around an open court",
+            "steep green hillside"
+        ],
+        "notes": "Stone enclosures step down the steep green slope. A row of dark niches turns the corner around the open paved court.",
+        "inputBinding": [
+            "eb56137650006c45cacf32008c656df10b19ca41c81978c0d42742b15d372544",
+            "d54b5f4cab77f9341b6776367a7f35b8c783009992d03e4b5b1010d41e4d7c62",
+            "3a0bc8b8904d645aecb67e1a38ce706949afb242942dd0cae0a4b56c46d86e70",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b6ae28a91f6aacfe1e8d642595f9ba473f75b80f7b69430704a6437d8d1843fc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "sunken rectangular brick bath",
+                    "high square gate block with a pointed passage",
+                    "terraced cluster of stone courts",
+                    "broad round stupa ruin with a truncated grassy crown",
+                    "paired round fluted bastions of Alamgiri Gate"
+                ],
+                "selectedCandidate": "terraced cluster of stone courts",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "terraced cluster of stone courts",
+                "inputBinding": [
+                    "eb56137650006c45cacf32008c656df10b19ca41c81978c0d42742b15d372544",
+                    "d54b5f4cab77f9341b6776367a7f35b8c783009992d03e4b5b1010d41e4d7c62",
+                    "3a0bc8b8904d645aecb67e1a38ce706949afb242942dd0cae0a4b56c46d86e70",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b6ae28a91f6aacfe1e8d642595f9ba473f75b80f7b69430704a6437d8d1843fc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2dbb41ca255a6f1ff511db99db11eaed408c9f20d8c1c37e2cc44d30a29bafd5"
+            }
+        ]
+    }
+}

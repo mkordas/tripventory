@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1634",
+  "placeSha256": "995bff2efb7e91403bb29c6aa0b70b05b31c83d14803c769e513bc616f410914",
+  "briefSha256": "e3dd3117a18039c8f0ca0ef3d43cef55363c5e86588e274c17aebfdad8c4f3ce",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1634-001",
+    "rationale": "Faldeo Norte del Morro de Arica — The archaeological slope at Faldeo Norte sits under the crest where Arica meets the Pacific."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Morro_de_Arica_desde_la_playa.JPG",
+      "title": "Morro de Arica desde la playa.JPG",
+      "author": "Jowyto",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Morro de Arica desde la playa.JPG — Jowyto, CC BY-SA 3.0",
+      "features": [
+        "dry rising north slope ending in the steep blunt face of Morro de Arica",
+        "low urban strip at the foot",
+        "Pacific shoreline in front"
+      ],
+      "representativeComponent": "Faldeo Norte del Morro de Arica",
+      "componentScope": "COMPONENT",
+      "componentRef": "1634-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wiki_Tour_-_Morro_de_Arica.JPG",
+      "title": "Wiki Tour - Morro de Arica.JPG",
+      "author": "Nereidas",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Wiki Tour - Morro de Arica.JPG — Nereidas, CC BY-SA 3.0",
+      "features": [
+        "dry rising north slope ending in the steep blunt face of Morro de Arica",
+        "low urban strip at the foot"
+      ],
+      "representativeComponent": "Faldeo Norte del Morro de Arica",
+      "componentScope": "COMPONENT",
+      "componentRef": "1634-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Morroarica2011.JPG",
+      "title": "Morroarica2011.JPG",
+      "author": "Juangoo0",
+      "licence": "CC0",
+      "attribution": "Morroarica2011.JPG — Juangoo0, CC0",
+      "features": [
+        "dry rising north slope ending in the steep blunt face of Morro de Arica",
+        "low urban strip at the foot",
+        "Pacific shoreline in front"
+      ],
+      "representativeComponent": "Faldeo Norte del Morro de Arica",
+      "componentScope": "COMPONENT",
+      "componentRef": "1634-001"
+    }
+  ]
+}

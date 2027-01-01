@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1223",
+  "placeSha256": "bd2ac4a966ef845a708098c4b0ac90bdd94135f6a1eac12bf77a6451974d6f1f",
+  "briefSha256": "48635a24a6f724640ddda166da1afa4cb344badbcdc38f4b1d9ddf744be5bc7f",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1223-002",
+    "rationale": "The Historic City of George Town (1223-002) — The deep shade of the covered walk unites narrow trading houses on Muntri Street."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Penang.Shophouse_%28IV%29.jpg",
+      "title": "Penang.Shophouse (IV).jpg",
+      "author": "Supanut Arunoprayote",
+      "licence": "CC BY 4.0",
+      "attribution": "Penang.Shophouse (IV).jpg — Supanut Arunoprayote, CC BY 4.0",
+      "features": [
+        "paired two-storey George Town shophouses",
+        "tall shuttered upper bays",
+        "recessed five-foot way beneath projecting floors"
+      ],
+      "representativeComponent": "The Historic City of George Town (1223-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1223-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Penang.Shophouse_%28III%29.jpg",
+      "title": "Penang.Shophouse (III).jpg",
+      "author": "Supanut Arunoprayote",
+      "licence": "CC BY 4.0",
+      "attribution": "Penang.Shophouse (III).jpg — Supanut Arunoprayote, CC BY 4.0",
+      "features": [
+        "paired two-storey George Town shophouses",
+        "recessed five-foot way beneath projecting floors"
+      ],
+      "representativeComponent": "The Historic City of George Town (1223-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1223-002"
+    }
+  ]
+}

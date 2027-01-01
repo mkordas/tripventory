@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1025",
+  "placeSha256": "96622ef268be3483381f39148a756309b03bf2e6d3b6a962e826de357d77625e",
+  "briefSha256": "1fc6f9bd1ca5956b98cff319a80b2de4c2b802358df92856cbe657ab62510e10",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:064TivoliVillaDEste.jpg",
+      "title": "064TivoliVillaDEste.jpg",
+      "author": "MarkusMark",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "064TivoliVillaDEste.jpg — MarkusMark, CC BY-SA 3.0",
+      "features": [
+        "receding tiers of the Hundred Fountains",
+        "projecting mask spouts in greenery"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fontaines_de_lall%C3%A9e_aux_Cent-Fontaines_%28Tivoli%29_%285868497891%29.jpg",
+      "title": "Fontaines de lallée aux Cent-Fontaines (Tivoli) (5868497891).jpg",
+      "author": "Jean-Pierre Dalbéra from Paris, France",
+      "licence": "CC BY 2.0",
+      "attribution": "Fontaines de lallée aux Cent-Fontaines (Tivoli) (5868497891).jpg — Jean-Pierre Dalbéra from Paris, France, CC BY 2.0",
+      "features": [
+        "projecting mask spouts in greenery",
+        "sprays above the upper channel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

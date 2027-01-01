@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-easter-island-moai",
+  "placeSha256": "3f7c2c04b973505e7c9ee09577fafe8e85ba16bd5528524aec15250243361a85",
+  "briefSha256": "b81b832c05d190662a6765054f3540e42ca2b331d97c496cc6cca1bbd2d1de1d",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:AhuTongariki.JPG",
+      "title": "AhuTongariki.JPG",
+      "author": "Ian Sewell",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "AhuTongariki.JPG — Ian Sewell, CC BY-SA 3.0",
+      "features": [
+        "receding group of elongated stone heads and upright torsos",
+        "heavy brows projecting over long noses",
+        "raised continuous stone ahu"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ahu-Tongariki-from-south-west-2013.jpg",
+      "title": "Ahu-Tongariki-from-south-west-2013.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ahu-Tongariki-from-south-west-2013.jpg — Bjørn Christian Tørrissen, CC BY-SA 3.0",
+      "features": [
+        "receding group of elongated stone heads and upright torsos",
+        "raised continuous stone ahu"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ahu-Tongariki-2013.jpg",
+      "title": "Ahu-Tongariki-2013.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ahu-Tongariki-2013.jpg — Bjørn Christian Tørrissen, CC BY-SA 3.0",
+      "features": [
+        "receding group of elongated stone heads and upright torsos",
+        "raised continuous stone ahu"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

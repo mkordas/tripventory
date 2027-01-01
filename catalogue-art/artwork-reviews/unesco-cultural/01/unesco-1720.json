@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1720",
+    "svgSha256": "fe6c397271947fa53f549faa161be33114248254c0825c8f977010bb9a32a564",
+    "placeSha256": "599d3626b28b26c2fce05cc4a48ad8059f71f67e835db7620f5a0dcd127554ae",
+    "briefSha256": "24cc95d5677893b6581f7e9f448b5f466b9c6f4f8f0ec259662ef5a89a0a8eee",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ce789197747ae63da2a5b1b1af437d00f0fac0b55a460edf58bbf41294ff9f3e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/coast9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6861702127659575,
+        "nearestArtKey": "sight-arches",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pointed arch in a rectangular frame",
+            "low roofless walls",
+            "surrounding trees"
+        ],
+        "notes": "A high rectangular masonry frame surrounds the pointed arch. Low roofless wall fragments extend towards the trees on either side.",
+        "inputBinding": [
+            "fe6c397271947fa53f549faa161be33114248254c0825c8f977010bb9a32a564",
+            "599d3626b28b26c2fce05cc4a48ad8059f71f67e835db7620f5a0dcd127554ae",
+            "24cc95d5677893b6581f7e9f448b5f466b9c6f4f8f0ec259662ef5a89a0a8eee",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ce789197747ae63da2a5b1b1af437d00f0fac0b55a460edf58bbf41294ff9f3e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Historic Town and Archaeological Site of Gedi",
+                    "Fort Jesus, Mombasa",
+                    "Lamu Old Town",
+                    "Sacred Mijikenda Kaya Forests",
+                    "Thimlich Ohinga Archaeological Site"
+                ],
+                "selectedCandidate": "The Historic Town and Archaeological Site of Gedi",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "The Historic Town and Archaeological Site of Gedi",
+                "inputBinding": [
+                    "fe6c397271947fa53f549faa161be33114248254c0825c8f977010bb9a32a564",
+                    "599d3626b28b26c2fce05cc4a48ad8059f71f67e835db7620f5a0dcd127554ae",
+                    "24cc95d5677893b6581f7e9f448b5f466b9c6f4f8f0ec259662ef5a89a0a8eee",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ce789197747ae63da2a5b1b1af437d00f0fac0b55a460edf58bbf41294ff9f3e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8df9f20cb29d068244a2b66e479ddb2ee19abe2523ae57067ff436ea55016763"
+            }
+        ]
+    }
+}

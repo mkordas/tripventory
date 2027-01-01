@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-chichen-itza",
+    "svgSha256": "9e51ea9762c152f85b993802d5fd766e8c98823ce6d11b04d8281aac9a583168",
+    "placeSha256": "2d0392c1d9ce494549098038dc7113d8947813484fda49de7fb62a43c8638e6a",
+    "briefSha256": "e3cadea75d2aa936dcc05e8d966653c64a34238c54fe5db15006e3ea00e5d0ea",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bbf1a987b2ea38eb8c55c06512bb2c6e7bf12ecd43392153b83cc4e372fa10b1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8361774744027304,
+        "nearestArtKey": "unesco-1602",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "nine stepped square terraces",
+            "central staircase on each visible face",
+            "compact flat-roofed summit temple"
+        ],
+        "notes": "Nine setbacks wrap the projecting corner, with a centered stair on each visible face and a compact flat-roofed temple above.",
+        "inputBinding": [
+            "9e51ea9762c152f85b993802d5fd766e8c98823ce6d11b04d8281aac9a583168",
+            "2d0392c1d9ce494549098038dc7113d8947813484fda49de7fb62a43c8638e6a",
+            "e3cadea75d2aa936dcc05e8d966653c64a34238c54fe5db15006e3ea00e5d0ea",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bbf1a987b2ea38eb8c55c06512bb2c6e7bf12ecd43392153b83cc4e372fa10b1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stepped Temple of the Inscriptions pyramid",
+                    "low coastal stone bastion with angular walls",
+                    "broad stone steps rising to a broken line of summit blocks",
+                    "nine stepped square terraces",
+                    "large rounded-sided Pyramid of the Magician with steep central staircase"
+                ],
+                "selectedCandidate": "nine stepped square terraces",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "nine stepped square terraces",
+                "inputBinding": [
+                    "9e51ea9762c152f85b993802d5fd766e8c98823ce6d11b04d8281aac9a583168",
+                    "2d0392c1d9ce494549098038dc7113d8947813484fda49de7fb62a43c8638e6a",
+                    "e3cadea75d2aa936dcc05e8d966653c64a34238c54fe5db15006e3ea00e5d0ea",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bbf1a987b2ea38eb8c55c06512bb2c6e7bf12ecd43392153b83cc4e372fa10b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "302ba47e798b9a46da9040ccb57d26f9c441721ff9528336618c39b372d0556d"
+            }
+        ]
+    }
+}

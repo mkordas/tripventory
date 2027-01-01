@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1400",
+    "svgSha256": "afbb8f798fd748bdd0330a7e41183636477108b6fbb09e8cdcee01eb29722663",
+    "placeSha256": "ad9f3833c6ea4f6056ff568016a7b76b0809d322551d35bb7bb6d1f6cb65874f",
+    "briefSha256": "95d211525975cff239da9f34655aea62cf1b99b2eb61124dfc80018f4bb4d979",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6c8fad033c3733d1a89cdd9874ca6517adf7ebfedae134791b0619fa2ad333eb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8222222222222222,
+        "nearestArtKey": "sight-denali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "desert lakes split into long narrow fingers",
+            "parallel sand dunes entering the water",
+            "wide central pool beside smaller basins"
+        ],
+        "notes": "Parallel sand tongues divide long fingers of water. The broad central pool widens below and has smaller basins on both sides.",
+        "inputBinding": [
+            "afbb8f798fd748bdd0330a7e41183636477108b6fbb09e8cdcee01eb29722663",
+            "ad9f3833c6ea4f6056ff568016a7b76b0809d322551d35bb7bb6d1f6cb65874f",
+            "95d211525975cff239da9f34655aea62cf1b99b2eb61124dfc80018f4bb4d979",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6c8fad033c3733d1a89cdd9874ca6517adf7ebfedae134791b0619fa2ad333eb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "desert lakes split into long narrow fingers",
+                    "slender backward swept horns above pointed ears",
+                    "long upright neck ending in paired ossicones",
+                    "rounded ear and sloping tusks of a forest elephant",
+                    "rounded blue marble outcrops"
+                ],
+                "selectedCandidate": "desert lakes split into long narrow fingers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "desert lakes split into long narrow fingers",
+                "inputBinding": [
+                    "afbb8f798fd748bdd0330a7e41183636477108b6fbb09e8cdcee01eb29722663",
+                    "ad9f3833c6ea4f6056ff568016a7b76b0809d322551d35bb7bb6d1f6cb65874f",
+                    "95d211525975cff239da9f34655aea62cf1b99b2eb61124dfc80018f4bb4d979",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6c8fad033c3733d1a89cdd9874ca6517adf7ebfedae134791b0619fa2ad333eb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8661427af30bf354cf394b378692cf8c9589d405178dedf62ea43708de43936b"
+            }
+        ]
+    }
+}

@@ -109,6 +109,15 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-dream-map-populated-phone")
     }
 
+    // Artwork arrives asynchronously. Pagination must preserve the exact member,
+    // and loading its illustration alone must never count as a page change.
+    private fun memberIdentity(row: Locator): Pattern {
+        val id = requireNotNull(row.getAttribute("id")).removeSuffix("-published")
+        // Playwright evaluates the pattern in JavaScript, which lacks Java's quote syntax.
+        require(id.matches(Regex("[a-z0-9-]+")))
+        return Pattern.compile("^${id}(?:-published)?$")
+    }
+
     private fun openCollectionDeepLink() {
         page.navigate("$webBaseUrl/#/explore/collections")
         waitForCollectionsAnchor(page)
@@ -138,7 +147,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             captureEvidence("collections-unesco-phone")
         }
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
-        val firstUnesco = requireNotNull(unescoRows.first().getAttribute("id"))
+        val firstUnesco = memberIdentity(unescoRows.first())
         val nextUnesco = page.locator("#world-set-more-unesco-heritage")
         // The DOM viewport resizes before Compose lays out its semantics tree.
         // Wait for the phone-width control before scrolling or sending a pointer click.
@@ -178,7 +187,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         }
         val personalFitLens = page.locator("#world-set-personal-fit-unesco-sights")
         assertThat(personalFitLens).isVisible()
-        val firstIconIdBefore = requireNotNull(iconRows.first().getAttribute("id"))
+        val firstIconIdBefore = memberIdentity(iconRows.first())
         val ratedIcon = iconRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         val scorePill = ratedIcon.locator("[id^=world-set-member-personal-fit-]")
         // The curated roster can arrive before its independently verified score snapshot.
@@ -363,7 +372,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         captureEvidence("collections-members-phone")
         // Exercise the pager before resizing. A control can be within the browser viewport
         // but clipped by the Compose main list while the responsive layout is settling.
-        val firstPark = requireNotNull(rows.first().getAttribute("id"))
+        val firstPark = memberIdentity(rows.first())
         val nextMembers = page.locator("#collection-more-members")
         val previousMembers = page.locator("#collection-previous-members")
         nextMembers.clickComposeInMainList()
@@ -401,7 +410,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
         assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest"))).hasCount(1)
-        val firstPark = requireNotNull(rows.first().getAttribute("id"))
+        val firstPark = memberIdentity(rows.first())
         val nextMembers = page.locator("#collection-more-members")
         val previousMembers = page.locator("#collection-previous-members")
         var rejectedPath: String? = null
@@ -582,6 +591,61 @@ class UnescoWebE2ETest : WebE2ESupport() {
         error("Collection Edit moved after pointer seating; refusing to click a different painted control")
     }
 
+    /** Confirm exact collection writes using real physical input, not a stale semantic target. */
+    private fun createCollectionByClick(): String {
+        val response = page.waitForResponse(
+            { it.request().method() == "POST" && it.url().endsWith("/api/v1/collections") },
+            { page.locator("#collection-create").clickCompose() },
+        )
+        assertEquals(201, response.status(), "Creating the collection must succeed")
+        return JsonParser.parseString(response.text()).asJsonObject.get("id").asString
+    }
+
+    private fun addCollectionMember(collectionId: String, name: String, id: String) {
+        page.fillCompose("Add a place", name)
+        val option = page.locator("#collection-add-$id")
+        assertThat(option).containsText(name)
+        // Both prior failures clicked a stable semantic rectangle over a different
+        // actual painted region. Scroll the real list, require the primary label
+        // ink in the option, then make one physical click and prove the exact write.
+        fun painted() = option.requirePaintedShelfAction(labelColor = 0x879CF3, scrollTowardShelf = 1.0)
+        // The implicit move in mouse.click may flush Canvas/semantics reflow.
+        // Seat the pointer before the mutation and verify geometry again.
+        fun seatPointer(): PaintBounds {
+            repeat(3) {
+                val candidate = painted()
+                val x = candidate.x + candidate.width / 2.0
+                val y = candidate.y + candidate.height / 2.0
+                page.mouse().move(x, y)
+                val hovered = painted()
+                val current = requireNotNull(option.boundingBox())
+                if (kotlin.math.abs(hovered.x + hovered.width / 2.0 - x) < 1.0 &&
+                    kotlin.math.abs(hovered.y + hovered.height / 2.0 - y) < 1.0 &&
+                    kotlin.math.abs(current.x - hovered.x) < 1.0 &&
+                    kotlin.math.abs(current.y - hovered.y) < 1.0 &&
+                    kotlin.math.abs(current.width - hovered.width) < 1.0 &&
+                    kotlin.math.abs(current.height - hovered.height) < 1.0) {
+                    check(option.isEnabled() && option.innerText().contains(name))
+                    return hovered
+                }
+            }
+            error("Collection add moved after pointer seating; refusing to click a different painted control")
+        }
+        seatPointer()
+        val response = page.waitForResponse(
+            { it.request().method() == "PUT" && it.url().endsWith("/api/v1/collections/$collectionId/members/$id") },
+            {
+                page.mouse().down()
+                page.mouse().up()
+            },
+        )
+        assertEquals(204, response.status(), "Adding the exact catalogue member must succeed")
+        option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        val member = page.locator("[id=collection-member-row-$id], [id=collection-member-row-$id-published]")
+        assertThat(member).hasCount(1)
+        assertThat(member).containsText(name)
+    }
+
     @Test
     @Tag("smoke")
     fun `personal collection only exposes removal in edit mode`() = withFailureArtifact {
@@ -597,12 +661,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         newCollection.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Collection UI regression")
-        page.locator("#collection-create").clickCompose()
+        val collectionId = createCollectionByClick()
         assertThat(page.locator("#collection-place-search")).isEnabled()
-        page.fillCompose("Add a place", "Tower of London")
-        val option = page.locator("[id^=collection-add-]")
-            .filter(Locator.FilterOptions().setHasText("Tower of London")).first()
-        option.clickComposeAndDismiss()
+        addCollectionMember(collectionId, "Tower of London", "f768670e-331c-6173-191a-88ccdba683b6")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(1)
         val removes = page.locator("[id^=collection-remove-]")
@@ -660,7 +721,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         newCollection.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Spring city landmarks")
-        page.locator("#collection-create").clickCompose()
+        val collectionId = createCollectionByClick()
         val search = page.locator("#collection-place-search")
         assertThat(search).isEnabled()
         val rows = page.locator("[id^=collection-member-row-]")
@@ -669,14 +730,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             "Eiffel Tower" to "e2a21283-f9b7-26e7-864c-b426d39a2a7e",
         )
         places.forEachIndexed { index, (name, id) ->
-            page.fillCompose("Add a place", name)
-            val option = page.locator("#collection-add-$id")
-            assertThat(option).containsText(name)
-            option.scrollComposeInMainList(minimumStableMillis = 350L)
-            // Deferred catalogue shelves can grow above the search result after its
-            // first stable layout; reframe the actual painted row before the sole click.
-            option.clickPaintedControl("main-scroll-list", reframeOnShift = true)
-            option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            addCollectionMember(collectionId, name, id)
             assertThat(rows).hasCount(index + 1)
         }
         val strip = page.locator("#collection-timing-strip")

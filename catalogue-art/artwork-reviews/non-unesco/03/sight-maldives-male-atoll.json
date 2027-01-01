@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-maldives-male-atoll",
+    "svgSha256": "d78614d36eeba1f4230e5949e4fe03fd3937ac45f71e96e29602220db8e578e2",
+    "placeSha256": "f80a2ab0848f890b4a34cff8309331d892c93000bda2931607f8de9e1f0a39d6",
+    "briefSha256": "a5b890980730dac49f6e2af3f902354dad9da04e1dce0abc1997a173a94baf39",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f66f607dafc9a0a3909872a181c5f2fe11091341127cd3b73c5c1dd3e46ee3c5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7765042979942693,
+        "nearestArtKey": "sight-south-island-nz",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "elongated broken ring of reef with an eastern point",
+            "shallow turquoise patches across the lagoon",
+            "small low islands on the rim"
+        ],
+        "notes": "The broken elongated perimeter bulges to an eastern point as in Landsat. Small green islets sit on the edge and separate pale turquoise shoals dot the interior lagoon.",
+        "inputBinding": [
+            "d78614d36eeba1f4230e5949e4fe03fd3937ac45f71e96e29602220db8e578e2",
+            "f80a2ab0848f890b4a34cff8309331d892c93000bda2931607f8de9e1f0a39d6",
+            "a5b890980730dac49f6e2af3f902354dad9da04e1dce0abc1997a173a94baf39",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f66f607dafc9a0a3909872a181c5f2fe11091341127cd3b73c5c1dd3e46ee3c5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Borneo",
+                    "Phuket",
+                    "Sri Lanka",
+                    "Phi Phi Islands",
+                    "Maldives"
+                ],
+                "selectedCandidate": "Maldives",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Maldives",
+                "inputBinding": [
+                    "d78614d36eeba1f4230e5949e4fe03fd3937ac45f71e96e29602220db8e578e2",
+                    "f80a2ab0848f890b4a34cff8309331d892c93000bda2931607f8de9e1f0a39d6",
+                    "a5b890980730dac49f6e2af3f902354dad9da04e1dce0abc1997a173a94baf39",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f66f607dafc9a0a3909872a181c5f2fe11091341127cd3b73c5c1dd3e46ee3c5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1e609dd45e65462f984b61156497f708aff9ad0cba00ffd713fbf3f5a162f9ec"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-593",
+    "svgSha256": "015975900081257e2bb422ea02dfa3efc2a97cf04c27a1e243960d2937265eb9",
+    "placeSha256": "72cf035118c14a200c77c49d93315f643ba3cdcd6caa1570e138d99f6bc205f5",
+    "briefSha256": "56dcc0aa48e19f62c90ce543d6c365ead7fd1d2a853c8c64701997f3e3cbfd09",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9e8ac6bdcbc28d77bb5bdb04149953c5c09eb3b9e1a9144a56e3c73339be786f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7840236686390533,
+        "nearestArtKey": "sight-potala-palace",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "elongated Stegodon molar with transverse ridges",
+            "projecting root below one end",
+            "green canopy of the site"
+        ],
+        "notes": "Transverse ridges repeat along the tilted elongated molar. A root projects below one end and low green foliage evokes the wooded site.",
+        "inputBinding": [
+            "015975900081257e2bb422ea02dfa3efc2a97cf04c27a1e243960d2937265eb9",
+            "72cf035118c14a200c77c49d93315f643ba3cdcd6caa1570e138d99f6bc205f5",
+            "56dcc0aa48e19f62c90ce543d6c365ead7fd1d2a853c8c64701997f3e3cbfd09",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9e8ac6bdcbc28d77bb5bdb04149953c5c09eb3b9e1a9144a56e3c73339be786f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Cosmological Axis of Yogyakarta and its Historic Landmarks",
+                    "Cultural Landscape of Bali Province: the Subak System as a Manifestation of the Tri Hita Karana Philosophy",
+                    "Sangiran Early Man Site",
+                    "Prambanan",
+                    "Borobudur"
+                ],
+                "selectedCandidate": "Sangiran Early Man Site",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Sangiran Early Man Site",
+                "inputBinding": [
+                    "015975900081257e2bb422ea02dfa3efc2a97cf04c27a1e243960d2937265eb9",
+                    "72cf035118c14a200c77c49d93315f643ba3cdcd6caa1570e138d99f6bc205f5",
+                    "56dcc0aa48e19f62c90ce543d6c365ead7fd1d2a853c8c64701997f3e3cbfd09",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9e8ac6bdcbc28d77bb5bdb04149953c5c09eb3b9e1a9144a56e3c73339be786f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bc9040244db517e938928978b516267a9c7d79dd622634a655b2037145a4b882"
+            }
+        ]
+    }
+}

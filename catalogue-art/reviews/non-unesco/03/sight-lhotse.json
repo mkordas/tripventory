@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-lhotse",
+  "placeSha256": "4be479ded74b21aeecd6defb1ac7c6b44672fc5ab80e11a79c3f72bf8b0a9e52",
+  "briefSha256": "c7562f0f09af6ec36ced06facb7b781307da0bbf267fe022098a8ae3907fcbbe",
+  "author": "Codex /root/himal3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lhotse-fromChukhungRi.jpg",
+      "title": "Lhotse-fromChukhungRi.jpg",
+      "author": "Uwe Gille",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lhotse-fromChukhungRi.jpg — Uwe Gille, CC BY-SA 3.0",
+      "features": [
+        "dark pointed summit ridge",
+        "steep white snow gullies in the rock wall",
+        "low valley between overlapping foreground ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chhukung_Ri-122-Lhotse-2007-gje.jpg",
+      "title": "Chhukung Ri-122-Lhotse-2007-gje.jpg",
+      "author": "Gerd Eichmann",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Chhukung Ri-122-Lhotse-2007-gje.jpg — Gerd Eichmann, CC BY-SA 4.0",
+      "features": [
+        "dark pointed summit ridge",
+        "steep white snow gullies in the rock wall",
+        "low valley between overlapping foreground ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-postojna",
+  "placeSha256": "939b410fb0922c4024b8636c3470ae714ea11928a62c4c53da431388d188b0e8",
+  "briefSha256": "30f62486b30748d0ff8e0d4d833188b6e304ec6a0865a62084eb964c6226ceb0",
+  "author": "Codex /root/peaks6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Postojnska_jama_-_Briljant.jpg",
+      "title": "Postojnska jama - Briljant.jpg",
+      "author": "Shadowgate from Novara, ITALY",
+      "licence": "CC BY 2.0",
+      "attribution": "Postojnska jama - Briljant.jpg — Shadowgate from Novara, ITALY, CC BY 2.0",
+      "features": [
+        "pale bulbous stalagmite",
+        "narrow calcite stem",
+        "hanging limestone curtains"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Postojna_Cave_-_Slovenia.jpg",
+      "title": "Postojna Cave - Slovenia.jpg",
+      "author": "Irene000",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Postojna Cave - Slovenia.jpg — Irene000, CC BY-SA 4.0",
+      "features": [
+        "hanging limestone curtains"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Postojna_%2822206343750%29.jpg",
+      "title": "Postojna (22206343750).jpg",
+      "author": "Ivan Ivankovic from Dubrovnik, Croatia",
+      "licence": "CC BY 2.0",
+      "attribution": "Postojna (22206343750).jpg — Ivan Ivankovic from Dubrovnik, Croatia, CC BY 2.0",
+      "features": [
+        "hanging limestone curtains"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

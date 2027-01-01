@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-versailles",
+    "svgSha256": "dc5b8578b70585cd58d26d8d27956caf6e606562100f63dc8ff4fc4ff5380d79",
+    "placeSha256": "0c999ba536c8cdb7054f6cc10d552d4d05330a01b63dfa7f4d21b09f78caee6b",
+    "briefSha256": "acb0e386c82a95222b14c6980cea60164a47a6c36494436da209bbd806cec790",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "740da294e48ad88f2666992c2f9a5fac9e9d7938466030c6858528d91f3eb923",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7741228070175439,
+        "nearestArtKey": "unesco-515",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long flat palace cornice and projecting pavilion",
+            "terrace arcade over round clipped trees",
+            "formal reflecting basin"
+        ],
+        "notes": "The unbroken cornice turns around a projecting palace corner above the terrace arcade. A row of round trees borders the reflective basin.",
+        "inputBinding": [
+            "dc5b8578b70585cd58d26d8d27956caf6e606562100f63dc8ff4fc4ff5380d79",
+            "0c999ba536c8cdb7054f6cc10d552d4d05330a01b63dfa7f4d21b09f78caee6b",
+            "acb0e386c82a95222b14c6980cea60164a47a6c36494436da209bbd806cec790",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "740da294e48ad88f2666992c2f9a5fac9e9d7938466030c6858528d91f3eb923",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Louvre Museum",
+                    "Paris, Banks of the Seine",
+                    "Notre-Dame de Paris",
+                    "Palace of Versailles",
+                    "Eiffel Tower"
+                ],
+                "selectedCandidate": "Palace of Versailles",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Palace of Versailles",
+                "inputBinding": [
+                    "dc5b8578b70585cd58d26d8d27956caf6e606562100f63dc8ff4fc4ff5380d79",
+                    "0c999ba536c8cdb7054f6cc10d552d4d05330a01b63dfa7f4d21b09f78caee6b",
+                    "acb0e386c82a95222b14c6980cea60164a47a6c36494436da209bbd806cec790",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "740da294e48ad88f2666992c2f9a5fac9e9d7938466030c6858528d91f3eb923",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "96b5c05614c2a6eb84d842cc7937d19681f3dacbce4342145bfb079f5d4e299a"
+            }
+        ]
+    }
+}

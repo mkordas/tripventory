@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1636",
+  "placeSha256": "31ed26c7ac04ac5c19cd0f4906f6a99b23e1ad8ce0f8f6cad2f8a5015fc6c531",
+  "briefSha256": "2b6149ea89a57544bdac27beb2a67b361f1e73970c1f0d43eaae1c07c34699c9",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1636-002",
+    "rationale": "Worms Synagogue Compound (1636-002) — The Worms synagogue garden gives a clear view of the reconstructed hall and the proportions of the surviving design."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Blick_von_der_Gartenseite_der_Synagoge_Worms.jpg",
+      "title": "Blick von der Gartenseite der Synagoge Worms.jpg",
+      "author": "HOWI - Horsch, Willy",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Blick von der Gartenseite der Synagoge Worms.jpg — HOWI - Horsch, Willy, CC BY-SA 3.0",
+      "features": [
+        "three pointed windows under small round openings",
+        "steep hipped roof with tiny dormers",
+        "low stone projection on the left"
+      ],
+      "representativeComponent": "Worms Synagogue Compound (1636-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1636-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Worms-Synagoge-Gartenansicht.jpg",
+      "title": "Worms-Synagoge-Gartenansicht.jpg",
+      "author": "Ilsemarie",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Worms-Synagoge-Gartenansicht.jpg — Ilsemarie, CC BY-SA 3.0",
+      "features": [
+        "three pointed windows under small round openings",
+        "steep hipped roof with tiny dormers",
+        "low stone projection on the left"
+      ],
+      "representativeComponent": "Worms Synagogue Compound (1636-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1636-002"
+    }
+  ]
+}

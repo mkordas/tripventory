@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1603",
+  "placeSha256": "da6c1fa9ce4b5a2c8ec4e5c4879725a8a9d9870289f59a8de5fdd34f550f2bae",
+  "briefSha256": "688919b125a3d96f22f6f44092486db22889e98033f4e6962771df136a2d9c6c",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1603-001",
+    "rationale": "Crozet (1603bis-001) — A Crozet beach colony fills the frame. South Georgia studies clarify the adult plumage."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Crozet_-_Manchots.jpg",
+      "title": "Crozet - Manchots.jpg",
+      "author": "Dimitri Damasceno from Bruxelles, Belgium",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Crozet - Manchots.jpg — Dimitri Damasceno from Bruxelles, Belgium, CC BY-SA 2.0",
+      "features": [
+        "group of upright king penguins",
+        "long narrow bills and bright patches behind dark heads"
+      ],
+      "representativeComponent": "Crozet (1603bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1603-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aptenodytes_patagonicus_-St_Andrews_Bay%2C_South_Georgia%2C_British_Overseas_Territories%2C_UK_-head-8_%281%29.jpg",
+      "title": "Aptenodytes patagonicus -St Andrews Bay, South Georgia, British Overseas Territories, UK -head-8 (1).jpg",
+      "author": "Liam Quinn from Canada",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Aptenodytes patagonicus -St Andrews Bay, South Georgia, British Overseas Territories, UK -head-8 (1).jpg — Liam Quinn from Canada, CC BY-SA 2.0",
+      "features": [
+        "long narrow bills and bright patches behind dark heads"
+      ],
+      "representativeComponent": "Crozet (1603bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1603-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Courting_King_Penguins.jpg",
+      "title": "Courting King Penguins.jpg",
+      "author": "MMessina1245",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Courting King Penguins.jpg — MMessina1245, CC BY-SA 4.0",
+      "features": [
+        "group of upright king penguins",
+        "long narrow bills and bright patches behind dark heads"
+      ],
+      "representativeComponent": "Crozet (1603bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1603-001"
+    }
+  ]
+}

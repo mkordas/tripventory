@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-185",
+  "placeSha256": "686511226bf8b102cfebfb5787d4dcb960a52cc9ebcada786ca63cda092fbbd8",
+  "briefSha256": "12d2a373700a25754b9fcc346edf0172de14c1b2aa9c3b0d5bdd2bd351d62c12",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Giant_Tortoise.JPG",
+      "title": "Giant Tortoise.JPG",
+      "author": "Yotcmdr",
+      "licence": "Public Domain",
+      "attribution": "Giant Tortoise.JPG — Yotcmdr, Public Domain",
+      "features": [
+        "Aldabra giant tortoise with high domed shell",
+        "large polygonal scutes",
+        "extended neck and thick foreleg"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aldabra_Giant_Tortoise%2C_North_Carolina%2C_US_imported_from_iNaturalist_photo_589717932.jpg",
+      "title": "Aldabra Giant Tortoise, North Carolina, US imported from iNaturalist photo 589717932.jpg",
+      "author": "(c) Matthew Inabinett, some rights reserved (CC BY)",
+      "licence": "CC BY 4.0",
+      "attribution": "Aldabra Giant Tortoise, North Carolina, US imported from iNaturalist photo 589717932.jpg — (c) Matthew Inabinett, some rights reserved (CC BY), CC BY 4.0",
+      "features": [
+        "Aldabra giant tortoise with high domed shell",
+        "large polygonal scutes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

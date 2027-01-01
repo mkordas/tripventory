@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1259",
+    "svgSha256": "6a8c94706bcfdda820ed102a61524afddaeacc5caacb596ad05011b2e53080e7",
+    "placeSha256": "9ce916270d607c99e24aed91238cfaf4d1f66843e8d3eead62861912d7b4409f",
+    "briefSha256": "a8917cf087a42f82ef245bf82c91e4c75202bd4dce5897e72c3afe68c3bffcd7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ec7a11cdb5a51f74e1616ad7d905c57f63a68d7bb43e0982004cbde47462ba98",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8452655889145496,
+        "nearestArtKey": "sight-gyeongbokgung",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep flat-topped Le Morne Brabant",
+            "forested apron",
+            "turquoise lagoon"
+        ],
+        "notes": "The short summit table drops steeply into a wooded apron. Turquoise water wraps around the projecting tongue of land.",
+        "inputBinding": [
+            "6a8c94706bcfdda820ed102a61524afddaeacc5caacb596ad05011b2e53080e7",
+            "9ce916270d607c99e24aed91238cfaf4d1f66843e8d3eead62861912d7b4409f",
+            "a8917cf087a42f82ef245bf82c91e4c75202bd4dce5897e72c3afe68c3bffcd7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ec7a11cdb5a51f74e1616ad7d905c57f63a68d7bb43e0982004cbde47462ba98",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Royal Hill of Ambohimanga",
+                    "Aapravasi Ghat",
+                    "The Medinas of the Historic Sultanates of the Comoros",
+                    "Island of Mozambique",
+                    "Le Morne Cultural Landscape"
+                ],
+                "selectedCandidate": "Le Morne Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Le Morne Cultural Landscape",
+                "inputBinding": [
+                    "6a8c94706bcfdda820ed102a61524afddaeacc5caacb596ad05011b2e53080e7",
+                    "9ce916270d607c99e24aed91238cfaf4d1f66843e8d3eead62861912d7b4409f",
+                    "a8917cf087a42f82ef245bf82c91e4c75202bd4dce5897e72c3afe68c3bffcd7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ec7a11cdb5a51f74e1616ad7d905c57f63a68d7bb43e0982004cbde47462ba98",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0d9e12045be8c76706a8e6f994b1d1d8e67adeac31973fa88c3b2d7a627b1b6d"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-cartagena-old-town",
+    "svgSha256": "84da00213c3e0aeabe26ffe035a94f85f10a39dbac7e72ec92ab93c5ac351840",
+    "placeSha256": "b74922a49136a3bff65fc9d0d16f52edf176e9e5e86278c620c3ba539fbd5fc0",
+    "briefSha256": "c237386bb8bbab61917ffc5f34851f1dbcab5c6fd6e1e1ab883cc41d98f7f557",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "365bf389e3fe0e947e64c542fbc7056fdf5ca1b3508ccc066ae56c84b18a2c26",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8496042216358839,
+        "nearestArtKey": "unesco-1465",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tapering yellow clock tower with a pointed cap",
+            "three arched portals through the thick stone wall",
+            "terracotta roofscape behind the rampart"
+        ],
+        "notes": "A pointed yellow clock tower rises over the largest of three portals in the thick rampart. Low terracotta roofs appear behind both sides.",
+        "inputBinding": [
+            "84da00213c3e0aeabe26ffe035a94f85f10a39dbac7e72ec92ab93c5ac351840",
+            "b74922a49136a3bff65fc9d0d16f52edf176e9e5e86278c620c3ba539fbd5fc0",
+            "c237386bb8bbab61917ffc5f34851f1dbcab5c6fd6e1e1ab883cc41d98f7f557",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "365bf389e3fe0e947e64c542fbc7056fdf5ca1b3508ccc066ae56c84b18a2c26",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "San Agustín Archaeological Park",
+                    "Historic Centre of Santa Cruz de Mompox",
+                    "Coffee Cultural Landscape of Colombia",
+                    "National Archeological Park of Tierradentro",
+                    "Cartagena Walled City"
+                ],
+                "selectedCandidate": "Cartagena Walled City",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Cartagena Walled City",
+                "inputBinding": [
+                    "84da00213c3e0aeabe26ffe035a94f85f10a39dbac7e72ec92ab93c5ac351840",
+                    "b74922a49136a3bff65fc9d0d16f52edf176e9e5e86278c620c3ba539fbd5fc0",
+                    "c237386bb8bbab61917ffc5f34851f1dbcab5c6fd6e1e1ab883cc41d98f7f557",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "365bf389e3fe0e947e64c542fbc7056fdf5ca1b3508ccc066ae56c84b18a2c26",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d9d273346ab236668e7a893f677e1d3602d04f2ee8a98e200d580244962ac796"
+            }
+        ]
+    }
+}

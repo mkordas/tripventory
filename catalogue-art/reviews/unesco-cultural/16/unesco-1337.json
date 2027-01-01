@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1337",
+  "placeSha256": "14399e82ea57e715d4d49b4ffbbe22c83360dbdc99c143f520ae9d374acff44b",
+  "briefSha256": "45423057a8e14fd20397401f65d1587b830251c362f3195ce67f2bc8365f3864",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Albi--Sainte-C%C3%A9cile.JPG",
+      "title": "Albi--Sainte-Cécile.JPG",
+      "author": "ByacC",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Albi--Sainte-Cécile.JPG — ByacC, CC BY-SA 3.0",
+      "features": [
+        "tiered brick belfry with rounded corner shafts",
+        "long fortress-like nave with cylindrical buttresses",
+        "roofs below the tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bell_tower_of_the_Saint_Cecilia_Cathedral_of_Albi_01.jpg",
+      "title": "Bell tower of the Saint Cecilia Cathedral of Albi 01.jpg",
+      "author": "Krzysztof Golik",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bell tower of the Saint Cecilia Cathedral of Albi 01.jpg — Krzysztof Golik, CC BY-SA 4.0",
+      "features": [
+        "tiered brick belfry with rounded corner shafts"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

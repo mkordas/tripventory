@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-731",
+  "placeSha256": "626d7795e11888771a1005fb429af6db3442ee6328a8bf881028116a67d66dad",
+  "briefSha256": "b66e71a9f8ae8a9ccc027a7f9f79bd61c4d185764787d3b552c2ca3fa0b56215",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Norderport_Ringmuren_Visby.jpg",
+      "title": "Norderport Ringmuren Visby.jpg",
+      "author": "W.carter",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Norderport Ringmuren Visby.jpg — W.carter, CC BY-SA 4.0",
+      "features": [
+        "square stone gate tower with a notched parapet",
+        "pointed passage beneath a tall arched recess",
+        "flanking lengths of medieval wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Norderport_%281%29_%28Kenny_McFly%29.jpg",
+      "title": "Norderport (1) (Kenny McFly).jpg",
+      "author": "Kenny McFly",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Norderport (1) (Kenny McFly).jpg — Kenny McFly, CC BY-SA 3.0",
+      "features": [
+        "square stone gate tower with a notched parapet",
+        "flanking lengths of medieval wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

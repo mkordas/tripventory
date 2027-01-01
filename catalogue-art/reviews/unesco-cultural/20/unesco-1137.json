@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1137",
+  "placeSha256": "816409d19ee45ebb7dbdacd0fcdfcfaefd920be5ff37c4583b4dc5f10beef030",
+  "briefSha256": "69b6025e3f2ea5557c948d71fb5fb0966f15544af17f695a3e463750ac24145a",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kernav%C4%97s_piliakalniai_1.jpg",
+      "title": "Kernavės piliakalniai 1.jpg",
+      "author": "Hugo.arg",
+      "licence": "Public Domain",
+      "attribution": "Kernavės piliakalniai 1.jpg — Hugo.arg, Public Domain",
+      "features": [
+        "group of rounded grass hillforts with flattened crests",
+        "low meadow between steep flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kernave_mounds_20200926.jpg",
+      "title": "Kernave mounds 20200926.jpg",
+      "author": "Mindaur",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kernave mounds 20200926.jpg — Mindaur, CC BY-SA 4.0",
+      "features": [
+        "low meadow between steep flanks",
+        "winding footpath with a stair on the slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

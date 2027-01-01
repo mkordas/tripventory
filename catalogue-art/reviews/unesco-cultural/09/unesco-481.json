@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-481",
+  "placeSha256": "dca71f2a1e94b9edc55c03b30ad49b0a692f336035f5c91d7d51d210e4fe1e8e",
+  "briefSha256": "bb22b81583caed64d9b930d42f9d9558b602756748859fb3e2cad2520f7f4be8",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Main_path_lined_with_stone_pillars_to_the_ruined_Khmer_Hindu_temple_of_Wat_Phou%2C_Champasak%2C_Laos.jpg",
+      "title": "Main path lined with stone pillars to the ruined Khmer Hindu temple of Wat Phou, Champasak, Laos.jpg",
+      "author": "Basile Morin",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Main path lined with stone pillars to the ruined Khmer Hindu temple of Wat Phou, Champasak, Laos.jpg — Basile Morin, CC BY-SA 4.0",
+      "features": [
+        "avenue of stone posts diminishing into the distance",
+        "long straight paved path",
+        "mountain rising behind stepped terraces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Champasak%2C_Laos%2C_Wat_Poo_03.jpg",
+      "title": "Champasak, Laos, Wat Poo 03.jpg",
+      "author": "Mattana",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Champasak, Laos, Wat Poo 03.jpg — Mattana, CC BY-SA 3.0",
+      "features": [
+        "avenue of stone posts diminishing into the distance",
+        "long straight paved path"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
