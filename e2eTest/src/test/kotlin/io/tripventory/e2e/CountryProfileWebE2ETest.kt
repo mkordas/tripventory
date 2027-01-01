@@ -13,6 +13,27 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("touch")
+    fun `Polish compact phone keeps Como warning separate from Italian roaming`() = withFailureArtifact {
+        page.setViewportSize(360, 800)
+        page.clock().setFixedTime("2027-01-01T12:00:00Z")
+        page.navigate("$webBaseUrl/#/settings/language")
+        page.locator("#settings-language-pl").tapCompose(bottomInset = 72.0, minimumStableMillis = 300L)
+        page.navigate("$webBaseUrl/#/country/ITA")
+        val data = page.locator("#cp-mobile")
+        assertThat(data).containsText("Internet mobilny", com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(30_000.0))
+        data.tapCompose(bottomInset = 96.0, minimumStableMillis = 350L)
+        page.locator("#cp-mobile-pl").tapCompose(bottomInset = 32.0, minimumStableMillis = 350L)
+        val details = page.locator("#cp-mobile-details")
+        assertThat(details).containsText("Zwykle w pakiecie")
+        assertThat(details).containsText("W okolicy Como")
+        assertThat(page.locator("#cp-mobile-compare")).hasCount(0)
+        captureEvidence("country-profile-mobile-como-pl-360", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `Saba requires explicit product evidence and a compatible device`() = withFailureArtifact {
         val reads = java.util.concurrent.atomic.AtomicInteger()
         page.route("**/api/v1/countries/mobile-offers*") { route ->
@@ -46,6 +67,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val cta = page.locator("#cp-mobile-open-AIRALO")
         cta.scrollComposeIntoView(bottomInset = 96.0)
         assertThat(cta).containsText("Airalo")
+        assertThat(details).containsText("3 GB · 7 days")
         assertThat(page.locator("#cp-mobile-open-MOBIMATTER")).hasCount(0)
         assertThat(page.locator("#cp-mobile-details")).containsText("12.34 PLN")
         check(reads.get() == 1)

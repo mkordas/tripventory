@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiTextAviation
 import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
@@ -35,6 +36,8 @@ internal fun MobileComparison(
     api: TravelDataApi, state: MobileState, key: String, directory: TravellerDirectory, advice: Advice,
 ) {
     val strings = LocalUiStrings.current
+    fun duration(days: Int) = strings.text(
+        if (days == 1) UiTextAviation.FLIGHTD_AGE_DAY_ONE else UiTextAviation.FLIGHTD_AGE_DAY_MANY, days)
     val focus = LocalFocusManager.current
     val uri = LocalUriHandler.current
     var extra by state.stops
@@ -94,7 +97,7 @@ internal fun MobileComparison(
     val names = remember(directory) { directory.countries.associate { it.key to it.name } }
     Text(strings.text("cp.net.period"))
     route.forEachIndexed { index, stop ->
-        Text("${index + 1}. ${names[stop.key] ?: stop.key} · ${stop.gb} GB · ${strings.text("cp.net.days")} ${stop.days}")
+        Text("${index + 1}. ${names[stop.key] ?: stop.key} · ${stop.gb} GB · ${duration(stop.days)}")
         if (index != 0) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(1, 3, 5, 7, 10, 15, 30).forEach { n ->
@@ -162,8 +165,8 @@ internal fun MobileComparison(
         HorizontalDivider()
         Text(strings.text("cp.net.ad") + " · " + seller, style = MaterialTheme.typography.labelLarge)
         Text(covered.joinToString(" → ") { names[it.key] ?: it.key })
-        if (offer.gb != null) {
-            Text("${offer.gb} GB · ${strings.text("cp.net.days")} ${offer.days} · ${strings.text("cp.net.first")}")
+        if (offer.gb != null && offer.days != null) {
+            Text("${offer.gb} GB · ${duration(requireNotNull(offer.days))} · ${strings.text("cp.net.first")}")
             val price = offer.priceMinor
             val code = offer.currency
             val scale = offer.decimals

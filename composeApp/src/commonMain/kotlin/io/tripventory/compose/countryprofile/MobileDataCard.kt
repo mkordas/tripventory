@@ -254,9 +254,9 @@ internal fun MobileDataCard(
                         }
                     }
                 }
-                if (state.esim != false) Text(strings.text("cp.net.setup"))
-                Text(strings.text("cp.net.return"))
-                Text(strings.text("cp.net.other"))
+                if (!state.onboard && state.esim != false) Text(strings.text("cp.net.setup"))
+                if (!state.onboard) Text(strings.text("cp.net.return"))
+                if (!state.onboard) Text(strings.text("cp.net.other"))
                 TextButton({ uri.openUri(state.rules.source(mapKey)) }) {
                     Text("European Commission · $CHECKED")
                 }

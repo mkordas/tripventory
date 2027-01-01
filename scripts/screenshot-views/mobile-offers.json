@@ -1,0 +1,24 @@
+{
+  "checkpoints": [
+    [
+      "country-profile-mobile-saba-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-mobile-risk-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-mobile-partial-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApi.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApiContract.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/MobileComparison.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/MobileDataCard.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/MobileAllowanceFields.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/CountryProfileWebE2ETest.kt"
+  ]
+}
