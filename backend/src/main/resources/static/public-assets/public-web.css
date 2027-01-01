@@ -355,3 +355,37 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   #studio-preview { padding: 12px; }
   #fm-example, #cmp-example { min-height: 44px; }
 }
+
+/* Founder editorial: gold stays on the byline and fine lines, never on rarity tiers. */
+.score-byline { margin: 6px 0 0; font-size: 0.9rem; color: var(--gold); }
+.score-byline a { display: inline-block; padding: 12px 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.founder-monogram { display: inline-grid; place-items: center; flex: none; width: 96px; height: 96px; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold); font-family: Georgia, "Times New Roman", serif; font-size: 2rem; letter-spacing: 0.04em; }
+.founder-band, .founder-hero { display: flex; gap: 28px; align-items: flex-start; margin: 52px 0; }
+.founder-band { padding: 32px 0; border-block: 1px solid var(--border-strong); }
+.founder-band h2 { max-width: 34ch; margin: 4px 0 12px; }
+.founder-figure { margin: 0 0 16px; color: var(--muted); }
+.founder-take { margin: 28px 0; padding-left: 18px; border-left: 2px solid var(--gold); }
+.founder-take h2 { margin: 0 0 8px; }
+.founder-take h3, .founder-prose h3 { margin: 18px 0 2px; font-size: 1rem; }
+.founder-take p { margin: 4px 0; max-width: 65ch; }
+.founder-take summary, .founder-map summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; color: var(--glacier); }
+.founder-verdict { font-size: 1.2rem; }
+.founder-marks { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; padding: 0; list-style: none; color: var(--gold); font-size: 0.92rem; }
+.founder-facts dl { margin: 0; }
+.founder-facts dt { color: var(--muted); font-size: 0.9rem; }
+.founder-facts dd { margin: 0 0 12px; }
+.founder-facts dd span { display: block; }
+.founder-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 18px; margin: 0 0 8px; }
+.founder-stats div { display: flex; flex-direction: column-reverse; }
+.founder-stats dt { color: var(--muted); }
+.founder-stats dd { margin: 0; font-size: 2.3rem; font-weight: 700; line-height: 1.1; }
+.founder-prose { max-width: 65ch; margin: 44px 0; font-size: 1.06rem; }
+.founder-map .world-svg { width: 100%; height: auto; }
+.founder-map .is-visited { fill: var(--gold); }
+.founder-stops, .founder-days ul { max-width: 65ch; padding-left: 1.4em; }
+.founder-stops a, .founder-days a { display: inline-block; padding: 12px 0; }
+.founder-days h2 { margin: 22px 0 0; font-size: 1.1rem; }
+@media (max-width: 560px) {
+  .founder-band, .founder-hero { flex-direction: column; gap: 16px; margin: 36px 0; }
+  .founder-monogram { width: 72px; height: 72px; font-size: 1.5rem; }
+}

@@ -22,6 +22,7 @@ class PublicAviationController(
     private val i18n: PublicWebI18n,
     private val canonicalizer: PublicUrlCanonicalizer,
     private val properties: PublicWebProperties,
+    private val founder: FounderHtml? = null,
 ) {
     @GetMapping("/airports/map", "/pl/airports/map")
     fun mapAlias(): ResponseEntity<Void> =
@@ -104,8 +105,10 @@ class PublicAviationController(
             } + "</div>"
         }
         val scoreHtml = a.score?.let { s ->
-            """<div class="score-panel card-surface"><div class="score-big tnum">${"%.1f".format(s.totalOutOf100)}<span>/100</span></div><p class="muted small">${layout.escapeHtml(s.rationaleEn)}</p><p class="micro muted">${layout.escapeHtml(i18n.get(loc, "aviation.score_label"))} (v0.4) — <a href="$pfx/methodology">${layout.escapeHtml(i18n.get(loc, "common.methodology_link"))}</a></p></div>"""
+            """<div class="score-panel card-surface"><div class="score-big tnum">${"%.1f".format(s.totalOutOf100)}<span>/100</span></div>${FounderHtml.byline(layout, i18n, loc)}<p class="muted small">${layout.escapeHtml(s.rationaleEn)}</p><p class="micro muted">${layout.escapeHtml(i18n.get(loc, "aviation.score_label"))} (v0.4) — <a href="$pfx/methodology">${layout.escapeHtml(i18n.get(loc, "common.methodology_link"))}</a></p></div>"""
         }.orEmpty()
+        val take = founder?.airport(a.iata, loc)
+        val takeHtml = take?.let { founder.panel(it, loc) }.orEmpty()
         val body = """
         <section class="page-head">
           ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), i18n.get(loc, "nav.aviation") to "$pfx/airports", a.iata to null))}
@@ -116,11 +119,11 @@ class PublicAviationController(
         </section>
         $lineageHtml
         <section class="detail-grid">
-          <div>$scoreHtml</div>
+          <div>$scoreHtml$takeHtml</div>
           <div class="card-surface"><h2>${layout.escapeHtml(i18n.get(loc, "aviation.terminal_heading"))}</h2>$locationHtml$factsHtml</div>
         </section>
         """.trimIndent()
-        return okHtml(
+        return FounderHtml.fresh(okHtml(
             layout.render(
                 PublicPageMeta(
                     locale = loc,
@@ -132,7 +135,7 @@ class PublicAviationController(
                 ),
                 body,
             )
-        )
+        ), hasFounderContent = take != null)
     }
 
     @GetMapping("/airlines", produces = [MediaType.TEXT_HTML_VALUE])

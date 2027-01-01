@@ -19,6 +19,7 @@ class PublicHomeController(
     private val layout: PublicHtmlLayout,
     private val i18n: PublicWebI18n,
     private val properties: PublicWebProperties,
+    private val founder: FounderHtml? = null,
 ) {
     @GetMapping("/", produces = [MediaType.TEXT_HTML_VALUE])
     fun homeEn(): ResponseEntity<String> = renderHome(PublicLocale.EN)
@@ -83,6 +84,9 @@ class PublicHomeController(
             JsonLdBuilder.softwareApplication(base, "Tripventory", i18n.get(loc, "home.description")),
         )
 
+        val introduction = founder?.introduction(loc)
+        val founderBand = introduction?.let { founder.band(it, loc) }.orEmpty()
+
         val body = """
         <section class="hero-atlas">
           <div class="hero-copy">
@@ -120,6 +124,8 @@ class PublicHomeController(
             </div>
           </div>
         </section>
+
+        $founderBand
 
         <section class="story-section">
           <div class="section-head">
@@ -190,8 +196,9 @@ class PublicHomeController(
             ),
             body,
         )
-        return ResponseEntity.ok()
-            .cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePublic())
-            .body(html)
+        return FounderHtml.fresh(
+            ResponseEntity.ok().cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePublic()).body(html),
+            hasFounderContent = introduction != null,
+        )
     }
 }

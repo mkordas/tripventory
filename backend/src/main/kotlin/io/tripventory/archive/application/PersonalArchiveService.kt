@@ -54,6 +54,7 @@ class PersonalArchiveService(
         val savedJourneys = journeys?.getIfAvailable()?.list(userId).orEmpty()
         val travelContext = repository.loadTravelContext(userId)
         val motionProjects = repository.loadMotionProjects(userId)
+        val travelPlans = repository.loadTravelPlans(userId)
 
         val exportedAt = clock.instant()
         val privateMemories = memories.read(userId, exportedAt)
@@ -71,6 +72,7 @@ class PersonalArchiveService(
             attractionAchievements = attractionAchievements.size,
             wantEpisodes = wantEpisodes.size,
             motionProjects = motionProjects.size,
+            travelPlans = travelPlans.size,
             privateMemories = privateMemories.size
         )
 
@@ -90,6 +92,7 @@ class PersonalArchiveService(
             journeys = savedJourneys,
             travelContext = travelContext,
             motionProjects = motionProjects,
+            travelPlans = travelPlans,
             privateMemories = privateMemories,
             collections = collections,
             overrides = ArchiveOverridesDto(

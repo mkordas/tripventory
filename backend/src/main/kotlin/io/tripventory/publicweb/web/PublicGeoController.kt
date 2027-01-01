@@ -28,6 +28,7 @@ class PublicGeoController(
     private val canonicalizer: PublicUrlCanonicalizer,
     private val properties: PublicWebProperties,
     private val validator: PublicationValidator,
+    private val founder: FounderHtml? = null,
 ) {
     private val pageSize = 24
 
@@ -175,6 +176,7 @@ class PublicGeoController(
                 <div>
                   <span class="eyebrow">Tripventory score</span>
                   <div class="score-big tnum">${"%.1f".format(s.totalOutOf100)}<span>/100</span></div>
+                  ${FounderHtml.byline(layout, i18n, loc)}
                 </div>
                 <a class="quiet-link small" href="$pfx/methodology">${layout.escapeHtml(i18n.get(loc, "common.methodology_link"))} →</a>
               </div>
@@ -189,6 +191,8 @@ class PublicGeoController(
             </div>
             """.trimIndent()
         }.orEmpty()
+        val take = founder?.place(place.slug, loc)
+        val takeHtml = take?.let { founder.panel(it, loc) }.orEmpty()
         val nearby = catalogue.nearbyPlaces(place, 200)
         val nearbyHtml = if (nearby.isEmpty()) {
             """<p class="muted small">${layout.escapeHtml(i18n.get(loc, "js.nearby.empty"))}</p>"""
@@ -220,6 +224,7 @@ class PublicGeoController(
         <section class="detail-grid">
           <div>
             $scoreHtml
+            $takeHtml
             ${if (collectionsHtml.isNotBlank()) """<div class="story-section"><h2>${layout.escapeHtml(i18n.get(loc, "places.collections"))}</h2><div class="chip-grid">$collectionsHtml</div></div>""" else ""}
           </div>
           <div class="card-surface">
@@ -229,7 +234,7 @@ class PublicGeoController(
           </div>
         </section>
         """.trimIndent()
-        return okHtml(
+        return FounderHtml.fresh(okHtml(
             layout.render(
                 PublicPageMeta(
                     locale = loc,
@@ -244,7 +249,7 @@ class PublicGeoController(
                 ),
                 body,
             )
-        )
+        ), hasFounderContent = take != null)
     }
 
     // --- Countries ---

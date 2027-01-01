@@ -1,0 +1,11 @@
+I couldn’t find the travel app I wanted. So I built it.
+
+Hey, I’m Michał Kordas. I’m a software engineer, photographer and traveler from Kraków, Poland. I’m trying to visit every country in the world.
+
+Give me a long weekend and I’ll try to fit in a mountain trail, a flight into an unusual airport and at least one good specialty coffee. I usually travel with hand luggage. Making room for a wildlife lens is the hard part.
+
+In January 2024 I had visited 57 countries. By September 2026 that number had grown to 133. Along the way I started caring as much about the details as the count. Where did I stand to take that picture? Was the detour worth it? What would I change if I had just one afternoon there?
+
+Those are the questions I want Tripventory to answer. I build it in Kraków and take it with me on the road. When you open one of my journeys, I want you to be able to take the parts you like and make the trip your own.
+
+I’ve spent years exploring the world. Now I’m building something to help you explore yours.

@@ -251,10 +251,15 @@ class UnescoCatalogImporter(
                OR EXISTS (SELECT 1 FROM attraction_achievement_confirmation WHERE parent_geo_entity_id = ?)
                OR EXISTS (SELECT 1 FROM place_want_episode WHERE geo_entity_id = ?)
                OR EXISTS (SELECT 1 FROM place_want_revision WHERE geo_entity_id = ?)
+               OR EXISTS (SELECT 1 FROM founder_subject WHERE geo_entity_id = ?)
+               OR EXISTS (SELECT 1 FROM founder_edition_item WHERE geo_entity_id = ?)
+               OR EXISTS (SELECT 1 FROM founder_mark WHERE geo_entity_id = ?)
+               OR EXISTS (SELECT 1 FROM founder_fact_check WHERE geo_entity_id = ?)
+               OR EXISTS (SELECT 1 FROM travel_plan_stop WHERE geo_entity_id = ?)
                OR EXISTS (SELECT 1 FROM collection_member m JOIN collection c ON c.id = m.collection_id
                            WHERE m.geo_entity_id = ? AND (c.owner_user_id IS NOT NULL
                              OR (NOT ? AND c.system_code IS DISTINCT FROM 'WORLD_UNESCO')))""".trimIndent(),
-        Boolean::class.java, entityId, entityId, entityId, entityId, entityId, allowCuratedMembership
+        Boolean::class.java, *Array(10) { entityId }, allowCuratedMembership
     ) ?: true
 
     /**
