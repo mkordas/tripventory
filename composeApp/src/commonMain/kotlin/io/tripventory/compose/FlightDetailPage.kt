@@ -212,8 +212,8 @@ internal fun FlightDetailPage(
                     )
                 }
                 if (flight.firstTimeCountries.isNotEmpty()) {
-                    Text(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("flight-detail-first-recorded-legend"))
+                    FlightVisitLabel(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.testTag("flight-detail-first-recorded-legend"))
                 }
                 if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
                 if (!briefingBlockedByPendingCorrection) {
