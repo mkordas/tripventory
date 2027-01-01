@@ -32,7 +32,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 20 | TV-856 | unesco-cultural/12 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-856.md) |
 | 21 | TV-857 | unesco-cultural/13 | 40 | 40 | 40 | 40 | 2 | [Awaiting owner review](../../implementation/status/TV-857.md) |
 | 22 | TV-858 | unesco-cultural/14 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-858.md) |
-| 23 | TV-859 | unesco-cultural/15 | 40 | 1 | 1 | 1 | 1 | Pending |
+| 23 | TV-859 | unesco-cultural/15 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-859.md) |
 | 24 | TV-860 | unesco-cultural/16 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 25 | TV-861 | unesco-cultural/17 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 26 | TV-862 | unesco-cultural/18 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -388,3 +388,7 @@ Kept Prague Castle and Cologne Cathedral intact. Enlarged the flying arches of S
 - 73 JVM tests passed. The preview resolves 759 keys and opens 99 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv858-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Clarified Neuschwanstein’s palace wing, square tower and woodland. Separated the Altamira rock outline from the Lalibela mask and refined the horseshoe arches of Medina Azahara. A first blind review mistook St Michael’s for Corvey. A new review identified the low pyramids over square crossings after the roof and round stair towers were redrawn. Revalidated 21 earlier shards and inspected Bamberg, Zollverein, Kronborg and Cuenca in the JVM preview.
+
+## TV-859
+
+Preparing 39 new drawings.
