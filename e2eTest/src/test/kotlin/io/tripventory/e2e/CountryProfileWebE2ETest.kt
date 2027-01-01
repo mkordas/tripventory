@@ -172,7 +172,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.fillCompose("Add destination", "Japan", testTagOverride = "cp-mobile-add")
         tapMobile("-add-JPN")
         val gap = page.locator("#cp-mobile-gaps")
-        assertThat(gap).containsText("Japan")
+        assertThat(gap).containsText("No verified offer for Japan")
         assertThat(cta).containsText("Saba")
         val summary = page.locator("#cp-mobile-matched")
         assertThat(summary).containsText("1/2")

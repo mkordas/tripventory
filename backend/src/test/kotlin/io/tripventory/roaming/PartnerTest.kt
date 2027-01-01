@@ -17,6 +17,12 @@ class PartnerTest {
         assertThrows(IllegalArgumentException::class.java) { Revenue.preview(csv + "\n" + approval.replace("800", "900")) }
     }
 
+    @Test fun mixedSettlementCurrenciesAreValidationErrors() {
+        val csv = "partner,transaction,item,revision,stage,minor,currency\n" +
+            "AIRALO,SYNTH,TEST,1,APPROVED,800,PLN\nAIRALO,SYNTH,TEST,2,PAID,800,USD"
+        assertThrows(IllegalArgumentException::class.java) { Revenue.preview(csv) }
+    }
+
     @Test fun airalo() {
         val body = """{"meta":{"current_page":1,"last_page":1,"total":1,"per_page":100},
             "data":[{"id":123,"coverage":[{"country_code":"BQ"}],"packages":[{"id":456}]}]}"""

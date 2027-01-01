@@ -73,6 +73,11 @@ function render(rows) {
     row([r.partner,r.currency,...[r.pendingMinor,r.approvedMinor,r.reversedMinor,r.netMinor,r.paidMinor,r.outstandingMinor]
       .map(n => Number.isSafeInteger(n) ? fmt.format(n/scale) : 'Unavailable')],'td')
   }
+  const unresolved = rows.reduce((count,r)=>count+(r.unresolvedItems||0),0)
+  if (unresolved) {
+    const caption = table.createCaption()
+    caption.textContent = 'Excluded items awaiting an earlier approval: ' + unresolved
+  }
   return table
 }
 let totals = []
@@ -87,8 +92,8 @@ function showTotals() {
 }
 el('partner').onchange = el('currency').oninput = showTotals
 el('export').onclick = () => {
-  const keys = ['partner','currency','pendingMinor','approvedMinor','reversedMinor','netMinor','paidMinor','outstandingMinor']
-  const rows = filtered().map(r => keys.map(k=>r[k]))
+  const keys = ['partner','currency','pendingMinor','approvedMinor','reversedMinor','netMinor','paidMinor','outstandingMinor','unresolvedItems']
+  const rows = filtered().map(r => keys.map(k=>k==='unresolvedItems' ? r[k]??0 : r[k]))
   if (!rows.every(([partner,unit,...amounts]) => ['AIRALO','MOBIMATTER'].includes(partner) &&
       /^[A-Z]{3}$/.test(unit) && amounts.every(Number.isSafeInteger))) {
     el('result').textContent='Export unavailable for these amounts'
@@ -106,7 +111,9 @@ function refresh() {
   totals = []
   el('export').disabled = true
   request('affiliate-revenue').then(rows=>{if(id===refreshId){totals=rows;showTotals()}}).catch(e=>{if(id===refreshId)el('ledger').textContent=e.message})
-  request('mobile-offers').then(data=>el('status').textContent=JSON.stringify(data,null,2)).catch(e=>el('status').textContent=e.message)
+  request('mobile-offers').then(data=>{
+    if(id===refreshId) el('status').textContent=JSON.stringify(data,null,2)
+  }).catch(e=>{if(id===refreshId) el('status').textContent=e.message})
 }
 let version = 0
 function invalidate() { version++; el('commit').disabled=true }
@@ -143,10 +150,10 @@ async function run(action) {
     if (current===version) {
       if (Array.isArray(response)) el('result').replaceChildren(render(response))
       else el('result').textContent=JSON.stringify(response,null,2)
-      el('commit').disabled=!preview
+      el('commit').disabled=!preview || response.stagingBlocked > 0
     }
     if (!preview) refresh()
-  } catch(e) { el('result').textContent=e.message }
+  } catch(e) { if (current===version) el('result').textContent=e.message }
 }
 for (const name of ['preview','disable','stop','rollback']) el(name).onclick=()=>run(name)
 el('commit').onclick=()=>run('import')

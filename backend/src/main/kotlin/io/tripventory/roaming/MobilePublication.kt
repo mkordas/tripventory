@@ -26,12 +26,18 @@ class MobilePublication(
         val lock = current.resolveSibling(current.fileName.toString() + ".lock")
         java.nio.channels.FileChannel.open(lock, StandardOpenOption.CREATE, StandardOpenOption.WRITE).use { channel ->
             channel.lock().use {
+                // The emergency stop must work even when the mounted file is not decodable.
+                if (action == "stop" && runCatching { read(current) }.isFailure) {
+                    replace(current, "")
+                    catalogue.refresh()
+                    return catalogue.status()
+                }
                 val previous = read(current)
                 val candidate = when (action) {
                     "publish" -> csv.also { require(catalogue.preview(it).getValue("stagingBlocked") == 0) }
                     "rollback" -> {
                         require(Files.isRegularFile(backup))
-                        read(backup).also { if (it.isNotEmpty()) catalogue.preview(it) }
+                        read(backup).also { if (it.isNotEmpty()) require(catalogue.preview(it).getValue("stagingBlocked") == 0) }
                     }
                     "disable" -> catalogue.without(previous, key)
                     "stop" -> ""

@@ -26,6 +26,14 @@ class MobileItineraryTest {
         assertEquals("2027-01-01T18:00:00Z", changed.mobileArrival().toString())
     }
 
+    @Test fun returnIsNotAStayUntilTheNextHoliday() {
+        val outward = leg("KRK", "NRT", "JPN", 10, 106)
+        val back = leg("NRT", "KRK", "POL", 120, 600)
+        val next = leg("KRK", "LIS", "PRT", 605, 680)
+        assertEquals(listOf(outward), listOf(outward, back, next).connectedJourney())
+        assertEquals(listOf(next), listOf(next).connectedJourney())
+    }
+
     @Test fun transferMaintainsContinuityWithoutSellingTheLayover() {
         val paris = leg("FCO", "CDG", "FRA", 2, 26)
         val transfer = leg("CDG", "DXB", "ARE", 32, 34, transit = true)

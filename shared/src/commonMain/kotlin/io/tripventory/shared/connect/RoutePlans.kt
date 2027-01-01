@@ -57,7 +57,7 @@ fun selectPlans(
     val foreign = priced.filter { it.currency != "PLN" }
     val convert = priced.map { it.currency }.distinct().size > 1 && foreign.all {
         it.estimate != null && it.estimate.until > now && it.estimate.minor in 1..1_000_000_000_000
-    } && foreign.map { it.estimate?.date }.distinct().size == 1
+    } && foreign.map { it.estimate?.date to it.estimate?.provider }.distinct().size == 1
     val eligible = if (!convert) candidates else candidates.map { plan ->
         if (plan.currency == "PLN" || plan.minor == null) plan
         else plan.copy(minor = requireNotNull(plan.estimate).minor, currency = "PLN")
@@ -72,7 +72,7 @@ fun selectPlans(
     var bestMissing = stops.size
     var budget = 100_000
     fun search(i: Int, missing: Int, cost: Long) {
-        if (missing > bestMissing || --budget < 0) return
+        if (--budget < 0 || missing > bestMissing) return
         if (i == stops.size) {
             val selected = used.keys.map { bySku.getValue(it) }
             val unit = selected.map { it.currency }.distinct().singleOrNull()
@@ -99,6 +99,7 @@ fun selectPlans(
             val options = if (existing.isEmpty()) listOf(plan.sku) else if (plan.repeatable)
                 existing + (plan.sku + "#" + (existing.size + 1)) else existing
             for (purchase in options) {
+                if (budget <= 0) break
                 val old = used[purchase]
                 val pool = old ?: Use(stop.start, plan.mb)
                 if (stop.mb > pool.remaining || stop.end - pool.start !in 1L..plan.hours.toLong()) continue
@@ -136,5 +137,6 @@ fun selectPlans(
         { it.totalMinor == null }, { it.installations }, { it.currency },
     ))
     val best = variants.firstOrNull() ?: Selection(stops, List(stops.size) { null }, null, null, true)
-    return best.copy(approximate = budget <= 0, alternatives = variants.drop(1).filter { it.totalMinor != null })
+    return best.copy(approximate = budget <= 0, alternatives = variants.drop(1)
+        .filter { it.totalMinor != null }.map { it.copy(approximate = budget <= 0) })
 }

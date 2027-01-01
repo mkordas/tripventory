@@ -7,6 +7,7 @@ enum class Stage { PENDING, APPROVED, REJECTED, REVERSED, PAID }
 data class RevenuePreview(
     val partner: Partner, val currency: String, val approvedMinor: Long,
     val reversedMinor: Long, val paidMinor: Long, val pendingMinor: Long,
+    val unresolvedItems: Int = 0,
 ) {
     val netMinor get() = approvedMinor - reversedMinor
     val outstandingMinor get() = netMinor - paidMinor
@@ -46,8 +47,15 @@ object Revenue {
 
     internal fun summarize(events: List<Event>): List<RevenuePreview> {
         val totals = events.groupBy { it.line }.map { (line, history) ->
-            val unit = history.map { it.currency }.distinct().single()
+            val unit = requireNotNull(history.map { it.currency }.distinct().singleOrNull()) { "Currency changed within a statement item" }
             require(history.distinctBy { it.revision }.size == history.size)
+            // A refund or payment can arrive in an earlier file than its original approval.
+            // Retain the revisions, but exclude the entire item until the history reconciles.
+            val approval = history.filter { it.stage == Stage.APPROVED }.minOfOrNull { it.revision }
+            if (history.any { (it.stage == Stage.PAID || it.stage == Stage.REVERSED) &&
+                    (approval == null || it.revision < approval) }) {
+                return@map RevenuePreview(line.partner, unit, 0, 0, 0, 0, unresolvedItems = 1)
+            }
             var gross = 0L
             var reversed = 0L
             var paid = 0L
@@ -66,7 +74,8 @@ object Revenue {
         }
         return totals.groupBy { it.partner to it.currency }.map { (key, values) ->
             RevenuePreview(key.first, key.second, values.fold(0L) { a, v -> Math.addExact(a, v.approvedMinor) }, values.fold(0L) { a, v -> Math.addExact(a, v.reversedMinor) },
-                values.fold(0L) { a, v -> Math.addExact(a, v.paidMinor) }, values.fold(0L) { a, v -> Math.addExact(a, v.pendingMinor) })
+                values.fold(0L) { a, v -> Math.addExact(a, v.paidMinor) }, values.fold(0L) { a, v -> Math.addExact(a, v.pendingMinor) },
+                values.sumOf { it.unresolvedItems })
         }
     }
 }

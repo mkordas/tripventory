@@ -189,7 +189,8 @@ internal fun MobileDataCard(
                         modifier = Modifier.widthIn(max = 132.dp).padding(horizontal = 10.dp, vertical = 6.dp))
                 }
             }
-            Text(verdict, style = MaterialTheme.typography.titleSmall)
+            Text(verdict, style = MaterialTheme.typography.titleSmall,
+                color = if (advice.verdict == Verdict.INCLUDED) color else MaterialTheme.colorScheme.onSurface)
             if (advice.verdict != Verdict.INCLUDED) Text(warning, color = color)
             if (regional != null && !state.onboard) Text(strings.text("cp.net." + regional.label),
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("cp-mobile-regional"))

@@ -28,6 +28,10 @@ class RevenueLedgerIntegrationTest {
             fun save(event: String) = tx.execute {
                 ledger.save(header + "$partner,SYNTH,TEST,$event,PLN", emptyMap())
             }
+            save("3,REVERSED,300")
+            val pending = ledger.summary().single { it.partner == partner }
+            assertEquals(1, pending.unresolvedItems)
+            assertEquals(0L, pending.netMinor)
             val writes = List(3) { CompletableFuture.runAsync { save("1,APPROVED,800") } }
             writes.forEach { it.join() }
             save("3,REVERSED,300")
@@ -51,6 +55,7 @@ class RevenueLedgerIntegrationTest {
         val report = RevenueLedger(JdbcTemplate(connection())).summary()
         assertEquals(2, report.size)
         report.forEach {
+            assertEquals(0, it.unresolvedItems)
             assertEquals(500L, it.netMinor)
             assertEquals(800L, it.paidMinor)
             assertEquals(-300L, it.outstandingMinor)

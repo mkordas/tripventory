@@ -31,6 +31,17 @@ class MobileOffersTest {
         }
     }
 
+    @Test fun checkoutRevalidatesProductButNotIndicativeConversion() {
+        val shown = offer.copy(estimate = PlnEstimate(5900, "2027-01-01", "TEST", 5))
+        assertTrue(shown.confirmedBy(listOf(offer), 6))
+        assertFalse(shown.confirmedBy(listOf(offer.copy(priceMinor = 6000)), 6))
+        assertFalse(shown.confirmedBy(listOf(offer.copy(destinations = setOf("UGA"))), 6))
+        assertFalse(shown.confirmedBy(listOf(offer.copy(url = "https://new.example/test")), 6))
+        assertFalse(shown.confirmedBy(listOf(offer), 10))
+        assertFalse(shown.confirmedBy(listOf(offer, offer), 6))
+        assertFalse(shown.confirmedBy(emptyList(), 6))
+    }
+
     @Test fun independentDeadlinesAndRepeatPermission() {
         val plan = offer.copy(priceUntil = 62, linkUntil = 80, availableUntil = 90, coverageUntil = 100)
         for (time in 59L..61L) assertEquals(plan, plan.current(time))

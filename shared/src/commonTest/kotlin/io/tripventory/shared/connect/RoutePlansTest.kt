@@ -42,6 +42,13 @@ class RoutePlansTest {
         assertEquals(1, selectPlans(back, listOf(ok), 0, true).gaps.size)
     }
 
+    @Test fun inconsistentFxSourcesNeverProduceACrossCurrencyWinner() {
+        val first = regional.copy(sku = "a", currency = "EUR", estimate = PlnEstimate(1, "2027-01-01", "TEST-A", 2))
+        val second = regional.copy(sku = "b", currency = "USD", estimate = PlnEstimate(2, "2027-01-01", "TEST-B", 2))
+        val result = selectPlans(stops, listOf(first, second), 0, true)
+        assertEquals(setOf("EUR", "USD"), (result.alternatives + result).map { it.currency }.toSet())
+    }
+
     @Test fun smallRoutesMatchExhaustiveAssignments() {
         val random = kotlin.random.Random(42)
         val route = stops + DataStop("UGA", 144, 168, 500)

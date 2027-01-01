@@ -35,6 +35,13 @@ data class MobileOffer(
         else -> this
     }
 
+    // Only the optional indicative conversion may vary between display and click.
+    fun confirmedBy(rows: List<MobileOffer>, now: Long): Boolean {
+        val match = rows.singleOrNull { it.id == id } ?: return false
+        val displayed = copy(estimate = null)
+        return displayed.current(now) == displayed && match.copy(estimate = null) == displayed
+    }
+
     fun asPlan(now: Long): Plan? {
         val offer = current(now) ?: return null
         if (gb == null || days == null || gb !in 1..1000 || days !in 1..365) return null

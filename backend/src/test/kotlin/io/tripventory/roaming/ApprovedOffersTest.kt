@@ -101,6 +101,10 @@ class ApprovedOffersTest {
         assertThrows(IllegalArgumentException::class.java) {
             MobilePublication(live, path.toString(), false).update("stop")
         }
+        java.nio.file.Files.write(path, byteArrayOf(0x80.toByte()))
+        assertEquals("STOPPED", manager.update("stop"))
+        assertTrue(peer.verify("WEB", now).isEmpty())
+        assertEquals("LOADED", manager.update("publish", original))
         val disabled = catalogue(false)
         disabled.refresh()
         assertTrue(disabled.list("WEB", now).isEmpty())

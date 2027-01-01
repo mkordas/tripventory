@@ -38,7 +38,8 @@ internal fun mobileItinerary(directory: TravellerDirectory): List<MobileLeg> {
     return key(sources, directory, revision) {
         produceState(emptyList<MobileLeg>()) {
             val airports = cancellableRunCatching { sources.airports.all() }.getOrNull() ?: return@produceState
-            val legs = sources.planned.filterNot { it.dateOnly }.sortedBy { it.scheduledDepartureInstant }
+            val legs = sources.planned.filterNot { it.dateOnly || it.status in setOf("CANCELLED", "CANCELED") }
+                .sortedBy { it.scheduledDepartureInstant?.let { raw -> runCatching { Instant.parse(raw) }.getOrNull() } }
             value = legs.mapIndexedNotNull { i, flight ->
                 val code = flight.actualDestinationIata ?: flight.scheduledDestinationIata ?: flight.destinationIata
                 val airport = plannedTripAirport(airports, code) ?: return@mapIndexedNotNull null
@@ -99,6 +100,10 @@ internal fun List<MobileLeg>.connectedJourney(): List<MobileLeg> {
             if (airport == null || airport == home || airport != leg.flight.originIata ||
                 previous.stop.endHour == null || requireNotNull(previous.stop.endHour) > requireNotNull(leg.stop.startHour) + 1) break
         }
+        // A return closes this journey. Its departure may belong to a completely different trip.
+        val destination = leg.flight.actualDestinationIata ?: leg.flight.scheduledDestinationIata
+            ?: leg.flight.destinationIata
+        if (previous != null && destination == home) break
         result.add(leg)
     }
     return result.filterNot { it.transit }

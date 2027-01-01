@@ -48,17 +48,25 @@ internal fun MobileComparison(
     val first = if (initial != null && state.arrival == null && initial.days == state.days)
         initial.copy(gb = state.planned) else DataRequest(key, state.days, state.planned, localDay = visit.day)
     val names = remember(directory) { directory.countries.associate { it.key to it.name } }
-    val route = state.rules.evaluateRoute(listOf(first) + extra, visit, today)
+    var includeAlternatives by remember(state, key, visit.line) { mutableStateOf(false) }
+    val route = state.rules.evaluateRoute(listOf(first) + extra,
+        visit.copy(alternativesRequested = includeAlternatives), today)
     val requests = route.filterNot { it.covered }.sortedBy { it.startHour }
     if (route.size > 1) route.forEach { stop ->
         Text(listOfNotNull(names[stop.key] ?: stop.key, stop.localDay?.let { strings.date(it.toString()) },
             if (stop.covered) strings.text("cp.net.protected") else "${stop.gb} GB").joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium)
     }
+    if (editing && advice.verdict == Verdict.INCLUDED && !advice.hasAllowance && key != visit.line && !visit.alreadyConnected) {
+        FilterChip(includeAlternatives, { includeAlternatives = !includeAlternatives },
+            label = { Text(strings.text("cp.net.options")) })
+    }
     if (requests.isEmpty()) return
     var hotspot by remember { mutableStateOf(false) }
     var fewest by remember { mutableStateOf(false) }
-    var requested by remember(api, key, advice.compareEsim) { mutableStateOf(advice.compareEsim) }
+    var requested by remember(api, key, advice.compareEsim, includeAlternatives) {
+        mutableStateOf(advice.compareEsim || includeAlternatives)
+    }
     if (!requested) {
         TextButton({ focus.clearFocus(force = true); requested = true }, Modifier.testTag("cp-mobile-compare")) {
             Text(strings.text(if (advice.compareEsim) "cp.net.compare" else "cp.net.options"))
@@ -78,7 +86,6 @@ internal fun MobileComparison(
             failed = true
             return@LaunchedEffect
         }
-        offers = null
         failed = false
         val response = cancellableRunCatching {
             kotlinx.coroutines.withTimeoutOrNull(8_000) { api.mobileOffers(mobileChannel) } ?: error("Offer timeout")
@@ -130,7 +137,7 @@ internal fun MobileComparison(
             }
         }
     }
-    val plan = variants[option]
+    val plan = variants.getOrNull(option) ?: winner
     val purchases = plan.assignments.filterNotNull().distinct().mapNotNull { id ->
         active.find { it.id == id.substringBefore('#') }?.let { id to it }
     }
@@ -143,7 +150,8 @@ internal fun MobileComparison(
         Text(strings.text("cp.net.matched") + " · ${route.size - gaps.size}/${route.size}",
             style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("cp-mobile-matched"))
     }
-    if (gaps.isNotEmpty()) Text(strings.text("cp.net.gaps") + " · " + gaps.joinToString(),
+    if (gaps.isNotEmpty() && (route.size > 1 || chosen.isNotEmpty())) Text(strings.text("cp.net.gaps") +
+        (if (strings.language.code == "en") " " else " · ") + gaps.joinToString(),
         style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.tertiary,
         modifier = Modifier.testTag("cp-mobile-gaps"))
     if (plan.approximate) Text(strings.text("cp.net.approx"))
@@ -158,7 +166,7 @@ internal fun MobileComparison(
         active.filter { it.gb == null && requests.single().key in it.destinations }.take(3) else emptyList()
     if (chosen.isEmpty() && links.isEmpty()) Text(strings.text("cp.net.none"))
 
-    key(snapshot, option) {
+    key(snapshot, option, visit, revision) {
         (purchases + links.map { it.id to it }).forEach { (purchase, offer) ->
             val seller = if (offer.partner == "AIRALO") "Airalo" else "MobiMatter"
             val covered = plan.stops.filterIndexed { i, _ -> offer in links || plan.assignments[i] == purchase }
@@ -196,8 +204,8 @@ internal fun MobileComparison(
                             kotlinx.coroutines.withTimeoutOrNull(8_000) { api.mobileOffers(mobileChannel, verify = true) }
                         }.getOrNull()
                         val second = Clock.System.now().epochSeconds
-                        if (OfflineMode.disconnected.value || authorized == null || offer !in authorized ||
-                            offer.current(second) != offer) {
+                        if (OfflineMode.disconnected.value || authorized == null ||
+                            !offer.confirmedBy(authorized, second)) {
                             failed = authorized == null
                             offers = authorized.orEmpty()
                             now = second
@@ -209,7 +217,7 @@ internal fun MobileComparison(
                     }
                 }
             }, enabled = !checking, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("cp-mobile-open-${offer.partner}")) {
-                val destination = if (gaps.isNotEmpty()) covered.joinToString(" + ") { names[it.key] ?: it.key } else ""
+                val destination = if (gaps.isNotEmpty() || route.size > 1) covered.joinToString(" + ") { names[it.key] ?: it.key } else ""
                 Text(listOf(destination, strings.text("cp.net.open") + " " + seller).filter { it.isNotEmpty() }.joinToString(" · "))
             }
         }
