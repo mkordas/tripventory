@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1136",
+  "placeSha256": "10f45743338a40973293165daaf62b19e23946f986c0b8829283db6af9a4f9cf",
+  "briefSha256": "9719d85e47d0394a2966c226a0d6280ac340b82b0fb4f0bb43ea963614e6b920",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Luis_Barragan_-_Casa_Luis_Barragan_%E5%BC%B5%E5%9F%BA%E7%BE%A9%E8%80%81%E5%B8%AB%E6%8B%8D%E6%94%9D_015.jpg",
+      "title": "Luis Barragan - Casa Luis Barragan 張基義老師拍攝 015.jpg",
+      "author": "準建築人手札網站 Forgemind ArchiMedia from Taichung, Taiwan, Taiwan",
+      "licence": "CC BY 2.0",
+      "attribution": "Luis Barragan - Casa Luis Barragan 張基義老師拍攝 015.jpg — 準建築人手札網站 Forgemind ArchiMedia from Taichung, Taiwan, Taiwan, CC BY 2.0",
+      "features": [
+        "deep pale square window reveal with fine cross mullions",
+        "leafy garden filling the opening",
+        "exposed dark ceiling beams and low furniture"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Luis_Barragan_House_Garden.jpg",
+      "title": "Luis Barragan House Garden.jpg",
+      "author": "Ymblanter",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Luis Barragan House Garden.jpg — Ymblanter, CC BY-SA 3.0",
+      "features": [
+        "deep pale square window reveal with fine cross mullions",
+        "leafy garden filling the opening"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

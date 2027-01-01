@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-895",
+    "svgSha256": "82c4b8df347a210c5ab26f0204a5afc9cbb59fe5568f8a6a5d6c19bdd68236e7",
+    "placeSha256": "67f7fefaefb125b84fa2df788659aa64d3c022f02cf2dddc25a2303134126ab3",
+    "briefSha256": "aaa3164d54f658b69e7e5165bf07a9fdbcd2f99d0cb680f11a030f756dfe4066",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "859cebce32cc3e93f841abbec03341cd22a832e6fe9a9ea381dc2bf13abd66be",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8301886792452831,
+        "nearestArtKey": "sight-uluru",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low weathered curtain wall with two deep parapet notches",
+            "single broad low arch",
+            "small shaped bell gable"
+        ],
+        "notes": "Two deep cuts interrupt the patchy low wall around the shaped bell gable. The broad shallow arch frames a barred gate.",
+        "inputBinding": [
+            "82c4b8df347a210c5ab26f0204a5afc9cbb59fe5568f8a6a5d6c19bdd68236e7",
+            "67f7fefaefb125b84fa2df788659aa64d3c022f02cf2dddc25a2303134126ab3",
+            "aaa3164d54f658b69e7e5165bf07a9fdbcd2f99d0cb680f11a030f756dfe4066",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "859cebce32cc3e93f841abbec03341cd22a832e6fe9a9ea381dc2bf13abd66be",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Chichén Itzá",
+                    "Ancient Maya City and Protected Tropical Forests of Calakmul, Campeche",
+                    "Pre-Hispanic Town of Uxmal",
+                    "Pre-Hispanic City and National Park of Palenque",
+                    "Historic Fortified Town of Campeche"
+                ],
+                "selectedCandidate": "Historic Fortified Town of Campeche",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Historic Fortified Town of Campeche",
+                "inputBinding": [
+                    "82c4b8df347a210c5ab26f0204a5afc9cbb59fe5568f8a6a5d6c19bdd68236e7",
+                    "67f7fefaefb125b84fa2df788659aa64d3c022f02cf2dddc25a2303134126ab3",
+                    "aaa3164d54f658b69e7e5165bf07a9fdbcd2f99d0cb680f11a030f756dfe4066",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "859cebce32cc3e93f841abbec03341cd22a832e6fe9a9ea381dc2bf13abd66be",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f75897bdbad13fc8adead6fc0c7572c8a1ba475b8f3651675cfa761ea906405b"
+            }
+        ]
+    }
+}
