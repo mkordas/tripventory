@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1025": {
+      "owner": "dot-E-1025-bundled-ci-fixes",
+      "expectedHead": "371d7aaa31fe046dcc21479698e485f22d78d748",
+      "baseHead": "b2937964dcd48ad702a86bc73ef16f991a2b4050",
+      "leaseUntil": "2027-01-01T18:58:54.395Z"
+    }
+  }
 }
