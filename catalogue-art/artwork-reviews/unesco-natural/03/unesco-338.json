@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-338",
+    "svgSha256": "8072319969d42e7e642ffc74174c91c60af09561240adbbc13c69a48f2541e46",
+    "placeSha256": "aa25d096b4361651dae6a2c714643015e1a4031eb4e739345ded7bd666ce5d2a",
+    "briefSha256": "94cf30d17590d7756e91b3a45566519115c84fbc1e469735ec511f2990f6b447",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ba383d66c298f94dc4f30ce8b215c28468bef1b481539241056d81e4e62263cf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8362068965517241,
+        "nearestArtKey": "unesco-216",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "black face inside a broad golden ruff",
+            "raised crest and cheek tufts"
+        ],
+        "notes": "A broad golden ruff surrounds the black face, with pointed cheek tufts and a raised central crest.",
+        "inputBinding": [
+            "8072319969d42e7e642ffc74174c91c60af09561240adbbc13c69a48f2541e46",
+            "aa25d096b4361651dae6a2c714643015e1a4031eb4e739345ded7bd666ce5d2a",
+            "94cf30d17590d7756e91b3a45566519115c84fbc1e469735ec511f2990f6b447",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ba383d66c298f94dc4f30ce8b215c28468bef1b481539241056d81e4e62263cf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kaziranga National Park",
+                    "Jim Corbett National Park",
+                    "Sundarbans National Park",
+                    "Manas Wildlife Sanctuary",
+                    "Nanda Devi and Valley of Flowers National Parks"
+                ],
+                "selectedCandidate": "Manas Wildlife Sanctuary",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Manas Wildlife Sanctuary",
+                "inputBinding": [
+                    "8072319969d42e7e642ffc74174c91c60af09561240adbbc13c69a48f2541e46",
+                    "aa25d096b4361651dae6a2c714643015e1a4031eb4e739345ded7bd666ce5d2a",
+                    "94cf30d17590d7756e91b3a45566519115c84fbc1e469735ec511f2990f6b447",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ba383d66c298f94dc4f30ce8b215c28468bef1b481539241056d81e4e62263cf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ad7bae4b60cd8094617e75cbaca79395a84a571f15f99afa1ad87df7fd52bfe1"
+            }
+        ]
+    }
+}

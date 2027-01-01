@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1333",
+    "svgSha256": "03a201bac6112f690d573f417ca2d4e0c9f613feff5c0e277393378ebffee316",
+    "placeSha256": "fd09aa5ca8f0400f42f37155923969636795c39a236a7038cb7cac4080521fb6",
+    "briefSha256": "9eb2f71cb467c1e91327b0eaf4964b91b14bbd83e6b8867ebd4acf7682fc4a92",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dfc4c06c5cf11de4a77303cf79424b11b50a9d53d8dcc535449c93a76a318a41",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7695961995249406,
+        "nearestArtKey": "sight-detian-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "dry-stone agricultural terraces stepping down slope",
+            "small planted fields",
+            "scattered trees"
+        ],
+        "notes": "Dark stone risers step down the hillside in curving rows. Small green field strips follow the contours beneath scattered tree crowns.",
+        "inputBinding": [
+            "03a201bac6112f690d573f417ca2d4e0c9f613feff5c0e277393378ebffee316",
+            "fd09aa5ca8f0400f42f37155923969636795c39a236a7038cb7cac4080521fb6",
+            "9eb2f71cb467c1e91327b0eaf4964b91b14bbd83e6b8867ebd4acf7682fc4a92",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dfc4c06c5cf11de4a77303cf79424b11b50a9d53d8dcc535449c93a76a318a41",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Gedeo Cultural Landscape",
+                    "Tiya",
+                    "Konso Cultural Landscape",
+                    "Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia",
+                    "Lower Valley of the Omo"
+                ],
+                "selectedCandidate": "Konso Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Konso Cultural Landscape",
+                "inputBinding": [
+                    "03a201bac6112f690d573f417ca2d4e0c9f613feff5c0e277393378ebffee316",
+                    "fd09aa5ca8f0400f42f37155923969636795c39a236a7038cb7cac4080521fb6",
+                    "9eb2f71cb467c1e91327b0eaf4964b91b14bbd83e6b8867ebd4acf7682fc4a92",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dfc4c06c5cf11de4a77303cf79424b11b50a9d53d8dcc535449c93a76a318a41",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1b2f0d143b409e4d6ad17047415b784e6eba7ea67379cc943fb1beb900c049fa"
+            }
+        ]
+    }
+}

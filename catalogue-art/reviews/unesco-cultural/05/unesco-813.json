@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-813",
+  "placeSha256": "7bde3e95a926c625f56b0768f500efa9dd14f9f2f167085e8195246a2bbc5d2a",
+  "briefSha256": "02b655e081db442ddb4830d2a2303943761a033e0860028ba078eeb6c935f4f6",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "813-001",
+    "rationale": "The Humble Administrator's Garden (813-001) — The dark timber pavilion seems to float above the rock edge of the western garden."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Suzhou_Zhuozheng_Yuan_2015.04.23_08-42-56.jpg",
+      "title": "Suzhou Zhuozheng Yuan 2015.04.23 08-42-56.jpg",
+      "author": "Zhangzhugang",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Suzhou Zhuozheng Yuan 2015.04.23 08-42-56.jpg — Zhangzhugang, CC BY-SA 4.0",
+      "features": [
+        "faceted garden pavilion with a single peaked roof and rising corners",
+        "open lattice bays above a pale plinth",
+        "irregular rocks at the pond edge"
+      ],
+      "representativeComponent": "The Humble Administrator's Garden (813-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "813-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Suzhou_Zhuozheng_Yuan_2015.04.23_08-53-54.jpg",
+      "title": "Suzhou Zhuozheng Yuan 2015.04.23 08-53-54.jpg",
+      "author": "Zhangzhugang",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Suzhou Zhuozheng Yuan 2015.04.23 08-53-54.jpg — Zhangzhugang, CC BY-SA 4.0",
+      "features": [
+        "irregular rocks at the pond edge"
+      ],
+      "representativeComponent": "The Humble Administrator's Garden (813-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "813-001"
+    }
+  ]
+}

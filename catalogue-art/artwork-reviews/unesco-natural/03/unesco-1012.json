@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1012",
+    "svgSha256": "4b709e39fca1a2afe5736f98f61c0e13a5e6356e70315c95e5282eaf2f39ccdd",
+    "placeSha256": "24e329eb455472f8b69c023e54aa2442586df153e07590b3dfc13f3e2fad5e93",
+    "briefSha256": "d6eac7abedbd8a2267331e0a39361a0d92d50b6b2dd985178b096d59b9aa7624",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "12d4cd78e06494ea22b1664503ca620349aa8a60db1ec13af02c62aa367efbc7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8408488063660478,
+        "nearestArtKey": "unesco-1310",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad granite massif with a toothed crown",
+            "steep bare crags",
+            "forested lower slopes"
+        ],
+        "notes": "A broad, uneven granite crown breaks into steep bare faces above several overlapping wooded slopes.",
+        "inputBinding": [
+            "4b709e39fca1a2afe5736f98f61c0e13a5e6356e70315c95e5282eaf2f39ccdd",
+            "24e329eb455472f8b69c023e54aa2442586df153e07590b3dfc13f3e2fad5e93",
+            "d6eac7abedbd8a2267331e0a39361a0d92d50b6b2dd985178b096d59b9aa7624",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "12d4cd78e06494ea22b1664503ca620349aa8a60db1ec13af02c62aa367efbc7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gunung Mulu National Park",
+                    "Kinabalu Park",
+                    "Puerto-Princesa Subterranean River National Park",
+                    "Mount Hamiguitan Range Wildlife Sanctuary",
+                    "Tubbataha Reefs Natural Park"
+                ],
+                "selectedCandidate": "Kinabalu Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Kinabalu Park",
+                "inputBinding": [
+                    "4b709e39fca1a2afe5736f98f61c0e13a5e6356e70315c95e5282eaf2f39ccdd",
+                    "24e329eb455472f8b69c023e54aa2442586df153e07590b3dfc13f3e2fad5e93",
+                    "d6eac7abedbd8a2267331e0a39361a0d92d50b6b2dd985178b096d59b9aa7624",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "12d4cd78e06494ea22b1664503ca620349aa8a60db1ec13af02c62aa367efbc7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f50c18c51754649415292e3d89f44a68f3006370dc599a82ecca83917ae02ea9"
+            }
+        ]
+    }
+}

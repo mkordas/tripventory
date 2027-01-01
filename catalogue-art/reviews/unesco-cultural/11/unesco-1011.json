@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1011",
+  "placeSha256": "2b911ecb717403a2c960925be63539cb21391380cd9ed1eeed351936a4aac96e",
+  "briefSha256": "2d4a209d589f6228f58fc2d2a85c1a9ebea206359d4060305b25a74d07c8a19e",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1011-006",
+    "rationale": "Archaeological site of Zvartnots (1011-006) — The surviving colonnade gives a sense of the circular footprint of Zvartnots."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zvartnots_img_6965.jpg",
+      "title": "Zvartnots img 6965.jpg",
+      "author": "Hayk",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Zvartnots img 6965.jpg — Hayk, CC BY-SA 3.0",
+      "features": [
+        "curving run of open stone arches on freestanding columns",
+        "broad carved capitals"
+      ],
+      "representativeComponent": "Archaeological site of Zvartnots (1011-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1011-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Armeni%C3%AB_-_Kaukasus_%282896850946%29.jpg",
+      "title": "Armenië - Kaukasus (2896850946).jpg",
+      "author": "Rita Willaert from 9890 Gavere, Belgium",
+      "licence": "CC BY 2.0",
+      "attribution": "Armenië - Kaukasus (2896850946).jpg — Rita Willaert from 9890 Gavere, Belgium, CC BY 2.0",
+      "features": [
+        "curving run of open stone arches on freestanding columns",
+        "broad carved capitals"
+      ],
+      "representativeComponent": "Archaeological site of Zvartnots (1011-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1011-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zvartnots_Cathedral_view_from_air_October_2022.jpg",
+      "title": "Zvartnots Cathedral view from air October 2022.jpg",
+      "author": "Aleksey Chalabyan a.k.a Xelgen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Zvartnots Cathedral view from air October 2022.jpg — Aleksey Chalabyan a.k.a Xelgen, CC BY-SA 4.0",
+      "features": [
+        "curving run of open stone arches on freestanding columns",
+        "low curved foundation"
+      ],
+      "representativeComponent": "Archaeological site of Zvartnots (1011-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1011-006"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-168",
+    "svgSha256": "1c9d884141e92b306f6a3f0841383abba5a73f6ad6bfa4674cd0c12cc1f01a30",
+    "placeSha256": "ba7bb5a6972d4c744c1c5d19b1876010649639df6c053cdf5c10cb9a897de701",
+    "briefSha256": "a845bd5069c7eaaee5b2bf8c82c61d43474a9f168c9a803e618642b76e433d38",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "168f04454c781c6cd47f09d4248daec4d27f968d0076fbdcd1fa24acf37a2820",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.841025641025641,
+        "nearestArtKey": "unesco-187",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "four square towers with pointed roofs",
+            "long nave lined by round arched windows",
+            "curved apse below the eastern pair"
+        ],
+        "notes": "Four pointed square towers frame a long nave with round-headed windows. A faceted apse projects beneath the right pair.",
+        "inputBinding": [
+            "1c9d884141e92b306f6a3f0841383abba5a73f6ad6bfa4674cd0c12cc1f01a30",
+            "ba7bb5a6972d4c744c1c5d19b1876010649639df6c053cdf5c10cb9a897de701",
+            "a845bd5069c7eaaee5b2bf8c82c61d43474a9f168c9a803e618642b76e433d38",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "168f04454c781c6cd47f09d4248daec4d27f968d0076fbdcd1fa24acf37a2820",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Speyer Cathedral",
+                    "Abbey and Altenmünster of Lorsch",
+                    "Maulbronn Monastery Complex",
+                    "ShUM Sites of Speyer, Worms and Mainz",
+                    "The Great Spa Towns of Europe"
+                ],
+                "selectedCandidate": "Speyer Cathedral",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Speyer Cathedral",
+                "inputBinding": [
+                    "1c9d884141e92b306f6a3f0841383abba5a73f6ad6bfa4674cd0c12cc1f01a30",
+                    "ba7bb5a6972d4c744c1c5d19b1876010649639df6c053cdf5c10cb9a897de701",
+                    "a845bd5069c7eaaee5b2bf8c82c61d43474a9f168c9a803e618642b76e433d38",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "168f04454c781c6cd47f09d4248daec4d27f968d0076fbdcd1fa24acf37a2820",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2d0336347a94a0108f25893b174de8ff02aca817112f8a6e7c9a619c69046e83"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1149",
+    "svgSha256": "2b5665509fb48c766275c3b54862e6087705328ae2119bdf47bc8cdbd75d2c10",
+    "placeSha256": "85752674d0b5614c3d2146649488b2beaa2430f9cef84c7d930ba7897a58a895",
+    "briefSha256": "4a05f710fe1e81e5306df4871fdba3f66daaaa9b7017cd2a49b3b3f30f777f42",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2eee37048df104598f33c5baa7973862fd9797d2ecceffbb9e5b5302a6a7742e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6846846846846847,
+        "nearestArtKey": "unesco-1477",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large asymmetric iceberg with a sharp crest and low shoulder",
+            "broken floating ice in dark water",
+            "low rocky fjord margins"
+        ],
+        "notes": "A sharp asymmetric iceberg drops to a low right shoulder above scattered floes in dark water. Low rocky margins flank the fjord.",
+        "inputBinding": [
+            "2b5665509fb48c766275c3b54862e6087705328ae2119bdf47bc8cdbd75d2c10",
+            "85752674d0b5614c3d2146649488b2beaa2430f9cef84c7d930ba7897a58a895",
+            "4a05f710fe1e81e5306df4871fdba3f66daaaa9b7017cd2a49b3b3f30f777f42",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2eee37048df104598f33c5baa7973862fd9797d2ecceffbb9e5b5302a6a7742e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gros Morne National Park",
+                    "Vatnajökull National Park - Dynamic Nature of Fire and Ice",
+                    "Surtsey",
+                    "Ilulissat Icefjord",
+                    "Anticosti"
+                ],
+                "selectedCandidate": "Ilulissat Icefjord",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Ilulissat Icefjord",
+                "inputBinding": [
+                    "2b5665509fb48c766275c3b54862e6087705328ae2119bdf47bc8cdbd75d2c10",
+                    "85752674d0b5614c3d2146649488b2beaa2430f9cef84c7d930ba7897a58a895",
+                    "4a05f710fe1e81e5306df4871fdba3f66daaaa9b7017cd2a49b3b3f30f777f42",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2eee37048df104598f33c5baa7973862fd9797d2ecceffbb9e5b5302a6a7742e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b3b1b300212fe31f7a5ee0cc7df0fe6766c3889ffddab756daa7a0c2d932606e"
+            }
+        ]
+    }
+}

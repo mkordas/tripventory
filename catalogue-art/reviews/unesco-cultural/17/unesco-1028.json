@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1028",
+  "placeSha256": "74d5b66aadf6ce41613d412d201e803bd631ea655dd74b57f10f804313b58d94",
+  "briefSha256": "6568416476defd6e62c1666ee7b61a2a11a041e030e3ea04f8b5c93b3099fcdc",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Saltaire_New_Mill_Reflected.jpg",
+      "title": "Saltaire New Mill Reflected.jpg",
+      "author": "Paul Stevenson",
+      "licence": "CC BY 2.0",
+      "attribution": "Saltaire New Mill Reflected.jpg — Paul Stevenson, CC BY 2.0",
+      "features": [
+        "square ornate chimney with a small lantern",
+        "long stone mill with ranked windows",
+        "weir at the waterline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:New_Mill_and_Weir.jpg",
+      "title": "New Mill and Weir.jpg",
+      "author": "The joy of all things",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "New Mill and Weir.jpg — The joy of all things, CC BY-SA 4.0",
+      "features": [
+        "square ornate chimney with a small lantern",
+        "long stone mill with ranked windows",
+        "weir at the waterline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

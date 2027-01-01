@@ -180,6 +180,7 @@ abstract class WebE2ESupport {
         E2eEvidenceMode.parse(System.getenv("TRIPVENTORY_E2E_EVIDENCE"))
     protected val pageErrors = mutableListOf<String>()
     protected val consoleErrors = mutableListOf<String>()
+    private val flightHistoryStages = ArrayDeque<String>()
     protected val failedApiRequests = mutableListOf<String>()
     protected val serverErrorResponses = mutableListOf<String>()
     private val apiConflicts = ApiConflictDiagnostics()
@@ -205,6 +206,7 @@ abstract class WebE2ESupport {
         }
         pageErrors.clear()
         consoleErrors.clear()
+        flightHistoryStages.clear()
         failedApiRequests.clear()
         serverErrorResponses.clear()
         apiConflicts.clear()
@@ -1363,6 +1365,17 @@ abstract class WebE2ESupport {
             Files.writeString(artifacts.resolve("page-errors.log"), errorMessage + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
         }
         targetPage.onConsoleMessage { message ->
+            // Capture only fixed stage names. No request URLs, identifiers or payloads.
+            val historyStage = message.text().removePrefix("TV_HISTORY_STAGE ")
+            if (message.text().startsWith("TV_HISTORY_STAGE ") && historyStage in setOf(
+                    "START", "TIMED_READ", "TIMED_OK", "TIMED_FAILED", "TIMED_CHECKED",
+                    "DATE_READ", "DATE_OK", "DATE_FAILED", "DATE_CHECKED", "TIMED_CACHE_DONE",
+                    "DATE_CACHE_DONE", "SETTLED_READY", "SETTLED_CACHED", "SETTLED_PARTIAL", "SETTLED_UNAVAILABLE",
+                    "UI_HEADER_LOADING", "UI_HEADER_READY", "UI_HEADER_CACHED", "UI_HEADER_PARTIAL", "UI_HEADER_UNAVAILABLE",
+                )) {
+                if (flightHistoryStages.size >= 24) flightHistoryStages.removeFirst()
+                flightHistoryStages.addLast(historyStage)
+            }
             if (message.type() == "error") {
                 // Chromium can omit the HTTP reason phrase ("404 ()"). Accept only a
                 // deliberately requested resource at its exact observed URL, not arbitrary 404s.
@@ -1413,6 +1426,7 @@ abstract class WebE2ESupport {
                 println("FAILURE-DIAG visible text: " + page.locator("body").innerText().replace('\n', '|').take(1500))
             }
             bestEffortCapture { println("FAILURE-DIAG semantics: " + page.collectFailureSemantics()) }
+            if (flightHistoryStages.isNotEmpty()) println("FAILURE-DIAG flight-history-stages: " + flightHistoryStages.joinToString(","))
             throw failure
         }
     }
@@ -1760,6 +1774,73 @@ abstract class WebE2ESupport {
             true
         }, Page.WaitForConditionOptions().setTimeout(30_000.0))
         return checkNotNull(result)
+    }
+
+    /**
+     * Text/outlined actions on these lazy shelves can have stale semantic
+     * rectangles over entirely different painted cards. Require centered label
+     * ink, and for outlined actions both actual horizontal border edges.
+     * The dark theme colors are intentional test witnesses, not coordinates.
+     */
+    protected fun Locator.requirePaintedShelfAction(
+        labelColor: Int,
+        outlined: Boolean = false,
+        browserBottomInset: Double = 0.0,
+        scrollTowardShelf: Double,
+        fillColor: Int? = null,
+    ): PaintBounds {
+        require(scrollTowardShelf == 1.0 || scrollTowardShelf == -1.0)
+        fun matches(image: java.awt.image.BufferedImage): Boolean {
+            fun near(rgb: Int, expected: Int): Boolean =
+                listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 8
+                }
+            val w = image.width
+            val h = image.height
+            val rows = (h / 4 until h * 3 / 4).map { y ->
+                (w / 10 until w * 9 / 10).count { x -> near(image.getRGB(x, y), labelColor) }
+            }
+            // Real text spans multiple rows; a progress bar or incidental
+            // single icon cannot satisfy the centered label witness.
+            if (rows.count { it >= 2 } < 7 || rows.sum() < maxOf(24, w * h / 125)) return false
+            if (rows.any { it > w / 2 }) return false
+            if (fillColor != null) {
+                // The colored member pill is not interchangeable with a nearby
+                // transparent share action bearing the same primary label tint.
+                val xs = w / 10 until w * 9 / 10
+                val ys = h / 4 until h * 3 / 4
+                val area = xs.count() * ys.count()
+                if (area == 0 || ys.sumOf { y -> xs.count { x ->
+                        near(image.getRGB(x, y), fillColor)
+                    } } * 100 < area * 65) return false
+            }
+            if (!outlined) return true
+            fun edge(y: Int) = (0 until w).count { x -> near(image.getRGB(x, y), 0x343D52) }
+            return (0 until h / 3).any { edge(it) >= w / 3 } &&
+                (h * 2 / 3 until h).any { edge(it) >= w / 3 }
+        }
+        fun settle() = scrollComposeInMainList(browserBottomInset = browserBottomInset,
+            minimumStableMillis = 350L)
+        settle()
+        // Repair the stale mirror using real physical wheel input, not a
+        // speculative click. The test-specific direction follows the actual
+        // shelf's order; successful matching controls never scroll again.
+        for (attempt in 0 until 12) {
+            val rect = requireNotNull(boundingBox())
+            val image = javax.imageio.ImageIO.read(page().screenshot(Page.ScreenshotOptions()
+                .setClip(rect.x, rect.y, rect.width, rect.height)).inputStream())
+            if (matches(image)) break
+            val pane = requireNotNull(page().locator("#main-scroll-list").boundingBox())
+            val before = page().screenshot()
+            page().mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+            page().mouse().wheel(0.0, scrollTowardShelf * pane.height * 0.4)
+            page().waitForCondition { !page().screenshot().contentEquals(before) }
+            settle()
+        }
+        val box = requireStablePaintedBounds(browserBottomInset = browserBottomInset,
+            verticalInset = 0.0, reframeOnShift = true, paintReady = ::matches)
+        check(isEnabled()) { "Shelf action must be enabled before the real click" }
+        return box
     }
 
     /** One physical gutter scroll must change both painted pixels and this target's position. */

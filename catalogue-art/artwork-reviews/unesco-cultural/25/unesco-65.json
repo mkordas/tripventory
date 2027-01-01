@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-65",
+    "svgSha256": "5a868e085454eaaea0e890b72b449472950da84b56ba5f1e6ed8a0575d57e487",
+    "placeSha256": "bf5572d4652ccdb5170fd1e95064704d2f22f1315e4ec4be59d3b830bc4bf3ee",
+    "briefSha256": "c319eb059c1e5bd41906eb809a69f83d598212f963fd6d5d64cf812fc9316a0f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2b5056c01ea424396e04da5df0a528cc8a54ce37266f39f0e3c4bc05ebae50c0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6735751295336787,
+        "nearestArtKey": "unesco-1330",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "yellow Santa Catalina Arch with a clock turret",
+            "broad single span edged in pale trim",
+            "cobbled street"
+        ],
+        "notes": "A centered clock turret crowns the yellow single-span arch. Pale edging outlines the opening over a cobbled street.",
+        "inputBinding": [
+            "5a868e085454eaaea0e890b72b449472950da84b56ba5f1e6ed8a0575d57e487",
+            "bf5572d4652ccdb5170fd1e95064704d2f22f1315e4ec4be59d3b830bc4bf3ee",
+            "c319eb059c1e5bd41906eb809a69f83d598212f963fd6d5d64cf812fc9316a0f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2b5056c01ea424396e04da5df0a528cc8a54ce37266f39f0e3c4bc05ebae50c0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "nine steeply stacked terraces of Temple I",
+                    "low adobe household wall remains within volcanic ash layers",
+                    "yellow Santa Catalina Arch with a clock turret",
+                    "low grass-topped mound with rounded stone facing",
+                    "tall narrow sandstone Stela E under thatch"
+                ],
+                "selectedCandidate": "yellow Santa Catalina Arch with a clock turret",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "yellow Santa Catalina Arch with a clock turret",
+                "inputBinding": [
+                    "5a868e085454eaaea0e890b72b449472950da84b56ba5f1e6ed8a0575d57e487",
+                    "bf5572d4652ccdb5170fd1e95064704d2f22f1315e4ec4be59d3b830bc4bf3ee",
+                    "c319eb059c1e5bd41906eb809a69f83d598212f963fd6d5d64cf812fc9316a0f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2b5056c01ea424396e04da5df0a528cc8a54ce37266f39f0e3c4bc05ebae50c0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "beb1d294b798ddceed61c8a82954039aece375cfb5289a6bf9c47eac5ba7c9e3"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1006",
+  "placeSha256": "b9ff664ee5e375b66c216c04bbee7cf13d425d73a06e9b469eabbb2d4419899b",
+  "briefSha256": "617b8f0c1647224903ce51b8297a069c766b59d37e5db9f38ca32350ef171b07",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mini%C3%A8res_n%C3%A9olithiques_de_silex_-_Spiennes_%281%29.jpg",
+      "title": "Minières néolithiques de silex - Spiennes (1).jpg",
+      "author": "Jean-Pol GRANDMONT",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Minières néolithiques de silex - Spiennes (1).jpg — Jean-Pol GRANDMONT, CC BY-SA 3.0",
+      "features": [
+        "low irregular openings in the chalk",
+        "thick natural pier between passages",
+        "dark nodules in rough pale walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Spiennes_-_Mini%C3%A8res_n%C3%A9olithiques_de_silex_%282%29.jpg",
+      "title": "Spiennes - Minières néolithiques de silex (2).jpg",
+      "author": "Jean-Pol GRANDMONT",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Spiennes - Minières néolithiques de silex (2).jpg — Jean-Pol GRANDMONT, CC BY-SA 3.0",
+      "features": [
+        "low irregular openings in the chalk",
+        "dark nodules in rough pale walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

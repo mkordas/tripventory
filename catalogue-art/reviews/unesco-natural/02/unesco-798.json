@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-798",
+  "placeSha256": "6f97acce03da67f80b7cdbc74e6e022ee07c835f5bb33a9addaf04c765b5ed08",
+  "briefSha256": "642bfed5aafa1b9c02458fbb9e8c52b0020477f347ffdf0aa8d4e0233116e3fe",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "798-003",
+    "rationale": "Sundarbans East Sanctuary — A doe pauses among the pencil-like breathing roots of a tidal forest."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sundarbans_East_Wildlife_Sanctuary-2023-01.jpg",
+      "title": "Sundarbans East Wildlife Sanctuary-2023-01.jpg",
+      "author": "Mheidegger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sundarbans East Wildlife Sanctuary-2023-01.jpg — Mheidegger, CC BY-SA 4.0",
+      "features": [
+        "spotted deer with raised ears",
+        "pale spots along the flank",
+        "upright mangrove breathing roots"
+      ],
+      "representativeComponent": "Sundarbans East Sanctuary",
+      "componentScope": "COMPONENT",
+      "componentRef": "798-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Spotted_deer_%28Axis_axis%29_female.jpg",
+      "title": "Spotted deer (Axis axis) female.jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Spotted deer (Axis axis) female.jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "spotted deer with raised ears",
+        "pale spots along the flank"
+      ],
+      "representativeComponent": "Sundarbans East Sanctuary",
+      "componentScope": "COMPONENT",
+      "componentRef": "798-003"
+    }
+  ]
+}

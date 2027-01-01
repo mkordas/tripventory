@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1240",
+    "svgSha256": "b38878f0919d2d11e392b82abb65d76385345ee271369b3dbc9963b89516b1bb",
+    "placeSha256": "f7bad544f254f476206685537d226610634fa5cdb0e77bcfdc865e189b4ff520",
+    "briefSha256": "4dd1ef05b7480ff49d78a99fffb1d9068e470fdfbfc09bdc5dd162f6f9c6ca11",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1e6d9dcdb5a79708014d7fb48b8eb38c31f88236e7aeb7ca7cb2ac5f21a95e3b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7885304659498208,
+        "nearestArtKey": "sight-kangchenjunga",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rectangular agricultural grid",
+            "long pale dry stone boundaries",
+            "green and red earth plots edged by trees"
+        ],
+        "notes": "Pale intersecting boundaries divide the green and red fields into oblique rectangles. Small rounded green crowns interrupt the straight edges.",
+        "inputBinding": [
+            "b38878f0919d2d11e392b82abb65d76385345ee271369b3dbc9963b89516b1bb",
+            "f7bad544f254f476206685537d226610634fa5cdb0e77bcfdc865e189b4ff520",
+            "4dd1ef05b7480ff49d78a99fffb1d9068e470fdfbfc09bdc5dd162f6f9c6ca11",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1e6d9dcdb5a79708014d7fb48b8eb38c31f88236e7aeb7ca7cb2ac5f21a95e3b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall polygonal tower with a projecting crown",
+                    "tiered open bell tower with a small pointed cap",
+                    "ribbed dome on an arcaded drum",
+                    "rectangular agricultural grid",
+                    "thick seaside limestone fortifications enclosing pitched rooftops"
+                ],
+                "selectedCandidate": "rectangular agricultural grid",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "rectangular agricultural grid",
+                "inputBinding": [
+                    "b38878f0919d2d11e392b82abb65d76385345ee271369b3dbc9963b89516b1bb",
+                    "f7bad544f254f476206685537d226610634fa5cdb0e77bcfdc865e189b4ff520",
+                    "4dd1ef05b7480ff49d78a99fffb1d9068e470fdfbfc09bdc5dd162f6f9c6ca11",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1e6d9dcdb5a79708014d7fb48b8eb38c31f88236e7aeb7ca7cb2ac5f21a95e3b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c30b32af8ebf637f346ab628af9331b12736a75bceda2fd9459e484d58f8034b"
+            }
+        ]
+    }
+}

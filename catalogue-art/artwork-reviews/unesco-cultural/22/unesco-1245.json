@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1245",
+    "svgSha256": "dc8664686301ea631dfcf1ca064451dbb8b5d0213b5017262c40dc28b8dfa89b",
+    "placeSha256": "2fc3e678d8d263e1fe5198686ef118d70ebae7464b1fcd9aa06878f538cb27b0",
+    "briefSha256": "26a44132144047b84f7962407291fb2c3f6d5818874eb7dda632d78d9ceba927",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "438e103e9a96ff8e1925310a166cfa52fe0e1cd7b9e222afd94dd590fffb0b95",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7917888563049853,
+        "nearestArtKey": "unesco-617",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall square keep paired with a smaller tower",
+            "fortress walls stepping down left",
+            "sheer rocky drop at right"
+        ],
+        "notes": "The higher square keep and lower companion stand above walls descending left, with a sheer exposed cliff at right.",
+        "inputBinding": [
+            "dc8664686301ea631dfcf1ca064451dbb8b5d0213b5017262c40dc28b8dfa89b",
+            "2fc3e678d8d263e1fe5198686ef118d70ebae7464b1fcd9aa06878f538cb27b0",
+            "26a44132144047b84f7962407291fb2c3f6d5818874eb7dda632d78d9ceba927",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "438e103e9a96ff8e1925310a166cfa52fe0e1cd7b9e222afd94dd590fffb0b95",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Early Christian Monuments of Ravenna",
+                    "Historic Centre of Urbino",
+                    "Longobards in Italy. Places of the Power (568-774 A.D.)",
+                    "The system of Italian-style condominio theatres of the 18th and 19th centuries in Central Italy",
+                    "San Marino Historic Centre and Mount Titano"
+                ],
+                "selectedCandidate": "San Marino Historic Centre and Mount Titano",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "San Marino Historic Centre and Mount Titano",
+                "inputBinding": [
+                    "dc8664686301ea631dfcf1ca064451dbb8b5d0213b5017262c40dc28b8dfa89b",
+                    "2fc3e678d8d263e1fe5198686ef118d70ebae7464b1fcd9aa06878f538cb27b0",
+                    "26a44132144047b84f7962407291fb2c3f6d5818874eb7dda632d78d9ceba927",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "438e103e9a96ff8e1925310a166cfa52fe0e1cd7b9e222afd94dd590fffb0b95",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e6b8cbdfd3d14ca5c6f1cd5062df24f3dfe6172149a4679a76325c1cad868795"
+            }
+        ]
+    }
+}

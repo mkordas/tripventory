@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1081",
+    "svgSha256": "75cf8f6546ccce7bdf676abdb2f33ec5c1be416d1427cad6f0109e180729e58a",
+    "placeSha256": "d1e2e42de3311253fa9a1a8f9958c93ec4b74cf0874e2e08d4a3583cbed49749",
+    "briefSha256": "82c657d94ea5abcbe0d86e15477eacfcceca502acd07a301051e6e009b502295",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "475fa909e0ecbbbf8962afbb3c0bb9613dd85d44768836849ed980839a36088d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8442622950819673,
+        "nearestArtKey": "sight-iguazu-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tight river bend around a broad steppe spur",
+            "pale cut bank",
+            "trees on the inner gravel shore"
+        ],
+        "notes": "A tight river loop encloses a broad grassy spur. Trees follow the inner gravel bar across from the exposed pale bank at right.",
+        "inputBinding": [
+            "75cf8f6546ccce7bdf676abdb2f33ec5c1be416d1427cad6f0109e180729e58a",
+            "d1e2e42de3311253fa9a1a8f9958c93ec4b74cf0874e2e08d4a3583cbed49749",
+            "82c657d94ea5abcbe0d86e15477eacfcceca502acd07a301051e6e009b502295",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "475fa909e0ecbbbf8962afbb3c0bb9613dd85d44768836849ed980839a36088d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "slender round-topped stele with a shallow carved face",
+                    "dark sloping slab with a long pale animal engraving",
+                    "broad snow-covered crown with a long right shoulder",
+                    "tight river bend around a broad steppe spur",
+                    "antlered animal in profile on a warm textile field"
+                ],
+                "selectedCandidate": "tight river bend around a broad steppe spur",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "tight river bend around a broad steppe spur",
+                "inputBinding": [
+                    "75cf8f6546ccce7bdf676abdb2f33ec5c1be416d1427cad6f0109e180729e58a",
+                    "d1e2e42de3311253fa9a1a8f9958c93ec4b74cf0874e2e08d4a3583cbed49749",
+                    "82c657d94ea5abcbe0d86e15477eacfcceca502acd07a301051e6e009b502295",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "475fa909e0ecbbbf8962afbb3c0bb9613dd85d44768836849ed980839a36088d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ef141758c5a5efc5c207e69cd2446f7bfa60e9f819bd3d4e741ef373dfb2fced"
+            }
+        ]
+    }
+}

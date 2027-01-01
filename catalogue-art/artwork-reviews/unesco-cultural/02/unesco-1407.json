@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1407",
+    "svgSha256": "48489b5b10fea94c6c59852df77747cdf301440420ad1d6343986f6f72ab5e53",
+    "placeSha256": "12eab867807de80767e8e2977ddc9f738305ed1db04011034117a9837b3cf592",
+    "briefSha256": "4fbe47cda924e31ae4154fb6852e2d0a4b4890c34e0c8dffa8bb4979fd9b9b83",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b83db418cb14f9ae81b1f3dda59dcf0f317d9454ba5a92351395869a6560bca3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8382749326145552,
+        "nearestArtKey": "sight-bund-shanghai",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "round earthen dwellings",
+            "broad conical thatched roofs",
+            "rocky village ground"
+        ],
+        "notes": "Broad conical roofs overhang rounded earth walls, with angular stones scattered along the village foreground.",
+        "inputBinding": [
+            "48489b5b10fea94c6c59852df77747cdf301440420ad1d6343986f6f72ab5e53",
+            "12eab867807de80767e8e2977ddc9f738305ed1db04011034117a9837b3cf592",
+            "4fbe47cda924e31ae4154fb6852e2d0a4b4890c34e0c8dffa8bb4979fd9b9b83",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b83db418cb14f9ae81b1f3dda59dcf0f317d9454ba5a92351395869a6560bca3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired curving stairs above an arched passage",
+                    "balconied riverside houses",
+                    "round earthen dwellings",
+                    "ring of upright laterite pillars",
+                    "pale low shell bank"
+                ],
+                "selectedCandidate": "round earthen dwellings",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "round earthen dwellings",
+                "inputBinding": [
+                    "48489b5b10fea94c6c59852df77747cdf301440420ad1d6343986f6f72ab5e53",
+                    "12eab867807de80767e8e2977ddc9f738305ed1db04011034117a9837b3cf592",
+                    "4fbe47cda924e31ae4154fb6852e2d0a4b4890c34e0c8dffa8bb4979fd9b9b83",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b83db418cb14f9ae81b1f3dda59dcf0f317d9454ba5a92351395869a6560bca3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a4b74c95d122fd3fe6db86cb597bd8bd24504908412406c8e81b9b7e64dc86f6"
+            }
+        ]
+    }
+}

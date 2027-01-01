@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="forest,teal">
+  <g id="backdrop">
+    <path d="M 6 41 L 22 24 L 38 29 L 54 24 L 66 32 L 81 29 L 90 39 L 85 62 L 59 74 L 20 76 Z" class="t-light" />
+    <path d="M 9 32 L 22 28 L 39 30 L 55 38 L 77 32 L 88 40 L 81 54 L 10 50 Z" class="t-mid" />
+  </g>
+  <g id="subject">
+    <path d="M 12 49 L 78 40 L 86 57 L 81 69 L 62 80 L 24 75 L 10 65 Z" class="t-light" />
+    <path d="M 10 57 L 38 53 L 84 50 L 86 57 L 73 60 L 66 64 L 52 65 L 34 63 L 14 65 Z" class="t-paper" />
+    <path d="M 14 64 L 32 63 L 57 68 L 81 65 L 76 72 L 54 74 L 28 68 Z" class="t-a2" />
+    <path d="M 22 38 L 35 29 L 45 25 L 49 14 L 56 10 L 60 12 L 64 11 L 75 22 L 78 31 L 70 43 Z" class="t-shade" />
+    <path d="M 43 33 L 51 17 L 55 15 L 53 25 L 61 17 L 65 30 L 72 33 L 73 39 Z" class="t-light" />
+    <path d="M 8 37 L 12 21 L 19 29 L 23 18 L 29 35 L 34 29 L 41 34 L 44 27 L 49 35 L 54 32 L 60 38 L 69 31 L 73 37 L 79 33 L 86 45 L 82 53 L 45 56 L 12 51 Z" class="t-a1" />
+    <path d="M 11 49 L 19 32 L 19 41 L 25 36 L 30 47 L 35 39 L 39 45 L 44 36 L 48 49 L 58 41 L 62 47 L 69 38 L 72 48 L 78 43 L 84 51 L 72 54 L 45 53 L 23 56 L 10 53 Z" class="t-paper" />
+    <path d="M 9 52 Q 24 55 42 51 L 60 52 L 77 49 L 85 51 Q 67 54 62 56 L 47 55 L 25 58 L 10 56 Z" class="t-ink" />
+    <path d="M 9 63 Q 18 61 39 68 Q 60 76 74 72 L 58 82 L 20 82 Z" class="t-mid" />
+    <path d="M 9 76 L 13 70 L 18 74 L 16 64 L 25 73 L 32 70 L 36 76 L 43 75 L 50 84 L 37 88 L 18 84 Z" class="t-a1" />
+  </g>
+  <g id="detail">
+    <path d="M 25 61 L 39 59 L 52 60 L 40 61 Z M 59 66 L 76 61 L 79 64 Z M 13 66 L 30 64 L 37 67 Z" class="t-a2" />
+    <path d="M 24 37 L 25 29 L 30 39 L 27 39 L 32 49 L 25 45 Z M 49 47 L 52 36 L 55 46 Z M 79 47 L 79 39 L 83 46 Z" class="t-light" />
+    <path d="M 50 15 L 55 11 L 52 20 L 45 25 Z M 60 13 L 68 18 L 70 23 L 63 20 Z M 16 78 L 22 75 L 25 80 Z M 40 70 L 47 68 L 50 71 Z" class="t-ink" />
+    <path d="M 12 29 L 12 37 L 9 35 L 7 41 L 10 40 L 7 47 L 14 44 L 14 50 L 20 47 L 16 40 L 19 41 Z M 31 44 L 35 41 L 34 47 L 38 46 L 33 51 L 30 49 Z M 73 46 L 75 39 L 78 42 L 76 43 L 77 47 Z" class="t-a1" />
+    <path d="M 45 35 L 41 40 L 43 39 L 40 46 L 45 45 L 49 48 L 47 43 L 50 43 Z M 53 45 L 57 39 L 57 42 L 60 46 L 58 46 L 60 49 L 54 48 Z" class="t-foliage" />
+    <path d="M 26 73 L 32 71 L 40 73 L 34 74 Z M 41 76 L 47 73 L 55 75 L 51 77 Z" class="t-light" />
+  </g>
+  <g id="accent">
+    <path d="M 20 82 L 11 69 L 21 74 L 25 66 L 29 79 L 39 73 L 36 83 L 28 86 Z" class="t-foliage" />
+  </g>
+</svg>

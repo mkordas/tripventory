@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-892",
+    "svgSha256": "e10c2d94c310f596f6af21040f8ed53809983a08dbbcec793fd7b284d9249519",
+    "placeSha256": "ad759a4dfb7f67d9a77989f403b84e31db77b24ecf4c49bc72368ff15c1930be",
+    "briefSha256": "05a99ca83de3cbe7b908aa0cff95eebd320ba85a36547d614e4d1a9d0f11d177",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "88b9ceabd97af3447e1debf0a06149a8f99ca507895feb2da2136a06869b272a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8480392156862745,
+        "nearestArtKey": "unesco-546",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "crooked summit of Monte Pascoal with a steep step on the left",
+            "low Atlantic forest canopy",
+            "narrow pale shoreline with palms"
+        ],
+        "notes": "The peak has a sudden steep rise on the left and a longer broken right slope above low forest, palms and a pale beach strip.",
+        "inputBinding": [
+            "e10c2d94c310f596f6af21040f8ed53809983a08dbbcec793fd7b284d9249519",
+            "ad759a4dfb7f67d9a77989f403b84e31db77b24ecf4c49bc72368ff15c1930be",
+            "05a99ca83de3cbe7b908aa0cff95eebd320ba85a36547d614e4d1a9d0f11d177",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "88b9ceabd97af3447e1debf0a06149a8f99ca507895feb2da2136a06869b272a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "ragged tapering daylight opening at Timimina",
+                    "tall irregular limestone opening",
+                    "giant anteater with long snout and sweeping bushy tail",
+                    "two steep Morros Dois Irmãos offshore",
+                    "crooked summit of Monte Pascoal with a steep step on the left"
+                ],
+                "selectedCandidate": "crooked summit of Monte Pascoal with a steep step on the left",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "crooked summit of Monte Pascoal with a steep step on the left",
+                "inputBinding": [
+                    "e10c2d94c310f596f6af21040f8ed53809983a08dbbcec793fd7b284d9249519",
+                    "ad759a4dfb7f67d9a77989f403b84e31db77b24ecf4c49bc72368ff15c1930be",
+                    "05a99ca83de3cbe7b908aa0cff95eebd320ba85a36547d614e4d1a9d0f11d177",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "88b9ceabd97af3447e1debf0a06149a8f99ca507895feb2da2136a06869b272a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4ba69e9a5f50d45703c5a3f66e961910f693b61aff0885ff50a376b19ede2971"
+            }
+        ]
+    }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1622",
+  "placeSha256": "90b070b83569a7d1071372e2d365f77b31693430c0e174d1c94918641687d238",
+  "briefSha256": "c2d0708292a109230c76b5b921198473431ec04d874ddfd3d88e4b32d381fec4",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hittite_lions%2C_Arslantepe_01.jpg",
+      "title": "Hittite lions, Arslantepe 01.jpg",
+      "author": "Zeynel Cebeci",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hittite lions, Arslantepe 01.jpg — Zeynel Cebeci, CC BY-SA 4.0",
+      "features": [
+        "blocky stone lion with projecting muzzle and paired forepaws",
+        "spiral curls across the shoulder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arslantepe_Ruins%2C_Malatya_05.jpg",
+      "title": "Arslantepe Ruins, Malatya 05.jpg",
+      "author": "Zeynel Cebeci",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Arslantepe Ruins, Malatya 05.jpg — Zeynel Cebeci, CC BY-SA 4.0",
+      "features": [
+        "low excavated walls on dry ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

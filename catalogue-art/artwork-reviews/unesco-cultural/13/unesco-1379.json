@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1379",
+    "svgSha256": "ad919aeaa13f9e142edde0adffaab2f2cdb8356986ce3ea44c3b4a60244d62b5",
+    "placeSha256": "46fc75cac097a3b47937388f4b82bc40325624b4949c654e391873d2f0fa18b7",
+    "briefSha256": "4c33bbcc4e019d5647828d8c876097306dacef23c53b1d1587aad98c294f1cc4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "26ab7ecf658a124083f4c44e2a5d262f9eff326b080a775ca405b092a0595c87",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.839622641509434,
+        "nearestArtKey": "unesco-244",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "gilded proscenium with a high central cartouche",
+            "gathered red swags above the stage",
+            "three curving tiers of boxes"
+        ],
+        "notes": "A high central cartouche crowns the golden proscenium. Gathered red swags and side curtains frame the deep stage with three tiers of boxes angling forward on each side.",
+        "inputBinding": [
+            "ad919aeaa13f9e142edde0adffaab2f2cdb8356986ce3ea44c3b4a60244d62b5",
+            "46fc75cac097a3b47937388f4b82bc40325624b4949c654e391873d2f0fa18b7",
+            "4c33bbcc4e019d5647828d8c876097306dacef23c53b1d1587aad98c294f1cc4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "26ab7ecf658a124083f4c44e2a5d262f9eff326b080a775ca405b092a0595c87",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Margravial Opera House Bayreuth",
+                    "Classical Weimar",
+                    "Town of Bamberg",
+                    "Würzburg Residence with the Court Gardens and Residence Square",
+                    "Old town of Regensburg with Stadtamhof"
+                ],
+                "selectedCandidate": "Margravial Opera House Bayreuth",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Margravial Opera House Bayreuth",
+                "inputBinding": [
+                    "ad919aeaa13f9e142edde0adffaab2f2cdb8356986ce3ea44c3b4a60244d62b5",
+                    "46fc75cac097a3b47937388f4b82bc40325624b4949c654e391873d2f0fa18b7",
+                    "4c33bbcc4e019d5647828d8c876097306dacef23c53b1d1587aad98c294f1cc4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "26ab7ecf658a124083f4c44e2a5d262f9eff326b080a775ca405b092a0595c87",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d33259ec7411138be314d048b616044ada0b423817aeb530beeb2635fad058c7"
+            }
+        ]
+    }
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-530",
+  "placeSha256": "bbc588e1c03508eb7da3214e825ba3432af7c628102f0421af4847dc533816f2",
+  "briefSha256": "300470da2fab5515c1d51db7b1ebd4c5b04b3548f8327169a516e31e38504cf6",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Terrace_of_the_Lions_03.jpg",
+      "title": "Terrace of the Lions 03.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Terrace of the Lions 03.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "file of pale lions leaning forward on straight forelegs",
+        "individual low masonry plinths",
+        "long tapering backs rising to open mouths"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%22Geburtsort_der_G%C3%B6tter%22_-_Delos.jpg",
+      "title": "\"Geburtsort der Götter\" - Delos.jpg",
+      "author": "Holger Uwe Schmitt",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "\"Geburtsort der Götter\" - Delos.jpg — Holger Uwe Schmitt, CC BY-SA 4.0",
+      "features": [
+        "file of pale lions leaning forward on straight forelegs",
+        "individual low masonry plinths",
+        "long tapering backs rising to open mouths"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1970-9-17_Delos_-_Leeuwen_foto_1.jpg",
+      "title": "1970-9-17 Delos - Leeuwen foto 1.jpg",
+      "author": "Guus Gorter",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1970-9-17 Delos - Leeuwen foto 1.jpg — Guus Gorter, CC BY-SA 4.0",
+      "features": [
+        "file of pale lions leaning forward on straight forelegs",
+        "individual low masonry plinths"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

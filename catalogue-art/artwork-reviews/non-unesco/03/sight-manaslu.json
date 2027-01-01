@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-manaslu",
+    "svgSha256": "e8a4b24ba59169fa5ff42cd0284e0eba5111f47adc8c60f5dc9f1b0f8e08c4f5",
+    "placeSha256": "45aaebced3ea04fd16545c5194394bdc582727e571115f22071a8fb5bbeec069",
+    "briefSha256": "ccea80e602daa21683b5b1162b82728d4ac29378487e30378cf87055c2556855",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "da53b33d7276958617e0e8527fd83d3e214bf5d5c7259ba6cdceb9f996b171ac",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/himal3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7617647058823529,
+        "nearestArtKey": "sight-okinawa",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "paired upper points with the right one higher",
+            "short notch between the summits",
+            "warm morning light over a dark foreground ridge"
+        ],
+        "notes": "A short saddle separates a broader left point from the higher sharp right point. Orange morning light covers both above a dark foreground ridge, matching the Samagaon profile.",
+        "inputBinding": [
+            "e8a4b24ba59169fa5ff42cd0284e0eba5111f47adc8c60f5dc9f1b0f8e08c4f5",
+            "45aaebced3ea04fd16545c5194394bdc582727e571115f22071a8fb5bbeec069",
+            "ccea80e602daa21683b5b1162b82728d4ac29378487e30378cf87055c2556855",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "da53b33d7276958617e0e8527fd83d3e214bf5d5c7259ba6cdceb9f996b171ac",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dhaulagiri I",
+                    "Mount Everest",
+                    "Annapurna I",
+                    "Cho Oyu",
+                    "Manaslu"
+                ],
+                "selectedCandidate": "Manaslu",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Manaslu",
+                "inputBinding": [
+                    "e8a4b24ba59169fa5ff42cd0284e0eba5111f47adc8c60f5dc9f1b0f8e08c4f5",
+                    "45aaebced3ea04fd16545c5194394bdc582727e571115f22071a8fb5bbeec069",
+                    "ccea80e602daa21683b5b1162b82728d4ac29378487e30378cf87055c2556855",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "da53b33d7276958617e0e8527fd83d3e214bf5d5c7259ba6cdceb9f996b171ac",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "78adec8c06814681f8afdd9b7019f52ac7addda93f183d365adb1cf16b10d58e"
+            }
+        ]
+    }
+}

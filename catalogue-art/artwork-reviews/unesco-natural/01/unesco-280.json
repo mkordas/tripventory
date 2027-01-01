@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-280",
+    "svgSha256": "43e60a51af807f97dde7462d10d5f9901cffcf96f51498f0e7fbb66f2044a490",
+    "placeSha256": "bdaf757c1c88dfab5d120a349ee728a1fe444e70ad8b0b9647d175617544838b",
+    "briefSha256": "51f3612e65feb8ad4c9ebcfdda098b491cc90d7736e8996008a0d39dc09c375a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8f0e46370f21863f4bcd1af02e41693b0040becfbc51d82c7beae91f9103aac0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6856540084388185,
+        "nearestArtKey": "sight-notre-dame-paris",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "bonobo with one long arm reaching sideways to a trunk",
+            "parted hair framing the face",
+            "other arm folded across bent legs"
+        ],
+        "notes": "A central notch separates the hair framing the face. One arm extends to the trunk while the other folds across bent legs.",
+        "inputBinding": [
+            "43e60a51af807f97dde7462d10d5f9901cffcf96f51498f0e7fbb66f2044a490",
+            "bdaf757c1c88dfab5d120a349ee728a1fe444e70ad8b0b9647d175617544838b",
+            "51f3612e65feb8ad4c9ebcfdda098b491cc90d7736e8996008a0d39dc09c375a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8f0e46370f21863f4bcd1af02e41693b0040becfbc51d82c7beae91f9103aac0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "bonobo with one long arm reaching sideways to a trunk",
+                    "mountain gorilla face",
+                    "striped hindquarters and upper legs",
+                    "long upright neck ending in paired ossicones",
+                    "high crown and heavy brow"
+                ],
+                "selectedCandidate": "bonobo with one long arm reaching sideways to a trunk",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "bonobo with one long arm reaching sideways to a trunk",
+                "inputBinding": [
+                    "43e60a51af807f97dde7462d10d5f9901cffcf96f51498f0e7fbb66f2044a490",
+                    "bdaf757c1c88dfab5d120a349ee728a1fe444e70ad8b0b9647d175617544838b",
+                    "51f3612e65feb8ad4c9ebcfdda098b491cc90d7736e8996008a0d39dc09c375a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8f0e46370f21863f4bcd1af02e41693b0040becfbc51d82c7beae91f9103aac0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9a67ed73a6e34cc64ba75a9c148c365373b9763a6a601f796e015dccc5b0de9c"
+            }
+        ]
+    }
+}

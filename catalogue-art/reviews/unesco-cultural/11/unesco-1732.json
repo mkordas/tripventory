@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1732",
+  "placeSha256": "56db77f0dd509fb6510652dd4a97caa8826d812cf8d278ed0352d643d63e713c",
+  "briefSha256": "149943b35bfc075099787ec7b6f46b078894e3adde44ef238e30bb885993c58d",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1732-004",
+    "rationale": "Hoa Yen Pagoda relic cluster (1732-004) — A pale support carries the sweeping corner of the wooden pagoda on Yên Tử."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hoa_Y%C3%AAn.JPG",
+      "title": "Hoa Yên.JPG",
+      "author": "Liftold",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hoa Yên.JPG — Liftold, CC BY-SA 3.0",
+      "features": [
+        "upturned tiled roof corner above a pale stone post",
+        "timber panels under deep eaves",
+        "trees above the roof"
+      ],
+      "representativeComponent": "Hoa Yen Pagoda relic cluster (1732-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1732-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:C%C3%A2y_%C4%91%E1%BA%A1i_c%E1%BB%95.jpg",
+      "title": "Cây đại cổ.jpg",
+      "author": "Bùi Thụy Đào Nguyên",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cây đại cổ.jpg — Bùi Thụy Đào Nguyên, CC BY-SA 3.0",
+      "features": [
+        "trees above the roof"
+      ],
+      "representativeComponent": "Hoa Yen Pagoda relic cluster (1732-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1732-004"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-417",
+    "svgSha256": "c0250183871a6e302b3b120b3e0e15e53e2f112255a7ce0b217aa26f393ce2d2",
+    "placeSha256": "f50f221817e9c9cf4a4ecc03f18156d5790361c4f8b1dc3ed692dba03beba334",
+    "briefSha256": "664ea3cbd9cd66d374e4fe3742307e725aeb308f49c3f0ee109d66197c2324c6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ce7af9f5a9fc23258fa114c1d62889382b183b89f5305e8791a32f0e7c99be33",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8233830845771144,
+        "nearestArtKey": "unesco-138",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "angular bastion walls above tightly packed white houses",
+            "square cathedral tower on the crest",
+            "harbour water below"
+        ],
+        "notes": "Angular ochre bastion walls turn beneath the square hilltop bell tower. Tightly clustered white houses descend to blue harbour water.",
+        "inputBinding": [
+            "c0250183871a6e302b3b120b3e0e15e53e2f112255a7ce0b217aa26f393ce2d2",
+            "f50f221817e9c9cf4a4ecc03f18156d5790361c4f8b1dc3ed692dba03beba334",
+            "664ea3cbd9cd66d374e4fe3742307e725aeb308f49c3f0ee109d66197c2324c6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ce7af9f5a9fc23258fa114c1d62889382b183b89f5305e8791a32f0e7c99be33",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "dense date palm groves",
+                    "angular bastion walls above tightly packed white houses",
+                    "helical stone shafts branching directly into vault ribs",
+                    "cultivated terraces with exposed stone risers",
+                    "rock shelter panel with documented red painted motif"
+                ],
+                "selectedCandidate": "angular bastion walls above tightly packed white houses",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "angular bastion walls above tightly packed white houses",
+                "inputBinding": [
+                    "c0250183871a6e302b3b120b3e0e15e53e2f112255a7ce0b217aa26f393ce2d2",
+                    "f50f221817e9c9cf4a4ecc03f18156d5790361c4f8b1dc3ed692dba03beba334",
+                    "664ea3cbd9cd66d374e4fe3742307e725aeb308f49c3f0ee109d66197c2324c6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ce7af9f5a9fc23258fa114c1d62889382b183b89f5305e8791a32f0e7c99be33",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e32653f9cf2b031e7ca4431e887ade6d3031b7cc03c4a648482288bda934c0ed"
+            }
+        ]
+    }
+}

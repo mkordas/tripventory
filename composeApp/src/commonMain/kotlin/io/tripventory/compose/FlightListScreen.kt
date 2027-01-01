@@ -22,6 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
@@ -100,7 +101,7 @@ internal fun flightHistoryNoticeKey(availability: FlightHistoryAvailability): St
 @Composable
 internal fun FlightHistoryHeader(
     flights: List<SavedFlightOption>,
-    availability: FlightHistoryAvailability,
+    availabilityState: State<FlightHistoryAvailability>,
     editing: Boolean,
     toolsOpen: Boolean,
     strings: UiStrings,
@@ -113,6 +114,13 @@ internal fun FlightHistoryHeader(
     onToolsFocusAttached: (Boolean) -> Unit,
     onPreview: (() -> Unit)? = null,
 ) {
+    // Observe the canonical state inside this lazy item's composition. Do not rely on
+    // an ancestor's captured enum being replaced when the displayed rows are unchanged.
+    val availability by availabilityState
+    DisposableEffect(availability) {
+        if (platformIsDevEnvironment()) println("TV_HISTORY_STAGE UI_HEADER_" + availability.name)
+        onDispose {}
+    }
     val notifyToolsFocus by rememberUpdatedState(onToolsFocusAttached)
     DisposableEffect(toolsFocusRequester) {
         notifyToolsFocus(true)

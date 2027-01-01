@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-934",
+    "svgSha256": "4639f968256b64d18f0b78f360d4b767ca90de9dc48551e757b1ca76236da00c",
+    "placeSha256": "fb765a9ba85c0790e6e55a3fe8ba0d37360f128a503dd9dede61ea991e2d50db",
+    "briefSha256": "c055cca4ca64f3ec1c465818175863be85175565c20ea2df6fc1cfaad753d0d8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6b19ee9d2c6d6bc2b9401cc22165c10d98e9f33a104abad4a79edbac6544dd7d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6209150326797386,
+        "nearestArtKey": "unesco-1113",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "old laurel with a broad fan of low twisting branches",
+            "short mossy trunk flaring into roots",
+            "fog across open ground"
+        ],
+        "notes": "A short mossy trunk spreads into exposed roots below a wide fan of twisting low limbs. Grey fog bands cross the clearing behind it.",
+        "inputBinding": [
+            "4639f968256b64d18f0b78f360d4b767ca90de9dc48551e757b1ca76236da00c",
+            "fb765a9ba85c0790e6e55a3fe8ba0d37360f128a503dd9dede61ea991e2d50db",
+            "c055cca4ca64f3ec1c465818175863be85175565c20ea2df6fc1cfaad753d0d8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6b19ee9d2c6d6bc2b9401cc22165c10d98e9f33a104abad4a79edbac6544dd7d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5f7beacb24a4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dorset and East Devon Coast",
+                    "Chaîne des Puys - Limagne fault tectonic arena",
+                    "Garajonay National Park",
+                    "Doñana National Park",
+                    "Laurisilva of Madeira"
+                ],
+                "selectedCandidate": "Garajonay National Park",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Laurisilva of Madeira",
+                "inputBinding": [
+                    "ded8d78f10b92b4aac6a39c22a955000e11ea31e7b716cd745ae420c6f7fe9b2",
+                    "fb765a9ba85c0790e6e55a3fe8ba0d37360f128a503dd9dede61ea991e2d50db",
+                    "1bb58bba8048520e0cc5119fcbcabadcec600e2494b8f10cd97f3b6218e7ad08",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6fedcef8146fdb49e091d8fb6e907237a50af8d855903e61f22fd2d57ac2ee8f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d13a211d875caf81c36767b29dae4e2d6171501aac8e1b2e1455a1197e9144f7"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Iberian lynx with tall ear tufts and flared cheek ruffs",
+                    "green volcanic cone with a deep round summit crater",
+                    "twisting moss-clad trunks arching across a path",
+                    "old laurel with a broad fan of low twisting branches",
+                    "irregular limestone arch reaching into the sea"
+                ],
+                "selectedCandidate": "old laurel with a broad fan of low twisting branches",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31b",
+                "testId": "g4-5f7beacb24a4",
+                "expectedAnswer": "old laurel with a broad fan of low twisting branches",
+                "inputBinding": [
+                    "4639f968256b64d18f0b78f360d4b767ca90de9dc48551e757b1ca76236da00c",
+                    "fb765a9ba85c0790e6e55a3fe8ba0d37360f128a503dd9dede61ea991e2d50db",
+                    "c055cca4ca64f3ec1c465818175863be85175565c20ea2df6fc1cfaad753d0d8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6b19ee9d2c6d6bc2b9401cc22165c10d98e9f33a104abad4a79edbac6544dd7d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d9e4b5935796c8f0784172c07b5d02ad3a93353856966b55637adcd767edaffb"
+            }
+        ]
+    }
+}

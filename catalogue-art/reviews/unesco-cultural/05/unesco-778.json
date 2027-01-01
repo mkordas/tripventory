@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-778",
+  "placeSha256": "ee98160c9d5d74ad7bd1a65e4e27e6abef8d8228ed899c586fcabe008212ee6d",
+  "briefSha256": "301f91f1219a5fcd0306c0135d28a88b5a1d43ec35c33f9af7245f3d522321a9",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:In_the_Fog-_Lushan_Mountain_-_panoramio.jpg",
+      "title": "In the Fog- Lushan Mountain - panoramio.jpg",
+      "author": "Raki_Man",
+      "licence": "CC BY 3.0",
+      "attribution": "In the Fog- Lushan Mountain - panoramio.jpg — Raki_Man, CC BY 3.0",
+      "features": [
+        "blunt wooded cliff above a deep cleft",
+        "mist curling across the gap",
+        "steep nearer forested shoulder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E5%BA%90%E5%B1%B1%E6%99%AF%E5%8C%BA_%E4%B8%89%E5%8F%A0%E6%B3%89%E9%99%84%E8%BF%91%E5%B1%B1%E6%99%AF_02.jpg",
+      "title": "庐山景区 三叠泉附近山景 02.jpg",
+      "author": "Liuxingy",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "庐山景区 三叠泉附近山景 02.jpg — Liuxingy, CC BY-SA 4.0",
+      "features": [
+        "blunt wooded cliff above a deep cleft",
+        "steep nearer forested shoulder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E5%BA%90%E5%B1%B1%E5%90%AB%E9%84%B1%E5%8F%A3%E4%BA%91%E6%B5%B7.jpg",
+      "title": "庐山含鄱口云海.jpg",
+      "author": "Wangcheni97",
+      "licence": "CC0 1.0",
+      "attribution": "庐山含鄱口云海.jpg — Wangcheni97, CC0 1.0",
+      "features": [
+        "mist curling across the gap"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

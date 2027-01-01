@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1496",
+    "svgSha256": "2aec189e2dc432302448b0d46f408d33795766194d382b0f38985aa14d5f51e6",
+    "placeSha256": "05ec61807bbed1e558056e709b8e8b58fb56f51b780b6586ac021c4a41276ff9",
+    "briefSha256": "80dbc1b3d81b395043919de1c902816bdae604e5ba4d87d075b880ed4b45e1b4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "31c7d07f1f060e9376a44c159162174d1fc2f687279549565a2cd314f29d9b2f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8393234672304439,
+        "nearestArtKey": "unesco-901",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stacked cantilevers of Fallingwater beside a tall stone chimney",
+            "cascade over a rock shelf",
+            "wooded slope"
+        ],
+        "notes": "Fallingwater’s pale slabs step out from a tall coursed chimney above two shelf cascades. Dense foliage climbs the left bank.",
+        "inputBinding": [
+            "2aec189e2dc432302448b0d46f408d33795766194d382b0f38985aa14d5f51e6",
+            "05ec61807bbed1e558056e709b8e8b58fb56f51b780b6586ac021c4a41276ff9",
+            "80dbc1b3d81b395043919de1c902816bdae604e5ba4d87d075b880ed4b45e1b4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "31c7d07f1f060e9376a44c159162174d1fc2f687279549565a2cd314f29d9b2f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stacked cantilevers of Fallingwater beside a tall stone chimney",
+                    "octagonal bank joined to a smaller circular bank",
+                    "four carved presidential faces in granite",
+                    "six concentric C-shaped earthen ridges",
+                    "flat summit set back above a broad lower terrace"
+                ],
+                "selectedCandidate": "stacked cantilevers of Fallingwater beside a tall stone chimney",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "stacked cantilevers of Fallingwater beside a tall stone chimney",
+                "inputBinding": [
+                    "2aec189e2dc432302448b0d46f408d33795766194d382b0f38985aa14d5f51e6",
+                    "05ec61807bbed1e558056e709b8e8b58fb56f51b780b6586ac021c4a41276ff9",
+                    "80dbc1b3d81b395043919de1c902816bdae604e5ba4d87d075b880ed4b45e1b4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "31c7d07f1f060e9376a44c159162174d1fc2f687279549565a2cd314f29d9b2f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0fc689dc462f2a208450e788f6dbdcc0e207437fc11fc5f788415b8ce8e71f98"
+            }
+        ]
+    }
+}

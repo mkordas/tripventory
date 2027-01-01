@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-kenya",
+    "svgSha256": "e310ca4917b463de2b23fcbeffd82ba21327bdfa5e3100a2777581649fa34bb4",
+    "placeSha256": "9c961dbbbbf987791c1404d5a9c7d770c39f40b9eb1a1962da0c684c0e378a75",
+    "briefSha256": "7a3abb06146cbc4d90c99ea3da9fbd26997965fc09521bc1ea264a41d059eaea",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5d2011981fdd2cff2a32a296a3d3a6979dfa8fa9e2daf332be4d635b855d9ea8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8192771084337349,
+        "nearestArtKey": "unesco-853",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "unequal twin summit towers",
+            "deep ribbed rock walls",
+            "snow in high gullies"
+        ],
+        "notes": "The taller left summit and lower right tower are divided by a notch. Deeply ridged walls carry pale snow strips in high gullies.",
+        "inputBinding": [
+            "e310ca4917b463de2b23fcbeffd82ba21327bdfa5e3100a2777581649fa34bb4",
+            "9c961dbbbbf987791c1404d5a9c7d770c39f40b9eb1a1962da0c684c0e378a75",
+            "7a3abb06146cbc4d90c99ea3da9fbd26997965fc09521bc1ea264a41d059eaea",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5d2011981fdd2cff2a32a296a3d3a6979dfa8fa9e2daf332be4d635b855d9ea8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wide flat summit",
+                    "small gabled stone chapel",
+                    "jagged limestone crest",
+                    "two rounded snow-covered summits",
+                    "unequal twin summit towers"
+                ],
+                "selectedCandidate": "unequal twin summit towers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "unequal twin summit towers",
+                "inputBinding": [
+                    "e310ca4917b463de2b23fcbeffd82ba21327bdfa5e3100a2777581649fa34bb4",
+                    "9c961dbbbbf987791c1404d5a9c7d770c39f40b9eb1a1962da0c684c0e378a75",
+                    "7a3abb06146cbc4d90c99ea3da9fbd26997965fc09521bc1ea264a41d059eaea",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5d2011981fdd2cff2a32a296a3d3a6979dfa8fa9e2daf332be4d635b855d9ea8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "023ddd8b6f29f411f23db8098d8b5bff64652fce6afb2412794ad0e63b59c8f5"
+            }
+        ]
+    }
+}

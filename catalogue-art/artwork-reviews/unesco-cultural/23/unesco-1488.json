@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1488",
+    "svgSha256": "3db952d9803b1db48b9ed410f6b630d8f773a6287ab1f0b71b57c1b5e722e9d6",
+    "placeSha256": "8aa7d8ad3824fdb011709fd0a185aadd3832697aea83faef27948619a4a4adbc",
+    "briefSha256": "b0564420cbdfcd033ec121d307cb956cdd0a042378497b00b696fb462cc441f5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "729ca286a331327a38a6efeafb0534fa1c281b75cfd247ffeeba1a81be7d6b2a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8275,
+        "nearestArtKey": "unesco-912",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired rounded basalt towers flanking a low recessed gate",
+            "square crenellations",
+            "thin vertical arrow slits"
+        ],
+        "notes": "Two curved dark stone drums enclose a recessed low arch. Square battlements and thin vertical slits are clear on the nearer right tower.",
+        "inputBinding": [
+            "3db952d9803b1db48b9ed410f6b630d8f773a6287ab1f0b71b57c1b5e722e9d6",
+            "8aa7d8ad3824fdb011709fd0a185aadd3832697aea83faef27948619a4a4adbc",
+            "b0564420cbdfcd033ec121d307cb956cdd0a042378497b00b696fb462cc441f5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "729ca286a331327a38a6efeafb0534fa1c281b75cfd247ffeeba1a81be7d6b2a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Göbekli Tepe",
+                    "Arslantepe Mound",
+                    "Diyarbakır Fortress and Hevsel Gardens Cultural Landscape",
+                    "Great Mosque and Hospital of Divriği",
+                    "Nemrut Dağ"
+                ],
+                "selectedCandidate": "Diyarbakır Fortress and Hevsel Gardens Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Diyarbakır Fortress and Hevsel Gardens Cultural Landscape",
+                "inputBinding": [
+                    "3db952d9803b1db48b9ed410f6b630d8f773a6287ab1f0b71b57c1b5e722e9d6",
+                    "8aa7d8ad3824fdb011709fd0a185aadd3832697aea83faef27948619a4a4adbc",
+                    "b0564420cbdfcd033ec121d307cb956cdd0a042378497b00b696fb462cc441f5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "729ca286a331327a38a6efeafb0534fa1c281b75cfd247ffeeba1a81be7d6b2a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ddff9ffb281e2d04908b091bd1f87a4b98df0e35d463becdcc4f32583df09d7d"
+            }
+        ]
+    }
+}

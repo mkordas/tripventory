@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-532",
+  "placeSha256": "957f0fc521b3e6b30fb28a315210afd28260e765162427635fc4bccc2f29640c",
+  "briefSha256": "753156ab0534580afc28f68f0c2e77b38d0bb5bcf57bf3d3eef379760cb94a0e",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schloss_Sanssouci_2014.jpg",
+      "title": "Schloss Sanssouci 2014.jpg",
+      "author": "ernstol",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Schloss Sanssouci 2014.jpg — ernstol, CC BY-SA 3.0",
+      "features": [
+        "low domed oval pavilion between long wings",
+        "straight central stair widening towards the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Reflection_of_Sanssouci_Palace.jpg",
+      "title": "Reflection of Sanssouci Palace.jpg",
+      "author": "Yuropoulos",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Reflection of Sanssouci Palace.jpg — Yuropoulos, CC BY-SA 4.0",
+      "features": [
+        "low domed oval pavilion between long wings",
+        "six tiers of vineyard walls",
+        "straight central stair widening towards the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Sanssouci_%28view_from_the_south%29.jpg",
+      "title": "Aerial image of Sanssouci (view from the south).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of Sanssouci (view from the south).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "six tiers of vineyard walls",
+        "straight central stair widening towards the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

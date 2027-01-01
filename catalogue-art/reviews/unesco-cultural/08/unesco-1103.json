@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1103",
+  "placeSha256": "ad6471bf868bf28c611ead4b92c58b404e8769d497ccea26ac1dd6c77899b476",
+  "briefSha256": "eb3a0b5f2ba1f20e60d78b95df524f4e7c282e2579c496a3da2ed939756d11d1",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Khoja_Ahmed_Yasawi%2C_Turkestan_2007.jpg",
+      "title": "Mausoleum of Khoja Ahmed Yasawi, Turkestan 2007.jpg",
+      "author": "Xhancock at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Mausoleum of Khoja Ahmed Yasawi, Turkestan 2007.jpg — Xhancock at English Wikipedia, Public Domain",
+      "features": [
+        "deep pointed portal between thick round towers",
+        "turquoise dome over a long tiled flank",
+        "smaller ribbed dome behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%83%D0%B7%D0%BE%D0%BB%D0%B5%D1%98_%D0%A5%D0%BE%D0%B4%D0%B6%D0%B5_%D0%90%D1%85%D0%BC%D0%B5%D0%B4%D0%B0_%D0%88%D0%B0%D1%81%D0%B0%D0%B2%D0%B8%D1%98%D0%B0_%28%D0%B3%D1%80%D0%B0%D0%B4_%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD%2C_%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD%29.jpg",
+      "title": "Маузолеј Ходже Ахмеда Јасавија (град Туркестан, Казахстан).jpg",
+      "author": "Petar Milošević",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Маузолеј Ходже Ахмеда Јасавија (град Туркестан, Казахстан).jpg — Petar Milošević, CC BY-SA 3.0",
+      "features": [
+        "deep pointed portal between thick round towers",
+        "turquoise dome over a long tiled flank",
+        "smaller ribbed dome behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Khoja_Ahmed_Yasavi_in_Turkestan%2C_Kazakhstan.jpg",
+      "title": "Mausoleum of Khoja Ahmed Yasavi in Turkestan, Kazakhstan.jpg",
+      "author": "Petar Milošević",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mausoleum of Khoja Ahmed Yasavi in Turkestan, Kazakhstan.jpg — Petar Milošević, CC BY-SA 4.0",
+      "features": [
+        "deep pointed portal between thick round towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

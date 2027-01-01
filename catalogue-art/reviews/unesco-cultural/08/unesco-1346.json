@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1346",
+  "placeSha256": "aa9c1d10954a9ccb8c283d14a14af3e81815b7c9fb910b18b0bf79891aecb607",
+  "briefSha256": "aa5c13888ca467ea8e9ea4d9da757a52a56a6cd449305a18d8ad5a0287901bad",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1346-001",
+    "rationale": "Center (1346-001), Mozaffariyeh — Skylights pick out successive brick bays over the carpet market in central Tabriz."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mozaffariyeh%2C_Grand_Bazzar_of_Tabriz%2C_IRAN.jpg",
+      "title": "Mozaffariyeh, Grand Bazzar of Tabriz, IRAN.jpg",
+      "author": "Navid Alizadeh Sadighi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mozaffariyeh, Grand Bazzar of Tabriz, IRAN.jpg — Navid Alizadeh Sadighi, CC BY-SA 4.0",
+      "features": [
+        "receding pointed brick vaults",
+        "two levels of shopfronts",
+        "high daylight openings"
+      ],
+      "representativeComponent": "Center (1346-001), Mozaffariyeh",
+      "componentScope": "COMPONENT",
+      "componentRef": "1346-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mozzaffariyeh_2.jpg",
+      "title": "Mozzaffariyeh 2.jpg",
+      "author": "F4fluids",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mozzaffariyeh 2.jpg — F4fluids, CC BY-SA 3.0",
+      "features": [
+        "receding pointed brick vaults",
+        "two levels of shopfronts",
+        "high daylight openings"
+      ],
+      "representativeComponent": "Center (1346-001), Mozaffariyeh",
+      "componentScope": "COMPONENT",
+      "componentRef": "1346-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ceiling_of_Mozaffariyeh%2C_Grand_Bazzar_of_Tabriz%2C_IRAN.jpg",
+      "title": "Ceiling of Mozaffariyeh, Grand Bazzar of Tabriz, IRAN.jpg",
+      "author": "Navid Alizadeh Sadighi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ceiling of Mozaffariyeh, Grand Bazzar of Tabriz, IRAN.jpg — Navid Alizadeh Sadighi, CC BY-SA 4.0",
+      "features": [
+        "receding pointed brick vaults",
+        "high daylight openings"
+      ],
+      "representativeComponent": "Center (1346-001), Mozaffariyeh",
+      "componentScope": "COMPONENT",
+      "componentRef": "1346-001"
+    }
+  ]
+}

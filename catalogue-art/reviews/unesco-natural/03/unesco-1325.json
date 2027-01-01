@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1325",
+  "placeSha256": "23a75cdded51feb9a34bf7f5eb38325a655ccf1a4c3db565b1e77d9d6c2e4c91",
+  "briefSha256": "663efda18c156322368bd6a440cd0cafdf040b9638a470ad6e003f811e735a03",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A_healthy_coral_reef_has_predators%2C_including_this_Vampire_snapper%2C_in_the_Phoenix_Islands_Protected_Area.jpg",
+      "title": "A healthy coral reef has predators, including this Vampire snapper, in the Phoenix Islands Protected Area.jpg",
+      "author": "Randidawn",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "A healthy coral reef has predators, including this Vampire snapper, in the Phoenix Islands Protected Area.jpg — Randidawn, CC BY-SA 4.0",
+      "features": [
+        "vampire snapper with reddish forked tail",
+        "fine stripes tapering toward a yellow cheek",
+        "branching coral below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rotjan_-_Kanton_Day_1_%28187%29.JPG",
+      "title": "Rotjan - Kanton Day 1 (187).JPG",
+      "author": "Randi Rotjan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rotjan - Kanton Day 1 (187).JPG — Randi Rotjan, CC BY-SA 3.0",
+      "features": [
+        "branching coral below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

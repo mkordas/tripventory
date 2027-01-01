@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1438",
+    "svgSha256": "b04dc40cfe3612e9ddd85749e5ea744ea58e93efd18c4871ee18855cbfd24916",
+    "placeSha256": "010ebbe580942587fd32d15b1ace55dcdc6b5778c8ca0a7ce619d6d20e012fe9",
+    "briefSha256": "4c4d2af796c46a8d319d1acbd4b43ff29e596df2a4b11b8a82ba596e401218a7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3b522921ebb0e3d90a16a8a70281c769a0cfb160d2978e23b9289188bc196ef7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8089005235602095,
+        "nearestArtKey": "unesco-1407",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curving river between steep green karst towers",
+            "narrow rice plots beside the water"
+        ],
+        "notes": "The river bends between a rounded green karst tower and a lower spur. Narrow divided rice plots line both banks in the high view.",
+        "inputBinding": [
+            "b04dc40cfe3612e9ddd85749e5ea744ea58e93efd18c4871ee18855cbfd24916",
+            "010ebbe580942587fd32d15b1ace55dcdc6b5778c8ca0a7ce619d6d20e012fe9",
+            "4c4d2af796c46a8d319d1acbd4b43ff29e596df2a4b11b8a82ba596e401218a7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3b522921ebb0e3d90a16a8a70281c769a0cfb160d2978e23b9289188bc196ef7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep vegetated limestone karst pillars",
+                    "upturned tiled roof corner above a pale stone post",
+                    "three round passages under a low flat parapet",
+                    "long stone base with five arched passages",
+                    "curving river between steep green karst towers"
+                ],
+                "selectedCandidate": "curving river between steep green karst towers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "curving river between steep green karst towers",
+                "inputBinding": [
+                    "b04dc40cfe3612e9ddd85749e5ea744ea58e93efd18c4871ee18855cbfd24916",
+                    "010ebbe580942587fd32d15b1ace55dcdc6b5778c8ca0a7ce619d6d20e012fe9",
+                    "4c4d2af796c46a8d319d1acbd4b43ff29e596df2a4b11b8a82ba596e401218a7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3b522921ebb0e3d90a16a8a70281c769a0cfb160d2978e23b9289188bc196ef7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "add6871cc15987e89ea53c83dae5e82fd04e6e9ab0189b5d4c0b47825a90d827"
+            }
+        ]
+    }
+}

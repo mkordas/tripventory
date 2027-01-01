@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-662",
+  "placeSha256": "babbeb5e3c81d6a879851c731a8bd8d8848feb8009dbb5fafb77b3ae0074aa80",
+  "briefSha256": "8836e71fccd5400a23aa7446d169e24b25b1f232921c01a42a839bf75f49645a",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jomon_Sugi_07.jpg",
+      "title": "Jomon Sugi 07.jpg",
+      "author": "Σ64",
+      "licence": "CC BY 3.0",
+      "attribution": "Jomon Sugi 07.jpg — Σ64, CC BY 3.0",
+      "features": [
+        "massive twisted Jōmon Sugi trunk",
+        "uneven forks bearing sparse high foliage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jomon_Sugi_Panorama.jpg",
+      "title": "Jomon Sugi Panorama.jpg",
+      "author": "Chris 73",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Jomon Sugi Panorama.jpg — Chris 73, Wikimedia Commons, CC BY-SA 3.0",
+      "features": [
+        "massive twisted Jōmon Sugi trunk",
+        "flared roots and deep bark hollows",
+        "uneven forks bearing sparse high foliage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

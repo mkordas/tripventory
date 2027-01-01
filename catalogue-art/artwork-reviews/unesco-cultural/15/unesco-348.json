@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-348",
+    "svgSha256": "11034db0c34fcfe4fc0dc682b265985b7a19dead361b9038ab593a111d384e21",
+    "placeSha256": "ad2359c15e317f0f7e33b8adbce5dfb71a35909180281b111bede483e1783bce",
+    "briefSha256": "2db47da28ce005f008d13eefd2fd597f667b363c4237659295c27b31df8055e4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "522747df28aa1224f7687e08805bafc502628bd0ef0227f6c2a546efe2bf75ce",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7934272300469484,
+        "nearestArtKey": "unesco-379",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "receding round towers projecting from a battlemented wall",
+            "rising grassy bank with exposed rocks"
+        ],
+        "notes": "Round projecting towers recede down a crenellated wall. Pale rocks interrupt the sloping grass below.",
+        "inputBinding": [
+            "11034db0c34fcfe4fc0dc682b265985b7a19dead361b9038ab593a111d384e21",
+            "ad2359c15e317f0f7e33b8adbce5dfb71a35909180281b111bede483e1783bce",
+            "2db47da28ce005f008d13eefd2fd597f667b363c4237659295c27b31df8055e4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "522747df28aa1224f7687e08805bafc502628bd0ef0227f6c2a546efe2bf75ce",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "receding round towers projecting from a battlemented wall",
+                    "large ribbed dome behind a long dormered roof",
+                    "six-column entrance beneath a rectangular relief panel",
+                    "twin shallow arched doorways",
+                    "two aligned tiers of round aqueduct arches"
+                ],
+                "selectedCandidate": "receding round towers projecting from a battlemented wall",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "receding round towers projecting from a battlemented wall",
+                "inputBinding": [
+                    "11034db0c34fcfe4fc0dc682b265985b7a19dead361b9038ab593a111d384e21",
+                    "ad2359c15e317f0f7e33b8adbce5dfb71a35909180281b111bede483e1783bce",
+                    "2db47da28ce005f008d13eefd2fd597f667b363c4237659295c27b31df8055e4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "522747df28aa1224f7687e08805bafc502628bd0ef0227f6c2a546efe2bf75ce",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "474d9b99806f84b2d6b3837175f158f58c07627518064faeae3c5d27e8d8c8cb"
+            }
+        ]
+    }
+}

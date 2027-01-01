@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-456",
+    "svgSha256": "6e65f3f0209e9c87548f09559be37ceaa9d8375d97b012523b0124119b32f0fe",
+    "placeSha256": "6c686e010708bf09e330edba12ea74344ef4ee539b88a2d3bfda9142814d6e90",
+    "briefSha256": "b456ceaa4d0379a96df2d920252b2537a15fb6d3c74e9d28daa6f9b817b07407",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2c2ae247eee108084ded0c7a9aaa254bf45764ab2d90457cc404c64e1bd23e46",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8225806451612904,
+        "nearestArtKey": "unesco-886",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad cylindrical brick mass with a low roof",
+            "stepped circular eaves",
+            "arched recesses and slender minaret"
+        ],
+        "notes": "The slim minaret stands left of a broad brick cylinder. Its shallow roof and stepped eaves follow the drum above deep arches and a projecting right apse.",
+        "inputBinding": [
+            "6e65f3f0209e9c87548f09559be37ceaa9d8375d97b012523b0124119b32f0fe",
+            "6c686e010708bf09e330edba12ea74344ef4ee539b88a2d3bfda9142814d6e90",
+            "b456ceaa4d0379a96df2d920252b2537a15fb6d3c74e9d28daa6f9b817b07407",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2c2ae247eee108084ded0c7a9aaa254bf45764ab2d90457cc404c64e1bd23e46",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad grass mound over a rectangular entrance",
+                    "two jagged high piers linked by a lower brick arch",
+                    "broad cylindrical brick mass with a low roof",
+                    "notched rocky crest with a narrow tooth beside a broader cliff",
+                    "high monastery block projecting over a rocky spur"
+                ],
+                "selectedCandidate": "broad cylindrical brick mass with a low roof",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "broad cylindrical brick mass with a low roof",
+                "inputBinding": [
+                    "6e65f3f0209e9c87548f09559be37ceaa9d8375d97b012523b0124119b32f0fe",
+                    "6c686e010708bf09e330edba12ea74344ef4ee539b88a2d3bfda9142814d6e90",
+                    "b456ceaa4d0379a96df2d920252b2537a15fb6d3c74e9d28daa6f9b817b07407",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2c2ae247eee108084ded0c7a9aaa254bf45764ab2d90457cc404c64e1bd23e46",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "86d7a35249ac0b8a137d52e8ae5133bc8de439b5af67c2f1f46c28c4e93e8de4"
+            }
+        ]
+    }
+}

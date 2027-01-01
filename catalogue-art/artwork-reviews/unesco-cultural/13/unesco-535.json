@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-535",
+    "svgSha256": "63331e1bf0b2bfaf3869c5f8f2a586c179433e10636e03f6650354ee8303bbfa",
+    "placeSha256": "4e74e454d5e853df11fb41784a68c5352dc4b4cb1e96a7c743ee8aa0cad20cca",
+    "briefSha256": "ad0d8dab3d6e4704302988057da2ac8a9aeb381d1c969e021bff0f667ed8ffe4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "815eae9ce47f9c85b3c09bc59e2dafb994e3e51fb9357e7aec305b0b70eafab0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.834841628959276,
+        "nearestArtKey": "unesco-734",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "St Servatius with twin pyramidal towers above a stone terrace",
+            "red roofs stepping down to smaller houses",
+            "long pale nave"
+        ],
+        "notes": "Paired pyramid-capped towers rise above the terrace at the left of the pale nave. Red castle roofs step down toward smaller houses below.",
+        "inputBinding": [
+            "63331e1bf0b2bfaf3869c5f8f2a586c179433e10636e03f6650354ee8303bbfa",
+            "4e74e454d5e853df11fb41784a68c5352dc4b4cb1e96a7c743ee8aa0cad20cca",
+            "ad0d8dab3d6e4704302988057da2ac8a9aeb381d1c969e021bff0f667ed8ffe4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "815eae9ce47f9c85b3c09bc59e2dafb994e3e51fb9357e7aec305b0b70eafab0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "braced headframe on the high right slope",
+                    "St Servatius with twin pyramidal towers above a stone terrace",
+                    "Bauhaus glass workshop corner above inset supports",
+                    "tall cylindrical tower with pointed open crown and slender spire",
+                    "red Villa Hamilton on a rocky island"
+                ],
+                "selectedCandidate": "St Servatius with twin pyramidal towers above a stone terrace",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "St Servatius with twin pyramidal towers above a stone terrace",
+                "inputBinding": [
+                    "63331e1bf0b2bfaf3869c5f8f2a586c179433e10636e03f6650354ee8303bbfa",
+                    "4e74e454d5e853df11fb41784a68c5352dc4b4cb1e96a7c743ee8aa0cad20cca",
+                    "ad0d8dab3d6e4704302988057da2ac8a9aeb381d1c969e021bff0f667ed8ffe4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "815eae9ce47f9c85b3c09bc59e2dafb994e3e51fb9357e7aec305b0b70eafab0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bcc491c12e5928ec669fc229219dec4a825b8ba229b2ed01132c8552c51f25e4"
+            }
+        ]
+    }
+}

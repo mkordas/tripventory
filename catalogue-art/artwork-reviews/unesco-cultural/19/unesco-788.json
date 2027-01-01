@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-788",
+    "svgSha256": "b84181c90b2a4395bd459d317afd8f06c04f49abd246433575650921ebe91e73",
+    "placeSha256": "25e6148ae20934abb7820ac78b1cd0325b6660ebdd386d0ac36469fd42224720",
+    "briefSha256": "020b5378162b373c4e654216d6bc122f6f26dcc540d48e1edc1b4e1f1c47ec18",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6c7b979ccb1abc319bf34ea2192221f372cc9535bdc3f302fc25c8fa37e41c1a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8262910798122066,
+        "nearestArtKey": "unesco-1259",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall octagonal brick core of San Vitale",
+            "lower polygonal roofs and projecting apse",
+            "deep round-headed window slots"
+        ],
+        "notes": "The faceted brick octagon rises above descending polygonal roofs and a projecting end bay. Tall round-headed recesses cut through the brick faces.",
+        "inputBinding": [
+            "b84181c90b2a4395bd459d317afd8f06c04f49abd246433575650921ebe91e73",
+            "25e6148ae20934abb7820ac78b1cd0325b6660ebdd386d0ac36469fd42224720",
+            "020b5378162b373c4e654216d6bc122f6f26dcc540d48e1edc1b4e1f1c47ec18",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6c7b979ccb1abc319bf34ea2192221f372cc9535bdc3f302fc25c8fa37e41c1a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall octagonal brick core of San Vitale",
+                    "tall round-headed opening with a decorated stucco arch",
+                    "square brick towers with overhanging galleries and small rooftop turrets",
+                    "ascending run of round arches turning at a pedimented bay",
+                    "paired thin cylindrical turrets with pointed caps"
+                ],
+                "selectedCandidate": "tall octagonal brick core of San Vitale",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "tall octagonal brick core of San Vitale",
+                "inputBinding": [
+                    "b84181c90b2a4395bd459d317afd8f06c04f49abd246433575650921ebe91e73",
+                    "25e6148ae20934abb7820ac78b1cd0325b6660ebdd386d0ac36469fd42224720",
+                    "020b5378162b373c4e654216d6bc122f6f26dcc540d48e1edc1b4e1f1c47ec18",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6c7b979ccb1abc319bf34ea2192221f372cc9535bdc3f302fc25c8fa37e41c1a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "108306e99ec399ed33f4f5a220a6ee0bacb84c8289c70b4dafb1392f888f40f5"
+            }
+        ]
+    }
+}

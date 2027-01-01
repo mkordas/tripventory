@@ -206,6 +206,39 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `mounted wide history settles when the empty date-only source returns unchanged rows`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
+        val datePath = "**/api/v1/flights/date-only"
+        var pending: Route? = null
+        page.route(datePath) { route -> pending = route }
+        try {
+            page.navigate("$webBaseUrl/#/flights")
+            page.waitForCondition { pending != null }
+            val availability = page.locator("#flight-history-availability")
+            val total = page.locator("#flight-history-total")
+            val rows = page.locator("[id^='flight-item-']")
+            assertThat(rows).hasCount(2)
+            assertThat(availability).isVisible()
+            assertThat(total).hasText("—")
+            val request = checkNotNull(pending)
+            val response = page.waitForResponse(
+                { it.url().substringBefore('?').endsWith("/api/v1/flights/date-only") && it.request().method() == "GET" },
+                { request.resume(); pending = null },
+            )
+            assertTrue(response.ok(), "The real date-only source must succeed")
+            assertTrue(JsonParser.parseString(response.text()).asJsonArray.isEmpty)
+            // No reload, navigation, input or new row count may be needed to remove the spinner.
+            page.waitForReadyFlightHistory(Pattern.compile("2 flights"))
+            assertThat(rows).hasCount(2)
+        } finally {
+            pending?.resume()
+            page.unroute(datePath)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `unavailable wide history is not shown as an empty history`() = withFailureArtifact {
         allowExpectedConflictConsoleError = true
         var unavailable = true
@@ -551,7 +584,35 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         val created = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         val flightId = JsonParser.parseString(created).asJsonObject.get("id").asString
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-item-$flightId").clickComposeInMainList()
+        page.waitForReadyFlightHistory()
+        val flightCard = page.locator("#flight-item-$flightId")
+        assertThat(flightCard).containsText("LH1363")
+        flightCard.scrollComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L)
+        // The previous trace clicked just below the real card after history hydration
+        // shifted the canvas. Require both painted card borders and its actual fill.
+        val target = flightCard.requireStablePaintedBounds(
+            browserBottomInset = 90.0, verticalInset = 0.0, minimumTargetHeight = 80.0,
+            reframeOnShift = true,
+            paintReady = { image ->
+                val w = image.width
+                val h = image.height
+                fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 8
+                }
+                fun borderAt(y: Int) = (w / 10 until w * 9 / 10).count { x ->
+                    near(image.getRGB(x, y), 0x343D52)
+                } >= w / 3
+                val fill = (h / 4 until h * 3 / 4).sumOf { y ->
+                    (w / 10 until w * 9 / 10).count { x -> near(image.getRGB(x, y), 0x171E2D) }
+                }
+                val area = (h / 4 until h * 3 / 4).count() * (w / 10 until w * 9 / 10).count()
+                (0 until h / 8).any(::borderAt) &&
+                    (h * 7 / 8 until h).any(::borderAt) && fill * 100 >= area * 65
+            },
+        )
+        check(flightCard.isEnabled())
+        page.touchscreen().tap(target.x + target.width / 2.0, target.y + target.height / 2.0)
+        page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$flightId") }
         page.locator("#flight-detail-number").waitFor()
         val support = page.locator("#error-banner-support-code")
         val viewport = requireNotNull(page.viewportSize())

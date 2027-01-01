@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-171",
+  "placeSha256": "d74a7734b88d5dee09f33d9930a0baabc2f0ff587560b10f19f537bcd68b82a0",
+  "briefSha256": "6decf033fad60e3646e0aaeb36e32a5235d2082a7ff8276b3208e92725f54650",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "171-001",
+    "rationale": "Lahore Fort (171-001) — At Lahore Fort two pavilions mark the entrance across the garden."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lahore_Fort_view_from_Baradari.jpg",
+      "title": "Lahore Fort view from Baradari.jpg",
+      "author": "Rohaan Bhatti",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lahore Fort view from Baradari.jpg — Rohaan Bhatti, CC BY-SA 3.0",
+      "features": [
+        "paired round fluted bastions of Alamgiri Gate",
+        "recessed pointed arch",
+        "two domed open pavilions"
+      ],
+      "representativeComponent": "Lahore Fort (171-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "171-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alamgiri_Gate_-_Main_entrance_to_Lahore_Fort.jpg",
+      "title": "Alamgiri Gate - Main entrance to Lahore Fort.jpg",
+      "author": "S.hassanjawad",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Alamgiri Gate - Main entrance to Lahore Fort.jpg — S.hassanjawad, CC BY-SA 3.0",
+      "features": [
+        "paired round fluted bastions of Alamgiri Gate",
+        "recessed pointed arch",
+        "two domed open pavilions"
+      ],
+      "representativeComponent": "Lahore Fort (171-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "171-001"
+    }
+  ]
+}

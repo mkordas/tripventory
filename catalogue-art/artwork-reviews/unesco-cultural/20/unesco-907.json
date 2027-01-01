@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-907",
+    "svgSha256": "27a1450b3bc06211fe48888fef83f3b98732ac23274cebc6248b43c7c6220361",
+    "placeSha256": "0a73ddade48d15103a0ad7dd53f14a250d79a01ee3461d5a213610809fbb21e7",
+    "briefSha256": "987753b1b2b798b98cb4c9bb3d6330942bdf855aea2a38c17dbd58d0a52a77a7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4bae790c16f8da10e8be47180a6f67ff11981768079691122e7764a7b9651bf1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6707920792079208,
+        "nearestArtKey": "unesco-1207",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "alternating arched and straight lintels on columns",
+            "curving Canopus basin",
+            "broken shafts by the water"
+        ],
+        "notes": "Broken shafts stand at the near edge of the curved pool. Flat spans alternate with arches around the far end of the Canopus.",
+        "inputBinding": [
+            "27a1450b3bc06211fe48888fef83f3b98732ac23274cebc6248b43c7c6220361",
+            "0a73ddade48d15103a0ad7dd53f14a250d79a01ee3461d5a213610809fbb21e7",
+            "987753b1b2b798b98cb4c9bb3d6330942bdf855aea2a38c17dbd58d0a52a77a7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4bae790c16f8da10e8be47180a6f67ff11981768079691122e7764a7b9651bf1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Villa Adriana (Tivoli)",
+                    "Etruscan Necropolises of Cerveteri and Tarquinia",
+                    "Trevi Fountain",
+                    "Villa d'Este, Tivoli",
+                    "Colosseum"
+                ],
+                "selectedCandidate": "Villa Adriana (Tivoli)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Villa Adriana (Tivoli)",
+                "inputBinding": [
+                    "27a1450b3bc06211fe48888fef83f3b98732ac23274cebc6248b43c7c6220361",
+                    "0a73ddade48d15103a0ad7dd53f14a250d79a01ee3461d5a213610809fbb21e7",
+                    "987753b1b2b798b98cb4c9bb3d6330942bdf855aea2a38c17dbd58d0a52a77a7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4bae790c16f8da10e8be47180a6f67ff11981768079691122e7764a7b9651bf1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "48ee387b1bd39d69d8bf37ebbbe74a34aff94a7ab209875db19d054b037de1d2"
+            }
+        ]
+    }
+}

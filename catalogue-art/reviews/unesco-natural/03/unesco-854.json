@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-854",
+  "placeSha256": "c0210b3ce39efa5c2fd78e0527a96a4fe01a929d1990f066d6a958bab69c257f",
+  "briefSha256": "a7e76280fabc5fcbff51ad022b6e6783b179c9d04a9a98bf51fb25a49bd94e21",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:East_Rennell-112639.jpg",
+      "title": "East Rennell-112639.jpg",
+      "author": "S. A. Tabbasum",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "East Rennell-112639.jpg — S. A. Tabbasum, CC BY-SA 3.0 IGO",
+      "features": [
+        "tiny wooded islet in broad lake water",
+        "palm crowns above dense low growth",
+        "low distant shore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:East_Rennell-112653.jpg",
+      "title": "East Rennell-112653.jpg",
+      "author": "S. A. Tabbasum",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "East Rennell-112653.jpg — S. A. Tabbasum, CC BY-SA 3.0 IGO",
+      "features": [
+        "palm crowns above dense low growth"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:East_Rennell-112635.jpg",
+      "title": "East Rennell-112635.jpg",
+      "author": "S. A. Tabbasum",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "East Rennell-112635.jpg — S. A. Tabbasum, CC BY-SA 3.0 IGO",
+      "features": [
+        "tiny wooded islet in broad lake water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

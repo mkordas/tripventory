@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1748",
+  "placeSha256": "5e3f68d4257c15169951772a0b591b99454a6d302026aeeab22b126000fe16c2",
+  "briefSha256": "dd4c9b90d9a5448255c81adb6e802dd0c7ae6c25dd2a7df2adb82b929108c4f9",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1748-002",
+    "rationale": "Tuol Sleng Genocide Museum (former S-21 prison) (1748-002) — The former school at Tuol Sleng faces a quiet lawn crossed by paths."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tuol_Sleng.jpg",
+      "title": "Tuol Sleng.jpg",
+      "author": "Michael Gruijters at Dutch Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tuol Sleng.jpg — Michael Gruijters at Dutch Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "three-storey concrete school block with long open galleries",
+        "palms above the roofline",
+        "intersecting lawn paths"
+      ],
+      "representativeComponent": "Tuol Sleng Genocide Museum (former S-21 prison) (1748-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1748-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Courtyard_tuol_sleng.jpg",
+      "title": "Courtyard tuol sleng.jpg",
+      "author": "Bernd Nottelmann",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Courtyard tuol sleng.jpg — Bernd Nottelmann, CC BY-SA 3.0",
+      "features": [
+        "three-storey concrete school block with long open galleries",
+        "palms above the roofline",
+        "intersecting lawn paths"
+      ],
+      "representativeComponent": "Tuol Sleng Genocide Museum (former S-21 prison) (1748-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1748-002"
+    }
+  ]
+}

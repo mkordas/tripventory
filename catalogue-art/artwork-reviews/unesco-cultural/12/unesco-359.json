@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-359",
+    "svgSha256": "d2bd295c4918c95d480fa913b5772ca74975a76831f969b31882e36940ec3152",
+    "placeSha256": "05d856bf45d049c4a7c47d99eb6fba00dffd97f42053027e4b6de89b1c0cfe9b",
+    "briefSha256": "702c90a22ef2660f1f70d4186ebc3fc2a6a889fa0d726d8086898911f005083b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6f3df1e7083803eb506728a4585dd98885972f883649db6baf103247561395f9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8322147651006712,
+        "nearestArtKey": "sight-petra",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "four frontal carved female supports across the back wall",
+            "raised arms beneath the lintel",
+            "flared skirts ending in paired curls"
+        ],
+        "notes": "Four frontal figures flank a central pier, arms lifted to the lintel. Each skirt spreads into two upturned curls.",
+        "inputBinding": [
+            "d2bd295c4918c95d480fa913b5772ca74975a76831f969b31882e36940ec3152",
+            "05d856bf45d049c4a7c47d99eb6fba00dffd97f42053027e4b6de89b1c0cfe9b",
+            "702c90a22ef2660f1f70d4186ebc3fc2a6a889fa0d726d8086898911f005083b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6f3df1e7083803eb506728a4585dd98885972f883649db6baf103247561395f9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rock-Hewn Churches of Ivanovo",
+                    "Thracian Tomb of Kazanlak",
+                    "Thracian Tomb of Sveshtari",
+                    "Madara Rider",
+                    "Ancient City of Nessebar"
+                ],
+                "selectedCandidate": "Thracian Tomb of Sveshtari",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Thracian Tomb of Sveshtari",
+                "inputBinding": [
+                    "d2bd295c4918c95d480fa913b5772ca74975a76831f969b31882e36940ec3152",
+                    "05d856bf45d049c4a7c47d99eb6fba00dffd97f42053027e4b6de89b1c0cfe9b",
+                    "702c90a22ef2660f1f70d4186ebc3fc2a6a889fa0d726d8086898911f005083b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6f3df1e7083803eb506728a4585dd98885972f883649db6baf103247561395f9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "54673a7c7016fe163e3c53dd0a8432e1fc78366daa1a635cfcfeb888764fcb45"
+            }
+        ]
+    }
+}

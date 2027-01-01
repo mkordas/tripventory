@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1448",
+    "svgSha256": "aa395c5b64f34e1b4e7b7b3f26cef4dca35b114161cc353eae99a63061717fee",
+    "placeSha256": "0f48d7b3972375038d0e8ce113780f2262d95d10bee4e2381d8cb8c72bf243e5",
+    "briefSha256": "1a74aab92b3273069ebf0cb7074e625ac62828c51f18af189d0afa51c00b53e9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "04cd47c405c074c3e4cf089ecf49a46f3736c35bab1efd003cfe2c655801d99e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8142857142857143,
+        "nearestArtKey": "sight-blue-nile-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired Torey lake basins across open steppe",
+            "deeply indented western lake beside rounder eastern lake",
+            "low dry shore"
+        ],
+        "notes": "The left basin is larger and deeply indented beside a rounder right basin. A narrow divide and dry, low margins frame the pair.",
+        "inputBinding": [
+            "aa395c5b64f34e1b4e7b7b3f26cef4dca35b114161cc353eae99a63061717fee",
+            "0f48d7b3972375038d0e8ce113780f2262d95d10bee4e2381d8cb8c72bf243e5",
+            "1a74aab92b3273069ebf0cb7074e625ac62828c51f18af189d0afa51c00b53e9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "04cd47c405c074c3e4cf089ecf49a46f3736c35bab1efd003cfe2c655801d99e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired Torey lake basins across open steppe",
+                    "single broad Uvs lake basin with an angled northeast arm",
+                    "Amur tiger in dense mixed forest",
+                    "clear blue lake ice with intersecting cracks",
+                    "tall narrow limestone pillars along riverbank"
+                ],
+                "selectedCandidate": "paired Torey lake basins across open steppe",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "paired Torey lake basins across open steppe",
+                "inputBinding": [
+                    "aa395c5b64f34e1b4e7b7b3f26cef4dca35b114161cc353eae99a63061717fee",
+                    "0f48d7b3972375038d0e8ce113780f2262d95d10bee4e2381d8cb8c72bf243e5",
+                    "1a74aab92b3273069ebf0cb7074e625ac62828c51f18af189d0afa51c00b53e9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "04cd47c405c074c3e4cf089ecf49a46f3736c35bab1efd003cfe2c655801d99e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9f43ff3ca7eeed77d19edaaf108cf6fd0b5453a686c5316f02ae44164c49e54c"
+            }
+        ]
+    }
+}

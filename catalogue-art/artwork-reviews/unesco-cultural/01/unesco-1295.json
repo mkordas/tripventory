@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1295",
+    "svgSha256": "270e0a00393e07daac688e95840a9b788933671cf95423a876bfae4966ae190e",
+    "placeSha256": "d58015ec9a83c2391dab54d642b0d94f53f86454413356dc15aebe2b0afcf550",
+    "briefSha256": "ba5e113c655007d6ee905af561ac403dad7cae12b892594c38bcc88b90b259bf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "089f38608bfbe1b961e2d685198b6db9c8da242dbb1192c5c6d931fe630cc35c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/coast9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8498583569405099,
+        "nearestArtKey": "sight-gasherbrum-ii",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "angular coral-stone bastion",
+            "high ochre walls",
+            "dark weathered parapet"
+        ],
+        "notes": "A high ochre coral-stone bastion projects at a sharp angle from the adjoining wall. A dark weathered strip follows the upper parapet.",
+        "inputBinding": [
+            "270e0a00393e07daac688e95840a9b788933671cf95423a876bfae4966ae190e",
+            "d58015ec9a83c2391dab54d642b0d94f53f86454413356dc15aebe2b0afcf550",
+            "ba5e113c655007d6ee905af561ac403dad7cae12b892594c38bcc88b90b259bf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "089f38608bfbe1b961e2d685198b6db9c8da242dbb1192c5c6d931fe630cc35c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Historic Town and Archaeological Site of Gedi",
+                    "Thimlich Ohinga Archaeological Site",
+                    "Fort Jesus, Mombasa",
+                    "Sacred Mijikenda Kaya Forests",
+                    "Lamu Old Town"
+                ],
+                "selectedCandidate": "Fort Jesus, Mombasa",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Fort Jesus, Mombasa",
+                "inputBinding": [
+                    "270e0a00393e07daac688e95840a9b788933671cf95423a876bfae4966ae190e",
+                    "d58015ec9a83c2391dab54d642b0d94f53f86454413356dc15aebe2b0afcf550",
+                    "ba5e113c655007d6ee905af561ac403dad7cae12b892594c38bcc88b90b259bf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "089f38608bfbe1b961e2d685198b6db9c8da242dbb1192c5c6d931fe630cc35c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "77530570c73a9960fa46f04b872b5b0c08157e92855a1ccd9d1285953675f021"
+            }
+        ]
+    }
+}

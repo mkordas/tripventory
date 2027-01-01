@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-689",
+    "svgSha256": "2645c814f5411c68ca8f54d36956db34e14600f7cf712dab6911e4fc2ec48e63",
+    "placeSha256": "adc2090fcba38685f7e5cd11f6ddf5a75d7ce25a09289bc09035722d825fb74c",
+    "briefSha256": "a36ca2ae1b487f06a6636a66c85a6bf45a97dcb37d125a17025ea4267a2de7a9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6b97dcb362ea5b90395d4473d3dfce0a4cba00cb2a7236e8e742df3faee7255e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.789247311827957,
+        "nearestArtKey": "unesco-1055",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad stone stairs narrowing uphill",
+            "projecting balconies",
+            "arched openings in stacked houses"
+        ],
+        "notes": "The stone stair narrows between stacked houses. A balcony projects over the left row of arches, opposite a tall arched opening.",
+        "inputBinding": [
+            "2645c814f5411c68ca8f54d36956db34e14600f7cf712dab6911e4fc2ec48e63",
+            "adc2090fcba38685f7e5cd11f6ddf5a75d7ce25a09289bc09035722d825fb74c",
+            "a36ca2ae1b487f06a6636a66c85a6bf45a97dcb37d125a17025ea4267a2de7a9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6b97dcb362ea5b90395d4473d3dfce0a4cba00cb2a7236e8e742df3faee7255e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dead Sea",
+                    "Um er-Rasas (Kastrom Mefa'a)",
+                    "Umm Al-Jimāl",
+                    "Baptism Site “Bethany Beyond the Jordan” (Al-Maghtas)",
+                    "As-Salt - The Place of Tolerance and Urban Hospitality"
+                ],
+                "selectedCandidate": "As-Salt - The Place of Tolerance and Urban Hospitality",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "As-Salt - The Place of Tolerance and Urban Hospitality",
+                "inputBinding": [
+                    "2645c814f5411c68ca8f54d36956db34e14600f7cf712dab6911e4fc2ec48e63",
+                    "adc2090fcba38685f7e5cd11f6ddf5a75d7ce25a09289bc09035722d825fb74c",
+                    "a36ca2ae1b487f06a6636a66c85a6bf45a97dcb37d125a17025ea4267a2de7a9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6b97dcb362ea5b90395d4473d3dfce0a4cba00cb2a7236e8e742df3faee7255e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "90b7d33894de09520e249417565399999302abda3676f3a673d006167462ed96"
+            }
+        ]
+    }
+}

@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-420",
+    "svgSha256": "62e96d664cc4697d8ddfffee6f36678cfd528600ecd43bba8a0763806e9966e2",
+    "placeSha256": "56a63c26f5b946fba65975845b67a79c2dedd80b03339913b37098623bebd53d",
+    "briefSha256": "89bf88719935f0f05bd474693a6c12e6015dda3e2fce26805cb4e0339e20550a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ceb895126d128c3268c974d8dfb6260deb29502a4a19b320c64e6f855602ac76",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8388625592417062,
+        "nearestArtKey": "unesco-206",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad mining cone of Cerro Rico with a nicked summit",
+            "dense tiled rooftops at the foot"
+        ],
+        "notes": "A small notch interrupts the broad mining cone’s off-centre summit. Dense tiled rooftops overlap the foot of the mountain.",
+        "inputBinding": [
+            "62e96d664cc4697d8ddfffee6f36678cfd528600ecd43bba8a0763806e9966e2",
+            "56a63c26f5b946fba65975845b67a79c2dedd80b03339913b37098623bebd53d",
+            "89bf88719935f0f05bd474693a6c12e6015dda3e2fce26805cb4e0339e20550a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ceb895126d128c3268c974d8dfb6260deb29502a4a19b320c64e6f855602ac76",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic City of Sucre",
+                    "City of Potosí",
+                    "Fuerte de Samaipata",
+                    "Salar de Uyuni",
+                    "Tiwanaku: Spiritual and Political Centre of the Tiwanaku Culture"
+                ],
+                "selectedCandidate": "City of Potosí",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "City of Potosí",
+                "inputBinding": [
+                    "62e96d664cc4697d8ddfffee6f36678cfd528600ecd43bba8a0763806e9966e2",
+                    "56a63c26f5b946fba65975845b67a79c2dedd80b03339913b37098623bebd53d",
+                    "89bf88719935f0f05bd474693a6c12e6015dda3e2fce26805cb4e0339e20550a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ceb895126d128c3268c974d8dfb6260deb29502a4a19b320c64e6f855602ac76",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e1c1b2d07c0a16fd713a588533d394836061e02865d88777d275acc054936da3"
+            }
+        ]
+    }
+}
