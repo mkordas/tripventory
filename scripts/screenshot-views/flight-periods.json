@@ -1,0 +1,32 @@
+{
+  "checkpoints": [
+    [
+      "flight-period-history-wide",
+      "desktop"
+    ],
+    [
+      "flight-period-history-phone",
+      "mobile"
+    ],
+    [
+      "flight-period-filtered-wide",
+      "desktop"
+    ],
+    [
+      "flight-period-filtered-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "e2etest/src/*/kotlin/io/tripventory/e2e/flightperiodswebe2etest.kt"
+  ],
+  "rules": [
+    {
+      "priority": 150,
+      "order": 0,
+      "patterns": [
+        "*flightperiods*"
+      ]
+    }
+  ]
+}
