@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-belem-tower",
+    "svgSha256": "ef66787cd53b087e9ff3fdcf868e64324bbfd9bfa52d1f8c436d5c92af5f5127",
+    "placeSha256": "50ea7f3d478f7eb65c072184413faadd3e5f37953e4121bfe7508605e532b7bc",
+    "briefSha256": "dcc9eb3be19524d1420b7210175a9bcf6e16034844cf670e2774895463bf529e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1759551cfc689a655c63f8bc3a1de5bfed2359dff4128d1d20b814fc5c0536df",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7749469214437368,
+        "nearestArtKey": "unesco-784",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square Belém keep above a low broad bastion",
+            "domed corner turrets and crenellated parapets",
+            "river at the base"
+        ],
+        "notes": "A square keep rises above the broad low riverside battery. Both levels show crenellations and small domed corner turrets.",
+        "inputBinding": [
+            "ef66787cd53b087e9ff3fdcf868e64324bbfd9bfa52d1f8c436d5c92af5f5127",
+            "50ea7f3d478f7eb65c072184413faadd3e5f37953e4121bfe7508605e532b7bc",
+            "dcc9eb3be19524d1420b7210175a9bcf6e16034844cf670e2774895463bf529e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1759551cfc689a655c63f8bc3a1de5bfed2359dff4128d1d20b814fc5c0536df",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "deep pointed portal between tall pinnacled piers",
+                    "paired carillon towers flanking a pediment",
+                    "yellow cylindrical tower with dark dome",
+                    "large circular rose over a pointed recessed portal",
+                    "square Belém keep above a low broad bastion"
+                ],
+                "selectedCandidate": "square Belém keep above a low broad bastion",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "square Belém keep above a low broad bastion",
+                "inputBinding": [
+                    "ef66787cd53b087e9ff3fdcf868e64324bbfd9bfa52d1f8c436d5c92af5f5127",
+                    "50ea7f3d478f7eb65c072184413faadd3e5f37953e4121bfe7508605e532b7bc",
+                    "dcc9eb3be19524d1420b7210175a9bcf6e16034844cf670e2774895463bf529e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1759551cfc689a655c63f8bc3a1de5bfed2359dff4128d1d20b814fc5c0536df",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "301059f4cb693459df4fa3468662397503caae196b08e36491a6dd35fcad100c"
+            }
+        ]
+    }
+}

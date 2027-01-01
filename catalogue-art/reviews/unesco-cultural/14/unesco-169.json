@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-169",
+  "placeSha256": "e021b1439723b98fdd75a9fc8a0727a159223a86e20b08a3466ec03e93a3c189",
+  "briefSha256": "4f032bc04e4b6ecb5b601c5835c5e154663fc26fa7b289041861fb6082351103",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "169-001",
+    "rationale": "Residenz (169bis-001, catalogue 169-001) — Sunlit sandstone wings turn towards a shaded ceremonial entrance."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Residenz_Wuerzburg_Vorderan.jpg",
+      "title": "Residenz Wuerzburg Vorderan.jpg",
+      "author": "Christian VisualBeo Horvat",
+      "licence": "CC BY 2.0",
+      "attribution": "Residenz Wuerzburg Vorderan.jpg — Christian VisualBeo Horvat, CC BY 2.0",
+      "features": [
+        "recessed central entrance between projecting palace wings",
+        "pediments below hipped roofs",
+        "ordered window bays"
+      ],
+      "representativeComponent": "Residenz (169bis-001, catalogue 169-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "169-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_W%C3%BCrzburg_Residence_%28view_from_the_east%29.jpg",
+      "title": "Aerial image of Würzburg Residence (view from the east).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of Würzburg Residence (view from the east).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "recessed central entrance between projecting palace wings",
+        "pediments below hipped roofs"
+      ],
+      "representativeComponent": "Residenz (169bis-001, catalogue 169-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "169-001"
+    }
+  ]
+}

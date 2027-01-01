@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1004",
+    "svgSha256": "e7a1fa1b11b010a0a3915ddd729a1e8d89b07cd8231c7347cbf5ec9520e1cb8b",
+    "placeSha256": "48830c9ace1e22fc64d3c91d581b81faba96a5b74ecb3f846e3c780543721797",
+    "briefSha256": "db4b1ee562dbdf7dafc6a9318dcc17f0988618b6c6845fdf067ac2cc2ac83910",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "278a5b0a900d57cbb91e4950e2fe1bceb11aa0f20d195a244a95b9335d805a6b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6810810810810811,
+        "nearestArtKey": "sight-karnak-luxor",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "facing pair of stone elephants",
+            "long tusks beside curled trunks",
+            "straight avenue between trees"
+        ],
+        "notes": "Two stone elephants face across a straight avenue flanked by trees. Long pointed tusks angle inward beside trunks that curl at their tips.",
+        "inputBinding": [
+            "e7a1fa1b11b010a0a3915ddd729a1e8d89b07cd8231c7347cbf5ec9520e1cb8b",
+            "48830c9ace1e22fc64d3c91d581b81faba96a5b74ecb3f846e3c780543721797",
+            "db4b1ee562dbdf7dafc6a9318dcc17f0988618b6c6845fdf067ac2cc2ac83910",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "278a5b0a900d57cbb91e4950e2fe1bceb11aa0f20d195a244a95b9335d805a6b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "oracle bone fragment with a few original incised marks",
+                    "large yellow-roofed Confucian temple hall",
+                    "steep long stone staircase to mountain gate",
+                    "facing pair of stone elephants",
+                    "long historic canal with stone embankments"
+                ],
+                "selectedCandidate": "facing pair of stone elephants",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "facing pair of stone elephants",
+                "inputBinding": [
+                    "e7a1fa1b11b010a0a3915ddd729a1e8d89b07cd8231c7347cbf5ec9520e1cb8b",
+                    "48830c9ace1e22fc64d3c91d581b81faba96a5b74ecb3f846e3c780543721797",
+                    "db4b1ee562dbdf7dafc6a9318dcc17f0988618b6c6845fdf067ac2cc2ac83910",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "278a5b0a900d57cbb91e4950e2fe1bceb11aa0f20d195a244a95b9335d805a6b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "85825de781bdca209a597d0a7d235da7a281cea3354a6f450a6c664f316b9be2"
+            }
+        ]
+    }
+}

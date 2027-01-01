@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-494",
+    "svgSha256": "fcb3358a0ea780fc9c80e7ff49c0e0e7bcf7d9d5c0b8f6ccc6346eef2755cce9",
+    "placeSha256": "d2c7f9c1a3d092b4285b9f562418f76c2b53e15d090a427976dd4227178d827c",
+    "briefSha256": "4becad43e7bbe2d060a9a3c80d658666c284a5aff340010002170fe92c8019be",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "09830233e44a60255c41cd9a1abae2b36f4c33dd4e25e8ef34986854563c2ffb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7728337236533958,
+        "nearestArtKey": "unesco-187",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "clusters of sharp limestone needles",
+            "deep clefts between fluted walls",
+            "vegetation in sheltered gaps"
+        ],
+        "notes": "Two groups of pointed limestone blades have deep vertical grooves and a central cleft sheltering green tree crowns.",
+        "inputBinding": [
+            "fcb3358a0ea780fc9c80e7ff49c0e0e7bcf7d9d5c0b8f6ccc6346eef2755cce9",
+            "d2c7f9c1a3d092b4285b9f562418f76c2b53e15d090a427976dd4227178d827c",
+            "4becad43e7bbe2d060a9a3c80d658666c284a5aff340010002170fe92c8019be",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "09830233e44a60255c41cd9a1abae2b36f4c33dd4e25e8ef34986854563c2ffb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "blue zebra mbuna with dark vertical bars",
+                    "golden bamboo lemur on a slanting stem",
+                    "Aldabra giant tortoise with high domed shell",
+                    "clusters of sharp limestone needles",
+                    "elephants gathered at the edge of the Rufiji"
+                ],
+                "selectedCandidate": "clusters of sharp limestone needles",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "clusters of sharp limestone needles",
+                "inputBinding": [
+                    "fcb3358a0ea780fc9c80e7ff49c0e0e7bcf7d9d5c0b8f6ccc6346eef2755cce9",
+                    "d2c7f9c1a3d092b4285b9f562418f76c2b53e15d090a427976dd4227178d827c",
+                    "4becad43e7bbe2d060a9a3c80d658666c284a5aff340010002170fe92c8019be",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "09830233e44a60255c41cd9a1abae2b36f4c33dd4e25e8ef34986854563c2ffb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7866e8bbc803ecd9cb377946f9dd53530b097e7771ff2ccf1311cc1b43c81685"
+            }
+        ]
+    }
+}

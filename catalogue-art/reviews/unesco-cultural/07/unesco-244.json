@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-244",
+  "placeSha256": "234816f08fa2def6e5bfeca85b9cbf9927fd8c3479e93d2c2ab2274dbd21488a",
+  "briefSha256": "b504d5b3f983df3523049f270b26f85e7a10e1fb8b654acd68311a9a5a5f3579",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Elephanta_Caves_Trimurti.jpg",
+      "title": "Elephanta Caves Trimurti.jpg",
+      "author": "Christian Haugen",
+      "licence": "CC BY 2.0",
+      "attribution": "Elephanta Caves Trimurti.jpg — Christian Haugen, CC BY 2.0",
+      "features": [
+        "central face between two outward profiles",
+        "tall fan-shaped headdress",
+        "dark rock recess"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Trimurti%2C_Cave_No._1%2C_Elephanta_Caves_-_1.jpg",
+      "title": "Trimurti, Cave No. 1, Elephanta Caves - 1.jpg",
+      "author": "Ronakshah1990",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Trimurti, Cave No. 1, Elephanta Caves - 1.jpg — Ronakshah1990, CC BY-SA 4.0",
+      "features": [
+        "central face between two outward profiles",
+        "tall fan-shaped headdress",
+        "dark rock recess"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-gotland",
+  "placeSha256": "9d54f15154569e19203ec71917c8dd57410a1b2e324e548c96ca22e31d3f7958",
+  "briefSha256": "afcea7aac9c779b2f2a22b0416bf188acaf2fc45b3f82c0de5cc4e006d67c881",
+  "author": "Codex /root/west7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Visby_ringmur_June_2026.jpg",
+      "title": "Visby ringmur June 2026.jpg",
+      "author": "ArildV",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Visby ringmur June 2026.jpg — ArildV, CC BY-SA 4.0",
+      "features": [
+        "medieval limestone ring wall",
+        "square defensive towers",
+        "red pitched roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Visby_ringmur_%C3%B6stra_delen_norrut.jpg",
+      "title": "Visby ringmur östra delen norrut.jpg",
+      "author": "En-cas-de-soleil",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Visby ringmur östra delen norrut.jpg — En-cas-de-soleil, CC BY-SA 3.0",
+      "features": [
+        "medieval limestone ring wall",
+        "square defensive towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Visby_panorama_fr%C3%A5n_klinten.jpg",
+      "title": "Visby panorama från klinten.jpg",
+      "author": "Alexandru Baboş Albabos",
+      "licence": "CC BY 3.0",
+      "attribution": "Visby panorama från klinten.jpg — Alexandru Baboş Albabos, CC BY 3.0",
+      "features": [
+        "red pitched roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

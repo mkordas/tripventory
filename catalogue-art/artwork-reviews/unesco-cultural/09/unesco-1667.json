@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1667",
+    "svgSha256": "d47370d0430dd41b4406bd8f801751b75617666b648cfb36d5a6b2e0cc825d53",
+    "placeSha256": "7eb34ea3a9c110e796e0181eb9db691b4b8c3af984d197552b30fb62350b5aad",
+    "briefSha256": "06266c6023112655d177d92dd2f0059360ad2526f7c336113c383a255e5d04ff",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2052442111a152856b237dbfb4cb82c7aafe57fee816fce7bec6b5ca36f65df1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8151515151515152,
+        "nearestArtKey": "unesco-250",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "seven steeply receding masonry tiers",
+            "broken axial stair",
+            "vegetation on ledges"
+        ],
+        "notes": "Seven diminishing ledges step back on either side of the interrupted central stair. Green tufts cling to successive masonry edges.",
+        "inputBinding": [
+            "d47370d0430dd41b4406bd8f801751b75617666b648cfb36d5a6b2e0cc825d53",
+            "7eb34ea3a9c110e796e0181eb9db691b4b8c3af984d197552b30fb62350b5aad",
+            "06266c6023112655d177d92dd2f0059360ad2526f7c336113c383a255e5d04ff",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2052442111a152856b237dbfb4cb82c7aafe57fee816fce7bec6b5ca36f65df1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "seven steeply receding masonry tiers",
+                    "three-storey concrete school block with long open galleries",
+                    "tapering brick tower with eroded crown",
+                    "lotus-bud towers with taller central tower above long stepped gallery",
+                    "long causeway between broken stone borders"
+                ],
+                "selectedCandidate": "seven steeply receding masonry tiers",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "seven steeply receding masonry tiers",
+                "inputBinding": [
+                    "d47370d0430dd41b4406bd8f801751b75617666b648cfb36d5a6b2e0cc825d53",
+                    "7eb34ea3a9c110e796e0181eb9db691b4b8c3af984d197552b30fb62350b5aad",
+                    "06266c6023112655d177d92dd2f0059360ad2526f7c336113c383a255e5d04ff",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2052442111a152856b237dbfb4cb82c7aafe57fee816fce7bec6b5ca36f65df1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "438ff7560479bb17562faaca3ea437613f7304c42c0f44fe589aefffa56c94d5"
+            }
+        ]
+    }
+}

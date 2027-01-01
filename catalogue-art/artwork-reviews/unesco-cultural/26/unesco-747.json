@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-747",
+    "svgSha256": "79661a93ff3ced81be2de64f4f3c2ee5304a455e32ce1480b505d4faa7488b8a",
+    "placeSha256": "5cc9cd9ad5fadd20608a0d16bb81b338a43b0d45fabdc020d827b78ce70bbc8e",
+    "briefSha256": "0ec03b9a0d2590188fdd29bf16faa9464fb34da6aaa7c9cd43081f3c68b0d3e3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3b492816b3cdd07089a449ff65f008c48d150820e814255e0967d5f6eebc189e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8122171945701357,
+        "nearestArtKey": "unesco-348",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pedimented stone gateway",
+            "shallow arch between projecting piers",
+            "timber bridge reaching the rampart"
+        ],
+        "notes": "A timber bridge with visible cross planks and rails leads into the rampart. Projecting courses on the stone piers frame a shallow arch beneath the triangular pediment.",
+        "inputBinding": [
+            "79661a93ff3ced81be2de64f4f3c2ee5304a455e32ce1480b505d4faa7488b8a",
+            "5cc9cd9ad5fadd20608a0d16bb81b338a43b0d45fabdc020d827b78ce70bbc8e",
+            "0ec03b9a0d2590188fdd29bf16faa9464fb34da6aaa7c9cd43081f3c68b0d3e3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3b492816b3cdd07089a449ff65f008c48d150820e814255e0967d5f6eebc189e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9ac46a56d8f1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Fray Bentos Industrial Landscape",
+                    "The work of engineer Eladio Dieste: Church of Atlántida",
+                    "Jesuit Block and Estancias of Córdoba",
+                    "Historic Quarter of the City of Colonia del Sacramento",
+                    "ESMA Museum and Site of Memory – Former Clandestine Centre of Detention, Torture and Extermination"
+                ],
+                "selectedCandidate": "ESMA Museum and Site of Memory – Former Clandestine Centre of Detention, Torture and Extermination",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Historic Quarter of the City of Colonia del Sacramento",
+                "inputBinding": [
+                    "75755fc5d7ece45f9fa2131ee44988017bb1e89d3429b28d5d1a96b0c8a88992",
+                    "5cc9cd9ad5fadd20608a0d16bb81b338a43b0d45fabdc020d827b78ce70bbc8e",
+                    "0ec03b9a0d2590188fdd29bf16faa9464fb34da6aaa7c9cd43081f3c68b0d3e3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3b492816b3cdd07089a449ff65f008c48d150820e814255e0967d5f6eebc189e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a45bc99eae6fc7d23f070954246611c7cd490ea245d8a9f1969b8ffc7b26db9e"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Fray Bentos Industrial Landscape",
+                    "Historic Quarter of the City of Colonia del Sacramento",
+                    "ESMA Museum and Site of Memory – Former Clandestine Centre of Detention, Torture and Extermination",
+                    "The work of engineer Eladio Dieste: Church of Atlántida",
+                    "Jesuit Block and Estancias of Córdoba"
+                ],
+                "selectedCandidate": "Historic Quarter of the City of Colonia del Sacramento",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40c",
+                "testId": "g4-9ac46a56d8f1",
+                "expectedAnswer": "Historic Quarter of the City of Colonia del Sacramento",
+                "inputBinding": [
+                    "79661a93ff3ced81be2de64f4f3c2ee5304a455e32ce1480b505d4faa7488b8a",
+                    "5cc9cd9ad5fadd20608a0d16bb81b338a43b0d45fabdc020d827b78ce70bbc8e",
+                    "0ec03b9a0d2590188fdd29bf16faa9464fb34da6aaa7c9cd43081f3c68b0d3e3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3b492816b3cdd07089a449ff65f008c48d150820e814255e0967d5f6eebc189e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "de1e5721316d4222342cc4d2d66a17a05a0c18a1b3a85cd4832f259af283281c"
+            }
+        ]
+    }
+}

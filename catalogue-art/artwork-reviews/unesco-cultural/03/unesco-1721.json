@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1721",
+    "svgSha256": "1b4914efe3727d760f2017f9bcb6f34a2d478df1113f7dbf93b836888caeac7b",
+    "placeSha256": "357ad5f4f0236779fe553daaffc55e442f7d24d8b22dea0fce11d84f0572e8b4",
+    "briefSha256": "a35fe1fb624caf00a7809525eb46d65797e631ce43a7803bf1577977d29d5422",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ae85a044ede29a5847c572038185010ea611b9021f9db3117eb6c9eb48eb6eb5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8273195876288659,
+        "nearestArtKey": "sight-lofoten",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two surviving upper arches on a shared column",
+            "broken basalt house wall",
+            "fallen stone blocks"
+        ],
+        "notes": "Two upper arches meet on a thin shared support. The dark broken wall below ends in a scatter of angular fallen blocks.",
+        "inputBinding": [
+            "1b4914efe3727d760f2017f9bcb6f34a2d478df1113f7dbf93b836888caeac7b",
+            "357ad5f4f0236779fe553daaffc55e442f7d24d8b22dea0fce11d84f0572e8b4",
+            "a35fe1fb624caf00a7809525eb46d65797e631ce43a7803bf1577977d29d5422",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ae85a044ede29a5847c572038185010ea611b9021f9db3117eb6c9eb48eb6eb5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Umm Al-Jimāl",
+                    "As-Salt - The Place of Tolerance and Urban Hospitality",
+                    "Um er-Rasas (Kastrom Mefa'a)",
+                    "Quseir Amra",
+                    "Baptism Site “Bethany Beyond the Jordan” (Al-Maghtas)"
+                ],
+                "selectedCandidate": "Umm Al-Jimāl",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Umm Al-Jimāl",
+                "inputBinding": [
+                    "1b4914efe3727d760f2017f9bcb6f34a2d478df1113f7dbf93b836888caeac7b",
+                    "357ad5f4f0236779fe553daaffc55e442f7d24d8b22dea0fce11d84f0572e8b4",
+                    "a35fe1fb624caf00a7809525eb46d65797e631ce43a7803bf1577977d29d5422",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ae85a044ede29a5847c572038185010ea611b9021f9db3117eb6c9eb48eb6eb5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2b5645d4d3123f66d711a828e301a08585949ed8bb30e3c8488c769fad1d4e06"
+            }
+        ]
+    }
+}

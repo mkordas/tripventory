@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-188",
+    "svgSha256": "d4359e1ba57697d3a7ca73309d9a873cc9edc90a60ded25f859ac9f495911a72",
+    "placeSha256": "e91f9d1183e858889542b8ee5fc5288b74a1822d6db40eef43b25eb47508e93e",
+    "briefSha256": "7570f2f5a71e23cb26ea9429159ee85da71707c6fa955b12246cac9ad8a4229d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cb423b0e0993fcacc1c2356590f30d60bc72cec141c2301d400686f066103d09",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8328445747800587,
+        "nearestArtKey": "sight-grand-palace-bangkok",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "dense hilltop ksar",
+            "tapering minaret",
+            "palms below"
+        ],
+        "notes": "Closely packed buildings climb toward a single tapering minaret. Palms stand below the settlement on the lower slope.",
+        "inputBinding": [
+            "d4359e1ba57697d3a7ca73309d9a873cc9edc90a60ded25f859ac9f495911a72",
+            "e91f9d1183e858889542b8ee5fc5288b74a1822d6db40eef43b25eb47508e93e",
+            "7570f2f5a71e23cb26ea9429159ee85da71707c6fa955b12246cac9ad8a4229d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cb423b0e0993fcacc1c2356590f30d60bc72cec141c2301d400686f066103d09",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "dense hilltop ksar",
+                    "isolated square minaret",
+                    "Roman triumphal arch over paved street",
+                    "single Roman arch",
+                    "large circular stepped Royal Mausoleum of Mauretania with conical profile"
+                ],
+                "selectedCandidate": "dense hilltop ksar",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "dense hilltop ksar",
+                "inputBinding": [
+                    "d4359e1ba57697d3a7ca73309d9a873cc9edc90a60ded25f859ac9f495911a72",
+                    "e91f9d1183e858889542b8ee5fc5288b74a1822d6db40eef43b25eb47508e93e",
+                    "7570f2f5a71e23cb26ea9429159ee85da71707c6fa955b12246cac9ad8a4229d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cb423b0e0993fcacc1c2356590f30d60bc72cec141c2301d400686f066103d09",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e7c5c8bde6d8d44f91de0ece38a5be449ed0b53cae5a7a8422738f77477a7ffe"
+            }
+        ]
+    }
+}

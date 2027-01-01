@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-132",
+  "placeSha256": "deb615620a4fb479aeb98f59f29fbde18a180bcbcd9db838f733daabd4212480",
+  "briefSha256": "8b6718ed65c31da72b8ee2b0424df2f4c816f67901dff8a098018bd0ea59cabd",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "132-002",
+    "rationale": "Ħaġar Qim — The horizontal entrance stone bridges massive upright blocks."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Facade_Hagar_Qim.jpg",
+      "title": "Facade Hagar Qim.jpg",
+      "author": "Hamelin de Guettelet",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Facade Hagar Qim.jpg — Hamelin de Guettelet, CC BY-SA 3.0",
+      "features": [
+        "Ħaġar Qim slab doorway beneath broad lintel",
+        "flanking limestone uprights on low ledges",
+        "single stone tip above wall"
+      ],
+      "representativeComponent": "Ħaġar Qim",
+      "componentScope": "COMPONENT",
+      "componentRef": "132-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wall_of_%C4%A6a%C4%A1ar_Qim.jpg",
+      "title": "Wall of Ħaġar Qim.jpg",
+      "author": "Wittylama",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Wall of Ħaġar Qim.jpg — Wittylama, CC BY-SA 4.0",
+      "features": [
+        "flanking limestone uprights on low ledges"
+      ],
+      "representativeComponent": "Ħaġar Qim",
+      "componentScope": "COMPONENT",
+      "componentRef": "132-002"
+    }
+  ]
+}

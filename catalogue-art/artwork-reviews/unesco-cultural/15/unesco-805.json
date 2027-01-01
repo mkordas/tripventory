@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-805",
+    "svgSha256": "f63002deb16a7f87a1e9b01d45d92e2b7835d42c02bc879f8a72e0265d2205a2",
+    "placeSha256": "018e97c6ca2b58f6e75d6295d9e723b205da4d9418581d19645a08ca955edbb8",
+    "briefSha256": "091b6837b6349105f814e5b703142e267206e8df97c1eb90c2f45adde3411298",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c2bb6014c4c678890c306214ad541ded0010926e377eeb332f4053549a95d6b7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8276699029126213,
+        "nearestArtKey": "unesco-546",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "small square belfry over two broad tiers of tiled eaves",
+            "arched entrance in a low left wing",
+            "wooded slope on the right"
+        ],
+        "notes": "A square single-opening belfry caps two projecting tiled roof lines. The low left wing has an arched entrance opposite a wooded slope at right.",
+        "inputBinding": [
+            "f63002deb16a7f87a1e9b01d45d92e2b7835d42c02bc879f8a72e0265d2205a2",
+            "018e97c6ca2b58f6e75d6295d9e723b205da4d9418581d19645a08ca955edbb8",
+            "091b6837b6349105f814e5b703142e267206e8df97c1eb90c2f45adde3411298",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c2bb6014c4c678890c306214ad541ded0010926e377eeb332f4053549a95d6b7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high level truss joining two slender towers",
+                    "small square belfry over two broad tiers of tiled eaves",
+                    "red sediment face between pale rock shoulders",
+                    "twin pierced stone spires on square towers",
+                    "right-facing red bison with high shoulders and lowered head"
+                ],
+                "selectedCandidate": "small square belfry over two broad tiers of tiled eaves",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "small square belfry over two broad tiers of tiled eaves",
+                "inputBinding": [
+                    "f63002deb16a7f87a1e9b01d45d92e2b7835d42c02bc879f8a72e0265d2205a2",
+                    "018e97c6ca2b58f6e75d6295d9e723b205da4d9418581d19645a08ca955edbb8",
+                    "091b6837b6349105f814e5b703142e267206e8df97c1eb90c2f45adde3411298",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c2bb6014c4c678890c306214ad541ded0010926e377eeb332f4053549a95d6b7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1fd5a29d24e81fcb9f9f7a51d9cb047d5d3d043917bfa6725523faee45107e04"
+            }
+        ]
+    }
+}

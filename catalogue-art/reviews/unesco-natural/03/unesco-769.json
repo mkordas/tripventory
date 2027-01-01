@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-769",
+  "placeSha256": "f5d8147139e942bcd0d2acbbf0bb79b497576e93c6ab377010d85739b6ef7c14",
+  "briefSha256": "a869224e32bf0ead2430a2a59a21fee16ef56dfa10e598cc2b7b2c470c7cfcb4",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "769-010",
+    "rationale": "Uvs Lake — The large Mongolian Uvs Lake component at 50°20′ N carries the main expanse of open water. The shoreline is schematic."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Uvs-Nuur_Hollow%2C_Mongolia%2C_Russia%2C_Landsat-7_CROP.jpg",
+      "title": "Uvs-Nuur Hollow, Mongolia, Russia, Landsat-7 CROP.jpg",
+      "author": "Uvs-Nuur_Hollow,_Mongolia,_Russia,_Landsat-7.jpg: NASA derivative work: Chinneeb",
+      "licence": "Public Domain",
+      "attribution": "Uvs-Nuur Hollow, Mongolia, Russia, Landsat-7 CROP.jpg — Uvs-Nuur_Hollow,_Mongolia,_Russia,_Landsat-7.jpg: NASA derivative work: Chinneeb, Public Domain",
+      "features": [
+        "single broad Uvs lake basin with an angled northeast arm",
+        "dry low shore",
+        "rugged surrounding uplands"
+      ],
+      "representativeComponent": "Uvs Lake",
+      "componentScope": "COMPONENT",
+      "componentRef": "769-010"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Uvs_n%C3%BAr.JPG",
+      "title": "Uvs núr.JPG",
+      "author": "Original uploader was Jan Sysel at cs.wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Uvs núr.JPG — Original uploader was Jan Sysel at cs.wikipedia, CC BY-SA 3.0",
+      "features": [
+        "dry low shore"
+      ],
+      "representativeComponent": "Uvs Lake",
+      "componentScope": "COMPONENT",
+      "componentRef": "769-010"
+    }
+  ]
+}

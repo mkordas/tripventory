@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1160",
+    "svgSha256": "b4991c63e99355ea98a29b46de7a6cf4dd20a641448fa6d605ef8e513c468392",
+    "placeSha256": "c5c15bd3b07e97ca4b34ffaa4309310e127effa0bd78f2ffa77f12d8b12d99a1",
+    "briefSha256": "4e8a6d0518a90fda79e5e2fd82474d19511cf0f7a714fad55c508d4ed8daf42b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "427876fa3e5306819364fc6dfe27551891d4d2debc711c4865275838be5a89c7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8290598290598291,
+        "nearestArtKey": "sight-ben-nevis",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low stone refuge with shallow pitched roof and broad chimney",
+            "recessed doorway beside a large boulder",
+            "sloping alpine pasture"
+        ],
+        "notes": "A shallow pitched roof and wide capped chimney top the low stone shelter. The recessed entry and large foreground boulder sit on sloping green pasture.",
+        "inputBinding": [
+            "b4991c63e99355ea98a29b46de7a6cf4dd20a641448fa6d605ef8e513c468392",
+            "c5c15bd3b07e97ca4b34ffaa4309310e127effa0bd78f2ffa77f12d8b12d99a1",
+            "4e8a6d0518a90fda79e5e2fd82474d19511cf0f7a714fad55c508d4ed8daf42b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "427876fa3e5306819364fc6dfe27551891d4d2debc711c4865275838be5a89c7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "double stone ring walls with many conical-roofed towers",
+                    "elongated ruined hilltop fortress wall following ridge",
+                    "Romanesque stone church with tall narrow square bell tower",
+                    "low stone refuge with shallow pitched roof and broad chimney",
+                    "tree-lined canal crossing masonry lock"
+                ],
+                "selectedCandidate": "low stone refuge with shallow pitched roof and broad chimney",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "low stone refuge with shallow pitched roof and broad chimney",
+                "inputBinding": [
+                    "b4991c63e99355ea98a29b46de7a6cf4dd20a641448fa6d605ef8e513c468392",
+                    "c5c15bd3b07e97ca4b34ffaa4309310e127effa0bd78f2ffa77f12d8b12d99a1",
+                    "4e8a6d0518a90fda79e5e2fd82474d19511cf0f7a714fad55c508d4ed8daf42b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "427876fa3e5306819364fc6dfe27551891d4d2debc711c4865275838be5a89c7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2879ceaf70d8776792bc7c2b0de912c4dadb889726cfbc40e04e3d051a6200e7"
+            }
+        ]
+    }
+}

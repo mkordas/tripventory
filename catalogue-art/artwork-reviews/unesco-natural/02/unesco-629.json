@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-629",
+    "svgSha256": "d3dec6f91096280e3054fcbab75bfea33a6ad39dd7b6bc4c4ec934707c0c8cad",
+    "placeSha256": "7921ea9f4b4e6c91d1a1943d0b4b01754c43204da0f7dd43371cb60898fcb2c4",
+    "briefSha256": "3bb8607f61a1a1d2c7687a711581a107eab119472d2a8485ed97580358be7a06",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "63bb430f7d4a2a7957a174469afc69fc73b35d7f3ac50a3557ede45a75b42340",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7230769230769231,
+        "nearestArtKey": "sight-maldives-male-atoll",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "royal penguin with swept yellow crest",
+            "pale face and stout bill",
+            "outspread flippers"
+        ],
+        "notes": "The swept gold crest sits above a pale face and stout orange bill. Both flippers extend outward from the oval body.",
+        "inputBinding": [
+            "d3dec6f91096280e3054fcbab75bfea33a6ad39dd7b6bc4c4ec934707c0c8cad",
+            "7921ea9f4b4e6c91d1a1943d0b4b01754c43204da0f7dd43371cb60898fcb2c4",
+            "3bb8607f61a1a1d2c7687a711581a107eab119472d2a8485ed97580358be7a06",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "63bb430f7d4a2a7957a174469afc69fc73b35d7f3ac50a3557ede45a75b42340",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lord Howe Island Group",
+                    "Greater Blue Mountains Area",
+                    "Macquarie Island",
+                    "Australian Fossil Mammal Sites (Riversleigh / Naracoorte)",
+                    "Gondwana Rainforests of Australia"
+                ],
+                "selectedCandidate": "Macquarie Island",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Macquarie Island",
+                "inputBinding": [
+                    "d3dec6f91096280e3054fcbab75bfea33a6ad39dd7b6bc4c4ec934707c0c8cad",
+                    "7921ea9f4b4e6c91d1a1943d0b4b01754c43204da0f7dd43371cb60898fcb2c4",
+                    "3bb8607f61a1a1d2c7687a711581a107eab119472d2a8485ed97580358be7a06",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63bb430f7d4a2a7957a174469afc69fc73b35d7f3ac50a3557ede45a75b42340",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "025094f2d80f307a4729f631de01f8d54bd6a4e57362af13c483833bbd9ea306"
+            }
+        ]
+    }
+}

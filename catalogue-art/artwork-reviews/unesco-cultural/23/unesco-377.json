@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-377",
+    "svgSha256": "71733879bc60e273fd7a227db46f493f938d83b8bc7a118649a5e336582685e6",
+    "placeSha256": "af4185a7e412e318158685f249e6e96247d8e07e1279a3f465a80f3fc20c9bf7",
+    "briefSha256": "118ef9c0ecded6451ad59732fb29282c29cfa42a6ba2920c0226ff3638fb4f34",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1e15801726fbde74bc4f78e619682a737a2e679f5111e154513f29e1d27789a5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7700534759358288,
+        "nearestArtKey": "unesco-885",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "inward leaning stone jambs around an open passage",
+            "pair of projecting stone lions with open jaws",
+            "large irregular wall blocks"
+        ],
+        "notes": "Two inward leaning jambs frame an open gap. Both lions project with dark open mouths against the irregular block walls.",
+        "inputBinding": [
+            "71733879bc60e273fd7a227db46f493f938d83b8bc7a118649a5e336582685e6",
+            "af4185a7e412e318158685f249e6e96247d8e07e1279a3f465a80f3fc20c9bf7",
+            "118ef9c0ecded6451ad59732fb29282c29cfa42a6ba2920c0226ff3638fb4f34",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1e15801726fbde74bc4f78e619682a737a2e679f5111e154513f29e1d27789a5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "receding rows of round wooden posts",
+                    "stepped white houses with dark window grids and tiled hipped roofs",
+                    "inward leaning stone jambs around an open passage",
+                    "two thick stone gate flanks with exposed rubble cores",
+                    "joined flaring tuff shafts under a split dark cap"
+                ],
+                "selectedCandidate": "inward leaning stone jambs around an open passage",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "inward leaning stone jambs around an open passage",
+                "inputBinding": [
+                    "71733879bc60e273fd7a227db46f493f938d83b8bc7a118649a5e336582685e6",
+                    "af4185a7e412e318158685f249e6e96247d8e07e1279a3f465a80f3fc20c9bf7",
+                    "118ef9c0ecded6451ad59732fb29282c29cfa42a6ba2920c0226ff3638fb4f34",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1e15801726fbde74bc4f78e619682a737a2e679f5111e154513f29e1d27789a5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ae181b847cfdcf70b3d94f52265ff666dcfd66b57123d9bd0adefeb36ccf49c8"
+            }
+        ]
+    }
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-437",
+  "placeSha256": "186ca3665d92f7a03f96f16be5f69bfa584853330b40c37f5f152d91cff395d9",
+  "briefSha256": "cfd721378965bbae3fc5e31cd7185a78e18b63f8f6e1e8f897e3022848f4552f",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eighteen_Twistings_3.jpg",
+      "title": "Eighteen Twistings 3.jpg",
+      "author": "H2v5o68z",
+      "licence": "CC0",
+      "attribution": "Eighteen Twistings 3.jpg — H2v5o68z, CC0",
+      "features": [
+        "steep stone stair converging on a red arched gate",
+        "upturned tiled roof above the arch",
+        "rocky flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:50308-Taishan_%2849055668371%29.jpg",
+      "title": "50308-Taishan (49055668371).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "50308-Taishan (49055668371).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "steep stone stair converging on a red arched gate",
+        "upturned tiled roof above the arch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eighteen_Twistings_5.jpg",
+      "title": "Eighteen Twistings 5.jpg",
+      "author": "H2v5o68z",
+      "licence": "CC0",
+      "attribution": "Eighteen Twistings 5.jpg — H2v5o68z, CC0",
+      "features": [
+        "rocky flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

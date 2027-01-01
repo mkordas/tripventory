@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1537",
+  "placeSha256": "1c9e9b46326f4e68224d7c0c0b2b73d7d4a5246aafe24ef8b07b2090841ddf91",
+  "briefSha256": "79a191e6afbeab19ea0f586ff44d48cf89db3c89b2ca3e622059e5768f801a7b",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Qalhat%2C_mausoleo_di_Bibi_Maryam%2C_xiv_secolo%2C_08.jpg",
+      "title": "Qalhat, mausoleo di Bibi Maryam, xiv secolo, 08.jpg",
+      "author": "Francesco Bini",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Qalhat, mausoleo di Bibi Maryam, xiv secolo, 08.jpg — Francesco Bini, CC BY-SA 4.0",
+      "features": [
+        "square mausoleum with broken upper wall",
+        "deep arched entrances",
+        "row of recessed panels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bibi_Maryam_mausoleum.jpg",
+      "title": "Bibi Maryam mausoleum.jpg",
+      "author": "Alfred Weidinger derivative work: MrPanyGoff",
+      "licence": "CC BY 2.0",
+      "attribution": "Bibi Maryam mausoleum.jpg — Alfred Weidinger derivative work: MrPanyGoff, CC BY 2.0",
+      "features": [
+        "square mausoleum with broken upper wall",
+        "deep arched entrances",
+        "row of recessed panels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

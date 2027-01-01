@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1141",
+  "placeSha256": "80733b449f3c296f62c00736fd506dfff2f4248a0982d967a59512528ab2826b",
+  "briefSha256": "c7b6d32ec7fe212db3484cec51f1f3b0be46186786f77610a08b4b720fb2680c",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sarazm%2Carea11-1.jpg",
+      "title": "Sarazm,area11-1.jpg",
+      "author": "Bertramz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sarazm,area11-1.jpg — Bertramz, CC BY-SA 3.0",
+      "features": [
+        "rounded mudbrick room with a circular floor feature",
+        "lowered entrance between worn jambs",
+        "partition walls continuing behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sarazm%2Carea11-2.jpg",
+      "title": "Sarazm,area11-2.jpg",
+      "author": "Bertramz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sarazm,area11-2.jpg — Bertramz, CC BY-SA 3.0",
+      "features": [
+        "lowered entrance between worn jambs",
+        "partition walls continuing behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

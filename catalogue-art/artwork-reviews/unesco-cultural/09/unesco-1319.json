@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1319",
+    "svgSha256": "eaea10f27aaf31db83cf3abc92e23baed56fe9c9a02ce2d176e56c5e8c4991d6",
+    "placeSha256": "bfaab017592fbcfb63001a3c5986fb81213411c18fab7a6c267671c4c1389551",
+    "briefSha256": "a60446d52290214e4766973a46161df3e01c30a4d65d570397d1e39c7f637945",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "793d99a872858ceeb9e72f95c850202f24bfa988122866cdab7fe10ef35e786b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6089494163424124,
+        "nearestArtKey": "sight-notre-dame-paris",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tall open red gate with a comb of uprights",
+            "projecting gable of the ritual hall",
+            "straight stone approach"
+        ],
+        "notes": "The red gate has closely spaced uprights above two crossbars. The straight stone approach leads through it to a projecting red gable.",
+        "inputBinding": [
+            "eaea10f27aaf31db83cf3abc92e23baed56fe9c9a02ce2d176e56c5e8c4991d6",
+            "bfaab017592fbcfb63001a3c5986fb81213411c18fab7a6c267671c4c1389551",
+            "a60446d52290214e4766973a46161df3e01c30a4d65d570397d1e39c7f637945",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "793d99a872858ceeb9e72f95c850202f24bfa988122866cdab7fe10ef35e786b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "very long single roof over the shrine hall",
+                    "two tiers of flared tiled eaves",
+                    "wide raised Korean throne hall with a prominent double-tier tiled roof",
+                    "tall open red gate with a comb of uprights",
+                    "single tiled pavilion above a round arch"
+                ],
+                "selectedCandidate": "tall open red gate with a comb of uprights",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "tall open red gate with a comb of uprights",
+                "inputBinding": [
+                    "eaea10f27aaf31db83cf3abc92e23baed56fe9c9a02ce2d176e56c5e8c4991d6",
+                    "bfaab017592fbcfb63001a3c5986fb81213411c18fab7a6c267671c4c1389551",
+                    "a60446d52290214e4766973a46161df3e01c30a4d65d570397d1e39c7f637945",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "793d99a872858ceeb9e72f95c850202f24bfa988122866cdab7fe10ef35e786b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9303749ee7074a4ee9b206c0002323d329933de32595f2be5c4e0eabd44fa9f5"
+            }
+        ]
+    }
+}

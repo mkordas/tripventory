@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1716",
+  "placeSha256": "4e86db7a84d4b9b58241c621e9503544e167a449c4504540d9aee21c64bb7e46",
+  "briefSha256": "942cd7dc448e424bd671aa8a2bc2aa5b85ee7f11af7df9b34a082abd5ebac5fd",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ecbatana%2C_Iran_-_50897009088.jpg",
+      "title": "Ecbatana, Iran - 50897009088.jpg",
+      "author": "Carole Raddato from Frankfurt, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Ecbatana, Iran - 50897009088.jpg — Carole Raddato from Frankfurt, Germany, CC BY-SA 2.0",
+      "features": [
+        "long straight passage dividing low mudbrick room walls",
+        "cross walls enclosing recessed rectangular floors",
+        "worn broken wall tops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ecbatana%2C_Iran_-_50897009158.jpg",
+      "title": "Ecbatana, Iran - 50897009158.jpg",
+      "author": "Carole Raddato from Frankfurt, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Ecbatana, Iran - 50897009158.jpg — Carole Raddato from Frankfurt, Germany, CC BY-SA 2.0",
+      "features": [
+        "long straight passage dividing low mudbrick room walls",
+        "cross walls enclosing recessed rectangular floors",
+        "worn broken wall tops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hegmataneh.jpg",
+      "title": "Hegmataneh.jpg",
+      "author": "Behzad39",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hegmataneh.jpg — Behzad39, CC BY-SA 4.0",
+      "features": [
+        "cross walls enclosing recessed rectangular floors",
+        "worn broken wall tops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

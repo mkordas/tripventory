@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-943",
+  "placeSha256": "421fef7800c4b2d7666553760f983c9f94c9b4b3e3cebb6aa148412711643823",
+  "briefSha256": "19ba656afa4db60ae115088b464ad2f4e1f429f2a828a01e5ace88051436decd",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "943-004",
+    "rationale": "Belfort en Hallen, Bruges (943-004) — The Belfort grows straight out of the trading halls, with corner pinnacles at the change of plan."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Brugge_Belfort_HDR.jpg",
+      "title": "Brugge Belfort HDR.jpg",
+      "author": "Adiel lo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Brugge Belfort HDR.jpg — Adiel lo, CC BY-SA 3.0",
+      "features": [
+        "square belfry stages stepping back to an octagonal lantern",
+        "arched bell openings under a flat crown",
+        "low roofed halls flanking the gateway"
+      ],
+      "representativeComponent": "Belfort en Hallen, Bruges (943-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "943-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Belfort_Brugge.jpg",
+      "title": "Belfort Brugge.jpg",
+      "author": "L. Ellis (https://www.flickr.com/people/lellis_sjca/)",
+      "licence": "CC BY 2.0",
+      "attribution": "Belfort Brugge.jpg — L. Ellis (https://www.flickr.com/people/lellis_sjca/), CC BY 2.0",
+      "features": [
+        "square belfry stages stepping back to an octagonal lantern",
+        "arched bell openings under a flat crown",
+        "low roofed halls flanking the gateway"
+      ],
+      "representativeComponent": "Belfort en Hallen, Bruges (943-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "943-004"
+    }
+  ]
+}

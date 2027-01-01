@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-401",
+    "svgSha256": "ed9efdb92e0aa4c8cce1b319e8cd3bd3fd956086a231fedded9428120e8a8b6a",
+    "placeSha256": "1313d14f39b08689322255405bddd9281018b30bdb8ca901920b4b31b1f66c45",
+    "briefSha256": "093190993dd890ab0193005d8a67956bb133dd35609fe58cff791230990ed290",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5ae1b3c1ced1060affcb92adb66438985016237e0f1d9d75df8cc0b8b64c630f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.719626168224299,
+        "nearestArtKey": "sight-registan-samarkand",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "whitewashed houses with dark timber porches",
+            "steep tiled roofs",
+            "small dark church tower at the bend"
+        ],
+        "notes": "Dark porch timbers stand out against white houses with steep tiled roofs. The widening street leads back to a small dark church tower.",
+        "inputBinding": [
+            "ed9efdb92e0aa4c8cce1b319e8cd3bd3fd956086a231fedded9428120e8a8b6a",
+            "1313d14f39b08689322255405bddd9281018b30bdb8ca901920b4b31b1f66c45",
+            "093190993dd890ab0193005d8a67956bb133dd35609fe58cff791230990ed290",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5ae1b3c1ced1060affcb92adb66438985016237e0f1d9d75df8cc0b8b64c630f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hortobágy National Park - the Puszta",
+                    "Millenary Benedictine Abbey of Pannonhalma and its Natural Environment",
+                    "Old Village of Hollókő and its Surroundings",
+                    "Buda Castle",
+                    "Hungarian Parliament Building"
+                ],
+                "selectedCandidate": "Old Village of Hollókő and its Surroundings",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Old Village of Hollókő and its Surroundings",
+                "inputBinding": [
+                    "ed9efdb92e0aa4c8cce1b319e8cd3bd3fd956086a231fedded9428120e8a8b6a",
+                    "1313d14f39b08689322255405bddd9281018b30bdb8ca901920b4b31b1f66c45",
+                    "093190993dd890ab0193005d8a67956bb133dd35609fe58cff791230990ed290",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5ae1b3c1ced1060affcb92adb66438985016237e0f1d9d75df8cc0b8b64c630f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "14a12d32d105b47bcde72ffb6dbe897cadd69734ecb147f0b35d86ad5a91672f"
+            }
+        ]
+    }
+}

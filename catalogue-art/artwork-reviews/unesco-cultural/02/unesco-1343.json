@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1343",
+    "svgSha256": "8f68a9730d9f3e820afc67f476777f8cfeb3fa3a9804a53f729d5db24885b3fc",
+    "placeSha256": "98ee10709fb27a122f633781b0d5316937d658094bf858e4cd5199fc02ddec05",
+    "briefSha256": "301702797b93487a529555aba84f8e94c9413970d39d36378992050fb9968234",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d8fcda7a50fc917b209c5092a384d063b70864d29cee4298099f035b5ed5509c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7962466487935657,
+        "nearestArtKey": "sight-grand-palace-bangkok",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "circular pale stone tomb",
+            "low arched opening",
+            "park palms"
+        ],
+        "notes": "The pale circular tomb has a low arched entrance and a curving top edge. A palm rises above the surrounding park lawn.",
+        "inputBinding": [
+            "8f68a9730d9f3e820afc67f476777f8cfeb3fa3a9804a53f729d5db24885b3fc",
+            "98ee10709fb27a122f633781b0d5316937d658094bf858e4cd5199fc02ddec05",
+            "301702797b93487a529555aba84f8e94c9413970d39d36378992050fb9968234",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d8fcda7a50fc917b209c5092a384d063b70864d29cee4298099f035b5ed5509c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "cluster of white domes",
+                    "broken limestone ridge",
+                    "stepped narrowing tower",
+                    "circular pale stone tomb",
+                    "beehive-like dry-stone tombs along ridge"
+                ],
+                "selectedCandidate": "circular pale stone tomb",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "circular pale stone tomb",
+                "inputBinding": [
+                    "8f68a9730d9f3e820afc67f476777f8cfeb3fa3a9804a53f729d5db24885b3fc",
+                    "98ee10709fb27a122f633781b0d5316937d658094bf858e4cd5199fc02ddec05",
+                    "301702797b93487a529555aba84f8e94c9413970d39d36378992050fb9968234",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d8fcda7a50fc917b209c5092a384d063b70864d29cee4298099f035b5ed5509c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a48fcc97294b724e65525e0e2cdcf49fd03940602e3258d015bcd4ce229d0a09"
+            }
+        ]
+    }
+}

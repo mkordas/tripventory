@@ -133,9 +133,15 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
             }) { page.navigate("$webBaseUrl/#/overview") }
         }
         check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
-        check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
         check(progress.ok()) { "Expected the real country progress response, not just numeric dashboard statistics" }
-        val countries = JsonParser.parseString(progress.text()).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
+        // Chromium can evict a Page Response body while the route settles. Keep
+        // both actual UI response witnesses and verify the same URLs against the
+        // same real seeded backend independently, without a mocked response.
+        val summaryPayload = page.request().get(summary.url(), fixtureRequestOptions())
+        val progressPayload = page.request().get(progress.url(), fixtureRequestOptions())
+        check(summaryPayload.ok() && progressPayload.ok()) { "Expected both real payload readbacks" }
+        check(JsonParser.parseString(summaryPayload.text()).asJsonObject.get("totalFlights").asInt == 1)
+        val countries = JsonParser.parseString(progressPayload.text()).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
         assertTrue(countries.any { it.get("mapKey").asString == "FLK" && !it.get("visited").asBoolean },
             "Canonical Falkland map identity must be available and remain unvisited")
         assertTrue(countries.any { it.get("mapKey").asString == "DEU" && it.get("visited").asBoolean },

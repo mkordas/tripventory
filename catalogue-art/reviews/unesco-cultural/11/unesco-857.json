@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-857",
+  "placeSha256": "e172d6db4a5b6ebe11eaa35207bc3bdbe0f965377df2de693c025f7c3ea12467",
+  "briefSha256": "f293fd204ffbf482b1bed3fb04483886ff84aa0ecaba4f4e86de827608bf6d4c",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grand-Place%2C_Brussels_-_panorama%2C_June_2018.jpg",
+      "title": "Grand-Place, Brussels - panorama, June 2018.jpg",
+      "author": "Celuici",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Grand-Place, Brussels - panorama, June 2018.jpg — Celuici, CC BY-SA 4.0",
+      "features": [
+        "Gothic spire rising from the long Town Hall roof",
+        "ornate guildhouse crowns beside the hall",
+        "open paved square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Brussels%2C_townhall_oeg2043-00090_foto3_2015-06-07_08.38.jpg",
+      "title": "Brussels, townhall oeg2043-00090 foto3 2015-06-07 08.38.jpg",
+      "author": "Michielverbeek",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Brussels, townhall oeg2043-00090 foto3 2015-06-07 08.38.jpg — Michielverbeek, CC BY-SA 4.0",
+      "features": [
+        "Gothic spire rising from the long Town Hall roof",
+        "open paved square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grand-Place_%28Brussels%29_-_Row_of_historic_Baroque_guildhouses_from_number_1_to_7_with_tourists_in_the_square.jpg",
+      "title": "Grand-Place (Brussels) - Row of historic Baroque guildhouses from number 1 to 7 with tourists in the square.jpg",
+      "author": "iMahesh",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Grand-Place (Brussels) - Row of historic Baroque guildhouses from number 1 to 7 with tourists in the square.jpg — iMahesh, CC BY-SA 4.0",
+      "features": [
+        "ornate guildhouse crowns beside the hall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

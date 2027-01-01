@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-550",
+  "placeSha256": "8876e59bfb254bdc84fe14a2b60843669fd7553ab3f095432430eed84876ab84",
+  "briefSha256": "4d0ab175f2e7d0be4906839cd4a4b76fe176462c1e2505bca8c18b03b6bb200e",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SanGimignanoPanorama7.jpg",
+      "title": "SanGimignanoPanorama7.jpg",
+      "author": "LigaDue",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "SanGimignanoPanorama7.jpg — LigaDue, CC BY-SA 4.0",
+      "features": [
+        "unequal square towers around a tall projecting crown",
+        "terracotta roofs stepping down the hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_San_Gimignano.jpg",
+      "title": "Panorama San Gimignano.jpg",
+      "author": "WikiRomaWiki",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Panorama San Gimignano.jpg — WikiRomaWiki, CC BY-SA 4.0",
+      "features": [
+        "unequal square towers around a tall projecting crown",
+        "terracotta roofs stepping down the hill",
+        "wooded lower slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

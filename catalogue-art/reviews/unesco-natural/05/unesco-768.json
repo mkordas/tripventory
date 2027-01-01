@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-768",
+  "placeSha256": "255179032af3ffd91cb752d09a30f2f0901ab5701939385f7df48e018ae2a6a4",
+  "briefSha256": "86eed6db953ff9901e0ca21d7bda57ea693fa618460fe289d2511ffaac0cb217",
+  "author": "Codex /root/east31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "768-002",
+    "rationale": "Katunsky Zapovednik and Buffer zone around Belukha Mountain — The high Katunsky basin gives a long view across clear water to a row of snowy peaks."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Katun_nature_reserve.jpg",
+      "title": "Katun nature reserve.jpg",
+      "author": "Русский: Игорь Шпиленок",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Katun nature reserve.jpg — Русский: Игорь Шпиленок, CC BY-SA 3.0",
+      "features": [
+        "snow peaks at the head of a glacial valley",
+        "wooded left slope opposite steep rock",
+        "broad turquoise lake with foreground boulders"
+      ],
+      "representativeComponent": "Katunsky Zapovednik and Buffer zone around Belukha Mountain",
+      "componentScope": "COMPONENT",
+      "componentRef": "768-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sunset_at_Kucherla_lake.jpg",
+      "title": "Sunset at Kucherla lake.jpg",
+      "author": "Dmitry A. Mottl",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sunset at Kucherla lake.jpg — Dmitry A. Mottl, CC BY-SA 3.0",
+      "features": [
+        "broad turquoise lake with foreground boulders"
+      ],
+      "representativeComponent": "Katunsky Zapovednik and Buffer zone around Belukha Mountain",
+      "componentScope": "COMPONENT",
+      "componentRef": "768-002"
+    }
+  ]
+}

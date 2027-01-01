@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1693",
+    "svgSha256": "b637f5642212681009751ec3053ec830133328605456a06894d734b6e1c3a0e0",
+    "placeSha256": "fdfef8ba2ecf79922eef0543f435fa86b9d37341842d282876ba23db5262da26",
+    "briefSha256": "1d53f9e507ed200d67f96cf9b53d0724fae4e96b96e79cf5ad80dbcd3536c017",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b78937565cecd57adbfad08d94aa2015400265bcfc64e127a17ef967d111598e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6373333333333333,
+        "nearestArtKey": "sight-white-desert",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low forked saxaul with twisted woody base",
+            "fine upright sprays",
+            "rippled Karakum sand"
+        ],
+        "notes": "The short crooked base forks into upward sprays above sweeping parallel bands of rippled sand.",
+        "inputBinding": [
+            "b637f5642212681009751ec3053ec830133328605456a06894d734b6e1c3a0e0",
+            "fdfef8ba2ecf79922eef0543f435fa86b9d37341842d282876ba23db5262da26",
+            "1d53f9e507ed200d67f96cf9b53d0724fae4e96b96e79cf5ad80dbcd3536c017",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b78937565cecd57adbfad08d94aa2015400265bcfc64e127a17ef967d111598e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low forked saxaul with twisted woody base",
+                    "massive snowy Pamir peak above high plateau",
+                    "Bactrian deer silhouette beside riverine woodland",
+                    "paired greater flamingos with long sinuous necks",
+                    "juniper scrub scattered across a sloping meadow"
+                ],
+                "selectedCandidate": "low forked saxaul with twisted woody base",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "low forked saxaul with twisted woody base",
+                "inputBinding": [
+                    "b637f5642212681009751ec3053ec830133328605456a06894d734b6e1c3a0e0",
+                    "fdfef8ba2ecf79922eef0543f435fa86b9d37341842d282876ba23db5262da26",
+                    "1d53f9e507ed200d67f96cf9b53d0724fae4e96b96e79cf5ad80dbcd3536c017",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b78937565cecd57adbfad08d94aa2015400265bcfc64e127a17ef967d111598e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bb326c379476e9dadbb568436905985eca22264222ba3b1433dc3339c7be8241"
+            }
+        ]
+    }
+}

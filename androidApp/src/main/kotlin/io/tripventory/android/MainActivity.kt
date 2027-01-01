@@ -8,6 +8,7 @@ import io.tripventory.compose.App
 import io.tripventory.compose.motion.export.AndroidMotionHost
 import io.tripventory.compose.initializePlatformWebBaseUrl
 import io.tripventory.compose.AndroidVoiceInput
+import io.tripventory.compose.explore.map.setAndroidOfflineMapsForeground
 import io.tripventory.compose.platform.AndroidStoryAudioHost
 import io.tripventory.compose.platformGoogleAuthProvider
 
@@ -32,6 +33,16 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         AndroidMotionHost.setForeground(true)
         AndroidTravelMode.onActivityStart(this)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        setAndroidOfflineMapsForeground(true)
+    }
+
+    override fun onPause() {
+        setAndroidOfflineMapsForeground(false)
+        super.onPause()
     }
 
     override fun onStop() {

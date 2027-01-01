@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-rhine-falls",
+    "svgSha256": "3fd5c3e9c0baaad37ef31521d0876da89735a15a556e2ec6060d0f0585bad932",
+    "placeSha256": "15740463e025dd83f721148f47ad660a71853a8bb6c38a85189126d2af738aa3",
+    "briefSha256": "edb484de67458281b665b8762150ebb540b02fb61193cd997552a7c113c36b70",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9a527ee97db2170b043a978c8aaa74875c39ccb8b4bea7823c891ab0bb4b314b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/alps5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7719298245614035,
+        "nearestArtKey": "sight-louvre",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad low turbulent cascades",
+            "isolated rocks splitting the flow",
+            "wooded banks"
+        ],
+        "notes": "Two separate rock pinnacles break a wide, shallow step of foaming water. A green wooded strip spans the far bank above the falls.",
+        "inputBinding": [
+            "3fd5c3e9c0baaad37ef31521d0876da89735a15a556e2ec6060d0f0585bad932",
+            "15740463e025dd83f721148f47ad660a71853a8bb6c38a85189126d2af738aa3",
+            "edb484de67458281b665b8762150ebb540b02fb61193cd997552a7c113c36b70",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9a527ee97db2170b043a978c8aaa74875c39ccb8b4bea7823c891ab0bb4b314b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Skógafoss",
+                    "Rhine Falls",
+                    "Niagara Falls",
+                    "Gullfoss",
+                    "Krka Waterfalls"
+                ],
+                "selectedCandidate": "Rhine Falls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Rhine Falls",
+                "inputBinding": [
+                    "3fd5c3e9c0baaad37ef31521d0876da89735a15a556e2ec6060d0f0585bad932",
+                    "15740463e025dd83f721148f47ad660a71853a8bb6c38a85189126d2af738aa3",
+                    "edb484de67458281b665b8762150ebb540b02fb61193cd997552a7c113c36b70",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9a527ee97db2170b043a978c8aaa74875c39ccb8b4bea7823c891ab0bb4b314b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fc00c70efe3e8ed86878750812d065cc8c1ce902957c17cae7edf95e92290442"
+            }
+        ]
+    }
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-383",
+  "placeSha256": "4dc414bc0be0132d513bd4d121fcd9a8b42d961c4be9e87f14988908311ce0a9",
+  "briefSha256": "d2896c2f2aa3421e24a97754f032fabdf57553c11111b80f68f174d91c36f06d",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "383-001",
+    "rationale": "Catedral de Sevilla (383bis-001, pinned 383-001) — The decorated shaft continues above the cathedral into an open bell stage."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sevilla_Cathedral_-_Giralda.jpg",
+      "title": "Sevilla Cathedral - Giralda.jpg",
+      "author": "Ingo Mehling",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sevilla Cathedral - Giralda.jpg — Ingo Mehling, CC BY-SA 4.0",
+      "features": [
+        "square Giralda shaft with a stepped belfry at right",
+        "paired fields of latticework around arched openings",
+        "lower Gothic roofline at left"
+      ],
+      "representativeComponent": "Catedral de Sevilla (383bis-001, pinned 383-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "383-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Giralda_DSCF3774.jpg",
+      "title": "Giralda DSCF3774.jpg",
+      "author": "R Prazeres",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Giralda DSCF3774.jpg — R Prazeres, CC BY-SA 4.0",
+      "features": [
+        "paired fields of latticework around arched openings"
+      ],
+      "representativeComponent": "Catedral de Sevilla (383bis-001, pinned 383-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "383-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sevilla_Cathedral_-_Southeast.jpg",
+      "title": "Sevilla Cathedral - Southeast.jpg",
+      "author": "Ingo Mehling",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sevilla Cathedral - Southeast.jpg — Ingo Mehling, CC BY-SA 4.0",
+      "features": [
+        "square Giralda shaft with a stepped belfry at right",
+        "lower Gothic roofline at left"
+      ],
+      "representativeComponent": "Catedral de Sevilla (383bis-001, pinned 383-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "383-001"
+    }
+  ]
+}

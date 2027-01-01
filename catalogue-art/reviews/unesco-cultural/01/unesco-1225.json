@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1225",
+  "placeSha256": "19b593eda609294ab1897408046b2c2fced8764a50869060391854b968b4c614",
+  "briefSha256": "4a98659b8493ac2ee6d621e3fcacb71a35709f29110a543584ea97c08cdafe57",
+  "author": "Codex /root/west9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2016.05-441-131ap_wall_Lorop%C3%A9ni_Ruins_nr.Lorop%C3%A9ni%28Poni_Prv.%29%2CBF_sun15may2016-1106h.jpg",
+      "title": "2016.05-441-131ap wall Loropéni Ruins nr.Loropéni(Poni Prv.),BF sun15may2016-1106h.jpg",
+      "author": "Rik Schuiling / TropCrop-TCS",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2016.05-441-131ap wall Loropéni Ruins nr.Loropéni(Poni Prv.),BF sun15may2016-1106h.jpg — Rik Schuiling / TropCrop-TCS, CC BY-SA 4.0",
+      "features": [
+        "tall rough dry-stone enclosure walls",
+        "broken wall crest",
+        "low grass and trees within the enclosure"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2016.05-441-134ap_archeology%2Cexcavation_Lorop%C3%A9ni_Ruins_nr.Lorop%C3%A9ni%28Poni_Prv.%29%2CBF_sun15may2016-1119h.jpg",
+      "title": "2016.05-441-134ap archeology,excavation Loropéni Ruins nr.Loropéni(Poni Prv.),BF sun15may2016-1119h.jpg",
+      "author": "Rik Schuiling / TropCrop-TCS",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2016.05-441-134ap archeology,excavation Loropéni Ruins nr.Loropéni(Poni Prv.),BF sun15may2016-1119h.jpg — Rik Schuiling / TropCrop-TCS, CC BY-SA 4.0",
+      "features": [
+        "tall rough dry-stone enclosure walls",
+        "broken wall crest",
+        "low grass and trees within the enclosure"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

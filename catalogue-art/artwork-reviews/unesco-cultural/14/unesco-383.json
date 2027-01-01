@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-383",
+    "svgSha256": "664d4f545fd72215dd7acd568d151ec9c0882ab768b17e88eb7c8967b8218e3a",
+    "placeSha256": "4dc414bc0be0132d513bd4d121fcd9a8b42d961c4be9e87f14988908311ce0a9",
+    "briefSha256": "d2896c2f2aa3421e24a97754f032fabdf57553c11111b80f68f174d91c36f06d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "34f0d87f134eabf34563ca5ad49fe263520175e43d438b215ee9f410fb96d946",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.746031746031746,
+        "nearestArtKey": "unesco-1570",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square Giralda shaft with a stepped belfry at right",
+            "paired fields of latticework around arched openings",
+            "lower Gothic roofline at left"
+        ],
+        "notes": "The tall square right shaft has paired lattice panels beside arched openings. Stepped bell stages rise well above the lower pinnacled church roof at left.",
+        "inputBinding": [
+            "664d4f545fd72215dd7acd568d151ec9c0882ab768b17e88eb7c8967b8218e3a",
+            "4dc414bc0be0132d513bd4d121fcd9a8b42d961c4be9e87f14988908311ce0a9",
+            "d2896c2f2aa3421e24a97754f032fabdf57553c11111b80f68f174d91c36f06d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "34f0d87f134eabf34563ca5ad49fe263520175e43d438b215ee9f410fb96d946",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square Giralda shaft with a stepped belfry at right",
+                    "repeating red-and-white voussoir horseshoe arches",
+                    "two levels of freestanding columns against the stage wall",
+                    "three horseshoe openings carried on two slender columns",
+                    "massive irregular lintel over a dark portal"
+                ],
+                "selectedCandidate": "square Giralda shaft with a stepped belfry at right",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "square Giralda shaft with a stepped belfry at right",
+                "inputBinding": [
+                    "664d4f545fd72215dd7acd568d151ec9c0882ab768b17e88eb7c8967b8218e3a",
+                    "4dc414bc0be0132d513bd4d121fcd9a8b42d961c4be9e87f14988908311ce0a9",
+                    "d2896c2f2aa3421e24a97754f032fabdf57553c11111b80f68f174d91c36f06d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "34f0d87f134eabf34563ca5ad49fe263520175e43d438b215ee9f410fb96d946",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "62192b6a5db1034d3ec6c0d8c12540c0f499303bc95303134755fe29e92befc6"
+            }
+        ]
+    }
+}

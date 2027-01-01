@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1192",
+    "svgSha256": "8db452b6548a358c00f1eaebbedea95f5d8dd5e48c3fbec477c879e338e66db0",
+    "placeSha256": "96307a0a2ce931078a773dac0bd8150e744991fa95849f5e2dacfdb9446b78da",
+    "briefSha256": "a20b3183fc8d37c87fd5b60b483c39e8e3631a61910352f66d88951e62d7a604",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a83841875b57f53276577bc97f154c1062305d7067105cb6f6d1a3cb6614c7c3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8387096774193549,
+        "nearestArtKey": "sight-lake-titicaca",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "projecting rounded bastion",
+            "long low fort walls",
+            "dry moat"
+        ],
+        "notes": "A broad rounded bastion projects beyond long lower walls. A dry angular trench traces the fort perimeter.",
+        "inputBinding": [
+            "8db452b6548a358c00f1eaebbedea95f5d8dd5e48c3fbec477c879e338e66db0",
+            "96307a0a2ce931078a773dac0bd8150e744991fa95849f5e2dacfdb9446b78da",
+            "a20b3183fc8d37c87fd5b60b483c39e8e3631a61910352f66d88951e62d7a604",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a83841875b57f53276577bc97f154c1062305d7067105cb6f6d1a3cb6614c7c3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square mud-plastered fort",
+                    "dense date-palm canopy with open irrigation channel",
+                    "projecting rounded bastion",
+                    "Siyadi House corner with paired elevations",
+                    "clusters of rounded burial mounds"
+                ],
+                "selectedCandidate": "projecting rounded bastion",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "projecting rounded bastion",
+                "inputBinding": [
+                    "8db452b6548a358c00f1eaebbedea95f5d8dd5e48c3fbec477c879e338e66db0",
+                    "96307a0a2ce931078a773dac0bd8150e744991fa95849f5e2dacfdb9446b78da",
+                    "a20b3183fc8d37c87fd5b60b483c39e8e3631a61910352f66d88951e62d7a604",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a83841875b57f53276577bc97f154c1062305d7067105cb6f6d1a3cb6614c7c3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d4f1577d59d7e4d21e006d3c81fdf25fee5d352605e63c87af80f8061d9a58ea"
+            }
+        ]
+    }
+}

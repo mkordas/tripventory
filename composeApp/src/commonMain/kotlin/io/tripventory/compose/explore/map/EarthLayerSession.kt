@@ -45,6 +45,10 @@ internal class EarthLayerSession(
     private val credits: List<EarthCreditEntry>,
     private val coverage: ImageryCoverage,
     private val online: Boolean,
+    /** Credits of the raster map on screen: the live provider, saved regions, or both. */
+    private val rasterCredits: List<TileCredit>,
+    /** Saved map regions; null while no reviewed source allows them. */
+    val offlineRegions: OfflineRegions?,
     private val onSelect: (ExploreLayer) -> Unit,
 ) {
     val imagerySelectable: Boolean get() = layers.isNotEmpty()
@@ -64,14 +68,14 @@ internal class EarthLayerSession(
         val currentCredits = credits.filter { entry -> imageryOn && online && descriptors.any {
             it.sourceId == entry.sourceId && it.edition == entry.edition
         } }
-        val showRasterAttribution = layer == ExploreLayer.MAP &&
+        val showRasterAttribution = layer == ExploreLayer.MAP && rasterCredits.isNotEmpty() &&
             resolveEffectiveBasemap(requestedBasemap, zoom, basemapSlot != null) == Basemap.OSM
         val noImagery = layer.imagery && imageryOn && (coverage == ImageryCoverage.NONE ||
             resolveEffectiveBasemap(requestedBasemap, zoom, basemapSlot != null) != Basemap.OSM)
         val partialImagery = imageryOn && online && coverage == ImageryCoverage.PARTIAL
         if (showRasterAttribution || imageryOn || currentCredits.isNotEmpty() || noImagery || partialImagery) {
             Row(Modifier.align(Alignment.Start).fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (showRasterAttribution) OsmAttribution(Modifier)
+                if (showRasterAttribution) RasterAttribution(rasterCredits, Modifier)
                 if (noImagery || partialImagery) {
                     Text(
                         strings.text(if (noImagery) EarthLayerText.UNAVAILABLE else EarthLayerText.PARTIAL),
@@ -114,8 +118,15 @@ internal fun rememberEarthLayerSession(
     val sourceDescriptors = displaySources.map { it.descriptor }.toSet() +
         listOfNotNull(fixture?.descriptor.takeIf { syntheticEligible })
     val imageryAvailable = sourceDescriptors.isNotEmpty()
-    val layers = availableLayers(osmAvailable = osmTiles != null, imageryAvailable = imageryAvailable)
     val disconnected by OfflineMode.disconnected.collectAsState()
+    val unreachable by OfflineMode.unreachable.collectAsState()
+    // Saved regions read the device only, so they also serve the offline in-flight window.
+    val offlineRegions = rememberOfflineRegions()
+    val hasRegions = offlineRegions?.drawable()?.isNotEmpty() == true
+    val drawRegions = hasRegions && (osmTiles == null || disconnected || unreachable)
+    val rasterAvailable = osmTiles != null || hasRegions
+    var regionCredits by remember { mutableStateOf(emptyList<TileCredit>()) }
+    val layers = availableLayers(osmAvailable = rasterAvailable, imageryAvailable = imageryAvailable)
     var layerChoice by remember { mutableStateOf<ExploreLayer?>(null) }
     // Consent names the exact reviewed editions/hosts displayed in the disclosure.
     var acceptedSources by remember { mutableStateOf(emptySet<EarthImageryDescriptor>()) }
@@ -124,7 +135,7 @@ internal fun rememberEarthLayerSession(
     val layer = if (choice == null && defaultLayer == ExploreLayer.ATLAS) {
         ExploreLayer.ATLAS
     } else {
-        resolveLayerChoice(choice, layers, osmAvailable = osmTiles != null)
+        resolveLayerChoice(choice, layers, osmAvailable = rasterAvailable)
     }
     LaunchedEffect(sourceDescriptors,windowMode) {
         if (layerChoice?.imagery == true && !consentCurrent) {
@@ -146,7 +157,7 @@ internal fun rememberEarthLayerSession(
     var imageryCoverage by remember { mutableStateOf(ImageryCoverage.NOT_VISIBLE) }
     val requestedBasemap = when {
         layer == ExploreLayer.ATLAS -> Basemap.ATLAS
-        imageryOn || osmTiles != null -> Basemap.OSM
+        imageryOn || rasterAvailable -> Basemap.OSM
         else -> Basemap.ATLAS
     }
     val basemapSlot: (@Composable (MapCameraState, Modifier) -> Unit)? = when {
@@ -173,7 +184,13 @@ internal fun rememberEarthLayerSession(
                 )
             }
         }
-        osmTiles != null && layer == ExploreLayer.MAP -> { cam, slotModifier -> OsmBasemap(cam, osmTiles, slotModifier) }
+        layer == ExploreLayer.MAP && (osmTiles != null || drawRegions) -> { cam, slotModifier ->
+            // "Unreachable" can mean our own server only, so live tiles may still arrive and cover the saved ones.
+            if (drawRegions) {
+                OfflineRegionBasemap(cam, checkNotNull(offlineRegions), { regionCredits = it }, slotModifier)
+            }
+            if (osmTiles != null) OsmBasemap(cam, osmTiles, slotModifier)
+        }
         else -> null
     }
     return EarthLayerSession(
@@ -181,6 +198,8 @@ internal fun rememberEarthLayerSession(
         layers = layers, descriptors = sourceDescriptors, imageryOn = imageryOn,
         synthetic = fixture != null && syntheticEligible, credits = earthCredits, coverage = imageryCoverage,
         online = active && !disconnected,
+        rasterCredits = (if (osmTiles != null) OfflineTileSources.CartoCredits else emptyList<TileCredit>()).plus(regionCredits).distinct(),
+        offlineRegions = offlineRegions,
         onSelect = {
             acceptedSources = if (it.imagery) sourceDescriptors else emptySet()
             layerChoice = it

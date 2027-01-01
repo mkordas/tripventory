@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-720",
+    "svgSha256": "4b0bda597a57547f09462218efe0014c769bc73f14f8db0ebb74a8facd5ff580",
+    "placeSha256": "2af90c9a0e80ac7dec7163d4a559150213f3d3421d72e04dcadb3ce9d5adc563",
+    "briefSha256": "c144851c289cb8b096586f7dfc4a6d731d5e1013dcd6a3370422998243e1c5e1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "40b7abde33fcae5b849c2e501e3280f83bab54c0790d31112a874a12423550c8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8061797752808989,
+        "nearestArtKey": "sight-eyjafjallajokull",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "arched Masillamys skeleton with long curved tail",
+            "lowered skull and bent hind leg",
+            "thin broken shale edges"
+        ],
+        "notes": "The spine arches above a lowered skull and bent rear leg, continuing into a curved tail. Thin broken shale edges outline the slab above and below the bones.",
+        "inputBinding": [
+            "4b0bda597a57547f09462218efe0014c769bc73f14f8db0ebb74a8facd5ff580",
+            "2af90c9a0e80ac7dec7163d4a559150213f3d3421d72e04dcadb3ce9d5adc563",
+            "c144851c289cb8b096586f7dfc4a6d731d5e1013dcd6a3370422998243e1c5e1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "40b7abde33fcae5b849c2e501e3280f83bab54c0790d31112a874a12423550c8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall smooth beech trunks rising into leafy crowns",
+                    "ibex with long backward-curving horns",
+                    "arched Masillamys skeleton with long curved tail",
+                    "Glarus thrust line beneath a sawtooth crest",
+                    "harbour seal resting on a low sandbank"
+                ],
+                "selectedCandidate": "arched Masillamys skeleton with long curved tail",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "arched Masillamys skeleton with long curved tail",
+                "inputBinding": [
+                    "4b0bda597a57547f09462218efe0014c769bc73f14f8db0ebb74a8facd5ff580",
+                    "2af90c9a0e80ac7dec7163d4a559150213f3d3421d72e04dcadb3ce9d5adc563",
+                    "c144851c289cb8b096586f7dfc4a6d731d5e1013dcd6a3370422998243e1c5e1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "40b7abde33fcae5b849c2e501e3280f83bab54c0790d31112a874a12423550c8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5fb56ecb62b1367d60031127356759efca550490eeae9e2591ced2ae6ac71dc8"
+            }
+        ]
+    }
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-803",
+  "placeSha256": "f27ee74eee030ccc1099d7a0c450667ec7aa412e2fca2ef733ef14b4e7767a9f",
+  "briefSha256": "2f9782cbc5d3ceda8568efeb5c24fed8ff2e56c3bafd4fc7564b793e95b970c2",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "803-001",
+    "rationale": "Zona principal de la mina de oro de Las Médulas (803-001) — At Las Médulas woodland has grown back around the steep remnants of Roman gold mining."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Medulas_2018006.jpg",
+      "title": "Medulas 2018006.jpg",
+      "author": "Anual",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Medulas 2018006.jpg — Anual, CC BY-SA 4.0",
+      "features": [
+        "ragged red mining pinnacles with deeply cut saddles",
+        "layered rock faces above dense woodland"
+      ],
+      "representativeComponent": "Zona principal de la mina de oro de Las Médulas (803-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "803-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Las_M%C3%A9dulas_in_sunset.JPG",
+      "title": "Las Médulas in sunset.JPG",
+      "author": "Thinker Swe",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Las Médulas in sunset.JPG — Thinker Swe, CC BY-SA 4.0",
+      "features": [
+        "ragged red mining pinnacles with deeply cut saddles",
+        "layered rock faces above dense woodland"
+      ],
+      "representativeComponent": "Zona principal de la mina de oro de Las Médulas (803-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "803-001"
+    }
+  ]
+}

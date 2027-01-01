@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-429",
+    "svgSha256": "fe1809b4295369b49d5dfa9a2fc20075382b045ad7ba0cac6bf62b01ac92fdd5",
+    "placeSha256": "3629a1dcd40481f5ee44d80385b6217eac8c3066d1095cb850d0fcf1c2dec886",
+    "briefSha256": "468e3bd695f0e541819444df09e438ed3cb45a443b270278daecf37a61dee285",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c622d77559974b318a0b81f36d3678f7f3a759142e6eb8277edb3eaa8d270bf2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7907542579075426,
+        "nearestArtKey": "sight-denali-national-park",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped multi-storey stone mill blocks",
+            "dark wooded slope",
+            "rocky river bend"
+        ],
+        "notes": "Windowed mill blocks step up beside a dark wooded hillside. The river bends around the rocky tree-covered bank in front.",
+        "inputBinding": [
+            "fe1809b4295369b49d5dfa9a2fc20075382b045ad7ba0cac6bf62b01ac92fdd5",
+            "3629a1dcd40481f5ee44d80385b6217eac8c3066d1095cb850d0fcf1c2dec886",
+            "468e3bd695f0e541819444df09e438ed3cb45a443b270278daecf37a61dee285",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c622d77559974b318a0b81f36d3678f7f3a759142e6eb8277edb3eaa8d270bf2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three open red cantilever trusses",
+                    "broad flat-topped crossing tower",
+                    "two uneven summits along the Cat Bells ridge",
+                    "stepped multi-storey stone mill blocks",
+                    "steep broken rock face beneath the castle"
+                ],
+                "selectedCandidate": "stepped multi-storey stone mill blocks",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "stepped multi-storey stone mill blocks",
+                "inputBinding": [
+                    "fe1809b4295369b49d5dfa9a2fc20075382b045ad7ba0cac6bf62b01ac92fdd5",
+                    "3629a1dcd40481f5ee44d80385b6217eac8c3066d1095cb850d0fcf1c2dec886",
+                    "468e3bd695f0e541819444df09e438ed3cb45a443b270278daecf37a61dee285",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c622d77559974b318a0b81f36d3678f7f3a759142e6eb8277edb3eaa8d270bf2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "070f570836ee27f493068a96d9541498e42301d1ca42a96eb79223003972fe24"
+            }
+        ]
+    }
+}

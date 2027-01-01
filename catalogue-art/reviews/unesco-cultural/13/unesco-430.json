@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-430",
+  "placeSha256": "0e4007618f9836c7ca607e31ee031e6763709d398bd9ed9c1fe800cdcfd2d302",
+  "briefSha256": "a761267135759dc0806a2d9330901e9b494495352798fc5a20bb10b120c96b47",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "430-086",
+    "rationale": "Hadrian’s Wall at Milecastle 39 between turret 37a and Steel Rigg (430ter-086, pinned 430-086) — The boundary crosses the hollow of Castle Nick and climbs the next ridge above the milecastle."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Milecastle_39_on_Hadrian%27s_Wall.jpg",
+      "title": "Milecastle 39 on Hadrian's Wall.jpg",
+      "author": "Adam Cuerden",
+      "licence": "Public Domain",
+      "attribution": "Milecastle 39 on Hadrian's Wall.jpg — Adam Cuerden, Public Domain",
+      "features": [
+        "low rectangular ruins of Milecastle 39 attached to Hadrian’s Wall",
+        "stone wall climbing a grassy ridge",
+        "abrupt crag beside the wall"
+      ],
+      "representativeComponent": "Hadrian’s Wall at Milecastle 39 between turret 37a and Steel Rigg (430ter-086, pinned 430-086)",
+      "componentScope": "COMPONENT",
+      "componentRef": "430-086"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Milecastle_39_and_the_Sycamore_Gap_on_Hadrian%27s_Wall.jpg",
+      "title": "Milecastle 39 and the Sycamore Gap on Hadrian's Wall.jpg",
+      "author": "Dr John Wells",
+      "licence": "CC BY 4.0",
+      "attribution": "Milecastle 39 and the Sycamore Gap on Hadrian's Wall.jpg — Dr John Wells, CC BY 4.0",
+      "features": [
+        "low rectangular ruins of Milecastle 39 attached to Hadrian’s Wall",
+        "stone wall climbing a grassy ridge"
+      ],
+      "representativeComponent": "Hadrian’s Wall at Milecastle 39 between turret 37a and Steel Rigg (430ter-086, pinned 430-086)",
+      "componentScope": "COMPONENT",
+      "componentRef": "430-086"
+    }
+  ]
+}

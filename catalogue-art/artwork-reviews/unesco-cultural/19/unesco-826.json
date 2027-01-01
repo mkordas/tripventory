@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-826",
+    "svgSha256": "36f635d8dc0a25675a8497852bb37c1c31a7de13a6820bfa93cdd5a1e50f992e",
+    "placeSha256": "6721823bc675bdec288541e07cc689dee8909410f52537e48da988615bb5a086",
+    "briefSha256": "d05fb1f7aec3764ab83e4bd6f03d41ec103aa942d2bcdc993a2ada706a66b8da",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ef664cc1d637c4726b7554d6b28e155e9208bbc7b8a689a4df6971c0385f257b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8310502283105022,
+        "nearestArtKey": "sight-teide",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curved harbour lined with narrow stacked houses",
+            "round watchtower above the rocky point",
+            "stone breakwater curling around blue water"
+        ],
+        "notes": "Narrow houses follow a curved waterfront beneath the round watchtower on the rocky point. A pale breakwater hooks around the blue harbour.",
+        "inputBinding": [
+            "36f635d8dc0a25675a8497852bb37c1c31a7de13a6820bfa93cdd5a1e50f992e",
+            "6721823bc675bdec288541e07cc689dee8909410f52537e48da988615bb5a086",
+            "d05fb1f7aec3764ab83e4bd6f03d41ec103aa942d2bcdc993a2ada706a66b8da",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ef664cc1d637c4726b7554d6b28e155e9208bbc7b8a689a4df6971c0385f257b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wide villa with square belvedere under projecting eaves",
+                    "tilted cylindrical marble shaft",
+                    "tiered gable of Modena Cathedral with a large rose window",
+                    "arched stone portal under a triangular pediment",
+                    "curved harbour lined with narrow stacked houses"
+                ],
+                "selectedCandidate": "curved harbour lined with narrow stacked houses",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "curved harbour lined with narrow stacked houses",
+                "inputBinding": [
+                    "36f635d8dc0a25675a8497852bb37c1c31a7de13a6820bfa93cdd5a1e50f992e",
+                    "6721823bc675bdec288541e07cc689dee8909410f52537e48da988615bb5a086",
+                    "d05fb1f7aec3764ab83e4bd6f03d41ec103aa942d2bcdc993a2ada706a66b8da",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ef664cc1d637c4726b7554d6b28e155e9208bbc7b8a689a4df6971c0385f257b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3d699db5232f525c0f6e1db6a2ddf1cd7043aff33f19dc4c92e4a45c1d798447"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-801",
+    "svgSha256": "29010b56212d61a7780f52de1ad86933da0e53466625fc18880caec2ffc5dacb",
+    "placeSha256": "66ced4f2ef0a92868556314c9b67c96f6ee23a50e608bd0415b10e7749b8d076",
+    "briefSha256": "3267373f664805be140da4ee71308ddb9ab83691e7addf06d4d3e5899ca75fd2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "40073a330b6699fb725f3520b1d82955d2a75dde82a5bc1b71d51785a0945208",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8413173652694611,
+        "nearestArtKey": "sight-uluru",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three crater lakes within a volcanic island",
+            "dry broken crater rims",
+            "surrounding Lake Turkana"
+        ],
+        "notes": "Two large crater lakes and a smaller rear pool are enclosed by broken dry rims, with a strip of lake water outside the island.",
+        "inputBinding": [
+            "29010b56212d61a7780f52de1ad86933da0e53466625fc18880caec2ffc5dacb",
+            "66ced4f2ef0a92868556314c9b67c96f6ee23a50e608bd0415b10e7749b8d076",
+            "3267373f664805be140da4ee71308ddb9ab83691e7addf06d4d3e5899ca75fd2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "40073a330b6699fb725f3520b1d82955d2a75dde82a5bc1b71d51785a0945208",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three crater lakes within a volcanic island",
+                    "wading lesser flamingos",
+                    "wildebeest gathered into a winding herd",
+                    "line of elephants",
+                    "white-eared kob with swept horns and pale ears"
+                ],
+                "selectedCandidate": "three crater lakes within a volcanic island",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "three crater lakes within a volcanic island",
+                "inputBinding": [
+                    "29010b56212d61a7780f52de1ad86933da0e53466625fc18880caec2ffc5dacb",
+                    "66ced4f2ef0a92868556314c9b67c96f6ee23a50e608bd0415b10e7749b8d076",
+                    "3267373f664805be140da4ee71308ddb9ab83691e7addf06d4d3e5899ca75fd2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "40073a330b6699fb725f3520b1d82955d2a75dde82a5bc1b71d51785a0945208",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a55a3ae67e6307e35c626d7ff9502067545d20d681a82f10ad335f1400661531"
+            }
+        ]
+    }
+}

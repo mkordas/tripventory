@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-811",
+    "svgSha256": "f8ddca4b808b68bb36d1663a6362e823fae2c2b344b822d9cebea26ca0a74096",
+    "placeSha256": "e14dbaa9bcc692fb87ab86cf71b0ed7bd530e130bea5a5ce4952362a1ba2a8d3",
+    "briefSha256": "63a204cbff0ca3d71577d036cc136ce90a828c289d48038e5133b6d868e78b3c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "88a2dae4eee469679c49ad722af79502a3dc5b9d7edfe1bcabbc285145ec4e2e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7916666666666666,
+        "nearestArtKey": "sight-zion",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "single low stone arch with a stepped parapet",
+            "dark tiled eaves above timber fronts",
+            "narrow reflective canal"
+        ],
+        "notes": "A stepped parapet follows the single low stone arch across a narrow canal. Pale reflections break up the water between timber fronts with dark overhanging eaves.",
+        "inputBinding": [
+            "f8ddca4b808b68bb36d1663a6362e823fae2c2b344b822d9cebea26ca0a74096",
+            "e14dbaa9bcc692fb87ab86cf71b0ed7bd530e130bea5a5ce4952362a1ba2a8d3",
+            "63a204cbff0ca3d71577d036cc136ce90a828c289d48038e5133b6d868e78b3c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "88a2dae4eee469679c49ad722af79502a3dc5b9d7edfe1bcabbc285145ec4e2e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "curving ribbons of water wrapped around a projecting ridge",
+                    "single low stone arch with a stepped parapet",
+                    "overlapping steep grey village roofs within the old tea landscape",
+                    "colossal seated Buddha between red cliff walls",
+                    "pointed river divider splitting the Min into two channels"
+                ],
+                "selectedCandidate": "single low stone arch with a stepped parapet",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "single low stone arch with a stepped parapet",
+                "inputBinding": [
+                    "f8ddca4b808b68bb36d1663a6362e823fae2c2b344b822d9cebea26ca0a74096",
+                    "e14dbaa9bcc692fb87ab86cf71b0ed7bd530e130bea5a5ce4952362a1ba2a8d3",
+                    "63a204cbff0ca3d71577d036cc136ce90a828c289d48038e5133b6d868e78b3c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "88a2dae4eee469679c49ad722af79502a3dc5b9d7edfe1bcabbc285145ec4e2e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4410337a6d1273cc9c66faac43bc4199ee263b66300fe5a426331ab67cf38002"
+            }
+        ]
+    }
+}

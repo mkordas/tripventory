@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-449",
+    "svgSha256": "4d63440a6e4361681eac093fd58ac55c31be3a957abb36095cecacb5bce37ab3",
+    "placeSha256": "96d6f3eae0b1b7375ee958505ee774d7fb7e9c0f08e9ad9de0ab5cc69741fd40",
+    "briefSha256": "8123aae0fd806d41f1a71e86f220a3880ef8123fcf25b9bf0f47300e806b3607",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "54bcc04dd28e7e354354eaf2b98f3277b3fcaf1f51375511ea69d9d97db1d82a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8431876606683805,
+        "nearestArtKey": "sight-mont-blanc",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low angular cave mouth under a projecting rock brow",
+            "fractured limestone sloping down to the right",
+            "guard rail across the opening"
+        ],
+        "notes": "A low irregular opening recedes beneath a projecting brow. Angular fractures cut the limestone as it drops to the right, with a pale guard rail across the mouth.",
+        "inputBinding": [
+            "4d63440a6e4361681eac093fd58ac55c31be3a957abb36095cecacb5bce37ab3",
+            "96d6f3eae0b1b7375ee958505ee774d7fb7e9c0f08e9ad9de0ab5cc69741fd40",
+            "8123aae0fd806d41f1a71e86f220a3880ef8123fcf25b9bf0f47300e806b3607",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "54bcc04dd28e7e354354eaf2b98f3277b3fcaf1f51375511ea69d9d97db1d82a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Temple of Heaven: an Imperial Sacrificial Altar in Beijing",
+                    "Summer Palace, an Imperial Garden in Beijing",
+                    "Peking Man Site at Zhoukoudian",
+                    "Forbidden City",
+                    "Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital"
+                ],
+                "selectedCandidate": "Peking Man Site at Zhoukoudian",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Peking Man Site at Zhoukoudian",
+                "inputBinding": [
+                    "4d63440a6e4361681eac093fd58ac55c31be3a957abb36095cecacb5bce37ab3",
+                    "96d6f3eae0b1b7375ee958505ee774d7fb7e9c0f08e9ad9de0ab5cc69741fd40",
+                    "8123aae0fd806d41f1a71e86f220a3880ef8123fcf25b9bf0f47300e806b3607",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "54bcc04dd28e7e354354eaf2b98f3277b3fcaf1f51375511ea69d9d97db1d82a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1ae5f7f8fab680728adec98cd20b02eca6d9f566042cf45f057b20d5ac0624a3"
+            }
+        ]
+    }
+}

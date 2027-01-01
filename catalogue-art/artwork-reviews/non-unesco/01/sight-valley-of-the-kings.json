@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-valley-of-the-kings",
-    "svgSha256": "f41cd1931594cea642664a87426672ecb0793fb2d1f1e7a1828a6c39fa212b78",
+    "svgSha256": "86777b31d0092e2c7e6190488693a4e88cbb7e19955da47cc27154429d793d87",
     "placeSha256": "5b3b8221622d30de198eca619ff5d0c54cfce1ec72fed4652b0eb113f6a94f85",
     "briefSha256": "c77f49abef7edb504b1290bb3fd77624252a57f6b98e191ca96d25d851bfe950",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -16,22 +16,22 @@
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.7860824742268041,
-        "nearestArtKey": "sight-lalibela",
+        "maxIoU": 0.8401084010840109,
+        "nearestArtKey": "sight-blue-nile-falls",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
-        "reviewer": "Codex factual_review",
+        "reviewer": "Codex /root/fidelity4",
         "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "small rectangular tomb opening",
             "steep bare valley walls",
             "path winding along the slope"
         ],
-        "notes": "A winding path reaches a small rectangular recess between bare slopes.",
+        "notes": "The pale path bends between steep bare slopes toward a dark rectangular entrance low in the right wall. Even at 48 px the opening remains distinct from the surrounding rock shadows.",
         "inputBinding": [
-            "f41cd1931594cea642664a87426672ecb0793fb2d1f1e7a1828a6c39fa212b78",
+            "86777b31d0092e2c7e6190488693a4e88cbb7e19955da47cc27154429d793d87",
             "5b3b8221622d30de198eca619ff5d0c54cfce1ec72fed4652b0eb113f6a94f85",
             "c77f49abef7edb504b1290bb3fd77624252a57f6b98e191ca96d25d851bfe950",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-refresh-blind-837",
+        "reviewer": "Codex /root/recognition5",
         "reviewedOn": "2026-12-31",
-        "testId": "g4-68180ed8a978",
+        "testId": "g4-9539f839ded2",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -96,6 +96,32 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "6cb5c7283d25bd2a0515ed2b4be8a81aba2135f018d2d145cb1c8e4c87309726"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "small rectangular tomb opening",
+                    "three large square-based pyramids",
+                    "massive papyrus-capital columns",
+                    "four colossal seated figures",
+                    "fortified stone monastery walls"
+                ],
+                "selectedCandidate": "small rectangular tomb opening",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/recognition5",
+                "testId": "g4-9539f839ded2",
+                "expectedAnswer": "small rectangular tomb opening",
+                "inputBinding": [
+                    "86777b31d0092e2c7e6190488693a4e88cbb7e19955da47cc27154429d793d87",
+                    "5b3b8221622d30de198eca619ff5d0c54cfce1ec72fed4652b0eb113f6a94f85",
+                    "c77f49abef7edb504b1290bb3fd77624252a57f6b98e191ca96d25d851bfe950",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ffccfb4c9306374e7e5267663559611d9f4ddc5df2041d8bd34c525720e2ee1b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f3ba6a59e1a0264e8d1164ac971233335dc0c07387f11917dd97b452ff4bc6dc"
             }
         ]
     }

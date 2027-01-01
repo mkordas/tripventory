@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-thar",
+    "svgSha256": "315a4ab8d2c6a3af00380a4acc49f8d5ac171e5577769e2e2c6aab9aa5c81239",
+    "placeSha256": "cb6b35e9277d7c17bfc2c5c84782705f6bfe44937dc7879dd74040355299bc9a",
+    "briefSha256": "ef7115d05493378f37ae48e27b48f93b82489be6f718c3b3894210f8a8c3b811",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a617c328d9a01f1a162d1f2f55f96595583cd47452b475e98998c4f46a515575",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6699751861042184,
+        "nearestArtKey": "sight-etosha",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "line of saddled camels crossing a ridge",
+            "rolling sand dunes",
+            "scattered desert scrub"
+        ],
+        "notes": "Two single-humped camels with bright saddles form a receding line on the crest, adapting the caravan photograph to a side view. Rolling bands of sand and isolated low shrubs match the Sam dunes view.",
+        "inputBinding": [
+            "315a4ab8d2c6a3af00380a4acc49f8d5ac171e5577769e2e2c6aab9aa5c81239",
+            "cb6b35e9277d7c17bfc2c5c84782705f6bfe44937dc7879dd74040355299bc9a",
+            "ef7115d05493378f37ae48e27b48f93b82489be6f718c3b3894210f8a8c3b811",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a617c328d9a01f1a162d1f2f55f96595583cd47452b475e98998c4f46a515575",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Great Victoria Desert",
+                    "Gobi Desert",
+                    "Thar Desert",
+                    "Wahiba Sands",
+                    "Taklamakan Desert"
+                ],
+                "selectedCandidate": "Thar Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Thar Desert",
+                "inputBinding": [
+                    "315a4ab8d2c6a3af00380a4acc49f8d5ac171e5577769e2e2c6aab9aa5c81239",
+                    "cb6b35e9277d7c17bfc2c5c84782705f6bfe44937dc7879dd74040355299bc9a",
+                    "ef7115d05493378f37ae48e27b48f93b82489be6f718c3b3894210f8a8c3b811",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a617c328d9a01f1a162d1f2f55f96595583cd47452b475e98998c4f46a515575",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a38cb997b6059b6bf8fad6606952faafc55d7262c7bcab1920da19030e6adb46"
+            }
+        ]
+    }
+}

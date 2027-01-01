@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1230",
+    "svgSha256": "9982fa1da0006d84bff4de631eacc1fd4b4c2002451b2143fc6ccb47a23083e3",
+    "placeSha256": "5255a2517291da13189b3246b360f03ee9ce1171f24f021aefb50fb0bf286cee",
+    "briefSha256": "bc5349f8fa3acc64e216fa872764805defb1e29a2d37413a89ff47349749b6da",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e919b30ed6444fce24a6fa2d9ccbfceea3da56f47506865fd041a462884d165d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8303886925795053,
+        "nearestArtKey": "sight-mount-kosciuszko",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broken multi-peaked ridge rising over Osh",
+            "blunt steep-sided rock crests",
+            "low city roofs below"
+        ],
+        "notes": "A narrow high point and broader blunt crags form a broken ridge above a low strip of roofs. Steep rock faces descend almost to the city.",
+        "inputBinding": [
+            "9982fa1da0006d84bff4de631eacc1fd4b4c2002451b2143fc6ccb47a23083e3",
+            "5255a2517291da13189b3246b360f03ee9ce1171f24f021aefb50fb0bf286cee",
+            "bc5349f8fa3acc64e216fa872764805defb1e29a2d37413a89ff47349749b6da",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e919b30ed6444fce24a6fa2d9ccbfceea3da56f47506865fd041a462884d165d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tashkent Modernist Architecture. Modernity and Tradition in Central Asia",
+                    "Sulaiman-Too Sacred Mountain",
+                    "Petroglyphs of the Archaeological Landscape of Tanbaly",
+                    "Silk Roads: the Routes Network of Chang'an-Tianshan Corridor",
+                    "Cultural Heritage Sites of Ancient Khuttal"
+                ],
+                "selectedCandidate": "Sulaiman-Too Sacred Mountain",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "Sulaiman-Too Sacred Mountain",
+                "inputBinding": [
+                    "9982fa1da0006d84bff4de631eacc1fd4b4c2002451b2143fc6ccb47a23083e3",
+                    "5255a2517291da13189b3246b360f03ee9ce1171f24f021aefb50fb0bf286cee",
+                    "bc5349f8fa3acc64e216fa872764805defb1e29a2d37413a89ff47349749b6da",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e919b30ed6444fce24a6fa2d9ccbfceea3da56f47506865fd041a462884d165d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3b7be8096bd596e3dc1b8f3f58cb467a5c99e118ccae616c8ffd5db23aa84088"
+            }
+        ]
+    }
+}

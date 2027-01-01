@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-567",
+  "placeSha256": "704299d01f728a4ceccbc0a42a94125cd6d0b085b8e2015837bc9938030fe5b2",
+  "briefSha256": "0780197efbcacd8ffd2576998800b3a5831c4a2311cb791cf05721d6e25cff48",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PUERTA_DEL_SOL_TIWANAKU.jpg",
+      "title": "PUERTA DEL SOL TIWANAKU.jpg",
+      "author": "CLAUDIOLD",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "PUERTA DEL SOL TIWANAKU.jpg — CLAUDIOLD, CC BY-SA 4.0",
+      "features": [
+        "broad stone gate with narrow rectangular opening",
+        "fracture beside a central relief",
+        "paired lateral recesses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:TiahuanacoGateEGSquier1877.jpg",
+      "title": "TiahuanacoGateEGSquier1877.jpg",
+      "author": "E. G. Squier",
+      "licence": "Public Domain",
+      "attribution": "TiahuanacoGateEGSquier1877.jpg — E. G. Squier, Public domain",
+      "features": [
+        "broad stone gate with narrow rectangular opening",
+        "fracture beside a central relief"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

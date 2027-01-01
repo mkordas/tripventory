@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-lofoten",
+    "svgSha256": "4abc8d7aa9980ac1b5876bdbd113f4621228f88fdcadee37257bcba4e46abb6e",
+    "placeSha256": "e0b80da8fafbe23326332fde184eb460a4341ad8e9e2c7c956e42e4f3eefd34d",
+    "briefSha256": "7599eeba757fbe13822577517fc27d098bf6ecc8158430d6c2dd043a8778bb22",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1f241d6b4d6cfeb7072fffb19819c7a87f065857c12255eb3d9c28fae29478ad",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8268292682926829,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "red gabled fishing cabins",
+            "steep twin rock shoulders",
+            "fjord waterline"
+        ],
+        "notes": "Red gabled cabins cluster on a rocky point at the fjord edge. The taller right shoulder and lower left shoulder rise steeply behind them.",
+        "inputBinding": [
+            "4abc8d7aa9980ac1b5876bdbd113f4621228f88fdcadee37257bcba4e46abb6e",
+            "e0b80da8fafbe23326332fde184eb460a4341ad8e9e2c7c956e42e4f3eefd34d",
+            "7599eeba757fbe13822577517fc27d098bf6ecc8158430d6c2dd043a8778bb22",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1f241d6b4d6cfeb7072fffb19819c7a87f065857c12255eb3d9c28fae29478ad",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gotland",
+                    "Faroe Islands",
+                    "Iceland",
+                    "Lofoten",
+                    "Svalbard"
+                ],
+                "selectedCandidate": "Lofoten",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Lofoten",
+                "inputBinding": [
+                    "c7e6b6678099cf5db517793600d66bf7b029d10c0839db98d6c1fcecadd5f8ad",
+                    "e0b80da8fafbe23326332fde184eb460a4341ad8e9e2c7c956e42e4f3eefd34d",
+                    "7599eeba757fbe13822577517fc27d098bf6ecc8158430d6c2dd043a8778bb22",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1f241d6b4d6cfeb7072fffb19819c7a87f065857c12255eb3d9c28fae29478ad",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1b4775318e2c4525c95b2236ea92d5748755caf338cc71fe573125b647058e93"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Faroe Islands",
+                    "Iceland",
+                    "Svalbard",
+                    "Gotland",
+                    "Lofoten"
+                ],
+                "selectedCandidate": "Lofoten",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Lofoten",
+                "inputBinding": [
+                    "4abc8d7aa9980ac1b5876bdbd113f4621228f88fdcadee37257bcba4e46abb6e",
+                    "e0b80da8fafbe23326332fde184eb460a4341ad8e9e2c7c956e42e4f3eefd34d",
+                    "7599eeba757fbe13822577517fc27d098bf6ecc8158430d6c2dd043a8778bb22",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1f241d6b4d6cfeb7072fffb19819c7a87f065857c12255eb3d9c28fae29478ad",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "156af7343e79a3c63042b28b50e16a3d859fc5ec00ad9b15f9304d4327a1e006"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1441",
+  "placeSha256": "d6b85056aeb526ee87f9fe298e1e49b33f9645bd5f8f6493618657f5508d52ad",
+  "briefSha256": "96825fc49a291de52c2df76ddb016a6cd015b0bba9b9e5b7917153174c0675ed",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Van_Nelle_Factory_East.jpg",
+      "title": "Van Nelle Factory East.jpg",
+      "author": "Evgenii Salganik",
+      "licence": "CC BY 4.0",
+      "attribution": "Van Nelle Factory East.jpg — Evgenii Salganik, CC BY 4.0",
+      "features": [
+        "inclined enclosed conveyor bridges across the street",
+        "banded glass curtain wall",
+        "projecting round rooftop room"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Overzicht_van_de_gevel_van_de_fabriek_met_luchtbruggen_met_transport-inrichtingen_van_de_tabaksfabriek_naar_het_expeditiegebouw_%28Schiegebouw%29_-_Rotterdam_-_20535959_-_RCE.jpg",
+      "title": "Overzicht van de gevel van de fabriek met luchtbruggen met transport-inrichtingen van de tabaksfabriek naar het expeditiegebouw (Schiegebouw) - Rotterdam - 20535959 - RCE.jpg",
+      "author": "Kris Roderburg, Rijksdienst voor het Cultureel Erfgoed",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Overzicht van de gevel van de fabriek met luchtbruggen met transport-inrichtingen van de tabaksfabriek naar het expeditiegebouw (Schiegebouw) - Rotterdam - 20535959 - RCE.jpg — Kris Roderburg, Rijksdienst voor het Cultureel Erfgoed, CC BY-SA 4.0",
+      "features": [
+        "inclined enclosed conveyor bridges across the street",
+        "banded glass curtain wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

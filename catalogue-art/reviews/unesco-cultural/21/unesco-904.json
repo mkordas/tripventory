@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-904",
+  "placeSha256": "6a56c0504ae169fc39420520b4db04a011f046ae444470d70ceaed7790c51741",
+  "briefSha256": "ba39a44239a3e3cb12268bf58a3eec6ef8ac971e472d05ca60aeccebc03c8c4e",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "904-001",
+    "rationale": "Wooden church of the Presentation of the Virgin at the Temple in Bârsana — The slender spike rises above heavy shingles and a sheltered porch."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Esgl%C3%A9sia_de_fusta_de_B%C3%A2rsana.jpg",
+      "title": "Església de fusta de Bârsana.jpg",
+      "author": "Josep Renalias Lohen11",
+      "licence": "CC BY 4.0",
+      "attribution": "Església de fusta de Bârsana.jpg — Josep Renalias Lohen11, CC BY 4.0",
+      "features": [
+        "needle spire over an open timber belfry",
+        "two flared shingle skirts",
+        "wooden porch"
+      ],
+      "representativeComponent": "Wooden church of the Presentation of the Virgin at the Temple in Bârsana",
+      "componentScope": "COMPONENT",
+      "componentRef": "904-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rumunia%2C_B%C3%A2rsana%2C_drewniana_cerkiew_DSCF7081.jpg",
+      "title": "Rumunia, Bârsana, drewniana cerkiew DSCF7081.jpg",
+      "author": "Aw58",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rumunia, Bârsana, drewniana cerkiew DSCF7081.jpg — Aw58, CC BY-SA 3.0",
+      "features": [
+        "needle spire over an open timber belfry",
+        "two flared shingle skirts",
+        "wooden porch"
+      ],
+      "representativeComponent": "Wooden church of the Presentation of the Virgin at the Temple in Bârsana",
+      "componentScope": "COMPONENT",
+      "componentRef": "904-001"
+    }
+  ]
+}

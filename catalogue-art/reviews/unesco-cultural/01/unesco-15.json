@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-15",
+  "placeSha256": "37662b538074fdb6e2f223dacf2494924d2c1158935103594331d0565ea30ac8",
+  "briefSha256": "e259d29e663d187ccb9cd7fe6500360d161df3cf6666a3ba060d39e672f9e906",
+  "author": "Codex /root/east9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Axum_northern_stelea_park.jpg",
+      "title": "Axum northern stelea park.jpg",
+      "author": "Jialiang Gao www.peace-on-earth.org",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Axum northern stelea park.jpg — Jialiang Gao www.peace-on-earth.org, CC BY-SA 3.0",
+      "features": [
+        "tall carved Aksumite stone stela",
+        "stone platform"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stelae_in_Main_Stelae_Field_-_Axum_%28Aksum%29_-_Ethiopia_-_02_%288702223458%29.jpg",
+      "title": "Stelae in Main Stelae Field - Axum (Aksum) - Ethiopia - 02 (8702223458).jpg",
+      "author": "Adam Jones from Kelowna, BC, Canada",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Stelae in Main Stelae Field - Axum (Aksum) - Ethiopia - 02 (8702223458).jpg — Adam Jones from Kelowna, BC, Canada, CC BY-SA 2.0",
+      "features": [
+        "tall carved Aksumite stone stela",
+        "stacked false-window reliefs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

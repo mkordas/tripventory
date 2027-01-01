@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-780",
+    "svgSha256": "0d55f10c00a405252a6413b671c196a34cf4905da8e4a225655c170ab804dd32",
+    "placeSha256": "6637530590d9fc8ffeb5d731cdced245431c75c645011bf29f37e23ccc24d94a",
+    "briefSha256": "846bee5bcb20a46eadc266e3f6531fc00618e8bec3ca56c04f3be9eeb935e158",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a1aee1c6933a822b6615658ec842da2463fcae95d9c83149615c6f37eb579e8a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7493403693931399,
+        "nearestArtKey": "unesco-1239",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad grass mound over a rectangular entrance",
+            "long pale retaining walls converging into the slope",
+            "bushes flanking the approach"
+        ],
+        "notes": "A broad grassy mound covers the rectangular entrance. Bushes flank pale walls that converge down the approach.",
+        "inputBinding": [
+            "0d55f10c00a405252a6413b671c196a34cf4905da8e4a225655c170ab804dd32",
+            "6637530590d9fc8ffeb5d731cdced245431c75c645011bf29f37e23ccc24d94a",
+            "846bee5bcb20a46eadc266e3f6531fc00618e8bec3ca56c04f3be9eeb935e158",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a1aee1c6933a822b6615658ec842da2463fcae95d9c83149615c6f37eb579e8a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single high-arched stone Zagori bridge",
+                    "broad grass mound over a rectangular entrance",
+                    "tiled monastic roofs perched on a narrow rock summit",
+                    "rugged Mytikas summit crest with adjoining rocky peaks",
+                    "massive cylindrical brick Rotunda with dome"
+                ],
+                "selectedCandidate": "broad grass mound over a rectangular entrance",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "broad grass mound over a rectangular entrance",
+                "inputBinding": [
+                    "0d55f10c00a405252a6413b671c196a34cf4905da8e4a225655c170ab804dd32",
+                    "6637530590d9fc8ffeb5d731cdced245431c75c645011bf29f37e23ccc24d94a",
+                    "846bee5bcb20a46eadc266e3f6531fc00618e8bec3ca56c04f3be9eeb935e158",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a1aee1c6933a822b6615658ec842da2463fcae95d9c83149615c6f37eb579e8a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "887ac22b5570a5d66a98b5dfc20a3cab1905528ddc45c0a3afbefae1e97d8c12"
+            }
+        ]
+    }
+}

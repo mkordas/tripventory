@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1578",
+    "svgSha256": "3f29f930504ee1536f008ad9280cb67fa137f976a293793ea7f873f4d855a967",
+    "placeSha256": "0a163347d8a1e12383363048a81ce2079ed01b6c55e291ed402597efddc49d67",
+    "briefSha256": "ed583472d777b98b9eec4d90230e24715d114dfc8877595c63fd61240ed1c1ca",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "014b967e2f52cab133fa0133d6ea89b2cbf2adac5da0ddad27e580d0597060b0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.83,
+        "nearestArtKey": "sight-krakatoa",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep volcanic tooth with a broken summit",
+            "lower rock shoulder",
+            "craggy descending ridge"
+        ],
+        "notes": "A steep volcanic tooth with a broken crown stands above a lower shoulder. Jagged ribs and dark gullies run down the spur.",
+        "inputBinding": [
+            "3f29f930504ee1536f008ad9280cb67fa137f976a293793ea7f873f4d855a967",
+            "0a163347d8a1e12383363048a81ce2079ed01b6c55e291ed402597efddc49d67",
+            "ed583472d777b98b9eec4d90230e24715d114dfc8877595c63fd61240ed1c1ca",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "014b967e2f52cab133fa0133d6ea89b2cbf2adac5da0ddad27e580d0597060b0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Risco Caido and the Sacred Mountains of Gran Canaria Cultural Landscape",
+                    "Caliphate City of Medina Azahara",
+                    "Antequera Dolmens Site",
+                    "Cathedral, Alcázar and Archivo de Indias in Seville",
+                    "San Cristóbal de La Laguna"
+                ],
+                "selectedCandidate": "Risco Caido and the Sacred Mountains of Gran Canaria Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Risco Caido and the Sacred Mountains of Gran Canaria Cultural Landscape",
+                "inputBinding": [
+                    "3f29f930504ee1536f008ad9280cb67fa137f976a293793ea7f873f4d855a967",
+                    "0a163347d8a1e12383363048a81ce2079ed01b6c55e291ed402597efddc49d67",
+                    "ed583472d777b98b9eec4d90230e24715d114dfc8877595c63fd61240ed1c1ca",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "014b967e2f52cab133fa0133d6ea89b2cbf2adac5da0ddad27e580d0597060b0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "13df244f11b670a7183271956bc12c50f42c9e6f0b714f74b9752271634916ea"
+            }
+        ]
+    }
+}

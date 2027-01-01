@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1118",
+  "placeSha256": "c42377c097286e893350fe2f0432bd998fa55ac612a155201f39fc169e79c4bc",
+  "briefSha256": "17895334ee4a572a78ffa9afe00ff427ce44be645cedb4361c54fe374c7696bc",
+  "author": "Codex /root/west10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Osun_Osogbo_forest%2C_river_and_sacred_groove_15.jpg",
+      "title": "Osun Osogbo forest, river and sacred groove 15.jpg",
+      "author": "Oloyedejuwonlo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Osun Osogbo forest, river and sacred groove 15.jpg — Oloyedejuwonlo, CC BY-SA 4.0",
+      "features": [
+        "narrow suspension footbridge",
+        "dense high forest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Suspection_bridge_at_Osun_groove.jpg",
+      "title": "Suspection bridge at Osun groove.jpg",
+      "author": "ABORISADEADETONA",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Suspection bridge at Osun groove.jpg — ABORISADEADETONA, CC BY-SA 4.0",
+      "features": [
+        "narrow suspension footbridge",
+        "dense high forest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Osun-Osogbo_Sacred_shrine_07.jpg",
+      "title": "Osun-Osogbo Sacred shrine 07.jpg",
+      "author": "Obibillion1",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Osun-Osogbo Sacred shrine 07.jpg — Obibillion1, CC BY-SA 4.0",
+      "features": [
+        "dense high forest",
+        "river edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

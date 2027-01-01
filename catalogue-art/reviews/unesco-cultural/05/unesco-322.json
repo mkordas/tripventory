@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-322",
+  "placeSha256": "8deed5ecc84cb4007517d4f696a1a8294cb0acae51d397d646a68c7f2a3157a7",
+  "briefSha256": "a2c9a96c50ba9593d0371261c0cbc6fadb9e9129d54148b9d756dd1d34d8f462",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paharpur_Buddhist_Bihar.jpg",
+      "title": "Paharpur Buddhist Bihar.jpg",
+      "author": "Abdulmominbd",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Paharpur Buddhist Bihar.jpg — Abdulmominbd, CC BY-SA 4.0",
+      "features": [
+        "cruciform brick terraces projecting in three visible directions",
+        "broken central mound",
+        "nested wall returns in the near arm"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E0%A6%AA%E0%A6%BE%E0%A6%B9%E0%A6%BE%E0%A6%A1%E0%A6%BC%E0%A6%AA%E0%A7%81%E0%A6%B0_%E0%A6%AC%E0%A7%8C%E0%A6%A6%E0%A7%8D%E0%A6%A7_%E0%A6%AC%E0%A6%BF%E0%A6%B9%E0%A6%BE%E0%A6%B0_22.jpg",
+      "title": "পাহাড়পুর বৌদ্ধ বিহার 22.jpg",
+      "author": "Abdulmominbd",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "পাহাড়পুর বৌদ্ধ বিহার 22.jpg — Abdulmominbd, CC BY-SA 4.0",
+      "features": [
+        "broken central mound"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Somapura_Mahavihara.jpg",
+      "title": "Aerial view of Somapura Mahavihara.jpg",
+      "author": "Md. Ahsanul Haque Nayem",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial view of Somapura Mahavihara.jpg — Md. Ahsanul Haque Nayem, CC BY-SA 4.0",
+      "features": [
+        "cruciform brick terraces projecting in three visible directions",
+        "nested wall returns in the near arm"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
