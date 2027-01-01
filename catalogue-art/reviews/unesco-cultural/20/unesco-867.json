@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-867",
+  "placeSha256": "9fd7cba764888c5abd9d8c1fe893ecd80ca71bf456e1d302da2fa54c322e0dee",
+  "briefSha256": "11d65bdd92e961296b986d1845fafe23ce2009ea51b778393901a8357212aa82",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ir._D.F._Wouda-gemaal_%2820427844852%29_%28cropped%29.jpg",
+      "title": "Ir. D.F. Wouda-gemaal (20427844852) (cropped).jpg",
+      "author": "Hanno Lans",
+      "licence": "CC BY 2.0",
+      "attribution": "Ir. D.F. Wouda-gemaal (20427844852) (cropped).jpg — Hanno Lans, CC BY 2.0",
+      "features": [
+        "long brick engine hall beside a tall detached chimney",
+        "large divided windows between projecting gables",
+        "water channel with projecting piers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Woudagemaal_zijde_stroomkanaal.jpg",
+      "title": "Woudagemaal zijde stroomkanaal.jpg",
+      "author": "Ellywa",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Woudagemaal zijde stroomkanaal.jpg — Ellywa, CC BY-SA 4.0",
+      "features": [
+        "large divided windows between projecting gables",
+        "water channel with projecting piers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
