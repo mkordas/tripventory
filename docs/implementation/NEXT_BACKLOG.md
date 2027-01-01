@@ -3179,7 +3179,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** Scoped validator negative fixtures + real phone and desktop gallery for a featured original and an unfeatured fallback; existing full-validator contract tests still pass.
 
 ### TV-901 - Complete the full-catalogue original-art audit
-**IN_PROGRESS** · Med · S · P2 · Depends: TV-837, TV-838, TV-839, TV-840, TV-841, TV-842, TV-843, TV-844, TV-845, TV-846, TV-847, TV-848, TV-849, TV-850, TV-851, TV-852, TV-853, TV-854, TV-855, TV-856, TV-857, TV-858, TV-859, TV-860, TV-861, TV-862, TV-863, TV-864, TV-865, TV-866, TV-867, TV-868, TV-872, TV-873, TV-874, TV-875, TV-876, TV-877, TV-878, TV-879 · Lanes: catalogue-art/coverage
+**IMPLEMENTED** · Med · S · P2 · Depends: TV-837, TV-838, TV-839, TV-840, TV-841, TV-842, TV-843, TV-844, TV-845, TV-846, TV-847, TV-848, TV-849, TV-850, TV-851, TV-852, TV-853, TV-854, TV-855, TV-856, TV-857, TV-858, TV-859, TV-860, TV-861, TV-862, TV-863, TV-864, TV-865, TV-866, TV-867, TV-868, TV-872, TV-873, TV-874, TV-875, TV-876, TV-877, TV-878, TV-879 · Lanes: catalogue-art/coverage
 - **Evidence:** [TV-901](status/TV-901.md) · [Full edition audit](../explore-art/campaign/TV-901.tsv).
 - **Run:** art · Why: runs the existing final validator over every shard.
 - **Tier:** Med, because the existing `--final` gate defines done.
@@ -3509,7 +3509,7 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 
 ### TV-842 - Draw curated non-UNESCO miniatures, shard 06/8
 **IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-06
-- **Evidence:** [TV-842](status/TV-842.md) · [G5 approved, revision 2](../explore-art/campaign/06/approval.json).
+- **Evidence:** [TV-842](status/TV-842.md) · [G5 approved, revision 2](../explore-art/campaign/06/approval.json). [Island supplement](status/TV-901.md).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/06`.
 - **Accept:** every place of `non-unesco/06` is `REVIEWED` (G1–G4), contact sheet in each PR.
@@ -3525,7 +3525,7 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 
 ### TV-844 - Draw curated non-UNESCO miniatures, shard 08/8
 **IMPLEMENTED** · Med · M · P1 · Depends: TV-890 · Lanes: catalogue-art/non-unesco/shard-08
-- **Evidence:** [TV-844](status/TV-844.md) · [G5 approved, revision 1](../explore-art/campaign/08/approval.json).
+- **Evidence:** [TV-844](status/TV-844.md) · [G5 approved, revision 1](../explore-art/campaign/08/approval.json). [Island supplement](status/TV-901.md).
 - **Run:** art · Needs: vision, render · Why: original miniatures against the golden set.
 - **Contract:** [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract); shard key `non-unesco/08`.
 - **Accept:** every place of `non-unesco/08` is `REVIEWED` (G1–G4), contact sheet in each PR.

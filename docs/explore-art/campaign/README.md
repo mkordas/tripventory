@@ -4,7 +4,7 @@ The registry and briefs define the active edition. The older 1,480 assignments i
 
 The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Validated and reviewed counts below reflect existing evidence in the registry, including [TV-890](../../implementation/status/TV-890.md). Approval counts include the accepted golden set and signed-off batches. Campaign review is separate from historical ticket status. See [resume state](state.json).
 
-Historical scope before G5-04. From TV-842 onward the owner wants specific places only. Exclude whole countries and territories from future drawings. The six exclusions listed in [state](state.json) remain in the canonical registry without new artwork. The production queue covers 1,468 subjects. Keep prior decisions including Greenland. Individual islands and UNESCO properties remain eligible when the subject is a distinct place.
+All 1,474 canonical places have original artwork. The six former island exclusions returned to scope after G5-03. See [the six pending approvals](G5-04.tsv).
 
 G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single final review of all remaining work, including 24 carried forward from TV-865. Finish each shard and record G1–G4 separately. Existing approvals do not count towards the interval. Use the ordered [review queue](state.json) and its evidence commits to identify the exact pending versions. A change of review cadence is not approval.
 
@@ -15,9 +15,9 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 03 | TV-839 | non-unesco/03 | 26 | 26 | 26 | 26 | 26 | [Approved](03/approval.json) · [Ticket](../../implementation/status/TV-839.md) |
 | 04 | TV-840 | non-unesco/04 | 26 | 26 | 26 | 26 | 26 | [Approved](04/approval.json) · [Ticket](../../implementation/status/TV-840.md) |
 | 05 | TV-841 | non-unesco/05 | 26 | 26 | 26 | 26 | 26 | [Approved](05/approval.json) · [Ticket](../../implementation/status/TV-841.md) |
-| 06 | TV-842 | non-unesco/06 | 23 | 23 | 23 | 23 | 23 | [Approved](06/approval.json) · [Ticket](../../implementation/status/TV-842.md) |
+| 06 | TV-842 | non-unesco/06 | 26 | 26 | 26 | 26 | 23 | [Prior approval](06/approval.json) · [3 pending](G5-04.tsv) · [Ticket](../../implementation/status/TV-842.md) |
 | 07 | TV-843 | non-unesco/07 | 26 | 26 | 26 | 26 | 26 | [Approved](07/approval.json) · [Ticket](../../implementation/status/TV-843.md) |
-| 08 | TV-844 | non-unesco/08 | 22 | 22 | 22 | 22 | 22 | [Approved](08/approval.json) · [Ticket](../../implementation/status/TV-844.md) |
+| 08 | TV-844 | non-unesco/08 | 25 | 25 | 25 | 25 | 22 | [Prior approval](08/approval.json) · [3 pending](G5-04.tsv) · [Ticket](../../implementation/status/TV-844.md) |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 39 | 39 | 39 | 39 | [Approved](09/approval.json) · [Ticket](../../implementation/status/TV-845.md) |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 40 | 40 | 40 | 40 | [Approved](10/approval.json) · [Ticket](../../implementation/status/TV-846.md) |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 40 | 40 | 40 | 40 | [Approved](11/approval.json) · [Ticket](../../implementation/status/TV-847.md) |
@@ -51,7 +51,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 39 | TV-878 | unesco-cultural/25 | 39 | 39 | 39 | 39 | 39 | [Approved](39/approval.json) · [Ticket](../../implementation/status/TV-878.md) |
 | 40 | TV-879 | unesco-cultural/26 | 39 | 39 | 39 | 39 | 39 | [Approved](40/approval.json) · [Ticket](../../implementation/status/TV-879.md) |
 
-TV-901 remains open until all 40 shards pass the final audit. At G5-02 preparation, TV-817 PRs #1261 and #1267 had merged and #1268 remained open. The ledger’s publication flag refers to release packaging. The draft PR is the review channel. Preserve the approved release pack until the publication gate passes.
+The [final audit](../../implementation/status/TV-901.md) passed for 1,474 places. Publication in the item ledger refers to release packaging. The draft PR is the review channel.
 
 ## Owner review for all batches
 
@@ -174,7 +174,7 @@ The owner requested changes to all 23 drawings.
 - [Dark sheet 1](06/dark-1-r2.png) · [Dark sheet 2](06/dark-2-r2.png) · [Map sizes](06/map-r2.png) · [Details](06/detail-r2.png)
 - Before and after [01–08](06/changes-1-r2.png), [09–16](06/changes-2-r2.png), [17–23](06/changes-3-r2.png).
 - The [review records](../../../catalogue-art/artwork-reviews/non-unesco/06) retain 52 blind answers across both revisions. The first pass on the revised drawings matched 22 of 23. A fresh reviewer identified the redesigned Krka terraces and the adjusted profile of Vesuvius. [Recognition fix](https://github.com/mkordas/tripventory/commit/7dabe1fa) prevents the short and UNESCO titles of Vatnajökull appearing together in a name question. The new packet includes four distinct alternatives.
-- [Technical sheet](../../../catalogue-art/reviews/non-unesco/06/contact-sheet.png) SHA-256 `fc3f7220bc900f14f917502c2054caf274f1e61569a59d9becc6b1e7fdc5ebcd`. The pack uses 32,535 bytes plus a 641-byte index. Six shards validate. The separate whole-shard readiness command still flags the three excluded draft briefs.
+- [Technical sheet](https://github.com/mkordas/tripventory/blob/25f105bdac15d272ae1093181beb67674efe667d/catalogue-art/reviews/non-unesco/06/contact-sheet.png) SHA-256 `fc3f7220bc900f14f917502c2054caf274f1e61569a59d9becc6b1e7fdc5ebcd`. The pack uses 32,535 bytes plus a 641-byte index. Six shards validate. The separate whole-shard readiness command still flags the three excluded draft briefs.
 - 72 JVM tests passed. [Map and detail screenshots](06/app-r2.png) use fixture data. Device and browser verification and release packaging remain open.
 
 The owner approved all 23 in-scope drawings in revision 2. [G5 evidence](06/approval.json) records the reviewed hashes. Platform checks and publication are separate.
@@ -603,8 +603,16 @@ Review evidence is filed under the numbered directories in this campaign. No mer
 
 ## TV-901
 
-[Audit](../../implementation/status/TV-901.md) · [All 1,474 keys and evidence digests](TV-901.tsv). Six owner exclusions remain in the canonical denominator. The final gate remains open.
+[Audit](../../implementation/status/TV-901.md) · [All 1,474 keys and evidence digests](TV-901.tsv). All 1,474 canonical drawings passed the final gate.
 
 ## Island supplement · G5-04
 
-After approving G5-03 the owner requested all remaining island, lake, cave and desert illustrations. Six canonical ISLAND keys return to scope in TV-842 and TV-844. Illustrate specific locations. Preserve all earlier approvals and the original audit as a historical snapshot.
+After G5-03 the owner requested the remaining islands, lakes, caves and deserts. The curated sets contained 43 of 49 islands, 12 of 12 caves and 17 of 17 deserts with artwork. Lake Titicaca uses the LANDMARK category. All six remaining keys were islands. No other canonical keys lacked artwork.
+
+[Six pending versions](G5-04.tsv) · [Dark sheet](islands/dark.png) · [24, 36 and 48 dp](islands/map.png) · [Details](islands/detail.png) · [Revisions](islands/comparison.png) · [JVM north](islands/app-iceland.png) · [JVM Caribbean](islands/app-cuba.png)
+
+The initial Svalbard scene was mistaken for Lofoten. A new review of the seed vault supersedes the Longyearbyen houses. The Cuban car and coastal boulevard form a symbolic composition. The other island views show Kirkjufell, the Blue Grotto, Dunn’s River Falls and the Pitons.
+
+[TV-842 supplement](https://github.com/mkordas/tripventory/commit/372c85f6a634b6ba620e82df6b836c38dc5f40af) · [Current technical sheet](../../../catalogue-art/reviews/non-unesco/06/contact-sheet.png)
+
+[TV-844 supplement](https://github.com/mkordas/tripventory/commit/1e21a5d996a05ea62379aec2c218b67bd7eea433) · [Current technical sheet](../../../catalogue-art/reviews/non-unesco/08/contact-sheet.png)

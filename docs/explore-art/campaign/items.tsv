@@ -134,7 +134,7 @@ TV-842	non-unesco/06	sight-hungarian-parliament	READY	67825bb13db24798a07fffa358
 TV-842	non-unesco/06	sight-eyjafjallajokull	READY	4ac153e776c75714febcb65469536873e708cc5931f5b21c4bd1bca9008e2e0c	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-gullfoss	READY	6a3e4c400e896294c42d1314a57c6bf9b668db858dbb05062c03df0209e886d9	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-hekla	READY	c427368a2d273a2282a078784e7d0ccd66b252a27eefa4abea043e1a5c48fc36	REVIEWED	approved	publication
-TV-842	non-unesco/06	sight-iceland	DRAFT		BRIEFED	excluded	whole-country-or-territory
+TV-842	non-unesco/06	sight-iceland	READY	77d4f76882b8969e2c75878220e586d0a06c5fc60713180dffda9436e7fbb78d	REVIEWED	pending	G5,publication
 TV-842	non-unesco/06	sight-skogafoss	READY	f87ab7ad0a144e5b067bada3ba16af255ab3d363b851fdf58f77556dc7fdf808	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-vatnajokull	READY	e6bfad9842ad59d12bd13733dd64b4ac7518989ed5740271b2c47fc8bffa543a	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-blue-grotto	READY	1bcc12cbf82bb91e0d932e29dcb3f8c58a2a7dfd7a39ce885c70d77fb477c72d	REVIEWED	approved	publication
@@ -144,14 +144,14 @@ TV-842	non-unesco/06	sight-sardinia	READY	75bddb2182ea3a3649ae5a1741bbed7b1b1825
 TV-842	non-unesco/06	sight-sicily	READY	6d9312ff52cb8b8b5651cc2128886a1c0aa89a9d438f4fa2e5153e1058d8f499	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-stromboli	READY	7e8df287ae04d2e7635a69884ca30920e3b0955638cfa34ed39302417ccce26b	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-trevi-fountain	READY	7416e9e32ec6aa38b1be99adb728bf7e64a5a3b2288f1f7528d3a3cb5b5ec8ea	REVIEWED	approved	publication
-TV-842	non-unesco/06	sight-malta	DRAFT		BRIEFED	excluded	whole-country-or-territory
+TV-842	non-unesco/06	sight-malta	READY	c71d00e878bb102883b52b54449be0e45af12466c3c981ba39cf8e5c624cff7c	REVIEWED	pending	G5,publication
 TV-842	non-unesco/06	sight-lofoten	READY	4abc8d7aa9980ac1b5876bdbd113f4621228f88fdcadee37257bcba4e46abb6e	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-rysy	READY	f9ba9628f1244892eee6513c94aafc113f6d038b8413290a9cbaebc761b195a5	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-tatra	READY	f06becf8bb93cea2c70c2f288c8affb980abb13f55edab674d2cb3ee2ab9967c	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-madeira	READY	de304ff12aac3f60205467265ceb87ee7b22f76c05d9bc98d359374c1455f4a1	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-azores-sao-miguel	READY	48ae2323feb54e3a93e1dac4547e1d6eecc55c1b5d917cafe1c55287af3b22d9	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-elbrus	READY	4cb5919971d139eadc38653265d12437f0d402005b64d7f80954e7ab86befaa3	REVIEWED	approved	publication
-TV-842	non-unesco/06	sight-svalbard	DRAFT		BRIEFED	excluded	whole-country-or-territory
+TV-842	non-unesco/06	sight-svalbard	READY	58a03737b7eb857aad851711916b01f1d8dd9787dc1d6ec880064e8a8540e63b	REVIEWED	pending	G5,publication
 TV-842	non-unesco/06	sight-gerlach	READY	22732d2d9c03e19b8196a1080d48f3d68ea64ff7f4cdf34e41a21f731421b371	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-postojna	READY	f81923924fdfcc523ac770e30bbf34212dd9c412810b2444a3d99b094cbfd383	REVIEWED	approved	publication
 TV-842	non-unesco/06	sight-triglav	READY	0f0c2993c290dd90b8f9035fdebe126a8742b397bd655a368cc1e851d153e5ae	REVIEWED	approved	publication
@@ -190,12 +190,12 @@ TV-844	non-unesco/08	sight-sugarloaf-mountain	READY	70b59006646e8bf2c81cabcb7e39
 TV-844	non-unesco/08	sight-atacama	READY	d91f383977415b4c9da0660557f8999c5fe8c0735c443e4e7ab1c19f3efa33c3	REVIEWED	approved	publication
 TV-844	non-unesco/08	sight-easter-island	READY	e86439418e6cc8cf4ac07537bf2fa696f9e7654b4f442afa284ac0d59398ad6b	REVIEWED	approved	publication
 TV-844	non-unesco/08	sight-torres-del-paine	READY	9d2ad6d01f8665c123b175838972f09a7f68e24fb5bb3a0025a251090c244f95	REVIEWED	approved	publication
-TV-844	non-unesco/08	sight-cuba	DRAFT		BRIEFED	excluded	whole-country-or-territory
+TV-844	non-unesco/08	sight-cuba	READY	db88c362e9585f058b4c5605ac9125c653730f9e8e9f2576d8af858c3bfb5416	REVIEWED	pending	G5,publication
 TV-844	non-unesco/08	sight-cotopaxi	READY	2622b2c8d2a2cc5fe815bc0f85486810565f7ce5cbb02abffa2fc82d109eed9f	REVIEWED	approved	publication
 TV-844	non-unesco/08	sight-galapagos-santa-cruz	READY	54201deeb2b72847450690eb00d78e55a2ea7c4b74a9aaa156ab6f86e47694ca	REVIEWED	approved	publication
 TV-844	non-unesco/08	sight-kaieteur-falls	READY	e5c2ca112d417a07a1fe13f453299d93c9fc6c9d300085e5c77f7a9b3e96362e	REVIEWED	approved	publication
-TV-844	non-unesco/08	sight-jamaica	DRAFT		BRIEFED	excluded	whole-country-or-territory
-TV-844	non-unesco/08	sight-saint-lucia	DRAFT		BRIEFED	excluded	whole-country-or-territory
+TV-844	non-unesco/08	sight-jamaica	READY	0a94b7de746ac995dc97a8995333e4bf50d4c09ab29fa87dd3db2a1a2c91adc7	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-saint-lucia	READY	c058513952289a1280fe658e9abf6ac1c3651a63647093f11aabff7277515179	REVIEWED	pending	G5,publication
 TV-844	non-unesco/08	sight-cave-of-crystals	READY	87f09fbfd8a2736d30f7366782d8a71fc53a148da1133c2d2fd8bca87d529f93	REVIEWED	approved	publication
 TV-844	non-unesco/08	sight-popocatepetl	READY	df24dea728c734ef69d4e1b43bd356f9f35e29a49fa0072be39149d2c82bd90d	REVIEWED	approved	publication
 TV-844	non-unesco/08	sight-gocta	READY	7a9d9feb98b27302ba68c8ae5541902398c535c7beef1363403222848f1eaacb	REVIEWED	approved	publication
