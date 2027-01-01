@@ -2,6 +2,7 @@ package io.tripventory.admin
 
 import io.tripventory.geography.imports.OurAirportsImportService
 import io.tripventory.roaming.Revenue
+import io.tripventory.roaming.MobileCatalogue
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
@@ -23,8 +24,29 @@ import java.util.UUID
 @PreAuthorize("hasAuthority('SCOPE_tripventory.catalogue.write')")
 class ReferenceDataAdminController(
     private val airports: OurAirportsImportService,
-    private val jdbc: JdbcTemplate
+    private val jdbc: JdbcTemplate,
+    private val mobile: MobileCatalogue,
 ) {
+    @org.springframework.web.bind.annotation.GetMapping("/mobile-offers")
+    fun mobileStatus(): Map<String, Any> {
+        val now = java.time.Instant.now().epochSecond
+        return mapOf("state" to mobile.status(), "channels" to listOf("ANDROID", "IOS", "WEB").associateWith { channel ->
+            mobile.list(channel, now).groupBy { it.partner }.mapValues { (_, offers) ->
+                mapOf("links" to offers.size, "prices" to offers.count { it.priceMinor != null })
+            }
+        })
+    }
+
+    @PostMapping("/mobile-offers/preview")
+    fun previewMobileOffers(@Valid @RequestBody request: MobilePreviewRequest): Map<String, Int> =
+        try {
+            mobile.preview(request.csvText)
+        } catch (_: RuntimeException) {
+            throw org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid or unapproved mobile offers",
+            )
+        }
+
     /** Caller-supplied records only. Never fetch or persist partner transactions here. */
     @PostMapping("/affiliate-revenue/preview")
     fun previewAffiliateRevenue(@Valid @RequestBody request: AffiliatePreviewRequest) =
@@ -95,3 +117,5 @@ data class AffiliatePreviewRequest(
     @field:NotBlank @field:Size(max = 2_000_000) val csvText: String,
     @field:Size(max = 7) val columns: Map<String, String> = emptyMap(),
 )
+
+data class MobilePreviewRequest(@field:NotBlank @field:Size(max = 1_000_000) val csvText: String)

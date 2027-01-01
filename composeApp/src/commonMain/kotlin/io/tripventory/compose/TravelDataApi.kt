@@ -682,6 +682,13 @@ class KtorTravelDataApi(
         http.delete("$baseUrl/api/v1/connect/assistants/$connectionId") { auth(token) }.body()
     }
 
+    override suspend fun mobileOffers(channel: String): List<io.tripventory.shared.connect.MobileOffer> = call { token ->
+        http.get("$baseUrl/api/v1/countries/mobile-offers") {
+            auth(token)
+            parameter("channel", channel)
+        }.body()
+    }
+
     override suspend fun countryProfile(key: String): io.tripventory.shared.countryprofile.CountryProfileDto? = call { token ->
         try {
             http.get("$baseUrl/api/v1/countries/${key.encodeURLPathPart()}/profile") { auth(token) }.body()
