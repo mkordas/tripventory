@@ -48,7 +48,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 36 | TV-875 | unesco-cultural/22 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-875.md) |
 | 37 | TV-876 | unesco-cultural/23 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-876.md) |
 | 38 | TV-877 | unesco-cultural/24 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-877.md) |
-| 39 | TV-878 | unesco-cultural/25 | 39 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-878.md) |
+| 39 | TV-878 | unesco-cultural/25 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-878.md) |
 | 40 | TV-879 | unesco-cultural/26 | 39 | 1 | 1 | 1 | 1 | Pending |
 
 TV-901 remains open until all 40 shards pass the final audit. At G5-02 preparation, TV-817 PRs #1261 and #1267 had merged and #1268 remained open. The ledger’s publication flag refers to release packaging. The draft PR is the review channel. Preserve the approved release pack until the publication gate passes.
@@ -575,4 +575,11 @@ Cerro Rico’s summit notch and the dark Corcovado pedestal passed repeat inspec
 
 ## TV-878
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/a99580c68e8e7e6cd6c414a0f3035d20cca1b441) adds 39 drawings with 90 source citations. Queued for combined G5 review.
+
+- [app](39/app.png) · [comparison-1](39/comparison-1.png) · [comparison-2](39/comparison-2.png) · [comparison-3](39/comparison-3.png) · [dark-1](39/dark-1.png) · [dark-2](39/dark-2.png) · [dark-3](39/dark-3.png) · [detail](39/detail.png) · [map](39/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/25) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/25/contact-sheet.png) has SHA-256 `2e7c677803852d8ef91cb0a7e8405054be4706d2b8e3501ae7c44b1d296bb429`. The preview uses 49,994 bytes plus a 891-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 1429 keys and opens 167 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv878-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Factual reinspection confirmed the dark gun barrels in the restored Fort Charles arcade and rounded adobe walls against a flat horizon at Paquimé. The Ojuelos bridge matches catalogue 1351-020 by coordinates despite the WHC numbering offset. All 39 passed the first blind test. Reviewed JVM markers and details for Chiribiquete, Viñales, Tikal and Paquimé. The previous 38 shards passed validation.
