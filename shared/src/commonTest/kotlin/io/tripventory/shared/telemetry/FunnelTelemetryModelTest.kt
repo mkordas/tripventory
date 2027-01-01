@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class FunnelTelemetryModelTest {
     @Test
-    fun `allowlist matches the exact closed 14-event set and rejects candidate extensions`() {
+    fun `allowlist matches the exact closed 15-event set and rejects candidate extensions`() {
         val expected = listOf(
             "onboarding_shown",
             "onboarding_first_flight_added",
@@ -37,6 +37,7 @@ class FunnelTelemetryModelTest {
             "feature_opened_road_trips",
             "feature_opened_wrapped",
             "feature_share_created",
+            "feature_opened_founder",
         )
         assertEquals(expected, FunnelEvent.entries.map(FunnelEvent::wireName))
         FunnelEvent.entries.forEach { event ->
@@ -46,6 +47,9 @@ class FunnelTelemetryModelTest {
         // Optional share event is disabled by default until TV-718 approval.
         assertFalse(FunnelEvent.FEATURE_SHARE_CREATED.isAllowed(shareEventApproved = false))
         assertTrue(FunnelEvent.FEATURE_SHARE_CREATED.isAllowed(shareEventApproved = true))
+        // The founder's pages have their own approval. Neither switch opens the other event.
+        assertFalse(FunnelEvent.FEATURE_OPENED_FOUNDER.isAllowed(shareEventApproved = true))
+        assertTrue(FunnelEvent.FEATURE_OPENED_FOUNDER.isAllowed(founderEventApproved = true))
 
         val candidateExtensions = listOf(
             "onboarding_source_chooser_shown",

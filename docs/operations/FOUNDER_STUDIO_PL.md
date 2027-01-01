@@ -18,11 +18,21 @@ Jeśli identyfikator jest już ustawiony dla Motion, nie musisz nic robić.
 ## Pierwszy profil
 
 1. W Studiu wybierz „Dodaj startową biografię”. Powstaną prywatne szkice po polsku i angielsku.
-2. Przeczytaj oba szkice i popraw je. Polski nagłówek i zakończenie to propozycja tłumaczenia, a nie Twoje słowa.
+2. Przeczytaj oba szkice i popraw je, jeśli coś nie brzmi jak Ty.
 3. Wybierz „Zatwierdź ten tekst”, a potem „Opublikuj teraz” albo późniejszy dzień.
 4. Włącz liczby, które mają być widoczne: kraje, kontynenty, lotniska. Na początku wszystkie są ukryte.
 
 Do chwili publikacji strona `/michal` zwraca 404, a landing nie pokazuje sekcji założyciela.
+
+## Gotowe propozycje tekstów
+
+W Studiu wybierz „Pokaż propozycje”. Każdy tekst przeczytasz osobno po polsku i angielsku.
+
+- „Weź jako szkic” tworzy prywatny szkic. Nic nie staje się publiczne.
+- Gdy masz już własny tekst, zobaczysz go obok propozycji. Zastąpi go tylko wyraźny wybór.
+- Jeśli w katalogu nie ma jednego pewnego dopasowania, wskaż miejsce samodzielnie.
+
+Propozycje nie dodają wizyt, liczb ani etykiet.
 
 ## Notatka o miejscu
 
@@ -32,7 +42,25 @@ Do chwili publikacji strona `/michal` zwraca 404, a landing nie pokazuje sekcji 
 Pola „Z własnych wrażeń” oraz etykiety o byciu na miejscu działają tylko wtedy, gdy wizyta jest w Twojej historii.
 Usunięcie wizyty ukrywa je od razu.
 
+Przy każdym polu zaznacz, czy opisuje to, co widziałeś na miejscu. Wizyta nie potwierdza przejścia szlaku, lotu dronem ani
+testu lotniska. Te etykiety potwierdzasz osobno, a do tego czasu są prywatne. Lotnisko, na którym tylko się przesiadałeś,
+pokazuje się jako przesiadka.
+
+Notatka głosowa przypomina o szczegółach. Zostaje na urządzeniu i nie trafia na serwer.
+
 Tekst zapisuje się na urządzeniu w trakcie pisania. Gdy ktoś zmienił go na innym urządzeniu, zobaczysz obie wersje.
+
+## Podróże i kolekcje
+
+Zatwierdzasz tekst razem z widoczną listą miejsc. Późniejsza zmiana listy jest prywatna do następnego zatwierdzenia.
+Jedną podróż możesz wyróżnić na początku profilu.
+
+Gdy ktoś kopiuje podróż, a Ty w tym czasie opublikujesz nową wersję, zobaczy różnice i wybierze miejsca od nowa.
+
+## Zaproszony redaktor
+
+Ustaw `TRIPVENTORY_FOUNDER_EDITOR_USER_IDS` na identyfikatory kont. Redaktor przygotowuje szkice. Nie zatwierdza, nie
+publikuje i nie zmienia etykiet, liczb ani informacji. Usunięcie identyfikatora i restart odbierają dostęp.
 
 ## Ocena
 
@@ -45,6 +73,8 @@ Dodawaj tylko to, co sprawdziłeś: wartość, źródło, dzień sprawdzenia i d
 Studio pokazuje z wyprzedzeniem te, które wkrótce wygasną.
 
 ## Wycofanie treści
+
+Przed wycofaniem Studio pokazuje, co zniknie i co zostanie u użytkowników.
 
 - Jeden tekst: „Wycofaj z publikacji”. Znika przy następnym odczycie.
 - Wszystko: ustaw `TRIPVENTORY_FOUNDER_ENABLED=false` i uruchom usługę ponownie. Szkice zostają w bazie.

@@ -880,7 +880,7 @@ fun App(
         }
     }
     CompositionLocalProvider(io.tripventory.compose.founder.LocalFounder provides io.tripventory.compose.founder.rememberFounderScope(
-        tokenProvider, activeLanguageTag, accountNamespace, ::navigate) { navigate(backStack.target()) }) {
+        tokenProvider, activeLanguageTag, accountNamespace, { navigateInternal(it, explicitFeature = it is AppRoute.Founder) }) { navigate(backStack.target()) }) {
     AppRouteHost(
         accountNamespace = accountNamespace,
         motionExportController = motionExportController.takeUnless { demoRestricted },

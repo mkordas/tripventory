@@ -30,6 +30,10 @@ class FunnelMetricsParserAndAbuseTest {
             StrictFunnelPayloadParser.parse("""{"event":"feature_share_created"}""".toByteArray(), shareEventApproved = true),
         )
 
+        val founder = """{"event":"feature_opened_founder"}""".toByteArray()
+        assertEquals(StrictFunnelPayloadParser.ParseResult.Invalid, StrictFunnelPayloadParser.parse(founder, shareEventApproved = true))
+        assertEquals(StrictFunnelPayloadParser.ParseResult.Valid(FunnelEvent.FEATURE_OPENED_FOUNDER), StrictFunnelPayloadParser.parse(founder, founderEventApproved = true))
+
         val invalidPayloads = listOf(
             "",
             "{}",

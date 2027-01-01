@@ -1,8 +1,8 @@
 package io.tripventory.compose
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,21 +19,22 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -49,8 +51,20 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.common.EmptyState
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.ScreenStateKind
+import io.tripventory.compose.common.ScreenStateNotice
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.common.resolveScreenState
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.AddFlightEvent.*
 import io.tripventory.shared.domain.AddFlightState
@@ -59,13 +73,6 @@ import io.tripventory.shared.domain.FlightSearchPhase
 import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.offline.OfflineReadCache
-import io.tripventory.compose.common.EmptyState
-import io.tripventory.compose.common.LoadingState
-import io.tripventory.compose.common.ScreenStateNotice
-import io.tripventory.compose.common.RetryState
-import io.tripventory.compose.common.ScreenStateKind
-import io.tripventory.compose.common.UserFacingError
-import io.tripventory.compose.common.resolveScreenState
 
 /** Stack text-heavy controls instead of squeezing them at accessibility font scales. */
 internal fun flightHistoryControlsInline(widthDp: Float, fontScale: Float): Boolean =
@@ -150,8 +157,14 @@ internal fun FlightHistoryHeader(
                 }
             }
         }
-        if (availability.hasKnownTotal) {
-            Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // While shown flights are checked again, this line keeps its place and carries the progress. A taller notice here
+        // would push the filters down and pull them up under the traveller's finger when loading ends.
+        val checking = availability == FlightHistoryAvailability.LOADING && flights.isNotEmpty()
+        if (availability.hasKnownTotal || checking) Box {
+            Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = if (checking) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier)
+            if (checking) LinearProgressIndicator(Modifier.align(Alignment.CenterStart).width(96.dp).testTag("flight-history-availability")
+                .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = strings.text(UiText.STATE_LOADING) })
         }
         when (availability) {
             FlightHistoryAvailability.CACHED, FlightHistoryAvailability.PARTIAL -> {
@@ -172,7 +185,7 @@ internal fun FlightHistoryHeader(
                 actionTag = "flight-history-retry",
                 quiet = true,
             )
-            FlightHistoryAvailability.LOADING -> LoadingState(tag = "flight-history-availability")
+            FlightHistoryAvailability.LOADING -> if (!checking) LoadingState(tag = "flight-history-availability")
             FlightHistoryAvailability.READY -> Unit
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

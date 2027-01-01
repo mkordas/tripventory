@@ -47,6 +47,8 @@ class FunnelTelemetryService(
 
     fun isShareEventApproved(): Boolean = properties.shareEventApproved
 
+    fun isFounderEventApproved(): Boolean = properties.founderEventApproved
+
     fun isOperatorAccessEnabled(): Boolean = properties.operatorAccessEnabled
 
     fun recordOutcomeMetric(outcome: FunnelIngestOutcome) {
@@ -76,7 +78,7 @@ class FunnelTelemetryService(
             recordOutcomeMetric(FunnelIngestOutcome.DISABLED)
             return FunnelIngestOutcome.DISABLED
         }
-        if (!event.isAllowed(properties.shareEventApproved)) {
+        if (!event.isAllowed(properties.shareEventApproved, properties.founderEventApproved)) {
             recordOutcomeMetric(FunnelIngestOutcome.INVALID_PAYLOAD)
             return FunnelIngestOutcome.INVALID_PAYLOAD
         }

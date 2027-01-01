@@ -76,13 +76,13 @@ internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<
         }
     }
 
-    fun fitViewport(width: Float, height: Float, attractionContext: Boolean, closeLinks: Boolean = false): FlightRouteViewport {
+    fun fitViewport(width: Float, height: Float, attractionContext: Boolean, closeLinks: Boolean = false, countryScale: Boolean = false): FlightRouteViewport {
         if (all.isEmpty()) return FlightRouteViewport(1f, 0f, 0f)
         val minLat = all.minOf { it.latitude }
         val maxLat = all.maxOf { it.latitude }
         val minLon = all.minOf { it.longitude }
         val maxLon = all.maxOf { it.longitude }
-        val local = attractionContext && localAnchor(includeCluster = closeLinks) != null
+        val local = attractionContext && !countryScale && localAnchor(includeCluster = closeLinks) != null
         val close = local && (closeLinks || all.size > 1)
         val halfLat = maxOf((maxLat - minLat) / 2, if (close) 0.055 else if (local) 0.19 else if (attractionContext) CONTEXT_HALF_SPAN_LAT else MIN_HALF_SPAN_LAT)
         val halfLon = maxOf((maxLon - minLon) / 2, if (close) 0.095 else if (local) 0.34 else if (attractionContext) CONTEXT_HALF_SPAN_LON else MIN_HALF_SPAN_LON)
@@ -176,11 +176,15 @@ internal fun EntityGeometryMap(
     var landmarks by remember(catalogue, landmarkAnchor, entityId, revision) {
         mutableStateOf(emptyList<LocalLandmark>())
     }
+    // The close view is useful only beside something known. Alone it would be a dot on one flat colour,
+    // so such a place is shown in its country instead. Full screen still opens the detailed map.
+    var alone by remember(catalogue, landmarkAnchor, entityId) { mutableStateOf(catalogue == null && linked.isEmpty()) }
     LaunchedEffect(catalogue, landmarkAnchor, entityId, revision) {
         if (catalogue != null && landmarkAnchor != null && entityId != null) {
             landmarks = cancellableRunCatching {
                 nearbyLandmarks(catalogue.all(), landmarkAnchor, entityId)
             }.getOrNull().orEmpty()
+            alone = linked.isEmpty() && landmarks.none { it.isBeside(landmarkAnchor) }
         }
     }
     val markerPoint = shape.singleLandmarkAnchor()?.takeIf { attractionContext }?.takeIf { !artKey.isNullOrBlank() }
@@ -219,8 +223,8 @@ internal fun EntityGeometryMap(
             mapCaption, style = captionStyle, maxLines = 2, overflow = TextOverflow.Ellipsis,
             constraints = Constraints(maxWidth = captionMaxWidth),
         ).size else null
-        val viewport = remember(shape, widthPx, heightPx, attractionContext, closeLinks) {
-            shape.fitViewport(widthPx, heightPx, attractionContext, closeLinks)
+        val viewport = remember(shape, widthPx, heightPx, attractionContext, closeLinks, alone) {
+            shape.fitViewport(widthPx, heightPx, attractionContext, closeLinks, countryScale = alone)
         }
         fun screen(lon: Double, lat: Double): Offset {
             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, lat)
@@ -347,7 +351,7 @@ internal fun EntityGeometryMap(
                                 if (count == 5) break
                             }
                         }
-                        drawCountryLabels(if (closeLinks) emptyList() else labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
+                        drawCountryLabels(if (closeLinks && !alone) emptyList() else labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
                             val lon = point.lon + 360.0 * kotlin.math.round((contextCenterLon - point.lon) / 360.0)
                             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, point.lat)
                             Offset(nx * widthPx * viewport.zoom + viewport.translateX, ny * baseHeight * viewport.zoom + viewport.translateY)
@@ -387,7 +391,11 @@ internal fun EntityGeometryMap(
     }
 }
 
-internal data class LocalLandmark(val name: String, val lon: Double, val lat: Double)
+internal data class LocalLandmark(val name: String, val lon: Double, val lat: Double) {
+    /** True when the close view around [anchor] can show this place. */
+    fun isBeside(anchor: UnwrappedPoint): Boolean =
+        kotlin.math.abs(lat - anchor.latitude) <= 0.055 && kotlin.math.abs(lon - anchor.longitude) <= 0.095
+}
 
 internal fun nearbyLandmarks(entries: List<PlaceSnapshotEntryDto>, anchor: UnwrappedPoint, id: String): List<LocalLandmark> =
     entries.asSequence().filter { it.geoEntityId != id && it.lifecycleStatus == "ACTIVE" &&

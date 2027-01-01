@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.resources.readBundledResourceBytes
+import io.tripventory.shared.api.FounderIdentity
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
@@ -41,6 +42,9 @@ private val licenseLinks = mapOf(
     "CC BY 2.0" to "https://creativecommons.org/licenses/by/2.0/",
     "CC BY-SA 2.0" to "https://creativecommons.org/licenses/by-sa/2.0/",
 )
+
+/** The founder's own photographs, released by him for Tripventory (TV-1301). They name their author and never another source. */
+private const val OWN_LICENSE = "© Michał Kordas"
 
 internal data class ApprovedPlacePhoto(
     val entityId: String,
@@ -61,8 +65,11 @@ internal fun parseApprovedPlacePhotos(manifest: String): Map<String, ApprovedPla
         val f = line.split('\t')
         require(f.size == 8 && f.all { it.isNotBlank() && it.length <= 2048 })
         require(idPattern.matches(f[0]) && hashPattern.matches(f[1]))
-        require(licenseLinks[f[3]] == f[4])
-        require(f[5].startsWith("https://commons.wikimedia.org/wiki/File:") && f[5].none { it.isWhitespace() })
+        if (f[3] == OWN_LICENSE) require(f[2] == FounderIdentity.NAME && f[4] == FounderIdentity.INSTAGRAM_URL && f[5] == FounderIdentity.INSTAGRAM_URL)
+        else {
+            require(licenseLinks[f[3]] == f[4])
+            require(f[5].startsWith("https://commons.wikimedia.org/wiki/File:") && f[5].none { it.isWhitespace() })
+        }
         ApprovedPlacePhoto(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7])
     }
     require(entries.map { it.entityId }.toSet().size == entries.size)
@@ -114,7 +121,7 @@ internal fun ApprovedPlacePhotoFallback(entityId: String, placeName: String) {
         TextButton(onClick = { runCatching { uriHandler.openUri(photo.metadata.sourceUrl) } }) {
             Text(strings.text(UiTextWorld.SIGHT_PHOTO_SOURCE))
         }
-        TextButton(onClick = { runCatching { uriHandler.openUri(photo.metadata.licenseUrl) } }) {
+        if (photo.metadata.license != OWN_LICENSE) TextButton(onClick = { runCatching { uriHandler.openUri(photo.metadata.licenseUrl) } }) {
             Text(photo.metadata.license)
         }
     }

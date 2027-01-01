@@ -37,6 +37,7 @@ The initial candidate set below is closed. TV-717 implements only this set (shar
 | `feature_opened_road_trips` | Explicit foreground navigation to Road trips, once per entry | feature |
 | `feature_opened_wrapped` | Explicit foreground navigation to Wrapped, once per entry | feature |
 | `feature_share_created` | OPTIONAL: one successful explicit creation of a new revocable aggregate share snapshot by its owner, not copy/open/retry/view/revoke; no link/target/recipient. Disabled until individually approved | feature |
+| `feature_opened_founder` | OPTIONAL (TV-1300): explicit foreground navigation to a public founder page, once per entry; no page name, journey, place or Studio work. Own switch `telemetry.funnels.founder-event-approved`, disabled until individually approved | feature |
 
 Emit from shared Kotlin application/navigation transitions or confirmed outcomes, not composable rendering, state observation, refresh, re-entry by recomposition, automatic default tab selection, lifecycle resume or deep-link preview. Use in-memory per-flow/attempt transition guards (never transmitted or persisted); repeated intentional attempts count separately. No promise of exactly-once across restart or failed delivery. Auth remains mandatory for atlas and account writes (OD-31); this transport must not create guest capture or bypass auth. Respect current import confirmation/identity and epistemic rules. Feature entry counts are not feature users.
 

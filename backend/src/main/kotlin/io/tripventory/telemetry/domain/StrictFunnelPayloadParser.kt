@@ -25,7 +25,7 @@ object StrictFunnelPayloadParser {
         data object Invalid : ParseResult
     }
 
-    fun parse(rawBytes: ByteArray, shareEventApproved: Boolean = false): ParseResult {
+    fun parse(rawBytes: ByteArray, shareEventApproved: Boolean = false, founderEventApproved: Boolean = false): ParseResult {
         if (rawBytes.isEmpty()) return ParseResult.Invalid
         if (rawBytes.size > MAX_BODY_BYTES) return ParseResult.PayloadTooLarge
 
@@ -51,7 +51,7 @@ object StrictFunnelPayloadParser {
         if (!cursor.isEof()) return ParseResult.Invalid
 
         val event = FunnelEvent.fromWireName(value) ?: return ParseResult.Invalid
-        if (!event.isAllowed(shareEventApproved)) return ParseResult.Invalid
+        if (!event.isAllowed(shareEventApproved, founderEventApproved)) return ParseResult.Invalid
         return ParseResult.Valid(event)
     }
 

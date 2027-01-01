@@ -80,7 +80,7 @@ private fun FounderAuthorSheet(onDismiss: () -> Unit) {
                     Text(strings.text(UiTextFounder.MEET))
                 }
             },
-            dismissButton = { TextButton(onClick = onDismiss) { Text(strings.text(UiTextWorld.EXPLORE_OVERLAP_CLOSE)) } },
+            dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("founder-author-close")) { Text(strings.text(UiTextWorld.EXPLORE_OVERLAP_CLOSE)) } },
         )
     }
 }

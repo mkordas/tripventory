@@ -5866,7 +5866,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** secure · Needs: vision · Why: public content, founder-only writes and one shared score.
 - **Contract:** [FOUNDER_EDITORIAL.md](../architecture/FOUNDER_EDITORIAL.md), OD-68.
 - **Scope:** Byline inside the existing score, founder profile, place notes, journeys, collections, stories, checked facts, private comparison, copied plans and Studio on shared backend, public web, Android, iOS and Wasm.
-- **Non-goals:** A second rating, score editing in the app, public profiles for travellers, photo uploads, voice notes, new achievements or Travel Points.
+- **Non-goals:** A second rating, score editing in the app, public profiles for travellers, photo uploads, published voice recordings, new achievements or Travel Points.
 - **Accept:** One score with one byline. Drafts never public. Withdrawal effective on the next read. Visit claims only while the visit exists. Copying and saving are repeatable without duplicates.
 - **Verify:** `FounderEditorialIntegrationTest`, `FounderScreensJvmTest`, `FounderRouteTest`, `FounderWebE2ETest`, `io.tripventory.publicweb.*`.
 
@@ -5883,6 +5883,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** code · Why: AGENTS.md reserves new trophies and Travel Points for the owner.
 - **Spec:** Evaluate approved founder collections with the existing achievement engine. Show progress from existing visits. No new evidence type.
 - **Gate:** Owner approves each criterion, name and point value.
+- **Overlap:** `unesco`, `world_icons` and `top_cities` already reward staged place counts. A step of 10 or 50 rated places would pay for the same visits again, so propose it with zero points or as a stage of one of them. The Top 100 ranking is live. A trophy needs a stored, dated edition, so a later score never takes a place away.
 - **Accept:** No award without canonical visits. No duplicate reward for a place already rewarded by another trophy.
 - **Verify:** Achievement engine tests and a registered cabinet capture.
 

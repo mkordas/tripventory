@@ -1,20 +1,28 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.io.File
 
-/** TV-1300. The score comes from the real server. Founder texts are synthetic and served by the browser route. */
+/**
+ * TV-1300. The score comes from the real server. The founder's pages are not published there, so the browser route serves them
+ * with the Studio drafts in their real length. Countries and stops are a test pattern, not his history.
+ */
 class FounderWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `one score names its author and the profile returns to the same place`() = withFailureArtifact {
-        serveFounder("", PROFILE)
-        val id = openRatedSight()
+        serveFounder("", profile())
+        openPlace(ratedSight("Petra"))
+        val place = page.url()
         val byline = page.locator("#founder-byline")
         byline.scrollComposeInMainList(minimumStableMillis = 350L)
         assertThat(byline).hasCount(1)
@@ -24,13 +32,13 @@ class FounderWebE2ETest : WebE2ESupport() {
         byline.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(page.locator("#founder-author-sheet")).isVisible()
         page.locator("#founder-author-profile").clickCompose(bottomInset = 0.0, minimumStableMillis = 350L)
-        assertThat(page.getByText("Synthetic opening line.")).isVisible()
+        assertThat(page.getByText(biography.first())).isVisible()
         assertTrue(page.url().endsWith("#/michal"))
         captureEvidence("founder-profile-wide", stable = true)
 
         page.locator("#founder-back").clickCompose(bottomInset = 0.0, minimumStableMillis = 350L)
         page.locator("#entity-name").waitFor()
-        assertTrue(page.url().endsWith("#/explore/$id"), "Closing the profile returns to the same place")
+        assertEquals(place, page.url(), "Closing the profile returns to the same place")
     }
 
     @Test
@@ -39,60 +47,142 @@ class FounderWebE2ETest : WebE2ESupport() {
     fun `phone shows the founder note once and opens the rest in place`() = withFailureArtifact {
         page.route("**/api/v1/public/web/founder/places/**") { route ->
             val id = route.request().url().substringBefore('?').substringAfterLast('/')
-            route.json(TAKE.replace("PLACE_ID", id))
+            route.json(json("geoEntityId" to id, "locale" to "en", "texts" to draft("cima-capi"),
+                "marks" to list(json("kind" to "FOUNDERS_PICK", "editorial" to true))))
         }
-        openRatedSight()
+        openPlace(java.util.UUID.nameUUIDFromBytes(FERRATA.toByteArray()).toString())
         val note = page.locator("#founder-take")
         note.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
         assertThat(note).hasCount(1)
-        assertThat(page.getByText("Synthetic verdict.")).isVisible()
-        assertThat(page.getByText("Synthetic best for.")).hasCount(0)
+        assertThat(page.getByText(draftText("cima-capi", "VERDICT"))).isVisible()
+        assertThat(page.getByText(draftText("cima-capi", "BEST_FOR"))).hasCount(0)
         captureEvidence("founder-note-phone", stable = true)
         val url = page.url()
         page.locator("#founder-take-more").clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
-        assertThat(page.getByText("Synthetic best for.")).hasCount(1)
+        assertThat(page.getByText(draftText("cima-capi", "BEST_FOR"))).hasCount(1)
         assertEquals(url, page.url(), "More text opens without leaving the place")
     }
 
     @Test
     @Tag("mobile")
     @Tag("smoke")
-    fun `phone journey link opens the stops`() = withFailureArtifact {
-        serveFounder("/journeys/synthetic", JOURNEY)
-        page.navigate("$webBaseUrl/#/michal/journey/synthetic")
-        assertThat(page.getByText("Synthetic journey")).isVisible()
-        assertThat(page.getByText("Synthetic first stop").first()).isVisible()
+    fun `a journey that changed is shown again and only the new choice is copied`() = withFailureArtifact {
+        var published = "v1"
+        serveFounder("/journeys/lake-garda") { journey(published) }
+        val sent = mutableListOf<JsonObject>()
+        page.route({ it.substringBefore('?').endsWith("/api/v1/founder/journeys/lake-garda/copy") }) { route ->
+            if (route.request().method() != "POST") route.fallback()
+            else {
+                sent += JsonParser.parseString(route.request().postData()).asJsonObject
+                if (sent.size == 1) {
+                    published = "v2"
+                    route.json(json("message" to "This journey changed.", "conflict" to "FOUNDER_GUIDE_CHANGED"), status = 409)
+                } else route.json(json("id" to PLAN, "title" to JOURNEY, "startsOn" to "2027-05-01", "stops" to JsonArray()))
+            }
+        }
+        page.navigate("$webBaseUrl/#/michal/journey/lake-garda")
+        assertThat(page.getByText(JOURNEY)).isVisible()
+        assertThat(page.getByText("Riva del Garda").first()).isVisible()
         captureEvidence("founder-journey-phone", stable = true)
+
+        page.locator("#founder-copy").clickCompose(minimumStableMillis = 350L)
+        page.selectDate("founder-copy-start", "${java.time.Year.now().value + 1}-05-01")
+        page.locator("#founder-copy-confirm").clickCompose(minimumStableMillis = 350L)
+        page.locator("#founder-copy-changed").waitFor()
+        assertThat(page.getByText("Malcesine").first()).isVisible()
+        assertEquals("v1", sent.single().get("version").asString, "The server is told which list was on the screen")
+        assertEquals(4, sent.single().getAsJsonArray("positions").size())
+
+        page.locator("#founder-copy-stop-2").clickCompose(minimumStableMillis = 350L)
+        page.locator("#founder-copy-confirm").clickCompose(minimumStableMillis = 350L)
+        page.locator("#founder-copy-done").waitFor()
+        assertEquals("v2", sent.last().get("version").asString)
+        assertEquals("[2]", sent.last().getAsJsonArray("positions").toString(), "Nothing chosen from the old list is copied")
+        assertNotEquals(sent.first().get("requestId"), sent.last().get("requestId"), "A new choice is a new plan")
     }
 
-    private fun openRatedSight(): String {
+    @Test
+    @Tag("smoke")
+    fun `without a published profile the score still explains itself and Explore offers no founder labels`() = withFailureArtifact {
+        openPlace(ratedSight("Petra"))
+        page.locator("#founder-byline").clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page.locator("#founder-author-sheet")).isVisible()
+        page.locator("#founder-author-close").clickCompose(bottomInset = 0.0, minimumStableMillis = 350L)
+        assertThat(page.locator("#founder-take")).hasCount(0)
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-map-screen").waitFor()
+        assertThat(page.locator("#founder-filter-strip")).hasCount(0)
+    }
+
+    private fun openPlace(id: String) {
+        page.navigate("$webBaseUrl/#/explore/$id")
+        page.locator("#entity-name").waitFor()
+    }
+
+    private fun ratedSight(name: String): String {
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/sights/top-1000") },
         ) { page.navigate(webBaseUrl) }
-        val id = JsonParser.parseString(response.text()).asJsonArray.map { it.asJsonObject }
-            .first { it.get("name").asString == "Petra" }.get("geoEntityId").asString
-        page.navigate("$webBaseUrl/#/explore/$id")
-        page.locator("#entity-name").waitFor()
-        return id
+        val sights = JsonParser.parseString(response.text()).asJsonArray.map { it.asJsonObject }
+        return sights.first { it.get("name").asString == name }.get("geoEntityId").asString
     }
 
-    private fun serveFounder(path: String, body: String) =
-        page.route({ it.substringBefore('?').endsWith("/api/v1/public/web/founder$path") }) { it.json(body) }
+    private fun serveFounder(path: String, body: JsonObject) = serveFounder(path) { body }
+    private fun serveFounder(path: String, body: () -> JsonObject) =
+        page.route({ it.substringBefore('?').endsWith("/api/v1/public/web/founder$path") }) { it.json(body()) }
 
-    private fun Route.json(body: String) = fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
-        .setHeaders(mapOf("Access-Control-Allow-Origin" to webBaseUrl, "Access-Control-Allow-Credentials" to "true")).setBody(body))
+    private fun Route.json(body: JsonObject, status: Int = 200) = fulfill(Route.FulfillOptions().setStatus(status).setContentType("application/json")
+        .setHeaders(mapOf("Access-Control-Allow-Origin" to webBaseUrl, "Access-Control-Allow-Credentials" to "true")).setBody(body.toString()))
 
     private companion object {
-        const val PROFILE = """{"locale":"en","texts":[{"field":"HEADLINE","body":"Synthetic opening line."},
-            {"field":"INTRO","body":"Synthetic introduction."}],"stats":{"countries":3,"continents":3},"countries":[
-            {"mapKey":"POL","name":"Poland"},{"mapKey":"BRA","name":"Brazil"},{"mapKey":"AUS","name":"Australia"}]}"""
-        const val TAKE = """{"geoEntityId":"PLACE_ID","locale":"en","texts":[{"field":"VERDICT","body":"Synthetic verdict."},
-            {"field":"INSIDER_TIP","body":"Synthetic tip."},{"field":"DETOUR","body":"Synthetic detour."},
-            {"field":"BEST_FOR","body":"Synthetic best for."}],"marks":[{"kind":"FOUNDERS_PICK"}]}"""
-        const val JOURNEY = """{"slug":"synthetic","locale":"en","title":"Synthetic journey","texts":[],"stops":[
-            {"position":0,"geoEntityId":"11111111-1111-4111-8111-111111111111","entityType":"ATTRACTION","name":"Synthetic first stop","day":1,
-             "point":{"latitude":46.0,"longitude":8.0},"categoryCode":"PEAK"},
-            {"position":1,"geoEntityId":"22222222-2222-4222-8222-222222222223","entityType":"ATTRACTION","name":"Synthetic second stop","day":2,
-             "point":{"latitude":44.5,"longitude":11.3},"categoryCode":"OLD_TOWN"}]}"""
+        const val FERRATA = "TRIPVENTORY_SIGHT:cima-capi-via-ferrata-fausto-susatti"
+        const val JOURNEY = "Four days at Lake Garda"
+        const val PLAN = "33333333-3333-4333-8333-333333333333"
+        val folder = File("../backend/src/main/resources/founder")
+        val items = JsonParser.parseString(folder.resolve("draft-pack.json").readText()).asJsonObject.getAsJsonArray("items").map { it.asJsonObject }
+        val biography = folder.resolve("starter-biography-en.txt").readText().trim().split("\n\n")
+
+        fun draft(item: String): JsonArray = items.first { it.get("id").asString == item }.getAsJsonObject("texts").getAsJsonArray("en")
+        fun draftText(item: String, field: String): String = draft(item).map { it.asJsonObject }.first { it.get("field").asString == field }.get("body").asString
+
+        fun list(vararg items: JsonObject) = JsonArray().apply { items.forEach(::add) }
+        fun json(vararg fields: Pair<String, Any>) = JsonObject().apply {
+            fields.forEach { (name, value) ->
+                when (value) {
+                    is Number -> addProperty(name, value)
+                    is Boolean -> addProperty(name, value)
+                    is com.google.gson.JsonElement -> add(name, value)
+                    else -> addProperty(name, value.toString())
+                }
+            }
+        }
+
+        fun profile() = json(
+            "locale" to "en",
+            "texts" to list(
+                json("field" to "HEADLINE", "body" to biography.first()), json("field" to "INTRO", "body" to biography[1]),
+                json("field" to "STORY", "body" to biography.subList(2, biography.size - 1).joinToString("\n\n")), json("field" to "CLOSING", "body" to biography.last()),
+            ),
+            "countries" to list(*listOf("POL" to "Poland", "ITA" to "Italy", "BRA" to "Brazil", "AUS" to "Australia", "JPN" to "Japan", "ZAF" to "South Africa")
+                .map { (key, name) -> json("mapKey" to key, "name" to name) }.toTypedArray()),
+            "collections" to list(listing("worth-the-detour"), listing("garda-from-above")),
+            "stories" to list(listing("three-hours-in-milan")),
+        )
+
+        private fun listing(item: String) = json("slug" to item, "locale" to "en", "title" to draftText(item, "TITLE"), "intro" to draftText(item, "INTRO"))
+
+        /** The second version has one more town and one place fewer. */
+        fun journey(version: String): JsonObject {
+            val riva = stop(1, "Riva del Garda", 1, 45.885, 10.843, "1")
+            val capi = stop(2, "Cima Capi", 1, 45.874, 10.815, "2")
+            val stops = if (version == "v1") arrayOf(riva, capi, stop(3, "Limone sul Garda", 2, 45.813, 10.792, "3"), stop(4, "Madonna della Corona", 4, 45.654, 10.855, "4"))
+                else arrayOf(riva, capi, stop(3, "Malcesine", 3, 45.764, 10.809, "5"), stop(4, "Madonna della Corona", 4, 45.654, 10.855, "4"))
+            return json("slug" to "lake-garda", "locale" to "en", "title" to JOURNEY, "texts" to JsonArray(), "stops" to list(*stops), "version" to version)
+        }
+
+        private fun stop(position: Int, name: String, day: Int, lat: Double, lon: Double, id: String) = json(
+            "position" to position, "geoEntityId" to "11111111-1111-4111-8111-11111111111$id", "entityType" to "CITY", "name" to name, "day" to day,
+            "point" to json("latitude" to lat, "longitude" to lon),
+        )
     }
 }
