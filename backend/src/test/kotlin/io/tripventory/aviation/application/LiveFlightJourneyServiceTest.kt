@@ -525,6 +525,14 @@ class LiveFlightJourneyServiceTest {
         assertEquals(actual.toString(), service.getJourney(user, item.id).actualArrivalUtc)
         assertEquals(1, detailCalls.get())
         assertEquals(0, trackCalls.get())
+        // No provider retention has been authorized for durable personal history.
+        // A fresh cache must not pretend to have a confirmation or make a paid call.
+        val coldDetail = FlightDetailTimes(repo, listOf(FlightDetailTimesProvider {
+            error("A completed journey must not refresh detail automatically")
+        }))
+        val coldService = LiveFlightJourneyService(repo, catalog, FakeTrackStore(), provider,
+            SimpleMeterRegistry(), Clock.fixed(actual.plusSeconds(3600), ZoneOffset.UTC), detailTimes = coldDetail)
+        assertNull(coldService.getJourney(user, item.id).actualArrivalUtc)
         val changed = item.copy(candidate = item.candidate.copy(
             scheduledDeparture = FlightTime.resolve(item.candidate.scheduledDeparture.localDateTime.plusMinutes(5), ZoneOffset.UTC)))
         repo.save(changed)
@@ -533,6 +541,8 @@ class LiveFlightJourneyServiceTest {
         val manual = actual.plusSeconds(60)
         repo.save(item.copy(actualArrival = FlightTime.resolve(LocalDateTime.ofInstant(manual, ZoneOffset.UTC), ZoneOffset.UTC)))
         assertEquals(manual.toString(), service.getJourney(user, item.id).actualArrivalUtc)
+        assertEquals(manual.toString(), coldService.getJourney(user, item.id).actualArrivalUtc)
+        assertEquals(0, trackCalls.get())
     }
 
     @Test
