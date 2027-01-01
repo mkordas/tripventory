@@ -1,66 +1,33 @@
 {
   "edition": "d09b4755634314890e6c3c91ceee1f8d035915a5f755d6ec065f42f75c9dd979",
   "branch": "feat/complete-living-atlas-svg-catalogue",
-  "current": "TV-901",
+  "current": null,
   "currentShard": null,
-  "status": "awaiting_owner_review",
-  "lastApprovedBatch": "TV-879",
+  "status": "owner_approved",
+  "lastApprovedBatch": "G5-04",
   "nextPending": null,
   "finalAudit": "TV-901",
   "artworkCommit": null,
   "sourcePR": null,
   "campaignPR": 1269,
-  "previousReview": "25f105bdac15d272ae1093181beb67674efe667d",
+  "previousReview": "4d63afab030ffaede3ef1452d76e6d74d9bc8595",
   "revision": 1,
   "ownerPreviewTheme": "dark",
-  "lastApproval": "G5-03.json",
+  "lastApproval": "G5-04.json",
   "ownerReview": {
     "interval": 6,
     "unit": "new drawings",
-    "pending": 6,
-    "queue": [
-      {
-        "ticket": "TV-842",
-        "shard": "non-unesco/06",
-        "artworkCommit": "372c85f6a634b6ba620e82df6b836c38dc5f40af",
-        "evidenceCommit": "3348beac8959ca8b4064a542696556a046296c3a",
-        "revision": 3,
-        "newDrawings": 3,
-        "artKeys": [
-          "sight-iceland",
-          "sight-malta",
-          "sight-svalbard"
-        ]
-      },
-      {
-        "ticket": "TV-844",
-        "shard": "non-unesco/08",
-        "artworkCommit": "1e21a5d996a05ea62379aec2c218b67bd7eea433",
-        "evidenceCommit": "3348beac8959ca8b4064a542696556a046296c3a",
-        "revision": 2,
-        "newDrawings": 3,
-        "artKeys": [
-          "sight-cuba",
-          "sight-jamaica",
-          "sight-saint-lucia"
-        ]
-      }
-    ],
+    "pending": 0,
+    "queue": [],
     "publication": {
-      "lastPushed": "25f105bdac15d272ae1093181beb67674efe667d",
+      "lastPushed": "4d63afab030ffaede3ef1452d76e6d74d9bc8595",
       "status": "draft",
-      "throughTicket": "TV-879",
-      "reason": "Last independently verified GitHub snapshot before this local tracker update. Owner authorized campaign pushes and draft PR updates without merging."
+      "throughTicket": "TV-901",
+      "reason": "Last verified snapshot before recording the final approval. Owner authorizes merge subject to completion and passing checks."
     },
-    "nextDecision": "G5-04",
+    "nextDecision": null,
     "carryOver": [],
-    "active": {
-      "id": "G5-04",
-      "count": 6,
-      "manifest": "G5-04.tsv",
-      "firstKey": "sight-iceland",
-      "lastKey": "sight-saint-lucia"
-    }
+    "active": null
   },
   "audit": {
     "ticket": "TV-901",
@@ -94,6 +61,6 @@
       "sight-jamaica",
       "sight-saint-lucia"
     ],
-    "status": "awaiting_owner_review"
+    "status": "approved"
   }
 }

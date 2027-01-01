@@ -4,7 +4,7 @@ The registry and briefs define the active edition. The older 1,480 assignments i
 
 The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Validated and reviewed counts below reflect existing evidence in the registry, including [TV-890](../../implementation/status/TV-890.md). Approval counts include the accepted golden set and signed-off batches. Campaign review is separate from historical ticket status. See [resume state](state.json).
 
-All 1,474 canonical places have original artwork. The six former island exclusions returned to scope after G5-03. See [the six pending approvals](G5-04.tsv).
+All 1,474 canonical places have original artwork. The six former island exclusions returned to scope after G5-03. [Final approval](G5-04.json) brings the total to 1,474 approved illustrations.
 
 G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single final review of all remaining work, including 24 carried forward from TV-865. Finish each shard and record G1–G4 separately. Existing approvals do not count towards the interval. Use the ordered [review queue](state.json) and its evidence commits to identify the exact pending versions. A change of review cadence is not approval.
 
@@ -15,9 +15,9 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 03 | TV-839 | non-unesco/03 | 26 | 26 | 26 | 26 | 26 | [Approved](03/approval.json) · [Ticket](../../implementation/status/TV-839.md) |
 | 04 | TV-840 | non-unesco/04 | 26 | 26 | 26 | 26 | 26 | [Approved](04/approval.json) · [Ticket](../../implementation/status/TV-840.md) |
 | 05 | TV-841 | non-unesco/05 | 26 | 26 | 26 | 26 | 26 | [Approved](05/approval.json) · [Ticket](../../implementation/status/TV-841.md) |
-| 06 | TV-842 | non-unesco/06 | 26 | 26 | 26 | 26 | 23 | [Prior approval](06/approval.json) · [3 pending](G5-04.tsv) · [Ticket](../../implementation/status/TV-842.md) |
+| 06 | TV-842 | non-unesco/06 | 26 | 26 | 26 | 26 | 26 | [Prior approval](06/approval.json) · [3 approved](G5-04.json) · [Ticket](../../implementation/status/TV-842.md) |
 | 07 | TV-843 | non-unesco/07 | 26 | 26 | 26 | 26 | 26 | [Approved](07/approval.json) · [Ticket](../../implementation/status/TV-843.md) |
-| 08 | TV-844 | non-unesco/08 | 25 | 25 | 25 | 25 | 22 | [Prior approval](08/approval.json) · [3 pending](G5-04.tsv) · [Ticket](../../implementation/status/TV-844.md) |
+| 08 | TV-844 | non-unesco/08 | 25 | 25 | 25 | 25 | 25 | [Prior approval](08/approval.json) · [3 approved](G5-04.json) · [Ticket](../../implementation/status/TV-844.md) |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 39 | 39 | 39 | 39 | [Approved](09/approval.json) · [Ticket](../../implementation/status/TV-845.md) |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 40 | 40 | 40 | 40 | [Approved](10/approval.json) · [Ticket](../../implementation/status/TV-846.md) |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 40 | 40 | 40 | 40 | [Approved](11/approval.json) · [Ticket](../../implementation/status/TV-847.md) |
@@ -609,7 +609,7 @@ Review evidence is filed under the numbered directories in this campaign. No mer
 
 After G5-03 the owner requested the remaining islands, lakes, caves and deserts. The curated sets contained 43 of 49 islands, 12 of 12 caves and 17 of 17 deserts with artwork. Lake Titicaca uses the LANDMARK category. All six remaining keys were islands. No other canonical keys lacked artwork.
 
-[Six pending versions](G5-04.tsv) · [Dark sheet](islands/dark.png) · [24, 36 and 48 dp](islands/map.png) · [Details](islands/detail.png) · [Revisions](islands/comparison.png) · [JVM north](islands/app-iceland.png) · [JVM Caribbean](islands/app-cuba.png)
+[Six approved versions](G5-04.tsv) · [Dark sheet](islands/dark.png) · [24, 36 and 48 dp](islands/map.png) · [Details](islands/detail.png) · [Revisions](islands/comparison.png) · [JVM north](islands/app-iceland.png) · [JVM Caribbean](islands/app-cuba.png)
 
 The initial Svalbard scene was mistaken for Lofoten. A new review of the seed vault supersedes the Longyearbyen houses. The Cuban car and coastal boulevard form a symbolic composition. The other island views show Kirkjufell, the Blue Grotto, Dunn’s River Falls and the Pitons.
 
