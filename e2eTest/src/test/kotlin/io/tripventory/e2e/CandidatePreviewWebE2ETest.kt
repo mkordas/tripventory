@@ -7,6 +7,7 @@ import java.util.regex.Pattern
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
+import io.tripventory.shared.art.PlaceArtPack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -63,8 +64,12 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `canonical Iguazu detail renders its approved offline photo with credit`() = withFailureArtifact {
-        // The approved photo is a fallback. Simulate an unavailable artwork index on this page only.
-        page.route("**/files/art/places-index.bin") { it.abort() }
+        // A valid older index without this drawing exercises the photo fallback
+        // without injecting network errors or suppressing browser diagnostics.
+        val index = PlaceArtPack.write(emptyList()).indexBytes
+        page.route("**/files/art/places-index.bin") { route ->
+            route.fulfill(Route.FulfillOptions().setContentType("application/octet-stream").setBodyBytes(index))
+        }
         page.navigate("$webBaseUrl/#/explore")
         // The photo contract is independent of the map viewport. Use the public global list
         // instead of trying to scroll a nested desktop result pane via the outer map gutter.
