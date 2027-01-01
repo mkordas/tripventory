@@ -76,3 +76,32 @@ TV-518 base and TV-531 creator verify the runnable TV-542 host and qualified des
 ## Later mobile Wrapped sharing (TV-550–554, P2)
 
 Preserve existing PNG/ZIP/static sharing throughout. Personal deterministic Wrapped only: explicit Save video / Share video from the existing Studio; reuse the exact authorized redacted revision, common scene renderer, local job and artifact lifecycle. Prefer platform-native encoding APIs after capability and rights qualification (Android MediaCodec/MediaMuxer and iOS AVFoundation are candidates, not approved dependencies or guaranteed device support). Use a shared capability/encoder port, bounded streaming buffers, progress/cancel and app lifecycle controls. Aim for 4K/60 where supported; any lower mobile-specific profile must be explicitly presented, measured and approved before shipping, never silently downgraded. Independently validate silent H.264 MP4, 9:16 safe area, actual cadence, privacy, colour, memory/thermal limits and seven-day app-managed retention. Share through OS with user confirmation; Instagram installation and acceptance are device-dependent, allow save/download if unavailable, do not claim auto-publishing or require Instagram SDK/credentials. Mobile playback, desktop 4K/60 and creator release must never depend on these tickets. Feature flags independently enabled on qualified Android and iOS only; rights/platform verification remains mandatory. No cloud video storage or upload by Tripventory.
+
+### iPhone owner runtime trial (PR #1258)
+
+The normal Compose application registers the same local AVFoundation writer used by the
+synthetic diagnostic, but the diagnostic remains a separate DEBUG launch route. The
+Wrapped MP4 panel requires the existing server-verified product-owner revision and
+redacted facts. Runtime encoder availability is not physical qualification or a claim
+of external clearance; the explicit owner trial does not activate Android or web.
+
+The Travel Film player (including the film opened from Flight Details) also offers
+Save video and Share video on iPhone. It draws its actual selected local film using an
+independent instance of the same travel-film painter. The native output has the
+selected supported size and cadence, H.264 and no audio; the motion-blur setting
+remains available to the computer exporter and cannot silently fall back in native
+export. Native output does not create a retained project, and leaving the view or
+changing account cancels uncommitted export. An explicit Photos add-only request or
+share sheet delivers the verified file; nothing is uploaded. Private staging is
+excluded from device backup, and the previous process's uncommitted scratch is
+removed on next startup.
+
+Physical entry-point verification is still pending: sign in as product owner on
+iPhone, open Wrapped and render a selected exact revision, cancel midway and check
+that no new managed artifact is readable, render again and save to Photos, share
+after revalidation, sign out during rendering, then check deletion. Open Flight
+Details, open that flight's film, choose 1080p/30 and then 4K/60 with motion blur off,
+render, verify the film corresponds to the actual selected flight, play the MP4,
+and confirm expected frame cadence/format and no audio. Repeat with account switch,
+background expiry, limited/free disk and disabled Photos permission. No physical
+memory, speed, thermal or OS background qualification is claimed before that test.

@@ -34,6 +34,8 @@ internal data class MotionLocalEncoderCapability(
     val audioSupported: Boolean = false,
     val syntheticOnly: Boolean = false,
     val unsupportedReason: MotionExportUnavailableReason? = null,
+    // Explicit iOS product-owner trial; not a claim of physical qualification or clearance.
+    val ownerRuntimeTrial: Boolean = false,
 ) {
     val isDesktop: Boolean get() = platform == MotionExportPlatformTarget.DESKTOP
     val isMobile: Boolean
@@ -44,11 +46,13 @@ internal data class MotionLocalEncoderCapability(
      * per-platform activation (qualified target + clearance + installed encoder) is on; otherwise it stays vector-only.
      */
     val supportsLocalExport: Boolean
-        get() = isDesktop || (isMobile && qualifiedTarget && clearanceGranted && encoderAvailable)
+        get() = isDesktop || (isMobile && (qualifiedTarget && clearanceGranted ||
+            platform == MotionExportPlatformTarget.IOS && ownerRuntimeTrial) && encoderAvailable)
 
     /** True when this adapter can execute an explicit local render (production cleared, or synthetic UI test adapter). */
     val canEncode: Boolean
-        get() = supportsLocalExport && qualifiedTarget && clearanceGranted && encoderAvailable && supportedProfiles.isNotEmpty()
+        get() = supportsLocalExport && (qualifiedTarget && clearanceGranted ||
+            platform == MotionExportPlatformTarget.IOS && ownerRuntimeTrial) && encoderAvailable && supportedProfiles.isNotEmpty()
 
     fun supportsProfile(profile: MotionOutputProfile): Boolean =
         canEncode && profile.silent && supportedProfiles.any {
