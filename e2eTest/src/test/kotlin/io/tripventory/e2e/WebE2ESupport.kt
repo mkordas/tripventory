@@ -76,6 +76,68 @@ internal fun revalidateOverviewDisclosure(
     return target
 }
 
+/** Flight rows have a dark filled shell and both long horizontal outline edges.
+ * A stale rectangle shifted down onto the lower half of a row cannot pass. */
+internal fun hasPaintedFlightListCard(image: java.awt.image.BufferedImage): Boolean {
+    val w = image.width
+    val h = image.height
+    if (w < 80 || h < 40) return false
+    fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+        kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 8
+    }
+    val xs = (w * 15 / 100 until w * 85 / 100 step maxOf(1, w / 100)).toList()
+    val ys = (h / 5 until h * 4 / 5 step maxOf(1, h / 60)).toList()
+    fun rim(y: Int) = xs.count { x -> near(image.getRGB(x, y), 0x343D52) } * 100 >= xs.size * 70
+    val fill = ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), 0x171E2D) } }
+    return (0..h / 10).any(::rim) && (h - h / 10 - 1 until h).any(::rim) &&
+        fill * 100 >= xs.size * ys.size * 65
+}
+
+/** Identify the actual five ascending English-practicality bars, not a stale semantic tile.
+ * The common baseline and ordered columns are stronger than generic color variance. */
+internal fun hasPaintedLanguageBars(image: java.awt.image.BufferedImage): Boolean {
+    val w = image.width
+    val h = image.height
+    if (w < 40 || h < 40) return false
+    val palette = listOf(0x48B591, 0x879CF3, 0xFFB96D, 0x4B5670, 0x2B364D)
+    fun ink(x: Int, y: Int): Boolean {
+        val rgb = image.getRGB(x, y)
+        return palette.any { color -> listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs(((rgb shr shift) and 255) - ((color shr shift) and 255)) <= 5
+        } }
+    }
+    for (y in h / 5 until h * 4 / 5) {
+        val runs = mutableListOf<IntRange>()
+        var start = -1
+        for (x in w / 5..w * 4 / 5) {
+            if (ink(x, y) && start < 0) start = x
+            if ((!ink(x, y) || x == w * 4 / 5) && start >= 0) {
+                val end = if (ink(x, y)) x else x - 1
+                if (end - start + 1 >= 2) runs += start..end
+                start = -1
+            }
+        }
+        if (runs.size != 5) continue
+        val widths = runs.map { it.last - it.first + 1 }
+        val width = widths.sorted()[2]
+        if (widths.any { kotlin.math.abs(it - width) > maxOf(1, width / 3) }) continue
+        val centers = runs.map { (it.first + it.last) / 2 }
+        if (kotlin.math.abs(centers[2] - w / 2) > w / 12) continue
+        val gaps = runs.zipWithNext { a, b -> b.first - a.last - 1 }
+        if(gaps.any { it !in 1..width }) continue
+        val spans = centers.map { x ->
+            var top = y; var bottom = y
+            while (top > 0 && ink(x, top - 1)) top--
+            while (bottom + 1 < h && ink(x, bottom + 1)) bottom++
+            top to bottom
+        }
+        val heights = spans.map { (top, bottom) -> bottom - top + 1 }
+        if (spans.maxOf { it.second } - spans.minOf { it.second } <= maxOf(1, width / 3) &&
+            heights.first() >= width && heights.zipWithNext().all { (a, b) -> b > a }) return true
+    }
+    return false
+}
+
 /** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
 internal fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
     val width = image.width

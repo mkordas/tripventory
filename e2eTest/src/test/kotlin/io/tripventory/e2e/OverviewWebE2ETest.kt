@@ -1308,7 +1308,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         val flights = page.locator("#overview-stats-flights")
         assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
-        page.locator("#overview-period-more").clickComposeInMainList()
+        val more = page.locator("#overview-period-more")
+        assertThat(more).containsText("More")
+        val box = more.requirePaintedShelfAction(labelColor = 0xC2C9DA, outlined = true,
+            fillColor = 0x202A3C, scrollTowardShelf = -1.0)
+        page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
         page.locator("#overview-period-sheet").waitFor()
         val selected = page.waitForResponse({ response ->
             val uri = java.net.URI(response.url())

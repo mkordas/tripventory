@@ -1401,9 +1401,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(response.ok(), "The real timed history request must succeed")
         assertTrue(response.text().contains(id), "The real timed history must contain the exact synthetic flight")
         page.locator("#flight-history-header").waitFor()
+        page.waitForReadyFlightHistory()
         val row = page.locator("#flight-item-$id")
         revealBelow(row, frame = false)
-        row.clickComposeInMainList()
+        val inset = bottomNavigationInset()
+        row.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
+        val target = row.requireStablePaintedBounds(browserBottomInset = inset, verticalInset = 0.0,
+            allowStableNotice = true, reframeOnShift = true, paintReady = ::hasPaintedFlightListCard)
+        check(row.isEnabled()) { "The exact flight row must be enabled" }
+        page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/flights/$id") }
         page.locator("#flight-detail-number").waitFor()
         page.getByText("VJ1363", Page.GetByTextOptions().setExact(true)).waitFor()

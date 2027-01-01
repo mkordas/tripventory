@@ -57,8 +57,28 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         // Never dismiss the banner to make the screenshot pass.
         val notice = page.locator("#offline-copy-notice, #error-banner-message")
         try {
+            // The wide handoff deliberately holds a real GET while asynchronous
+            // Overview index/payload generations settle. CI trace proved write
+            // completions at 11–13s and a newer payload still pending at the
+            // old five-second assertion. Wait for actual transaction completion
+            // within the existing owner observer budget, not for elapsed time.
+            if (page.evaluate("() => Array.isArray(window.__tvMappaReceiptEvents)") == true) {
+                page.waitForCondition({
+                    val confirmed = page.evaluate("""() => {
+                        const e = window.__tvMappaReceiptEvents;
+                        const scopes = ['overview-period', 'overview-index'];
+                        return scopes.every(s => {
+                            const events = e.filter(x => x[0] === s);
+                            const issued = events.filter(x => x[1] === 'issued').length;
+                            return issued > 0 && issued === events.filter(x => x[1] === 'complete').length &&
+                                !events.some(x => x[1] === 'abort');
+                        });
+                    }""") == true
+                    confirmed && notice.count() == 0
+                }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+            }
             assertThat(notice).hasCount(0)
-        } catch (failure: AssertionError) {
+        } catch (failure: Throwable) {
             // No private keys, values, generation identifiers or record data. These receipts
             // distinguish a slow/absent IndexedDB commit from a stale visible warning.
             val receipts = page.evaluate("() => window.__tvMappaReceiptEvents || []")
