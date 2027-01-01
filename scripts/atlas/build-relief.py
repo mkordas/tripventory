@@ -5,8 +5,8 @@ Usage: build-relief.py <sources> <out> [grid ...]
 Sources, checksums and terms: docs/architecture/OFFLINE_ATLAS.md. Needs numpy, scipy, Pillow, shapely and pyogrio.
 Never runs in builds or CI.
 
-Everything is painted here, once, for the light theme. The app gets the dark theme from the same pixels by one colour
-matrix, so no picture is stored twice. Three families of Web Mercator tiles:
+Everything is painted here, once, for the dark theme, the only one the app has: moonlit relief, a deep sea floor and the
+golden lights of the cities. Three families of Web Mercator tiles:
   m<grid>  land and sea together, grids 1, 2, 4 and 8, for views where one picture pixel covers at most about one screen pixel
   s4       sea alone, painted on under the land, because depth is smooth and stays good when enlarged
   l16      land alone, painted on under the sea; the app cuts it along the vector coast, so the coast is sharp at every zoom
@@ -28,6 +28,7 @@ TILE = 1024
 PAD = 48
 ETOPO = "ETOPO_2022_v1_60s_N90W180_surface.tif"
 MARBLE = "world.200407.3x21600x10800.jpg"
+NIGHT = "BlackMarble_2016_3km.jpg"
 LAND = "ne_10m_land.zip"
 LAKES = ("ne_10m_lakes.zip", "ne_10m_lakes_europe.zip", "ne_10m_lakes_north_america.zip")
 ICE = "ne_10m_glaciated_areas.zip"
@@ -59,6 +60,11 @@ def raster(geoms, width, height, mercator):
 def prepare():
     """Slow parts shared by all tiles."""
     TMP.mkdir(exist_ok=True)
+    if not (TMP / "lights.npy").exists():
+        night = np.asarray(Image.open(SRC / NIGHT).convert("RGB"), dtype=np.float32) / 255
+        # Black Marble paints moonlit land in navy. Only the warm part is city light.
+        glow = np.clip((night[..., 0] - 0.55 * night[..., 2] - 0.05) / 0.6, 0, 1)
+        np.save(TMP / "lights.npy", (glow * 255).astype(np.uint8))
     if (TMP / "tint.npy").exists():
         return
     np.save(TMP / "height.npy", np.asarray(Image.open(SRC / ETOPO), dtype=np.float32))
@@ -96,9 +102,10 @@ def shade(gx, gy, k):
 
 
 def lit(colour, s, amount):
-    dark = (0.60 * np.tanh(np.clip(1 - s, 0, None) / 0.60))[..., None] * amount
-    bright = np.clip(s - 1, 0, 1)[..., None] * amount
-    return np.clip(colour * (1 - dark * np.array([1.0, 0.93, 0.78])) + (255 - colour) * bright * np.array([1.05, 0.95, 0.7]) * 0.85, 0, 255)
+    """Shadows sink into cold blue, slopes towards the lamp catch a warm silver."""
+    dark = (0.72 * np.tanh(np.clip(1 - s, 0, None) / 0.72))[..., None] * amount
+    bright = np.tanh(np.clip(s - 1, 0, 1.5))[..., None] * amount
+    return colour * (1 - dark * np.array([1.0, 0.92, 0.80])) + bright * np.array([92, 90, 84.0])
 
 
 def paint(grid, kind, row):
@@ -132,8 +139,8 @@ def paint(grid, kind, row):
     if kind != "l":
         deep = np.minimum(h, 0)
         sea = ramp(-deep, (0, 40, 200, 1500, 3500, 5500, 9000),
-                   ((200, 230, 236), (181, 219, 231), (156, 204, 223), (124, 181, 210), (98, 157, 195), (79, 137, 180), (50, 101, 149)))
-        parts["sea"] = lit(sea, 1 + (shade(*slopes(deep), exaggeration) - 1) * 0.5, 0.75)
+                   ((23, 54, 77), (19, 47, 69), (15, 39, 60), (12, 32, 53), (8, 23, 41), (6, 17, 32), (3, 9, 19)))
+        parts["sea"] = lit(sea, 1 + (shade(*slopes(deep), exaggeration) - 1) * 0.55, 0.62)
     if kind != "s":
         high = h
         if kind == "l" or grid > 1:
@@ -144,31 +151,37 @@ def paint(grid, kind, row):
             high = np.where(here > 128, h, np.maximum(h, 0))
         green, wood, dry, frozen = (sample(tint[i], 7200 / size * 0.35) / 255 for i in range(4))
         base = ramp(high, (-50, 250, 800, 1800, 3000, 4500, 6500),
-                    ((238, 239, 219), (234, 233, 208), (228, 219, 188), (216, 199, 168), (207, 191, 170), (228, 222, 214), (250, 250, 252)))
-        meadow = ramp(high, (0, 500, 1500, 3000), ((204, 220, 178), (196, 214, 169), (199, 207, 168), (216, 210, 192)))
-        forest = ramp(high, (0, 500, 1500, 3000), ((171, 199, 150), (162, 191, 143), (168, 186, 145), (196, 196, 172)))
+                    ((38, 47, 54), (41, 49, 55), (48, 53, 57), (58, 59, 62), (68, 71, 78), (84, 92, 107), (118, 131, 153)))
+        meadow = ramp(high, (0, 500, 1500, 3000), ((33, 50, 53), (35, 52, 54), (44, 56, 57), (60, 66, 69)))
+        forest = ramp(high, (0, 500, 1500, 3000), ((24, 43, 46), (26, 45, 47), (33, 49, 50), (50, 59, 62)))
         land = base
-        for colour, weight in ((meadow, green * 0.85), (forest, wood * 0.9), (np.array([241, 221, 178.0]), dry * 0.62), (np.array([247, 250, 253.0]), frozen)):
+        for colour, weight in ((meadow, green * 0.85), (forest, wood * 0.9), (np.array([67, 61, 56.0]), dry * 0.68), (np.array([98, 114, 138.0]), frozen)):
             land = land * (1 - weight[..., None]) + colour * weight[..., None]
         # Valleys of flat country: the height compared with its own neighbourhood, measured in its own roughness.
         mean = uniform_filter(high, 25)
         rough = np.sqrt(np.maximum(uniform_filter(high * high, 25) - mean * mean, 0))
         local = np.tanh((high - mean) / (rough + 14)) * np.clip(1 - rough / 400, 0.15, 1)
-        light = shade(*slopes(high), exaggeration) + 0.075 * local
-        parts["land"] = lit(land, light, 1.0)
+        light = shade(*slopes(high), exaggeration) + 0.13 * local
+        land = lit(land, light, 1.0)
+        # City lights: a wide amber haze and a bright core. Added like light, so the relief stays visible below.
+        city = np.load(TMP / "lights.npy", mmap_mode="r")
+        core = (sample(city, 13500 / size * 0.35) / 255) ** 1.15
+        haze = (sample(city, max(13500 / size * 1.4, 3.2)) / 255) ** 0.9
+        land = land + haze[..., None] * np.array([92, 56, 18.0]) + core[..., None] * np.array([168, 124, 62.0])
+        parts["land"] = np.clip(land, 0, 255)
     if kind == "m":
         def cover(name):
             part = np.asarray(np.load(TMP / name, mmap_mode="r")[row * TILE * step:(row + 1) * TILE * step], dtype=np.float32)
             part = part.reshape(TILE, step, size, step).mean((1, 3)) / 255
             return np.pad(part, ((PAD, PAD), (PAD, PAD)), mode="edge")[..., None]
         coast, lake = cover("land.npy"), cover("lake.npy")
-        out = parts["land"] * (1 - lake) + np.array([166, 209, 226.0]) * lake
-        # A soft bright rim of shallow water and a thin dark shore line.
+        out = parts["land"] * (1 - lake) + np.array([17, 45, 68.0]) * lake
+        # A soft glow of shallow water and a thin bright shore line.
         glow = gaussian_filter(coast[..., 0], 3.0)[..., None] * (1 - coast)
-        sea = parts["sea"] + (np.array([226, 244, 247.0]) - parts["sea"]) * np.clip(glow * 0.9, 0, 1)
+        sea = parts["sea"] + (np.array([52, 118, 146.0]) - parts["sea"]) * np.clip(glow * 0.85, 0, 1)
         out = sea * (1 - coast) + out * coast
-        edge = (4 * coast * (1 - coast)) * (0.45 if grid > 1 else 0.3)
-        out = out * (1 - edge) + np.array([88, 138, 166.0]) * edge
+        edge = (4 * coast * (1 - coast)) * (0.55 if grid > 1 else 0.35)
+        out = out * (1 - edge) + np.array([104, 166, 192.0]) * edge
     else:
         out = parts["sea" if kind == "s" else "land"]
     return out[PAD:-PAD, PAD:-PAD]
@@ -176,10 +189,10 @@ def paint(grid, kind, row):
 
 def quality(kind, grid, row):
     if kind == "s":
-        return 86
+        return 97
     if kind == "m":
-        return {1: 86, 2: 84, 4: 80, 8: 72}[grid]
-    return 72 if row < 13 else 60
+        return {1: 92, 2: 90, 4: 88, 8: 84}[grid]
+    return 84 if row < 13 else 72
 
 
 def job(task):

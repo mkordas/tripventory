@@ -11,6 +11,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.shared.explore.GeoPoint
@@ -143,11 +144,12 @@ internal fun DrawScope.drawCountryLabels(
         fontSize = 11.sp,
         fontWeight = FontWeight.Medium,
         shadow = halo,
+        letterSpacing = if (outline != null) 1.4.sp else TextUnit.Unspecified,
     )
     var drawn = 0
     for (region in regions.sortedByDescending { it.key in priorityKeys }) {
         if (drawn >= 12) break
-        val name = names[region.key]?.takeIf { it.isNotBlank() } ?: continue
+        val name = names[region.key]?.takeIf { it.isNotBlank() }?.let { if (outline != null) it.uppercase() else it } ?: continue
         val candidates = region.anchors.map { it to project(it.point) }.filter { (_, p) ->
             p.x in margin..(size.width - margin) && p.y in margin..(size.height - margin)
         }

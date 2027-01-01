@@ -5873,8 +5873,8 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · High · S · P1 · Depends: none · Lanes: compose-ui/explore/offline-atlas-device
 - **Run:** ui · Needs: vision, device · Why: the atlas was drawn and reviewed on desktop JVM only.
 - **Contract:** [Offline atlas](../architecture/OFFLINE_ATLAS.md).
-- **Spec:** On a mid-range Android phone and an iPhone measure frame times and memory while panning and zooming over Europe between zoom 4 and 9 in both themes, in flight mode too. If frames are missed, lower the line classes shown while moving before touching the pictures. Check the first paint on Web with a slow connection.
-- **Accept:** No missed frames in a steady pan on the chosen phones, memory within `mapImageLimitBytes`, and registered phone captures in both themes.
+- **Spec:** On a mid-range Android phone and an iPhone measure frame times and memory while panning and zooming over Europe between zoom 4 and 9, in flight mode too. If frames are missed, lower the line classes shown while moving before touching the pictures. Check the first paint on Web with a slow connection.
+- **Accept:** No missed frames in a steady pan on the chosen phones, memory within `mapImageLimitBytes`, and registered phone captures.
 - **Verify:** Device traces and captures in the ticket status.
 
 ### TV-1155 - Copy only the dates of a saved trip

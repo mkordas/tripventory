@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.rememberTextMeasurer
 import io.tripventory.compose.LocalUiStrings
@@ -61,27 +60,16 @@ internal data class AtlasPalette(
     val visitedBorder: Color,
 )
 
-internal fun atlasPaletteFor(darkTheme: Boolean): AtlasPalette = if (darkTheme) {
-    AtlasPalette(
-        oceanTop = Color(0xFF0E2238),
-        oceanBottom = Color(0xFF0A192B),
-        graticule = Color(0x2293C5FD),
-        unvisitedLand = Color(0xFF304454),
-        visitedLand = Color(0xFF2E9E72),
-        border = Color(0xFF71889B),
-        visitedBorder = Color(0xFF6CD6AA),
-    )
-} else {
-    AtlasPalette(
-        oceanTop = Color(0xFFDCEEF8),
-        oceanBottom = Color(0xFFC8E3F3),
-        graticule = Color(0x2E5B8FB9),
-        unvisitedLand = Color(0xFFF3EFE6),
-        visitedLand = Color(0xFF39A377),
-        border = Color(0xFFB9B5A8),
-        visitedBorder = Color(0xFF207552),
-    )
-}
+/** Flat colours until the painted atlas is read. The app has one theme, and it is dark. */
+internal val FlatAtlasPalette = AtlasPalette(
+    oceanTop = Color(0xFF0E2238),
+    oceanBottom = Color(0xFF0A192B),
+    graticule = Color(0x2293C5FD),
+    unvisitedLand = Color(0xFF304454),
+    visitedLand = Color(0xFF2E9E72),
+    border = Color(0xFF71889B),
+    visitedBorder = Color(0xFF6CD6AA),
+)
 
 /**
  * Computes the horizontal world copy indices (`k` in turns of 360°) that intersect the current
@@ -168,8 +156,7 @@ fun AtlasBasemap(
     /** Screen positions of marks that other layers put on top, kept free of names. */
     markers: () -> List<Offset> = { emptyList() },
 ) {
-    val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val palette = remember(darkTheme) { atlasPaletteFor(darkTheme) }
+    val font = MaterialTheme.typography.bodyMedium.fontFamily
 
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) {
@@ -205,7 +192,6 @@ fun AtlasBasemap(
         if (showCountryLabels || !labelsOnly) countryLabelRegions(visibleRings) else emptyList()
     }
     val labelMeasurer = rememberTextMeasurer(cacheSize = 192)
-    val ink = remember(darkTheme) { atlasInkFor(darkTheme) }
     val scope = rememberCoroutineScope()
     val store = remember { AtlasStore(scope) }
     DisposableEffect(store) { onDispose { store.close() } }
@@ -229,18 +215,20 @@ fun AtlasBasemap(
         val copies = visibleWorldCopies(camera, size.width)
         val painted = !labelsOnly && store.picture(AtlasKey(AtlasKind.WORLD_1, 0, 0)) != null
         if (painted) {
-            drawAtlasGround(frame, store, plan, ink) {
-                drawVisitedCountries(frame, geometry, visitedCountryKeys, ink, copies, onLand = plan.near)
+            drawAtlasGround(frame, store, plan) {
+                drawVisitedCountries(frame, geometry, visitedCountryKeys, copies, onLand = plan.near)
             }
-            plan.lines?.let { drawAtlasLines(frame, store, it, ink) }
-            drawVisitedWaters(frame, store.waters, visitedPlaceIds, ink, copies)
+            drawAtlasGrid(frame, copies)
+            plan.lines?.let { drawAtlasLines(frame, store, it) }
+            drawVisitedWaters(frame, store.waters, visitedPlaceIds, copies)
         } else if (!labelsOnly) drawAtlasBasemap(
             camera = camera,
             geometry = geometry,
             visitedCountryKeys = visitedCountryKeys,
-            palette = palette,
+            palette = FlatAtlasPalette,
         )
         if (painted && !camera.covered) {
+            drawAtlasRim()
             val controls = listOfNotNull(mapControlsBounds)
             val marks = markers().map { Rect(it, 20.dp.toPx()) }
             val avoided = controls + marks + labelAvoidPoints.map { point ->
@@ -248,9 +236,9 @@ fun AtlasBasemap(
                 Rect(p.x - 78.dp.toPx(), p.y - 28.dp.toPx(), p.x + 78.dp.toPx(), p.y + 58.dp.toPx())
             }
             val countries = if (camera.zoom in 2.6..5.7) {
-                drawCountryLabels(labelRegions, names, labelMeasurer, darkTheme, avoided, halo = null, outline = ink.halo, project = camera::project)
+                drawCountryLabels(labelRegions, names, labelMeasurer, true, avoided, halo = null, outline = AtlasInk.halo, project = camera::project)
             } else emptyList()
-            with(AtlasLettering(labelMeasurer, ink, size, avoided + countries)) {
+            with(AtlasLettering(labelMeasurer, font, size, avoided + countries)) {
                 names(frame, store.labels, language.code, copies)
                 if (plan.points) places(frame, store, language.code)
             }
@@ -261,7 +249,7 @@ fun AtlasBasemap(
                 val p = camera.project(point)
                 Rect(p.x - 78.dp.toPx(), p.y - 28.dp.toPx(), p.x + 78.dp.toPx(), p.y + 58.dp.toPx())
             } + (mapControlsBounds ?: Rect(size.width - controlsWidth, 0f, size.width, controlsHeight))
-            drawCountryLabels(labelRegions, names, labelMeasurer, darkTheme, avoided, project = camera::project)
+            drawCountryLabels(labelRegions, names, labelMeasurer, true, avoided, project = camera::project)
         }
     }
 }
@@ -273,7 +261,7 @@ private fun atlasPlan(camera: MapCameraState) = AtlasPlan.of(camera.zoom, camera
  * the country shapes are coarser.
  */
 private fun DrawScope.drawVisitedCountries(
-    frame: AtlasFrame, geometry: MercatorAtlasGeometry, visited: Set<String>, ink: AtlasInk, copies: List<Int>, onLand: Boolean,
+    frame: AtlasFrame, geometry: MercatorAtlasGeometry, visited: Set<String>, copies: List<Int>, onLand: Boolean,
 ) {
     if (visited.isEmpty()) return
     val scale = (frame.world / ATLAS_BASE_WORLD).toFloat()
@@ -285,8 +273,8 @@ private fun DrawScope.drawVisitedCountries(
         scale(scale, scale, pivot = Offset.Zero)
     }) {
         for (ring in geometry.rings) if (ring.countryKey in visited) {
-            drawPath(ring.path, ink.visited, alpha, blendMode = blend)
-            if (!onLand) drawPath(ring.path, ink.visitedLine, alpha * 0.8f, line)
+            drawPath(ring.path, AtlasInk.visited, alpha, blendMode = blend)
+            if (!onLand) drawPath(ring.path, AtlasInk.visitedLine, alpha * 0.8f, line)
         }
     }
 }

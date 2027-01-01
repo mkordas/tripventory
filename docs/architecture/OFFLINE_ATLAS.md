@@ -1,16 +1,16 @@
 # Offline atlas
 
-The world map that is always on the device. `AtlasBasemap` draws it in Explore, in the sight map, in flight and below every online map. It needs no network and never asks for one. The owner asked for it on 2027-01-01 with a budget of 15–20 MB.
+The world map that is always on the device. `AtlasBasemap` draws it in Explore, in the sight map, in flight and below every online map. It needs no network and never asks for one. The owner asked for it on 2027-01-01 with a budget of 15–20 MB and a premium dark look.
 
 ## What is in it
 
-`composeApp/src/commonMain/composeResources/files/atlas` holds 18.3 MB in 696 small tiles, none above 512 KB. Only tiles in view are read.
+`composeApp/src/commonMain/composeResources/files/atlas` holds 18.5 MB in 696 small tiles, none above 512 KB. Only tiles in view are read.
 
 | Part | Contents | Size |
 | :--- | :--- | ---: |
-| `relief/m1` `m2` `m4` `m8` | Painted land and sea together, 1,024 to 8,192 px around the world | 5.0 MB |
-| `relief/s4` | Sea floor alone, continued under the land | 0.9 MB |
-| `relief/l16` | Land alone, 16,384 px around the world, continued under the sea | 5.3 MB |
+| `relief/m1` `m2` `m4` `m8` | Painted land and sea together, 1,024 to 8,192 px around the world | 4.7 MB |
+| `relief/s4` | Sea floor alone, continued under the land | 1.0 MB |
+| `relief/l16` | Land alone, 16,384 px around the world, continued under the sea | 5.6 MB |
 | `vector/v4`, `v16` | Coasts, lakes, rivers, glaciers, towns, borders, first-level regions, roads, railways, reefs | 4.4 MB |
 | `vector/p16` | 103,090 cities, 48,102 airports, 17,307 runways, 632 peaks | 2.4 MB |
 | `vector/labels.bin` | Names of seas, ranges, deserts and islands in seven languages | 0.1 MB |
@@ -19,7 +19,7 @@ The world map that is always on the device. `AtlasBasemap` draws it in Explore, 
 ## How it stays small
 
 - **Two pictures and a knife.** Land is painted on under the sea and sea under the land. The vector coast cuts them apart on the device, so the shore is sharp at every zoom although the relief is soft. Sea tiles are four times coarser because depth is smooth.
-- **One painting, two themes.** The dark theme is the day picture through one colour matrix (`NightPicture`). It was fitted by least squares to a dark painting of the same relief. Nothing is stored twice.
+- **One theme.** The app is dark only, so the relief is painted dark: moonlit mountains, a deep sea floor and golden city lights from Black Marble. Above zoom 7 the picture sinks into graphite, because two kilometres a pixel would look like fog there, and the lines carry the map.
 - **Visited countries end at the coast.** The tint is drawn only onto land that is already there (`SrcAtop`), so the coarse country shapes of `world_territories.bin` do not stick out into the sea.
 - **Lines** are whole steps of 1/16,384 tile, stored as differences in variable-length numbers. A tile edge is recognised by its coordinates and is not drawn as a coast.
 - **Names** are stored once, plus only those languages that differ.
@@ -38,7 +38,7 @@ The world map that is always on the device. `AtlasBasemap` draws it in Explore, 
 ## Known limits
 
 - The density of motorways differs by country in Natural Earth and is thin in Poland.
-- The relief has a resolution of about 2 km, so it is soft from zoom 8.
+- The relief has a resolution of about 2 km, so it fades out from zoom 7.
 - City names come from GeoNames. About 7,000 have names in all languages.
 
 ## File format
@@ -47,7 +47,7 @@ Every file starts with `TVA1`. Numbers are unsigned LEB128, steps are zigzag. `v
 
 ## Rebuild
 
-Put the originals into one folder. `scripts/atlas/build-relief.py <folder> <out>/relief` and `scripts/atlas/build-vectors.py <folder> <out>/vector` take about two minutes on four cores. Then write the sorted list of files to `index.txt`. They never run in a build or CI. Retrieved 2027-01-01. GeoNames and OurAirports change daily, so a later download gives other checksums.
+Put the originals into one folder. `scripts/atlas/build-relief.py <folder> <out>/relief` and `scripts/atlas/build-vectors.py <folder> <out>/vector` take about four minutes on four cores. Then write the sorted list of files to `index.txt`. They never run in a build or CI. Retrieved 2027-01-01. GeoNames and OurAirports change daily, so a later download gives other checksums.
 
 | Original | SHA-256 |
 | :--- | :--- |
@@ -73,6 +73,7 @@ Put the originals into one folder. `scripts/atlas/build-relief.py <folder> <out>
 | [`airports.csv`](https://davidmegginson.github.io/ourairports-data/airports.csv) | `bf8933bd6a70797f04dd34ca8561f8381b061cf209ddbcabade0bac25552f565` |
 | [`runways.csv`](https://davidmegginson.github.io/ourairports-data/runways.csv) | `7784b0c2a70de324c79cc2d9f7a3a7f3702984c740d37f49e0ef2f38dbf2c6fb` |
 | [`world.200407.3x21600x10800.jpg`](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/july/world.200407.3x21600x10800.jpg) | `dea8b4dc8a4f93f5f8bce0c8c85a508a178e7901e9ed8e6bf86e6ce7ef6d61e2` |
+| [`BlackMarble_2016_3km.jpg`](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg) | `230aac448ae68c358be433dd518888cccb3a85ccf66f7b44326441c324ad6725` |
 | [`ETOPO_2022_v1_60s_N90W180_surface.tif`](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif) | `9d27d4b8ea8e76977e2988bca667d7c8fa68b927355feffcddd6b4875a7fd08e` |
 
 Terms are in the [register](../legal/DATA_SOURCES.md): Natural Earth and OurAirports are public domain, ETOPO 2022 is a work of the United States government, GeoNames is CC BY 4.0, NASA asks for credit.

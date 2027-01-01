@@ -279,7 +279,8 @@ def labels():
             local = {l: clean(f[f"name_{l}"][i]) for l in LANGUAGES}
             base = local["en"] or clean(f["name"][i]).title()
             # The source fills gaps with the English name. "Baltic Plains" in the middle of a Polish map helps nobody, "Sahara" does.
-            untranslated = not all(local.values()) or any(w in GENERIC for w in base.lower().split()) and any(local[l] == base for l in LANGUAGES if l != "en")
+            # One Czech upland carries the Polish name of a hill in Krakow.
+            untranslated = "Krzemionki" in local["pl"] or not all(local.values()) or any(w in GENERIC for w in base.lower().split()) and any(local[l].lower() == base.lower() for l in LANGUAGES if l != "en")
             if kind is None or rank > 6 or not base or untranslated:
                 continue
             flat = project(g[i])
