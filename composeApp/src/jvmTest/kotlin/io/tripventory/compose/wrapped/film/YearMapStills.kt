@@ -51,6 +51,7 @@ class YearMapStills {
                     val image = Image.makeRaster(ImageInfo(width, height, ColorType.RGBA_8888, ColorAlphaType.PREMUL), pixels, width * 4)
                     File(dir, "$label-${n.toString().padStart(4, '0')}.png").writeBytes(checkNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
                 }
+                for (sight in source.script.timeline.sights) println("SIGHT ${sight.startMicros / 1000} ms x${(source.script.camera(sight.startMicros + sight.travelMicros).scale / source.script.world.scale * 10).toInt() / 10.0} ${sight.countries.joinToString(" ") { it.key }}")
                 println("STILLS $label ${source.frameCount} frames, ${(System.nanoTime() - started) / 1_000_000 / times.size} ms each")
             }
         }

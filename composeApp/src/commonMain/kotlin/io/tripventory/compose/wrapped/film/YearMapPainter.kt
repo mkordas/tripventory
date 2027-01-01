@@ -69,6 +69,9 @@ internal class YearMapPainter(
     /** Paper with the year cut out of it, far larger than the picture, so it still covers when it is small. */
     private val paper = Path().apply { fillType = PathFillType.EvenOdd; addRect(Rect(-W, -H, 2 * W, 2 * H)); addPath(year.path) }
     private val texts = HashMap<String, TextLayoutResult>()
+    private val starts = timeline.moments.mapTo(hashSetOf()) { it.settledMicros }
+    /** In a quick row each country flashes once with its name, so the eye finds it. */
+    private val called = if (timeline.brisk) timeline.moments.associate { it.country.key to it.settledMicros - 120_000 } else emptyMap()
 
     fun draw(canvas: Canvas, target: Size, micros: Long, reduced: Boolean = false) {
         // Text is set in units of the picture, so every size of the output has the same lines.
@@ -156,7 +159,8 @@ internal class YearMapPainter(
         // a light one inside a return, a dashed dark one inside a visit without certain history, a thin light one around the past.
         drawPath(shape.outline, P.ink.copy(alpha = 0.62f * amount), style = Stroke((1.1f + 1.3f * close) * pixel, join = StrokeJoin.Round))
         when (country.status) {
-            YearMapStatus.RETURN -> clipPath(shape.path) { drawPath(shape.outline, P.returningEdge.copy(alpha = amount), style = Stroke((3.4f + 8f * close) * pixel, join = StrokeJoin.Round)) }
+            // Never so wide that it fills a narrow country.
+            YearMapStatus.RETURN -> clipPath(shape.path) { drawPath(shape.outline, P.returningEdge.copy(alpha = amount), style = Stroke(min(3.4f + 8f * close, max(3.4f, land.piece / pixel * 0.04f)) * pixel, join = StrokeJoin.Round)) }
             YearMapStatus.VISITED -> clipPath(shape.path) {
                 val dash = (4f + 12f * close) * pixel
                 drawPath(shape.outline, P.ink.copy(alpha = 0.85f * amount), style = Stroke((3.4f + 8f * close) * pixel, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))))
@@ -166,8 +170,10 @@ internal class YearMapPainter(
         }
     }
 
-    private fun pulse(country: YearMapCountry, micros: Long): Float =
-        timeline.pulses[country.key]?.let { sin(((micros - it) / 620_000f).coerceIn(0f, 1f) * PI).toFloat() } ?: 0f
+    private fun pulse(country: YearMapCountry, micros: Long): Float {
+        fun glow(start: Long?, length: Float) = start?.let { sin(((micros - it) / length).coerceIn(0f, 1f) * PI).toFloat() } ?: 0f
+        return max(glow(timeline.pulses[country.key], 620_000f), glow(called[country.key], 480_000f))
+    }
 
     private class Mark(val country: YearMapCountry, val at: Offset, val shown: Float, var r: Float)
 
@@ -214,10 +220,18 @@ internal class YearMapPainter(
     /** One press of a stamp around a first visit; gold only for a milestone that was really reached. */
     private fun DrawScope.drawStamps(matrix: Matrix, camera: YearMapCamera, micros: Long) {
         for (moment in timeline.moments) {
-            if (moment.country.status != YearMapStatus.NEW) continue
             val start = moment.settledMicros - 60_000
             val land = geometry.lands[moment.country.key] ?: continue
             val gone = 1 - ramp(micros, moment.endMicros - 80_000, 220_000)
+            if (moment.country.status != YearMapStatus.NEW) {
+                // No stamp for a return. Among large neighbours a very small one still needs a pointer: one plain, thin ring.
+                val seen = soft(ramp(micros, start, YearMapTimeline.STAMP)) * gone
+                if (timeline.brisk && seen > 0f && land.piece * camera.scale < 52) {
+                    drawCircle(P.ink.copy(alpha = 0.7f * seen), 46f, matrix.map(land.center), style = Stroke(13f))
+                    drawCircle(P.returningEdge.copy(alpha = seen), 46f, matrix.map(land.center), style = Stroke(5f))
+                }
+                continue
+            }
             stamp(matrix.map(land.center), stampRadius(land, camera), ramp(micros, start, YearMapTimeline.STAMP), gone, if (film.milestone?.key == moment.country.key) P.milestone else P.freshEdge)
         }
         film.milestone?.let { m ->
@@ -297,11 +311,15 @@ internal class YearMapPainter(
         // The words leave first; only the map goes back into the year.
         val closing = 1 - ramp(micros, timeline.closeMicros, 180_000)
         // Quiet ground for the words, top and bottom; the map stays clean between them.
-        drawRect(Brush.verticalGradient(0f to P.ink.copy(alpha = 0.94f * open), 0.58f to P.ink.copy(alpha = 0.74f * open), 1f to Color.Transparent, startY = 0f, endY = TOP_SHADE), size = Size(W, TOP_SHADE))
+// In a quick row coloured countries of the same region may lie right behind the words, so the ground reaches below the month.
+        val (deep, reach) = if (timeline.brisk) 0.80f to TOP_SHADE + 60f else 0.58f to TOP_SHADE
+        drawRect(Brush.verticalGradient(0f to P.ink.copy(alpha = 0.94f * open), deep to P.ink.copy(alpha = 0.74f * open), 1f to Color.Transparent, startY = 0f, endY = reach), size = Size(W, reach))
         drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.19f to P.ink.copy(alpha = 0.74f * open), 1f to P.ink.copy(alpha = 0.97f * open), startY = BOTTOM_SHADE, endY = H), Offset(0f, BOTTOM_SHADE), Size(W, H - BOTTOM_SHADE))
         drawFigure(micros, open * closing, soft(finale))
         for (moment in timeline.moments) {
-            val alpha = min(ramp(micros, moment.settledMicros + 120_000, 180_000), 1 - ramp(micros, moment.endMicros - 40_000, 160_000))
+            // In a quick row a name changes in the same frame as the figure; two names never lie over each other.
+            val alpha = if (!timeline.brisk) min(ramp(micros, moment.settledMicros + 120_000, 180_000), 1 - ramp(micros, moment.endMicros - 40_000, 160_000))
+                else if (micros < moment.settledMicros) 0f else min(0.5f + ramp(micros, moment.settledMicros, 120_000), if (moment.endMicros in starts) (if (micros < moment.endMicros) 1f else 0f) else 1 - ramp(micros, moment.endMicros - 140_000, 140_000)).coerceAtMost(1f)
             if (alpha > 0f) drawName(moment.country, alpha)
         }
         drawDiscovery(micros)
@@ -313,7 +331,7 @@ internal class YearMapPainter(
         val n = timeline.countAt(micros).let { if (micros >= timeline.finaleMicros) film.inYear else it }
         // The count begins with the first country, never with a zero.
         if (n == 0) return
-        val shown = alpha * ramp(micros, if (film.figuresOnly) timeline.openMicros else timeline.reveals.values.min() + YearMapTimeline.FILL, 160_000)
+        val shown = alpha * ramp(micros, if (film.figuresOnly) timeline.openMicros else timeline.reveals.values.min() + timeline.fillMicros, 160_000)
         val size = 1 + (poster.size - 1) * arrived
         withTransform({
             translate((poster.middle.x - 540f) * arrived, (poster.middle.y - FIGURE) * arrived)
@@ -338,7 +356,7 @@ internal class YearMapPainter(
             put(label, x + 42f, 302f, alpha)
         }
         name(words.country(country.key), alpha)
-        country.month?.let { center(text(words.month(it), 48f, FontWeight.Medium, P.quietType, WIDTH), 504f, alpha) }
+        country.month?.let { center(text(words.month(it), 48f, FontWeight.Medium, if (timeline.brisk) P.type else P.quietType, WIDTH), 504f, alpha) }
     }
 
     /** Long names of territories take two lines instead of shrinking until nobody can read them. */

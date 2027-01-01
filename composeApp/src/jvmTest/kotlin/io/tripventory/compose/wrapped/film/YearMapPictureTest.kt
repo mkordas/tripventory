@@ -77,6 +77,29 @@ class YearMapPictureTest {
         }
     }
 
+    /** Each country lies between the words and the figure when its name is up, also in the densest year. */
+    @Test fun theCameraShowsEveryCountryWithItsName() {
+        for (film in listOf(YearMapFixture.busy, YearMapFixture.islands, YearMapFixture.crowd).map { it.film(open) }) source(film, 54).use { s ->
+            val script = s.script
+            assertEquals(film.visited, script.timeline.moments.map { it.country })
+            for (m in script.timeline.moments) {
+                val at = script.camera((m.settledMicros + m.endMicros) / 2).matrix().map(script.geometry.lands.getValue(m.country.key).center)
+                assertTrue(at.x in 20f..1060f && at.y in 480f..1130f, "${m.country.key} at $at")
+            }
+        }
+    }
+
+    /** A quick tour of small neighbours comes close; one picture of half the world would show ten points on one spot. */
+    @Test fun neighbouringIslandsShareOneClosePicture() {
+        val islands = "SXM MAF AIA BLM VGB VIR PRI".split(' ')
+        val film = io.tripventory.shared.domain.wrapped.YearMapPlanner.plan(2026, (listOf("ESP", "BRA") + islands + "USA").mapIndexed { i, key -> YearMapFixture.row(key, "2026-07-${(i + 10)}") }, emptyList()).film(open)
+        source(film, 54).use { s ->
+            val sight = s.script.timeline.sights.single { it.countries.any { c -> c.key == "SXM" } }
+            assertEquals(islands, sight.countries.map { it.key })
+            assertTrue(s.script.camera(sight.startMicros + sight.travelMicros).scale > 12 * s.script.world.scale)
+        }
+    }
+
     @Test fun thePosterStandsStill() {
         source(demo).use { s ->
             val t = s.script.timeline

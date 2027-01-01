@@ -163,21 +163,45 @@ class YearMapFilmTest {
             assertEquals(film.inYear, t.countAt(t.finaleMicros))
             assertTrue(t.closeMicros - t.posterMicros >= 3_000_000)
             assertEquals(if (film.figuresOnly) emptySet() else film.visited.map { it.key }.toSet(), t.reveals.keys)
-            for (m in t.moments) assertTrue(m.endMicros - m.settledMicros >= 1_200_000, "a name stays long enough to read")
+            for (m in t.moments) if (m.held) assertTrue(m.endMicros - m.settledMicros >= 1_200_000, "a name stays long enough to read")
         }
         assertEquals(15_000_000, YearMapTimeline(year.film(open)).totalMicros)
         assertEquals(900, YearMapTimeline(year.film(open)).frames(60))
-        assertEquals(4, YearMapTimeline(many.film(open)).moments.size)
+        assertEquals(3, YearMapTimeline(many.film(open)).moments.count { it.held })
         assertEquals(10_000_000, YearMapTimeline(YearMapPlanner.plan(2026, rows.take(1), before).film(open)).totalMicros)
     }
 
+    private fun film(n: Int) = YearMapFilmData(2026, (0 until n).map { YearMapCountry("${'A' + it / 26}${'A' + it % 26}X", YearMapStatus.NEW, month = it * 12 / n + 1) }, n, n, n)
+
+    /** A figure that jumps from 1 to 8 looks like seven lost countries. */
+    @Test fun everyCountryOfTheYearHasItsNameAndItsOwnStepOfTheFigure() {
+        for (n in listOf(1, 2, 3, 4, 5, 6, 8, 9, 23, 51, 133, 250)) for (size in listOf(1, 4, 300)) {
+            val film = film(n)
+            val t = YearMapTimeline(film, group = { it.chunked(size) })
+            assertEquals(film.visited, t.moments.map { it.country }, "$n")
+            assertEquals(film.visited, t.sights.flatMap { it.countries }, "$n")
+            assertTrue(t.totalMicros in 10_000_000L..60_000_000L && t.totalMicros % 500_000L == 0L && t.frames(60) <= 3_600, "$n ${t.totalMicros}")
+            var last = 0
+            for (frame in 0 until t.frames(60)) {
+                val now = t.countAt(t.microsAt(frame))
+                assertTrue(now - last in 0..1, "$n countries: from $last to $now")
+                last = now
+            }
+            if (t.brisk) t.moments.forEachIndexed { i, m -> assertEquals(i + 1, t.countAt(m.settledMicros), "the name and the figure change together") }
+            assertTrue(t.moments.last().endMicros <= t.overviewMicros + 300_000)
+            // Up to a busy year nobody has to guess a name that only flashed.
+            if (n <= 51) assertTrue(t.moments.all { it.endMicros - it.settledMicros >= 340_000 }, "$n")
+        }
+    }
+
     @Test fun theChoiceOfStopsIsStable() {
-        val places = mapOf("JPN" to (36.0 to 138.0), "ITA" to (42.0 to 12.0), "PER" to (-9.0 to -75.0), "CHL" to (-30.0 to -71.0), "KOR" to (36.0 to 128.0))
-        val film = YearMapPlanner.plan(2026, rows + row("CHL", "2026-09-12") + row("KOR", "2026-03-20"), before).film(open)
+        val places = mapOf("JPN" to (36.0 to 138.0), "ITA" to (42.0 to 12.0), "PER" to (-9.0 to -75.0), "CHL" to (-30.0 to -71.0), "ARG" to (-34.0 to -64.0), "KOR" to (36.0 to 128.0))
+        val film = YearMapPlanner.plan(2026, rows + row("CHL", "2026-09-12") + row("ARG", "2026-09-20") + row("KOR", "2026-03-20"), before).film(open)
         val a = YearMapTimeline(film, places::get)
         assertEquals(a.moments, YearMapTimeline(film.copy(), places::get).moments)
         assertEquals("JPN", a.moments.first().country.key)
-        assertFalse(a.moments.any { it.country.key == "KOR" }, "a neighbour of the first stop is not a second one")
+        assertEquals(3, a.moments.count { it.held })
+        assertFalse(a.moments.single { it.country.key == "KOR" }.held, "the film does not stay at a neighbour of the first stop")
         assertEquals(a.moments.map { film.visited.indexOf(it.country) }.sorted(), a.moments.map { film.visited.indexOf(it.country) })
         assertNotNull(a.pulses["JPN"])
         assertNotEquals(0, a.pulses.size)

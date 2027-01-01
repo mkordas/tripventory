@@ -268,12 +268,13 @@ private fun YearMapPlayer(
     fun seek(to: Int) { opened = true; playing = false; frame = to.coerceIn(0, last) }
     fun toggle() { if (!playing && (!opened || frame >= last)) frame = 0; opened = true; playing = !playing }
 
-    val length = "0:" + (timeline.totalMicros / 1_000_000).toString().padStart(2, '0')
+    fun clock(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+    val length = clock((timeline.totalMicros / 1_000_000).toInt())
     val second by rememberFilmValue(timeline) { frame / YearMapTimeline.FPS }
     val moment by rememberFilmValue(timeline) { timeline.momentAt(timeline.microsAt(frame))?.country }
     val position = moment?.let { c -> listOfNotNull(words.country(c.key), c.month?.let(words::month)).joinToString(", ") } ?: words.year(film)
     val transcript = remember(words, film) { words.transcript(film) }
-    val chapters = remember(timeline) { (timeline.moments.map { it.startMicros } + timeline.overviewMicros + timeline.finaleMicros).map { it.toFloat() / timeline.totalMicros } }
+    val chapters = remember(timeline) { (timeline.sights.map { it.startMicros } + timeline.overviewMicros + timeline.finaleMicros).map { it.toFloat() / timeline.totalMicros } }
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -329,7 +330,7 @@ private fun YearMapPlayer(
         @Composable
         fun Transport() = StudioTransport(
             tag = "year-map", playing = playing, frame = { frame }, lastFrame = last,
-            time = strings.text(UiTextMotion.COUNTER, "0:${second.toString().padStart(2, '0')}", length), position = position, chapters = chapters,
+            time = strings.text(UiTextMotion.COUNTER, clock(second), length), position = position, chapters = chapters,
             onToggle = { toggle() }, onSeek = { seek(it) }, onReplay = { opened = true; frame = 0; playing = true },
         )
 
