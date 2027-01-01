@@ -43,7 +43,7 @@ internal fun CollectionArtwork(
         CollectibleCategory.CASTLE, CollectibleCategory.MONUMENT, CollectibleCategory.SACRED,
         CollectibleCategory.RUINS, CollectibleCategory.OLD_TOWN, CollectibleCategory.PREHISTORIC,
         CollectibleCategory.DESERT -> MaterialTheme.colorScheme.tertiary
-        CollectibleCategory.WATERFALL, CollectibleCategory.GLACIER, CollectibleCategory.TRANSPORT_HUB ->
+        CollectibleCategory.WATERFALL, CollectibleCategory.RIVER, CollectibleCategory.LAKE, CollectibleCategory.GLACIER, CollectibleCategory.TRANSPORT_HUB ->
             MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }

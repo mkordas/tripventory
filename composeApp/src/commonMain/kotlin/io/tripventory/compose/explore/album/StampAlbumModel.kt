@@ -231,7 +231,13 @@ internal object StampAlbumEngine {
         "WORLD_ISLANDS",
         "WORLD_NATIONAL_PARKS",
         "WORLD_PEAKS_VOLCANOES",
-        "WORLD_WATERFALLS_CAVES_DESERTS",
+        "WORLD_WATERFALLS",
+        "WORLD_CAVES",
+        "WORLD_DESERTS",
+        "WORLD_RIVERS_LONGEST_100",
+        "WORLD_RIVERS_BEAUTIFUL",
+        "WORLD_LAKES_LARGEST_100",
+        "WORLD_LAKES_BEAUTIFUL",
     )
 
     /** Deduplicated global totals across the catalogue (each transboundary place counts once). */

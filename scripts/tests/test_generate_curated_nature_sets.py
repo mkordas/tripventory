@@ -17,7 +17,13 @@ SET_FILES = (
     "islands.tsv",
     "national-parks.tsv",
     "peaks-volcanoes.tsv",
-    "waterfalls-caves-deserts.tsv",
+    "waterfalls.tsv",
+    "caves.tsv",
+    "deserts.tsv",
+    "rivers-longest-100.tsv",
+    "rivers-beautiful.tsv",
+    "lakes-largest-100.tsv",
+    "lakes-beautiful.tsv",
 )
 
 
@@ -35,10 +41,8 @@ class CuratedNatureSetsGeneratorTest(unittest.TestCase):
             (temporary_root / "scripts/data").mkdir(parents=True)
             (temporary_catalogue / "sets-i18n").mkdir(parents=True)
 
-            shutil.copy2(
-                REPO_ROOT / "scripts/data/curated-nature-sets-i18n.json",
-                temporary_root / "scripts/data/curated-nature-sets-i18n.json",
-            )
+            for source in ("curated-nature-sets-i18n.json", "water-sets.json"):
+                shutil.copy2(REPO_ROOT / "scripts/data" / source, temporary_root / "scripts/data" / source)
             # The generator owns the TV-233 keys and preserves only these sibling
             # TV-231 keys from the existing locale packs.
             for locale in LOCALES:

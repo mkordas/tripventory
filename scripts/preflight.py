@@ -189,10 +189,12 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
         nature_set_paths = {
             "scripts/generate-curated-nature-sets.py",
             "scripts/data/curated-nature-sets-i18n.json",
+            "scripts/data/water-sets.json",
             "scripts/tests/test_generate_curated_nature_sets.py",
             *(f"backend/src/main/resources/catalogue/sets/{name}" for name in (
                 "manifest.json", "world-icons-250.tsv", "islands.tsv",
-                "national-parks.tsv", "peaks-volcanoes.tsv", "waterfalls-caves-deserts.tsv",
+                "national-parks.tsv", "peaks-volcanoes.tsv", "waterfalls.tsv", "caves.tsv", "deserts.tsv",
+                "rivers-longest-100.tsv", "rivers-beautiful.tsv", "lakes-largest-100.tsv", "lakes-beautiful.tsv",
             )),
         }
         if not compile_only and any(

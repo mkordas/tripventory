@@ -1,0 +1,42 @@
+# Living Atlas place-art registry shard non-unesco/13 (TV-812; ticket TV-1298).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-kuybyshev-reservoir	kuybyshev-reservoir	non-unesco/13	false	BRIEFED		
+sight-lake-turkana	lake-turkana	non-unesco/13	false	BRIEFED		
+sight-issyk-kul	issyk-kul	non-unesco/13	false	BRIEFED		
+sight-mar-chiquita	mar-chiquita	non-unesco/13	false	BRIEFED		
+sight-vanern	vanern	non-unesco/13	false	BRIEFED		
+sight-lake-rukwa	lake-rukwa	non-unesco/13	false	BRIEFED		
+sight-lake-albert	lake-albert	non-unesco/13	false	BRIEFED		
+sight-lake-kariba	lake-kariba	non-unesco/13	false	BRIEFED		
+sight-nettilling-lake	nettilling-lake	non-unesco/13	false	BRIEFED		
+sight-lake-zaysan	lake-zaysan	non-unesco/13	false	BRIEFED		
+sight-bratsk-reservoir	bratsk-reservoir	non-unesco/13	false	BRIEFED		
+sight-lake-winnipegosis	lake-winnipegosis	non-unesco/13	false	BRIEFED		
+sight-lake-nasser	lake-nasser	non-unesco/13	false	BRIEFED		
+sight-lake-urmia	lake-urmia	non-unesco/13	false	BRIEFED		
+sight-lake-mweru	lake-mweru	non-unesco/13	false	BRIEFED		
+sight-lake-nipigon	lake-nipigon	non-unesco/13	false	BRIEFED		
+sight-lake-manitoba	lake-manitoba	non-unesco/13	false	BRIEFED		
+sight-lake-taymyr	lake-taymyr	non-unesco/13	false	BRIEFED		
+sight-rybinsk-reservoir	rybinsk-reservoir	non-unesco/13	false	BRIEFED		
+sight-qinghai-lake	qinghai-lake	non-unesco/13	false	BRIEFED		
+sight-great-salt-lake	great-salt-lake	non-unesco/13	false	BRIEFED		
+sight-saimaa	saimaa	non-unesco/13	false	BRIEFED		
+sight-lake-of-the-woods	lake-of-the-woods	non-unesco/13	false	BRIEFED		
+sight-caniapiscau	caniapiscau	non-unesco/13	false	BRIEFED		
+sight-guri-reservoir	guri-reservoir	non-unesco/13	false	BRIEFED		
+sight-sobradinho	sobradinho	non-unesco/13	false	BRIEFED		
+sight-lake-khanka	lake-khanka	non-unesco/13	false	BRIEFED		
+sight-mirim-lagoon	mirim-lagoon	non-unesco/13	false	BRIEFED		
+sight-sarygamysh	sarygamysh	non-unesco/13	false	BRIEFED		
+sight-dubawnt-lake	dubawnt-lake	non-unesco/13	false	BRIEFED		
+sight-lake-van	lake-van	non-unesco/13	false	BRIEFED		
+sight-lake-peipus	lake-peipus	non-unesco/13	false	BRIEFED		
+sight-uvs-nuur	uvs-nuur	non-unesco/13	false	BRIEFED		
+sight-north-aral-sea	north-aral-sea	non-unesco/13	false	BRIEFED		
+sight-poyang-lake	poyang-lake	non-unesco/13	false	BRIEFED		
+sight-lake-tana	lake-tana	non-unesco/13	false	BRIEFED		
+sight-volgograd-reservoir	volgograd-reservoir	non-unesco/13	false	BRIEFED		
+sight-amadjuak-lake	amadjuak-lake	non-unesco/13	false	BRIEFED		
+sight-lake-bangweulu	lake-bangweulu	non-unesco/13	false	BRIEFED		

@@ -27,7 +27,7 @@ class GenerateArtRegistryTest(unittest.TestCase):
                          manifest["countsByGroup"])
         self.assertEqual(len(aliases), manifest["totalAliases"])
         self.assertEqual(len(keys), manifest["preservedIllustrationKeys"])
-        self.assertEqual(sum(count for _, count in gen.SHARD_GROUPS), manifest["shardCount"])
+        self.assertEqual(sum(count for _, count in gen.SHARD_GROUPS) + len(gen.ADDED_SHARDS), manifest["shardCount"])
         self.assertEqual(gen.MAX_SHARD_SIZE, manifest["maxShardSize"])
         self.assertEqual(12, len(manifest["accentPalette"]))
         self.assertEqual(24, len(manifest["goldenArtKeys"]))

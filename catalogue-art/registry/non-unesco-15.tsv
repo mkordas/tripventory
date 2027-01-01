@@ -1,0 +1,41 @@
+# Living Atlas place-art registry shard non-unesco/15 (TV-812; ticket TV-1298).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-lake-garda	lake-garda	non-unesco/15	false	BRIEFED		
+sight-lake-maggiore	lake-maggiore	non-unesco/15	false	BRIEFED		
+sight-lake-geneva	lake-geneva	non-unesco/15	false	BRIEFED		
+sight-lake-lucerne	lake-lucerne	non-unesco/15	false	BRIEFED		
+sight-lake-bled	lake-bled	non-unesco/15	false	BRIEFED		
+sight-lake-bohinj	lake-bohinj	non-unesco/15	false	BRIEFED		
+sight-hallstatt-lake	hallstatt-lake	non-unesco/15	false	BRIEFED		
+sight-konigssee	konigssee	non-unesco/15	false	BRIEFED		
+sight-lake-constance	lake-constance	non-unesco/15	false	BRIEFED		
+sight-lake-balaton	lake-balaton	non-unesco/15	false	BRIEFED		
+sight-lake-ohrid	lake-ohrid	non-unesco/15	false	BRIEFED		
+sight-lake-annecy	lake-annecy	non-unesco/15	false	BRIEFED		
+sight-morskie-oko	morskie-oko	non-unesco/15	false	BRIEFED		
+sight-sniardwy	sniardwy	non-unesco/15	false	BRIEFED		
+sight-lake-solina	lake-solina	non-unesco/15	false	BRIEFED		
+sight-loch-ness	loch-ness	non-unesco/15	false	BRIEFED		
+sight-windermere	windermere	non-unesco/15	false	BRIEFED		
+sight-lake-louise	lake-louise	non-unesco/15	false	BRIEFED		
+sight-moraine-lake	moraine-lake	non-unesco/15	false	BRIEFED		
+sight-lake-tahoe	lake-tahoe	non-unesco/15	false	BRIEFED		
+sight-lake-powell	lake-powell	non-unesco/15	false	BRIEFED		
+sight-lake-atitlan	lake-atitlan	non-unesco/15	false	BRIEFED		
+sight-nahuel-huapi	nahuel-huapi	non-unesco/15	false	BRIEFED		
+sight-general-carrera-lake	general-carrera-lake	non-unesco/15	false	BRIEFED		
+sight-laguna-colorada	laguna-colorada	non-unesco/15	false	BRIEFED		
+sight-inle-lake	inle-lake	non-unesco/15	false	BRIEFED		
+sight-lake-toba	lake-toba	non-unesco/15	false	BRIEFED		
+sight-phewa-lake	phewa-lake	non-unesco/15	false	BRIEFED		
+sight-pangong-tso	pangong-tso	non-unesco/15	false	BRIEFED		
+sight-lake-kawaguchi	lake-kawaguchi	non-unesco/15	false	BRIEFED		
+sight-lake-sevan	lake-sevan	non-unesco/15	false	BRIEFED		
+sight-lake-tekapo	lake-tekapo	non-unesco/15	false	BRIEFED		
+sight-lake-pukaki	lake-pukaki	non-unesco/15	false	BRIEFED		
+sight-lake-wakatipu	lake-wakatipu	non-unesco/15	false	BRIEFED		
+sight-lake-hillier	lake-hillier	non-unesco/15	false	BRIEFED		
+sight-lake-natron	lake-natron	non-unesco/15	false	BRIEFED		
+sight-lake-retba	lake-retba	non-unesco/15	false	BRIEFED		
+sight-jokulsarlon	jokulsarlon	non-unesco/15	false	BRIEFED		

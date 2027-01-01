@@ -1,0 +1,42 @@
+# Living Atlas place-art registry shard non-unesco/10 (TV-812; ticket TV-1298).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-kolyma	kolyma	non-unesco/10	false	BRIEFED		
+sight-pilcomayo	pilcomayo	non-unesco/10	false	BRIEFED		
+sight-ishim	ishim	non-unesco/10	false	BRIEFED		
+sight-orange-river	orange-river	non-unesco/10	false	BRIEFED		
+sight-ural-river	ural-river	non-unesco/10	false	BRIEFED		
+sight-jurua	jurua	non-unesco/10	false	BRIEFED		
+sight-arkansas-river	arkansas-river	non-unesco/10	false	BRIEFED		
+sight-songhua	songhua	non-unesco/10	false	BRIEFED		
+sight-olenyok	olenyok	non-unesco/10	false	BRIEFED		
+sight-dnieper	dnieper	non-unesco/10	false	BRIEFED		
+sight-aldan	aldan	non-unesco/10	false	BRIEFED		
+sight-ubangi	ubangi	non-unesco/10	false	BRIEFED		
+sight-rio-negro	rio-negro	non-unesco/10	false	BRIEFED		
+sight-columbia-river	columbia-river	non-unesco/10	false	BRIEFED		
+sight-tapajos	tapajos	non-unesco/10	false	BRIEFED		
+sight-pearl-river	pearl-river	non-unesco/10	false	BRIEFED		
+sight-red-river-south	red-river-south	non-unesco/10	false	BRIEFED		
+sight-kasai	kasai	non-unesco/10	false	BRIEFED		
+sight-ohio-river	ohio-river	non-unesco/10	false	BRIEFED		
+sight-orinoco	orinoco	non-unesco/10	false	BRIEFED		
+sight-tarim	tarim	non-unesco/10	false	BRIEFED		
+sight-xingu	xingu	non-unesco/10	false	BRIEFED		
+sight-shebelle	shebelle	non-unesco/10	false	BRIEFED		
+sight-brazos	brazos	non-unesco/10	false	BRIEFED		
+sight-salado-argentina	salado-argentina	non-unesco/10	false	BRIEFED		
+sight-putumayo	putumayo	non-unesco/10	false	BRIEFED		
+sight-vitim	vitim	non-unesco/10	false	BRIEFED		
+sight-tigris	tigris	non-unesco/10	false	BRIEFED		
+sight-don	don	non-unesco/10	false	BRIEFED		
+sight-stony-tunguska	stony-tunguska	non-unesco/10	false	BRIEFED		
+sight-pechora	pechora	non-unesco/10	false	BRIEFED		
+sight-kama	kama	non-unesco/10	false	BRIEFED		
+sight-limpopo	limpopo	non-unesco/10	false	BRIEFED		
+sight-chulym	chulym	non-unesco/10	false	BRIEFED		
+sight-guaviare	guaviare	non-unesco/10	false	BRIEFED		
+sight-maranon	maranon	non-unesco/10	false	BRIEFED		
+sight-indigirka	indigirka	non-unesco/10	false	BRIEFED		
+sight-platte	platte	non-unesco/10	false	BRIEFED		
+sight-senegal-river	senegal-river	non-unesco/10	false	BRIEFED		

@@ -32,11 +32,53 @@
       "expectedCount": 53
     },
     {
-      "code": "WORLD_WATERFALLS_CAVES_DESERTS",
-      "id": "a4c57e50-6df8-5d77-94a4-e5bbee65fac3",
-      "file": "sets/waterfalls-caves-deserts.tsv",
-      "keyPrefix": "set.WORLD_WATERFALLS_CAVES_DESERTS",
-      "expectedCount": 45
+      "code": "WORLD_WATERFALLS",
+      "id": "fdba55bb-9afa-5c47-9f7b-a100de7249d2",
+      "file": "sets/waterfalls.tsv",
+      "keyPrefix": "set.WORLD_WATERFALLS",
+      "expectedCount": 16
+    },
+    {
+      "code": "WORLD_CAVES",
+      "id": "9817c8a5-baa9-521f-b101-fb271865fb5e",
+      "file": "sets/caves.tsv",
+      "keyPrefix": "set.WORLD_CAVES",
+      "expectedCount": 12
+    },
+    {
+      "code": "WORLD_DESERTS",
+      "id": "2f0e6a9b-80fc-50a2-aceb-889a0b8656d6",
+      "file": "sets/deserts.tsv",
+      "keyPrefix": "set.WORLD_DESERTS",
+      "expectedCount": 17
+    },
+    {
+      "code": "WORLD_RIVERS_LONGEST_100",
+      "id": "84f21db7-97ba-5548-81ae-e1b9188226db",
+      "file": "sets/rivers-longest-100.tsv",
+      "keyPrefix": "set.WORLD_RIVERS_LONGEST_100",
+      "expectedCount": 100
+    },
+    {
+      "code": "WORLD_RIVERS_BEAUTIFUL",
+      "id": "4467e6da-a67a-53fa-b341-8068e35aaab3",
+      "file": "sets/rivers-beautiful.tsv",
+      "keyPrefix": "set.WORLD_RIVERS_BEAUTIFUL",
+      "expectedCount": 50
+    },
+    {
+      "code": "WORLD_LAKES_LARGEST_100",
+      "id": "13dc9307-01ab-5884-b132-95862eb69089",
+      "file": "sets/lakes-largest-100.tsv",
+      "keyPrefix": "set.WORLD_LAKES_LARGEST_100",
+      "expectedCount": 100
+    },
+    {
+      "code": "WORLD_LAKES_BEAUTIFUL",
+      "id": "ce704e46-ea51-5f7a-8b35-cfc77fcfd60c",
+      "file": "sets/lakes-beautiful.tsv",
+      "keyPrefix": "set.WORLD_LAKES_BEAUTIFUL",
+      "expectedCount": 50
     }
   ]
 }

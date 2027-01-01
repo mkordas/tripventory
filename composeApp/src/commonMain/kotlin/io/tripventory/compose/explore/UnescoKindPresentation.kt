@@ -144,7 +144,7 @@ internal fun UnescoKindFilterBar(
 @Composable
 internal fun UnescoAttractionMetadata(categoryCode: String?, worldSetCodes: List<String>) {
     val strings = LocalUiStrings.current
-    val category = categoryCode?.takeIf { it in setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE") }
+    val category = categoryCode?.takeIf { it in setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE", "RIVER", "LAKE") }
     val labels = mutableListOf<String>()
     category?.let { labels += strings.text(UiTextEntity.CATEGORY_PREFIX + it.lowercase()) }
     for (code in worldSetCodes.filterNot { it == "WORLD_UNESCO" || it == "UNESCO_SITES" }.distinct()) {

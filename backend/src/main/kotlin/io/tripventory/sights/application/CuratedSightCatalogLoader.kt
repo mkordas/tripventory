@@ -178,7 +178,7 @@ class CuratedSightCatalogLoader {
             ) { "Bad or duplicate ISO-3166-1 alpha-3 countries for '$slug'" }
             val allowedCategories = setOf(
                 "LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL",
-                "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE"
+                "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE", "RIVER", "LAKE"
             )
             require(cols[2] in allowedCategories) { "Unsupported category '${cols[2]}' for '$slug'" }
             val latitude = cols[4].toDouble()

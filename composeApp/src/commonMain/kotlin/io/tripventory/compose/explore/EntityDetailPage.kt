@@ -800,6 +800,7 @@ internal fun EntityDetailPage(
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         modifier = Modifier.testTag("entity-description"))
                                                 }
+                                                if (isWaterPlace(card.categoryCode, card.sets.map { it.collectionCode })) WaterVisitInfo()
                                                 if (tier != null) {
                                                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                                         RarityBadge(tier)
@@ -965,7 +966,7 @@ private fun VisitEpisodeDto.asTimelineEntry(placeName: String) = VisitTimelineEn
     startsOn = startsOn, endsOn = endsOn, precision = precision, source = source, confidence = "CONFIRMED", notes = notes
 )
 
-private val KNOWN_CATEGORIES = setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")
+private val KNOWN_CATEGORIES = setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE", "RIVER", "LAKE")
 
 /** Attractions show their subcategory (Mountain, Waterfall, ...); everything else keeps its canonical type name. */
 internal fun entityKindLabel(card: EntityDetailDto, strings: io.tripventory.compose.UiStrings): String =

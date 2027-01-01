@@ -66,9 +66,13 @@ SHARD_GROUPS = (
     ("unesco-natural", 6),
     ("unesco-cultural", 26),
 )
+# Shards added later go last, so every earlier shard keeps its pack number.
+ADDED_SHARDS = tuple(f"non-unesco/{i:02d}" for i in range(9, 16))
 
 SHARD_TICKETS = {
     **{f"non-unesco/{i:02d}": f"TV-{836 + i}" for i in range(1, 9)},
+    # Rivers and lakes: one follow-up ticket draws all seven shards.
+    **{f"non-unesco/{i:02d}": "TV-1298" for i in range(9, 16)},
     **{f"unesco-cultural/{i:02d}": f"TV-{844 + i}" for i in range(1, 19)},
     **{f"unesco-natural/{i:02d}": f"TV-{862 + i}" for i in range(1, 7)},
     **{f"unesco-cultural/{i:02d}": f"TV-{853 + i}" for i in range(19, 27)},
@@ -1030,6 +1034,7 @@ def assign_shards(places: list[PlaceRecord], root: pathlib.Path = ROOT) -> tuple
     if len(by_key) != len(places) or len({p.canonical_id for p in places}) != len(places):
         raise ValueError("Duplicate canonical place identity")
     shards = {f"{group}/{i:02d}": [] for group, count in SHARD_GROUPS for i in range(1, count + 1)}
+    shards.update({shard: [] for shard in ADDED_SHARDS})
     ownership: dict[str, str] = {}
     seen: set[str] = set()
     for row in rows:
