@@ -30,6 +30,7 @@ class EntityDetailController(
         @PathVariable id: UUID,
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
     ): EntityDetailDto = details.find(currentUser.requireUserId(), CuratedSightCatalogLoader.currentId(id), LanguagePreferences.fromAcceptLanguage(acceptLanguage))
+        ?.copy(id = id.toString()) // The app refuses an answer about another id than it asked for, and an old link may hold a replaced one.
         ?: throw NotFoundException("Place not found")
 
     /** `GET /api/v1/entities/{id}/memory-hunt`: user-invoked, read-only (TV-353). 404 unless the place is a collected country or OD-11 city. */

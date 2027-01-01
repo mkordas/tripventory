@@ -14,7 +14,17 @@ import java.util.UUID
  */
 @Repository
 class JdbcReplacedPlaceMerge(private val jdbc: JdbcTemplate) {
-    fun mergeAll() = CuratedSightCatalogLoader.replacedIds.forEach(::merge)
+    fun mergeAll() {
+        CuratedSightCatalogLoader.replacedIds.forEach(::merge)
+        dropRetiredSet()
+    }
+
+    /** V1289 removed this set. An older version writes it again when it starts after a rollback. */
+    private fun dropRetiredSet() {
+        jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE system_code = ?)", RETIRED_SET)
+        jdbc.update("DELETE FROM collection WHERE system_code = ?", RETIRED_SET)
+        jdbc.update("DELETE FROM sight_collection WHERE collection_code = ?", RETIRED_SET)
+    }
 
     private fun merge(old: UUID, kept: UUID) {
         // FOR UPDATE also holds back every new reference to the old record until the move is done.
@@ -132,6 +142,7 @@ class JdbcReplacedPlaceMerge(private val jdbc: JdbcTemplate) {
         jdbc.update("DELETE FROM $table WHERE $column = ? AND ($key) IN (SELECT $key FROM $table WHERE $column = ?)", old, kept)
 
     private companion object {
+        const val RETIRED_SET = "WORLD_WATERFALLS_CAVES_DESERTS"
         val OTHER_HISTORY = listOf(
             "live_moment" to "place_entity_id", "road_trip_city_stop" to "city_geo_entity_id", "road_trip_city_stop" to "visit_geo_entity_id",
             "travel_journey" to "origin_geo_entity_id", "travel_journey" to "return_geo_entity_id",

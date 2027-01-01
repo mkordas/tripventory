@@ -1,6 +1,7 @@
 package io.tripventory.sights
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.geography.api.EntityDetailController
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.geography.unesco.UnescoCatalogImporter
 import io.tripventory.geography.unesco.UnescoCatalogLoader
@@ -38,6 +39,7 @@ class ReplacedPlaceMergeIntegrationTest {
     @Autowired private lateinit var importer: UnescoCatalogImporter
     @Autowired private lateinit var achievementSync: AttractionAchievementCatalogSyncService
     @Autowired private lateinit var setSync: UnescoWorldSetSync
+    @Autowired private lateinit var pages: EntityDetailController
     @Autowired private lateinit var sights: SightCatalogRepository
 
     private val kept = UnescoCatalogLoader.entityId("438")
@@ -147,6 +149,24 @@ class ReplacedPlaceMergeIntegrationTest {
     fun `a visit from an app that still knows the old id reaches the place`() {
         val visit = visits.create(user(), CreateVisitCommand(old, VisitDatePrecision.UNKNOWN))
         assertEquals(kept, visit.geoEntityId)
+    }
+
+    @Test
+    @Transactional
+    fun `a page opened with the old id is answered with the id it asked for`() {
+        val page = pages.get(old, "en")
+        assertEquals(old.toString(), page.id)
+        assertEquals("Great Wall of China", page.name)
+    }
+
+    @Test
+    @Transactional
+    fun `the retired set does not stay after a rollback`() {
+        val code = "WORLD_WATERFALLS_CAVES_DESERTS"
+        jdbc.update("INSERT INTO sight_collection SELECT (jsonb_populate_record(s, jsonb_build_object('id', gen_random_uuid(), 'collection_code', ?::text))).* FROM sight_collection s WHERE collection_code = 'WORLD_CAVES'", code)
+        jdbc.update("INSERT INTO collection SELECT (jsonb_populate_record(c, jsonb_build_object('id', gen_random_uuid(), 'system_code', ?::text))).* FROM collection c WHERE system_code = 'WORLD_CAVES'", code)
+        curatedSync.syncCatalog()
+        assertEquals(0, count("SELECT (SELECT count(*) FROM sight_collection WHERE collection_code = ?)::int + (SELECT count(*) FROM collection WHERE system_code = ?)::int", code, code))
     }
 
     companion object {
