@@ -45,6 +45,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
             page.locator("#explore-place-open-$id").clickComposeInMainList()
             assertThat(page.locator("#entity-name")).isVisible()
+            assertThat(page.locator("#entity-place-art-ready-ghost, #entity-place-art-ready-inked")).isVisible()
+            assertThat(page.locator("#approved-place-photo")).hasCount(0)
             val score = page.locator("#sight-score-profile")
             assertThat(score).isVisible()
             assertThat(page.getByText("Tripventory Score", Page.GetByTextOptions().setExact(true))).hasCount(1)
@@ -61,6 +63,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `canonical Iguazu detail renders its approved offline photo with credit`() = withFailureArtifact {
+        // The approved photo is a fallback. Simulate an unavailable artwork index on this page only.
+        page.route("**/files/art/places-index.bin") { it.abort() }
         page.navigate("$webBaseUrl/#/explore")
         // The photo contract is independent of the map viewport. Use the public global list
         // instead of trying to scroll a nested desktop result pane via the outer map gutter.

@@ -53,7 +53,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** Exercise candidate art through the app without replacing the approved release resources. */
+/** Compare the shipped pack to the reviewed registry and render the bundled resources in Explore. */
 @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
 class PlaceArtShardPreviewTest {
     // Skiko is shared with the JVM artwork CLI and renderer tests in this worker.
@@ -90,12 +90,14 @@ class PlaceArtShardPreviewTest {
             PlaceArtAuthoring.parse(key, File(root, "catalogue-art/places/$directory/$filename.svg").readText())
         })
         assertEquals(registry.map { it.first() }.sorted(), PlaceArtPackIndex.decode(pack.indexBytes).artKeys())
-        val store = PlaceArtStore(InMemoryPlaceArtByteSource(pack))
+        val reference = PlaceArtStore(InMemoryPlaceArtByteSource(pack))
+        val store = PlaceArtStore.default
         runBlocking {
             UiStrings.ensureLoaded(UiLanguages.fromTag("pl"))
             assertTrue(WorldMapData.ensureLoaded().isNotEmpty())
             for ((key) in registry) {
-                assertNotNull(store.get(key), key)
+                val shipped = assertNotNull(store.get(key), key)
+                assertEquals(reference.get(key), shipped.copy(artKey = key), key)
                 for (dark in listOf(false, true)) {
                     assertNotNull(store.mapGlyph(key, io.tripventory.compose.art.InkState.INKED, 24, dark), key)
                 }
