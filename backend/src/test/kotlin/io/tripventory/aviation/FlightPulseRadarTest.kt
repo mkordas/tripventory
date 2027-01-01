@@ -81,6 +81,26 @@ class FlightPulseRadarTest {
         assertNull(value.project(stamp + 7 * 3600000, 7, false))
     }
 
+    @Test fun projectionAndHistoryReuseExpireAtOldestLegOrEarlierExplicitDeadline() {
+        val stamp = Instant.parse("2030-10-27T01:30:00Z").toEpochMilli()
+        val oldest = stamp - 1800000L
+        val leg = RadarLegDto("ZZ123", "BIO", "MXP", stamp - 3600000L, fetchedAt = oldest)
+        val radar = io.tripventory.shared.api.AircraftRadarDto("ADB", stamp, listOf(leg))
+        val value = FlightDetailTimesDto(registration = "SYN-TH", assignedAt = stamp, radar = radar)
+        val next = FlightDetailTimesDto(registration = "SYN-TH", providerDepartureUtc = Instant.ofEpochMilli(stamp).toString())
+        val deadline = oldest + 3600000L
+        assertEquals(deadline, value.project(deadline - 1, 1, true)?.radar?.historyUntil)
+        assertNull(value.project(deadline, 1, true)?.radar)
+        assertNull(value.project(deadline, 1, false))
+        assertEquals("HISTORY", next.keepFeedHistory(value, Instant.ofEpochMilli(deadline - 1), 1).radar?.reason)
+        assertNull(next.keepFeedHistory(value, Instant.ofEpochMilli(deadline), 1).radar)
+        val earlier = deadline - 600000L
+        val explicit = value.copy(radar = radar.copy(historyUntil = earlier))
+        assertEquals(earlier, explicit.project(earlier - 1, 2, true)?.radar?.historyUntil)
+        assertNull(explicit.project(earlier, 2, true)?.radar)
+        assertNull(next.keepFeedHistory(explicit, Instant.ofEpochMilli(earlier), 2).radar)
+    }
+
     @Test fun correctionsAndContinuityBeforeTruncation() {
         val start = Instant.parse("2030-10-27T01:30:00Z")
         val fetched = start.minusSeconds(1800).toEpochMilli()

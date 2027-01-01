@@ -205,23 +205,23 @@ internal fun FlightDetailPage(
             val heroWide = !radarOpen && contentWidth >= 900.dp * scale && (routeMap.routes.isNotEmpty() || reserveMap)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
-                androidx.compose.runtime.key(flight.id, api, travelApi) {
-                    io.tripventory.compose.live.FlightLiveStateCard(
-                        flight, api, strings, onFlightLiveUpdated, travelApi = travelApi,
-                        departureAirportZone = airports[origin]?.timeZoneId,
-                    )
-                }
                 if (flight.firstTimeCountries.isNotEmpty()) {
                     FlightVisitLabel(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.testTag("flight-detail-first-recorded-legend"))
                 }
-                if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
                 if (!briefingBlockedByPendingCorrection) {
                     FlightProviderTimes(flight, api, strings, canReadBriefing)
                     FlightPulseSummary(flight, pulseHistory, strings)
                     PulseOnward(flight, strings, pulseOpen)
                     FlightPulseDeadline(flight, strings)
                     PulseRotation(flight, airports, strings, radarOpen, toggleRadar, pulseOpen)
+                }
+                if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
+                androidx.compose.runtime.key(flight.id, api, travelApi) {
+                    io.tripventory.compose.live.FlightLiveStateCard(
+                        flight, api, strings, onFlightLiveUpdated, travelApi = travelApi,
+                        departureAirportZone = airports[origin]?.timeZoneId,
+                    )
                 }
                 val wide = contentWidth >= 900.dp * scale
                 // Measure the columns directly: weighted FlowRow children can request intrinsics

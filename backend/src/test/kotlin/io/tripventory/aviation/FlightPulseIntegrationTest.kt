@@ -147,6 +147,30 @@ class FlightPulseIntegrationTest {
     }
 
     @Test
+    fun finishNeverPublishesExpiredMovementWithFreshStatus() {
+        val start = Instant.now().plusSeconds(3600)
+        val id = createTimedFlight(user, departureInstant = start, arrivalInstant = start.plusSeconds(5400))
+        store.save(user, id, PulseSaveDto(store.detail(user, id, null).segmentVersion, 0, PulsePreferencesDto(enabled = true)))
+        val job = requireNotNull(worker.claim())
+        val at = Instant.now()
+        val oldest = at.minusSeconds(7 * 3600).toEpochMilli()
+        val leg = RadarLegDto("ZZ123", "BIO", "KRK", at.minusSeconds(3600).toEpochMilli(), fetchedAt = oldest)
+        val radar = AircraftRadarDto("AERODATABOX", at.toEpochMilli(), listOf(leg))
+        val data = FlightDetailTimesDto(segmentVersion = job.version, receivedAtUtc = at.toString(),
+            providerDepartureUtc = start.toString(), registration = "SYN-TH", radar = radar,
+            departure = FlightStationDto("KRK", gate = "A08"))
+        val accepted = requireNotNull(worker.finish(job, data))
+        assertEquals("A08", accepted.departure?.gate)
+        assertNull(accepted.radar)
+        val stored = pulseJson.decodeFromString<FlightDetailTimesDto>(requireNotNull(jdbc.queryForObject(
+            "SELECT reading::text FROM pulse_occurrence WHERE occurrence_id=?", String::class.java, job.occurrence)))
+        assertEquals("A08", stored.departure?.gate)
+        assertNull(stored.radar)
+        assertTrue(stored.rotations.isEmpty())
+        assertNull(stored.forecast)
+    }
+
+    @Test
     fun sharedReadAndLeaseFencing() {
         val start = Instant.now().plusSeconds(3600)
         fun watch(owner: UUID): UUID {
@@ -432,10 +456,15 @@ class FlightPulseIntegrationTest {
                 val row = shared.batch(second.owner).flights.single().reading!!
                 assertFalse(row.radarPending)
                 assertEquals("STALE", row.radar?.reason)
-                assertTrue(requireNotNull(row.radar?.historyUntil) > now.toEpochMilli())
+                val directRadar = requireNotNull(row.radar)
+                val oldest = minOf(directRadar.observed, directRadar.legs.mapNotNull { it.fetchedAt }.minOrNull() ?: directRadar.observed)
+                assertEquals(oldest + cfg.retentionHours * 3600000L, directRadar.historyUntil)
+                assertTrue(requireNotNull(directRadar.historyUntil) > now.toEpochMilli())
                 readers.last().settlePending()
                 jdbc.update("DELETE FROM pulse_radar_cache WHERE cache_key LIKE ?", "adb:${cfg.scope}:%")
-                assertEquals(row.radar?.legs, shared.batch(second.owner).flights.single().reading?.radar?.legs)
+                val settled = shared.batch(second.owner).flights.single().reading?.radar
+                assertEquals(row.radar?.legs, settled?.legs)
+                assertEquals(directRadar.historyUntil, settled?.historyUntil)
             }
             println("SQL before convergence=$initialSql convergenceMs=${(System.nanoTime() - after) / 1000000}")
             println("Radar owners=${owners.size} calls=$callsCount slow=$slow SQL(worker+quota+cache)=${sql.get()} p95=$p95 ms leader=${elapsed[leader.get()]} ms HTTP=${number.get() + registration.get()}")
@@ -684,9 +713,13 @@ class FlightPulseIntegrationTest {
         assertEquals("ZZ222", swapped.radar?.legs?.single()?.number)
         swapServer.verify()
         jdbc.update("""UPDATE pulse_occurrence SET lease_id=NULL,leased_until=NULL,valid_until=now()+interval '1 minute',
-            reading=jsonb_set(reading,'{radar,observed}','0'::jsonb)
+            reading=jsonb_set(reading #- '{radar,historyUntil}','{radar,legs,0,fetchedAt}','0'::jsonb)
             WHERE occurrence_id=?""", occurrence)
+        // Older storage may have no historyUntil. A fresh aggregate must still
+        // discard all movement evidence at its oldest constituent's fetch boundary.
         worker.expire()
+        assertFalse(jdbc.queryForObject("SELECT jsonb_exists(reading, 'radar') FROM pulse_occurrence WHERE occurrence_id=?",
+            Boolean::class.java, occurrence)!!)
         val expired = store.detail(user, flight, null).reading
         assertEquals("SYN-TH", expired?.registration)
         assertNull(expired?.radar)

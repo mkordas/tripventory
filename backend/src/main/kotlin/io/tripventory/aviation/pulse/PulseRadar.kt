@@ -34,7 +34,9 @@ class PulseRadar(
         val prior = jdbc.query("""SELECT reading::text FROM pulse_occurrence WHERE occurrence_id=? AND lease_id=?
             AND leased_until>now()""", { rs, _ -> rs.getString(1)?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) } },
             job.occurrence, job.lease).singleOrNull()
-        val previous = prior?.radar?.takeIf { registrationKey(prior.registration) == tail }
+        val previous = prior?.radar?.takeIf {
+            registrationKey(prior.registration) == tail && now.toEpochMilli() < it.retentionDeadline(config.retentionHours)
+        }
         if (previous != null) {
             val age = now.toEpochMilli() - previous.observed
             if (previous.source == "PULSE" && prior.rotations.isNotEmpty() && age in 0 until 300000L) {
@@ -163,7 +165,8 @@ internal fun FlightDetailTimesDto.keepFeedHistory(
         runwayDeparture != null || forecast != null || rotations.isNotEmpty() || radar?.legs?.isNotEmpty() == true ||
         registrationKey(registration) == null ||
         registrationKey(registration) != registrationKey(prior.registration) ||
-        now.toEpochMilli() - evidence.observed !in 0 until retentionHours * 3600000L) return this
+        now.toEpochMilli() - evidence.observed !in 0 until retentionHours * 3600000L ||
+        now.toEpochMilli() >= evidence.retentionDeadline(retentionHours)) return this
     val history = evidence.legs.ifEmpty {
         prior.rotations.map { RadarLegDto(it.number, it.from, it.to, null, it.scheduledStand, it.expectedStand) }
     }
@@ -181,8 +184,8 @@ internal fun FlightDetailTimesDto.project(now: Long, hours: Int, valid: Boolean)
         return if (!valid) null else copy(registration = null, aircraftModel = null, radar = null,
             assignedAt = null, rotations = emptyList(), forecast = null)
     }
-    val evidence = radar?.takeIf { now < (it.historyUntil ?: (it.observed + hours * 3600000L)) &&
-        now - it.observed in 0 until hours * 3600000L }
+    val evidence = radar?.takeIf { now < it.retentionDeadline(hours) &&
+        now - it.observed in 0 until hours * 3600000L }?.retained(hours)
     if (!valid) {
         if (evidence == null || registrationKey(registration) == null) return null
         val history = evidence.legs.ifEmpty {
@@ -212,10 +215,13 @@ private fun AircraftRadarDto.missingConnection() = reason in setOf("EMPTY", "STA
 internal fun AircraftRadarDto.needsPreviousDate(date: LocalDate, zone: java.time.ZoneId, now: Instant): Boolean =
     missingConnection() && now.minusSeconds(21600) < date.atStartOfDay(zone).toInstant()
 
-internal fun AircraftRadarDto.retained(hours: Int): AircraftRadarDto {
+/** Never let a fresh constituent or a new status read extend existing movement evidence. */
+internal fun AircraftRadarDto.retentionDeadline(hours: Int): Long {
     val oldest = minOf(observed, legs.mapNotNull { it.fetchedAt }.minOrNull() ?: observed)
-    return copy(historyUntil = minOf(historyUntil ?: Long.MAX_VALUE, oldest + hours * 3600000L))
+    return minOf(historyUntil ?: Long.MAX_VALUE, oldest + hours * 3600000L)
 }
+
+internal fun AircraftRadarDto.retained(hours: Int): AircraftRadarDto = copy(historyUntil = retentionDeadline(hours))
 
 // Project the shared public cache through the same authorized row as detail/batch.
 // Never copy a leader's private DTO, or fetch from the provider on this read path.
@@ -241,7 +247,8 @@ internal fun java.sql.ResultSet.authorizedReading(config: PulseConfig, version: 
     if (getBoolean("busy")) return (reading ?: FlightDetailTimesDto(segmentVersion = version)).copy(radarPending = true)
     if (reading?.radarPending != true) return reading
     val cleared = reading.copy(radarPending = false)
-    if (!config.radarEnabled || !valid || stored.assignedAt?.let { now.toEpochMilli() - it >= config.retentionHours * 3600000L } == true)
+    if (!config.radarEnabled || !valid || registrationKey(cleared.registration) == null ||
+        stored.assignedAt?.let { now.toEpochMilli() - it >= config.retentionHours * 3600000L } == true)
         return cleared
     if (getObject("radar_lease") != null) return reading
     fun unavailable(reason: String): FlightDetailTimesDto = cleared.copy(
@@ -274,5 +281,6 @@ internal fun java.sql.ResultSet.authorizedReading(config: PulseConfig, version: 
         }
     }
     if (result.legs.isEmpty() && cleared.radar != null) return cleared
+    if (now.toEpochMilli() >= result.retentionDeadline(config.retentionHours)) return unavailable("EXPIRED")
     return cleared.withRotation(result.retained(config.retentionHours), start, origin, now, if (reading.assignmentChanged) emptyList() else config.turns)
 }

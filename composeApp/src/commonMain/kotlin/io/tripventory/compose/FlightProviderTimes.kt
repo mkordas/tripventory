@@ -1,7 +1,16 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,8 +23,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import io.tripventory.compose.flight.journey.UiTextFlightJourney
 import io.tripventory.shared.api.FlightDetailTimesDto
 import io.tripventory.shared.domain.SavedFlightOption
@@ -58,11 +72,6 @@ internal fun FlightProviderTimes(
             if (age != null && age < 5 && !unavailable) data?.operationalStatus?.let {
                 Text(pulseStatus(it, strings), style = MaterialTheme.typography.titleLarge)
             }
-            if (alert != null && !unavailable) {
-                Text(strings.text(UiTextAviation.PULSE_GATE, alert.description),
-                    modifier = Modifier.testTag("pulse-gate"), style = MaterialTheme.typography.headlineSmall,
-                    color = TripventorySemanticColors.warning)
-            }
             if (data == null && alert == null && reading?.gate != null && reading.fresh(now)) {
                 Text(strings.text(UiTextAviation.AIRPORT_GATE) + " " + reading.gate,
                     style = MaterialTheme.typography.titleLarge)
@@ -77,7 +86,11 @@ internal fun FlightProviderTimes(
                 watched?.preferences?.enabled == true && watched.monitoringAvailable -> strings.text(UiTextAviation.PULSE_ALERTS)
                 else -> strings.text(UiTextAviation.PULSE_MANUAL)
             }
-            Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (alert != null && !unavailable) {
+                PulseGateNotice(alert.description, caption, strings)
+            } else {
+                Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             TextButton(enabled = !loading && !waiting && !LocalOffline.current, modifier = Modifier.testTag("pulse-refresh"), onClick = {
                 if (loading || !canRead()) return@TextButton
                 loading = true
@@ -141,6 +154,31 @@ internal fun FlightProviderTimes(
                 photo = null, modeS = null) else data
             FlightProviderTimePanel(display, strings) {
                 if (!canRead()) null else api.flightMedians(flight.id)?.takeIf { canRead() && it.delaysAvailable }?.delays
+            }
+        }
+    }
+}
+
+/** A changed gate is an operational instruction, not a secondary heading. Keep retrieval
+ * provenance inside the same announcement and leave airport screens as final authority. */
+@Composable
+internal fun PulseGateNotice(change: String, caption: String, strings: UiStrings) {
+    val warning = TripventorySemanticColors
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag("pulse-gate-notice"),
+        shape = MaterialTheme.shapes.medium,
+        color = warning.warningContainer,
+        contentColor = warning.onWarningContainer,
+        border = BorderStroke(1.dp, warning.warning.copy(alpha = 0.6f)),
+    ) {
+        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Top) {
+            Icon(Icons.Filled.Warning, contentDescription = null, tint = warning.warning, modifier = Modifier.size(24.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(strings.text(UiTextAviation.PULSE_GATE, change), modifier = Modifier
+                    .testTag("pulse-gate").semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.titleLarge)
+                Text(caption, style = MaterialTheme.typography.bodySmall)
             }
         }
     }

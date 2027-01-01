@@ -221,7 +221,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-provider-stations")).containsText("A24")
         assertThat(alert).containsText("A08 → A24")
         assertEquals(3, requests)
-        captureResponsiveEvidence("flight-pulse-gate-wide", "flight-pulse-gate-phone", alert, phoneBottomInset = 100.0)
+        val notice = page.locator("#pulse-gate-notice")
+        val places = page.locator("#next-trip-flight")
+        // A current gate change must precede optional destination discovery.
+        page.waitForCondition {
+            val warning = notice.boundingBox() ?: return@waitForCondition false
+            val link = places.boundingBox() ?: return@waitForCondition false
+            warning.y + warning.height <= link.y
+        }
+        captureResponsiveEvidence("flight-pulse-gate-wide", "flight-pulse-gate-phone", alert,
+            phoneBottomInset = 100.0, phoneFrame = notice)
         val rotation = page.locator("#pulse-rotation")
         rotation.clickComposeInMainList()
         val globe = page.locator("#radar-globe")
@@ -356,6 +365,26 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(margin)
         assertThat(margin).containsText("Car pickup · Margin -10 to 5 min")
         captureResponsiveEvidence("flight-pulse-car-wide", "flight-pulse-car-phone", margin, phoneBottomInset = 100.0)
+        // The responsive layout must still edit and persist the real saved deadline.
+        page.fillCompose("Maximum time needed (min)", "30", testTagOverride = "pulse-effort-false", inMainList = true)
+        assertThat(margin).containsText("Car pickup · Margin -5 to 5 min")
+        val save = page.locator("#pulse-save")
+        assertThat(save).isEnabled()
+        val response = page.waitForResponse({ it.url().endsWith(path) && it.request().method() == "POST" }) {
+            save.clickComposeInMainList()
+        }
+        assertEquals(200, response.status())
+        val stored = httpClient.send(backendRequest(path).GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, stored.statusCode())
+        val deadline = JsonParser.parseString(stored.body()).asJsonObject.getAsJsonObject("preferences")
+            .getAsJsonArray("deadlines").single().asJsonObject
+        assertEquals("CAR", deadline.get("kind").asString)
+        assertEquals("2028-05-01", deadline.get("date").asString)
+        assertEquals("23:00", deadline.get("time").asString)
+        assertEquals("Europe/Berlin", deadline.get("zone").asString)
+        assertEquals(20, deadline.get("minimum").asInt)
+        assertEquals(30, deadline.get("maximum").asInt)
+        assertThat(margin).containsText("Car pickup · Margin -5 to 5 min")
         assertEquals(0, requests)
     }
 

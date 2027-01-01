@@ -197,10 +197,12 @@ class PulseWorker(
             val newKey = registrationKey(patch.registration)
             val swapped = oldKey != null && newKey != null && oldKey != newKey
             val merged = patch.keepFeedHistory(prior, now, config.retentionHours)
+            val retainedRadar = merged.radar?.retained(config.retentionHours)
+            val expiredRadar = retainedRadar?.historyUntil?.let { now.toEpochMilli() >= it } == true
             val accepted = merged.copy(
-                radar = merged.radar?.retained(config.retentionHours),
-                forecast = merged.forecast.takeUnless { swapped },
-                rotations = if (swapped) emptyList() else merged.rotations,
+                radar = retainedRadar.takeUnless { expiredRadar },
+                forecast = merged.forecast.takeUnless { swapped || expiredRadar },
+                rotations = if (swapped || expiredRadar) emptyList() else merged.rotations,
                 assignmentRevision = if (oldKey != newKey) revision else prior?.assignmentRevision ?: revision,
                 assignmentChanged = swapped,
                 assignedAt = patch.assignedAt ?: received.toEpochMilli().takeIf { newKey != null },
@@ -277,7 +279,11 @@ class PulseWorker(
         // A subsequent status update never extends retention of older movement facts.
         jdbc.update("""UPDATE pulse_occurrence SET reading=reading-'radar'-'rotations'-'forecast'
             WHERE (reading->'radar'->>'historyUntil')::bigint <= extract(epoch FROM now()) * 1000 OR reading->'radar'->>'observed' IS NOT NULL AND
-            (reading->'radar'->>'observed')::bigint <= extract(epoch FROM now()-? * interval '1 hour') * 1000""", hours)
+            (reading->'radar'->>'observed')::bigint <= extract(epoch FROM now()-? * interval '1 hour') * 1000 OR EXISTS (
+                SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(reading->'radar'->'legs')='array'
+                    THEN reading->'radar'->'legs' ELSE '[]'::jsonb END) leg
+                WHERE (leg->>'fetchedAt')::bigint <= extract(epoch FROM now()-? * interval '1 hour') * 1000
+            )""", hours, hours)
         jdbc.update("""DELETE FROM pulse_occurrence o WHERE arrival_at<=now()-? * interval '1 hour'
             OR NOT EXISTS (SELECT 1 $ACTIVE)""", hours)
     }
