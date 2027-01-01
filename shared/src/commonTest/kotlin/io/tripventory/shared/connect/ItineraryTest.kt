@@ -31,6 +31,19 @@ class ItineraryTest {
         assertEquals(480L, result.single { !it.covered }.startHour)
     }
 
+    @Test fun uncoveredStopsNeverDebitTheSharedAllowance() {
+        val short = pack.copy(remainingMb = 5000)
+        val tooLarge = DataRequest("UGA", 1, 6, 24, localDay = LocalDate(2027, 1, 2))
+        val fits = DataRequest("UGA", 1, 2, 72, localDay = LocalDate(2027, 1, 4))
+        val final = rules.evaluateRoute(listOf(tooLarge, fits), trip.copy(allowance = short), today)
+        assertEquals(listOf(false, true), final.map { it.covered })
+
+        val shortValidity = DataRequest("UGA", 9, 4, 288, localDay = LocalDate(2027, 1, 13))
+        val beforeExpiry = DataRequest("UGA", 1, 2, 312, localDay = LocalDate(2027, 1, 14))
+        val expiredStay = rules.evaluateRoute(listOf(shortValidity, beforeExpiry), trip.copy(allowance = short), today)
+        assertEquals(listOf(false, true), expiredStay.map { it.covered })
+    }
+
     @Test fun domesticAndEea() {
         val route = listOf("POL", "ITA", "UGA", "RWA", "ESP").map { DataRequest(it, 2, 1) }
         assertEquals(listOf("UGA", "RWA"), rules.evaluateRoute(route, trip, today).filterNot { it.covered }.map { it.key })

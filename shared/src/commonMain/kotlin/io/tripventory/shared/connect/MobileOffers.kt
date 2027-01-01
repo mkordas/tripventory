@@ -85,8 +85,10 @@ fun RoamingRules.evaluateRoute(route: List<DataRequest>, template: Visit, today:
         val visit = template.copy(destination = request.key, day = requireNotNull(request.localDay),
             plannedMb = request.gb * 1000L, allowance = template.allowance?.copy(remainingMb = balance))
         val status = forStay(visit, today, request.days)
-        if (status.hasAllowance) balance = balance?.let { (it - request.gb * 1000L).coerceAtLeast(0L) }
         val included = status.verdict == Verdict.INCLUDED && (status.hasAllowance || !template.alternativesRequested)
+        // A stop assigned to another plan (including a shortage or an expired stay)
+        // must not consume this one shared allowance.
+        if (included && status.hasAllowance) balance = balance?.let { it - request.gb * 1000L }
         request.copy(covered = included)
     }
 }
