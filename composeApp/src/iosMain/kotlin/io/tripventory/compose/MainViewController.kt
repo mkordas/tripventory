@@ -32,3 +32,8 @@ fun OsmBasemapSmokeViewController(): UIViewController = ComposeUIViewController 
 fun MobileMotionPlaybackSmokeViewController(): UIViewController = ComposeUIViewController {
     MobileVectorPlaybackSmokeHost()
 }
+
+/** Only reachable from the Debug launcher. */
+fun FlightRadarSmokeViewController(): UIViewController = ComposeUIViewController {
+    FlightRadarSmokeHost()
+}

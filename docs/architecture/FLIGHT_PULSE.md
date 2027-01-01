@@ -122,9 +122,18 @@ A provider fix uses location.reportedAtUtc. The Direct lastUpdatedUtc field excl
 Run with JDK 21, Docker/PostGIS and synthetic data only.
 
 ```sh
-./gradlew :backend:test --tests '*FlightPulse*' --tests '*AeroDataBoxDetailTimesTest' :shared:jvmTest --tests '*FlightPulse*'
+./gradlew :backend:test --tests '*FlightPulse*' --tests '*AeroDataBoxDetailTimesTest' --tests '*AeroDataBoxClientTest' :shared:jvmTest --tests '*FlightPulse*'
 TRIPVENTORY_RADAR_STILLS="$PWD/composeApp/build/reports/tests/radar" ./gradlew :composeApp:jvmTest --tests '*FlightRadarTest' --rerun
 bash scripts/flight-pulse-cost.sh
 ```
 
-The two-replica loopback test coldConcurrentWatchersUseOneHttpPair expects 50 responses from one number HTTP and one registration HTTP, two debits and four synthetic units. The model separately exercises a disabled deduplicator with 50 HTTP attempts. The full-day scenario and this single cold burst have different denominators. Browser checkpoints flight-radar-wide and flight-radar-phone belong to flight-provider-times. The screenshot controller accepts only PRs targeting the default branch. JVM renders are separate from device and browser evidence.
+The two-replica loopback test coldConcurrentWatchersUseOneHttpPair expects 50 responses from one number HTTP and one registration HTTP, two debits and four synthetic units. The model separately exercises a disabled deduplicator with 50 HTTP attempts. The full-day scenario and this single cold burst have different denominators. Browser checkpoints flight-radar-wide, flight-radar-phone and flight-radar-compact belong to flight-provider-times. The screenshot controller accepts only PRs targeting the default branch. JVM renders are separate from device and browser evidence.
+
+### Radar verification on devices
+
+Use the existing verification jobs with no provider key. The synthetic host renders PulseRotation with the session clock fixed at 17:35 UTC. Its route, measurement and personal history are in memory. It does not initialize the account or the flight API.
+
+- Run `./gradlew verifyAndroidDevice -Ptripventory.androidOnly=true` on a connected emulator. FlightRadarDeviceTest uses 360 and 412 dp content widths on the same display. Check inbound, empty history, swap, unavailable data, parked aircraft, location controls, 3D to 2D and back, and the expanded history row. When the Android test runner supplies additionalTestOutputDir, look under androidApp/build/reports/radar for the captured panels.
+- On a Mac run `bash scripts/run-ios-xcode-tests.sh`. Open the Radar attachments in the xcresult for testRadarShowsMeasuredPositionAndReturnsToHistory. Check safe areas, the full-screen globe, return, expanded history and the accessibility text-size launch. The synthetic launch argument is only handled in Debug.
+- Run `bash scripts/run-web-e2e.sh --tests '*FlightsWebE2ETest.pulse reads*'` with the production Wasm distribution. Verify three requests across the manual actions, the style menu and zoom, Escape, reopening and closing, and switching projections. Use the existing screenshot registry for capture.
+- Inspect the originals before sign-off. The app uses the existing dark theme. Emulator assertions do not certify screen readers or substitute for a physical device review.

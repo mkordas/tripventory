@@ -2,6 +2,55 @@ import XCTest
 
 /// Native launch smoke test only. Product UI, validation and networking remain in Kotlin.
 final class TripventoryLaunchTests: XCTestCase {
+    func testRadarShowsMeasuredPositionAndReturnsToHistory() {
+        let app = XCUIApplication()
+        let elements = app.descendants(matching: .any)
+        func capture(_ state: String) {
+            let image = XCTAttachment(screenshot: app.screenshot())
+            image.name = "Radar " + state
+            image.lifetime = .keepAlways
+            add(image)
+        }
+        func scrollCard() {
+            // The outer gutter scrolls the card without rotating the inline globe.
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.78))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.35))
+            start.press(forDuration: 0.08, thenDragTo: end)
+        }
+        app.launchArguments = ["--ui-test-flight-radar"]
+        app.launch()
+        let card = elements["pulse-rotation"].firstMatch
+        guard card.waitForExistence(timeout: 30) else { return XCTFail("Missing radar card") }
+        capture("closed")
+        card.tap()
+        let expand = elements["radar-expand"].firstMatch
+        guard expand.waitForExistence(timeout: 15) else { return XCTFail("Missing globe action") }
+        XCTAssertTrue(elements["radar-locate"].firstMatch.exists)
+        capture("open")
+        if !expand.isHittable { scrollCard() }
+        expand.tap()
+        let close = elements["flight-globe-close"].firstMatch
+        guard close.waitForExistence(timeout: 15) else { return XCTFail("Missing globe close") }
+        capture("globe")
+        close.tap()
+        XCTAssertTrue(expand.waitForExistence(timeout: 15))
+        scrollCard()
+        let history = elements["radar-history"].firstMatch
+        guard history.waitForExistence(timeout: 15) else { return XCTFail("Missing aircraft history") }
+        if !history.isHittable { scrollCard() }
+        XCTAssertTrue(history.isHittable)
+        history.tap()
+        let row = elements["radar-history-row-0"].firstMatch
+        guard row.waitForExistence(timeout: 15) else { return XCTFail("Missing expanded history row") }
+        scrollCard()
+        capture("history")
+        app.terminate()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityExtraExtraLarge"]
+        app.launch()
+        XCTAssertTrue(card.waitForExistence(timeout: 30))
+        capture("large")
+    }
+
     func testSharedComposeOverviewLaunches() {
         let app = XCUIApplication()
         app.launch()
