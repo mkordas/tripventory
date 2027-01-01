@@ -43,13 +43,15 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             page.locator("#country-history-confirm").clickComposeInMainList()
             page.locator("#country-history-queued").waitFor()
             assertThat(page.locator("[id^=country-history-proposal-local]")).hasCount(0)
-            // Only disconnected GETs are expected. Any failed write or other diagnostic stays red.
-            val expected = failedApiRequests.filter { it.startsWith("GET ") && it.endsWith("net::ERR_INTERNET_DISCONNECTED") }
-            assertTrue(expected.any { it.contains("/proposals/country-history") })
-            failedApiRequests.removeAll(expected.toSet())
         } finally {
             page.context().setOffline(false)
         }
+        // Drain the forced-offline GET failures after reconnecting. The local build
+        // badge can poll between the last UI assertion and setOffline(false).
+        // Keep all writes and every other transport failure visible to teardown.
+        val expected = failedApiRequests.filter { it.startsWith("GET ") && it.endsWith("net::ERR_INTERNET_DISCONNECTED") }
+        assertTrue(expected.any { it.contains("/proposals/country-history") })
+        failedApiRequests.removeAll(expected.toSet())
         val synced = page.waitForResponse(
             { it.url().endsWith("/api/v1/sync/mutations") && it.request().postData().orEmpty().contains("COUNTRY_MEMORY") },
             { page.reload() }

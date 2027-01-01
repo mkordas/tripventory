@@ -1633,7 +1633,9 @@ abstract class WebE2ESupport {
     private fun Page.paintFrame(deadline: Long, clip: PaintBounds? = null): ByteArray? {
         // GPU screenshot encoding can take longer than a geometry RPC, but must
         // never outlive the one end-to-end admission deadline.
-        val timeout = remainingPaintRpcMillis(deadline, 2500.0) ?: return null
+        // Software rasterization of the atlas can exceed 2.5 s per frame.
+        // Leave the overall 30 s limit and three identical frames unchanged.
+        val timeout = remainingPaintRpcMillis(deadline, 7500.0) ?: return null
         val options = Page.ScreenshotOptions().setTimeout(timeout)
         clip?.let { options.setClip(it.x, it.y, it.width, it.height) }
         return try { screenshot(options) }
