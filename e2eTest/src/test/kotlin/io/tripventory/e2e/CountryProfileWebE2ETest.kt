@@ -34,7 +34,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     private val revoked = java.util.concurrent.atomic.AtomicBoolean()
     private val reads = java.util.concurrent.atomic.AtomicInteger()
 
-    private fun openSabaOffers() {
+    private fun openSabaOffers(seller: String = "AIRALO") {
         page.clock().setFixedTime("2027-01-01T12:00:00Z")
         page.route("**/api/v1/countries/mobile-offers*") { route ->
             reads.incrementAndGet()
@@ -45,14 +45,74 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
             val until = java.time.Instant.parse("2027-01-02T00:00:00Z").epochSecond
             fun offer(key: String, partner: String) = """
                 {"partner":"$partner","sku":"TEST-$key","destinations":["$key"],
-                 "url":"https://supplier.example/TEST-$key","gb":3,"days":7,"hotspot":true,
+                 "url":"https://supplier.example/TEST-$key?lang=pl&sig=A%2FB","gb":3,"days":7,"hotspot":true,
                  "priceMinor":1234,"currency":"PLN","decimals":2,"priceUntil":$until,
                  "linkUntil":$until,"coverageUntil":$until,"availableUntil":$until}
             """.trimIndent()
             route.fulfill(Route.FulfillOptions().setContentType("application/json")
-                .setBody("[" + offer("BONAIRE", "MOBIMATTER") + "," + offer("SABA", "AIRALO") + "]"))
+                .setBody("[" + offer("BONAIRE", "MOBIMATTER") + "," + offer("SABA", seller) + "]"))
         }
         page.navigate("$webBaseUrl/#/country/SABA")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Saba verifies and opens only the original signed web destination`() = withFailureArtifact {
+        val targets = mutableListOf<String>()
+        context.route("https://supplier.example/**") { route ->
+            targets.add(route.request().url())
+            route.fulfill(Route.FulfillOptions().setContentType("text/plain").setBody("Local test destination"))
+        }
+        openSabaOffers("MOBIMATTER")
+        tapMobile("")
+        tapMobile("-pl")
+        tapMobile("-esim-yes")
+        assertThat(page.locator("#cp-mobile-open-MOBIMATTER")).containsText("MobiMatter")
+        check(targets.isEmpty())
+        tapMobile("-open-MOBIMATTER")
+        page.waitForCondition { targets.isNotEmpty() }
+        check(targets == listOf("https://supplier.example/TEST-SABA?lang=pl&sig=A%2FB"))
+        check(reads.get() == 2)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `planned data shows destination arrival before departure`() = withFailureArtifact {
+        page.clock().setFixedTime("2027-01-01T12:00:00Z")
+        val day = LocalDate.of(2027, 1, 21)
+        val flight = seedManualFlight("LH1363", "KRK", "FRA", "${day.minusDays(1)}T22:30", "${day}T00:10", status = "PLANNED")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        page.navigate("$webBaseUrl/#/flights/$id")
+        tapMobile("")
+        tapMobile("-pl")
+        val details = page.locator("#cp-mobile-details")
+        assertThat(details).containsText("Germany")
+        assertThat(details).containsText(day.format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, uuuu", java.util.Locale.ENGLISH)))
+        assertThat(details).containsText("Usually included")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).hasCount(0)
+        captureEvidence("mobile-planned-flight-phone", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `public Saba profile keeps Polish warnings readable with double text`() = withFailureArtifact {
+        page.setViewportSize(360, 800)
+        page.navigate("$backendBaseUrl/pl/countries")
+        page.locator("a[href='/pl/countries/saba']").first().click()
+        val advice = page.locator("section.story-section:has(h2:text('Internet mobilny'))")
+        assertThat(advice).containsText("Bonaire")
+        assertThat(advice.locator("a")).hasCount(1)
+        advice.evaluate("""section => {
+            const elements = Array.from(section.querySelectorAll('h2,p,a'))
+            const sizes = elements.map(e => parseFloat(getComputedStyle(e).fontSize))
+            elements.forEach((e,i) => { e.style.fontSize = (sizes[i]*2)+'px' })
+            window.scrollTo({top:window.scrollY+section.getBoundingClientRect().top-80,behavior:'instant'})
+        }""")
+        check(advice.evaluate("e => e.scrollWidth <= e.clientWidth && parseFloat(getComputedStyle(e.querySelector('p')).fontSize) >= 26") == true)
+        captureEvidence("mobile-public-saba-pl-360", stable = true)
     }
 
     private fun tapMobile(tag: String) {

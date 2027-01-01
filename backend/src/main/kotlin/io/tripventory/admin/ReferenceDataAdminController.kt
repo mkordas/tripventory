@@ -1,7 +1,6 @@
 package io.tripventory.admin
 
 import io.tripventory.geography.imports.OurAirportsImportService
-import io.tripventory.roaming.Revenue
 import io.tripventory.roaming.MobileCatalogue
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
@@ -23,10 +22,12 @@ import java.util.UUID
 @Profile("!local & !geonames-import")
 @PreAuthorize("hasAuthority('SCOPE_tripventory.catalogue.write')")
 class ReferenceDataAdminController(
+    private val audit: io.tripventory.connect.infrastructure.jdbc.JdbcConnectAuditRepository,
     private val airports: OurAirportsImportService,
     private val jdbc: JdbcTemplate,
     private val mobile: MobileCatalogue,
     private val publication: io.tripventory.roaming.MobilePublication,
+    private val sync: io.tripventory.roaming.CatalogueSync,
 ) {
     @org.springframework.web.bind.annotation.GetMapping("/mobile", produces = ["text/html;charset=UTF-8"])
     fun mobilePanel() = org.springframework.http.ResponseEntity.ok()
@@ -38,7 +39,7 @@ class ReferenceDataAdminController(
     @org.springframework.web.bind.annotation.GetMapping("/mobile-offers")
     fun mobileStatus(): Map<String, Any> {
         val now = java.time.Instant.now().epochSecond
-        return mobile.report(now)
+        return mobile.report(now) + ("sources" to sync.status())
     }
 
     @PostMapping("/mobile-offers/preview")
@@ -54,7 +55,11 @@ class ReferenceDataAdminController(
     @PostMapping("/mobile-offers/update")
     fun updateMobileOffers(@Valid @RequestBody request: MobileUpdateRequest): Map<String, String> =
         try {
-            mapOf("state" to publication.update(request.action, request.csvText, request.key))
+            val action = request.action.takeIf { it in setOf("publish", "stop", "disable", "rollback") } ?: "invalid"
+            audit.record(null, null, "mobile", "catalogue_$action", outcome = "REQUESTED")
+            mapOf("state" to publication.update(request.action, request.csvText, request.key)).also {
+                audit.record(null, null, "mobile", "catalogue_$action", outcome = "APPLIED")
+            }
         } catch (_: IllegalArgumentException) {
             throw org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.BAD_REQUEST, "Publication disabled or unapproved change",
@@ -70,18 +75,20 @@ class ReferenceDataAdminController(
     @Transactional
     fun importAffiliateRevenue(@Valid @RequestBody request: AffiliatePreviewRequest) =
         try {
-            ledger.save(request.csvText, request.columns)
+            ledger.save(request.csvText, request.columns).also {
+                audit.record(null, null, "mobile", "statement_import", outcome = "APPLIED")
+            }
         } catch (_: IllegalArgumentException) {
             throw org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid settlement data",
             )
         }
 
-    /** Caller-supplied records only. No writes in preview. */
+    /** Preview the projected balance including prior statements without writing. */
     @PostMapping("/affiliate-revenue/preview")
     fun previewAffiliateRevenue(@Valid @RequestBody request: AffiliatePreviewRequest) =
         try {
-            Revenue.preview(request.csvText, request.columns)
+            ledger.preview(request.csvText, request.columns)
         } catch (_: RuntimeException) {
             throw org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid settlement data",

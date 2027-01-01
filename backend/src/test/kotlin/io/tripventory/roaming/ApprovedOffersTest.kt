@@ -21,6 +21,26 @@ class ApprovedOffersTest {
         setOf(proof(approved), proof(other)),
     ).single().offer
 
+    @Test fun repeatAndPricePermissionsRequireExactChannelAndProduct() {
+        for (source in listOf(row, other)) for (channel in listOf("WEB", "ANDROID", "IOS")) {
+            val candidate = source.replace(",WEB,", ",$channel,")
+            val target = candidate.split(',')[6]
+            val scope = "${candidate.substringBefore(',')}.PL.$channel"
+            val product = "$scope/TEST"
+            fun parse(repeatPin: String) = ApprovedOffers.parse(
+                ApprovedOffers.header + "\n" + candidate, setOf("SABA"),
+                setOf("$scope=${java.net.URI.create(target).host}"), setOf(product),
+                setOf("$scope=sig", "$scope=lang"), setOf("$product=${pin(target)}"),
+                setOf(proof(candidate)), setOf(repeatPin),
+            ).single()
+            val approved = parse(proof(candidate))
+            assertEquals(channel, approved.channel)
+            assertEquals(target, approved.offer.url)
+            assertTrue(approved.offer.repeatable)
+            assertFalse(parse(proof(candidate.replace("1234", "1111"))).offer.repeatable)
+        }
+    }
+
     @Test fun changingAnIslandAndInventingEvidenceCannotReuseAnApprovedLink() {
         val bonaire = row.replace("SABA", "BONAIRE")
         assertEquals(setOf("BONAIRE"), read(bonaire, approved = bonaire).destinations)

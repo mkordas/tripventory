@@ -13,7 +13,7 @@ data class Plan(
     val sku: String, val verifiedKeys: Set<String>, val mb: Int, val hours: Int,
     val minor: Long?, val currency: String, val priceUntil: Long, val coverageUntil: Long,
     val linkUntil: Long, val availableUntil: Long, val hotspot: Boolean = false,
-    val approved: Boolean = false, val repeatable: Boolean = false,
+    val approved: Boolean = false, val repeatable: Boolean = false, val estimate: PlnEstimate? = null,
 ) {
     init {
         require(sku.isNotBlank() && mb > 0 && hours > 0)
@@ -46,13 +46,22 @@ fun selectPlans(
         .sortedWith(compareBy(DataStop::start, DataStop::end, DataStop::key, DataStop::mb))
     val needs = stops.groupBy { it.key }
     val keys = needs.keys
-    val eligible = catalogue.asSequence().filter { esim && (!requireHotspot || it.hotspot) }
+    val candidates = catalogue.asSequence().filter { esim && (!requireHotspot || it.hotspot) }
         .mapNotNull { it.current(now) }.filter { plan ->
             plan.verifiedKeys.any { key ->
                 needs[key].orEmpty().any { it.mb <= plan.mb && it.end - it.start in 1L..plan.hours.toLong() }
             }
         }
         .distinct().groupBy { it.sku }.values.mapNotNull { it.singleOrNull() }.sortedBy { it.sku }
+    val priced = candidates.filter { it.minor != null }
+    val foreign = priced.filter { it.currency != "PLN" }
+    val convert = priced.map { it.currency }.distinct().size > 1 && foreign.all {
+        it.estimate != null && it.estimate.until > now && it.estimate.minor in 1..1_000_000_000_000
+    } && foreign.map { it.estimate?.date }.distinct().size == 1
+    val eligible = if (!convert) candidates else candidates.map { plan ->
+        if (plan.currency == "PLN" || plan.minor == null) plan
+        else plan.copy(minor = requireNotNull(plan.estimate).minor, currency = "PLN")
+    }
     val bySku = mutableMapOf<String, Plan>()
     val byKey = eligible.flatMap { plan -> plan.verifiedKeys.filter(keys::contains).map { it to plan } }
         .groupBy({ it.first }, { it.second })
@@ -107,12 +116,19 @@ fun selectPlans(
     }
     if (stops.size > 96) {
         // Split deep routes without reusing a purchased pool across batches.
-        val taken = mutableSetOf<String>()
-        val batches = stops.chunked(96).map { chunk ->
-            selectPlans(chunk, eligible.filterNot { it.sku in taken }, now, esim, requireHotspot, preferInstallations)
-                .also { taken.addAll(it.assignments.filterNotNull()) }
+        val counts = mutableMapOf<String, Int>()
+        val assignments = stops.chunked(96).flatMap { chunk ->
+            val batch = selectPlans(chunk, eligible.filter { it.repeatable || it.sku !in counts },
+                now, esim, requireHotspot, preferInstallations)
+            val ids = batch.assignments.filterNotNull().distinct().associateWith { purchase ->
+                val sku = purchase.substringBefore('#')
+                val index = (counts[sku] ?: 0) + 1
+                counts[sku] = index
+                if (index == 1) sku else "$sku#$index"
+            }
+            batch.assignments.map { ids[it] }
         }
-        return Selection(stops, batches.flatMap { it.assignments }, null, null, true)
+        return Selection(stops, assignments, null, null, true)
     }
     search(0, 0, 0)
     val variants = winners.values.sortedWith(compareBy<Selection>(

@@ -1,5 +1,9 @@
 package io.tripventory.countryprofile
 
+import io.tripventory.shared.connect.MobileOffer
+import io.tripventory.shared.connect.PlnEstimate
+import java.math.BigDecimal
+import java.math.RoundingMode
 import tools.jackson.databind.ObjectMapper
 import io.tripventory.shared.countryprofile.FxRateRowDto
 import io.tripventory.shared.countryprofile.FxRatesResponseDto
@@ -151,14 +155,46 @@ class FrankfurterFxRateProvider(
         return parseFrankfurterV2Response(resp.body(), base, now)
     }
 
+    /** Never fetch a quote on a shopping request. Only use fresh, same-day reference quotes. */
+    fun withCachedEstimates(offers: List<MobileOffer>, now: Instant): List<MobileOffer> {
+        val codes = offers.mapNotNull { it.currency }.toSet() - "PLN"
+        if (codes.isEmpty()) return offers
+        val rates = try {
+            val direct = loadCached("PLN", codes, reverse = true)
+            val inverse = loadCached("PLN", codes)
+            codes.associateWith { code ->
+                listOfNotNull(direct[code], inverse[code]).filter { it.retrievedInstant <= now }
+                    .maxByOrNull { it.retrievedInstant }
+            }
+        } catch (_: org.springframework.dao.DataAccessException) {
+            return offers
+        }
+        return offers.map { offer ->
+            val cached = rates[offer.currency] ?: return@map offer
+            val quote = cached.dto
+            val date = runCatching { java.time.LocalDate.parse(quote.date) }.getOrNull() ?: return@map offer
+            val until = minOf(cached.retrievedInstant.plus(ttl), date.plusDays(4).atStartOfDay(java.time.ZoneOffset.UTC).toInstant())
+            if (cached.retrievedInstant > now || until <= now || date > now.atZone(java.time.ZoneOffset.UTC).toLocalDate()) return@map offer
+            val original = BigDecimal.valueOf(offer.priceMinor ?: return@map offer, offer.decimals ?: return@map offer)
+            val rate = BigDecimal.valueOf(quote.rate)
+            val scaled = original.movePointRight(2)
+            val grosz = if (quote.quote == "PLN") scaled.multiply(rate).setScale(0, RoundingMode.HALF_UP)
+                else scaled.divide(rate, 0, RoundingMode.HALF_UP)
+            if (grosz.signum() <= 0 || grosz > BigDecimal.valueOf(1_000_000_000_000L)) return@map offer
+            offer.copy(estimate = PlnEstimate(grosz.longValueExact(), quote.date, quote.provider, until.epochSecond))
+        }
+    }
+
     private data class CachedRate(val dto: FxRateRowDto, val retrievedInstant: Instant)
 
-    private fun loadCached(base: String, quotes: Set<String>): Map<String, CachedRate> {
+    private fun loadCached(base: String, quotes: Set<String>, reverse: Boolean = false): Map<String, CachedRate> {
         val placeholders = quotes.joinToString(",") { "?" }
+        val fixed = if (reverse) "quote_currency" else "base_currency"
+        val varying = if (reverse) "base_currency" else "quote_currency"
         val sql = """
             SELECT base_currency, quote_currency, rate, publication_date, provider, retrieved_at
             FROM fx_reference_rates_cache
-            WHERE base_currency = ? AND quote_currency IN ($placeholders)
+            WHERE $fixed = ? AND $varying IN ($placeholders)
         """.trimIndent()
         val params: Array<Any> = (listOf<Any>(base) + quotes).toTypedArray()
         val map = mutableMapOf<String, CachedRate>()
@@ -169,7 +205,7 @@ class FrankfurterFxRateProvider(
                 val q = rs.getString("quote_currency")
                 val r = rs.getDouble("rate")
                 if (r.isFinite() && r > 0.0) {
-                    map[q] = CachedRate(
+                    map[rs.getString(varying)] = CachedRate(
                         dto = FxRateRowDto(
                             base = rs.getString("base_currency"),
                             quote = q,

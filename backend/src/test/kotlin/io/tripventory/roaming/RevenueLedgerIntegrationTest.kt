@@ -17,7 +17,10 @@ class RevenueLedgerIntegrationTest {
         fun connection() = DriverManagerDataSource(db.jdbcUrlFor("mobile_ledger"), db.username, db.password)
         val source = connection()
         val jdbc = JdbcTemplate(source)
-        jdbc.execute(requireNotNull(javaClass.getResource("/fixtures/mobile-ledger.sql")).readText())
+        val flyway = org.flywaydb.core.Flyway.configure().dataSource(source).outOfOrder(true).load()
+        flyway.migrate()
+        flyway.validate()
+        assertEquals(0, flyway.migrate().migrationsExecuted)
         val ledger = RevenueLedger(jdbc)
         val tx = TransactionTemplate(DataSourceTransactionManager(source))
         val header = "partner,transaction,item,revision,stage,minor,currency\n"
@@ -31,12 +34,41 @@ class RevenueLedgerIntegrationTest {
             save("2,PAID,800")
             assertThrows(IllegalArgumentException::class.java) { save("1,APPROVED,900") }
         }
+        // Run twice with independent class loaders and processes. No in-memory ledger can survive this.
+        val classpath = listOf(LedgerReader::class.java, Unit::class.java, Class.forName("org.postgresql.Driver"))
+            .joinToString(java.io.File.pathSeparator) { java.io.File(it.protectionDomain.codeSource.location.toURI()).path }
+        repeat(2) {
+            val child = ProcessBuilder(System.getProperty("java.home") + "/bin/java", "-cp", classpath,
+                LedgerReader::class.java.name, source.url!!, db.username)
+                .apply { environment()["TEST_DB_PASSWORD"] = db.password }.inheritIO().start()
+            try {
+                assertTrue(child.waitFor(30, java.util.concurrent.TimeUnit.SECONDS))
+                assertEquals(0, child.exitValue())
+            } finally {
+                child.destroyForcibly()
+            }
+        }
         val report = RevenueLedger(JdbcTemplate(connection())).summary()
         assertEquals(2, report.size)
         report.forEach {
             assertEquals(500L, it.netMinor)
             assertEquals(800L, it.paidMinor)
             assertEquals(-300L, it.outstandingMinor)
+        }
+    }
+}
+
+object LedgerReader {
+    @JvmStatic fun main(args: Array<String>) {
+        java.sql.DriverManager.getConnection(args[0], args[1], System.getenv("TEST_DB_PASSWORD")).use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeQuery("""SELECT partner, sum(CASE stage WHEN 'APPROVED' THEN minor
+                    WHEN 'REVERSED' THEN -minor END), sum(minor) FILTER (WHERE stage='PAID')
+                    FROM mobile_commission_event GROUP BY partner""").use { rows ->
+                    repeat(2) { check(rows.next() && rows.getLong(2) == 500L && rows.getLong(3) == 800L) }
+                    check(!rows.next())
+                }
+            }
         }
     }
 }

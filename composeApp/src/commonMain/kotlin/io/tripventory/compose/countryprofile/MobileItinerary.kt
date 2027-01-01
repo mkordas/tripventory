@@ -9,8 +9,25 @@ import io.tripventory.shared.domain.SavedFlightOption
 import kotlinx.datetime.*
 import kotlin.time.Instant
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 
 internal data class MobileLeg(val flight: SavedFlightOption, val stop: DataRequest, val city: String?, val transit: Boolean)
+
+internal fun shortMobileTransit(arrival: Instant, departure: Instant): Boolean =
+    departure > arrival && departure - arrival <= 6.hours
+
+// The browser uses Intl for IANA zones. A missing timezone database must never drop an entire flight.
+internal fun Instant.mobileDay(zone: String): LocalDate? =
+    io.tripventory.compose.platformDateInZone(toEpochMilliseconds(), zone)?.let { LocalDate.parse(it) }
+
+internal fun SavedFlightOption.mobileArrival(): Instant? {
+    val actual = actualArrivalLocal
+    if (actual == null && scheduledArrivalInstant != null) return Instant.parse(requireNotNull(scheduledArrivalInstant))
+    val local = LocalDateTime.parse(actual ?: scheduledArrivalLocal ?: return null)
+    val offset = if (actual != null) actualArrivalOffset else scheduledArrivalOffset
+    return if (!offset.isNullOrBlank()) local.toInstant(UtcOffset.parse(offset))
+        else local.toInstant(TimeZone.of(actualArrivalZone ?: arrivalZone))
+}
 
 /** Require an unambiguous country. A nearby coastline is not evidence of island coverage. */
 @Composable
@@ -28,17 +45,15 @@ internal fun mobileItinerary(directory: TravellerDirectory): List<MobileLeg> {
                 val country = directory.countries.singleOrNull { airport.countryName in it.countryNames }
                     ?: return@mapIndexedNotNull null
                 runCatching {
-                    val zone = TimeZone.of(flight.actualArrivalZone ?: flight.arrivalZone)
-                    val arrival = flight.actualArrivalLocal?.let { LocalDateTime.parse(it).toInstant(zone) }
-                        ?: flight.scheduledArrivalInstant?.let { Instant.parse(it) }
-                        ?: LocalDateTime.parse(requireNotNull(flight.scheduledArrivalLocal)).toInstant(zone)
+                    val zone = flight.actualArrivalZone ?: flight.arrivalZone
+                    val arrival = flight.mobileArrival() ?: return@runCatching null
                     if (arrival < Clock.System.now()) return@runCatching null
                     val next = legs.getOrNull(i + 1)?.takeIf { it.originIata == code }
                     val departure = next?.scheduledDepartureInstant?.let { Instant.parse(it) }
                     if (departure != null && departure <= arrival) return@runCatching null
-                    val transit = departure != null && (departure - arrival).inWholeMinutes <= 360
-                    val first = arrival.toLocalDateTime(zone).date
-                    val days = departure?.let { first.daysUntil(it.toLocalDateTime(zone).date) + 1 } ?: 3
+                    val transit = departure != null && shortMobileTransit(arrival, departure)
+                    val first = arrival.mobileDay(zone) ?: return@runCatching null
+                    val days = departure?.let { first.daysUntil(requireNotNull(it.mobileDay(zone))) + 1 } ?: 3
                     val hour = arrival.epochSeconds / 3600
                     MobileLeg(flight, DataRequest(country.key, days, 1, hour, localDay = first,
                         endHour = departure?.let { (it.epochSeconds + 3599) / 3600 }), airport.cityName, transit)
@@ -68,7 +83,7 @@ internal fun PlannedMobileData(flight: SavedFlightOption, cache: io.tripventory.
     val first = legs.firstOrNull() ?: return
     val country = directory.countries.singleOrNull { it.key == first.stop.key } ?: return
     MobileDataCard(country.key, country.name, plannedMobileState(legs, cache), directory,
-        zone = TimeZone.of(first.flight.actualArrivalZone ?: first.flight.arrivalZone), itinerary = legs)
+        zone = first.flight.actualArrivalZone ?: first.flight.arrivalZone, itinerary = legs)
 }
 
 /** Never append an unrelated future journey to the current purchase decision. */

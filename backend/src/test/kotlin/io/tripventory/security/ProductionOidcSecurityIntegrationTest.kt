@@ -76,7 +76,6 @@ class ProductionOidcSecurityIntegrationTest {
         assertEquals(200, panel.statusCode())
         assertTrue(panel.body().contains("Affiliate Revenue"))
         assertTrue(panel.headers().firstValue("cache-control").orElse("").contains("no-store"))
-        jdbc.execute(requireNotNull(javaClass.getResource("/fixtures/mobile-ledger.sql")).readText())
         val csv = "partner,transaction,item,revision,stage,minor,currency\n" +
             "AIRALO,SYNTH,TEST,1,APPROVED,800,PLN\nAIRALO,SYNTH,TEST,2,PAID,800,PLN\nAIRALO,SYNTH,TEST,3,REVERSED,300,PLN"
         val payload = objectMapper.writeValueAsString(mapOf("csvText" to csv))
@@ -85,6 +84,17 @@ class ProductionOidcSecurityIntegrationTest {
         assertEquals(200, post("$path/preview", payload, admin).statusCode())
         assertEquals("[]", get(path, admin).body())
         repeat(2) { assertEquals(200, post("$path/import", payload, admin).statusCode()) }
+        val correction = objectMapper.writeValueAsString(mapOf(
+            "csvText" to "partner,transaction,item,revision,stage,amount,currency\nAIRALO,SYNTH,TEST,4,REVERSED,100,PLN",
+            "columns" to mapOf("minor" to "amount")))
+        val preview = post("$path/preview", correction, admin)
+        assertEquals(200, preview.statusCode())
+        assertTrue(preview.body().contains("\"netMinor\":400"))
+        assertEquals(403, get("$root/mobile-offers", "user-a-token").statusCode())
+        val status = get("$root/mobile-offers", admin)
+        assertEquals(200, status.statusCode())
+        assertTrue(status.body().contains("dailyLimit"))
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM connect_audit_log WHERE provider_id='mobile' AND event_type='statement_import'", Int::class.java))
         val summary = get(path, admin)
         assertEquals(200, summary.statusCode())
         assertFalse(summary.body().contains("SYNTH"))

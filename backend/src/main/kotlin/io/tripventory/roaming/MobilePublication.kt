@@ -28,7 +28,7 @@ class MobilePublication(
             channel.lock().use {
                 val previous = read(current)
                 val candidate = when (action) {
-                    "publish" -> csv.also { catalogue.preview(it) }
+                    "publish" -> csv.also { require(catalogue.preview(it).getValue("stagingBlocked") == 0) }
                     "rollback" -> {
                         require(Files.isRegularFile(backup))
                         read(backup).also { if (it.isNotEmpty()) catalogue.preview(it) }

@@ -22,8 +22,6 @@ import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.shared.connect.*
 import io.tripventory.shared.countryprofile.ChecklistItemDto
 import io.tripventory.shared.offline.OfflineReadCache
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.builtins.serializer
 import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
@@ -130,7 +128,7 @@ internal fun MobileDataCard(
     state: MobileState,
     directory: TravellerDirectory,
     item: ChecklistItemDto? = null,
-    zone: TimeZone = TimeZone.currentSystemDefault(),
+    zone: String,
     toggle: ((String, Boolean) -> Unit)? = null,
     itinerary: List<MobileLeg> = emptyList(),
     landed: LocalDate? = null,
@@ -138,12 +136,13 @@ internal fun MobileDataCard(
     val strings = LocalUiStrings.current
     val uri = LocalUriHandler.current
     var open by remember(state) { mutableStateOf(false) }
-    val today by produceState(Clock.System.now().toLocalDateTime(zone).date, zone) {
+    val date by produceState(Clock.System.now().mobileDay(zone), zone) {
         while (true) {
-            value = Clock.System.now().toLocalDateTime(zone).date
+            value = Clock.System.now().mobileDay(zone)
             delay(60_000)
         }
     }
+    val today = date ?: return
     val pageFocus = androidx.compose.ui.platform.LocalFocusManager.current
     val initial = itinerary.firstOrNull()
     val visit = state.visit(mapKey, today, item?.completed == true).let { it.copy(day = state.arrival ?: initial?.stop?.localDay ?: landed ?: today) }
@@ -308,9 +307,10 @@ internal fun ArrivalMobileData(
     owner: Any,
 ) {
     val key = stay.countryMapKey
-    val arrivalZone = runCatching { TimeZone.of(flight.actualArrivalZone ?: flight.arrivalZone) }.getOrNull()
-    if (key != null && stay.counted && !flight.dateOnly && arrivalZone != null &&
-        LocalDate.parse(stay.arrivedOn).daysUntil(Clock.System.now().toLocalDateTime(arrivalZone).date) in 0..1
+    val arrivalZone = flight.actualArrivalZone ?: flight.arrivalZone
+    val today = Clock.System.now().mobileDay(arrivalZone) ?: return
+    if (key != null && stay.counted && !flight.dateOnly &&
+        LocalDate.parse(stay.arrivedOn).daysUntil(today) in 0..1
     ) {
         val api = LocalTripSources.current?.api
         val mobile = remember(owner, cache, flight, key, api) { MobileState(cache, api) }

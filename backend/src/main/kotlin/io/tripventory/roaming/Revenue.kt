@@ -28,6 +28,7 @@ object Revenue {
         val header = rows.first().values
         require(header.size == header.distinct().size)
         val keys = listOf("partner", "transaction", "item", "revision", "stage", "minor", "currency")
+        require(keys.containsAll(columns.keys) && columns.values.none(String::isBlank))
         val mapped = keys.map { columns[it] ?: it }
         require(mapped.distinct().size == keys.size && mapped.toSet() == header.toSet())
         return rows.drop(1).map { row ->

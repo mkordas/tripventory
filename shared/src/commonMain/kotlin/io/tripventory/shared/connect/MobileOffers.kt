@@ -3,6 +3,9 @@ package io.tripventory.shared.connect
 import kotlinx.serialization.Serializable
 import kotlinx.datetime.LocalDate
 
+@Serializable
+data class PlnEstimate(val minor: Long, val date: String, val provider: String, val until: Long)
+
 /** Only approved, first-use, single-pool products. Deadlines are exclusive UTC epoch seconds. */
 @Serializable
 data class MobileOffer(
@@ -20,12 +23,15 @@ data class MobileOffer(
     val linkUntil: Long,
     val coverageUntil: Long,
     val availableUntil: Long,
+    val repeatable: Boolean = false,
+    val estimate: PlnEstimate? = null,
 ) {
     val id get() = "$partner/$sku"
 
     fun current(now: Long): MobileOffer? = when {
         now >= minOf(linkUntil, coverageUntil, availableUntil) -> null
-        now >= priceUntil -> copy(priceMinor = null, currency = null, decimals = null)
+        now >= priceUntil -> copy(priceMinor = null, currency = null, decimals = null, estimate = null)
+        estimate != null && now >= estimate.until -> copy(estimate = null)
         else -> this
     }
 
@@ -33,7 +39,7 @@ data class MobileOffer(
         val offer = current(now) ?: return null
         if (gb == null || days == null || gb !in 1..1000 || days !in 1..365) return null
         return Plan(id, destinations, gb * 1000, days * 24, offer.priceMinor, offer.currency ?: "XXX",
-            priceUntil, coverageUntil, linkUntil, availableUntil, hotspot == true, approved = true)
+            priceUntil, coverageUntil, linkUntil, availableUntil, hotspot == true, approved = true, repeatable = repeatable, estimate = offer.estimate)
     }
 }
 

@@ -32,7 +32,28 @@ These are classifications, with 49 cross-border membership or territory determin
 
 ## Partner controls and costs
 
-The automated HTTP adapters remain unregistered and default to denying reservations. Zero scheduled supplier calls, zero retries and zero authorizations give zero supplier calls and zero supplier cost. There is no distributed production meter. Airalo reads at most 50 pages per adapter invocation. MobiMatter accepts available new eSIM products. Both yield hints only. No order endpoint, attribution pixel or automatic checkout is used.
+No supplier calls or paid spend are enabled by default. Rendering, manual refresh, changing SIM, route optimization and click verification use no supplier API. Statement imports are manual and have a separate zero network budget.
+
+### Optional catalogue staging
+
+Use backend environment variables on every production replica. The local and geonames-import profiles have no scheduler. Keep the following defaults until the programme confirms free page calls and permission to store availability hints. Never put a real secret into a manifest, test or client.
+
+| Variable suffix after `TRIPVENTORY_MOBILE_AIRALO_` or `TRIPVENTORY_MOBILE_MOBIMATTER_` | Default | Authorized example |
+| --- | --- | --- |
+| `AUTHORIZED` | false | true only with written permission |
+| `FREE` | 0 | 4 free requests per UTC day for Airalo, 2 for MobiMatter |
+| `KEY` | empty | secret manager reference to Airalo bearer token or MobiMatter API key |
+| `MERCHANT` | empty | MobiMatter merchant ID only |
+| `PAGES` | empty | Airalo 2, maximum 50 and no more than FREE. MobiMatter uses one response |
+| `TIMEOUT` | 10 | 1–15 seconds per page |
+| `STAGED` | false | true to require a recent matched SKU as well as manual approval |
+| `HINTS` | empty | `TEST=BQ,OTHER=NL\|PL` in sorted code order, synthetic only |
+
+Every 15 minutes each deployment checks for due work. PostgreSQL admits one lease per partner per 12 h. Each page reserves against the shared UTC budget before I/O, including failed requests. No immediate retries or token acquisition. Three consecutive failures open the circuit with delayed probes. Backoff starts at 12 h and rises to 96 h with jitter and Retry-After. A failed fetch preserves the previous complete stage. Each response is limited to 4,000,000 bytes. Monitor `sources` at the authenticated status endpoint for FAILED, OPEN, a stale RUNNING lease, no recent success or calls reaching the daily limit. Rotate credentials separately. Stop fetching by setting AUTHORIZED=false on all replicas. Use Stop all offers first for an immediate retail shutdown.
+
+In the example, 2 runs × 2 Airalo pages × 1 market × 0 PLN = 0 PLN, capped at 4 reservations per UTC day. MobiMatter has 2 runs × 1 page × 1 market × 0 PLN = 0 PLN, capped at 2. Both caps default to zero. The server does not buy calls or verify billing terms. The local integration test simulates 1 success and 1 throttled response for each programme and races the final free reservation across replicas.
+
+The stage contains only SKU and country hints. With STAGED=true a missing SKU, changed hint or stage older than 24 h prevents listing and click verification. Check stagingBlocked before publication. A hint can never prove island coverage. Availability and rate data still require a separately approved import. No affiliate traffic, order endpoint or tracking pixel is used by staging.
 
 ### Publish a manually approved catalogue
 
@@ -83,7 +104,7 @@ The protected page is `GET /api/v1/admin/reference/mobile`. Use the existing cat
 
 With management enabled, mount a dedicated private directory for the writer. All readers must see the same atomically replaced file. Set permissions so the file created by the writer can be read by those replicas. Use `POST /api/v1/admin/reference/mobile-offers/update` and a JSON object. Use `{"action":"publish","csvText":"..."}` after preview. Use `{"action":"disable","key":"SABA"}` to remove even regional products for that island or specify an exact product, channel or partner. Use `{"action":"stop"}` for all products. The empty file state is STOPPED. Other replicas see the change on the next scheduled check and recheck before opening a link. The previous valid file, including an explicit empty stop, is saved as `.previous`. Before using `{"action":"rollback"}`, independently verify that all restored products remain permitted. A rollback can restore a previously disabled island. The same row and URL approvals apply. A revoked contractual approval must also be removed from the independently maintained configuration.
 
-At zero traffic an enabled replica reads up to 1,000,001 bytes at startup and once per 60 seconds after completion, at most 1,440 scheduled reads per day. Each verification adds at most 1,000,001 bytes. A normal list request reads memory. Test coverage includes 10,000 list calls and a second reader observing a revocation. No cap on the number of incoming verification requests is claimed. The supplier-call budget is zero for each partner in this build.
+At zero traffic an enabled replica reads up to 1,000,001 bytes at startup and once per 60 seconds after completion, at most 1,440 scheduled reads per day. Each verification adds at most 1,000,001 bytes. A normal list reads the manifest from memory. Staged products add one SQL query per required partner. Non-PLN prices add two batched local cache queries for both FX directions. Test coverage includes 10,000 list calls and a second reader observing a revocation. No cap on the number of incoming verification requests is claimed. The default supplier-call budget is zero for each partner.
 
 On the country card select a Polish SIM, confirm eSIM compatibility and request a comparison. The app asks the existing backend for all approved offers for the channel. Data requirements, line choice, itinerary and dates stay on the device. Filters operate on the in-memory result. Click only an approved sandbox destination during testing. The existing checklist records readiness independently of clicks. Automated supplier publication and attribution remain unavailable.
 
@@ -99,9 +120,13 @@ AIRALO,SYNTH,TEST,2,PAID,800,PLN
 AIRALO,SYNTH,TEST,3,REVERSED,300,PLN
 ```
 
-Submit full histories. PENDING and APPROVED set amounts. REJECTED closes a pending amount. PAID and REVERSED are positive deltas. A duplicate revision with different content invalidates the batch. The fixture yields 500 minor units net and 800 paid. Outstanding is −300. The preview groups by partner and currency and writes nothing. Import normalized events through `POST /api/v1/admin/reference/affiliate-revenue/import` with the same body. The summary is `GET /api/v1/admin/reference/affiliate-revenue`. The transaction uses a PostgreSQL advisory lock and rejects conflicting revisions. Import the approval before a separate reversal file. Only opaque nonpersonal statement keys are permitted. There is no subID attribution or cohort denominator.
+Submit a full history or append revisions to earlier imports. Preview includes previously saved events and does not commit them. Changing the CSV or mapping requires another preview. Filter the summary by partner or currency and export aggregate minor units only. PENDING and APPROVED set amounts. REJECTED closes a pending amount. PAID and REVERSED are positive deltas. A duplicate revision with different content invalidates the batch. The fixture yields 500 minor units net and 800 paid. Outstanding is −300. The preview groups by partner and currency and writes nothing. Import normalized events through `POST /api/v1/admin/reference/affiliate-revenue/import` with the same body. The summary is `GET /api/v1/admin/reference/affiliate-revenue`. The transaction uses a PostgreSQL advisory lock and rejects conflicting revisions. Import the approval before a separate reversal file. Only opaque nonpersonal statement keys are permitted. There is no subID attribution or cohort denominator.
 
-The schema is exercised by the isolated test fixture `backend/src/test/resources/fixtures/mobile-ledger.sql`. No Flyway version was assigned. Production summary and import report HTTP 503 until an approved migration is present. Do not install the fixture in production. The test uses separate connections and concurrent writers. It does not restart the whole server.
+Spring Flyway installs `backend/src/main/resources/db/migration/V20270101__mobile_commissions_and_staging.sql` under the approved date exception. Keep out-of-order migrations enabled for later ticket-numbered versions. Run the normal backend deployment on staging first. Check flyway_schema_history for version 20270101 and success, then confirm the protected summary responds and a repeated import does not change totals. Roll back application code without dropping the ledger. Import and catalogue change audit entries in connect_audit_log contain action, outcome and request correlation only. They contain no CSV or statement identifiers.
+
+The test suite migrates an isolated PostGIS database, validates a second migration run, races duplicate imports, reads committed balances from two independent JVMs and checks protected Spring endpoints separately. This does not restart the complete web application.
+
+Only allow multiple purchases when the contract expressly permits them. Add the independently approved row digest to `TRIPVENTORY_MOBILE_REPEATABLE` as a comma-separated list. Approval remains mandatory. Each purchase is shown against its own stops. The comparison uses cached PLN reference rates retrieved in the last 12 h, with publication dates within four calendar days. Mixed currencies require a single publication date and complete quotes for eligible priced offers. Prices in the original currency remain visible. Missing or expired quotes leave parallel choices. No live FX lookup occurs here.
 
 ## Verification
 

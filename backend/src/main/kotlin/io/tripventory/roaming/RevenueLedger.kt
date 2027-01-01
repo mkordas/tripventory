@@ -34,7 +34,10 @@ internal class RevenueLedger(private val jdbc: JdbcTemplate) {
         return summary()
     }
 
-    fun summary(): List<RevenuePreview> {
+    fun preview(csv: String, columns: Map<String, String>): List<RevenuePreview> =
+        summary(Revenue.parse(csv, columns))
+
+    fun summary(additions: List<Revenue.Event> = emptyList()): List<RevenuePreview> {
         requireSchema()
         return Revenue.summarize(jdbc.query(
             "SELECT partner, transaction_key, item_key, revision, stage, minor, currency FROM mobile_commission_event",
@@ -42,6 +45,6 @@ internal class RevenueLedger(private val jdbc: JdbcTemplate) {
                 Revenue.Event(Revenue.Line(Partner.valueOf(rs.getString(1)), rs.getString(2), rs.getString(3)),
                     rs.getLong(4), Stage.valueOf(rs.getString(5)), rs.getLong(6), rs.getString(7))
             },
-        ))
+        ).plus(additions).distinct())
     }
 }

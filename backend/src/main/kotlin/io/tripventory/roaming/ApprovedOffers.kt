@@ -35,6 +35,7 @@ internal object ApprovedOffers {
     fun parse(
         csv: String, canonical: Set<String>, approvedHosts: Set<String>, priceRights: Set<String>,
         parameters: Set<String>, approvedDestinations: Set<String>, approvedRows: Set<String>,
+        repeatPins: Set<String> = emptySet(),
     ): List<OfferRow> {
         require(csv.length in 1..1_000_000)
         val rows = Rfc4180Parser.parse(csv.removePrefix("\uFEFF"))
@@ -70,7 +71,8 @@ internal object ApprovedOffers {
             require("$scope/$sku=$fingerprint" in approvedDestinations)
             // Pin all sixteen bytestrings independently of the incoming file, including
             // every evidence ID, the commercial terms and all four UTC deadlines.
-            require(rowPin(fields) in approvedRows)
+            val pin = rowPin(fields)
+            require(pin in approvedRows)
             val gb = fields[7].takeIf(String::isNotEmpty)?.toInt()
             val days = fields[8].takeIf(String::isNotEmpty)?.toInt()
             require((gb == null && days == null) || (gb != null && days != null && gb in 1..1000 && days in 1..365))
@@ -84,7 +86,7 @@ internal object ApprovedOffers {
             fun deadline(i: Int) = Instant.parse(fields[i]).epochSecond
             OfferRow(channel, MobileOffer(partner.name, sku, keys.toSet(), raw, gb, days, hotspot,
                 price.takeIf { publish }, unit?.currencyCode?.takeIf { publish }, unit?.defaultFractionDigits?.takeIf { publish },
-                if (price == null) 0 else deadline(12), deadline(13), deadline(14), deadline(15)))
+                if (price == null) 0 else deadline(12), deadline(13), deadline(14), deadline(15), repeatable = pin in repeatPins))
         }
     }
 }
@@ -100,11 +102,14 @@ class MobileCatalogue(
     @Value("\${tripventory.mobile.enabled:false}") private val enabled: Boolean,
     @Value("\${tripventory.mobile.block:}") block: String,
     @Value("\${tripventory.mobile.approvals:}") approvals: String,
+    @Value("\${tripventory.mobile.repeatable:}") repeats: String = "",
+    private val sync: CatalogueSync? = null,
 ) {
     private val approvedRows = approvals.split(',').toSet()
+    private val repeatable = repeats.split(',').toSet()
     private val denied = block.split(',').map(String::trim).toSet()
     private fun parse(csv: String) = ApprovedOffers.parse(csv, countries.byMapKey.keys, hosts.split(',').toSet(),
-        prices.split(',').toSet(), parameters.split(',').toSet(), destinations.split(',').toSet(), approvedRows)
+        prices.split(',').toSet(), parameters.split(',').toSet(), destinations.split(',').toSet(), approvedRows, repeatable)
 
     internal fun without(csv: String, key: String): String {
         val rows = parse(csv)
@@ -127,6 +132,7 @@ class MobileCatalogue(
         val before = manifest.rows.associateBy { it.channel to it.offer.id }
         val after = candidate.associateBy { it.channel to it.offer.id }
         return mapOf(
+            "stagingBlocked" to (candidate.size - (sync?.permitted(candidate.map { it.offer })?.size ?: candidate.size)),
             "added" to (after.keys - before.keys).size,
             "removed" to (before.keys - after.keys).size,
             "changed" to after.count { (key, row) -> key in before && row != before[key] },
@@ -168,6 +174,21 @@ class MobileCatalogue(
         val snapshot = manifest
         return buildMap {
             put("state", snapshot.state)
+            val allowed = snapshot.rows.map { it.offer }.let { sync?.permitted(it) ?: it }.map { it.id }.toSet()
+            put("issues", snapshot.rows.mapNotNull { (channel, offer) ->
+                val reason = when {
+                    listOf("PL", channel, offer.partner, offer.id).any { it in denied } ||
+                        offer.destinations.any(denied::contains) -> "BLOCKED"
+                    now >= offer.linkUntil -> "LINK_EXPIRED"
+                    now >= offer.availableUntil -> "UNAVAILABLE"
+                    now >= offer.coverageUntil -> "COVERAGE_EXPIRED"
+                    offer.id !in allowed -> "STAGING_MISSING_OR_CHANGED"
+                    offer.priceMinor == null -> "LINK_ONLY"
+                    now >= offer.priceUntil -> "PRICE_EXPIRED"
+                    else -> return@mapNotNull null
+                }
+                mapOf("product" to offer.id, "channel" to channel, "reason" to reason)
+            })
             snapshot.checked?.let { put("lastCheckEpochSeconds", it) }
             put("channels", listOf("ANDROID", "IOS", "WEB").associateWith { channel ->
                 snapshot.visible(channel, now).groupBy { it.partner }.mapValues { (_, offers) ->
@@ -186,15 +207,18 @@ class MobileCatalogue(
         rows.filter { row ->
             row.channel == channel && "PL" !in denied && channel !in denied && row.offer.partner !in denied &&
                 row.offer.id !in denied && row.offer.destinations.none(denied::contains)
-        }.mapNotNull { it.offer.current(now) }
+        }.mapNotNull { it.offer.current(now) }.let { sync?.permitted(it) ?: it }
 }
 
 @RestController
-class MobileOffersController(private val catalogue: MobileCatalogue) {
+class MobileOffersController(
+    private val catalogue: MobileCatalogue,
+    private val fx: io.tripventory.countryprofile.FrankfurterFxRateProvider,
+) {
     @GetMapping("/api/v1/countries/mobile-offers")
     fun list(@RequestParam channel: String, @RequestParam(defaultValue = "false") verify: Boolean): ResponseEntity<List<MobileOffer>> {
         val now = Instant.now().epochSecond
         val rows = if (verify) catalogue.verify(channel, now) else catalogue.list(channel, now)
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(rows)
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(fx.withCachedEstimates(rows, Instant.ofEpochSecond(now)))
     }
 }

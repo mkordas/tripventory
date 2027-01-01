@@ -426,8 +426,8 @@ internal fun CountryEssentialsSection(
         val localZone = directory.countries.find { it.key == profile.mapKey }?.zone
         MobileDataCard(
             profile.mapKey, profile.name, selectedMobile, directory,
-            itinerary = legs, zone = runCatching { kotlinx.datetime.TimeZone.of(localZone.orEmpty()) }
-                .getOrDefault(kotlinx.datetime.TimeZone.currentSystemDefault()),
+            itinerary = legs, zone = legs.firstOrNull()?.flight?.let { it.actualArrivalZone ?: it.arrivalZone }
+                ?: localZone ?: io.tripventory.compose.platformTimeZoneId(),
             item = profile.checklist.find { it.key == "mobile-data" }, toggle = onToggleChecklist,
         )
 

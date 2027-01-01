@@ -11,11 +11,24 @@ textarea{width:100%;font:14px monospace}button{cursor:pointer;background:#b6c7ff
 button:disabled{opacity:.48;cursor:default}button.danger{background:#ffcbad}
 table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:.65rem;border-bottom:1px solid #35415a}th:first-child,td:first-child{text-align:left}
 output,pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#8ce0c4}
+@media(max-width:980px){
+  body{margin:1rem auto}h1{font-size:1.55rem}
+  table,tbody,tr{display:block}tr:first-child{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  td,td:first-child{display:flex;justify-content:space-between;gap:.5rem;padding:.25rem 0;flex-wrap:wrap}
+  td:before{content:attr(data-label);color:#becbea}
+  td:first-child,td:nth-child(6){font-weight:700;color:#8ce0c4}
+  td:first-child{margin-top:.7rem}
+  td:nth-child(2){display:none}
+}
 </style>
 <main>
 <small>Tripventory / Reference data</small><h1>Affiliate Revenue</h1>
 <p>Statement amounts by programme and currency. Revenue remains unattributed without a verified click reference.</p>
-<section><h2>Settlement</h2><div id="ledger" aria-live="polite">Loading…</div>
+<section><h2>Settlement</h2>
+<details><summary>Filter and export</summary>
+<label>Partner <select id="partner"><option value="">All</option><option>AIRALO</option><option>MOBIMATTER</option></select></label>
+<label>Currency <input id="currency" size="4" maxlength="3" placeholder="PLN"></label>
+<button id="export" disabled>Export totals CSV</button></details><div id="ledger" aria-live="polite">Loading…</div>
 <button id="reload">Refresh</button></section>
 <section><h2>Offer publication</h2><pre id="status"></pre>
 <label>Product, partner, channel or territory <input id="block" placeholder="AIRALO/TEST"></label>
@@ -24,6 +37,9 @@ output,pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#8ce0
 <button id="rollback">Restore previous version</button></section>
 <section><h2>Review import</h2>
 <label>Source <select id="kind"><option value="affiliate-revenue">Commission statement</option><option value="mobile-offers">Approved catalogue</option></select></label>
+<details id="mapping"><summary>Statement column mapping</summary>
+<p>Enter the source header for each renamed field. Leave unchanged names blank.</p>
+<div id="fields"></div></details>
 <p>Paste normalized CSV. Preview the exact version before saving.</p>
 <textarea id="csv" rows="7" aria-label="CSV" autocomplete="off" spellcheck="false"></textarea>
 <button id="preview">Preview</button><button id="commit" disabled>Confirm import</button>
@@ -40,15 +56,17 @@ async function request(path, data) {
 function render(rows) {
   if (!rows.length) return 'No statements imported'
   const table = document.createElement('table')
+  const labels = ['Partner','Unit','Pending','Approved','Reversed','Net','Paid','Outstanding']
   function row(values,tag) {
     const tr = table.insertRow()
     for (const value of values) {
       const cell = document.createElement(tag)
+      cell.dataset.label = labels[tr.cells.length]
       cell.textContent = value
       tr.append(cell)
     }
   }
-  row(['Partner','Unit','Pending','Approved','Reversed','Net','Paid','Outstanding'],'th')
+  row(labels,'th')
   for (const r of rows) {
     const fmt = new Intl.NumberFormat('en',{style:'currency',currency:r.currency})
     const scale = 10 ** fmt.resolvedOptions().maximumFractionDigits
@@ -57,13 +75,57 @@ function render(rows) {
   }
   return table
 }
+let totals = []
+function filtered() {
+  const code = el('currency').value.trim().toUpperCase()
+  return totals.filter(r=>(!el('partner').value || r.partner===el('partner').value) && (!code || r.currency===code))
+}
+function showTotals() {
+  const rows = filtered()
+  el('export').disabled = !rows.length
+  el('ledger').replaceChildren(!rows.length && totals.length ? 'No matching statements' : render(rows))
+}
+el('partner').onchange = el('currency').oninput = showTotals
+el('export').onclick = () => {
+  const keys = ['partner','currency','pendingMinor','approvedMinor','reversedMinor','netMinor','paidMinor','outstandingMinor']
+  const rows = filtered().map(r => keys.map(k=>r[k]))
+  if (!rows.every(([partner,unit,...amounts]) => ['AIRALO','MOBIMATTER'].includes(partner) &&
+      /^[A-Z]{3}$/.test(unit) && amounts.every(Number.isSafeInteger))) {
+    el('result').textContent='Export unavailable for these amounts'
+    return
+  }
+  const link = document.createElement('a')
+  link.download = 'revenue-totals.csv'
+  link.href = URL.createObjectURL(new Blob([[keys,...rows].map(r=>r.join(',')).join('\r\n')], {type:'text/csv'}))
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+let refreshId = 0
 function refresh() {
-  request('affiliate-revenue').then(rows=>el('ledger').replaceChildren(render(rows))).catch(e=>el('ledger').textContent=e.message)
+  const id = ++refreshId
+  totals = []
+  el('export').disabled = true
+  request('affiliate-revenue').then(rows=>{if(id===refreshId){totals=rows;showTotals()}}).catch(e=>{if(id===refreshId)el('ledger').textContent=e.message})
   request('mobile-offers').then(data=>el('status').textContent=JSON.stringify(data,null,2)).catch(e=>el('status').textContent=e.message)
 }
 let version = 0
 function invalidate() { version++; el('commit').disabled=true }
-el('csv').oninput = el('kind').onchange = invalidate
+const fields = ['partner','transaction','item','revision','stage','minor','currency']
+for (const name of fields) {
+  const label = document.createElement('label')
+  const input = document.createElement('input')
+  input.id = 'column-' + name
+  input.placeholder = name
+  input.oninput = invalidate
+  label.append(name + ' ', input)
+  label.style.display = 'block'
+  el('fields').append(label)
+}
+el('csv').oninput = invalidate
+el('kind').onchange = () => {
+  invalidate()
+  el('mapping').hidden = el('kind').value !== 'affiliate-revenue'
+}
 async function run(action) {
   const kind = el('kind').value
   const csvText = el('csv').value
@@ -73,11 +135,14 @@ async function run(action) {
   const current = version
   try {
     const preview = action === 'preview'
-    const response = preview ? await request(kind+'/preview',{csvText}) :
-      action==='import' && kind==='affiliate-revenue' ? await request(kind+'/import',{csvText}) :
+    const columns = Object.fromEntries(fields.map(name => [name, el('column-' + name).value]).filter(pair=>pair[1]))
+    const payload = kind === 'affiliate-revenue' ? {csvText,columns} : {csvText}
+    const response = preview ? await request(kind+'/preview',payload) :
+      action==='import' && kind==='affiliate-revenue' ? await request(kind+'/import',payload) :
       await request('mobile-offers/update',{action:action==='import'?'publish':action,key,csvText:action==='import'?csvText:''})
     if (current===version) {
-      el('result').textContent=JSON.stringify(response,null,2)
+      if (Array.isArray(response)) el('result').replaceChildren(render(response))
+      else el('result').textContent=JSON.stringify(response,null,2)
       el('commit').disabled=!preview
     }
     if (!preview) refresh()

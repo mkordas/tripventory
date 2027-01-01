@@ -17,4 +17,33 @@ class MobileOffersTest {
         assertEquals(2, compare(0, offer.copy(hotspot = null)).gaps.size)
         assertEquals(2, compare(0, offer.copy(gb = null, days = null)).gaps.size)
     }
+
+    @Test fun estimatesExpireSeparatelyAndOriginalCurrenciesRemainAvailable() {
+        val euro = offer.copy(sku = "EUR", currency = "EUR", priceMinor = 1000,
+            estimate = PlnEstimate(4300, "2027-01-01", "TEST", 5))
+        val excluded = offer.copy(sku = "USD", currency = "USD", hotspot = false)
+        assertEquals(4300L, compareMobilePlans(request, listOf(euro, excluded, offer), 0, true, false).totalMinor)
+        for (pair in listOf(listOf(offer, euro), listOf(euro, offer))) {
+            fun pick(t: Long) = compareMobilePlans(request, pair, t, false, false)
+            assertEquals(4300L, pick(4).totalMinor)
+            assertEquals("PLN", pick(4).currency)
+            assertEquals(setOf("EUR","PLN"), (listOf(pick(5)) + pick(5).alternatives).map { it.currency }.toSet())
+        }
+    }
+
+    @Test fun independentDeadlinesAndRepeatPermission() {
+        val plan = offer.copy(priceUntil = 62, linkUntil = 80, availableUntil = 90, coverageUntil = 100)
+        for (time in 59L..61L) assertEquals(plan, plan.current(time))
+        assertNull(plan.current(62)?.priceMinor)
+        assertNull(plan.current(80))
+        val stops = listOf(DataRequest("UGA", 2, 1, 0), DataRequest("UGA", 2, 1, 12 * 24L))
+        fun pick(allowed: Boolean) = compareMobilePlans(stops, listOf(plan.copy(repeatable = allowed)), 0, false, false)
+        assertEquals(1, pick(false).gaps.size)
+        assertEquals(2, pick(true).installations)
+        assertEquals(11800L, pick(true).totalMinor)
+        val repeated = List(97) { DataRequest("UGA", 2, 1, it * 12 * 24L) }
+        val selection = compareMobilePlans(repeated, listOf(plan.copy(repeatable = true)), 0, false, false)
+        assertEquals(97, selection.installations)
+        assertTrue(selection.gaps.isEmpty())
+    }
 }

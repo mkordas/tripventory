@@ -87,7 +87,7 @@ internal fun MobileComparison(
         now = Clock.System.now().epochSeconds
         offers = response.getOrDefault(emptyList())
         while (true) {
-            val deadline = offers.orEmpty().flatMap { listOf(it.priceUntil, it.linkUntil, it.availableUntil, it.coverageUntil) }
+            val deadline = offers.orEmpty().flatMap { listOfNotNull(it.estimate?.until, it.priceUntil, it.linkUntil, it.availableUntil, it.coverageUntil) }
                 .filter { it > now }.minOrNull() ?: break
             delay((deadline - now).coerceAtMost(60) * 1000)
             now = Clock.System.now().epochSeconds
@@ -131,7 +131,10 @@ internal fun MobileComparison(
         }
     }
     val plan = variants[option]
-    val chosen = plan.assignments.filterNotNull().distinct().mapNotNull { id -> active.find { it.id == id } }
+    val purchases = plan.assignments.filterNotNull().distinct().mapNotNull { id ->
+        active.find { it.id == id.substringBefore('#') }?.let { id to it }
+    }
+    val chosen = purchases.map { it.second }
     val gaps = plan.gaps.map { gap ->
         val date = requests.find { it.startHour == gap.start && it.key == gap.key }?.localDay
         (names[gap.key] ?: gap.key) + (date?.let { " · " + strings.date(it.toString()) } ?: "")
@@ -146,27 +149,34 @@ internal fun MobileComparison(
     if (plan.approximate) Text(strings.text("cp.net.approx"))
     val unit = plan.currency
     val total = plan.totalMinor
-    val precision = chosen.firstOrNull()?.decimals
+    val converted = unit == "PLN" && chosen.any { it.currency != unit }
+    val precision = if (converted) 2 else chosen.firstOrNull()?.decimals
     if (unit != null && total != null && precision != null && chosen.size > 1) {
-        Text(strings.text("cp.net.total") + " · " + amount(total, precision, unit, strings.language.code))
+        Text(strings.text("cp.net.total") + " · " + (if (converted) "≈ " else "") + amount(total, precision, unit, strings.language.code))
     }
     val links = if (requests.size == 1 && !hotspot && chosen.isEmpty())
         active.filter { it.gb == null && requests.single().key in it.destinations }.take(3) else emptyList()
     if (chosen.isEmpty() && links.isEmpty()) Text(strings.text("cp.net.none"))
 
     key(snapshot, option) {
-        (chosen + links).forEach { offer ->
+        (purchases + links.map { it.id to it }).forEach { (purchase, offer) ->
             val seller = if (offer.partner == "AIRALO") "Airalo" else "MobiMatter"
-            val covered = plan.stops.filterIndexed { i, _ -> offer in links || plan.assignments[i] == offer.id }
+            val covered = plan.stops.filterIndexed { i, _ -> offer in links || plan.assignments[i] == purchase }
             HorizontalDivider()
             Text(strings.text("cp.net.ad") + " · " + seller, style = MaterialTheme.typography.labelLarge)
-            Text(covered.joinToString(" → ") { names[it.key] ?: it.key })
+            Text(covered.joinToString(" → ") { stop ->
+                val date = if (offer.repeatable) requests.find { it.key == stop.key && it.startHour == stop.start }?.localDay else null
+                (names[stop.key] ?: stop.key) + (date?.let { " · " + strings.date(it.toString()) } ?: "")
+            })
             if (offer.gb != null && offer.days != null) {
                 Text("${offer.gb} GB · ${duration(requireNotNull(offer.days))} · ${strings.text("cp.net.first")}")
                 val price = offer.priceMinor
                 val code = offer.currency
                 val scale = offer.decimals
                 if (price != null && code != null && scale != null) Text(amount(price, scale, code, strings.language.code), style = MaterialTheme.typography.headlineSmall)
+            }
+            offer.estimate?.let { fx ->
+                Text("≈ " + amount(fx.minor, 2, "PLN", strings.language.code) + " · " + fx.provider + " · " + strings.date(fx.date))
             }
             Text(strings.text("cp.net.disclose"), style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.testTag("cp-mobile-disclosure-${offer.partner}"))

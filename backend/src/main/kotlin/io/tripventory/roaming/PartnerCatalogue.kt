@@ -3,6 +3,22 @@ package io.tripventory.roaming
 import kotlinx.serialization.json.*
 import org.springframework.web.client.RestClient
 
+internal class SupplierDelay(val seconds: Long) : RuntimeException()
+
+private fun RestClient.RequestHeadersSpec<*>.page(): String = requireNotNull(exchange { _, response ->
+    if (response.statusCode.value() != 200) {
+        val raw = response.headers.getFirst("Retry-After").orEmpty()
+        val delay = raw.toLongOrNull() ?: runCatching {
+            java.time.ZonedDateTime.parse(raw, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME)
+                .toEpochSecond() - java.time.Instant.now().epochSecond
+        }.getOrDefault(0L)
+        throw SupplierDelay(delay.coerceIn(0, 315360000))
+    }
+    val bytes = response.body.readNBytes(4_000_001)
+    require(bytes.size <= 4_000_000)
+    bytes.decodeToString(throwOnInvalidSequence = true)
+})
+
 enum class Partner { AIRALO, MOBIMATTER }
 
 /** Supplier codes are hints only. Publication requires independent SKU and map-key evidence. */
@@ -21,7 +37,7 @@ class PartnerCatalogue(
         return airaloPages(maxPages) { page ->
             check(reserveFreeCall(Partner.AIRALO))
             requireNotNull(http.get().uri("https://api.partners.airalo.com/v3/packages?per_page=100&page=$page")
-                .headers { it.setBearerAuth(token) }.retrieve().body(String::class.java))
+                .headers { it.setBearerAuth(token) }.page())
         }
     }
 
@@ -29,7 +45,7 @@ class PartnerCatalogue(
         require(apiKey.isNotBlank() && merchant.isNotBlank())
         check(reserveFreeCall(Partner.MOBIMATTER))
         val response = requireNotNull(http.get().uri("https://api.mobimatter.com/mobimatter/api/v2/products")
-            .header("api-key", apiKey).header("MerchantId", merchant).retrieve().body(String::class.java))
+            .header("api-key", apiKey).header("MerchantId", merchant).page())
         val root = Json.parseToJsonElement(response)
         return mobiProducts(if (root is JsonArray) root else root.jsonObject.getValue("result").jsonArray)
     }
