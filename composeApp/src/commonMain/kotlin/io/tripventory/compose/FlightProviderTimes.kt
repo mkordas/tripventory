@@ -43,7 +43,18 @@ internal fun FlightProviderTimes(
         val changes = reading?.changes.orEmpty()
         val now = pulseClock()
         val watched = session?.states?.get(flight.id)
-        val data = times?.takeIf { reading == null || reading.accepts(it) } ?: watched?.reading?.takeIf {
+        val clock = LocalPulseNow.current
+        androidx.compose.runtime.LaunchedEffect(waiting, consent) {
+            if (waiting) {
+                kotlinx.coroutines.delay(60_000L)
+                waiting = false
+                unavailable = session?.get(flight)?.fresh(clock()) != true
+            }
+        }
+        val data = times?.takeIf {
+            if (watched?.preferences?.enabled == true) reading?.accepts(it) == true && reading.detail?.radar == it.radar
+            else reading == null || reading.accepts(it)
+        } ?: watched?.reading?.takeIf {
             !unavailable && reading?.fresh(now) == true && reading.accepts(it)
         }
         val received = (data?.observedAtUtc ?: data?.receivedAtUtc)?.let(::parseInstantMillis)

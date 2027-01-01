@@ -129,7 +129,7 @@ class PulseWorker(
             jdbc.update("""UPDATE pulse_occurrence SET lease_id=NULL,leased_until=NULL,failures=?,due_at=?
                 WHERE occurrence_id=?""", failures, next?.plusSeconds(kotlin.random.Random.nextLong(31))?.let(Timestamp::from),
                 job.occurrence)
-            if (!fresh) return@execute null
+            if (!fresh) return@execute data?.takeIf { it.radarPending }
             val prior = (row["prior"] as? String)?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) }
             val revision = (row["revision"] as Long) + 1
             val oldKey = registrationKey(prior?.registration)?.takeUnless {
@@ -190,7 +190,7 @@ class PulseWorker(
                 WHERE c.occurrence_id=? AND c.revision=?)
                 DELETE FROM pulse_delivery d USING ranked r
                 WHERE r.position>1 AND r.change_id=d.change_id AND r.device_id=d.device_id""", job.occurrence, revision)
-            accepted
+            accepted.project(now.toEpochMilli(), config.retentionHours, true)
         }
 
     private fun enqueue(id: Long, occurrence: UUID, field: String, before: String?) {

@@ -24,9 +24,25 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
         if (state.flightId != flight.id || versions[flight.id] != state.segmentVersion ||
             (states[flight.id]?.revision ?: 0) > state.revision) return
         val prior = states[flight.id]
+        val current = get(flight)
+        val incoming = state.reading
+        if (state.preferences.enabled && incoming != null && current != null &&
+            incoming.assignmentRevision < (current.detail?.assignmentRevision ?: 0)) return
         states[flight.id] = state
-        if (prior?.preferences?.enabled == true && !state.preferences.enabled) byFlight.remove(flight.id)
-        if (state.preferences.enabled) state.reading?.let { record(flight, it) }
+        if (!state.preferences.enabled) {
+            if (prior?.preferences?.enabled == true) byFlight.remove(flight.id)
+        } else if (incoming == null) {
+            if (current?.detail?.segmentVersion == flight.rowVersion) byFlight.remove(flight.id)
+        } else {
+            // A retention projection can remove data without changing the observation clock.
+            val stamp = (incoming.observedAtUtc ?: incoming.receivedAtUtc)?.let(::parseInstantMillis)
+            if (current != null && stamp == current.received && current.detail?.assignmentRevision == incoming.assignmentRevision &&
+                (current.registration != null && incoming.registration == null ||
+                    current.detail?.radar != null && (incoming.radar == null || incoming.radar?.reason == "HISTORY"))) {
+                byFlight.remove(flight.id)
+            }
+            record(flight, incoming)
+        }
     }
 
     private val versions = history.associate { it.id to it.rowVersion }

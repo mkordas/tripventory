@@ -49,7 +49,9 @@ class PulseRadar(
         }
         // One initial automatic lookup and one final check. Swaps still share the lifetime ceiling.
         if (!manual && previous != null && previous.source != "PULSE" && job.departure > now.plusSeconds(5400)) return data.copy(radar = previous)
-        val current = read(job, client, tail, date) ?: return data
+        var abandoned = false
+        val current = read(job, client, tail, date) { abandoned = true }
+            ?: return if (abandoned) FlightDetailTimesDto(radarPending = true) else data
         // The matched provider time may precede the imported departure after a timetable correction.
         val cutoff = minOf(job.departure, data.providerDepartureUtc?.let(Instant::parse) ?: job.departure)
         var result = rotation(current.second, origin, cutoff, current.first)
@@ -62,7 +64,7 @@ class PulseRadar(
         return data.withRotation(result, job.departure, origin, Instant.now(), config.turns)
     }
 
-    private fun read(job: PulseLease, api: AeroDataBoxClient, tail: String, date: LocalDate): Pair<Long, List<RadarLegDto>>? {
+    private fun read(job: PulseLease, api: AeroDataBoxClient, tail: String, date: LocalDate, abandoned: () -> Unit = {}): Pair<Long, List<RadarLegDto>>? {
         val key = "adb:${config.scope}:$tail:$date:both:location"
         val token = UUID.randomUUID()
         // The conflict predicate checks expiry under the row lock, including a concurrent publication.
@@ -86,6 +88,10 @@ class PulseRadar(
                 WHERE cache_key=? AND lease IS NULL AND movements IS NOT NULL AND expires_at>now()""",
                 { rs, _ -> rs.getTimestamp(1).time to pulseJson.decodeFromString<List<RadarLegDto>>(rs.getString(2)) },
                 key).singleOrNull()
+            // A vanished or expired lease is not a negative provider answer. Avoid publishing
+            // a number-only success for five minutes. Leave normal worker backoff in control.
+            if (hit == null && jdbc.queryForObject("""SELECT EXISTS(SELECT 1 FROM pulse_radar_cache
+                WHERE cache_key=? AND lease IS NULL AND expires_at>now())""", Boolean::class.java, key) != true) abandoned()
             count(if (hit == null) "coalesced_or_backoff" else "hit")
             return hit
         }

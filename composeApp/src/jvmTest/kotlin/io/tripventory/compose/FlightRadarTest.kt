@@ -56,6 +56,22 @@ class FlightRadarTest {
         assertEquals(2, missing.routes.size)
     }
 
+    @Test fun serverExpiryWithUnchangedObservationRemovesPrivateProjection() {
+        val flight = SavedFlightOption("test", "ZZ102", "MXP – KRK", "PLANNED")
+        val session = FlightPulseSession(listOf(flight))
+        val data = FlightDetailTimesDto(segmentVersion = flight.rowVersion, registration = "SYN-TH",
+            receivedAtUtc = "2030-01-03T17:34:00Z", assignmentRevision = 3)
+        val state = PulseStateDto(flight.id, flight.rowVersion, revision = 4,
+            preferences = PulsePreferencesDto(enabled = true), reading = data)
+        session.applyState(flight, state)
+        session.record(flight, data.copy(assignmentRevision = 1, registration = "SYN-B", receivedAtUtc = "2030-01-03T17:35:00Z"))
+        assertEquals("SYN-TH", session[flight]?.registration)
+        session.applyState(flight, state.copy(reading = data.copy(registration = null)))
+        assertNull(session[flight]?.registration)
+        session.applyState(flight, state.copy(reading = null))
+        assertNull(session[flight])
+    }
+
     @Test fun openSelectAndCollapse() {
         kotlinx.coroutines.runBlocking { assertTrue(GlobeGeography.ensureLoaded().isNotEmpty()) }
         val report = System.getenv("TRIPVENTORY_RADAR_STILLS")?.let(::File)
@@ -207,6 +223,7 @@ class FlightRadarTest {
                 session.record(flight, data.copy(receivedAtUtc = Instant.fromEpochMilliseconds(now).toString(),
                     radar = data.radar!!.copy(reason = "CONFLICT", inbound = false, active = null)))
                 render("conflict")
+                assertEquals(listOf("radar-own"), selectedRoutes())
                 assertFalse(has("radar-locate"))
                 click("pulse-rotation")
                 assertFalse(expanded)

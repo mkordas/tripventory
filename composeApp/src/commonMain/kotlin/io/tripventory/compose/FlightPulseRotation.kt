@@ -227,7 +227,7 @@ internal fun PulseRotation(
             val recent = allLegs.filter { it.status == "ARRIVED" }
             val visible = recent.take(limit)
             val legs = allLegs.filter { it !in recent || it in visible }
-            var selectedIndex by remember(session, flight.id, data.assignmentRevision, legs.map { listOf(it.number, it.departure, it.from, it.to, it.status) }, inbound?.departure) {
+            var selectedIndex by remember(session, flight.id, data.assignmentRevision, legs.map { listOf(it.number, it.departure, it.from, it.to, it.status) }, inbound?.departure, conflict, radar?.active) {
                 val target = inbound ?: radar?.active?.let { radar.legs.getOrNull(it) }?.takeUnless { conflict }
                 mutableStateOf(legs.indexOfFirst { it == target } + 1)
             }
