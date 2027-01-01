@@ -29,7 +29,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 17 | TV-853 | unesco-cultural/09 | 40 | 40 | 40 | 40 | 7 | [6 new approved, 33 pending](17/approval-G5-01.json) · [Ticket](../../implementation/status/TV-853.md) |
 | 18 | TV-854 | unesco-cultural/10 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-854.md) |
 | 19 | TV-855 | unesco-cultural/11 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-855.md) |
-| 20 | TV-856 | unesco-cultural/12 | 40 | 0 | 0 | 0 | 0 | Pending |
+| 20 | TV-856 | unesco-cultural/12 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-856.md) |
 | 21 | TV-857 | unesco-cultural/13 | 40 | 2 | 2 | 2 | 2 | Pending |
 | 22 | TV-858 | unesco-cultural/14 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 23 | TV-859 | unesco-cultural/15 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -355,3 +355,7 @@ The revised Sarazm icon keeps rear partitions visible. The view of Kuk uses a NA
 - 73 JVM tests passed. The preview resolves 639 keys and opens 87 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv855-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Preserved the approved unesco-1363. Adjusted folded slopes behind Khinalig, the press screw at Plantin-Moretus and the icon-scale vegetation at Hoa Yên. The first blind review mistook Salzburg for Wachau. A new composition separates the patinated dome and twin towers from Hohensalzburg above a two-span bridge. Independent factual and blind reviews passed on that revision. Revalidated the preceding 18 shards and exercised Hội An, Hallstatt, Baku and Brussels on the JVM preview map and detail screens.
+
+## TV-856
+
+Preparing 40 new drawings.
