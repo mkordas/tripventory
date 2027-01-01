@@ -36,7 +36,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 24 | TV-860 | unesco-cultural/16 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-860.md) |
 | 25 | TV-861 | unesco-cultural/17 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-861.md) |
 | 26 | TV-862 | unesco-cultural/18 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-862.md) |
-| 27 | TV-863 | unesco-natural/01 | 38 | 0 | 0 | 0 | 0 | Pending |
+| 27 | TV-863 | unesco-natural/01 | 38 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-863.md) |
 | 28 | TV-864 | unesco-natural/02 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 29 | TV-865 | unesco-natural/03 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 30 | TV-866 | unesco-natural/04 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -434,3 +434,7 @@ Kept the approved Acropolis. Rechecked the forest canopy at Pontcysyllte, the we
 - 73 JVM tests passed. The preview resolves 919 keys and opens 115 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv862-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Lengthened the shafts of the Split peristyle and clarified the Aquileia snail mosaic weave. After a blind miss for Newgrange, enlarged the carved spirals and turf mound, retained both attempts and repeated G1–G4. Verified the previous 25 shards and JVM map and detail captures for Epidauros, Split, Skellig Michael and Assisi.
+
+## TV-863
+
+Preparing 38 new drawings.
