@@ -46,7 +46,7 @@ G5-01 covered 280 new drawings. G5-02 covered 480. The owner requested a single 
 | 34 | TV-873 | unesco-cultural/20 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-873.md) |
 | 35 | TV-874 | unesco-cultural/21 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-874.md) |
 | 36 | TV-875 | unesco-cultural/22 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-875.md) |
-| 37 | TV-876 | unesco-cultural/23 | 39 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-876.md) |
+| 37 | TV-876 | unesco-cultural/23 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-876.md) |
 | 38 | TV-877 | unesco-cultural/24 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 39 | TV-878 | unesco-cultural/25 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 40 | TV-879 | unesco-cultural/26 | 39 | 1 | 1 | 1 | 1 | Pending |
@@ -553,4 +553,11 @@ The revised Kenozero meadow, Ljubljana balusters and braided Rapa channels passe
 
 ## TV-876
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/f13148941095dd6bdeed34723ae10f751c1a1243) adds 39 drawings with 91 source citations. Queued for combined G5 review.
+
+- [app](37/app.png) · [comparison-1](37/comparison-1.png) · [comparison-2](37/comparison-2.png) · [comparison-3](37/comparison-3.png) · [dark-1](37/dark-1.png) · [dark-2](37/dark-2.png) · [dark-3](37/dark-3.png) · [detail](37/detail.png) · [map](37/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/23) cover 39 blind answers. The first reviewer matched 39 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/23/contact-sheet.png) has SHA-256 `f2a4ab2b7b1031d69232794f3e81d215b0a38738419a63da0410977d7850bacb`. The preview uses 46,528 bytes plus a 932-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 1351 keys and opens 159 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv876-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+The diagonal Pueblo Bonito plan separates Chaco from other stepped terraces. The Arslantepe lion and Selimiye minarets take priority over fine archaeological and roof detail. All 39 passed recognition on the first attempt, including the two four-minaret silhouettes. Checked JVM map and place details for Troy, Göbekli Tepe, Hierapolis-Pamukkale and Independence Hall. All 36 preceding shards passed.
