@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1450",
+  "placeSha256": "d39ce2b495e2e0ab4ee4af21a678a3eefc708bca9a369148f8bd98e0b8e559f3",
+  "briefSha256": "abf70c1b6f20eb5f84f79cbbdb8e98d19b65a06d259d2e837a0f44f11fdf8fa4",
+  "author": "Codex /root/coast9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Thimlich_Ohinga_Cultural_Landscape-_Kenya.JPG",
+      "title": "Thimlich Ohinga Cultural Landscape- Kenya.JPG",
+      "author": "Wycondi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Thimlich Ohinga Cultural Landscape- Kenya.JPG — Wycondi, CC BY-SA 3.0",
+      "features": [
+        "curving dry stone enclosure wall",
+        "low lintelled entry",
+        "irregular interlocking stones"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Thimlich_Ohinga",
+      "title": "Thimlich Ohinga (article text)",
+      "author": "Wikipedia contributors",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Thimlich Ohinga (article text) — Wikipedia contributors, CC BY-SA 4.0, https://en.wikipedia.org/wiki/Thimlich_Ohinga",
+      "features": [
+        "irregular interlocking stones"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

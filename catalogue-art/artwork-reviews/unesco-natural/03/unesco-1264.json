@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1264",
+    "svgSha256": "18cbebd11d087edeeee4f2be3d5ae19f0363ba6e2ef16c5bdf164ad53744cb58",
+    "placeSha256": "9e0ed85f86056a86fb47849a8d45e6380d5239e28aeece593f0710dfb6b8534c",
+    "briefSha256": "3ce4fa62c0fe93415f77163d1afe5a288b13388b84527f63828a39bdf01aff9f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3605b67173d126ef2819acbb45eed1167f164af750bd0443273095386d9dc749",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8031746031746032,
+        "nearestArtKey": "unesco-327",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Seongsan Ilchulbong tuff cone with a broad grassy bowl",
+            "notched rim above steep sea cliffs",
+            "surf around the rock base"
+        ],
+        "notes": "A notched oval rim surrounds the grassy crater. Steep ribbed cliffs descend to white surf around the base.",
+        "inputBinding": [
+            "18cbebd11d087edeeee4f2be3d5ae19f0363ba6e2ef16c5bdf164ad53744cb58",
+            "9e0ed85f86056a86fb47849a8d45e6380d5239e28aeece593f0710dfb6b8534c",
+            "3ce4fa62c0fe93415f77163d1afe5a288b13388b84527f63828a39bdf01aff9f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3605b67173d126ef2819acbb45eed1167f164af750bd0443273095386d9dc749",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "massive twisted Jōmon Sugi trunk",
+                    "spoon-billed sandpiper with flattened expanded bill tip",
+                    "compact Amami rabbit with short rounded ears",
+                    "two red-crowned cranes in flight with trailing legs",
+                    "Seongsan Ilchulbong tuff cone with a broad grassy bowl"
+                ],
+                "selectedCandidate": "Seongsan Ilchulbong tuff cone with a broad grassy bowl",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Seongsan Ilchulbong tuff cone with a broad grassy bowl",
+                "inputBinding": [
+                    "18cbebd11d087edeeee4f2be3d5ae19f0363ba6e2ef16c5bdf164ad53744cb58",
+                    "9e0ed85f86056a86fb47849a8d45e6380d5239e28aeece593f0710dfb6b8534c",
+                    "3ce4fa62c0fe93415f77163d1afe5a288b13388b84527f63828a39bdf01aff9f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3605b67173d126ef2819acbb45eed1167f164af750bd0443273095386d9dc749",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "de8ecd5d9e4962a8b3246e5364c0f4fcea14f288aac9a679c03bc09837576e49"
+            }
+        ]
+    }
+}

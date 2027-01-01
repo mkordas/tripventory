@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1593",
+    "svgSha256": "8789f9af0f441c72adc4340bac96461d3c4d1788856d6ca8a82d0f858a507050",
+    "placeSha256": "ba847e2a3e216b762b025257822a417525fa92d99003683c6f06c8ee7b0ee1d8",
+    "briefSha256": "db034b646d32e73d62473a24f74b99bf7c8ea7ec5eb8c28af6c7d4964d920103",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d3befffb9d4df9c7b634cd58366af6f54b296f73be52fc8512fab1225a603145",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7970297029702971,
+        "nearestArtKey": "unesco-1716",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "keyhole mound with broad squared toe and round rear",
+            "wooded banks around an inner moat",
+            "low urban horizon"
+        ],
+        "notes": "A rounded rear narrows before widening into the squared toe of the keyhole mound. Green banks border the moat below a low band of city blocks.",
+        "inputBinding": [
+            "8789f9af0f441c72adc4340bac96461d3c4d1788856d6ca8a82d0f858a507050",
+            "ba847e2a3e216b762b025257822a417525fa92d99003683c6f06c8ee7b0ee1d8",
+            "db034b646d32e73d62473a24f74b99bf7c8ea7ec5eb8c28af6c7d4964d920103",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d3befffb9d4df9c7b634cd58366af6f54b296f73be52fc8512fab1225a603145",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two immense swept roofs over a broad timber hall",
+                    "five flared pagoda roofs tapering to a slim finial",
+                    "repeating vermilion torii gates",
+                    "short round red posts in receding rows",
+                    "keyhole mound with broad squared toe and round rear"
+                ],
+                "selectedCandidate": "keyhole mound with broad squared toe and round rear",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "keyhole mound with broad squared toe and round rear",
+                "inputBinding": [
+                    "8789f9af0f441c72adc4340bac96461d3c4d1788856d6ca8a82d0f858a507050",
+                    "ba847e2a3e216b762b025257822a417525fa92d99003683c6f06c8ee7b0ee1d8",
+                    "db034b646d32e73d62473a24f74b99bf7c8ea7ec5eb8c28af6c7d4964d920103",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d3befffb9d4df9c7b634cd58366af6f54b296f73be52fc8512fab1225a603145",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6751305dc3cdcc1ea04574a7da0004777ccf18fd26198ba984a1d391662de1f2"
+            }
+        ]
+    }
+}

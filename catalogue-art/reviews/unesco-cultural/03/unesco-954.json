@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-954",
+  "placeSha256": "654eba035fb0fb648016e98873109e8b4ebd790051ce62e3c257f62d2b81912d",
+  "briefSha256": "bdc908c3d384e94b9d469afaf67338ae7531ba9ac0759285bd3f6570065731a3",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Katharinenkloster_Sinai_BW_2.jpg",
+      "title": "Katharinenkloster Sinai BW 2.jpg",
+      "author": "Berthold Werner",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Katharinenkloster Sinai BW 2.jpg — Berthold Werner, CC BY-SA 3.0",
+      "features": [
+        "high buttressed enclosure wall",
+        "tiled roofs and small bell tower",
+        "bare craggy mountain"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Saint_Catherine_Sinai.jpg",
+      "title": "Saint Catherine Sinai.jpg",
+      "author": "Joonas Plaan",
+      "licence": "CC BY 2.0",
+      "attribution": "Saint Catherine Sinai.jpg — Joonas Plaan, CC BY 2.0",
+      "features": [
+        "high buttressed enclosure wall",
+        "tiled roofs and small bell tower",
+        "bare craggy mountain"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

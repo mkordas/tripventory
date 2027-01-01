@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-601",
+  "placeSha256": "b937b8b8c5c1a217a6a5207e5ebcfbf457f29efc0ae61bb1f8a4af896b1d97b6",
+  "briefSha256": "60d3d3b8f8627506542ed85c6982f928b2b59760808ecc52119a2f3c334ff863",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ReimsCathedral0116.jpg",
+      "title": "ReimsCathedral0116.jpg",
+      "author": "G. Garitan and MathKnight",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "ReimsCathedral0116.jpg — G. Garitan and MathKnight, CC BY-SA 4.0",
+      "features": [
+        "matching openwork towers with blunt tops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Reims_au_dessus_de_la_rosace.jpg",
+      "title": "Reims au dessus de la rosace.jpg",
+      "author": "Peter Huyghe",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Reims au dessus de la rosace.jpg — Peter Huyghe, CC BY-SA 3.0",
+      "features": [
+        "great central rose with flanking lancets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:FR-51-Reims4.JPG",
+      "title": "FR-51-Reims4.JPG",
+      "author": "Szeder László",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "FR-51-Reims4.JPG — Szeder László, CC BY-SA 4.0",
+      "features": [
+        "three deeply gabled portals"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

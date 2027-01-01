@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-613",
+    "svgSha256": "9bc35637af9328109802d4fdef99edea2b028f83d20ebc6e2964215868addc2c",
+    "placeSha256": "917980aa3bcf583264496955721548d86de2a75301664b06acdf3ded297ab84d",
+    "briefSha256": "51adb07246861d4862786b2005668757a47d9381a8c909632797591641d938ea",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7ec58081b62e9c70ad7f42c02b74933044c20eee95971ce90e08d46944ee6cb3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.816414686825054,
+        "nearestArtKey": "unesco-830",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low foundation walls around a chain of rooms",
+            "green grass within the foundations",
+            "overhanging tree canopy"
+        ],
+        "notes": "Low broken walls divide successive grass-filled rooms beneath a canopy extending from the left over the foundations.",
+        "inputBinding": [
+            "9bc35637af9328109802d4fdef99edea2b028f83d20ebc6e2964215868addc2c",
+            "917980aa3bcf583264496955721548d86de2a75301664b06acdf3ded297ab84d",
+            "51adb07246861d4862786b2005668757a47d9381a8c909632797591641d938ea",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7ec58081b62e9c70ad7f42c02b74933044c20eee95971ce90e08d46944ee6cb3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Joya de Cerén Archaeological Site",
+                    "Maya Site of Copan",
+                    "Archaeological Park and Ruins of Quirigua",
+                    "León Cathedral",
+                    "Ruins of León Viejo"
+                ],
+                "selectedCandidate": "Ruins of León Viejo",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Ruins of León Viejo",
+                "inputBinding": [
+                    "9bc35637af9328109802d4fdef99edea2b028f83d20ebc6e2964215868addc2c",
+                    "917980aa3bcf583264496955721548d86de2a75301664b06acdf3ded297ab84d",
+                    "51adb07246861d4862786b2005668757a47d9381a8c909632797591641d938ea",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7ec58081b62e9c70ad7f42c02b74933044c20eee95971ce90e08d46944ee6cb3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8fdc096d0c7f08d0aa6d3ee6d2231064c86573132dc20f8e142c72fab2aa2ea2"
+            }
+        ]
+    }
+}

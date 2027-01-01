@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-181",
+    "svgSha256": "1dab57a8ef6beffe89b35532941a9722a8feb54b37a8b9b960ab05ea3e364c83",
+    "placeSha256": "5d02dbd6ac373c3fec01213010dcffd3d5d6d9ceb5cd8166f64fb1f3e5d49b73",
+    "briefSha256": "48a9eae7d57d4ab51ddb643ec812a63eb5eefb4c929953f52155587ea378531b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bb6728a79063f425940570b15ba1a5042a7d3b2b293764c03204961a3545c62b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8430493273542601,
+        "nearestArtKey": "sight-trevi-fountain",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "deep saddle between uneven craggy summits",
+            "dark lake below scrub-covered shoulders",
+            "low rocky shoreline"
+        ],
+        "notes": "A deep saddle divides two uneven crags. Scrubby slopes enclose the dark lake, with a low fringe of rock along the near shore.",
+        "inputBinding": [
+            "1dab57a8ef6beffe89b35532941a9722a8feb54b37a8b9b960ab05ea3e364c83",
+            "5d02dbd6ac373c3fec01213010dcffd3d5d6d9ceb5cd8166f64fb1f3e5d49b73",
+            "48a9eae7d57d4ab51ddb643ec812a63eb5eefb4c929953f52155587ea378531b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bb6728a79063f425940570b15ba1a5042a7d3b2b293764c03204961a3545c62b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "deep saddle between uneven craggy summits",
+                    "ribbed dome on a windowed drum",
+                    "roofless four-storey prison block",
+                    "pale flat-capped clay remnants",
+                    "green crater lake enclosed by a steep wooded bank"
+                ],
+                "selectedCandidate": "deep saddle between uneven craggy summits",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "deep saddle between uneven craggy summits",
+                "inputBinding": [
+                    "1dab57a8ef6beffe89b35532941a9722a8feb54b37a8b9b960ab05ea3e364c83",
+                    "5d02dbd6ac373c3fec01213010dcffd3d5d6d9ceb5cd8166f64fb1f3e5d49b73",
+                    "48a9eae7d57d4ab51ddb643ec812a63eb5eefb4c929953f52155587ea378531b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bb6728a79063f425940570b15ba1a5042a7d3b2b293764c03204961a3545c62b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "088af1bf854fd1abf24df001621ef6c68e8d1a50e5d23593439e6a25c3406878"
+            }
+        ]
+    }
+}

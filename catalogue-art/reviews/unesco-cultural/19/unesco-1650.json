@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1650",
+  "placeSha256": "22fe170d2f5750445569ff604b77b7162570ea41447c6af528322d05d419524e",
+  "briefSha256": "ddf6c6756c505e3a9e43fb04fc87d443c39b162782e60eb92e4e71854295d6bd",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1650-006",
+    "rationale": "San Luca (1650-006) — The long covered walk climbs the wooded slope above Bologna."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bologna%2C_Santuario_della_Madonna_di_San_Luca_001.JPG",
+      "title": "Bologna, Santuario della Madonna di San Luca 001.JPG",
+      "author": "Mattana",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bologna, Santuario della Madonna di San Luca 001.JPG — Mattana, CC BY-SA 3.0",
+      "features": [
+        "ascending run of round arches turning at a pedimented bay",
+        "ochre walls under a continuous tiled eave",
+        "wooded verge"
+      ],
+      "representativeComponent": "San Luca (1650-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1650-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bologna_-_Santuario_della_Madonna_di_San_Luca_-_2023-09-13_12-59-39_001.jpg",
+      "title": "Bologna - Santuario della Madonna di San Luca - 2023-09-13 12-59-39 001.jpg",
+      "author": "AnetaMalinowska",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bologna - Santuario della Madonna di San Luca - 2023-09-13 12-59-39 001.jpg — AnetaMalinowska, CC BY-SA 4.0",
+      "features": [
+        "ochre walls under a continuous tiled eave",
+        "wooded verge"
+      ],
+      "representativeComponent": "San Luca (1650-006)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1650-006"
+    }
+  ]
+}

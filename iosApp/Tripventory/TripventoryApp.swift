@@ -150,6 +150,16 @@ struct TripventoryApp: App {
 private struct TripventoryComposeRoot: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
         #if DEBUG
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--ui-test-travel-film-export") {
+            IosMotionHost.shared.install(host: NativeMotionHost.shared)
+            return MainViewControllerKt.NativeTravelFilmExportSmokeViewController()
+        }
+        if ProcessInfo.processInfo.arguments.contains("--ui-test-wrapped-export") {
+            IosMotionHost.shared.install(host: NativeMotionHost.shared)
+            return MainViewControllerKt.NativeWrappedExportSmokeViewController()
+        }
+        #endif
         if ProcessInfo.processInfo.arguments.contains("--ui-test-mobile-motion") {
             return MainViewControllerKt.MobileMotionPlaybackSmokeViewController()
         }

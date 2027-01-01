@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-dhaulagiri",
+    "svgSha256": "4e8cf96e54b423d138c7b21a3485acf72734d51054a7ac0ecabdb3dac63cf4aa",
+    "placeSha256": "cfc3317fe66a294e02c11495a176692c0e3706497da00b7351bfa892170f1637",
+    "briefSha256": "af2022ed8de06708ca18317e5bce50169488b10db932d155b4c608242a6f76e9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7b29ff7ccdb63c0de515c41aa71d154be75869658ad55a733a63b2a82f04314a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/himal3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7472826086956521,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8066465256797583,
+        "nearestArtKey": "sight-makalu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "isolated white massif",
+            "deep triangular shadow on the left",
+            "clouds wrapping the mountain"
+        ],
+        "notes": "The broad isolated white summit rises out of overlapping cloud strips. A deep blue triangular shadow cuts down the left face in the same position as in the aircraft view.",
+        "inputBinding": [
+            "4e8cf96e54b423d138c7b21a3485acf72734d51054a7ac0ecabdb3dac63cf4aa",
+            "cfc3317fe66a294e02c11495a176692c0e3706497da00b7351bfa892170f1637",
+            "af2022ed8de06708ca18317e5bce50169488b10db932d155b4c608242a6f76e9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7b29ff7ccdb63c0de515c41aa71d154be75869658ad55a733a63b2a82f04314a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Everest",
+                    "Cho Oyu",
+                    "Dhaulagiri I",
+                    "Annapurna I",
+                    "Manaslu"
+                ],
+                "selectedCandidate": "Dhaulagiri I",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Dhaulagiri I",
+                "inputBinding": [
+                    "4e8cf96e54b423d138c7b21a3485acf72734d51054a7ac0ecabdb3dac63cf4aa",
+                    "cfc3317fe66a294e02c11495a176692c0e3706497da00b7351bfa892170f1637",
+                    "af2022ed8de06708ca18317e5bce50169488b10db932d155b4c608242a6f76e9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7b29ff7ccdb63c0de515c41aa71d154be75869658ad55a733a63b2a82f04314a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "369046e4e9d486379232ca71d518db0038fd78ac6c46a09b046c317268607453"
+            }
+        ]
+    }
+}

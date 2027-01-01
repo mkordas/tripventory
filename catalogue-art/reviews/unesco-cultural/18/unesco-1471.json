@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1471",
+  "placeSha256": "20c495441f5cd80f38692496b047bee38ea720b454de121730daad42f3de722a",
+  "briefSha256": "e3c19faa809aa683c1b4b4d93770c27f4b4beb312bf6f8901327140a80002a6f",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Catacomb_no._20_-_Cave_of_the_Coffins_-_partially_reconstructed.jpg",
+      "title": "Catacomb no. 20 - Cave of the Coffins - partially reconstructed.jpg",
+      "author": "Davidbena",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Catacomb no. 20 - Cave of the Coffins - partially reconstructed.jpg — Davidbena, CC BY-SA 4.0",
+      "features": [
+        "three recessed arches framing a single open central door",
+        "two smaller closed stone doors",
+        "masonry side walls along the court"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D7%91%D7%99%D7%AA_%D7%A9%D7%A2%D7%A8%D7%99%D7%9D_%D7%A7%D7%A9%D7%AA%D7%95%D7%AA_1.jpg",
+      "title": "בית שערים קשתות 1.jpg",
+      "author": "Nis101",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "בית שערים קשתות 1.jpg — Nis101, CC BY-SA 4.0",
+      "features": [
+        "three recessed arches framing a single open central door",
+        "masonry side walls along the court"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cave_of_the_Sarcophagi_outside_%282%29.jpg",
+      "title": "Cave of the Sarcophagi outside (2).jpg",
+      "author": "Hanay",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cave of the Sarcophagi outside (2).jpg — Hanay, CC BY-SA 4.0",
+      "features": [
+        "three recessed arches framing a single open central door",
+        "masonry side walls along the court"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

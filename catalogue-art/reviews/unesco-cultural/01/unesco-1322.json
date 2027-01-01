@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1322",
+  "placeSha256": "e93cfdc933e535b869c4e0d409b7d2c96126bd079f2f26ea0d43c201e653137b",
+  "briefSha256": "860c161d459a48357d9ac5849e9bdbf593ac90244b42904489bd5856c9d9cc05",
+  "author": "Codex /root/west9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1322-001",
+    "rationale": "La ville historique — A shaded colonnade opens onto the pale coastal street."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Les_Rues_de_la_Ville_Historique_de_Grand_Bassam_et_aussi_Patrimoine_mondiale_de_UNESCO.jpg",
+      "title": "Les Rues de la Ville Historique de Grand Bassam et aussi Patrimoine mondiale de UNESCO.jpg",
+      "author": "Singoloua225",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Les Rues de la Ville Historique de Grand Bassam et aussi Patrimoine mondiale de UNESCO.jpg — Singoloua225, CC BY-SA 4.0",
+      "features": [
+        "long two-storey street frontage",
+        "deep shaded verandas"
+      ],
+      "representativeComponent": "La ville historique",
+      "componentScope": "COMPONENT",
+      "componentRef": "1322-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Les_Rues_de_la_Ville_Historique_de_Grand_Bassam_et_aussi_Patrimoine_mondiale_de_UNESCO_%283%29.jpg",
+      "title": "Les Rues de la Ville Historique de Grand Bassam et aussi Patrimoine mondiale de UNESCO (3).jpg",
+      "author": "Singoloua225",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Les Rues de la Ville Historique de Grand Bassam et aussi Patrimoine mondiale de UNESCO (3).jpg — Singoloua225, CC BY-SA 4.0",
+      "features": [
+        "long two-storey street frontage",
+        "deep shaded verandas",
+        "repeated broad arches"
+      ],
+      "representativeComponent": "La ville historique",
+      "componentScope": "COMPONENT",
+      "componentRef": "1322-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Les_Rues_de_la_Ville_Historique_de_Grand_Bassam_et_aussi_Patrimoine_mondiale_de_UNESCO_%282%29.jpg",
+      "title": "Les Rues de la Ville Historique de Grand Bassam et aussi Patrimoine mondiale de UNESCO (2).jpg",
+      "author": "Singoloua225",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Les Rues de la Ville Historique de Grand Bassam et aussi Patrimoine mondiale de UNESCO (2).jpg — Singoloua225, CC BY-SA 4.0",
+      "features": [
+        "long two-storey street frontage",
+        "deep shaded verandas"
+      ],
+      "representativeComponent": "La ville historique",
+      "componentScope": "COMPONENT",
+      "componentRef": "1322-001"
+    }
+  ]
+}

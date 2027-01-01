@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="teal,slate">
+  <g id="backdrop">
+    <path d="M 4 34 L 14 17 L 25 20 L 30 15 L 64 15 L 85 21 L 92 39 L 92 67 L 71 85 L 27 85 L 4 69 Z" class="t-light" />
+    <path d="M 5 36 L 25 24 L 71 24 L 91 31 V 36 L 76 32 L 29 31 L 5 42 Z" class="t-mid" />
+    <path d="M 5 30 Q 3 13 10 16 Q 12 6 16 15 L 19 33 L 15 25 L 14 40 L 11 29 L 8 37 Z M 78 26 Q 79 15 83 16 Q 88 4 91 21 L 91 39 L 87 29 L 85 45 L 83 31 L 79 36 Z" class="t-foliage" />
+    <path d="M 13 82 L 78 82 L 65 86 H 29 Z" class="t-shade" />
+  </g>
+  <g id="subject">
+    <path d="M 24 23 L 34 16 L 48 10 L 63 15 L 72 23 L 69 28 H 27 Z" class="t-shade" />
+    <path d="M 7 47 L 26 40 L 30 45 L 17 51 Z M 68 43 L 87 41 L 91 48 L 78 50 Z" class="t-a1" />
+    <path d="M 34 46 L 36 56 L 32 62 H 28 Z M 62 46 L 65 56 L 68 62 H 63 Z" class="t-paper" />
+    <path d="M 17 64 L 35 51 L 34 59 Z M 61 54 L 81 61 L 63 60 Z" class="t-a1" />
+    <path d="M 26 23 H 37 L 18 76 L 7 70 Z M 59 23 H 70 L 89 70 L 78 76 Z" class="t-mid" />
+    <path d="M 27 21 H 31 L 11 73 L 6 70 Z M 33 22 H 37 L 19 76 L 14 74 Z M 65 21 H 69 L 90 70 L 85 73 Z M 59 22 H 63 L 82 74 L 77 76 Z" class="t-ink" />
+    <path d="M 39 22 H 57 L 61 79 H 35 Z" class="t-shade" />
+    <path d="M 38 21 H 42 L 41 78 H 34 Z M 54 21 H 58 L 62 78 H 55 Z" class="t-ink" />
+    <path d="M 6 72 L 18 74 L 24 79 L 11 77 Z M 30 75 L 60 74 L 63 78 L 56 84 H 40 Z M 74 75 L 90 71 L 86 77 L 72 80 Z" class="t-a2" />
+  </g>
+  <g id="detail">
+    <path d="M 22 68 L 29 50 L 35 44 L 33 66 Z M 62 44 L 68 52 L 74 67 L 63 65 Z" class="t-a1" />
+    <path d="M 24 64 L 33 61 L 32 64 Z M 63 54 L 68 56 L 64 57 Z" class="t-shade" />
+    <path d="M 37 33 V 37 M 37 41 V 46 M 36 50 V 56 M 35 60 V 66 M 59 33 V 37 M 59 41 V 46 M 60 50 V 56 M 61 60 V 66 M 31 33 L 30 36 M 28 42 L 27 46 M 24 52 L 22 57 M 20 63 L 18 68 M 65 33 L 66 36 M 68 42 L 69 46 M 72 52 L 74 57 M 76 63 L 78 68" class="t-light" fill="none" stroke-width="3" />
+    <path d="M 43 32 L 47 33 H 53 M 43 40 L 45 41 H 53 M 43 50 L 50 51 H 53 M 43 62 L 49 63 H 53 M 15 66 L 19 68 M 77 68 L 81 66" class="t-light" fill="none" stroke-width="1.5" />
+    <path d="M 34 70 L 38 24 M 62 70 L 58 24 M 16 72 L 34 25 M 80 72 L 62 25" class="t-ink" fill="none" stroke-width="1.5" />
+    <path d="M 11 68 L 28 25 M 85 68 L 68 25" class="t-shade" fill="none" stroke-width="2" />
+    <path d="M 21 51 H 25 L 24 45 L 22 43 L 24 39 L 26 43 L 25 45 L 26 52 L 22 54 Z M 70 52 L 71 45 L 70 43 L 72 39 L 74 43 L 72 45 L 75 51 L 74 54 Z" class="t-ink" />
+    <path d="M 21 78 L 32 76 L 26 79 Z M 50 81 L 72 77 L 66 81 Z" class="t-shade" />
+  </g>
+  <g id="accent">
+    <path d="M 34 20 L 37 15 L 40 20 L 39 22 V 28 H 35 V 22 Z M 56 20 L 59 15 L 62 20 L 61 22 V 28 H 57 V 22 Z" class="t-ink" />
+    <path d="M23 58L39 59V74L23 73ZM57 59L73 58V73L57 74Z" class="t-paper"/>
+    <path d="M24 59H30L28 63C28 66 33 68 29 71L30 74H24L25 71C21 68 26 66 26 63Z" class="t-ink"/>
+    <path d="M32 59H38L36 63C36 66 41 68 37 71L38 74H32L33 71C29 68 34 66 34 63Z" class="t-ink"/>
+    <path d="M58 59H64L62 63C62 66 67 68 63 71L64 74H58L59 71C55 68 60 66 60 63Z" class="t-ink"/>
+    <path d="M66 59H72L70 63C70 66 75 68 71 71L72 74H66L67 71C63 68 68 66 68 63Z" class="t-ink"/>
+    <path d="M22 56L40 57V60L22 59ZM56 57L74 56V59L56 60ZM21 73L40 74V78L21 77ZM56 74L75 73V77L56 78Z" class="t-shade"/>
+  </g>
+</svg>

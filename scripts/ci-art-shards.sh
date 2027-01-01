@@ -72,6 +72,9 @@ while IFS= read -r f; do
     catalogue-art/places/production/*|catalogue-art/fixtures/*|scripts/check-approved-place-art.py)
       add_shard "fixtures/01"
       ;;
+    catalogue-art/featured-edition.json)
+      add_shard "golden"
+      ;;
     .github/workflows/ci.yml)
       # Reuse the same revision-aware proof as the platform selector.
       # Only known isolated platform steps can skip the full art sweep.

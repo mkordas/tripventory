@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1334",
+    "svgSha256": "4b9ad207560b3c61c4d397a7493877add6e054f0aadd97429aae361122201705",
+    "placeSha256": "6bbd543a545eb847f43229e9767059e377cea461a4f83750d60067e5bc589fb5",
+    "briefSha256": "4a0da0b0c17a4ee7368c763a4037bf3aef13a0aa46d2cb84a22e5a85637e5cf1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5a9f729d11f660897f50fbcd061daa1bc178b1a355691024a6a94d020bc807ae",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6448598130841121,
+        "nearestArtKey": "sight-milford-sound",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three stone pagoda markers rising from the lake",
+            "round pierced body below stacked caps",
+            "wooded hills beyond rippled water"
+        ],
+        "notes": "Three round stone markers stand on ripples in front of wooded green hills. Dark holes puncture the bodies below stacked caps.",
+        "inputBinding": [
+            "4b9ad207560b3c61c4d397a7493877add6e054f0aadd97429aae361122201705",
+            "6bbd543a545eb847f43229e9767059e377cea461a4f83750d60067e5bc589fb5",
+            "4a0da0b0c17a4ee7368c763a4037bf3aef13a0aa46d2cb84a22e5a85637e5cf1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5a9f729d11f660897f50fbcd061daa1bc178b1a355691024a6a94d020bc807ae",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "faceted garden pavilion with a single peaked roof and rising corners",
+                    "three stone pagoda markers rising from the lake",
+                    "slender granite pinnacle crowned by a spreading pine",
+                    "square Customs House clock tower",
+                    "squat square jade body with a circular raised rim and bore"
+                ],
+                "selectedCandidate": "three stone pagoda markers rising from the lake",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "three stone pagoda markers rising from the lake",
+                "inputBinding": [
+                    "4b9ad207560b3c61c4d397a7493877add6e054f0aadd97429aae361122201705",
+                    "6bbd543a545eb847f43229e9767059e377cea461a4f83750d60067e5bc589fb5",
+                    "4a0da0b0c17a4ee7368c763a4037bf3aef13a0aa46d2cb84a22e5a85637e5cf1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5a9f729d11f660897f50fbcd061daa1bc178b1a355691024a6a94d020bc807ae",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5d384221fe4ff369dd356a950173d0114c307f95a91d70a7dd6a97d2eb107fdd"
+            }
+        ]
+    }
+}

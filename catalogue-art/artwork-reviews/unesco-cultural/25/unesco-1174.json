@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1174",
+    "svgSha256": "836e9a00f2cf40c7eb39f70cb90ba58ec18b76c2cc66f7ef99b2d7729507983d",
+    "placeSha256": "7e7a255d225dc34b0abf7a0961d40b52379fa05fafe3d553bd894f88f5757663",
+    "briefSha256": "fe2d90eb34afa77b01a607e0282d713ef9ffaea47ea6f161ddb632c401c8d7c8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9cdc0566db716071823553af2f80636e5964a84e3de27b6bb238c81be85dc47c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8333333333333334,
+        "nearestArtKey": "unesco-830",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "flat sandstone table above Amazon forest",
+            "deep clefts breaking the cliff face",
+            "dense canopy below"
+        ],
+        "notes": "The near table has a broad foreshortened top, steep ribs divided by deep clefts and overlapping forest crowns at the foot.",
+        "inputBinding": [
+            "836e9a00f2cf40c7eb39f70cb90ba58ec18b76c2cc66f7ef99b2d7729507983d",
+            "7e7a255d225dc34b0abf7a0961d40b52379fa05fafe3d553bd894f88f5757663",
+            "fe2d90eb34afa77b01a607e0282d713ef9ffaea47ea6f161ddb632c401c8d7c8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9cdc0566db716071823553af2f80636e5964a84e3de27b6bb238c81be85dc47c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "San Agustín Archaeological Park",
+                    "Coffee Cultural Landscape of Colombia",
+                    "Chiribiquete National Park – “The Maloca of the Jaguar”",
+                    "Historic Centre of Santa Cruz de Mompox",
+                    "National Archeological Park of Tierradentro"
+                ],
+                "selectedCandidate": "Chiribiquete National Park – “The Maloca of the Jaguar”",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Chiribiquete National Park – “The Maloca of the Jaguar”",
+                "inputBinding": [
+                    "836e9a00f2cf40c7eb39f70cb90ba58ec18b76c2cc66f7ef99b2d7729507983d",
+                    "7e7a255d225dc34b0abf7a0961d40b52379fa05fafe3d553bd894f88f5757663",
+                    "fe2d90eb34afa77b01a607e0282d713ef9ffaea47ea6f161ddb632c401c8d7c8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9cdc0566db716071823553af2f80636e5964a84e3de27b6bb238c81be85dc47c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "56b2254f35f7b627358c66aaf76b039a193da281027a9a00e1fed1b903104ef8"
+            }
+        ]
+    }
+}

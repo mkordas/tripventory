@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1110",
+  "placeSha256": "ab500692273933cc4315c436121dee563ac680d5c53c2129777f65872d3ba817",
+  "briefSha256": "f9378e1e47686c9a6e487ece3c77f4b3c41936a2a89d68dff44e5e03380032dd",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1110-001",
+    "rationale": "Ruins of St Paul’s in Zone 1 between Mount Hill and Barra Hill (1110-001) — Slender piers and a narrowing crown rise above the steps at the edge of Company of Jesus Square."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E4%B8%89%E5%B7%B4%E7%89%8C%E5%9D%8A.jpg",
+      "title": "大三巴牌坊.jpg",
+      "author": "GG001213",
+      "licence": "CC0",
+      "attribution": "大三巴牌坊.jpg — GG001213, CC0",
+      "features": [
+        "stepped stone façade rising to a triangular pediment",
+        "three doorways below three tall windows",
+        "broad flight of stairs"
+      ],
+      "representativeComponent": "Ruins of St Paul’s in Zone 1 between Mount Hill and Barra Hill (1110-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1110-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Restos_de_la_Catedral_de_San_Pablo%2C_Macao%2C_2013-08-08%2C_DD_14.jpg",
+      "title": "Restos de la Catedral de San Pablo, Macao, 2013-08-08, DD 14.jpg",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Restos de la Catedral de San Pablo, Macao, 2013-08-08, DD 14.jpg — Diego Delso, CC BY-SA 3.0",
+      "features": [
+        "stepped stone façade rising to a triangular pediment",
+        "three doorways below three tall windows"
+      ],
+      "representativeComponent": "Ruins of St Paul’s in Zone 1 between Mount Hill and Barra Hill (1110-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1110-001"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-871",
+  "placeSha256": "b4945d2993a65767ef3a3d764411f8f867e70c33877c6e04deb8cb04442aa449",
+  "briefSha256": "cedba0380fe9473b9585b26ffd908b58ab93e3ef4834eb7add5a2fc67d4b0e67",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "871-001",
+    "rationale": "Karlskrona and the Island of Trossö (871-001) — The historic shed on Stumholmen in the central Karlskrona component used intersecting saddle roofs to collect rainwater."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Karlskrona_hangar_slupow_2.jpg",
+      "title": "Karlskrona hangar slupow 2.jpg",
+      "author": "Andrzej Otrębski",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Karlskrona hangar slupow 2.jpg — Andrzej Otrębski, CC BY-SA 4.0",
+      "features": [
+        "white naval boat shed with interlocking gables",
+        "tall dark boat doors"
+      ],
+      "representativeComponent": "Karlskrona and the Island of Trossö (871-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "871-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Slup-_och_barkasskjulet_p%C3%A5_Stumholmen.jpg",
+      "title": "Slup- och barkasskjulet på Stumholmen.jpg",
+      "author": "Henrik Sendelbach",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Slup- och barkasskjulet på Stumholmen.jpg — Henrik Sendelbach, CC BY-SA 3.0",
+      "features": [
+        "white naval boat shed with interlocking gables",
+        "tall dark boat doors",
+        "quay above harbour water"
+      ],
+      "representativeComponent": "Karlskrona and the Island of Trossö (871-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "871-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Karlskrona_Stumholmen_Slup%26Barkasskjulet.jpg",
+      "title": "Karlskrona Stumholmen Slup&Barkasskjulet.jpg",
+      "author": "Sendelbach (talk)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Karlskrona Stumholmen Slup&Barkasskjulet.jpg — Sendelbach (talk), CC BY-SA 3.0",
+      "features": [
+        "white naval boat shed with interlocking gables",
+        "tall dark boat doors"
+      ],
+      "representativeComponent": "Karlskrona and the Island of Trossö (871-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "871-001"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-38",
+  "placeSha256": "577b7181d411ff085665c479cbfbe20bab4ef9039af9f419d17e85d02a3d7d6c",
+  "briefSha256": "97ae2f59e74a7412b275c8c2e2b58255232143ba52976e13e37ba2685ab7842f",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Amphith%C3%A9%C3%A2tre_d%E2%80%99El_Jem_vue_aerienne_%282023%29_1.jpg",
+      "title": "Amphithéâtre d’El Jem vue aerienne (2023) 1.jpg",
+      "author": "Skander zarrad",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Amphithéâtre d’El Jem vue aerienne (2023) 1.jpg — Skander zarrad, CC BY-SA 4.0",
+      "features": [
+        "elliptical amphitheatre with a broad breach",
+        "exposed arena floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Amphitheatre_of_El_Jem%2C_built_around_AD_238_in_Thysdrus_in_Africa_Proconsularis%2C_the_estimated_capacity_is_35%2C000%2C_Tunisia_-_52717762494.jpg",
+      "title": "The Amphitheatre of El Jem, built around AD 238 in Thysdrus in Africa Proconsularis, the estimated capacity is 35,000, Tunisia - 52717762494.jpg",
+      "author": "Carole Raddato",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "The Amphitheatre of El Jem, built around AD 238 in Thysdrus in Africa Proconsularis, the estimated capacity is 35,000, Tunisia - 52717762494.jpg — Carole Raddato, CC BY-SA 2.0",
+      "features": [
+        "three tiers of arches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:El_Djem_Amphitheater_aerial_view.jpg",
+      "title": "El Djem Amphitheater aerial view.jpg",
+      "author": "Hp.Baumeler",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "El Djem Amphitheater aerial view.jpg — Hp.Baumeler, CC BY-SA 4.0",
+      "features": [
+        "elliptical amphitheatre with a broad breach",
+        "exposed arena floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

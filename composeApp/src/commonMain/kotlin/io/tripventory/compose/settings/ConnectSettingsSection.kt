@@ -110,11 +110,13 @@ fun ConnectSettingsSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("connect-intro")
                 )
-                Text(
-                    text = strings.text(UiTextConnect.PREVIEW_READ_ONLY),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (current.availableScopes.none { it.id == "visits:request" }) {
+                    Text(
+                        text = strings.text(UiTextConnect.PREVIEW_READ_ONLY),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Card(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),

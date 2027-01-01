@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-bromo",
+    "svgSha256": "ee85629ca3ea09865f69b310705b85e337453c5df1e83d4c6ef2e0c17b1a3087",
+    "placeSha256": "8968ad7fe87fcc704c4a17ab80bdbe0b148527f9fb19eb5165a15056be3c3e7e",
+    "briefSha256": "f8c6a26f3d96b426484f76f0a3742877df73e1884ac4ecb9ecbefb90b12160a9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5fc1a2fe7209eddd06cd489649e960b9c4a7ec615920235307b38e44573e81c6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6954177897574124,
+        "nearestArtKey": "sight-colosseum",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low crater of Bromo with a pale plume",
+            "fluted cone of Batok",
+            "flat sandy caldera floor"
+        ],
+        "notes": "The pale plume rises from the low open crater on the left as in the sunrise view. Batok’s fluted slopes spread across the flat sandy floor on the right, with a higher distant cone behind both.",
+        "inputBinding": [
+            "ee85629ca3ea09865f69b310705b85e337453c5df1e83d4c6ef2e0c17b1a3087",
+            "8968ad7fe87fcc704c4a17ab80bdbe0b148527f9fb19eb5165a15056be3c3e7e",
+            "f8c6a26f3d96b426484f76f0a3742877df73e1884ac4ecb9ecbefb90b12160a9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5fc1a2fe7209eddd06cd489649e960b9c4a7ec615920235307b38e44573e81c6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Krakatoa",
+                    "Mount Erebus",
+                    "Mount Damavand",
+                    "Mount Fuji",
+                    "Mount Bromo"
+                ],
+                "selectedCandidate": "Mount Bromo",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Mount Bromo",
+                "inputBinding": [
+                    "ee85629ca3ea09865f69b310705b85e337453c5df1e83d4c6ef2e0c17b1a3087",
+                    "8968ad7fe87fcc704c4a17ab80bdbe0b148527f9fb19eb5165a15056be3c3e7e",
+                    "f8c6a26f3d96b426484f76f0a3742877df73e1884ac4ecb9ecbefb90b12160a9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5fc1a2fe7209eddd06cd489649e960b9c4a7ec615920235307b38e44573e81c6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4a455d885d610baf7bf5603e6896f05b4439c75e757af436fdafa6029ac77577"
+            }
+        ]
+    }
+}

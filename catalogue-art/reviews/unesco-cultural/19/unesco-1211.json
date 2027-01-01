@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1211",
+  "placeSha256": "521ca9a1624884c62006e5320621cfd8904967a16fcda3d0252cb5b9569fd5f5",
+  "briefSha256": "d1083a07d341c7abe500fa32630d6ff90244a0df65f61787c44ae7563f14b46b",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Clemente_Della_Rovere_Genova-1.jpg",
+      "title": "Palazzo Clemente Della Rovere Genova-1.jpg",
+      "author": "Superchilum",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Palazzo Clemente Della Rovere Genova-1.jpg — Superchilum, CC BY-SA 4.0",
+      "features": [
+        "arched stone portal under a triangular pediment",
+        "high shuttered windows above a rusticated base",
+        "short staircase to a raised landing"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PalazzoClementeDellaRovere.jpg",
+      "title": "PalazzoClementeDellaRovere.jpg",
+      "author": "Postcrosser",
+      "licence": "Public Domain",
+      "attribution": "PalazzoClementeDellaRovere.jpg — Postcrosser, Public domain",
+      "features": [
+        "arched stone portal under a triangular pediment"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Clemente_Della_Rovere_2.jpg",
+      "title": "Palazzo Clemente Della Rovere 2.jpg",
+      "author": "Zenawiki",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Palazzo Clemente Della Rovere 2.jpg — Zenawiki, CC BY-SA 4.0",
+      "features": [
+        "high shuttered windows above a rusticated base",
+        "short staircase to a raised landing"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

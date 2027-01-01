@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-278",
+    "svgSha256": "0b722f0672f84a3ea62fe7be34ec8081c938290a5281eedcd7c333bd548befaa",
+    "placeSha256": "4798d0d293d96de8f036a204107ad956a348ce8e54a72acde22e3b0f7b01df0f",
+    "briefSha256": "9510bc5db1fbf53668d11188c8ede54cf18333163ef63d3ba64b54b0f60a34ee",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9445dbf23a34b184f99ac7d8680bba97be2a4af922cc0c8e56529259f1f32939",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8378378378378378,
+        "nearestArtKey": "unesco-793",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "blue glazed brick gate with round arch",
+            "gold borders and rows of animal reliefs",
+            "crenellated crown"
+        ],
+        "notes": "Gold bands edge the round arch through the blue reconstruction. Small animal profiles alternate in rows on both sides below a toothed parapet.",
+        "inputBinding": [
+            "0b722f0672f84a3ea62fe7be34ec8081c938290a5281eedcd7c333bd548befaa",
+            "4798d0d293d96de8f036a204107ad956a348ce8e54a72acde22e3b0f7b01df0f",
+            "9510bc5db1fbf53668d11188c8ede54cf18333163ef63d3ba64b54b0f60a34ee",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9445dbf23a34b184f99ac7d8680bba97be2a4af922cc0c8e56529259f1f32939",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "arched reed mudhif",
+                    "blue glazed brick gate with round arch",
+                    "pediment pierced by a central arch",
+                    "tapered minaret encircled by a continuous rising ramp",
+                    "rounded eroded ziggurat mound"
+                ],
+                "selectedCandidate": "blue glazed brick gate with round arch",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "blue glazed brick gate with round arch",
+                "inputBinding": [
+                    "0b722f0672f84a3ea62fe7be34ec8081c938290a5281eedcd7c333bd548befaa",
+                    "4798d0d293d96de8f036a204107ad956a348ce8e54a72acde22e3b0f7b01df0f",
+                    "9510bc5db1fbf53668d11188c8ede54cf18333163ef63d3ba64b54b0f60a34ee",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9445dbf23a34b184f99ac7d8680bba97be2a4af922cc0c8e56529259f1f32939",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "aec759071f950f01dba680073461d389541de593f31b351c8e20071d36a20033"
+            }
+        ]
+    }
+}

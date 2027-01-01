@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-330",
+  "placeSha256": "1340fb207427e7560bb72e4be733d6c7fd6bad4223294f56bc49c6c994b4f78d",
+  "briefSha256": "b7df1f7516da3ef0cc64e7706cf82ec93538df3796b089ef71b7e1b3e99a8f8d",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chavin_circular_plaza_cyark.jpg",
+      "title": "Chavin circular plaza cyark.jpg",
+      "author": "CyArk",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chavin circular plaza cyark.jpg — CyArk, CC BY-SA 3.0",
+      "features": [
+        "sunken circular stone plaza",
+        "stone terrace behind the plaza",
+        "steep Andean slopes above the complex"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chav%C3%ADn_de_Hu%C3%A1ntar_-_51149086708.jpg",
+      "title": "Chavín de Huántar - 51149086708.jpg",
+      "author": "Apollo⠀",
+      "licence": "CC BY 2.0",
+      "attribution": "Chavín de Huántar - 51149086708.jpg — Apollo⠀, CC BY 2.0",
+      "features": [
+        "stone terrace behind the plaza",
+        "steep Andean slopes above the complex"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

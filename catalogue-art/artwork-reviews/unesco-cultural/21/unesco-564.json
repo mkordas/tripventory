@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-564",
+    "svgSha256": "6925156f602599a73e6e301d485b9356d27f7b14b9bbb92fe10343d42d04bddd",
+    "placeSha256": "f6d23bb8b26312140fbbaa3d524fceb9ceead539d4229ad169eb9d173a7f5b13",
+    "briefSha256": "1fcfe4a095bf6c9c3acb20463d8d5566cc83eca0b83a74328dc45dd508144616",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4037e0c6991e4be60c1bbe05d0d3933f58478419f9679382fc4dbdebbda5da60",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7264957264957265,
+        "nearestArtKey": "unesco-857",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Zamość Town Hall with curved double stair",
+            "slender tower with green spire",
+            "coloured Armenian house facades"
+        ],
+        "notes": "The two curved stair arms spread below a slender green-topped clock tower, beside green and yellow arcaded houses.",
+        "inputBinding": [
+            "6925156f602599a73e6e301d485b9356d27f7b14b9bbb92fe10343d42d04bddd",
+            "f6d23bb8b26312140fbbaa3d524fceb9ceead539d4229ad169eb9d173a7f5b13",
+            "1fcfe4a095bf6c9c3acb20463d8d5566cc83eca0b83a74328dc45dd508144616",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4037e0c6991e4be60c1bbe05d0d3933f58478419f9679382fc4dbdebbda5da60",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wooden Churches of Southern Małopolska",
+                    "Old City of Zamość",
+                    "Krzemionki Prehistoric Striped Flint Mining Region",
+                    "Wooden Tserkvas of the Carpathian Region in Poland and Ukraine",
+                    "Historic Centre of Warsaw"
+                ],
+                "selectedCandidate": "Old City of Zamość",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Old City of Zamość",
+                "inputBinding": [
+                    "6925156f602599a73e6e301d485b9356d27f7b14b9bbb92fe10343d42d04bddd",
+                    "f6d23bb8b26312140fbbaa3d524fceb9ceead539d4229ad169eb9d173a7f5b13",
+                    "1fcfe4a095bf6c9c3acb20463d8d5566cc83eca0b83a74328dc45dd508144616",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4037e0c6991e4be60c1bbe05d0d3933f58478419f9679382fc4dbdebbda5da60",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3304cdfa4d5f258f359c85f3f95b4f141dce2f797536ad89eb977e06a3c4ab6d"
+            }
+        ]
+    }
+}

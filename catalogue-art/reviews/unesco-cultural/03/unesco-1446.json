@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1446",
+  "placeSha256": "391a700c1f42f8ccca36a9cbabb202e19cf921891bce2fe0339acd442ff8e866",
+  "briefSha256": "a13c89157a26f36b5c7e3d4f6911fff586fd7505e4243cc3bbfb165e8653981e",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bethany_%285%29.JPG",
+      "title": "Bethany (5).JPG",
+      "author": "Producer (talk)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bethany (5).JPG — Producer (talk), CC BY-SA 3.0",
+      "features": [
+        "stone descent to a recessed pool",
+        "pitched timber shelter to one side",
+        "larger gabled shelter uphill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Al-Maghtas_-_Steps_to_the_baptism_pool.jpg",
+      "title": "Al-Maghtas - Steps to the baptism pool.jpg",
+      "author": "Alena Belova for Exhibo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Al-Maghtas - Steps to the baptism pool.jpg — Alena Belova for Exhibo, CC BY-SA 4.0",
+      "features": [
+        "stone descent to a recessed pool",
+        "pitched timber shelter to one side",
+        "larger gabled shelter uphill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

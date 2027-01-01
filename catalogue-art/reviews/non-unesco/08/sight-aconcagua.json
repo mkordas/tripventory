@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-aconcagua",
+  "placeSha256": "5f187d6937e5e83644caab592657ab2acfea5b9179f450d4a4264606bc7f715b",
+  "briefSha256": "6e7a51a53a967f88510d9d09de9ba9be5b7cf971eb52c461846577b6f3ad1cf1",
+  "author": "Codex /root/andes8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monte_Aconcagua.jpg",
+      "title": "Monte Aconcagua.jpg",
+      "author": "Daniel Peppes Gauer",
+      "licence": "CC BY 2.0",
+      "attribution": "Monte Aconcagua.jpg — Daniel Peppes Gauer, CC BY 2.0",
+      "features": [
+        "broad high rocky summit",
+        "steep dry lower slopes",
+        "patches of upper snow"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aconcagua2016.jpg",
+      "title": "Aconcagua2016.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aconcagua2016.jpg — Bjørn Christian Tørrissen, CC BY-SA 4.0",
+      "features": [
+        "broad high rocky summit",
+        "patches of upper snow"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aconcagua_SouthSummit2007.jpg",
+      "title": "Aconcagua SouthSummit2007.jpg",
+      "author": "Albert Backer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Aconcagua SouthSummit2007.jpg — Albert Backer, CC BY-SA 3.0",
+      "features": [
+        "broad high rocky summit",
+        "patches of upper snow"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

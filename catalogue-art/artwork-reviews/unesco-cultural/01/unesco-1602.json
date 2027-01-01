@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1602",
+    "svgSha256": "9deb33eb75907a49822609856ec94e9468b40da8804b92e91800ccd1f8ef828b",
+    "placeSha256": "3f81112ab2e0b8654e2af3d902cca127a6d5d58c94be4a0656a133c9d36bc4ad",
+    "briefSha256": "9c4d0bf49be2421488cb14a3b08c560e9d6e000d377722d0f4868272eeb6c67c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bc59f913c2c26b25f3f5746ae959b694b8fa6827a09ea24ecc81895523e4e143",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7632398753894081,
+        "nearestArtKey": "sight-yosemite",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "standing natural-draught furnace",
+            "truncated clay cone with dark upper slag courses",
+            "dry ochre terrain"
+        ],
+        "notes": "One standing Tiwêga natural-draught furnace tapers from a broad clay base to a truncated top. Dark irregular slag courses cap the shaft above dry ochre ground and low scrub.",
+        "inputBinding": [
+            "9deb33eb75907a49822609856ec94e9468b40da8804b92e91800ccd1f8ef828b",
+            "3f81112ab2e0b8654e2af3d902cca127a6d5d58c94be4a0656a133c9d36bc4ad",
+            "9c4d0bf49be2421488cb14a3b08c560e9d6e000d377722d0f4868272eeb6c67c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bc59f913c2c26b25f3f5746ae959b694b8fa6827a09ea24ecc81895523e4e143",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "standing natural-draught furnace",
+                    "low rounded earthen compound",
+                    "earthen granaries below sandstone cliffs",
+                    "tall rough dry-stone enclosure walls",
+                    "three tapering earthen facade towers"
+                ],
+                "selectedCandidate": "standing natural-draught furnace",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "standing natural-draught furnace",
+                "inputBinding": [
+                    "9deb33eb75907a49822609856ec94e9468b40da8804b92e91800ccd1f8ef828b",
+                    "3f81112ab2e0b8654e2af3d902cca127a6d5d58c94be4a0656a133c9d36bc4ad",
+                    "9c4d0bf49be2421488cb14a3b08c560e9d6e000d377722d0f4868272eeb6c67c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bc59f913c2c26b25f3f5746ae959b694b8fa6827a09ea24ecc81895523e4e143",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1f7fd03a99f1359073155411dbbb98d27566b4f3ac83bc547cfaf9234198df3e"
+            }
+        ]
+    }
+}

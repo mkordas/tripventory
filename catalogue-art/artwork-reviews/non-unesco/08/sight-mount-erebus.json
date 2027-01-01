@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-erebus",
+    "svgSha256": "7eb4e94fe1f22ff51cd8264ee4eaaf4e819145b462dca1f8db758e111d8c010d",
+    "placeSha256": "3f2604f591ffe9fa7936439f4cc350b457b31430882cd19537b5823f07a0ef74",
+    "briefSha256": "896080bea3d1d44ba5169e0b225d6931aac23b3b87a8c20df373ade3f0afc4e7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "756e9d2f157781bc3d4ebf02cfec774fedd0180305c1ec9a2785c7c34eafc54d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7664473684210527,
+        "nearestArtKey": "sight-mount-damavand",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "isolated snow-covered volcanic cone",
+            "dark summit crater",
+            "Antarctic ice foreground"
+        ],
+        "notes": "The isolated snowy volcano has a broad sloping shoulder and a dark shallow crater beneath a drifting plume. Angular sheets of Antarctic ice fill the foreground.",
+        "inputBinding": [
+            "7eb4e94fe1f22ff51cd8264ee4eaaf4e819145b462dca1f8db758e111d8c010d",
+            "3f2604f591ffe9fa7936439f4cc350b457b31430882cd19537b5823f07a0ef74",
+            "896080bea3d1d44ba5169e0b225d6931aac23b3b87a8c20df373ade3f0afc4e7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "756e9d2f157781bc3d4ebf02cfec774fedd0180305c1ec9a2785c7c34eafc54d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Krakatoa",
+                    "Mount Erebus",
+                    "Mount Bromo",
+                    "Cotopaxi",
+                    "Mount Kilimanjaro"
+                ],
+                "selectedCandidate": "Mount Erebus",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Mount Erebus",
+                "inputBinding": [
+                    "7eb4e94fe1f22ff51cd8264ee4eaaf4e819145b462dca1f8db758e111d8c010d",
+                    "3f2604f591ffe9fa7936439f4cc350b457b31430882cd19537b5823f07a0ef74",
+                    "896080bea3d1d44ba5169e0b225d6931aac23b3b87a8c20df373ade3f0afc4e7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "756e9d2f157781bc3d4ebf02cfec774fedd0180305c1ec9a2785c7c34eafc54d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a259de323e669bc3c0e7e0a2c88530575c0f36f1e7bd781d00dbce3edf63dcaf"
+            }
+        ]
+    }
+}

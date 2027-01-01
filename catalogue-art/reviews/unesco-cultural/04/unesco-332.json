@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-332",
+  "placeSha256": "d727a0a5c7d27d74d143b8d9dd4947bc4e4fb520390b4e1168f6cf17621e8a11",
+  "briefSha256": "9cd8ebf7b2bbb23bb5f5fabb86162117f316af6600b0c8f7c4b738d7043b93d3",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "332-001",
+    "rationale": "Archaeological site (332bis-001; pinned 332-001) — A curved plastered bath survives among the angular wall foundations of Kerkuane."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kerkouane_baignoire.jpg",
+      "title": "Kerkouane baignoire.jpg",
+      "author": "Asram",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kerkouane baignoire.jpg — Asram, CC BY-SA 3.0",
+      "features": [
+        "pink recessed bathtub with a step in its outline"
+      ],
+      "representativeComponent": "Archaeological site (332bis-001; pinned 332-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "332-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kerkouane_salle_eau.jpg",
+      "title": "Kerkouane salle eau.jpg",
+      "author": "Rais67",
+      "licence": "Public Domain",
+      "attribution": "Kerkouane salle eau.jpg — Rais67, Public Domain",
+      "features": [
+        "pink recessed bathtub with a step in its outline",
+        "low angular room walls"
+      ],
+      "representativeComponent": "Archaeological site (332bis-001; pinned 332-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "332-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kerkouane_maisons_2.jpg",
+      "title": "Kerkouane maisons 2.jpg",
+      "author": "Rais67",
+      "licence": "Public Domain",
+      "attribution": "Kerkouane maisons 2.jpg — Rais67, Public Domain",
+      "features": [
+        "low angular room walls"
+      ],
+      "representativeComponent": "Archaeological site (332bis-001; pinned 332-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "332-001"
+    }
+  ]
+}

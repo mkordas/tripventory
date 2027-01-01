@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-etna",
+    "svgSha256": "d1987116a813c1ec2156d783ab1fd052f98b47a268c1b30438184f52bed6254e",
+    "placeSha256": "9059311553526d4d772486603d14fd3bfdd9a3dcd41f639c7f0427af49f30bf2",
+    "briefSha256": "ecd5f69c8128459b36e255ec6ab0de5df740a7c55538e7223a6f73da440c1388",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5daad436108078d3d0a530c531a74b5a50802594fb1cfafa7475fac329b94b35",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7064516129032258,
+        "nearestArtKey": "sight-eiger",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad snow streaked Etna massif",
+            "uneven summit vents",
+            "dark lower foothill belt"
+        ],
+        "notes": "A drifting ash column rises above the uneven pair of vents. Broad snow streaks descend to the dark layered foothills.",
+        "inputBinding": [
+            "d1987116a813c1ec2156d783ab1fd052f98b47a268c1b30438184f52bed6254e",
+            "9059311553526d4d772486603d14fd3bfdd9a3dcd41f639c7f0427af49f30bf2",
+            "ecd5f69c8128459b36e255ec6ab0de5df740a7c55538e7223a6f73da440c1388",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5daad436108078d3d0a530c531a74b5a50802594fb1cfafa7475fac329b94b35",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5f7beacb24a4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Stromboli",
+                    "Mount Etna",
+                    "Mount Vesuvius",
+                    "Teide",
+                    "Mount Ararat"
+                ],
+                "selectedCandidate": "Mount Ararat",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Mount Etna",
+                "inputBinding": [
+                    "7392c64155b96a00986dedd4af4f506aa5414f6e2997a8f2345c87be14512314",
+                    "9059311553526d4d772486603d14fd3bfdd9a3dcd41f639c7f0427af49f30bf2",
+                    "d9a3534bd60442d0ba77085afbe9131979c280a67e091fd6dc7dba10789d818a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5228d6b51cae10855b8f6d8781852b9c8a6e3485f08f0dc4717b2901ae4d3d2e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d0fd5c4534cc95e93eb8df81d441b7b09deee4d903249b48298823c5a90bc270"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Stromboli",
+                    "Mount Etna",
+                    "Teide",
+                    "Mount Vesuvius",
+                    "Mount Ararat"
+                ],
+                "selectedCandidate": "Mount Etna",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31b",
+                "testId": "g4-5f7beacb24a4",
+                "expectedAnswer": "Mount Etna",
+                "inputBinding": [
+                    "d1987116a813c1ec2156d783ab1fd052f98b47a268c1b30438184f52bed6254e",
+                    "9059311553526d4d772486603d14fd3bfdd9a3dcd41f639c7f0427af49f30bf2",
+                    "ecd5f69c8128459b36e255ec6ab0de5df740a7c55538e7223a6f73da440c1388",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5daad436108078d3d0a530c531a74b5a50802594fb1cfafa7475fac329b94b35",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0cdfbf97c977c5ea4759e47160e803e83944f33d58ad1806f94ac10c61ee9c0f"
+            }
+        ]
+    }
+}

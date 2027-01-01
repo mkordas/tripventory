@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="terracotta,amber">
+  <g id="backdrop">
+    <path class="t-light" d="M3 60L44 57L93 59V74L62 80L9 77Z"/>
+    <path class="t-mid" d="M3 68L45 66L84 68L91 75L45 81L11 75Z"/>
+    <path class="t-a2" d="M6 73L32 75L41 78L23 77Z M58 77L92 72L75 79Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-shade" d="M7 70.4V58.8L16 57.8V49.1L26 47.1V40.4L35 39.4L40 32.6L48 29.7L54 32.6L62 31.6L72 40.4V47.1L80 50.1V57.8L88 60.7V71.4L39 78.2Z"/>
+    <path class="t-a1" d="M38 75.3V56.9L88 60.7V71.4Z M41 53.9V44.2L80 50.1V57.8Z M43 41.3V36.5L71 40.4V47.1Z"/>
+    <path class="t-ink" d="M7 58.8L38 54.9V76.2L7 70.4Z M16 49.1L41 44.2V53.9L16 56.9Z M26 40.4L43 36.5V42.3L26 46.2Z"/>
+    <path class="t-a2" d="M28 40.4L40 32.6L46 29.7L55 33.6L62 31.6L74 40.4L51 38.4L43 37.5Z"/>
+    <path class="t-shade" d="M11 68.5V62.7H14V69.5Z M17 69.5V61.7H21V70.4Z M24 71.4V60.7H28V72.4Z M31 72.4V59.8H35V73.3Z"/>
+    <path class="t-mid" d="M43 73.3V60.7L48 61.7V73.3Z M52 72.4V61.7L57 62.7V72.4Z M61 71.4V62.7L66 63.6V71.4Z M70 70.4V63.6H74V70.4Z M78 69.5V64.6H82V69.5Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-ink" d="M39 55.9L88 59.8V61.7L39 58.8Z M42 44.2L80 49.1V51L42 46.2Z"/>
+    <path class="t-a2" d="M40 74.3L86 69.5V71.4L39 77.2Z M45 48.1L68 51L64 53L45 51Z"/>
+    <path class="t-a1" d="M19 50.1L23 49.1V54.9H19Z M26 49.1L30 48.1V53.9H26Z M33 48.1L37 47.1V53H33Z M28 41.3L32 40.4V44.2H28Z M35 39.4L39 38.4V42.3H35Z"/>
+    <path class="t-mid" d="M46 35.5L53 33.6L58 37.5Z M63 36.5L67 35.5L71 40.4Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a2" d="M7 58.8L38 54.9V57.8L7 60.7Z"/>
+    <path class="t-ink" d="M37 77.2L88 70.4L86 73.3L38 79.2Z"/>
+  </g>
+</svg>

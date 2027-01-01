@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1739",
+    "svgSha256": "3f3976ec3c897727afbcb5fb6a36980e0042854c824c37f95f0d0a0a213c7c3b",
+    "placeSha256": "d30f3084bcd0044809ed1454285a6d3699d3fe5a94eeeec1f4ee79538e169a15",
+    "briefSha256": "04cb693999de83b17ddcf82e337824edb830c7b2e4e9c9712b8ac8c80f47c65a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2265b57ee3f8ad009c908fe96ca5edfaeb3d9a8e7970de9f61b8818d78bde3c3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8194130925507901,
+        "nearestArtKey": "sight-varanasi-ghats",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two unequal polygonal stone towers with broken open crowns",
+            "courses of tall arched openings",
+            "wall between the towers"
+        ],
+        "notes": "The higher left tower and lower right one have faceted walls, tall arched openings in rows and uneven roofless tops. A short stepped wall closes the gap between them.",
+        "inputBinding": [
+            "3f3976ec3c897727afbcb5fb6a36980e0042854c824c37f95f0d0a0a213c7c3b",
+            "d30f3084bcd0044809ed1454285a6d3699d3fe5a94eeeec1f4ee79538e169a15",
+            "04cb693999de83b17ddcf82e337824edb830c7b2e4e9c9712b8ac8c80f47c65a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2265b57ee3f8ad009c908fe96ca5edfaeb3d9a8e7970de9f61b8818d78bde3c3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stepped Art Deco corner tower with a rounded ribbed crown",
+                    "three-bay laterite facade divided by pilasters",
+                    "central face between two outward profiles",
+                    "two unequal polygonal stone towers with broken open crowns",
+                    "ribbed dome above a clock gable"
+                ],
+                "selectedCandidate": "two unequal polygonal stone towers with broken open crowns",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "two unequal polygonal stone towers with broken open crowns",
+                "inputBinding": [
+                    "3f3976ec3c897727afbcb5fb6a36980e0042854c824c37f95f0d0a0a213c7c3b",
+                    "d30f3084bcd0044809ed1454285a6d3699d3fe5a94eeeec1f4ee79538e169a15",
+                    "04cb693999de83b17ddcf82e337824edb830c7b2e4e9c9712b8ac8c80f47c65a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2265b57ee3f8ad009c908fe96ca5edfaeb3d9a8e7970de9f61b8818d78bde3c3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e48e794569daaff72722732acc3ca8b503885885c00322be59d8c7da7e2d21ed"
+            }
+        ]
+    }
+}

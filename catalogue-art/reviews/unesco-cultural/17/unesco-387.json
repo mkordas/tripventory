@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-387",
+  "placeSha256": "91d983a54c038f88f1bca684a4e01d5f5426acf75132abbce8a9eef3aef2a787",
+  "briefSha256": "54b5404e44b604b01fb847969946e4d787951d71336f3c4543ccf7d0e8634066",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cleit_above_Village_Bay.jpg",
+      "title": "Cleit above Village Bay.jpg",
+      "author": "Bob Jones",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Cleit above Village Bay.jpg — Bob Jones, CC BY-SA 2.0",
+      "features": [
+        "turf-capped dry stone cleit with a low opening",
+        "jagged profile of Dùn across the sea",
+        "grassy slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A_Cleit_On_St_Kilda_-_geograph.org.uk_-_1379478.jpg",
+      "title": "A Cleit On St Kilda - geograph.org.uk - 1379478.jpg",
+      "author": "Mary and Angus Hogg",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "A Cleit On St Kilda - geograph.org.uk - 1379478.jpg — Mary and Angus Hogg, CC BY-SA 2.0",
+      "features": [
+        "turf-capped dry stone cleit with a low opening",
+        "grassy slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:D%C3%B9n_St_Kilda.jpg",
+      "title": "Dùn St Kilda.jpg",
+      "author": "Gajtalbot",
+      "licence": "CC BY 2.0",
+      "attribution": "Dùn St Kilda.jpg — Gajtalbot, CC BY 2.0",
+      "features": [
+        "jagged profile of Dùn across the sea",
+        "grassy slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

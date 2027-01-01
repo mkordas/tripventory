@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1620",
+  "placeSha256": "f078bea0541f75c233a7383f6dc1fd4b8d0c7984a9c8f4739d00055babffdfdb",
+  "briefSha256": "5dff38f094eff17752b1f36cf443f3d9fa171166a0b271773f62aabc6c2281b5",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:S%C3%ADtio_Roberto_Burle_Marx_08.jpg",
+      "title": "Sítio Roberto Burle Marx 08.jpg",
+      "author": "Halley Pacheco de Oliveira",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sítio Roberto Burle Marx 08.jpg — Halley Pacheco de Oliveira, CC BY-SA 3.0",
+      "features": [
+        "sweeping band of spiky rosettes",
+        "stone garden arcade behind the planting"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:S%C3%ADtio_Roberto_Burle_Marx_27.jpg",
+      "title": "Sítio Roberto Burle Marx 27.jpg",
+      "author": "Halley Pacheco de Oliveira",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sítio Roberto Burle Marx 27.jpg — Halley Pacheco de Oliveira, CC BY-SA 3.0",
+      "features": [
+        "arching palm-like fronds above a curved pond edge",
+        "sweeping band of spiky rosettes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

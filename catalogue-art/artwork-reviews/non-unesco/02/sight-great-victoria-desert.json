@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-great-victoria-desert",
+    "svgSha256": "bbca9d8a7a5c60dcfe441cab0313e347ed03c5378cebd80cfb56beb5280397bd",
+    "placeSha256": "352135817324670eb221e4dfbcbf7322ce390a6967afe5fc8cabbc69f083dcf8",
+    "briefSha256": "ce3d8976bbfaf3003b6b0db9925c9fc7d8dd879dc51ce906c27b945f82b8a250",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ab091cf2d31849b4c58bb78274934b0cf1ffed84ea222955902a392b52d554ed",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8493975903614458,
+        "nearestArtKey": "sight-taklamakan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rounded scrub clumps",
+            "red sandy soil",
+            "low tree line"
+        ],
+        "notes": "The low green tree line now extends behind the rounded scrub as in Serpentine Lakes. Exposed red sandy ground separates the clumps around the larger foreground plant, echoing Red Earth Desert.",
+        "inputBinding": [
+            "bbca9d8a7a5c60dcfe441cab0313e347ed03c5378cebd80cfb56beb5280397bd",
+            "352135817324670eb221e4dfbcbf7322ce390a6967afe5fc8cabbc69f083dcf8",
+            "ce3d8976bbfaf3003b6b0db9925c9fc7d8dd879dc51ce906c27b945f82b8a250",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ab091cf2d31849b4c58bb78274934b0cf1ffed84ea222955902a392b52d554ed",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Antarctic Polar Desert",
+                    "Gobi Desert",
+                    "Taklamakan Desert",
+                    "Thar Desert",
+                    "Great Victoria Desert"
+                ],
+                "selectedCandidate": "Great Victoria Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Great Victoria Desert",
+                "inputBinding": [
+                    "bbca9d8a7a5c60dcfe441cab0313e347ed03c5378cebd80cfb56beb5280397bd",
+                    "352135817324670eb221e4dfbcbf7322ce390a6967afe5fc8cabbc69f083dcf8",
+                    "ce3d8976bbfaf3003b6b0db9925c9fc7d8dd879dc51ce906c27b945f82b8a250",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ab091cf2d31849b4c58bb78274934b0cf1ffed84ea222955902a392b52d554ed",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "be853ea18f99d435e57e001e1b02032b32bbd37ff4dc6e1941e1bf71a140c4c7"
+            }
+        ]
+    }
+}

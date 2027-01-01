@@ -97,3 +97,25 @@ In Xcode 27 open `iosApp/Tripventory.xcodeproj`, select **Tripventory MP4** and 
 5. Run `./gradlew verifyIosXcode` on macOS and the hardware-only `TripventoryLaunchTests/testWrappedMovieOnPhone` on an eligible iPhone. The simulator launch test alone does not qualify an encoder.
 
 This preview uses the same synthetic frame source as Android. TV-554 and the distribution review remain separate from this test. No production iOS export capability is advertised.
+
+
+### Native product-panel simulator evidence
+
+The Debug **simulator-only** XCUITests
+`TripventoryLaunchTests/testProductTravelFilmNativeProfileAndCancellation` and
+`TripventoryLaunchTests/testProductWrappedNativeAuthorizationAndCancellation`
+exercise the real Compose Travel Film and Wrapped Studio panels. The former
+uses a synthetic route and the actual native AVFoundation capability probe;
+unsupported motion blur must disable Save and Share with an explicit reason.
+If the device can offer the selected profile, the actual controls must be
+visible and a cancelled or refused native render must report its outcome.
+
+The Wrapped fixture uses only synthetic history and actual native capability
+selection. Its isolated non-writing store and synthetic authority never issue
+an approved revision: the real controller must stop at cancellation or an
+offline authorization refusal, without exposing Save or Share. If no native
+profile is available, the real vector-only notice must be visible. Screenshots
+are captured only from the displayed product controls and labelled synthetic;
+they are not physical-device encoding, authenticated account, delivery or
+distribution clearance evidence. The owner-approved separate physical trial
+and TV-554/store gates remain unchanged.

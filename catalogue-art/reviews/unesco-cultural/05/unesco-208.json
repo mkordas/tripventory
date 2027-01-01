@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-208",
+  "placeSha256": "dc2dc2f5f7fb4d43cdb409c88f3b3f96bafcc4f7cb9f05d499dad1dd028c262d",
+  "briefSha256": "2544c44f23a282a00641b7585f91c28a9f8c1ca195a349bd96604ac4e75e2c38",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "208-001",
+    "rationale": "Bamiyan Cliff and Buddha niches (208-001) — The scale of the lost figure is evident from the small adjacent caves."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Taller_Buddha_of_Bamiyan_after_destruction%2C_2005.jpg",
+      "title": "Taller Buddha of Bamiyan after destruction, 2005.jpg",
+      "author": "Sqamarabbas",
+      "licence": "Public Domain",
+      "attribution": "Taller Buddha of Bamiyan after destruction, 2005.jpg — Sqamarabbas, Public domain",
+      "features": [
+        "tall empty round-headed niche widening below the shoulders",
+        "small cave openings",
+        "fractured cliff face"
+      ],
+      "representativeComponent": "Bamiyan Cliff and Buddha niches (208-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "208-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Western_Buddha_Niche_Bamyan.jpg",
+      "title": "Western Buddha Niche Bamyan.jpg",
+      "author": "JialiangGao peace-on-earth.org",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Western Buddha Niche Bamyan.jpg — JialiangGao peace-on-earth.org, CC BY-SA 4.0",
+      "features": [
+        "small cave openings",
+        "fractured cliff face"
+      ],
+      "representativeComponent": "Bamiyan Cliff and Buddha niches (208-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "208-001"
+    }
+  ]
+}

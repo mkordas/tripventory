@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-198",
+  "placeSha256": "6f38299c163f94e34b98b0f7f41fcae5d795e7342bc98f5e59a206f44d31098b",
+  "briefSha256": "3ec9223f8877d3dc64aafc5da5b2cacaf3660c6cab5596c1cf9ab3ae2a9be90a",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monks_Mound_-_Summer_2024.jpg",
+      "title": "Monks Mound - Summer 2024.jpg",
+      "author": "Skubasteve834",
+      "licence": "CC BY 4.0",
+      "attribution": "Monks Mound - Summer 2024.jpg — Skubasteve834, CC BY 4.0",
+      "features": [
+        "flat summit set back above a broad lower terrace",
+        "offset stair flights",
+        "open grassy plain"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_River_Road_-_An_Aerial_View_of_Monks_Mound_-_NARA_-_7718947.jpg",
+      "title": "Great River Road - An Aerial View of Monks Mound - NARA - 7718947.jpg",
+      "author": "Unknown photographer, US National Archives (NARA 7718947)",
+      "licence": "Public Domain",
+      "attribution": "Great River Road - An Aerial View of Monks Mound - NARA - 7718947.jpg — Unknown photographer, US National Archives (NARA 7718947), Public Domain",
+      "features": [
+        "flat summit set back above a broad lower terrace",
+        "offset stair flights",
+        "open grassy plain"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

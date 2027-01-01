@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1608",
+  "placeSha256": "4fcb3a305615e09044e06932743a4e21784fb746301610bf8a20859a8ff63ed7",
+  "briefSha256": "d7d679f8867051bf2f40b0cc915443835072d5501e05ee71858f3cdfb14fca09",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1608-071",
+    "rationale": "Carnuntum, Heidentor (1608ter-071, pinned 1608-071) — The surviving span of the Heidentor stands in open fields at Carnuntum on the Austrian stretch of the frontier."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Petronell_-_Heidentor_%283%29.JPG",
+      "title": "Petronell - Heidentor (3).JPG",
+      "author": "C.Stadler/Bwag",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Petronell - Heidentor (3).JPG — C.Stadler/Bwag, CC BY-SA 3.0",
+      "features": [
+        "single round arch joining two broken Roman piers",
+        "exposed brick courses among pale rubble"
+      ],
+      "representativeComponent": "Carnuntum, Heidentor (1608ter-071, pinned 1608-071)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1608-071"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Heidentor_%283413019236%29.jpg",
+      "title": "Heidentor (3413019236).jpg",
+      "author": "Ulrich Latzenhofer from Perchtoldsdorf, Österreich",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Heidentor (3413019236).jpg — Ulrich Latzenhofer from Perchtoldsdorf, Österreich, CC BY-SA 2.0",
+      "features": [
+        "single round arch joining two broken Roman piers",
+        "exposed brick courses among pale rubble",
+        "low pedestal beneath the span"
+      ],
+      "representativeComponent": "Carnuntum, Heidentor (1608ter-071, pinned 1608-071)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1608-071"
+    }
+  ]
+}

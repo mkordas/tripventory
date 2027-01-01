@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1619",
+  "placeSha256": "713db0c9823a906d60e223489a303b5da060cd4c6636b08a3f074ab135477188",
+  "briefSha256": "2bf3df13d443ec49a89f2c9e92d1c9ca75e41bc19b7d18020c3ff18bf4a3bd7a",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1619-001",
+    "rationale": "Hima Wells (1619bis-001, pinned 1619-001) — A stone ring marks a water source on the caravan route at Ḥimā."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ancient_well_at_Hima_Cultural_Area%2C_near_Najran%2C_Saudi_Arabia_%281%29.jpg",
+      "title": "Ancient well at Hima Cultural Area, near Najran, Saudi Arabia (1).jpg",
+      "author": "Richard Mortel",
+      "licence": "CC BY 2.0",
+      "attribution": "Ancient well at Hima Cultural Area, near Najran, Saudi Arabia (1).jpg — Richard Mortel, CC BY 2.0",
+      "features": [
+        "low circular masonry wellhead",
+        "deep stone-lined shaft",
+        "rocky desert setting"
+      ],
+      "representativeComponent": "Hima Wells (1619bis-001, pinned 1619-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1619-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hima_ancient_wells3.jpg",
+      "title": "Hima ancient wells3.jpg",
+      "author": "Heritage Commission",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hima ancient wells3.jpg — Heritage Commission, CC BY-SA 4.0",
+      "features": [
+        "deep stone-lined shaft"
+      ],
+      "representativeComponent": "Hima Wells (1619bis-001, pinned 1619-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1619-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hima_ancient_wells4.jpg",
+      "title": "Hima ancient wells4.jpg",
+      "author": "Heritage Commission",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hima ancient wells4.jpg — Heritage Commission, CC BY-SA 4.0",
+      "features": [
+        "low circular masonry wellhead",
+        "rocky desert setting"
+      ],
+      "representativeComponent": "Hima Wells (1619bis-001, pinned 1619-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1619-001"
+    }
+  ]
+}

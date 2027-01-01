@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1277",
+  "placeSha256": "ac1823157e081d4194475887c0ac0f8dbee63d7d1bfd477381cf5da841007bec",
+  "briefSha256": "0d38ecc81baf38540273f95194baf7cdf9a17fd59cb13b82b54f1541ed637ebd",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1277-001",
+    "rationale": "Chûson-ji (1277rev-001, catalogue 1277-001) — The visitor sees a protective building enclosing the Golden Hall within the woods."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:230728_Chusonji_Hiraizumi_Iwate_pref_Japan01s3.jpg",
+      "title": "230728 Chusonji Hiraizumi Iwate pref Japan01s3.jpg",
+      "author": "663highland",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "230728 Chusonji Hiraizumi Iwate pref Japan01s3.jpg — 663highland, CC BY-SA 4.0",
+      "features": [
+        "broad pyramidal roof with a small central cap",
+        "dark doorway in a pale shelter",
+        "long flight of steps between trees"
+      ],
+      "representativeComponent": "Chûson-ji (1277rev-001, catalogue 1277-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1277-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Konjikido-Ooido.jpg",
+      "title": "Konjikido-Ooido.jpg",
+      "author": "竹麦魚(Searobin)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Konjikido-Ooido.jpg — 竹麦魚(Searobin), CC BY-SA 3.0",
+      "features": [
+        "broad pyramidal roof with a small central cap",
+        "dark doorway in a pale shelter",
+        "long flight of steps between trees"
+      ],
+      "representativeComponent": "Chûson-ji (1277rev-001, catalogue 1277-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1277-001"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-jim-corbett",
+  "placeSha256": "28e84d398f5e67674f9b6d026b489112d2d525347cea8f2786f15472db3c14dc",
+  "briefSha256": "2070e960f447b3279e40cf8a437934d2803e569bb7505fd00c538fbe12be0c9a",
+  "author": "Codex /root/south",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bengal-Tiger_Corbett_Uttarakhand_Dec-2013.jpg",
+      "title": "Bengal-Tiger Corbett Uttarakhand Dec-2013.jpg",
+      "author": "Soumyajit Nandy",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bengal-Tiger Corbett Uttarakhand Dec-2013.jpg — Soumyajit Nandy, CC BY-SA 3.0",
+      "features": [
+        "walking Bengal tiger with a long striped flank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bengal_Tiger_walking_on_the_dry_river_bed_at_Jim_Corbett_National_Park.jpg",
+      "title": "Bengal Tiger walking on the dry river bed at Jim Corbett National Park.jpg",
+      "author": "Soumyajit Nandy",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bengal Tiger walking on the dry river bed at Jim Corbett National Park.jpg — Soumyajit Nandy, CC BY-SA 4.0",
+      "features": [
+        "walking Bengal tiger with a long striped flank",
+        "rounded pale stones in a dry riverbed",
+        "tufts of dry grass"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

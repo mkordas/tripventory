@@ -545,7 +545,7 @@ private fun Export(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("travel-film-native-share")) {
                     Text(strings.text("motion.export.share_video"))
                 }
-                if (!nativeSupported) Text(strings.text("travelFilm.export.nativeUnsupported"))
+                if (!nativeSupported) Text(strings.text("travelFilm.export.nativeUnsupported"), Modifier.testTag("travel-film-native-unsupported"))
             }
             StudioNote(strings.text("motion.export.mobile_silent_local_note"), "travel-film-native-local")
             StudioNote(strings.text("motion.export.copy_disclosure"), "travel-film-native-disclosure")

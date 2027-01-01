@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-borneo",
+  "placeSha256": "ee0b2e2073f7e2c46b67d66daf2a8560d6afd429550fdf631886098d930c38d2",
+  "briefSha256": "51c7442d016c3064f5dc529325bffdadf5cbc8a9118bad5afee414490a4bcc46",
+  "author": "Codex /root/east",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tanjung_Puting30477.jpg",
+      "title": "Tanjung Puting30477.jpg",
+      "author": "Nanosanchez",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tanjung Puting30477.jpg — Nanosanchez, CC BY-SA 4.0",
+      "features": [
+        "long-armed orangutan reaching overhead",
+        "rust-coloured shaggy coat and dark face",
+        "branches among broad tropical leaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bornean_orangutan_%28Pongo_pygmaeus%29%2C_Tanjung_Putting_National_Park_01.jpg",
+      "title": "Bornean orangutan (Pongo pygmaeus), Tanjung Putting National Park 01.jpg",
+      "author": "Thomas Fuhrmann",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bornean orangutan (Pongo pygmaeus), Tanjung Putting National Park 01.jpg — Thomas Fuhrmann, CC BY-SA 4.0",
+      "features": [
+        "rust-coloured shaggy coat and dark face",
+        "branches among broad tropical leaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

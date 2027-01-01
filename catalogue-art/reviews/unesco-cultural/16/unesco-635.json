@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-635",
+  "placeSha256": "1b280fd951ccf55980e68c2654cf98049aad1f3e43d26e176fec4e768cf8ae5a",
+  "briefSha256": "eeb9100bed8b69305f133aab62e73b3e3f4b74c340e3d34698f078c1aa8f9f89",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cath%C3%A9drale_Saint-%C3%89tienne_7SC2336CFP.jpg",
+      "title": "Cathédrale Saint-Étienne 7SC2336CFP.jpg",
+      "author": "JPRoche",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cathédrale Saint-Étienne 7SC2336CFP.jpg — JPRoche, CC BY-SA 3.0",
+      "features": [
+        "five pointed portals across a broad front",
+        "unequal square towers",
+        "projecting buttress on the right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bourges_-_Cath%C3%A9drale_Saint-%C3%89tienne_-_Ext%C3%A9rieur_-_19.jpg",
+      "title": "Bourges - Cathédrale Saint-Étienne - Extérieur - 19.jpg",
+      "author": "Benjamin Smith",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bourges - Cathédrale Saint-Étienne - Extérieur - 19.jpg — Benjamin Smith, CC BY-SA 4.0",
+      "features": [
+        "five pointed portals across a broad front"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-485",
+    "svgSha256": "3c586443ef6e63e2edbfdb7e03aa08e22670c9baa7f1524bb567a5028c519f02",
+    "placeSha256": "3dec5e9261daca3fc1d26c996237baf4ed2f88b3dbbd13e6a7db6d15defcb94d",
+    "briefSha256": "fac09e9a6c011cf7812b2362713018aa11b9d37ff69c0c347e6a7eb5b4030a5b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f8de3089b39f2304c38b89e9c7978d5ea0dca9cc991efa5c301c1ae1506ae8eb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8193384223918575,
+        "nearestArtKey": "unesco-417",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "scalloped travertine shelves holding blue pools",
+            "broken colonnade above the pools",
+            "green valley floor"
+        ],
+        "notes": "White scalloped lips separate blue pools down to a green base. Broken uprights and a surviving lintel mark the colonnade above.",
+        "inputBinding": [
+            "3c586443ef6e63e2edbfdb7e03aa08e22670c9baa7f1524bb567a5028c519f02",
+            "3dec5e9261daca3fc1d26c996237baf4ed2f88b3dbbd13e6a7db6d15defcb94d",
+            "fac09e9a6c011cf7812b2362713018aa11b9d37ff69c0c347e6a7eb5b4030a5b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f8de3089b39f2304c38b89e9c7978d5ea0dca9cc991efa5c301c1ae1506ae8eb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ephesus",
+                    "Aphrodisias",
+                    "Xanthos-Letoon",
+                    "Hierapolis-Pamukkale",
+                    "Sardis and the Lydian Tumuli of Bin Tepe"
+                ],
+                "selectedCandidate": "Hierapolis-Pamukkale",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Hierapolis-Pamukkale",
+                "inputBinding": [
+                    "3c586443ef6e63e2edbfdb7e03aa08e22670c9baa7f1524bb567a5028c519f02",
+                    "3dec5e9261daca3fc1d26c996237baf4ed2f88b3dbbd13e6a7db6d15defcb94d",
+                    "fac09e9a6c011cf7812b2362713018aa11b9d37ff69c0c347e6a7eb5b4030a5b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f8de3089b39f2304c38b89e9c7978d5ea0dca9cc991efa5c301c1ae1506ae8eb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a3cdcc24bee2712ed479ea2627f4140976671fb0aa066e438e23d269e93ad1e0"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1486",
+  "placeSha256": "c9f2918726ff0b133b487cdae3bf70d374a0e8d4fafbcce1ce1dc4c8b39c1c71",
+  "briefSha256": "9cb0647c361c4a2c050721c505e2295300a75f318bcdc6b7f0d19a4f23e5392a",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vemork_July_2018.jpg",
+      "title": "Vemork July 2018.jpg",
+      "author": "Linus Folke Jensen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vemork July 2018.jpg — Linus Folke Jensen, CC BY-SA 4.0",
+      "features": [
+        "bank of parallel penstocks descending a forested slope",
+        "long pale turbine hall with tall arched windows",
+        "small central gable"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vestlandstur_2007_085.jpg",
+      "title": "Vestlandstur 2007 085.jpg",
+      "author": "Skotten",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Vestlandstur 2007 085.jpg — Skotten, CC BY-SA 3.0",
+      "features": [
+        "bank of parallel penstocks descending a forested slope",
+        "long pale turbine hall with tall arched windows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

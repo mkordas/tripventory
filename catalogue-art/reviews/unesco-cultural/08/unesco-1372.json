@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1372",
+  "placeSha256": "0746c0090581524ef8569ff1332cff5324a7933e6ce3d30aa21ff360e960a721",
+  "briefSha256": "6562699c14276224b8de6c1cbf48c3a6dab8b3563f9084d008da212f316f3204",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1372-004",
+    "rationale": "Bagh-e Fin (1372-004) — The channel draws the eye between the tall trees to the arched opening at Bagh-e Fin."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jard%C3%ADn_de_Fin%2C_Kashan%2C_Ir%C3%A1n%2C_2016-09-19%2C_DD_22.jpg",
+      "title": "Jardín de Fin, Kashan, Irán, 2016-09-19, DD 22.jpg",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Jardín de Fin, Kashan, Irán, 2016-09-19, DD 22.jpg — Diego Delso, CC BY-SA 4.0",
+      "features": [
+        "straight fountain channel",
+        "tall trees and clipped hedges",
+        "flat-roofed pavilion with central pointed bay"
+      ],
+      "representativeComponent": "Bagh-e Fin (1372-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1372-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jard%C3%ADn_de_Fin%2C_Kashan%2C_Ir%C3%A1n%2C_2016-09-19%2C_DD_13.jpg",
+      "title": "Jardín de Fin, Kashan, Irán, 2016-09-19, DD 13.jpg",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Jardín de Fin, Kashan, Irán, 2016-09-19, DD 13.jpg — Diego Delso, CC BY-SA 4.0",
+      "features": [
+        "straight fountain channel",
+        "flat-roofed pavilion with central pointed bay"
+      ],
+      "representativeComponent": "Bagh-e Fin (1372-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1372-004"
+    }
+  ]
+}

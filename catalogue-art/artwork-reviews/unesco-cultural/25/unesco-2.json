@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-2",
+    "svgSha256": "cd5d09803ba004c6d04b7e14b49abb5282e174a1ef7957e6cbc127aebea8382c",
+    "placeSha256": "3df3cc36a13643e825b837f07e8050392c782c13ef59ed027190cb7c1ad498ff",
+    "briefSha256": "74c368dadc3396c522db9b13586d9e5aae509314bfdb85f7d2ca4ca6d25ff780",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "82ca6d3add2b3c9347fa3ddcb2885e0aba553af5c605478e14889e3cfa0a611b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7853658536585366,
+        "nearestArtKey": "unesco-532",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "white cathedral flank with a domed porch and corner tower",
+            "steep built-up hill",
+            "palace colonnade receding beside the square"
+        ],
+        "notes": "A domed porch and white corner tower face a receding colonnade. Small pale building marks climb the steep hill behind.",
+        "inputBinding": [
+            "cd5d09803ba004c6d04b7e14b49abb5282e174a1ef7957e6cbc127aebea8382c",
+            "3df3cc36a13643e825b837f07e8050392c782c13ef59ed027190cb7c1ad498ff",
+            "74c368dadc3396c522db9b13586d9e5aae509314bfdb85f7d2ca4ca6d25ff780",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "82ca6d3add2b3c9347fa3ddcb2885e0aba553af5c605478e14889e3cfa0a611b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Qhapaq Ñan, Andean Road System",
+                    "Historic Centre of Santa Ana de los Ríos de Cuenca",
+                    "San Agustín Archaeological Park",
+                    "National Archeological Park of Tierradentro",
+                    "City of Quito"
+                ],
+                "selectedCandidate": "City of Quito",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "City of Quito",
+                "inputBinding": [
+                    "cd5d09803ba004c6d04b7e14b49abb5282e174a1ef7957e6cbc127aebea8382c",
+                    "3df3cc36a13643e825b837f07e8050392c782c13ef59ed027190cb7c1ad498ff",
+                    "74c368dadc3396c522db9b13586d9e5aae509314bfdb85f7d2ca4ca6d25ff780",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "82ca6d3add2b3c9347fa3ddcb2885e0aba553af5c605478e14889e3cfa0a611b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cb154b1830aa6d697462080593ee3ad11b6738786bcbfb4982dd3be27fd2d831"
+            }
+        ]
+    }
+}

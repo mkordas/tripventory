@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-santorini-oia",
+    "svgSha256": "e23232a7a12875b6b798029abe18761851b79c3a27f117df87319406d149809c",
+    "placeSha256": "5bac412f817d2362feb3eba32c39c6c49a211252e61486ad5cfe4f59fa2d3520",
+    "briefSha256": "fd7330e52268865403899ce1a9097d8ac798b25889113f3fea0dfb0a6ca37f07",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6d0a75f2ef105219879f2c9cf4fe884a5b7c81f5de05cad02378765c42ca02a0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.846820809248555,
+        "nearestArtKey": "sight-gasherbrum-ii",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "blue dome",
+            "white arched belfry",
+            "stepped white houses"
+        ],
+        "notes": "A bell hangs in the white arch at left. Three blue domes rise in succession above the staggered white walls and roofs of the hillside village.",
+        "inputBinding": [
+            "e23232a7a12875b6b798029abe18761851b79c3a27f117df87319406d149809c",
+            "5bac412f817d2362feb3eba32c39c6c49a211252e61486ad5cfe4f59fa2d3520",
+            "fd7330e52268865403899ce1a9097d8ac798b25889113f3fea0dfb0a6ca37f07",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6d0a75f2ef105219879f2c9cf4fe884a5b7c81f5de05cad02378765c42ca02a0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-8d02b5b0226d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Delos",
+                    "Minoan Palatial Centres",
+                    "Pythagoreion and Heraion of Samos",
+                    "Oia, Santorini",
+                    "The Historic Centre (Chorá) with the Monastery of Saint-John the Theologian and the Cave of the Apocalypse on the Island of Pátmos"
+                ],
+                "selectedCandidate": "Oia, Santorini",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Oia, Santorini",
+                "inputBinding": [
+                    "ce51ecfb80f187a00a729778b91d5292f17ad02700224a90b11132b671c50ba3",
+                    "5bac412f817d2362feb3eba32c39c6c49a211252e61486ad5cfe4f59fa2d3520",
+                    "fd7330e52268865403899ce1a9097d8ac798b25889113f3fea0dfb0a6ca37f07",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6d0a75f2ef105219879f2c9cf4fe884a5b7c81f5de05cad02378765c42ca02a0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "26434a5db8c8138ef82880874c6524467cc88b4c88549fb95e8fd6c19b7b5c86"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Delos",
+                    "Pythagoreion and Heraion of Samos",
+                    "Oia, Santorini",
+                    "The Historic Centre (Chorá) with the Monastery of Saint-John the Theologian and the Cave of the Apocalypse on the Island of Pátmos",
+                    "Minoan Palatial Centres"
+                ],
+                "selectedCandidate": "Oia, Santorini",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05b",
+                "testId": "g4-8d02b5b0226d",
+                "expectedAnswer": "Oia, Santorini",
+                "inputBinding": [
+                    "e23232a7a12875b6b798029abe18761851b79c3a27f117df87319406d149809c",
+                    "5bac412f817d2362feb3eba32c39c6c49a211252e61486ad5cfe4f59fa2d3520",
+                    "fd7330e52268865403899ce1a9097d8ac798b25889113f3fea0dfb0a6ca37f07",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6d0a75f2ef105219879f2c9cf4fe884a5b7c81f5de05cad02378765c42ca02a0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "791a642a48044915a4082c9c09c107fe0f9651c61c4746f4030180f47eeb5ecd"
+            }
+        ]
+    }
+}

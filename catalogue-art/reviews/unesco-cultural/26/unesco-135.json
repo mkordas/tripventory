@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-135",
+  "placeSha256": "c515f1b2e88250ac39b16b5e500e39e0b68973f1b0f1701a02979c7c09bdb8c9",
+  "briefSha256": "eda6fde64add50804f9ee45178d7a115eb3f659cf07f3a69db84d4f0a34b1607",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "135-001",
+    "rationale": "Portobelo (135-001), lower battery of San Fernando — The bay opens beyond the stone gun platform under forested slopes."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lower_battery_of_San_fernando.jpg",
+      "title": "Lower battery of San fernando.jpg",
+      "author": "Gualberto107",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lower battery of San fernando.jpg — Gualberto107, CC BY-SA 3.0",
+      "features": [
+        "low waterfront parapet with projecting cannon barrels",
+        "small domed sentry box",
+        "wooded hill behind the battery"
+      ],
+      "representativeComponent": "Portobelo (135-001), lower battery of San Fernando",
+      "componentScope": "COMPONENT",
+      "componentRef": "135-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Upper_battery_of_San_Fernando.jpg",
+      "title": "Upper battery of San Fernando.jpg",
+      "author": "Gualberto107",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Upper battery of San Fernando.jpg — Gualberto107, CC BY-SA 3.0",
+      "features": [
+        "wooded hill behind the battery"
+      ],
+      "representativeComponent": "Portobelo (135-001), lower battery of San Fernando",
+      "componentScope": "COMPONENT",
+      "componentRef": "135-001"
+    }
+  ]
+}
