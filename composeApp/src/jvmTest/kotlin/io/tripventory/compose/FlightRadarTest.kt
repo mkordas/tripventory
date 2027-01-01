@@ -76,6 +76,11 @@ class FlightRadarTest {
 
     @Test fun openSelectAndCollapse() {
         kotlinx.coroutines.runBlocking { assertTrue(GlobeGeography.ensureLoaded().isNotEmpty()) }
+        // Keep scene creation, pointer dispatch and disposal on the same UI thread.
+        java.awt.EventQueue.invokeAndWait { reviewScenes() }
+    }
+
+    private fun reviewScenes() {
         val report = System.getenv("TRIPVENTORY_RADAR_STILLS")?.let(::File)
             ?: File("build/reports/tests/radar").takeIf { System.getenv("CI") == "true" }
         val gallery = mutableListOf<String>()
