@@ -29,13 +29,20 @@ class MobilePublication(
                 val previous = read(current)
                 val candidate = when (action) {
                     "publish" -> csv.also { catalogue.preview(it) }
-                    "rollback" -> read(backup).also { catalogue.preview(it) }
+                    "rollback" -> {
+                        require(Files.isRegularFile(backup))
+                        read(backup).also { if (it.isNotEmpty()) catalogue.preview(it) }
+                    }
                     "disable" -> catalogue.without(previous, key)
                     "stop" -> ""
                     else -> throw IllegalArgumentException("Unknown action")
                 }
                 if (candidate != previous) {
-                    if (previous.isNotBlank()) replace(backup, previous)
+                    // An explicit stop is itself a version. Never replace a good backup with invalid input.
+                    if (Files.isRegularFile(current) &&
+                        (previous.isEmpty() || runCatching { catalogue.preview(previous) }.isSuccess)) {
+                        replace(backup, previous)
+                    }
                     replace(current, candidate)
                 }
                 catalogue.refresh()

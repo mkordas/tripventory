@@ -74,6 +74,10 @@ class ApprovedOffersTest {
         assertTrue(peer.verify("WEB", now).isEmpty())
         assertEquals("LOADED", manager.update("rollback"))
         assertEquals(1, peer.verify("WEB", now).size)
+        assertEquals("STOPPED", manager.update("stop"))
+        assertEquals("LOADED", manager.update("publish", original))
+        assertEquals("STOPPED", manager.update("rollback"))
+        assertEquals("LOADED", manager.update("rollback"))
         assertThrows(IllegalArgumentException::class.java) {
             MobilePublication(live, path.toString(), false).update("stop")
         }
