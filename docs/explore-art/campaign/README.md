@@ -35,7 +35,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 23 | TV-859 | unesco-cultural/15 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-859.md) |
 | 24 | TV-860 | unesco-cultural/16 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-860.md) |
 | 25 | TV-861 | unesco-cultural/17 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-861.md) |
-| 26 | TV-862 | unesco-cultural/18 | 40 | 1 | 1 | 1 | 1 | Pending |
+| 26 | TV-862 | unesco-cultural/18 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-862.md) |
 | 27 | TV-863 | unesco-natural/01 | 38 | 0 | 0 | 0 | 0 | Pending |
 | 28 | TV-864 | unesco-natural/02 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 29 | TV-865 | unesco-natural/03 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -421,3 +421,7 @@ The three western portals and unequal towers at Vézelay now occupy more of the 
 - 73 JVM tests passed. The preview resolves 879 keys and opens 111 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv861-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Kept the approved Acropolis. Rechecked the forest canopy at Pontcysyllte, the weir at Saltaire and the stance of the relief lions at Mycenae. Shifted the pillars on Delos away from the animal heads and refined the three red trusses on the Forth. The conical roofs at Gelati and Mtskheta were close calls in independent recognition. All 39 passed on the first attempt. Checked Compose JVM map and detail for Bath, Jodrell Bank, Edinburgh and Delphi. Revalidated all 24 preceding shards.
+
+## TV-862
+
+Preparing 39 new drawings.
