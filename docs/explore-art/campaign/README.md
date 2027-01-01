@@ -31,7 +31,7 @@ G5-01 covered 280 new drawings. From G5-02, request owner review every 480 new d
 | 19 | TV-855 | unesco-cultural/11 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-855.md) |
 | 20 | TV-856 | unesco-cultural/12 | 40 | 40 | 40 | 40 | 0 | [Awaiting owner review](../../implementation/status/TV-856.md) |
 | 21 | TV-857 | unesco-cultural/13 | 40 | 40 | 40 | 40 | 2 | [Awaiting owner review](../../implementation/status/TV-857.md) |
-| 22 | TV-858 | unesco-cultural/14 | 40 | 0 | 0 | 0 | 0 | Pending |
+| 22 | TV-858 | unesco-cultural/14 | 40 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-858.md) |
 | 23 | TV-859 | unesco-cultural/15 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 24 | TV-860 | unesco-cultural/16 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 25 | TV-861 | unesco-cultural/17 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -377,3 +377,7 @@ Preserved the distinction between the Drina bridge's multiple spans and Mostar�
 - 73 JVM tests passed. The preview resolves 719 keys and opens 95 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv857-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
 
 Kept Prague Castle and Cologne Cathedral intact. Enlarged the flying arches of St Barbara’s Church in Kutná Hora and restored the dark caps and repeated stepped gables of Muskau Castle. A blind reviewer read Aachen's outline as twin Gothic spires. A second reviewer identified the redesigned cupola, lantern and separate west tower. Revalidated 20 earlier shards and inspected Kutná Hora, Aachen, Lübeck and Berlin Museum Island on the JVM preview map and detail screens.
+
+## TV-858
+
+Preparing 40 new drawings.
