@@ -21,19 +21,27 @@ final class TripventoryLaunchTests: XCTestCase {
         app.launch()
         let card = elements["pulse-rotation"].firstMatch
         guard card.waitForExistence(timeout: 30) else { return XCTFail("Missing radar card") }
+        let standardHeight = card.frame.height
         capture("closed")
         card.tap()
         let expand = elements["radar-expand"].firstMatch
         guard expand.waitForExistence(timeout: 15) else { return XCTFail("Missing globe action") }
         XCTAssertTrue(elements["radar-locate"].firstMatch.exists)
-        capture("open")
         if !expand.isHittable { scrollCard() }
         expand.tap()
         let close = elements["flight-globe-close"].firstMatch
         guard close.waitForExistence(timeout: 15) else { return XCTFail("Missing globe close") }
         capture("globe")
         close.tap()
-        XCTAssertTrue(expand.waitForExistence(timeout: 15))
+        // The accessibility tree can update before the first expanded frame is painted.
+        // Capture the inline card after the return transition, while it is still at the top.
+        let returned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !close.exists && expand.exists && expand.isHittable
+        }, object: nil)
+        guard XCTWaiter.wait(for: [returned], timeout: 15) == .completed else {
+            return XCTFail("Missing inline globe after return")
+        }
+        capture("open")
         scrollCard()
         let history = elements["radar-history"].firstMatch
         guard history.waitForExistence(timeout: 15) else { return XCTFail("Missing aircraft history") }
@@ -45,9 +53,10 @@ final class TripventoryLaunchTests: XCTestCase {
         scrollCard()
         capture("history")
         app.terminate()
-        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityExtraExtraLarge"]
+        app.launchArguments += ["-RadarTestLargeText", "YES"]
         app.launch()
-        XCTAssertTrue(card.waitForExistence(timeout: 30))
+        guard card.waitForExistence(timeout: 30) else { return XCTFail("Missing large radar card") }
+        XCTAssertGreaterThan(card.frame.height, standardHeight)
         capture("large")
     }
 

@@ -1,12 +1,16 @@
 package io.tripventory.compose
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.window.ComposeUIViewController
 import io.tripventory.compose.motion.MobileVectorPlaybackSmokeHost
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.runBlocking
 import platform.Foundation.NSBundle
+import platform.Foundation.NSUserDefaults
 import platform.UIKit.UIViewController
 
 fun MainViewController(): UIViewController {
@@ -35,5 +39,8 @@ fun MobileMotionPlaybackSmokeViewController(): UIViewController = ComposeUIViewC
 
 /** Only reachable from the Debug launcher. */
 fun FlightRadarSmokeViewController(): UIViewController = ComposeUIViewController {
-    FlightRadarSmokeHost()
+    val native = LocalDensity.current
+    val large = remember { NSUserDefaults.standardUserDefaults.boolForKey("RadarTestLargeText") }
+    val density = if (large) Density(native.density, fontScale = 2f) else native
+    CompositionLocalProvider(LocalDensity provides density) { FlightRadarSmokeHost() }
 }
