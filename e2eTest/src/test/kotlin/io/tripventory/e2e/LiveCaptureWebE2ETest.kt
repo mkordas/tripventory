@@ -346,6 +346,7 @@ class LiveCaptureWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/overview")
         // The loading notice moves the card as history settles. Click only its painted position.
         val next = page.locator("#pulse-next")
+        next.waitFor()
         assertThat(next).containsText("LH1363")
         next.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.waitForURL("**/#/flights/$flightId")
