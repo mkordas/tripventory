@@ -322,7 +322,7 @@ internal fun ColumnScope.DealsScreen(
                     }
                     if (notice && calendarEnabled) CalendarConsent(api,calendar) { calendarEpoch++; calendar=it; calendarFailed=false; now=Clock.System.now() }
                     else if (notice && calendar.connected) {
-                        Text(strings.text("deals.time.stale"),style=MaterialTheme.typography.bodySmall)
+                        if (!stale) Text(strings.text("deals.time.stale"),style=MaterialTheme.typography.bodySmall)
                         TextButton({
                             scope.launch {
                                 cancellableRunCatching { api.calendarDisconnect() }.onSuccess {
