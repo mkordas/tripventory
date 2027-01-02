@@ -468,7 +468,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertTrue(firstCursor.isNotBlank())
         parks.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
-        assertThat(page.locator("#collection-picker")).containsText("National Parks & Nature Reserves")
+        val selected = page.locator("#collection-picker")
+        assertThat(selected).containsText("National Parks & Nature Reserves")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
         assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest"))).hasCount(1)
@@ -586,6 +587,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.waitForCondition { observed.size >= 2 }
         assertEquals(listOf(firstCursor to 400, null to 200), observed)
         assertTrue(rejectedUrl != null, "A real cursor request must have been rejected")
+        assertThat(selected).containsText("National Parks & Nature Reserves")
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(previous).isDisabled()
@@ -606,6 +608,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val returned = responses[3]
         assertTrue(matches(returned.request(), null))
         assertEquals(200, returned.status())
+        assertEquals(30, JsonParser.parseString(returned.text()).asJsonObject.getAsJsonArray("items").size())
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(previous).isDisabled()
@@ -670,6 +673,16 @@ class UnescoWebE2ETest : WebE2ESupport() {
     private fun awaitPersonalCollectionShelf() {
         page.locator("#world-set-countries").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
         page.locator("#world-set-airports-crown_jewels").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        // Crown Jewels is also present with zero identifiable airports. It alone
+        // does not prove the delayed real airport catalogue has reached this shelf.
+        // These nonempty sets are present in the seeded E2E catalogue's settled
+        // projection in both desktop and phone layouts; they expand the shelf above
+        // the personal collection, so wait for them before seating the pointer.
+        for (id in listOf("mega_hubs", "extreme_approaches_stol", "vaulted_legends")) {
+            page.locator("#world-set-airports-$id").waitFor(
+                Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED),
+            )
+        }
         assertThat(page.locator("#explore-sets-loading")).hasCount(0)
         assertThat(page.locator("#explore-unesco-loading")).hasCount(0)
     }
@@ -772,6 +785,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.fillCompose("Add a place", name)
         val option = page.locator("#collection-add-$id")
         assertThat(option).containsText(name)
+        awaitPersonalCollectionShelf()
         // Both prior failures clicked a stable semantic rectangle over a different
         // actual painted region. Scroll the real list, require the primary label
         // ink in the option, then make one physical click and prove the exact write.

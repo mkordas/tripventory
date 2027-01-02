@@ -67,16 +67,18 @@ class StoryCommitService(
     private val draftCleanup: ObjectProvider<StoryDraftCleanupPort>,
     private val baseAcceptance: ObjectProvider<StoryBaseAcceptancePort>,
     private val signatureCatalog: ObjectProvider<SignaturePlaceCatalogLoader>,
-    private val signaturePlaces: ObjectProvider<StorySignaturePlacesPort>
+    private val signaturePlaces: ObjectProvider<StorySignaturePlacesPort>,
+    private val timelineUndo: TimelineUndoStore,
 ) {
     @Transactional
-    fun commit(userId: UUID, request: StoryCommitRequestDto, languageTag: String = "en"): StoryCommitResponseDto {
+    fun commit(userId: UUID, request: StoryCommitRequestDto, languageTag: String = "en", timelineV1: Boolean = false): StoryCommitResponseDto {
         val operationId = try {
             UUID.fromString(request.operationId)
         } catch (e: IllegalArgumentException) {
             throw IllegalArgumentException("A valid operation ID is required to save your story")
         }
-        val requestHash = sha256(objectMapper.writeValueAsString(request))
+        val serialized = objectMapper.writeValueAsString(request)
+        val requestHash = sha256(if (timelineV1) "timeline-v1:$serialized" else serialized)
         timelineLock.lock(userId)
 
         // Check idempotency receipt under the user timeline lock.
@@ -89,9 +91,12 @@ class StoryCommitService(
             if (existing.first != requestHash) {
                 throw ConflictException("This save operation ID was already used for different story selections")
             }
+            if (timelineV1) return timelineUndo.replay(existing.second)
             val cached = objectMapper.readValue(existing.second, StoryCommitResponseDto::class.java)
             return cached.copy(replayed = true)
         }
+
+        if (timelineV1) timelineUndo.validateSelection(userId, request)
 
         // Snapshot authoritative BEFORE state once (O(U)).
         val preFacts = footprintRepository.loadFacts(userId)
@@ -474,7 +479,7 @@ class StoryCommitService(
         jdbc.update(
             """INSERT INTO story_commit_operation(user_id, operation_id, request_hash, result_payload)
                VALUES (?, ?, ?, ?::jsonb)""".trimIndent(),
-            userId, operationId, requestHash, objectMapper.writeValueAsString(response)
+            userId, operationId, requestHash, if (timelineV1) timelineUndo.encode(userId, response) else objectMapper.writeValueAsString(response)
         )
         return response
     }

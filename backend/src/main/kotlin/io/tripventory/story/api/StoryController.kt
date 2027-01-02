@@ -8,6 +8,11 @@ import io.tripventory.shared.api.StoryRecomputeRequestDto
 import io.tripventory.shared.api.StoryReconstructionDto
 import io.tripventory.shared.api.TravelParserStatusDto
 import io.tripventory.story.application.StoryCommitService
+import io.tripventory.story.application.TimelineUndoStore
+import io.tripventory.shared.api.TimelineUndoResultDto
+import io.tripventory.shared.api.TimelineImportReceiptDto
+import java.util.UUID
+import org.springframework.web.bind.annotation.PathVariable
 import io.tripventory.story.application.StoryReconstructionService
 import org.springframework.http.HttpHeaders
 import org.springframework.web.bind.annotation.GetMapping
@@ -22,7 +27,8 @@ import org.springframework.web.bind.annotation.RestController
 class StoryController(
     private val reconstruction: StoryReconstructionService,
     private val commitService: StoryCommitService,
-    private val currentUser: CurrentUserProvider
+    private val currentUser: CurrentUserProvider,
+    private val timelineUndo: TimelineUndoStore,
 ) {
     @GetMapping("/status")
     fun status(): TravelParserStatusDto = TravelParserStatusDto(
@@ -43,4 +49,15 @@ class StoryController(
         @RequestBody request: StoryCommitRequestDto,
         @RequestHeader(HttpHeaders.ACCEPT_LANGUAGE, defaultValue = "en") languageTag: String
     ): StoryCommitResponseDto = commitService.commit(currentUser.requireUserId(), request, languageTag)
+    @PostMapping("/timeline/commit")
+    fun commitTimeline(
+        @RequestBody request: StoryCommitRequestDto,
+        @RequestHeader(HttpHeaders.ACCEPT_LANGUAGE, defaultValue = "en") languageTag: String,
+    ): StoryCommitResponseDto = commitService.commit(currentUser.requireUserId(), request, languageTag, timelineV1 = true)
+
+    @GetMapping("/timeline/receipts")
+    fun timelineReceipts(): List<TimelineImportReceiptDto> = timelineUndo.recent(currentUser.requireUserId())
+
+    @PostMapping("/timeline/receipts/{id}/undo")
+    fun undoTimeline(@PathVariable id: UUID): TimelineUndoResultDto = timelineUndo.undo(currentUser.requireUserId(), id)
 }

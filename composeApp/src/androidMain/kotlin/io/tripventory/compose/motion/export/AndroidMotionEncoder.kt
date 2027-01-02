@@ -56,7 +56,10 @@ private const val FLEXIBLE = MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420
 private fun avcFormat(p: MotionOutputProfile, color: Int) = MediaFormat.createVideoFormat(AVC, p.width, p.height).apply {
     setInteger(MediaFormat.KEY_COLOR_FORMAT, color)
     setInteger(MediaFormat.KEY_FRAME_RATE, p.fps)
-    setInteger(MediaFormat.KEY_BIT_RATE, 48_000_000)
+    // The Timeline profile has its own evidence and bitrate; do not change other film/legacy outputs.
+    val timeline = p.fps in listOf(30, 60) && p == MotionOutputProfile.timelineFilm(p.fps)
+    setInteger(MediaFormat.KEY_BIT_RATE, if (timeline) io.tripventory.compose.timelinefilm.FILM_BITRATE
+        else if (p.fps == 30) 8_000_000 else 48_000_000)
     setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
     setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
     setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
@@ -64,18 +67,19 @@ private fun avcFormat(p: MotionOutputProfile, color: Int) = MediaFormat.createVi
     if (Build.VERSION.SDK_INT >= 29) setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
 }
 
-internal fun androidMotionCodecs() = androidMotionCodecs(FLEXIBLE) + androidMotionCodecs(SURFACE)
+internal fun androidMotionCodecs(profiles: Collection<MotionOutputProfile> = MotionOutputProfile.allNative) =
+    androidMotionCodecs(FLEXIBLE, profiles) + androidMotionCodecs(SURFACE, profiles)
 
-private fun androidMotionCodecs(color: Int): Map<MotionOutputProfile, String> {
+private fun androidMotionCodecs(color: Int, profiles: Collection<MotionOutputProfile>): Map<MotionOutputProfile, String> {
     if (Build.VERSION.SDK_INT < 29) return emptyMap()
     val codecs = runCatching { MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos }.getOrNull() ?: return emptyMap()
     return buildMap {
-        for (p in MotionOutputProfile.allNative) {
+        for (p in profiles) {
             val codec = codecs.firstOrNull { info ->
                 info.isEncoder && info.isHardwareAccelerated && runCatching {
                     val caps = info.getCapabilitiesForType(AVC)
                     color in caps.colorFormats && caps.isFormatSupported(avcFormat(p, color)) &&
-                        caps.videoCapabilities?.areSizeAndRateSupported(p.width, p.height, 60.0) == true
+                        caps.videoCapabilities?.areSizeAndRateSupported(p.width, p.height, p.fps.toDouble()) == true
                 }.getOrDefault(false)
             }
             if (codec != null) put(p, codec.name)
@@ -95,7 +99,7 @@ internal class AndroidMotionEncoder(
 
     override fun measurer() = TextMeasurer(createFontFamilyResolver(context), Density(1f), LayoutDirection.Ltr)
 
-    override suspend fun encodeFile(
+    public override suspend fun encodeFile(
         profile: MotionOutputProfile, count: Int, target: File, render: suspend (Int) -> ImageBitmap,
     ) {
         check(Build.VERSION.SDK_INT >= 29)
@@ -103,8 +107,8 @@ internal class AndroidMotionEncoder(
             withContext(worker) {
                 val codecName = codecs.getValue(profile)
                 var submitted = false
-                val fallback = androidMotionCodecs(FLEXIBLE)[profile]
-                if (androidMotionCodecs(SURFACE)[profile] == codecName) {
+                val fallback = androidMotionCodecs(FLEXIBLE, codecs.keys)[profile]
+                if (androidMotionCodecs(SURFACE, codecs.keys)[profile] == codecName) {
                     try {
                         encodeStream(profile, count, target, codecName, SURFACE) { n ->
                             submitted = true
@@ -158,7 +162,7 @@ internal class AndroidMotionEncoder(
                     } else if (output >= 0) {
                         try {
                             if (info.size > 0 && info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) {
-                                check(track >= 0 && written < count && abs(info.presentationTimeUs - motionPtsUs(written)) <= 1)
+                                check(track >= 0 && written < count && abs(info.presentationTimeUs - motionPtsUs(written, profile.fps)) <= 1)
                                 check(target.length() + info.size <= MAX_VIDEO_BYTES)
                                 muxer.writeSampleData(track, checkNotNull(codec.getOutputBuffer(output)), info)
                                 written++
@@ -176,7 +180,7 @@ internal class AndroidMotionEncoder(
                             codec.signalEndOfInputStream()
                             eof = true
                         } else {
-                            surface.submit(render(submitted).asAndroidBitmap(), submitted)
+                            surface.submit(render(submitted).asAndroidBitmap(), submitted, profile.fps)
                             submitted++
                         }
                         lastProgress = SystemClock.elapsedRealtime()
@@ -185,7 +189,7 @@ internal class AndroidMotionEncoder(
                     val input = codec.dequeueInputBuffer(10_000L)
                     if (input < 0) continue
                     if (submitted == count) {
-                        codec.queueInputBuffer(input, 0, 0, motionPtsUs(count), MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                        codec.queueInputBuffer(input, 0, 0, motionPtsUs(count, profile.fps), MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                         eof = true
                     } else {
                         val bitmap = render(submitted).asAndroidBitmap()
@@ -198,7 +202,7 @@ internal class AndroidMotionEncoder(
                                 converter.writePair(row, y, u, v)
                             }
                         }
-                        codec.queueInputBuffer(input, 0, profile.width * profile.height * 3 / 2, motionPtsUs(submitted), 0)
+                        codec.queueInputBuffer(input, 0, profile.width * profile.height * 3 / 2, motionPtsUs(submitted, profile.fps), 0)
                         submitted++
                     }
                     lastProgress = SystemClock.elapsedRealtime()
@@ -223,7 +227,7 @@ private suspend fun verifyAndroidVideo(target: File, profile: MotionOutputProfil
         extractor.selectTrack(0)
         repeat(count) { n ->
             currentCoroutineContext().ensureActive()
-            check(extractor.sampleTrackIndex == 0 && abs(extractor.sampleTime - motionPtsUs(n)) <= 12)
+            check(extractor.sampleTrackIndex == 0 && abs(extractor.sampleTime - motionPtsUs(n, profile.fps)) <= 12)
             check(extractor.advance() == (n < count - 1))
         }
     } finally { extractor.release() }

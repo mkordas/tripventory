@@ -84,7 +84,7 @@ class PublicHtmlLayout(
               if (h.indexOf("#/s/") === 0) {
                 var tok = h.slice(4);
                 if (tok && tok.indexOf("?") === -1) location.replace("/s/" + encodeURIComponent(decodeURIComponent(tok)));
-              } else if (h.indexOf("#/live/") === 0 || h.indexOf("#/overview") === 0 || h.indexOf("#/flights") === 0 || h.indexOf("#/trips") === 0 || h.indexOf("#/explore") === 0 || h.indexOf("#/country/") === 0 || h.indexOf("#/achievements") === 0 || h.indexOf("#/settings") === 0) {
+              } else if (h.indexOf("#/live/") === 0 || h.indexOf("#/overview") === 0 || h.indexOf("#/flights") === 0 || h.indexOf("#/trips") === 0 || h.indexOf("#/explore") === 0 || h.indexOf("#/country/") === 0 || h.indexOf("#/achievements") === 0 || h.indexOf("#/settings") === 0 || h.indexOf("#/timeline") === 0) {
                 location.replace("/app/" + h);
               }
             })();

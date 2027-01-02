@@ -52,6 +52,15 @@ data class MotionOutputProfile(
             )
         }
 
+        /** A separate, closed 90-second profile for the private Timeline film, not other exports. */
+        fun timelineFilm(fps: Int): MotionOutputProfile {
+            require(fps == 30 || fps == NATIVE_FPS)
+            return MotionOutputProfile(
+                "timeline-film-1080p$fps-story-9-16", 1, MotionOutputKind.TRAVEL_FILM, MotionFormat.STORY_9_16,
+                1080, 1920, fps, 1, 90 * fps,
+            )
+        }
+
         fun legacy(format: MotionFormat) = MotionOutputProfile(
             "legacy-1080p30-${format.name.lowercase().replace('_', '-')}", 1, MotionOutputKind.LEGACY_1080_30, format,
             format.width, format.height, MotionLimits.FPS, MotionLimits.MIN_TOTAL_FRAMES, MotionLimits.MAX_TOTAL_FRAMES,

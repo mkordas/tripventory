@@ -30,6 +30,8 @@ import io.tripventory.shared.api.DismissInferredBaseRequestDto
 import io.tripventory.shared.api.SavedJourneyDto
 import io.tripventory.shared.api.StoryCommitRequestDto
 import io.tripventory.shared.api.StoryCommitResponseDto
+import io.tripventory.shared.api.TimelineImportReceiptDto
+import io.tripventory.shared.api.TimelineUndoResultDto
 import io.tripventory.shared.api.StoryDraftDto
 import io.tripventory.shared.api.StoryParseRequestDto
 import io.tripventory.shared.api.StoryRecomputeRequestDto
@@ -54,6 +56,9 @@ interface StoryApi {
     suspend fun parse(request: StoryParseRequestDto): StoryReconstructionDto
     suspend fun recompute(request: StoryRecomputeRequestDto): StoryReconstructionDto
     suspend fun commit(request: StoryCommitRequestDto): StoryCommitResponseDto
+    suspend fun commitTimeline(request: StoryCommitRequestDto): StoryCommitResponseDto = error("Timeline import unavailable")
+    suspend fun timelineReceipts(): List<TimelineImportReceiptDto> = error("Timeline receipts unavailable")
+    suspend fun undoTimeline(operationId: String): TimelineUndoResultDto = error("Timeline undo unavailable")
 
     suspend fun createDraft(request: CreateStoryDraftRequestDto): StoryDraftDto
     suspend fun getActiveDraft(): StoryDraftDto?
@@ -136,6 +141,18 @@ class KtorStoryApi private constructor(
         http.post("$baseUrl/api/v1/stories/commit") {
             auth(token); contentType(ContentType.Application.Json); setBody(request)
         }.body()
+    }
+
+    override suspend fun commitTimeline(request: StoryCommitRequestDto): StoryCommitResponseDto = call { token ->
+        http.post("$baseUrl/api/v1/stories/timeline/commit") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
+    }
+
+    override suspend fun timelineReceipts(): List<TimelineImportReceiptDto> = call { token ->
+        http.get("$baseUrl/api/v1/stories/timeline/receipts") { auth(token) }.body()
+    }
+
+    override suspend fun undoTimeline(operationId: String): TimelineUndoResultDto = call { token ->
+        http.post("$baseUrl/api/v1/stories/timeline/receipts/$operationId/undo") { auth(token) }.body()
     }
 
     override suspend fun createDraft(request: CreateStoryDraftRequestDto): StoryDraftDto = call { token ->

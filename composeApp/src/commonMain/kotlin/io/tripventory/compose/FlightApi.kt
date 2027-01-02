@@ -514,6 +514,18 @@ class KtorFlightApi(
         header(HttpHeaders.AcceptLanguage, languageTag)
     }
 
+    /** Share this root transport, but pin every Timeline request to the exact login. */
+    internal fun forTimelineLogin(generation: GoogleLoginGeneration): KtorFlightApi? {
+        val provider = accessTokens as? GoogleAuthProvider ?: return null
+        if (provider.currentAccountOrNull()?.subject != generation.subject || provider.loginGeneration?.value !== generation) return null
+        val bound = AccountBoundTokens(provider, generation.subject, generation)
+        val strict = object : AccessTokenProvider {
+            override suspend fun accessTokenOrNull(): String = bound.accessTokenOrNull() ?: throw CancellationException("Timeline login unavailable")
+            override suspend fun refreshAccessTokenAfterUnauthorized(failedToken: String?): String? = bound.refreshAccessTokenAfterUnauthorized(failedToken)
+        }
+        return KtorFlightApi(http, baseUrl, strict, languageTag)
+    }
+
     override fun forJourneyAccount(account: String, canRead: () -> Boolean): KtorFlightApi =
         KtorFlightApi(http, baseUrl, accessTokens, languageTag, account, canRead)
 

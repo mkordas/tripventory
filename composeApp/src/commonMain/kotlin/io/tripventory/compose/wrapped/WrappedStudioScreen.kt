@@ -363,6 +363,7 @@ internal fun WrappedStudioScreen(
                         // A film always tells one year; start with the latest that has journeys.
                         if (year == null) travelFilms?.films?.keys?.maxOrNull()?.let { year = it; rangeMode = false }
                     }
+                    WrappedChip(strings.text("timeline.ui.entry_wrapped"), StatIcons.Timeline, false, "wrapped-video-timeline") { io.tripventory.compose.timelinefilm.openTimeline() }
                 }
             }
             @Composable

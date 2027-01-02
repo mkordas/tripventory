@@ -86,6 +86,7 @@ class TravelStoryDomainIntegrationTest {
     @Autowired private lateinit var airportLineage: io.tripventory.geography.application.AirportCodeLineage
     @Autowired private lateinit var objectMapper: tools.jackson.databind.ObjectMapper
     @Autowired private lateinit var commits: StoryCommitService
+    @Autowired private lateinit var timelineUndo: io.tripventory.story.application.TimelineUndoStore
     @Autowired private lateinit var journeys: JourneyService
     @Autowired private lateinit var visits: VisitEpisodeService
     @Autowired private lateinit var flights: ManualFlightService
@@ -612,6 +613,75 @@ class TravelStoryDomainIntegrationTest {
         assertEquals(before.members,after.members)
         assertEquals(before.legs,after.legs)
         assertEquals(before.rowVersion,after.rowVersion)
+    }
+
+    @Test
+    fun `Timeline undo is owner bound durable idempotent and keeps later edits`() {
+        val day = java.time.LocalDate.parse("2026-04-18")
+        val time = StoryTimeDto(precision = "EXACT_DAY", semantics = "DURATION", startsOn = day.toString(), endsOn = day.toString())
+        val id = UUID.randomUUID()
+        fun visit(key: String, entity: UUID) = StoryVisitDraftDto(clientKey = key, rawMention = key, geoEntityId = entity.toString(),
+            displayName = key, needsResolution = false, time = time)
+        val request = StoryCommitRequestDto(id.toString(), journeys = listOf(StoryJourneyDraftDto("timeline", "Timeline", time = time,
+            visits = listOf(visit("Siena", sienaId), visit("Assisi", assisiId)))))
+        val saved = commits.commit(userId, request, timelineV1 = true)
+        assertEquals(2, saved.createdVisitIds.size)
+        assertEquals(saved.createdVisitIds, commits.commit(userId, request, timelineV1 = true).createdVisitIds)
+        assertFailsWith<ConflictException> { commits.commit(userId, request.copy(operationId = UUID.randomUUID().toString()), timelineV1 = true) }
+        val receipt = timelineUndo.recent(userId).single()
+        assertEquals(id.toString(), receipt.operationId); assertNull(receipt.undo)
+        val other = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", other)
+        try {
+            assertTrue(timelineUndo.recent(other).isEmpty())
+            assertFailsWith<io.tripventory.common.NotFoundException> { timelineUndo.undo(other, id) }
+        } finally { archive.eraseAccount(other) }
+        val edited = visits.list(userId).single { it.geoEntityId == sienaId }
+        visits.update(userId, edited.id, io.tripventory.visits.application.UpdateVisitCommand(edited.rowVersion, VisitDatePrecision.EXACT_DAY, day, day, notes = "Keep my edit"))
+        val result = timelineUndo.undo(userId, id)
+        assertEquals(1, result.removedVisits); assertEquals(1, result.retainedVisits); assertEquals(0, result.removedJourneys)
+        assertEquals("Keep my edit", visits.list(userId).single().notes)
+        assertEquals(result, timelineUndo.undo(userId, id))
+        assertEquals(result, timelineUndo.recent(userId).single().undo)
+        val undoneReplay = commits.commit(userId, request, timelineV1 = true)
+        assertTrue(undoneReplay.createdVisitIds.isEmpty() && undoneReplay.timelineUndone)
+        assertNull(undoneReplay.reveal); assertEquals(0, undoneReplay.repeatVisitsAdded)
+        assertEquals(1, visits.list(userId).size)
+    }
+
+    @Test
+    fun `Timeline overlap validation treats a missing date bound as open`() {
+        val start = java.time.LocalDate.parse("2026-03-01")
+        val end = java.time.LocalDate.parse("2026-05-01")
+        visits.create(userId, CreateVisitCommand(sienaId, VisitDatePrecision.OPEN_ENDED, startsOn = start, source = VisitSource.TRAVEL_STORY))
+        visits.create(userId, CreateVisitCommand(assisiId, VisitDatePrecision.OPEN_ENDED, endsOn = end, source = VisitSource.TRAVEL_STORY))
+        fun request(entity: UUID, date: String): StoryCommitRequestDto {
+            val time = StoryTimeDto(precision = "EXACT_DAY", semantics = "DURATION", startsOn = date, endsOn = date)
+            return StoryCommitRequestDto(UUID.randomUUID().toString(), journeys = listOf(StoryJourneyDraftDto("j", "Timeline", time = time,
+                visits = listOf(StoryVisitDraftDto("v", "Place", geoEntityId = entity.toString(), displayName = "Place", needsResolution = false, time = time)))))
+        }
+        assertFailsWith<ConflictException> { commits.commit(userId, request(sienaId, "2026-04-18"), timelineV1 = true) }
+        assertFailsWith<ConflictException> { commits.commit(userId, request(assisiId, "2026-04-18"), timelineV1 = true) }
+        assertEquals(1, commits.commit(userId, request(sienaId, "2026-02-01"), timelineV1 = true).createdVisitIds.size)
+        assertEquals(1, commits.commit(userId, request(assisiId, "2026-06-01"), timelineV1 = true).createdVisitIds.size)
+    }
+
+    @Test
+    fun `Timeline undo leaves a journey with newly attached personal activity entirely intact`() {
+        val time = StoryTimeDto(precision = "EXACT_DAY", semantics = "DURATION", startsOn = "2026-04-18", endsOn = "2026-04-18")
+        val id = UUID.randomUUID()
+        val request = StoryCommitRequestDto(id.toString(), journeys = listOf(StoryJourneyDraftDto("timeline", "Timeline", time = time,
+            visits = listOf(StoryVisitDraftDto("v", "Siena", geoEntityId = sienaId.toString(), displayName = "Siena", needsResolution = false, time = time)))))
+        val saved = commits.commit(userId, request, timelineV1 = true)
+        val journeyId = UUID.fromString(saved.createdJourneyIds.single())
+        val original = journeys.get(userId, journeyId)
+        val changed = journeys.update(userId, journeyId, UpdateJourneyRequestDto(original.rowVersion, title = "My own edited journey", addVisitGeoEntityIds = listOf(romeId.toString())))
+        val count = visits.list(userId).size
+        assertTrue(count >= 2)
+        val result = timelineUndo.undo(userId, id)
+        assertEquals(0, result.removedVisits); assertEquals(1, result.retainedVisits); assertEquals(0, result.removedJourneys)
+        assertEquals(changed.title, journeys.get(userId, journeyId).title)
+        assertEquals(count, visits.list(userId).size)
     }
 
     @Test

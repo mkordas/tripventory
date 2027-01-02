@@ -18,9 +18,9 @@ Approved baseline sources are also listed in OD-06 (Wikidata, UNESCO coordinates
 | `national_statistics` | `airport-passengers.tsv` |
 | `eurostat` | `airport-passengers.tsv` |
 | `aci_world` | `airport-passengers.tsv` |
-| `geonames` | `country-classifications.properties` |
+| `geonames` | `country-classifications.properties`, `files/timeline/places.tsv`, `files/timeline/towns.tsv` |
 | `iso_3166_country_lists` | `country-classifications.properties` |
-| `unesco_datahub` | `sets/unesco-sites.tsv`, `sets/unesco-kinds.tsv` |
+| `unesco_datahub` | `sets/unesco-sites.tsv`, `sets/unesco-kinds.tsv`, `files/timeline/places.tsv` |
 | `unesco_cc` | `sets/unesco-sites.tsv` |
 
 ## Fetched at runtime (not bundled)

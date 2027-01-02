@@ -46,7 +46,7 @@ import platform.darwin.NSObject
 private var memoryHash: String = ""
 
 // Retained while a UIDocumentPickerViewController is presented (UIKit holds its delegate weakly).
-private var activeDocumentPickerDelegate: NSObject? = null
+internal var activeDocumentPickerDelegate: NSObject? = null
 
 actual fun platformRouteHash(): String = memoryHash
 
@@ -68,7 +68,7 @@ actual fun initializePlatformWebBaseUrl(url: String?) {
     configuredWebBaseUrl = url?.trim()?.takeIf(String::isNotEmpty)
 }
 
-private fun topViewController(): UIViewController? {
+internal fun topViewController(): UIViewController? {
     val window = UIApplication.sharedApplication.connectedScenes
         .filterIsInstance<UIWindowScene>()
         .flatMap { it.windows.filterIsInstance<UIWindow>() }

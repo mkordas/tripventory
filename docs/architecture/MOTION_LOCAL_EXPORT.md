@@ -23,6 +23,18 @@ Only product owner can create/edit arbitrary-topic editorial drafts and invoke r
 
 Motion Doctor runs static and full layout checks in the actual device renderer on exact immutable revision/profile before local export. Server validates authorization, canonical claims, rights, strict script and policy versions, not a fictitious server rendering result. Never accept client PASS as authoritative proof for server claims; local report governs local export and is revalidated on edits. Block missing mandatory coverage, stale manifest and unsupported profile; warning acknowledgement bound to revision/profile. No server worker or hidden encoding.
 
+## Google Timeline film (personal, direct owner request of 2027-01-01)
+
+A person, signed in or not, can turn a Google Timeline file into a silent 1080 × 1920, 60 fps MP4 of at most 60 or 90 seconds (3600 or 5400 frames; 30 fps in a browser without a graphics card) on their own device: WebCodecs in a browser, MediaCodec on Android, AVFoundation on iOS. The server receives neither the file nor a picture, and there is no render service. [Google Timeline film](../implementation/timeline-film.md) describes the rules, the evidence for each claim and the limits.
+
+The desktop host draws the same film for tests, without an account:
+
+```bash
+./gradlew :composeApp:runMotionHost --args="--timeline example --seconds 60 --language en --ffmpeg /path/to/ffmpeg --out out --authorize"
+```
+
+`example` is the invented history of the page. A path reads a file of your own.
+
 ## Travel film (personal, owner request of 2026-12-26)
 
 The Travel film in Wrapped Studio shows every completed or diverted flight and every completed trip by ferry, car, motorcycle or helicopter of one year on the shared globe. The product owner accepted it on 2026-12-26 (OD-65) as the one exception to TV-1194's "no individual personal route" for personal Wrapped. The Wrapped snapshot, share links and every other video still contain no routes.

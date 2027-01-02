@@ -77,9 +77,9 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     is AppRoute.StampAlbum -> AppDestination.ALBUM
     is AppRoute.EntityCard -> if (album != null) AppDestination.ALBUM else AppDestination.EXPLORE
     is AppRoute.CountryProfile -> AppDestination.EXPLORE
-    AppRoute.Achievements, is AppRoute.WrappedJourney, is AppRoute.WrappedWorldmark, is AppRoute.WrappedStory -> AppDestination.ACHIEVEMENTS
+    AppRoute.Achievements, is AppRoute.WrappedJourney, AppRoute.WrappedWorldmark, is AppRoute.WrappedStory -> AppDestination.ACHIEVEMENTS
     is AppRoute.FlyTogether -> AppDestination.FLIGHTS
-    AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot, is AppRoute.LiveOdyssey -> AppDestination.OVERVIEW
+    AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot, is AppRoute.LiveOdyssey, is AppRoute.Timeline -> AppDestination.OVERVIEW
 }
 
 /** Country Memories shares Overview navigation, but not its atlas, widgets or scroll state. */

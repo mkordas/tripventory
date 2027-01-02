@@ -27,6 +27,7 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import io.tripventory.shared.telemetry.FunnelTelemetryController
 import kotlinx.coroutines.isActive
+import io.tripventory.compose.timelinefilm.all
 import kotlinx.coroutines.launch
 import kotlin.io.encoding.Base64
 
@@ -476,13 +477,17 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
             } finally { busy = false }
         }
     }
-    val pick = rememberOpenTextFile(
+    val storyLogin = io.tripventory.compose.story.LocalStoryScope.current
+    val pick = io.tripventory.compose.timelinefilm.rememberTimelineChooser(
         listOf("json","csv","zip","gpx","geojson","kml","kmz","fit","tcx","ics","xml"),
-        maxBytes = 8388608L, asBase64 = true
     ) { picked ->
-        if (picked != null && !exporting && expanded) runAction {
-            require(!picked.tooLarge)
-            preview = api.previewExchange(ExchangeFile(picked.name,picked.content))
+        // Years of Timeline are far over the limit of the other formats; its own page reads them on this device piece by piece.
+        if (!scope.isActive || storyLogin?.current() == false) return@rememberTimelineChooser
+        if (picked != null && picked.bytes > 8388608L && picked.name.endsWith(".json", ignoreCase = true) && !exporting && expanded)
+            io.tripventory.compose.timelinefilm.openTimeline(places = true, file = picked, handoffCurrent = { storyLogin?.current() != false })
+        else if (picked != null && !exporting && expanded) runAction {
+            require(picked.bytes <= 8388608L)
+            preview = api.previewExchange(ExchangeFile(picked.name,Base64.encode(picked.all())))
             fileName = picked.name
             page = 0
             passenger = false
@@ -554,6 +559,8 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                         Button(onClick = pick, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("exchange-pick")) {
                             Text(strings.text("exchange.pick"))
                         }
+                        OutlinedButton(onClick = { io.tripventory.compose.timelinefilm.openTimeline(places = true) }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().testTag("exchange-timeline")) { Text(strings.text("timeline.ui.entry_files")) }
                     }
                 } else {
                     val projection = remember(review) { runCatching { review.selectedJourneys() } }

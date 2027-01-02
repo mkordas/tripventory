@@ -29,6 +29,19 @@ class MotionOutputProfileTest {
     }
 
     @Test
+    fun timelineLongProfileDoesNotWidenOtherExports() {
+        for (fps in listOf(30, 60)) {
+            val timeline = MotionOutputProfile.timelineFilm(fps)
+            val travel = MotionOutputProfile.travelFilm("1080p", 1080, fps)
+            assertEquals(90 * fps, timeline.maxFrames)
+            assertEquals(60 * fps, travel.maxFrames)
+            assertEquals(1080 to 1920, timeline.width to timeline.height)
+            assertNotEquals(timeline.pinHash(), travel.pinHash())
+        }
+        assertEquals(3600, MotionOutputProfile.NATIVE_STORY_9_16.maxFrames)
+    }
+
+    @Test
     fun timebaseHasNoRoundingDrift() {
         assertEquals(3600, base.exactOutputFrames(1800))
         assertNull(MotionTimebase(30, 45).exactOutputFrames(1))
