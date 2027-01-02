@@ -102,7 +102,8 @@ class TimelineFilmPlanTest {
     @Test fun noRecordAndNoHookWithoutProof() = runTest {
         val facts = journeys(); val finder = TimelineSceneFinder(facts)
         for (scene in finder.scenes) { assertTrue(scene.proof.isNotEmpty(), scene.id); for (id in scene.proof) assertTrue(facts.history.stay(id) != null || id in facts.history.legById, "$id of ${scene.id}") }
-        assertEquals(3, finder.hooks.size); assertEquals(3, finder.hooks.distinct().size)
+        // Home lies at the latitude of the line between the two farthest places, so that line is no opening and the map fills in.
+        assertEquals(listOf(TimelineHookKind.RETURN, TimelineHookKind.MAP), finder.hooks.map { it.kind })
         val none = facts { routine() }
         assertTrue(TimelineSceneFinder(none).scenes.none { it.kind == TimelineSceneKind.RECORD })
         assertTrue(TimelineSceneFinder(none).hooks.all { it.kind == TimelineHookKind.MAP })

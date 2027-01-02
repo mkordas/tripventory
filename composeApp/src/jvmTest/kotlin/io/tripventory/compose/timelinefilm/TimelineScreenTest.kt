@@ -409,7 +409,8 @@ class TimelineScreenTest {
             assertFalse(enabled("timeline-compare"), "The gaps have to be seen first")
             click("timeline-gaps-seen"); click("timeline-compare"); until("timeline-balance")
             val balance = text("timeline-balance")
-            assertTrue("już w historii: 1" in balance && "wymagają decyzji: 1" in balance, balance)
+            // The vague year, and the one visit of the example whose own days are not known.
+            assertTrue("już w historii: 1" in balance && "wymagają decyzji: 2" in balance, balance)
             click("timeline-add-visits"); until("timeline-import-undo")
             assertEquals(1, account.visits.count { it.geoEntityId == "geo-Athens" })
             assertEquals(2, account.visits.count { it.geoEntityId == "geo-Rome" }, "Only the October return is new")

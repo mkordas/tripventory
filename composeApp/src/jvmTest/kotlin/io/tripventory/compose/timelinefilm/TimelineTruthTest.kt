@@ -88,6 +88,13 @@ class TimelineTruthTest {
         visit(t + 30 * DAY, 600, home.first, home.second); visit(t + 33 * DAY, 600, home.first, home.second)
     }
 
+    @Test fun theExampleKeepsItsThreeOpeningsAndItsWaysNextToTheGuardedHome() = runBlocking {
+        val facts = TimelineFacts(io.tripventory.compose.motion.host.TimelineFilmHost.read(null), TimelineWorldAtlas.load(), TimelineEdits(length = TimelineLength.STORY))
+        assertEquals(listOf(TimelineHookKind.ISLANDS, TimelineHookKind.TRANSFER, TimelineHookKind.MODES_DAY), TimelineSceneFinder(facts).hooks.map { it.kind })
+        val kinds = TimelinePlanner.plan(facts).scenes.map { it.kind }
+        assertTrue(kinds.containsAll(listOf(TimelineSceneKind.TRAIL, TimelineSceneKind.DAY, TimelineSceneKind.CROSSING, TimelineSceneKind.RETURN)), "$kinds")
+    }
+
     @Test fun aFilmOfAnySizeIsExactAndEverySumAgrees() = runBlocking {
         val rings = io.tripventory.compose.map.WorldMapData.ensureLoaded()
         for (n in listOf(0, 1, 5, 50, 150)) {
