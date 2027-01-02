@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1290": {
-      "owner": "dot-2013-airport-cold-guide",
-      "expectedHead": "176cc9c05355634e8700b426c02fb0e190092883",
-      "baseHead": "e4fcf9b250376f3739fc7121eef2fb90e8be10f7",
-      "leaseUntil": "2027-01-02T19:22:54.196Z"
-    }
-  }
+  "leases": {}
 }
