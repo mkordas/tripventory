@@ -159,6 +159,8 @@ class OverviewCacheRecoveryTest {
                 override fun putString(key: String, value: String) { values[key] = value }
                 override fun remove(key: String) { values.remove(key) }
                 override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? {
+                    // A distinct retirement/single-key receipt is acknowledged immediately; the index still needs its exact manifest and chunks.
+                    if (keys.none { it.startsWith("$prefix.") }) return true
                     assertTrue("$prefix.manifest" in keys)
                     assertTrue(keys.any { it.startsWith("$prefix.g") })
                     entered.complete(Unit)

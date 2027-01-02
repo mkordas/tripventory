@@ -600,7 +600,8 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
                     kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 8
                 }
                 fun borderAt(y: Int) = (w / 10 until w * 9 / 10).count { x ->
-                    near(image.getRGB(x, y), 0x343D52)
+                    // FlightListItem paints outlineVariant (0x343D52) at 55% over surfaceContainerLow (0x171E2D).
+                    near(image.getRGB(x, y), 0x272F41)
                 } >= w / 3
                 val fill = (h / 4 until h * 3 / 4).sumOf { y ->
                     (w / 10 until w * 9 / 10).count { x -> near(image.getRGB(x, y), 0x171E2D) }

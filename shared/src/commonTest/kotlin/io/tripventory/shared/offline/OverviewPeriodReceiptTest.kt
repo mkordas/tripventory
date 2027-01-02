@@ -24,6 +24,8 @@ class OverviewPeriodReceiptTest {
         val storage = object : OfflineCacheStorage by InMemoryCacheStorage() {
             var waits = 0
             override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                // Foreground retirement now has its own exact receipt; this gate targets only the period index.
+                if (keys.none { "overview_period_keys" in it }) return true
                 waits++
                 return gate.await()
             }
@@ -56,7 +58,7 @@ class OverviewPeriodReceiptTest {
         for (scenario in listOf("late", "timeout", "account", "cancel", "replaced")) {
             val gate = CompletableDeferred<Boolean>()
             val storage = object : OfflineCacheStorage by InMemoryCacheStorage() {
-                override suspend fun awaitPersistenceFor(keys: Set<String>) = gate.await()
+                override suspend fun awaitPersistenceFor(keys: Set<String>) = if (keys.any { "overview_period_keys" in it }) gate.await() else true
             }
             val cache = OfflineReadCache(storage, namespace = "A")
             val key = "overview_stats_v3_all"
