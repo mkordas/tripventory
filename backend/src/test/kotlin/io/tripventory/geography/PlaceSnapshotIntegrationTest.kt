@@ -275,6 +275,12 @@ class PlaceSnapshotIntegrationTest {
             // Non-curated city (Łódź) must appear for offline search/pick with null rarityTier and no World Sets (OD-11)
             jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'CITY', 'Łódź')", lodzId)
             jdbc.update("INSERT INTO city_detail(geo_entity_id, settlement_kind, population) VALUES (?, 'CITY', 670000)", lodzId)
+            val translations = listOf("pl", "de", "es", "fr", "it", "pt").associateWith { "Test:$it Łódź" }
+            for ((language, text) in translations) {
+                jdbc.update("INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, name_type, is_preferred_name) VALUES (?, ?, ?, ?, 'LOCAL', TRUE)", UUID.randomUUID(), lodzId, text, language)
+            }
+            jdbc.update("INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, name_type, is_preferred_name) VALUES (?, ?, 'A unpreferred', 'DE', 'ALIAS', FALSE)", UUID.randomUUID(), lodzId)
+
             jdbc.update(
                 "INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'CONTAINS', 'TEST')",
                 relLodzId, polandId, lodzId
@@ -383,6 +389,9 @@ class PlaceSnapshotIntegrationTest {
             val lodz = byId.getValue(lodzId.toString())
             assertEquals("CITY", lodz["entityType"].asString())
             assertEquals("Łódź", lodz["name"].asString())
+            assertEquals(translations.size, lodz["localizedNames"].size())
+            translations.forEach { (language, text) -> assertEquals(text, lodz["localizedNames"][language].asString()) }
+
             assertTrue(lodz.path("rarityTier").isMissingNode || lodz.path("rarityTier").isNull, "non-curated city must not expose rarityTier")
             assertEquals(0, lodz["worldSetCodes"].size(), "non-curated city must not belong to any World Set")
 
@@ -442,6 +451,7 @@ class PlaceSnapshotIntegrationTest {
             jdbc.update("DELETE FROM geo_entity_relationship WHERE id IN (?, ?, ?)", relLodzId, relUnescoCityId, relUnescoCountryId)
             jdbc.update("DELETE FROM sight_score WHERE geo_entity_id = ?", unescoId)
             jdbc.update("DELETE FROM place_detail WHERE geo_entity_id = ?", unescoId)
+            jdbc.update("DELETE FROM geo_entity_name WHERE geo_entity_id = ?", lodzId)
             jdbc.update("DELETE FROM city_detail WHERE geo_entity_id = ?", lodzId)
             jdbc.update("DELETE FROM geo_entity WHERE id IN (?, ?)", lodzId, unescoId)
         }

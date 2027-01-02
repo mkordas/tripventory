@@ -365,7 +365,14 @@ class PlaceSnapshotService(
                     digest.update(0x1f)
                 }
                 if (p.localizedNames.isNotEmpty()) {
-                    digest.update(p.localizedNames.toSortedMap().toString().toByteArray(Charsets.UTF_8))
+                    // Length-frame keys and values; Map.toString() is ambiguous for names containing commas or equals.
+                    digest.update("names:${p.localizedNames.size}:".toByteArray(Charsets.UTF_8))
+                    p.localizedNames.toSortedMap().forEach { (language, name) ->
+                        for (value in listOf(language, name)) {
+                            digest.update("${value.length}:$value".toByteArray(Charsets.UTF_8))
+                            digest.update(0x1f)
+                        }
+                    }
                 }
                 digest.update('\n'.code.toByte())
             }

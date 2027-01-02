@@ -38,8 +38,11 @@ internal const val AIRPORT_CONSTITUENT_LATERAL = """
                          ) constituent ON TRUE
 """
 
+// Dissolved ISO entries remain available in the visit history, not in country collections.
+// The explicit NULL branch preserves recognized special/constituent territories without ISO codes.
 private const val COUNTRY_CATALOGUE_FILTER =
-    "e.entity_type = 'TERRITORIAL_UNIT' AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')"
+    "e.entity_type = 'TERRITORIAL_UNIT' AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')" +
+        " AND (unit.iso_3166_1_alpha2 IS NULL OR unit.iso_3166_1_alpha2 NOT IN ('AN','CS'))"
 
 // Count at the constituent first; the country hierarchy can then also credit its parent.
 private const val FLIGHT_STAY_SQL = """

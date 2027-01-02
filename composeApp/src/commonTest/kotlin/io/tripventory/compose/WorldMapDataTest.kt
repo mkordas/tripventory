@@ -149,6 +149,25 @@ class WorldMapDataTest {
     }
 
     @Test
+    fun `offline place picker uses bundled country labels in every locale without losing uncertain places`() {
+        val expected = mapOf("en" to "Vatican City", "pl" to "Watykan", "de" to "Vatikanstadt",
+            "es" to "Ciudad del Vaticano", "fr" to "État de la Cité du Vatican", "it" to "Città del Vaticano", "pt" to "Cidade do Vaticano")
+        val city = io.tripventory.shared.api.PlaceSnapshotEntryDto("fixture-city", "CITY", "Vatican City", "Vatican City", "VAT", localizedNames = mapOf("pl" to "Watykan"))
+        UiLanguages.supported.forEach { locale ->
+            val names = io.tripventory.compose.map.TerritoryNames.allFor(locale)
+            val result = city.toLocalizedPlaceDto(locale.code, names)
+            assertEquals(expected.getValue(locale.code), result.countryName)
+            assertEquals(if (locale.code == "pl") "Watykan" else "Vatican City", result.name)
+        }
+        val multi = city.copy(entityType = "ATTRACTION", countryIso3 = null, countryName = "Brazil, Argentina",
+            explore = io.tripventory.shared.api.ExploreMetadata(prominence = 1, countryIso3s = listOf("BRA", "ARG")))
+        val names = io.tripventory.compose.map.TerritoryNames.allFor(UiLanguages.fromTag("pl"))
+        assertEquals("Brazylia, Argentyna", multi.toLocalizedPlaceDto("pl", names).countryName)
+        assertEquals("Brazil, Argentina", multi.toLocalizedPlaceDto("pl", mapOf("BRA" to "Brazylia")).countryName)
+        assertEquals("Vatican City", city.copy(countryIso3 = "ZZZ").toLocalizedPlaceDto("pl", names).countryName)
+    }
+
+    @Test
     fun `Robinson projection round-trips coordinates accurately and rejects points outside globe`() {
         val samples = listOf(
             21.0122 to 52.2297,   // Warsaw

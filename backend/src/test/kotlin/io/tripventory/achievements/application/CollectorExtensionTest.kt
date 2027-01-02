@@ -55,6 +55,36 @@ class CollectorExtensionTest {
     }
 
     @Test
+    fun `each additional curated metro has two distinct gateways and counts only once`() {
+        val additions = mapOf(
+            "paris" to listOf("LFPG:CDG", "LFPO:ORY"),
+            "istanbul" to listOf("LTFM:IST", "LTFJ:SAW"),
+            "bangkok" to listOf("VTBS:BKK", "VTBD:DMK"),
+            "buenos_aires" to listOf("SAEZ:EZE", "SABE:AEP"),
+            "seoul" to listOf("RKSI:ICN", "RKSS:GMP"),
+            "shanghai" to listOf("ZSPD:PVG", "ZSSS:SHA"),
+            "beijing" to listOf("ZBAA:PEK", "ZBAD:PKX"),
+            "osaka" to listOf("RJBB:KIX", "RJOO:ITM"),
+            "washington" to listOf("KIAD:IAD", "KDCA:DCA"),
+            "chicago" to listOf("KORD:ORD", "KMDW:MDW"),
+            "stockholm" to listOf("ESSA:ARN", "ESSB:BMA"),
+            "dubai" to listOf("OMDB:DXB", "OMDW:DWC"),
+        )
+        val editions = AirportCollectorEditions.load()
+        for ((metro, codes) in additions) {
+            val first = UUID.randomUUID().toString()
+            val second = UUID.randomUUID().toString()
+            fun collected(known: Map<String, String>) = editions.resolveCodes(known).getValue(AirportCollectorEditions.METRO_SET)
+            assertTrue(collected(mapOf(codes[0] to first)).isEmpty())
+            assertTrue(collected(mapOf(codes[0] to first, codes[1] to first)).isEmpty())
+            assertTrue(collected(mapOf(codes[0] to first, "ZZZZ:${codes[1].substringAfter(':')}" to second)).isEmpty())
+            assertEquals(setOf(metro), collected(mapOf(codes[0] to first, codes[1] to second)))
+        }
+        val all = additions.values.flatten().associateWith { UUID.randomUUID().toString() }
+        assertEquals(additions.keys, editions.resolveCodes(all).getValue(AirportCollectorEditions.METRO_SET))
+    }
+
+    @Test
     fun `fixed roster requires every airport and metropolitan group counts once`() {
         val editions = AirportCollectorEditions.load()
         fun airport(icao: String, iata: String) =
