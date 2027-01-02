@@ -405,7 +405,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
             kotlin.math.abs((rgb shr shift and 255) - (expected shr shift and 255)) <= 12
         }
         val corners = listOf(w / 4, w * 3 / 4).flatMap { x -> listOf(h / 4, h * 3 / 4).map { y -> image.getRGB(x, y) } }
-        if (corners.count { near(it, 0x293553) } < 3) return false
+        // Material3 uses an 8% onSecondaryContainer state layer on pointer hover.
+        // Both actual tonal fills are valid, but the unrelated rarity shelf is not.
+        val normalFill = 0x293553
+        val hoveredFill = 0x374360
+        if (listOf(normalFill, hoveredFill).none { fill -> corners.count { near(it, fill) } >= 3 }) return false
         val ink = (h / 4 until h * 3 / 4).flatMap { y ->
             (w / 4 until w * 3 / 4).filter { x -> near(image.getRGB(x, y), 0xDCE4FC) }.map { x -> x to y }
         }
@@ -446,6 +450,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
             // Recovery may collapse and re-expand the pager while the semantic
             // mirror still points at the rarity shelf below. Use real gutter
             // scrolling toward the collection, never a speculative click.
+            // The previous click can leave the pointer on this same control.
+            // Park it in the list gutter before the normal-fill shelf search.
+            val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+            page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
             control.requirePaintedShelfAction(labelColor = 0xDCE4FC, fillColor = 0x293553, scrollTowardShelf = -1.0)
             fun painted() = control.requireStablePaintedBounds(verticalInset = 0.0, minimumColors = 3, reframeOnShift = true) {
                 hasPaintedCollectionChevron(it, right)
