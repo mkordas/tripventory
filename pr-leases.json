@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1195": {
+      "owner": "dot-a1215-1195-ios-host",
+      "expectedHead": "ff14c638f6fcbe520a3aa306ac212f502862f4da",
+      "baseHead": "94039067b78922e4f9f4caaae13a37302120a029",
+      "leaseUntil": "2027-01-02T11:34:32.037Z"
+    }
+  }
 }
