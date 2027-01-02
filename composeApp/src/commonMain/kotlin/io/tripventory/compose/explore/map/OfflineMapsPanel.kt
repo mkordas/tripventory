@@ -35,11 +35,13 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -117,6 +119,7 @@ internal fun OfflineRegionsEntry(
     camera: MapCameraState,
     territoryOptions: AtlasTerritoryOptions,
     modifier: Modifier = Modifier,
+    onDialogVisibilityChanged: (Boolean) -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     if (LocalOfflineRegionAccount.current != null &&
@@ -138,10 +141,19 @@ internal fun OfflineRegionsEntry(
         return
     }
     if (regions == null || regions.source() == null && regions.regions.isEmpty()) return
-    var open by remember { mutableStateOf(false) }
+    var open by remember(regions) { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    val latestVisibility by rememberUpdatedState(onDialogVisibilityChanged)
+    DisposableEffect(regions) {
+        onDispose { if (open) latestVisibility(false) }
+    }
     val percent = regions.download?.percent()
     TextButton(
-        onClick = { open = true },
+        onClick = {
+            focus.clearFocus(force = true)
+            open = true
+            latestVisibility(true)
+        },
         modifier = modifier.heightIn(min = 48.dp).testTag("offline-regions-open"),
     ) {
         DisableSelection {
@@ -159,7 +171,10 @@ internal fun OfflineRegionsEntry(
             WorldMapData.countryAt(camera.center.lon, camera.center.lat,
                 includeDisputedOverlays = territoryOptions.includeDisputedOverlays)
         }
-        OfflineMapsDialog(regions, here, onClose = { open = false })
+        OfflineMapsDialog(regions, here, onClose = {
+            open = false
+            latestVisibility(false)
+        })
     }
 }
 

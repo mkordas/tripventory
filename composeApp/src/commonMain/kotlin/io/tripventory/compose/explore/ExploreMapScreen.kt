@@ -347,6 +347,9 @@ internal fun ExploreMapScreen(
     var sortMenuExpanded by remember(viewModel) { mutableStateOf(false) }
     var shareDialogOpen by remember(accountNamespace) { mutableStateOf(false) }
     var nextTripDialogOpen by remember(accountNamespace) { mutableStateOf(false) }
+    var offlineRegionsDialogOpen by remember(accountNamespace) { mutableStateOf(false) }
+    // Native HTML editors paint outside the Compose canvas. Never leave them
+    // mounted over a modal (including the offline-country dialog).
     var lastAppliedAreaLink by remember(accountNamespace) { mutableStateOf<ExploreAreaLink?>(null) }
     // The editor owns text and selection. Replaying a model echo can overwrite newer IME
     // input and apply an obsolete selection to the replacement text on Web.
@@ -422,7 +425,7 @@ internal fun ExploreMapScreen(
                         state = queryState,
                         label = mapSearchLabel,
                         testTag = "explore-omni-search",
-                        webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen && !nextTripDialogOpen,
+                        webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen && !nextTripDialogOpen && !offlineRegionsDialogOpen,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -822,7 +825,7 @@ internal fun ExploreMapScreen(
                             if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null || uiState.query.filter.topScoreCount != null) {
                                 CanonicalScoreTools(
                                     uiState = uiState, accountNamespace = accountNamespace,
-                                    webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen && !nextTripDialogOpen,
+                                    webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen && !nextTripDialogOpen && !offlineRegionsDialogOpen,
                                     onMinimum = viewModel::setMinimumScore,
                                     onTop = viewModel::setTopScoreCount,
                                     onShortcut = viewModel::applyScoreShortcut,
@@ -946,6 +949,7 @@ internal fun ExploreMapScreen(
                                 onOpenEntity = openEntity,
                                 aroundMeSession = aroundMeSession,
                                 onOpenFlightMode = openFlightMode,
+                                onOfflineRegionsDialogVisibilityChanged = { offlineRegionsDialogOpen = it },
                                 modifier = Modifier.fillMaxWidth().weight(1f),
                             )
                             if (columns > 1 && paneHeight >= 610.dp && paneHeight > mapWidth * .85f &&
@@ -1029,6 +1033,7 @@ internal fun ExploreMapScreen(
                     onAroundMeRadiusChange = { setAroundMeRadius(it) },
                     onOpenFlightMode = openFlightMode,
                     onCloseFilters = { filterBarVisible = false },
+                    onOfflineRegionsDialogVisibilityChanged = { offlineRegionsDialogOpen = it },
                 )
             }
         }

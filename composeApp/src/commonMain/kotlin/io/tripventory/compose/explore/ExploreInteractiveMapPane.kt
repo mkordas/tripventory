@@ -131,6 +131,7 @@ internal fun ExploreInteractiveMapPane(
     /** Short phone maps open the place card over the list below, so the whole map stays visible. */
     previewBelowMap: Boolean = false,
     fixedViewportHeight: Dp? = null,
+    onOfflineRegionsDialogVisibilityChanged: (Boolean) -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val index = uiState.catalogue?.index
@@ -538,7 +539,8 @@ internal fun ExploreInteractiveMapPane(
                 with(earth) { Controls(viewModel.camera.zoom) }
                 if (windowMode == null) {
                     OfflineRegionsEntry(earth.offlineRegions, viewModel.camera, uiState.territoryOptions,
-                        Modifier.align(Alignment.Start).padding(horizontal = 6.dp))
+                        Modifier.align(Alignment.Start).padding(horizontal = 6.dp),
+                        onDialogVisibilityChanged = onOfflineRegionsDialogVisibilityChanged)
                 }
             }
         }

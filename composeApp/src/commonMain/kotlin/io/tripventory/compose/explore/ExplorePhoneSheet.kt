@@ -93,6 +93,7 @@ internal fun PhoneExploreSheetLayout(
     onAroundMeRadiusChange: (Int) -> Unit,
     onOpenFlightMode: () -> Unit,
     onCloseFilters: () -> Unit,
+    onOfflineRegionsDialogVisibilityChanged: (Boolean) -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -132,6 +133,7 @@ internal fun PhoneExploreSheetLayout(
                 modifier = Modifier.fillMaxWidth().zIndex(1f),
                 previewBelowMap = showList && mapHeight < FLOATING_PREVIEW_MIN_MAP,
                 fixedViewportHeight = mapHeight,
+                onOfflineRegionsDialogVisibilityChanged = onOfflineRegionsDialogVisibilityChanged,
             )
         }
 

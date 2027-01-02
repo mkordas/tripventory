@@ -1913,6 +1913,24 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.getByText("0 of 8 confirmed").waitFor()
     }
 
+    private fun hasPaintedItalianFlag(image: java.awt.image.BufferedImage): Boolean {
+        val w = image.width
+        val h = image.height
+        if (w < 24 || h < 24) return false
+        fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 28
+        }
+        // The actual flag occupies the centered 40×28 part of a 48 dp target.
+        // All three vertical bands must be present in their own interior, not
+        // incidental red/green UI elsewhere or an emoji fallback.
+        val ys = h * 2 / 5 until h * 3 / 5
+        fun band(start: Int, end: Int, color: Int): Boolean {
+            val xs = w * start / 100 until w * end / 100
+            return ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), color) } } * 100 >= xs.count() * ys.count() * 85
+        }
+        return band(19, 30, 0x009246) && band(44, 56, 0xFFFFFF) && band(70, 81, 0xCE2B37)
+    }
+
     @Test
     @Tag("smoke")
     fun `country card compares the saved definition with every category on and changes nothing`() = withFailureArtifact {
@@ -1957,7 +1975,20 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.setViewportSize(original.width, original.height)
         }
         assertThat(page.locator("#overview-flag-hover-name")).hasCount(0)
-        flag.clickComposeInMainList()
+        assertThat(flag).hasAccessibleName(java.util.regex.Pattern.compile("\\bItaly\\b"))
+        assertThat(flag).isEnabled()
+        // The actual flag has an entrance and hover spring; wait for its painted
+        // three bands, then seat the pointer and wait for the hovered frame too.
+        fun paintedFlag() = flag.requireStablePaintedBounds(minimumTargetHeight = 47.5,
+            minimumColors = 3, reframeOnShift = true, paintReady = ::hasPaintedItalianFlag)
+        val firstFlag = paintedFlag()
+        val flagX = firstFlag.x + firstFlag.width / 2.0
+        val flagY = firstFlag.y + firstFlag.height / 2.0
+        page.mouse().move(flagX, flagY)
+        val settledFlag = paintedFlag()
+        check(kotlin.math.abs(settledFlag.x + settledFlag.width / 2.0 - flagX) < 1.0 &&
+            kotlin.math.abs(settledFlag.y + settledFlag.height / 2.0 - flagY) < 1.0) { "Flag moved after pointer seating" }
+        page.mouse().click(flagX, flagY, com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
         assertThat(page.locator("#country-profile-screen")).containsText("Italy")
         page.navigate("$webBaseUrl/#/overview")
         val canvas = page.locator("#country-map-canvas")

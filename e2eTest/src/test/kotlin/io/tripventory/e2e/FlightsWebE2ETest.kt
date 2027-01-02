@@ -1402,10 +1402,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         assertTrue(response.ok(), "The real timed history request must succeed")
         assertTrue(response.text().contains(id), "The real timed history must contain the exact synthetic flight")
-        page.locator("#flight-history-header").waitFor()
+        page.waitForReadyFlightHistory(Pattern.compile("1 flight"))
         val row = page.locator("#flight-item-$id")
         revealBelow(row, frame = false)
-        row.clickComposeInMainList()
+        // The slow 3x canvas can move the painted card before its semantics mirror.
+        // Require the real complete outlined card, not a crop spanning its lower
+        // half and page background, before the one physical click.
+        assertThat(row).containsText("VJ1363")
+        assertThat(row).isEnabled()
+        val box = row.requireStablePaintedBounds(minimumTargetHeight = 48.0,
+            reframeOnShift = true, paintReady = ::hasPaintedFlightCard)
+        page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/flights/$id") }
         page.locator("#flight-detail-number").waitFor()
         page.getByText("VJ1363", Page.GetByTextOptions().setExact(true)).waitFor()
@@ -1419,6 +1426,27 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(rasterRequests.isEmpty(), "A supported vector must not be replaced by a bitmap")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
         captureEvidence("flight-detail-wordmark-phone-dark-3x")
+    }
+
+    private fun hasPaintedFlightCard(image: java.awt.image.BufferedImage): Boolean {
+        val w = image.width
+        val h = image.height
+        if (w < 80 || h < 48) return false
+        fun near(rgb: Int, expected: Int, tolerance: Int = 8) = listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= tolerance
+        }
+        val columns = (w / 8 until w * 7 / 8 step maxOf(1, w / 80)).toList()
+        fun edge(y: Int) = columns.count { x -> near(image.getRGB(x, y), 0x343D52, 14) } * 100 >= columns.size * 70
+        val edgeRows = 0..maxOf(2, h / 20)
+        if (!edgeRows.any(::edge) || !edgeRows.any { distance -> edge(h - 1 - distance) }) return false
+        // Each half must also be actual card surface. Work in proportions so this
+        // witness is independent of Playwright's physical screenshot scale.
+        fun cardFill(start: Int, end: Int): Boolean {
+            val rows = (start until end step maxOf(1, h / 40)).toList()
+            val matching = rows.sumOf { y -> columns.count { x -> near(image.getRGB(x, y), 0x171E2D) } }
+            return matching * 100 >= rows.size * columns.size * 70
+        }
+        return cardFill(h / 8, h / 2) && cardFill(h / 2, h * 7 / 8)
     }
 
     @Test
