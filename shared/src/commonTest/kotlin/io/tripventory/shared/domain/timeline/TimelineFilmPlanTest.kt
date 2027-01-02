@@ -117,6 +117,22 @@ class TimelineFilmPlanTest {
         assertEquals(TimelineImport.possibleFlights(facts.history, null, null), TimelineImport.possibleFlights(bus.history, null, null))
     }
 
+    @Test fun inTheSweepACountryArrivesWithItsOwnMonth() = runTest {
+        // Only the names are pinned down by scenes, so dropping every scene sends the later countries to the sweep.
+        val all = journeys()
+        val facts = all.with(TimelineEdits(dropped = TimelineSceneFinder(all).scenes.mapTo(hashSetOf()) { it.id }))
+        for (length in TimelineLength.entries) {
+            val plan = TimelinePlanner.plan(facts.with(facts.edits.copy(length = length)))
+            check(plan)
+            val sweep = plan.shots.first { it.role == TimelineShotRole.SWEEP }
+            for (r in plan.reveals.filter { it.frame >= sweep.start }) {
+                val month = TimelineMoment.monthAt(facts.countries.first { it.key == r.key }.first.start.epoch)
+                assertTrue(TimelinePlanner.monthAt(sweep, r.frame, plan.firstMonth!!, plan.lastMonth!!) >= month, "$r")
+                assertTrue(r.frame < sweep.end)
+            }
+        }
+    }
+
     @Test fun anEmptyAndAnEndlessHistoryBothMakeAFilm() = runTest {
         val empty = TimelineFacts(TimelineWorld.history(TimelineSynthetic()), TimelineWorld, TimelineEdits())
         assertEquals(0, TimelinePlanner.plan(empty).countries.size)

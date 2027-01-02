@@ -107,12 +107,14 @@ private external fun openEncoder(codec: String, width: Int, height: Int, fps: In
 }""")
 private external fun encode(session: JsAny, wasm: JsAny, at: Int, width: Int, height: Int, format: String, index: Int, fps: Int, key: Boolean)
 
-@JsFun("""(s, canvas, index, fps, key) => {
+/** Planes of a picture that is already in the colours of a video, so no browser chooses a range of its own. */
+@JsFun("""(s, planes, width, height, index, fps, key) => {
   if (s.error) throw new Error(s.error);
-  const frame = new VideoFrame(canvas, { timestamp: Math.round(index * 1e6 / fps), duration: Math.round(1e6 / fps), alpha: 'discard' });
+  const frame = new VideoFrame(planes, { format: 'I420', codedWidth: width, codedHeight: height, timestamp: Math.round(index * 1e6 / fps), duration: Math.round(1e6 / fps),
+    colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false } });
   try { s.encoder.encode(frame, { keyFrame: key }); } finally { frame.close(); }
 }""")
-private external fun encodeCanvas(session: JsAny, canvas: JsAny, index: Int, fps: Int, key: Boolean)
+private external fun encodePlanes(session: JsAny, planes: JsAny, width: Int, height: Int, index: Int, fps: Int, key: Boolean)
 
 @JsFun("(s) => s.encoder.encodeQueueSize")
 private external fun waiting(session: JsAny): Int
@@ -232,7 +234,7 @@ private object WebTimelineRecorder : TimelineRecorder {
             val canvas by lazy { Canvas(picture) }
             try { for (n in 0 until frames) {
                 currentCoroutineContext().ensureActive()
-                if (stage != null) stage.paint({ draw(n, it) }) { encodeCanvas(session, it, n, FPS, n % (2 * FPS) == 0) }
+                if (stage != null) stage.paint({ draw(n, it) }) { encodePlanes(session, it, FILM_WIDTH, FILM_HEIGHT, n, FPS, n % (2 * FPS) == 0) }
                 else { draw(n, canvas); submit(session, picture, n) }
                 while (waiting(session) > 4 && errorOf(session) == null) { currentCoroutineContext().ensureActive(); nextPiece(session).await<JsAny?>() }
                 if (n % 2 == 1) turn().await<JsAny?>()

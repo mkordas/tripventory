@@ -36,6 +36,7 @@ import io.tripventory.compose.wrapped.film.YearMapLand
 import io.tripventory.shared.domain.timeline.TimelineFigure
 import io.tripventory.shared.domain.timeline.TimelineHookKind
 import io.tripventory.shared.domain.timeline.TimelineMode
+import io.tripventory.shared.domain.timeline.TimelinePlanner
 import io.tripventory.shared.domain.timeline.TimelineRecordKind
 import io.tripventory.shared.domain.timeline.TimelineScene
 import io.tripventory.shared.domain.timeline.TimelineSceneKind
@@ -83,7 +84,7 @@ internal class TimelineFilmPainter(
         scope.draw(Density(1f, 1f), LayoutDirection.Ltr, Canvas(image), Size(W, 1350f)) {
             val shot = plan.shotAt(frame)
             withTransform({ translate(0f, -270f) }) { map(script.camera(frame), frame, 0f, shot) }
-            with(FilmGround) { drawWordShade(1f, .58f, 460f, 760f) }
+            with(FilmGround) { drawWordShade(1f, .8f, 460f, 760f) }
             withTransform({ translate(0f, -150f) }) { if (shot.role == TimelineShotRole.FINALE) heading(1f) else caption(shot, frame, 1f) }
             withTransform({ translate(0f, -190f) }) { figures(frame, 1f, if (shot.role == TimelineShotRole.FINALE) 1f else 0f) }
             with(type) { signature(mark, 1f, 1286f) }
@@ -282,7 +283,7 @@ internal class TimelineFilmPainter(
     private fun DrawScope.words(frame: Int, shot: TimelineShot, room: Float) {
         val open = min(ramp(frame, intro - 8, 9), 1 - ramp(frame, script.closeFrame, 9))
         if (open <= 0f) return
-        with(FilmGround) { drawWordShade(open, .58f, 595f, 1018f) }
+        with(FilmGround) { drawWordShade(open, .86f, 595f, 1018f) }
         val closing = open * (1 - ramp(frame, script.closeFrame, 5))
         figures(frame, closing * room, if (shot.role == TimelineShotRole.FINALE) soft(ramp(frame, finale, 13)) else 0f)
         // A name is there from the first frames of its picture to the last ones, so it keeps its full time.
@@ -356,13 +357,13 @@ internal class TimelineFilmPainter(
 
     /** The months run by while the rest of the map fills up. */
     private fun DrawScope.sweep(shot: TimelineShot, frame: Int, alpha: Float) {
-        val recent = plan.reveals.filter { it.frame in shot.start..frame }
-        label(recent.takeLast(5).map { it.key }, null, alpha)
+        // A flag belongs to the month its country arrived in and leaves with it.
+        val recent = plan.reveals.filter { it.frame in maxOf(shot.start, frame - 30)..frame }.takeLast(5)
+        recent.lastOrNull()?.let { label(recent.map { it.key }, null, alpha * (1 - ramp(frame, it.frame + 22, 8))) }
         with(type) {
             val first = plan.firstMonth; val last = plan.lastMonth
             if (first != null && last != null) {
-                val share = ((frame - shot.start) / (shot.frames * .8f)).coerceIn(0f, 1f)
-                val at = first + ((last - first) * share).toInt()
+                val at = TimelinePlanner.monthAt(shot, frame, first, last)
                 name(words.month(at), alpha)
                 center(figure("${at / 12}", 56f, P.quietType), 512f, alpha)
             } else name(words.text("timeline.scene.whole"), alpha)

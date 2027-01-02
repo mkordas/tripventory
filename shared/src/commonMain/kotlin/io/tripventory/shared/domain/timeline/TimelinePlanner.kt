@@ -121,9 +121,16 @@ object TimelinePlanner {
             }
         }
         val sweep = timed.first { it.role == TimelineShotRole.SWEEP }
-        val rest = order.filter { it.key !in reveals }
-        rest.forEachIndexed { i, c -> reveals[c.key] = sweep.start + 10 + ((sweep.frames - 30) * i / maxOf(1, rest.size)) }
         val months = facts.months
+        // In the sweep a country arrives with its own month. Many at once still come one after the other.
+        val rest = order.filter { it.key !in reveals }.sortedWith(compareBy({ it.first.start.epoch }, { it.key }))
+        val pace = ((sweep.frames - 30) / maxOf(1, rest.size)).coerceIn(0, 4)
+        var last = sweep.start + 10 - pace
+        rest.forEachIndexed { i, c ->
+            val month = c.first.start.month ?: TimelineMoment.monthAt(c.first.start.epoch)
+            last = monthFrame(sweep, month, months.minOrNull() ?: month, months.maxOrNull() ?: month).coerceAtLeast(last + pace).coerceAtMost(sweep.end - 20 - pace * (rest.lastIndex - i)).coerceAtLeast(last)
+            reveals[c.key] = last
+        }
         val strong = usable.count { it.score >= 2.4 }
         return TimelinePlan(length, hook, finder.hooks, timed, reveals.map { TimelineReveal(it.key, it.value) }.sortedWith(compareBy({ it.frame }, { it.key })), facts.years, months.minOrNull(), months.maxOrNull(),
             facts.countries.filter { it.home }.mapTo(hashSetOf()) { it.key }, figures(facts),
@@ -131,6 +138,11 @@ object TimelinePlanner {
             pins.drop(room).map { it.id }, if (facts.chapters.size >= 3 && strong >= 8) TimelineLength.STORY else TimelineLength.SHORT, edits.transport,
             timed.mapNotNull { shot -> shot.scene?.takeIf { shot.frames >= 60 }?.let { s -> edits.photos.entries.filter { it.value.scene == s.id }.minByOrNull { it.key }?.let { s.id to (it.key to it.value) } } }.take(photos(length)).toMap())
     }
+
+    /** The months run through the first four fifths of the sweep; the last one then stays. */
+    fun monthAt(sweep: TimelineShot, frame: Int, first: Int, last: Int): Int = first + ((last - first) * ((frame - sweep.start) / (sweep.frames * .8)).coerceIn(0.0, 1.0)).toInt()
+    private fun monthFrame(sweep: TimelineShot, month: Int, first: Int, last: Int): Int =
+        if (last <= first) sweep.start + 10 else sweep.start + kotlin.math.ceil(sweep.frames * .8 * (month - first) / (last - first)).toInt()
 
     private fun longName(s: TimelineScene) = if (s.kind == TimelineSceneKind.DAY || s.kind == TimelineSceneKind.TRAIL) .6 else 0.0
 
