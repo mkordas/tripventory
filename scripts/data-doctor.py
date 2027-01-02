@@ -533,8 +533,9 @@ def audit(root, as_of):
     achievements = document(cat / "achievements.json")
     sets = {r["id"]: r for r in achievements["sets"]}
     unique(achievements["sets"], lambda r: r["id"], "ACHIEVEMENT_SET")
-    unique(achievements["families"], lambda r: r["id"], "ACHIEVEMENT_FAMILY")
-    locale_keys("achievements-i18n", {r["titleKey"] for r in achievements["families"]}, "ACHIEVEMENT_LOCALE")
+    all_families = [*achievements["families"], *achievements.get("keyedFamilies", [])]
+    unique(all_families, lambda r: r["id"], "ACHIEVEMENT_FAMILY")
+    locale_keys("achievements-i18n", {r["titleKey"] for r in all_families}, "ACHIEVEMENT_LOCALE")
     record("UNESCO_ACHIEVEMENT_TOTAL", sets["UNESCO_SITES"]["total"] == len(refs), "UNESCO achievement total differs from catalogue")
     icons = counts["WORLD_ICONS_250"]
     target = sets["WORLD_ICONS_250"]["total"]

@@ -563,7 +563,9 @@ data class CollectionDto(
     val createdAt: String,
     val kind: String? = null,
     val nameKey: String? = null,
-    val systemCode: String? = null
+    val systemCode: String? = null,
+    /** Optional for older servers/caches; compare with the exact paged member response. */
+    val editionToken: Long? = null
 ) {
     /** Unknown ownership (including old cached responses) is read-only. */
     val editable: Boolean get() = kind == "USER_COLLECTION"

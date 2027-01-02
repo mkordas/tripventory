@@ -34,13 +34,17 @@ object TpScoreCalculator {
     fun score(
         entities: Iterable<CanonicalTpEntity>,
         progress: Iterable<FamilyProgress>,
+        keyedAwards: Iterable<KeyedAward> = emptyList(),
     ): TpScore {
         val entityTp = entities
             .filter { it.replacedBy.isEmpty() }
             .groupBy { it.id }
             .values
             .sumOf { sameId -> sameId.maxOf { it.tier }.entityTp }
-        val trophyTp = progress.sumOf { family -> family.unlocked.sumOf { it.trophyBonusTp } }
-        return TpScore(entityTp = entityTp, trophyTp = trophyTp)
+        val familyTrophyTp = progress.sumOf { family -> family.unlocked.sumOf { it.trophyBonusTp } }
+        val keyedTrophyTp = keyedAwards
+            .distinctBy { it.familyId to it.key }
+            .sumOf { it.tier.trophyBonusTp }
+        return TpScore(entityTp = entityTp, trophyTp = familyTrophyTp + keyedTrophyTp)
     }
 }

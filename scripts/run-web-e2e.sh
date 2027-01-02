@@ -74,6 +74,11 @@ export TRIPVENTORY_BACKEND_BASE_URL="${TRIPVENTORY_BACKEND_BASE_URL:-http://127.
 export TRIPVENTORY_E2E_BROWSER="${TRIPVENTORY_E2E_BROWSER:-chromium}"
 export TRIPVENTORY_E2E_WORKERS="${TRIPVENTORY_E2E_WORKERS:-1}"
 BACKEND_ARGS=(--spring.profiles.active=local "--tripventory.local.craft-root=$ROOT_DIR/server-assets/craft" --tripventory.local.e2e-knowledge-fixture=true --tripventory.local.story-fixture=true --tripventory.local.recorded-track-fixture=true)
+# Country-seal cases belong to the catalogue/discovery complement (and full runs).
+# Provision their four unranked airports once per backend, not through shared test-time writes.
+case "${TRIPVENTORY_E2E_SHARD:-all}" in
+  all|catalogue|discovery) BACKEND_ARGS+=(--tripventory.local.e2e-country-seal-fixture=true) ;;
+esac
 case "$TRIPVENTORY_E2E_WORKERS" in
   1) ;;
   2)

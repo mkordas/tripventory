@@ -21,6 +21,10 @@ data class UserFootprintFacts(
     val visits: List<DirectVisitFact>,
     val transitThresholdMinutes: Int,
     val achievements: List<AchievementVisitFact> = emptyList(),
+    /** Loaded alongside the owned flight facts, not inferred from a scheduled diversion endpoint.
+     * Null means the repository cannot vouch for the full set of unknown physical arrivals.
+     */
+    val unknownArrivalFlightIds: Set<String>? = null,
 )
 
 data class NonFlightFootprintFacts(
@@ -136,20 +140,33 @@ data class DescribedEvidenceSource(
 /** One non-flight fact that makes a country count (flights keep their own landing explanation). */
 data class CountrySource(val kind: BecauseKind, val factId: String, val occurredOn: LocalDate?)
 
+/** Single-pass footprint projection exposing visited IDs alongside facts/result so callers avoid reloading history. */
+data class CollectionVisitedProjection(
+    val visited: Set<UUID>,
+    val facts: UserFootprintFacts,
+    val result: FootprintResult,
+)
+
 /** Read-time footprint projection (`RV-01`): nothing derived here is ever written back as a visit. */
 @Service
 class UserFootprintService(private val repository: UserFootprintRepository) {
     fun footprint(userId: UUID): FootprintResult = project(userId, presenceOnly = false)
 
     /** Sets use presence alone, so repeated facts at the same place need a single provenance path. */
-    fun visitedEntityIds(userId: UUID): Set<UUID> {
-        val result = project(userId, presenceOnly = true)
-        return buildSet {
-            result.cities.keys.forEach { add(UUID.fromString(it)) }
-            result.territorialUnits.keys.forEach { add(UUID.fromString(it)) }
-            result.places.keys.forEach { add(UUID.fromString(it)) }
-            result.airports.values.filter { it.states.isNotEmpty() }.forEach { add(UUID.fromString(it.airportId)) }
-        }
+    fun visitedEntityIds(userId: UUID): Set<UUID> = visitedIdsFrom(project(userId, presenceOnly = true))
+
+    /** Single-pass load/evaluate for collection lists needing both general visited IDs and canonical country filtering. */
+    fun collectionVisitedProjection(userId: UUID): CollectionVisitedProjection {
+        val facts = repository.loadFacts(userId)
+        val result = evaluate(userId, facts, presenceOnly = true)
+        return CollectionVisitedProjection(visitedIdsFrom(result), facts, result)
+    }
+
+    private fun visitedIdsFrom(result: FootprintResult): Set<UUID> = buildSet {
+        result.cities.keys.forEach { add(UUID.fromString(it)) }
+        result.territorialUnits.keys.forEach { add(UUID.fromString(it)) }
+        result.places.keys.forEach { add(UUID.fromString(it)) }
+        result.airports.values.filter { it.states.isNotEmpty() }.forEach { add(UUID.fromString(it.airportId)) }
     }
 
     /**

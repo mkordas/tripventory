@@ -485,11 +485,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
             val list = page.locator("#main-scroll-list")
             fun matchesFrame(frame: ByteArray, target: com.microsoft.playwright.options.BoundingBox): Boolean {
                 val image = javax.imageio.ImageIO.read(frame.inputStream()) ?: return false
-                val x = target.x.toInt(); val y = target.y.toInt()
-                val w = target.width.toInt(); val h = target.height.toInt()
-                if (target.x < 0 || target.y < 0 || w < 32 || h < 32 ||
-                    x + w > image.width || y + h > image.height) return false
-                return hasPaintedCollectionChevron(image.getSubimage(x, y, w, h), right)
+                if (target.width < 32 || target.height < 32) return false
+                val crop = completeCssViewportCrop(image, target.x, target.y, target.width, target.height) ?: return false
+                return hasPaintedCollectionChevron(crop, right)
             }
             fun frame() = page.screenshot(Page.ScreenshotOptions()
                 .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0))

@@ -49,4 +49,22 @@ class AchievementTpScoreTest {
     fun emptyInputsScoreZero() {
         assertEquals(TpScore.ZERO, TpScoreCalculator.score(emptyList(), emptyList()))
     }
+
+    @Test
+    fun keyedAwardsPayEachCompletedSealTierBonusOnceWithoutChangingEntityTp() {
+        val entities = listOf(
+            CanonicalTpEntity("DNK", RarityTier.COMMON),
+            CanonicalTpEntity("NOR", RarityTier.COMMON),
+        )
+        val awards = listOf(
+            KeyedAward("country_seals", "scandinavia", RarityTier.COMMON),
+            KeyedAward("country_seals", "scandinavia", RarityTier.COMMON),
+            KeyedAward("country_seals", "nordics", RarityTier.UNCOMMON),
+        )
+        val base = TpScoreCalculator.score(entities, emptyList())
+        val withSeals = TpScoreCalculator.score(entities, emptyList(), awards)
+        assertEquals(base.entityTp, withSeals.entityTp)
+        assertEquals(RarityTier.COMMON.trophyBonusTp + RarityTier.UNCOMMON.trophyBonusTp, withSeals.trophyTp)
+        assertEquals(base.entityTp + withSeals.trophyTp, withSeals.total)
+    }
 }

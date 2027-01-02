@@ -1873,6 +1873,131 @@ abstract class WebE2ESupport {
         error("Compose target moved after pointer seating; refusing to press a different control: $this")
     }
 
+    private data class SeatedPaintTarget(val target: PaintBounds, val x: Double, val y: Double, val deadline: Long)
+
+    private fun samePaintBounds(a: PaintBounds, b: PaintBounds): Boolean =
+        kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
+            kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
+
+    private fun Locator.seatPaintedControlUntil(
+        allowStableNotice: Boolean,
+        browserBottomInset: Double,
+        verticalInset: Double,
+        paintReady: (java.awt.image.BufferedImage) -> Boolean,
+    ): SeatedPaintTarget {
+        val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+        fun painted(reframe: Boolean): PaintBounds {
+            // Reserve a bounded chance to reseat after a moved hover frame,
+            // without extending the original end-to-end admission budget.
+            val segmentDeadline = if (reframe) deadline else minOf(deadline, System.nanoTime() + Duration.ofSeconds(10).toNanos())
+            return requireStablePaintedBoundsUntil(
+                browserBottomInset = browserBottomInset, verticalInset = verticalInset,
+                reframeOnShift = reframe, allowStableNotice = allowStableNotice,
+                deadline = segmentDeadline, paintReady = paintReady,
+            )
+        }
+        repeat(3) {
+            val enabledTimeout = remainingPaintRpcMillis(deadline, 500.0) ?: error("Painted control admission expired: $this")
+            check(isEnabled(Locator.IsEnabledOptions().setTimeout(enabledTimeout))) { "Compose target is disabled: $this" }
+            val before = painted(reframe = true)
+            val x = before.x + before.width / 2.0
+            val y = before.y + before.height / 2.0
+            page().mouse().move(x, y)
+            // Post-entry proof must not scroll or move the pointer to a gutter.
+            // If it cannot settle without reframing, start a new seating pass;
+            // this is not a second press. Only an actual timeout is recoverable.
+            val after = try { painted(reframe = false) }
+            catch (_: com.microsoft.playwright.TimeoutError) {
+                if (System.nanoTime() >= deadline) error("Painted control seating expired: $this")
+                return@repeat
+            }
+            if (kotlin.math.abs(after.x + after.width / 2.0 - x) < 1.0 &&
+                kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0 &&
+                kotlin.math.abs(after.width - before.width) < 1.0 &&
+                kotlin.math.abs(after.height - before.height) < 1.0) {
+                val timeout = remainingPaintRpcMillis(deadline, 500.0) ?: error("Painted control seating expired: $this")
+                check(isEnabled(Locator.IsEnabledOptions().setTimeout(timeout))) { "Compose target became disabled: $this" }
+                return SeatedPaintTarget(after, x, y, deadline)
+            }
+        }
+        error("Compose target moved after pointer seating; refusing to press a different control: $this")
+    }
+
+    /**
+     * Prepare a single physical press. The caller may register an HTTP observer,
+     * but must not send any intervening pointer input. The returned action
+     * rechecks the full CSS viewport and target/pane/notice just before down/up.
+     * It never reframes, moves, or retries the press.
+     */
+    protected fun Locator.prepareSeatedPaintedPress(
+        allowStableNotice: Boolean = false,
+        browserBottomInset: Double = 0.0,
+        verticalInset: Double = 8.0,
+        paintReady: (java.awt.image.BufferedImage) -> Boolean,
+    ): () -> Unit {
+        require(browserBottomInset.isFinite() && browserBottomInset >= 0.0)
+        require(verticalInset.isFinite() && verticalInset >= 0.0)
+        val seated = seatPaintedControlUntil(allowStableNotice, browserBottomInset, verticalInset, paintReady)
+        var consumed = false
+        return {
+            check(!consumed) { "A seated press is single-use: $this" }
+            consumed = true
+            val deadline = seated.deadline
+            val enabledTimeout = remainingPaintRpcMillis(deadline, 500.0) ?: error("Seated press admission expired: $this")
+            check(isEnabled(Locator.IsEnabledOptions().setTimeout(enabledTimeout))) { "Seated control is disabled: $this" }
+            val pair = or(page().locator("#main-scroll-list")).or(page().locator("#offline-copy-notice"))
+            fun sample() = pair.paintLayout("main-scroll-list", deadline, allowStableNotice,
+                nationalParksLayoutWitness = false, seasonalOptionLayoutWitness = false)
+            fun inside(layout: PaintLayout, w: Int, h: Int): Boolean {
+                val t = layout.target
+                val p = layout.pane
+                val n = layout.notice
+                return t.width > 0 && t.height > 0 &&
+                    t.x >= maxOf(0.0, p.x) && t.x + t.width <= minOf(w.toDouble(), p.x + p.width) &&
+                    t.y >= maxOf(0.0, p.y + verticalInset) &&
+                    t.y + t.height <= minOf(h - browserBottomInset, p.y + p.height - verticalInset) &&
+                    (n == null || !(t.x < n.x + n.width && n.x < t.x + t.width &&
+                        t.y < n.y + n.height && n.y < t.y + t.height))
+            }
+            fun matching(a: PaintLayout, b: PaintLayout): Boolean =
+                samePaintBounds(a.target, b.target) && samePaintBounds(a.pane, b.pane) &&
+                    (if (a.notice == null) b.notice == null else b.notice != null && samePaintBounds(a.notice, b.notice))
+            val before = checkNotNull(sample()) { "Seated layout became unavailable: $this" }
+            val viewport = checkNotNull(page().viewportSize())
+            check(samePaintBounds(seated.target, before.target) && inside(before, viewport.width, viewport.height) &&
+                kotlin.math.abs(before.target.x + before.target.width / 2.0 - seated.x) < 1.0 &&
+                kotlin.math.abs(before.target.y + before.target.height / 2.0 - seated.y) < 1.0) {
+                "Seated control moved or is clipped: $this"
+            }
+            val remaining = remainingPaintRpcMillis(deadline, 2500.0) ?: error("Seated frame admission expired: $this")
+            val bytes = page().screenshot(Page.ScreenshotOptions().setTimeout(remaining)
+                .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS))
+            val frame = checkNotNull(javax.imageio.ImageIO.read(bytes.inputStream()))
+            check(frame.width == viewport.width && frame.height == viewport.height) { "Unexpected CSS viewport size" }
+            val after = checkNotNull(sample()) { "Seated layout disappeared during capture: $this" }
+            val currentViewport = checkNotNull(page().viewportSize())
+            check(currentViewport.width == viewport.width && currentViewport.height == viewport.height &&
+                matching(before, after) && inside(after, frame.width, frame.height)) {
+                "Seated layout moved during final CSS frame: $this"
+            }
+            val crop = checkNotNull(completeCssViewportCrop(frame, after.target.x, after.target.y,
+                after.target.width, after.target.height))
+            val colors = mutableSetOf<Int>()
+            for (y in 0 until crop.height step 2) for (x in 0 until crop.width step 2) colors.add(crop.getRGB(x, y))
+            check(colors.size >= 8 && paintReady(crop) && System.nanoTime() < deadline) {
+                "Seated target no longer has the required painted identity: $this"
+            }
+            // Actual pointer dwell, not a sleep used to wait for UI readiness.
+            // No mouse.click here: that API sends another pointer move.
+            page().mouse().down()
+            try {
+                val pressedAt = System.nanoTime()
+                page().waitForCondition({ System.nanoTime() - pressedAt >= 100_000_000L },
+                    Page.WaitForConditionOptions().setTimeout(1_000.0))
+            } finally { page().mouse().up() }
+        }
+    }
+
     /** Both failing traces click at y=380 after an 88px layout shift; the final
      * captures show the Tune icon at y=292. Admit exactly one click only after
      * the actual centered icon and its containing pane agree. */
@@ -1934,12 +2059,32 @@ abstract class WebE2ESupport {
         allowStableNotice: Boolean = false,
         reframeOnShift: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
+    ): PaintBounds = requireStablePaintedBoundsUntil(
+        browserBottomInset, verticalInset, minimumTargetHeight, minimumColors, minimumStableMillis,
+        containerId, allowSettledNotice, reframeMainList, nationalParksLayoutWitness, seasonalOptionLayoutWitness,
+        allowStableNotice, reframeOnShift, System.nanoTime() + Duration.ofSeconds(30).toNanos(), paintReady,
+    )
+
+    private fun Locator.requireStablePaintedBoundsUntil(
+        browserBottomInset: Double = 0.0,
+        verticalInset: Double = 8.0,
+        minimumTargetHeight: Double = 0.0,
+        minimumColors: Int = 8,
+        minimumStableMillis: Long = 350L,
+        containerId: String = "main-scroll-list",
+        allowSettledNotice: Boolean = false,
+        reframeMainList: Boolean = false,
+        nationalParksLayoutWitness: Boolean = false,
+        seasonalOptionLayoutWitness: Boolean = false,
+        allowStableNotice: Boolean = false,
+        reframeOnShift: Boolean = false,
+        deadline: Long,
+        paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         require(minimumStableMillis >= 0L)
         require(!reframeMainList || containerId == "main-scroll-list")
         require(!(nationalParksLayoutWitness || seasonalOptionLayoutWitness) || containerId == "main-scroll-list")
         require(!(nationalParksLayoutWitness && seasonalOptionLayoutWitness))
-        val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
         // The storage receipt banner appears asynchronously and shifts the content by
         // a full row. By default any notice invalidates the sample until it clears.
         // For an unrelated control, a stable nonoverlapping notice may remain visible.
@@ -2016,7 +2161,7 @@ abstract class WebE2ESupport {
             if (System.nanoTime() >= deadline) return@waitForCondition false
             result = currentTarget
             true
-        }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+        }, Page.WaitForConditionOptions().setTimeout(remainingPaintRpcMillis(deadline, 30_000.0) ?: 1.0))
         return checkNotNull(result)
     }
 

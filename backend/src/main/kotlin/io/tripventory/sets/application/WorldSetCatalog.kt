@@ -1,5 +1,6 @@
 package io.tripventory.sets.application
 
+import io.tripventory.countries.application.CountryCategoryRules
 import io.tripventory.shared.offline.places.PlaceSearchIndex
 import io.tripventory.shared.resources.Utf8Properties
 import org.springframework.core.io.ClassPathResource
@@ -14,14 +15,34 @@ enum class MicrostateKind { MICROSTATE, ENCLAVE, MICROSTATE_ENCLAVE }
 /** A microstate, an enclave, or both; [enclaveOf] names the surrounding country. */
 data class MicrostateEntry(val iso3: String, val kind: MicrostateKind, val enclaveOf: String?)
 
-/** The static world sets (OD-11): national capitals, the editorial Top Cities 250 and microstates/enclaves. */
+/** One Country Seal definition loaded from `catalogue/sets/country-seals.json` (TV-349). */
+data class CountrySealEntry(
+    val slug: String,
+    val region: String,
+    val scope: String,
+    val source: String,
+    val icon: String,
+    val memberIso3: List<String>,
+    val status: String,
+    val withdrawn: Boolean = false,
+) {
+    val isPublished: Boolean get() = status == "OK" && !withdrawn
+    val systemCode: String get() = "COUNTRY_SEAL_${slug.uppercase()}"
+    val nameKey: String get() = "set.$systemCode.name"
+}
+
+/** The static world sets (OD-11): national capitals, the editorial Top Cities 250, microstates/enclaves and country seals. */
 data class WorldSetCatalog(
     val capitals: List<WorldSetEntry>,
     val topCities: List<WorldSetEntry>,
     val microstates: List<MicrostateEntry>,
     val labelsByLanguage: Map<String, Map<String, String>>,
     val unresolvedIdentityReviews: Set<Pair<String, String>> = emptySet(),
+    val countrySealsEdition: String = "",
+    val countrySeals: List<CountrySealEntry> = emptyList(),
 ) {
+    /** Country seals eligible for publication (TV-348 status OK and not withdrawn). */
+    val publishedCountrySeals: List<CountrySealEntry> get() = countrySeals.filter(CountrySealEntry::isPublished)
     private val capitalIdsByCountry = capitals.mapNotNull { entry -> entry.geonameId?.let { entry.iso3 to it } }.toMap()
     private val topCityIdsByCountry = topCities
         .groupBy({ it.iso3 }, { it.geonameId })
@@ -42,7 +63,10 @@ data class WorldSetCatalog(
         }
 
     /** Every referential-integrity problem found; empty when the catalogue is consistent. */
-    fun integrityErrors(territoryIso3: Set<String>): List<String> {
+    fun integrityErrors(
+        territoryIso3: Set<String>,
+        territoryAlpha2ByAlpha3: Map<String, String> = emptyMap(),
+    ): List<String> {
         val errors = mutableListOf<String>()
         if (capitals.size != WorldSetCatalogLoader.CAPITAL_COUNT) {
             errors += "Expected ${WorldSetCatalogLoader.CAPITAL_COUNT} capitals, found ${capitals.size}"
@@ -91,10 +115,37 @@ data class WorldSetCatalog(
                 MicrostateKind.MICROSTATE -> if (m.enclaveOf != null) errors += "Microstate ${m.iso3} must not set enclaveOf"
             }
         }
+        if (countrySeals.isNotEmpty() && countrySealsEdition.isBlank()) {
+            errors += "Missing country seals edition"
+        }
+        countrySeals.groupBy { it.slug }.filterValues { it.size > 1 }.keys.forEach {
+            errors += "Duplicate country seal slug $it"
+        }
+        countrySeals.groupBy { it.icon }.filterValues { it.size > 1 }.keys.forEach {
+            errors += "Duplicate country seal icon $it"
+        }
+        publishedCountrySeals.groupBy { it.memberIso3.toSet() }.filterValues { it.size > 1 }.values.forEach { entries ->
+            errors += "Duplicate published country seal member set: ${entries.joinToString { it.slug }}"
+        }
+        countrySeals.forEach { seal ->
+            if (!seal.slug.matches(Regex("[a-z][a-z0-9_]*"))) errors += "Invalid country seal slug ${seal.slug}"
+            if (seal.memberIso3.isEmpty()) errors += "Empty country seal ${seal.slug}"
+            if (seal.memberIso3.size != seal.memberIso3.toSet().size) errors += "Duplicate member in country seal ${seal.slug}"
+            seal.memberIso3.forEach { iso3 ->
+                if (iso3 !in territoryIso3) errors += "Unknown country $iso3 in country seal ${seal.slug}"
+                val alpha2 = territoryAlpha2ByAlpha3[iso3]
+                if (alpha2 != null && "ISO_3166_1_ENTITY" !in CountryCategoryRules.categoryCodes(alpha2)) {
+                    errors += "Non-ISO-249 country $iso3 in country seal ${seal.slug}"
+                }
+            }
+        }
         WorldSetCatalogLoader.SUPPORTED_LOCALES.forEach { lang ->
             val labels = labelsByLanguage[lang].orEmpty()
             WorldSetCatalogLoader.LABEL_KEYS.filterNot { labels.containsKey(it) }.forEach {
                 errors += "Missing '$it' in catalogue/sets-i18n/$lang.properties"
+            }
+            publishedCountrySeals.filterNot { !labels[it.nameKey].isNullOrBlank() }.forEach { seal ->
+                errors += "Missing '${seal.nameKey}' in catalogue/sets-i18n/$lang.properties"
             }
         }
         return errors
@@ -125,6 +176,7 @@ class WorldSetCatalogLoader {
         private const val CapitalsResource = "catalogue/sets/world-capitals.tsv"
         private const val TopCitiesResource = "catalogue/sets/top-cities.tsv"
         private const val MicrostatesResource = "catalogue/sets/microstates.json"
+        private const val CountrySealsResource = "catalogue/sets/country-seals.json"
         private const val IdentityReviewResource = "catalogue/sets/city-identity-review.tsv"
 
         /** Parses `iso3<TAB>capital<TAB>geoname_id` for national capitals. */
@@ -210,6 +262,28 @@ class WorldSetCatalogLoader {
             }
             return entries
         }
+
+        fun parseCountrySeals(json: String): Pair<String, List<CountrySealEntry>> {
+            val root = jacksonObjectMapper().readTree(json)
+            val edition = requireNotNull(root.get("edition")) { "Missing 'edition' in catalogue/sets/country-seals.json" }.asString()
+            val nodes = requireNotNull(root.get("groups")) { "Missing 'groups' array in catalogue/sets/country-seals.json" }
+            val entries = (0 until nodes.size()).map { i ->
+                val node = nodes.get(i)
+                val membersNode = node.get("members")
+                val members = (0 until membersNode.size()).map { j -> membersNode.get(j).asString() }
+                CountrySealEntry(
+                    slug = node.get("slug").asString(),
+                    region = node.get("region").asString(),
+                    scope = node.get("scope").asString(),
+                    source = node.get("source").asString(),
+                    icon = node.get("icon").asString(),
+                    memberIso3 = members,
+                    status = node.get("status").asString(),
+                    withdrawn = node.get("withdrawn")?.asBoolean() ?: false,
+                )
+            }
+            return edition to entries
+        }
     }
 
     val catalog: WorldSetCatalog by lazy { load() }
@@ -220,6 +294,7 @@ class WorldSetCatalogLoader {
     }
 
     fun load(): WorldSetCatalog {
+        val (sealsEdition, seals) = parseCountrySeals(readResource(CountrySealsResource))
         val built = WorldSetCatalog(
             capitals = parseCapitalsTsv(readResource(CapitalsResource)),
             topCities = parseTopCitiesTsv(readResource(TopCitiesResource)),
@@ -227,20 +302,23 @@ class WorldSetCatalogLoader {
             unresolvedIdentityReviews = parseUnresolvedIdentityReviews(readResource(IdentityReviewResource)),
             labelsByLanguage = SUPPORTED_LOCALES.associateWith { lang ->
                 Utf8Properties.parseStrict(readResource("catalogue/sets-i18n/$lang.properties"))
-            }
+            },
+            countrySealsEdition = sealsEdition,
+            countrySeals = seals,
         )
-        val errors = built.integrityErrors(territoryIso3())
+        val alpha2ByAlpha3 = territoryAlpha2ByAlpha3()
+        val errors = built.integrityErrors(alpha2ByAlpha3.keys, alpha2ByAlpha3)
         check(errors.isEmpty()) { "World set catalogue is inconsistent:\n" + errors.joinToString("\n") }
         return built
     }
 
-    private fun territoryIso3(): Set<String> {
+    private fun territoryAlpha2ByAlpha3(): Map<String, String> {
         val root = jacksonObjectMapper().readTree(readResource(TerritoriesResource))
-        val codes = mutableSetOf<String>()
+        val map = mutableMapOf<String, String>()
         for (node in root.get("territories")) {
-            codes += node.get("isoAlpha3").asString()
+            map[node.get("isoAlpha3").asString()] = node.get("isoAlpha2").asString()
         }
-        return codes
+        return map
     }
 
     private fun readResource(path: String): String =

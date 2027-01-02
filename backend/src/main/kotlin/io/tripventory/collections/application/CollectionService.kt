@@ -1,11 +1,13 @@
 package io.tripventory.collections.application
 
 import io.tripventory.common.NotFoundException
+import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.domain.UnescoPinCategory
 import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.geography.unesco.UnescoCatalogLoader
+import io.tripventory.sets.application.CountrySealWorldSetSync
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Isolation
@@ -24,7 +26,9 @@ data class CollectionSummary(
     val systemCode: String? = null,
     /** i18n keys of a `SYSTEM_SET`; clients localize with these and fall back to [name]. */
     val nameKey: String? = null,
-    val descriptionKey: String? = null
+    val descriptionKey: String? = null,
+    /** Active membership revision, not a calendar date or a user's visited revision. */
+    val editionToken: Long? = null
 )
 
 data class CollectionMemberSummary(
@@ -49,7 +53,8 @@ class CollectionService(
     private val footprint: UserFootprintService,
     private val progressReader: CollectionProgressReader,
     private val almostComplete: AlmostCompleteReader,
-    private val unesco: UnescoCatalogLoader
+    private val unesco: UnescoCatalogLoader,
+    private val countries: CountryCatalogService,
 ) {
     @Transactional
     fun create(userId: UUID, name: String, description: String?): CollectionSummary {
@@ -58,15 +63,17 @@ class CollectionService(
         require(description == null || description.length <= 2000) { "Collection description is too long" }
         val id = UUID.randomUUID()
         jdbc.update("INSERT INTO collection(id, owner_user_id, name, description) VALUES (?, ?, ?, ?)", id, userId, cleanName, description)
-        return getOne(userId, id, emptySet()) // a new list has no members, so nothing to evaluate
+        return getOne(userId, id, emptySet(), emptySet()) // a new list has no members, so nothing to evaluate
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(userId: UUID): List<CollectionSummary> {
-        val visited = footprint.visitedEntityIds(userId)
+        val projection = footprint.collectionVisitedProjection(userId)
+        val sealVisited = countries.canonicalVisitedCountryIdsForCollection(userId, projection)
         return jdbc.query(
-            COLLECTION_QUERY + " WHERE c.owner_user_id = ? OR c.collection_kind = 'SYSTEM_SET' GROUP BY c.id ORDER BY CASE c.collection_kind WHEN 'USER_COLLECTION' THEN 0 ELSE 1 END, c.created_at DESC",
-            { rs, _ -> map(rs) }, visited.toTypedArray(), userId
+            "WITH readable AS (SELECT * FROM collection WHERE owner_user_id = ? OR collection_kind = 'SYSTEM_SET')" +
+                COLLECTION_QUERY + " ORDER BY CASE c.collection_kind WHEN 'USER_COLLECTION' THEN 0 ELSE 1 END, c.created_at DESC",
+            { rs, _ -> map(rs) }, userId, sealVisited.toTypedArray(), projection.visited.toTypedArray()
         )
     }
 
@@ -118,26 +125,33 @@ class CollectionService(
         jdbc.update("UPDATE collection SET row_version = row_version + 1 WHERE id = ?", collectionId)
     }
 
-    @Transactional(readOnly = true)
-    fun getOne(userId: UUID, collectionId: UUID): CollectionSummary = getOne(userId, collectionId, footprint.visitedEntityIds(userId))
-
-    private fun getOne(userId: UUID, collectionId: UUID, visited: Set<UUID>): CollectionSummary {
-        return jdbc.query(
-            COLLECTION_QUERY + " WHERE (c.owner_user_id = ? OR c.collection_kind = 'SYSTEM_SET') AND c.id = ? GROUP BY c.id",
-            { rs, _ -> map(rs) }, visited.toTypedArray(), userId, collectionId
-        ).firstOrNull() ?: throw NotFoundException("Collection was not found")
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun getOne(userId: UUID, collectionId: UUID): CollectionSummary {
+        val projection = footprint.collectionVisitedProjection(userId)
+        val sealVisited = countries.canonicalVisitedCountryIdsForCollection(userId, projection)
+        return getOne(userId, collectionId, projection.visited, sealVisited)
     }
 
+    private fun getOne(userId: UUID, collectionId: UUID, visited: Set<UUID>, sealVisited: Set<UUID>): CollectionSummary {
+        return jdbc.query(
+            "WITH readable AS (SELECT * FROM collection WHERE (owner_user_id = ? OR collection_kind = 'SYSTEM_SET') AND id = ?)" +
+                COLLECTION_QUERY,
+            { rs, _ -> map(rs) }, userId, collectionId, sealVisited.toTypedArray(), visited.toTypedArray()
+        ).firstOrNull() ?: throw NotFoundException("Collection was not found")
+    }
 
     @Transactional(readOnly = true)
     fun members(userId: UUID, collectionId: UUID, languageTag: String = "en"): List<CollectionMemberSummary> {
         val language = LanguagePreferences.fromAcceptLanguage(languageTag)
-        val owns = jdbc.queryForObject(
-            "SELECT EXISTS(SELECT 1 FROM collection WHERE id = ? AND (owner_user_id = ? OR collection_kind = 'SYSTEM_SET'))",
-            Boolean::class.java, collectionId, userId
-        ) ?: false
-        if (!owns) throw NotFoundException("Collection was not found")
-        val visited = footprint.visitedEntityIds(userId)
+        val systemCode = jdbc.query(
+            "SELECT system_code FROM collection WHERE id = ? AND (owner_user_id = ? OR collection_kind = 'SYSTEM_SET')",
+            { rs, _ -> rs.getString(1) ?: "" }, collectionId, userId
+        ).firstOrNull() ?: throw NotFoundException("Collection was not found")
+        val visited = if (systemCode.startsWith(CountrySealWorldSetSync.SYSTEM_CODE_PREFIX)) {
+            countries.canonicalVisitedCountryIds(userId)
+        } else {
+            footprint.visitedEntityIds(userId)
+        }
         return jdbc.query(
             MEMBER_SELECT + " WHERE cm.collection_id = ? AND cm.removed_at IS NULL ORDER BY e.canonical_name, e.id",
             { rs, _ -> mapMember(rs, visited, language) }, *(memberLanguageParams(language) + collectionId).toTypedArray()
@@ -145,15 +159,29 @@ class CollectionService(
     }
 
     /** Progress for the requested system sets (`null` = every set the user touches). Requested IDs that are not readable system sets are UNAVAILABLE. */
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun progress(userId: UUID, collectionIds: List<UUID>?): List<SetProgress> {
         require(collectionIds == null || collectionIds.size <= MAX_PROGRESS_SETS) { "At most $MAX_PROGRESS_SETS collections can be requested" }
-        val collected = footprint.visitedEntityIds(userId)
-        if (collectionIds == null) return progressReader.progress(collected, null)
+        val projection = footprint.collectionVisitedProjection(userId)
+        val collected = projection.visited
+        if (collectionIds == null) {
+            val sealCollected = countries.canonicalVisitedCountryIdsForCollection(userId, projection)
+            val regular = progressReader.progress(collected, null)
+                .filterNot { it.systemCode?.startsWith(CountrySealWorldSetSync.SYSTEM_CODE_PREFIX) == true }
+            val seals = progressReader.progress(sealCollected, null)
+                .filter { it.systemCode?.startsWith(CountrySealWorldSetSync.SYSTEM_CODE_PREFIX) == true }
+            return regular + seals
+        }
         val requested = collectionIds.distinct()
-        val byId = progressReader.progress(collected, requested).associateBy { it.collectionId }
+        val regularById = progressReader.progress(collected, requested).associateBy { it.collectionId }
+        val sealIds = regularById.values
+            .filter { it.systemCode?.startsWith(CountrySealWorldSetSync.SYSTEM_CODE_PREFIX) == true }
+            .map { it.collectionId }
+        val sealsById = if (sealIds.isEmpty()) emptyMap() else {
+            progressReader.progress(countries.canonicalVisitedCountryIdsForCollection(userId, projection), sealIds).associateBy { it.collectionId }
+        }
         return requested.map { id ->
-            byId[id] ?: SetProgress(id, null, null, null, null, SetState.UNAVAILABLE)
+            sealsById[id] ?: regularById[id] ?: SetProgress(id, null, null, null, null, SetState.UNAVAILABLE)
         }
     }
 
@@ -174,16 +202,20 @@ class CollectionService(
         val memberFilter = MemberFilter.parse(filter)
         val pageSize = limit ?: DEFAULT_PAGE_SIZE
         require(pageSize in 1..MAX_PAGE_SIZE) { "limit must be between 1 and $MAX_PAGE_SIZE" }
-        val edition = jdbc.query(
-            "SELECT row_version FROM collection WHERE id = ? AND (owner_user_id = ? OR collection_kind = 'SYSTEM_SET')",
-            { rs, _ -> rs.getLong(1) }, collectionId, userId
+        val (edition, systemCode) = jdbc.query(
+            "SELECT row_version, system_code FROM collection WHERE id = ? AND (owner_user_id = ? OR collection_kind = 'SYSTEM_SET')",
+            { rs, _ -> rs.getLong(1) to rs.getString(2).orEmpty() }, collectionId, userId
         ).firstOrNull() ?: throw NotFoundException("Collection was not found")
         val language = LanguagePreferences.fromAcceptLanguage(languageTag)
         val search = query.orEmpty().trim()
         require(search.length <= 160) { "query must contain at most 160 characters" }
         val searchScope = if (search.isEmpty()) "" else "${language.exactTag}\n$search"
         val after = cursor?.let { PageCursor.decode(it, memberFilter, edition, searchScope) }
-        val collected = footprint.visitedEntityIds(userId)
+        val collected = if (systemCode.startsWith(CountrySealWorldSetSync.SYSTEM_CODE_PREFIX)) {
+            countries.canonicalVisitedCountryIds(userId)
+        } else {
+            footprint.visitedEntityIds(userId)
+        }
         val collectedArray = collected.toTypedArray()
 
         val predicates = mutableListOf("cm.collection_id = ?", "cm.removed_at IS NULL")
@@ -238,7 +270,8 @@ class CollectionService(
         return CollectionSummary(
             rs.getObject("id", UUID::class.java), rs.getString("name"), rs.getString("description"),
             rs.getInt("member_count"), rs.getInt("visited_count"), rs.getTimestamp("created_at").toInstant().toString(),
-            rs.getString("collection_kind"), rs.getString("system_code"), rs.getString("name_key"), rs.getString("description_key")
+            rs.getString("collection_kind"), rs.getString("system_code"), rs.getString("name_key"), rs.getString("description_key"),
+            rs.getLong("row_version")
         )
     }
 }
@@ -279,11 +312,30 @@ private const val MAX_LAST_MEMBERS = 20
 private const val DEFAULT_PAGE_SIZE = 50
 private const val MAX_PAGE_SIZE = 200
 
+
+// Totals use the active membership index per readable collection. Only the user's distinct
+// collected IDs reach the reverse membership index (V327), not two joins over every catalogue
+// member. A country present in both projections contributes to exactly one scope per collection.
 private const val COLLECTION_QUERY = """
-    SELECT c.id, c.name, c.description, c.created_at, c.collection_kind, c.system_code, c.name_key, c.description_key,
-           COUNT(cm.geo_entity_id) AS member_count,
-           COUNT(visited.geo_entity_id) AS visited_count
-      FROM collection c
-      LEFT JOIN collection_member cm ON cm.collection_id = c.id AND cm.removed_at IS NULL
-      LEFT JOIN unnest(?::uuid[]) AS visited(geo_entity_id) ON visited.geo_entity_id = cm.geo_entity_id
+    , visited(geo_entity_id, seal) AS (
+        SELECT id, TRUE FROM unnest(?::uuid[]) AS u(id)
+        UNION ALL
+        SELECT id, FALSE FROM unnest(?::uuid[]) AS u(id)
+    ), hits AS (
+        SELECT c.id, COUNT(*) AS visited_count
+          FROM visited v
+          JOIN LATERAL (
+              SELECT collection_id FROM collection_member
+               WHERE geo_entity_id = v.geo_entity_id AND removed_at IS NULL
+              OFFSET 0
+          ) cm ON TRUE
+          JOIN readable c ON c.id = cm.collection_id
+         WHERE v.seal = COALESCE(c.collection_kind = 'SYSTEM_SET' AND LEFT(c.system_code, 13) = 'COUNTRY_SEAL_', FALSE)
+         GROUP BY c.id
+    )
+    SELECT c.id, c.name, c.description, c.created_at, c.collection_kind, c.system_code, c.name_key, c.description_key, c.row_version,
+           (SELECT COUNT(*) FROM collection_member cm WHERE cm.collection_id = c.id AND cm.removed_at IS NULL) AS member_count,
+           COALESCE(hits.visited_count, 0) AS visited_count
+      FROM readable c
+      LEFT JOIN hits ON hits.id = c.id
 """

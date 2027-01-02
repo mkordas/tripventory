@@ -72,6 +72,7 @@ class CollectionController(
         geoEntityIds = request.geoEntityIds,
         includeOtherSources = request.includeOtherSources,
         languageTag = acceptLanguage ?: "en",
+        seal = request.seal,
     )
 
     /** Paged owner-scoped receipt grouped by shared source for a completed set (TV-334). */
@@ -112,4 +113,5 @@ data class CollectionProgressRequest(
 data class MemberEvidenceRequest(
     @field:Size(min = 1, max = 50) val geoEntityIds: List<UUID>,
     val includeOtherSources: Boolean = false,
+    val seal: Boolean = false,
 )

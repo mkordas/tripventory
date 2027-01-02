@@ -84,6 +84,35 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
     override fun findFlightLanding(userId: UUID, flightId: UUID, thresholdMinutes: Int): FlightLanding? =
         flightLandings.find(userId, thresholdMinutes, includeIata = true, selectedFlightId = flightId).landings.singleOrNull()
 
+    override fun findCollectionStayCountries(airportIds: Set<UUID>, countIntegralOverseasInSovereign: Boolean): Set<UUID> {
+        if (airportIds.isEmpty()) return emptySet()
+        // The owned snapshot supplied distinct verified arrivals, so resolve their catalogue
+        // roots and territorial ancestry in one read rather than re-reading each flight.
+        // UNION deduplicates all ancestors, including cyclic or converging relationships.
+        return jdbc.query(
+            """WITH RECURSIVE hierarchy(geo_entity_id) AS (
+                   SELECT COALESCE(constituent.constituent_id, country.id)
+                     FROM airport_detail airport
+                     JOIN geo_entity country ON country.id = airport.country_geo_entity_id
+                     $AIRPORT_CONSTITUENT_LATERAL
+                    WHERE airport.geo_entity_id = ANY(?::uuid[])
+                      AND country.canonical_name IS NOT NULL
+                   UNION
+                   SELECT relation.parent_geo_entity_id
+                     FROM hierarchy h
+                     JOIN LATERAL (
+                         SELECT parent_geo_entity_id FROM geo_entity_relationship
+                          WHERE child_geo_entity_id = h.geo_entity_id
+                            AND relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                            AND (source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ?)
+                         OFFSET 0
+                     ) relation ON TRUE
+               ) SELECT h.geo_entity_id FROM hierarchy h
+                 JOIN territorial_unit_detail unit ON unit.geo_entity_id = h.geo_entity_id""".trimIndent(),
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, airportIds.toTypedArray(), countIntegralOverseasInSovereign,
+        ).toSet()
+    }
+
     override fun findFlightOverview(userId: UUID, thresholdMinutes: Int, includeMeasuredStays: Boolean): CountryFlightOverview =
         flightLandings.find(userId, thresholdMinutes, includeIata = true, includeOverview = true, includeMeasuredStays = includeMeasuredStays)
 

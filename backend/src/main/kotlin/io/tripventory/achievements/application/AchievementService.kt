@@ -7,6 +7,7 @@ import io.tripventory.shared.domain.achievements.AchievementManifest
 import io.tripventory.shared.domain.achievements.CanonicalTpEntity
 import io.tripventory.shared.domain.achievements.ExplorerRank
 import io.tripventory.shared.domain.achievements.FamilyProgress
+import io.tripventory.shared.domain.achievements.KeyedAward
 import io.tripventory.shared.domain.achievements.TpScore
 import io.tripventory.shared.domain.achievements.TpScoreCalculator
 import org.springframework.stereotype.Service
@@ -51,6 +52,8 @@ data class AchievementInputs(
     val countryPresenceYears: Map<UUID, Set<Int?>>? = null,
     /** Optional canonical provenance; ID-only projections cannot infer place and city depth or quarters. */
     val footprint: io.tripventory.shared.domain.footprint.FootprintResult? = null,
+    /** Fixed ISO-249 visited country IDs independent of personal lens toggles (TV-349 Country Seals). */
+    val canonicalCountryIds: Set<UUID>? = null,
 )
 
 data class ResolvedMembership(
@@ -62,6 +65,7 @@ data class ResolvedMembership(
     val monthlyFlights: List<Int>? = null,
     val countryCodes: Map<String, String> = emptyMap(),
     val airportCodes: Map<String, String> = emptyMap(),
+    val keyedAwards: List<KeyedAward> = emptyList(),
 )
 
 data class TierEvidenceArt(val id: String, val name: String?, val artKey: String?, val categoryCode: String?)
@@ -182,7 +186,9 @@ class AchievementService(
                 },
             )
         }
-        val totalTp = TpScoreCalculator.score(resolvedMembership.tpEntities, progress)
+        val declaredKeyedFamilies = manifest.keyedFamilies.mapTo(hashSetOf()) { it.id }
+        val activeKeyedAwards = resolvedMembership.keyedAwards.filter { it.familyId in declaredKeyedFamilies }
+        val totalTp = TpScoreCalculator.score(resolvedMembership.tpEntities, progress, activeKeyedAwards)
         return AchievementsView(
             totalTp = totalTp,
             explorerRank = if (explorerRankEnabled) ExplorerRank.of(totalTp.total)?.name else null,

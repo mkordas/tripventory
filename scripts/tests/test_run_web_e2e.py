@@ -12,7 +12,7 @@ GATE = LAUNCHER.parent / "lib/wait-for-e2e-readiness.sh"
 
 class RunWebE2ETest(unittest.TestCase):
     def launch(self, status, ci, skip_install=True, prebuilt=True, workers="1", overlap=False,
-               failed_probe="", expected_status=None, reject_before_gate=False):
+               failed_probe="", expected_status=None, reject_before_gate=False, shard="all"):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "scripts/lib").mkdir(parents=True)
@@ -67,6 +67,7 @@ class RunWebE2ETest(unittest.TestCase):
                        DELAY_PROBES="true" if overlap and ci == "true" and prebuilt and not failed_probe and not reject_before_gate else "false",
                        REJECT_BEFORE_GATE="true" if reject_before_gate else "false",
                        TRIPVENTORY_E2E_BROWSER="chromium",
+                       TRIPVENTORY_E2E_SHARD=shard,
                        TRIPVENTORY_E2E_OVERLAP_READY="true" if overlap else "false",
                        TRIPVENTORY_E2E_READINESS_DIR="",
                        TRIPVENTORY_BACKEND_JAR=str(jar) if prebuilt else "",
@@ -108,7 +109,14 @@ class RunWebE2ETest(unittest.TestCase):
             self.assertIn("--tripventory.local.recorded-track-fixture=true", backend_args)
             self.assertEqual(workers == "2", "--tripventory.local.e2e-parallel=true" in backend_args)
             self.assertIn("--tripventory.local.e2e-knowledge-fixture=true", backend_args)
+            self.assertEqual(shard in ("all", "catalogue", "discovery"),
+                             "--tripventory.local.e2e-country-seal-fixture=true" in backend_args)
             self.assertEqual(workers == "2", "--server.address=127.0.0.1" in backend_args)
+
+    def test_nordic_fixture_is_scoped_to_discovery_catalogue_and_full_processes(self):
+        for shard in ("discovery", "catalogue", "smoke-explore", "journeys"):
+            with self.subTest(shard=shard):
+                self.launch(0, "true", shard=shard)
 
     def test_prebuilt_ci_preparation_can_start_before_all_successful_probes(self):
         self.launch(0, "true", overlap=True, skip_install=False, workers="2")

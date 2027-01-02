@@ -523,6 +523,118 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         frameGroupOrChild(page.locator("#experience-fit-summary"), gauge, phone)
     }
 
+    /** Crop-safe calendar disclosure: observe both live boxes in one browser call.
+     * Separate Playwright selector/box hops can each stall for seconds on a busy runner;
+     * the browser itself can still observe continuous geometry across animation frames.
+     */
+    private fun clickSettledCalendarToggle(toggle: Locator, bottomInset: Double) {
+        val list = page.locator("#main-scroll-list")
+        val both = toggle.or(list)
+        val deadline = System.nanoTime() + java.time.Duration.ofSeconds(25).toNanos()
+        var last: List<*> = emptyList<Any>()
+        var previousWheelY: Double? = null
+        var wheelAttempts = 0
+        while (System.nanoTime() < deadline) {
+            last = both.evaluateAll(
+                """async (nodes, args) => {
+                    const target = nodes.filter(n => n.id === 'experience-wow-calendar-toggle');
+                    const pane = nodes.filter(n => n.id === 'main-scroll-list');
+                    if (target.length !== 1 || pane.length !== 1) return ['pending'];
+                    function read() {
+                        if (!target[0].isConnected || !pane[0].isConnected ||
+                            target[0].getAttribute('aria-disabled') === 'true') return null;
+                        const t = target[0].getBoundingClientRect(), p = pane[0].getBoundingClientRect();
+                        const top = p.y + 8, bottom = Math.min(p.bottom - 8, innerHeight - args.bottomInset);
+                        return {t, p, top, bottom, inside: t.width > 0 && t.height >= 47 &&
+                            t.y >= top && t.bottom <= bottom && t.x >= Math.max(0, p.x) &&
+                            t.right <= Math.min(innerWidth, p.right)};
+                    }
+                    const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+                    // After a real wheel, allow Compose to react before recalculating the delta.
+                    const motionDeadline = performance.now() + 650;
+                    let current = read();
+                    while (current && args.previousY != null && !current.inside &&
+                        Math.abs(current.t.y - args.previousY) < 1 && performance.now() < motionDeadline) {
+                        await frame(); current = read();
+                    }
+                    if (!current) return ['pending'];
+                    const box = s => [s.t.x, s.t.y, s.t.width, s.t.height, s.p.x, s.p.y, s.p.width, s.p.height];
+                    if (!current.inside) return ['scroll', ...box(current), current.top, current.bottom];
+                    let anchor = box(current), since = performance.now(), samples = 1;
+                    const settleDeadline = performance.now() + 4000;
+                    while (performance.now() < settleDeadline) {
+                        await frame(); current = read();
+                        if (!current) return ['pending'];
+                        if (!current.inside) return ['scroll', ...box(current), current.top, current.bottom];
+                        const next = box(current);
+                        if (!next.every((v, i) => Math.abs(v - anchor[i]) < 1)) {
+                            anchor = next; since = performance.now(); samples = 1;
+                        } else {
+                            samples++;
+                            if (samples >= 4 && performance.now() - since >= 350) return ['ready', ...next];
+                        }
+                    }
+                    return ['pending'];
+                }""", mapOf("bottomInset" to bottomInset, "previousY" to previousWheelY),
+            ) as List<*>
+            val state = last.first()
+            fun number(index: Int) = (last[index] as Number).toDouble()
+            if (state == "ready") {
+                val x = number(1); val y = number(2); val width = number(3); val height = number(4)
+                // Click the actual painted title, not a stale semantic center. One real click only.
+                page.mouse().move(x + 60.0, y + height / 2)
+                val remaining = (deadline - System.nanoTime()) / 1_000_000.0
+                if (remaining <= 0.0) break
+                val current = both.evaluateAll("""nodes => {
+                    const t=nodes.filter(n=>n.id==='experience-wow-calendar-toggle'), p=nodes.filter(n=>n.id==='main-scroll-list');
+                    if(t.length!==1||p.length!==1||!t[0].isConnected||!p[0].isConnected||t[0].getAttribute('aria-disabled')==='true')return [];
+                    const a=t[0].getBoundingClientRect(),b=p[0].getBoundingClientRect();
+                    return [a.x,a.y,a.width,a.height,b.x,b.y,b.width,b.height];
+                }""") as List<*>
+                if (current.size != 8 || current.indices.any { kotlin.math.abs((current[it] as Number).toDouble() - number(it+1)) >= 1.0 }) continue
+                if (System.nanoTime() >= deadline) break
+                val finalFrame = page.screenshot(Page.ScreenshotOptions()
+                    .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS)
+                    .setTimeout(minOf(2500.0, (deadline - System.nanoTime()) / 1_000_000.0)))
+                val image = javax.imageio.ImageIO.read(finalFrame.inputStream()) ?: continue
+                val crop = completeCssViewportCrop(image, x, y, width, height) ?: continue
+                if (!hasPaintedCalendarTitle(crop)) continue
+                page.mouse().down()
+                page.mouse().up()
+                return
+            }
+            if (state == "scroll") {
+                val paneX = number(5)
+                val width = number(7)
+                val height = number(8)
+                val centreY = (number(9) + number(10)) / 2
+                val delta = (number(2) + number(4) / 2 - centreY).coerceIn(-height * 0.6, height * 0.6)
+                val x = when (wheelAttempts++ % 3) {
+                    0 -> paneX + 12
+                    1 -> paneX + width - 12
+                    else -> paneX + width / 2
+                }
+                previousWheelY = number(2)
+                page.mouse().move(x, centreY)
+                page.mouse().wheel(0.0, delta)
+            } else {
+                page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+            }
+        }
+        error("Calendar disclosure never settled above navigation: $last")
+    }
+
+    private fun hasPaintedCalendarTitle(image: java.awt.image.BufferedImage): Boolean {
+        if (image.width < 160 || image.height < 47) return false
+        fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 12
+        }
+        val ys = 7 until image.height - 7
+        val iconInk = ys.sumOf { y -> (10 until 32).count { x -> near(image.getRGB(x, y), 0x8EA2F3) } }
+        val titleInk = ys.sumOf { y -> (35 until 155).count { x -> near(image.getRGB(x, y), 0xE8EBF5) } }
+        return iconInk >= 20 && titleInk >= 80
+    }
+
     private fun openCalendar(phone: Boolean = false) {
         // This scenario begins on a fresh page. Clearing the previous hash alone
         // can retain the Compose canvas scroll position after reaching the source links.
@@ -556,20 +668,9 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val opened = page.locator("#experience-unvisited")
         assertThat(opened).hasCount(0)
         val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
-            // On desktop the restored scroll can briefly expose the semantic calendar
-            // row while the real canvas is still painting the map above it. Require
-            // the actual calendar icon and title over three stable painted frames.
-            if (phone) {
-                toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
-            } else {
-                assertThat(toggle).containsText("WOW Calendar")
-                assertThat(toggle).isEnabled()
-                val box = toggle.requireStablePaintedBounds(browserBottomInset = bottomInset,
-                    minimumTargetHeight = 47.5, reframeOnShift = true,
-                    paintReady = ::hasPaintedWowCalendarToggle)
-                // The icon/title are real clickable content of the same Surface.
-                page.mouse().click(box.x + 60.0, box.y + box.height / 2.0)
-            }
+            // Compose scroll can remain animated after three consecutive frames on either viewport.
+            // Wait for continuous geometric stability, then deliver exactly one real click.
+            clickSettledCalendarToggle(toggle, bottomInset)
             assertThat(opened).isVisible()
         }
         assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
@@ -587,20 +688,6 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(march).not().hasAttribute("aria-selected", "true")
         frameEvidence(calendar, phone)
-    }
-
-    private fun hasPaintedWowCalendarToggle(image: java.awt.image.BufferedImage): Boolean {
-        if (image.width < 160 || image.height < 47) return false
-        fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
-            kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 12
-        }
-        val ys = 7 until image.height - 7
-        // The icon has the theme primary tint, followed by the on-surface title.
-        // Do not require the hovered background: both hovered and unhovered
-        // surfaces are valid, unlike a map crop or neighboring outline card.
-        val iconInk = ys.sumOf { y -> (10 until 32).count { x -> near(image.getRGB(x, y), 0x8EA2F3) } }
-        val titleInk = ys.sumOf { y -> (35 until 155).count { x -> near(image.getRGB(x, y), 0xE8EBF5) } }
-        return iconInk >= 20 && titleInk >= 80
     }
 
     private fun clickPaintedCalendarMonth(month: Locator, bottomInset: Double) {

@@ -12,6 +12,10 @@ interface CountryCatalogRepository {
     fun findFlightLandings(userId: UUID, thresholdMinutes: Int, includeIata: Boolean = true): List<FlightLanding>
     fun findFlightLanding(userId: UUID, flightId: UUID, thresholdMinutes: Int): FlightLanding? =
         findFlightLandings(userId, thresholdMinutes).firstOrNull { it.flightId == flightId }
+    /** Resolve country ancestry from distinct verified arrival airports supplied by the owned footprint.
+     * Catalogue-only lookup: no account history rescan. Null means this optimization is not implemented.
+     */
+    fun findCollectionStayCountries(airportIds: Set<UUID>, countIntegralOverseasInSovereign: Boolean): Set<UUID>? = null
     fun findFlightOverview(userId: UUID, thresholdMinutes: Int, includeMeasuredStays: Boolean = true): CountryFlightOverview
     /** Exact same flight and landing facts; analytics consumes neither date-specific labels nor measured stay ends. */
     fun findAnalyticsFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =

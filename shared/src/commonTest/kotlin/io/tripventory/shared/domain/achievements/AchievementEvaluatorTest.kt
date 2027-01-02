@@ -188,4 +188,44 @@ class AchievementEvaluatorTest {
             ).validate()
         }
     }
+
+    @Test
+    fun countrySealTierFollowsApprovedMemberCountBands() {
+        assertEquals(RarityTier.COMMON, CountrySealTier.forMemberCount(1))
+        assertEquals(RarityTier.COMMON, CountrySealTier.forMemberCount(4))
+        assertEquals(RarityTier.UNCOMMON, CountrySealTier.forMemberCount(5))
+        assertEquals(RarityTier.UNCOMMON, CountrySealTier.forMemberCount(9))
+        assertEquals(RarityTier.RARE, CountrySealTier.forMemberCount(10))
+        assertEquals(RarityTier.RARE, CountrySealTier.forMemberCount(19))
+        assertEquals(RarityTier.EPIC, CountrySealTier.forMemberCount(20))
+        assertEquals(RarityTier.EPIC, CountrySealTier.forMemberCount(34))
+        assertEquals(RarityTier.LEGENDARY, CountrySealTier.forMemberCount(35))
+        assertEquals(RarityTier.LEGENDARY, CountrySealTier.forMemberCount(84))
+        assertFailsWith<IllegalArgumentException> { CountrySealTier.forMemberCount(0) }
+    }
+
+    @Test
+    fun evaluateCountrySealsAwardsCompletedOverlappingGroupsOnceAndStaysPartialWhenMissingOne() {
+        val scandinavia = CountrySealDefinition("scandinavia", setOf("DNK", "NOR", "SWE"))
+        val nordics = CountrySealDefinition("nordics", setOf("DNK", "FIN", "ISL", "NOR", "SWE"))
+        val empty = CountrySealDefinition("empty_bad", emptySet())
+
+        val partial = AchievementEvaluator.evaluateCountrySeals(
+            listOf(scandinavia, nordics, empty),
+            setOf("DNK", "NOR", "SWE", "FIN"),
+        )
+        assertEquals(listOf(KeyedAward("country_seals", "scandinavia", RarityTier.COMMON)), partial)
+
+        val both = AchievementEvaluator.evaluateCountrySeals(
+            listOf(scandinavia, nordics, scandinavia),
+            setOf("dnk", "nor", "swe", "fin", "isl"),
+        )
+        assertEquals(
+            listOf(
+                KeyedAward("country_seals", "nordics", RarityTier.UNCOMMON),
+                KeyedAward("country_seals", "scandinavia", RarityTier.COMMON),
+            ),
+            both,
+        )
+    }
 }

@@ -42,7 +42,8 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
         options: CountryCountingOptions,
         landings: List<FlightLanding>,
         sources: CountrySourceProjection,
-    ): List<AnalyticsEvidence> = readProjection(options, landings, sources, null, emptyMap()).evidence
+        presenceOnly: Boolean = false,
+    ): List<AnalyticsEvidence> = readProjection(options, landings, sources, null, emptyMap(), presenceOnly).evidence
 
     internal fun readOverview(
         userId: UUID,
@@ -59,6 +60,7 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
         sources: CountrySourceProjection,
         discoveryAirportIds: Set<String>?,
         knownStayEnds: Map<UUID, java.time.LocalDate>,
+        presenceOnly: Boolean = false,
     ): CountryOverviewEvidence {
         val discoveries = if (discoveryAirportIds == null) null else mutableMapOf<String, MutableSet<String>>()
         val visits = sources.facts.visits.associateBy { it.id }
@@ -67,8 +69,14 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
         val units = sources.result.territorialUnits
         // The footprint deliberately keeps its graph general. Country counting still applies
         // the existing sovereign-overseas switch to territorial ancestry, not to the named place.
+        val nonFlightReasons = units.values.asSequence().flatten().filter { it.sourceKind != EvidenceSourceKind.FLIGHT }
+        val needsEdges = !presenceOnly || nonFlightReasons.any { because ->
+            val origin = because.path.firstOrNull()
+            val start = if (origin != null && origin in units) 0 else 1
+            start < because.path.lastIndex
+        }
         val graphTerritories = sources.nodes.values.filter { it.type == GeoType.TERRITORIAL_UNIT }.map { it.id }
-        val ancestorIds = (units.keys + graphTerritories).map(UUID::fromString).toTypedArray()
+        val ancestorIds = if (needsEdges) (units.keys + graphTerritories).map(UUID::fromString).toTypedArray() else emptyArray()
         val allowedEdges = if (ancestorIds.isEmpty()) emptySet() else jdbc.query(
             """SELECT child_geo_entity_id, parent_geo_entity_id FROM geo_entity_relationship
                 WHERE child_geo_entity_id = ANY(?::uuid[]) AND parent_geo_entity_id = ANY(?::uuid[])
@@ -76,14 +84,17 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
                   AND (source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ?)""".trimIndent(),
             { rs, _ -> rs.getString(1) to rs.getString(2) }, ancestorIds, ancestorIds, options.countIntegralOverseasInSovereign,
         ).toSet()
-        val westernSahara = if (options.countWesternSaharaCityVisits) emptySet() else jdbc.query(
+        val westernSahara = if (options.countWesternSaharaCityVisits || (presenceOnly && nonFlightReasons.none {
+                val origin = it.path.firstOrNull()
+                origin != null && origin in sources.result.cities
+            })) emptySet() else jdbc.query(
             "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'EH'",
             { rs, _ -> rs.getString(1) },
         ).toSet()
         // Each identical geography path has the same allowed ancestry; fact dates and IDs remain distinct.
         val allowedPaths = mutableMapOf<List<String>, Boolean>()
         val events = buildList<AnalyticsEvidence> {
-            units.forEach { (id, reasons) ->
+            units.forEach countryLoop@ { (id, reasons) ->
                 reasons.forEach reasonLoop@ { because ->
                     if (because.sourceKind == EvidenceSourceKind.FLIGHT) return@reasonLoop
                     val origin = because.path.firstOrNull() ?: return@reasonLoop
@@ -121,6 +132,9 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
                                     .any { unit -> unit in because.path.drop(1) }
                             }?.let(found::add)
                         }
+                        // Membership needs only the first eligible fact per country. The
+                        // full evidence reader retains every fact, date and source identity.
+                        if (presenceOnly) return@countryLoop
                     }
                 }
             }
@@ -131,22 +145,12 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
             // each (root, ancestor) unique, so only propagated paths need deduplication.
             val counted = landings.filter { it.counted }
             val roots = counted.map { it.constituentId ?: it.countryId }.distinct().toTypedArray()
-            val ancestors = if (roots.isEmpty()) emptyMap() else jdbc.query(
-                """WITH RECURSIVE hierarchy(root, geo_entity_id) AS (
-                       SELECT seed.id, seed.id FROM unnest(?::uuid[]) AS seed(id)
-                       UNION
-                       SELECT h.root, relation.parent_geo_entity_id
-                         FROM hierarchy h JOIN geo_entity_relationship relation ON relation.child_geo_entity_id = h.geo_entity_id
-                        WHERE relation.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
-                          AND (relation.source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ?)
-                   ) SELECT h.root, h.geo_entity_id FROM hierarchy h
-                     JOIN territorial_unit_detail unit ON unit.geo_entity_id = h.geo_entity_id""".trimIndent(),
-                { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getString(2) },
-                roots, options.countIntegralOverseasInSovereign,
-            ).groupBy({ it.first }, { it.second })
+            val ancestors = landingAncestors(options, roots)
+            val seen = if (presenceOnly) events.mapTo(hashSetOf()) { it.entityId } else null
             counted.forEach { landing ->
                 val (span, exact) = landingDate(landing.arrivedOn)
-                ancestors[landing.constituentId ?: landing.countryId].orEmpty().forEach { id ->
+                ancestors[landing.constituentId ?: landing.countryId].orEmpty().forEach countryLoop@ { id ->
+                    if (seen != null && !seen.add(id)) return@countryLoop
                     add(AnalyticsEvidence(id, AnalyticsKind.COUNTRY, span, exact,
                         AnalyticsSource(AnalyticsKind.COUNTRY, landing.flightId.toString(), EvidenceSourceKind.FLIGHT)))
                 }
@@ -174,6 +178,22 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
         })
         return CountryOverviewEvidence(evidence, episodes, discoveries)
     }
+
+    private fun landingAncestors(options: CountryCountingOptions, roots: Array<UUID>): Map<UUID, List<String>> =
+        if (roots.isEmpty()) emptyMap() else jdbc.query(
+            """WITH RECURSIVE hierarchy(root, geo_entity_id) AS (
+                   SELECT seed.id, seed.id FROM unnest(?::uuid[]) AS seed(id)
+                   UNION
+                   SELECT h.root, relation.parent_geo_entity_id
+                     FROM hierarchy h JOIN geo_entity_relationship relation ON relation.child_geo_entity_id = h.geo_entity_id
+                    WHERE relation.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                      AND (relation.source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ?)
+               ) SELECT h.root, h.geo_entity_id FROM hierarchy h
+                 JOIN territorial_unit_detail unit ON unit.geo_entity_id = h.geo_entity_id""".trimIndent(),
+            { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getString(2) },
+            roots, options.countIntegralOverseasInSovereign,
+        ).groupBy({ it.first }, { it.second })
+
 }
 
 /** The accepted country credit supplies one typed episode. A trip-level fallback cannot establish a stop's stay. */

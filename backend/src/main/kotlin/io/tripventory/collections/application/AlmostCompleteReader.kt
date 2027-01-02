@@ -27,7 +27,10 @@ data class LastMemberRow(
 /**
  * Finds the last missing member of almost-complete system sets in one grouped statement over the
  * collected IDs the caller already loaded. Only started, AVAILABLE system sets with exactly one member
- * left are considered; EMPTY, unstarted, complete and private sets never match.
+ * left are considered; EMPTY, unstarted, complete, private, and `COUNTRY_SEAL_*` sets never match.
+ * Country seals are excluded because they use fixed canonical ISO-249 membership (independent of
+ * personal footprint lens toggles), provide their own "Within reach" filter in Country Seals, and
+ * their `COUNTRY` members are not rendered on the Explore sight hunt map.
  */
 @Component
 class AlmostCompleteReader(private val jdbc: JdbcTemplate) {
@@ -40,6 +43,7 @@ class AlmostCompleteReader(private val jdbc: JdbcTemplate) {
                      FROM collection c
                      JOIN collection_member cm ON cm.collection_id = c.id AND cm.removed_at IS NULL
                     WHERE c.collection_kind = 'SYSTEM_SET'
+                      AND COALESCE(c.system_code, '') NOT LIKE 'COUNTRY_SEAL_%'
                       AND c.id IN (SELECT t.collection_id FROM collection_member t
                                     WHERE t.removed_at IS NULL AND t.geo_entity_id = ANY (?::uuid[]))
                     GROUP BY c.id, c.name, c.name_key

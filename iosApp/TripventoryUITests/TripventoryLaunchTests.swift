@@ -591,7 +591,7 @@ final class TripventoryLaunchTests: XCTestCase {
     /// Both samples must still satisfy the safe-frame and real-hit invariants.
     private func chromeFramed(_ element: XCUIElement, in app: XCUIApplication, actionable: Bool = true) -> Bool {
         guard element.waitForExistence(timeout: 15) else {
-            XCTFail("Missing native chrome element")
+            XCTFail("Missing native chrome element: \(element.debugDescription)")
             return false
         }
         var observation = "no native frame"

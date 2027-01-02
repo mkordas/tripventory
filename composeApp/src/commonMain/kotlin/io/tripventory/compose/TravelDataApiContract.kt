@@ -171,6 +171,7 @@ interface TravelDataApi {
     suspend fun memberEvidence(
         geoEntityIds: List<String>,
         includeOtherSources: Boolean = false,
+        seal: Boolean = false,
     ): MemberEvidenceBatchResponseDto = MemberEvidenceBatchResponseDto()
     /** Paged owner-scoped receipt grouped by shared source for a completed set (TV-334). */
     suspend fun collectionReceipt(
