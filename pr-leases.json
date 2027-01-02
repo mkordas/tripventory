@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1303": {
+      "owner": "dot-e1518-1303-timeless",
+      "expectedHead": "ff9dc19cae523287b402554ed3d7c4b6873c23ff",
+      "baseHead": "0e9043bb7c3655b412f185e34a0496704cced3d5",
+      "leaseUntil": "2027-01-02T14:24:18.045Z"
+    }
+  }
 }
