@@ -13,9 +13,13 @@ interface AutoVisitContextSource {
     /** The current reviewed edition, or null when there is none to trust. */
     suspend fun catalogue(): AutoVisitCatalogue?
 
+    /** A capture lifetime is valid only while its private history authorization remains current. */
+    fun historyPermit(): () -> Boolean = { true }
     /** The account's own history including edits still waiting to sync. */
     suspend fun exploreState(): ExploreState
 }
+
+internal class AutoVisitHistoryUnavailable : IllegalStateException("Explore history access is unavailable")
 
 class OfflineAutoVisitContextSource(
     private val places: PlaceOfflineCatalogue,
@@ -23,17 +27,38 @@ class OfflineAutoVisitContextSource(
     private val outbox: OfflineOutbox,
 ) : AutoVisitContextSource {
     private var loaded: AutoVisitCatalogue? = null
+    private val historyKey = OfflineReadCache.KEY_EXPLORE_STATE
+    private val ownerEpoch = readCache.privateReadRevocations.value.accountEpoch
 
-    override suspend fun catalogue(): AutoVisitCatalogue? {
-        // Without a readable queue the account's history is unknown, so nothing can be detected or planned.
-        if (runCatching { outbox.pending() }.isFailure) return null
-        val stored = places.storedVersion() ?: return null
-        loaded?.takeIf { it.catalogue.version == stored }?.let { return it }
-        return places.autoVisitCatalogue().also { loaded = it }
+    override fun historyPermit(): () -> Boolean {
+        val observed = readCache.privateReadRevocations.value
+        val allowedAtStart = ownerEpoch == observed.accountEpoch && !readCache.privateReadDenied(historyKey)
+        return {
+            allowedAtStart && observed.currentFor(readCache.privateReadRevocations.value, historyKey) &&
+                !readCache.privateReadDenied(historyKey)
+        }
     }
 
-    override suspend fun exploreState(): ExploreState = OfflineExploreOverlay.project(
-        serverState = readCache.load(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer()),
-        outbox = outbox.pending(),
-    ).state
+    override suspend fun catalogue(): AutoVisitCatalogue? {
+        val current = historyPermit()
+        // Without a readable queue or authorized history, no automatic visit may be inferred.
+        if (!current() || runCatching { outbox.pending() }.isFailure || !current()) return null
+        val stored = places.storedVersion() ?: return null
+        if (!current()) return null
+        loaded?.takeIf { it.catalogue.version == stored }?.let { return it }
+        val candidate = places.autoVisitCatalogue()
+        if (!current()) return null
+        return candidate.also { loaded = it }
+    }
+
+    override suspend fun exploreState(): ExploreState {
+        val current = historyPermit()
+        if (!current()) throw AutoVisitHistoryUnavailable()
+        val server = readCache.load(historyKey, ExploreStateDto.serializer())
+        val pending = outbox.pending()
+        if (!current()) throw AutoVisitHistoryUnavailable()
+        val state = OfflineExploreOverlay.project(serverState = server, outbox = pending).state
+        if (!current()) throw AutoVisitHistoryUnavailable()
+        return state
+    }
 }

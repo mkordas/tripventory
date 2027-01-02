@@ -114,6 +114,40 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         return false
     }
 
+    /** Witness the actual horizontal track and selected endpoint thumb, not just its semantic rectangle. */
+    private fun hasPaintedEraSlider(image: java.awt.image.BufferedImage, clickFraction: Double): Boolean {
+        val w = image.width
+        val h = image.height
+        if (w < 80 || h < 24) return false
+        fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
+        fun primary(rgb: Int) = kotlin.math.abs((rgb shr 16 and 255) - 135) <= 12 &&
+            kotlin.math.abs((rgb shr 8 and 255) - 156) <= 12 && kotlin.math.abs((rgb and 255) - 243) <= 12
+        // Match the theme's expected tone for the previous endpoint, not arbitrary blue ink.
+        // Material3 inactive primaryContainer (#293553) is exactly 11 luma above
+        // the adjacent surface (#202A3C); requiring 12 rejects the genuine track.
+        fun inactive(rgb: Int) = kotlin.math.abs((rgb shr 16 and 255) - 41) <= 6 &&
+            kotlin.math.abs((rgb shr 8 and 255) - 53) <= 6 && kotlin.math.abs((rgb and 255) - 83) <= 6
+        fun trackColumn(x: Int): Boolean {
+            val outside = (luma(image.getRGB(x, h / 8)) + luma(image.getRGB(x, h * 7 / 8))) / 2
+            val rows = h * 2 / 5 until h * 3 / 5
+            return rows.count { y ->
+                val rgb = image.getRGB(x, y)
+                val expectedTone = if (clickFraction < 0.5) primary(rgb) else inactive(rgb)
+                expectedTone && luma(rgb) - outside >= 11 && (rgb and 255) - (rgb shr 16 and 255) >= 12
+            } * 100 >= rows.count() * 70
+        }
+        val columns = (w / 10 until w * 9 / 10 step maxOf(1, w / 80)).toList()
+        if (columns.count(::trackColumn) * 100 < columns.size * 75) return false
+        val click = (w * clickFraction).toInt()
+        if ((click - 2..click + 2).count(::trackColumn) < 4) return false
+        // The tall primary thumb must still be at the previously asserted endpoint
+        // opposite the intended track click.
+        val thumbColumns = if (clickFraction < 0.5) w * 9 / 10 until w else 0 until w / 10
+        return thumbColumns.any { x ->
+            (0 until h).count { y -> primary(image.getRGB(x, y)) } * 100 >= h * 65
+        }
+    }
+
     private fun verifyLedgerAndTimeMachineFlow(
         captureLedger: () -> Unit,
         captureTimeMachine: () -> Unit,
@@ -123,6 +157,29 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
             val control = page.locator("#$id")
             if (useTouch) control.tapComposeInMainList(horizontalFraction)
             else control.clickComposeInMainList(horizontalFraction)
+        }
+
+        fun scrub(id: String, horizontalFraction: Double) {
+            val control = page.locator("#$id")
+            if (useTouch) {
+                control.tapComposeInMainList(horizontalFraction)
+                return
+            }
+            control.scrollComposeInMainList(minimumStableMillis = 250L)
+            assertThat(control).isEnabled()
+            // Seat the pointer only on the actual painted track and verify again.
+            fun painted() = control.requireStablePaintedBounds(minimumColors = 3, reframeOnShift = true) { image ->
+                hasPaintedEraSlider(image, horizontalFraction)
+            }
+            val before = painted()
+            val x = before.x + before.width * horizontalFraction
+            val y = before.y + before.height / 2.0
+            page.mouse().move(x, y)
+            val after = painted()
+            check(kotlin.math.abs(after.x + after.width * horizontalFraction - x) < 1.0 &&
+                kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0) { "Era slider moved after pointer seating" }
+            // One ordinary physical press/release, no retry or fallback drag.
+            page.mouse().click(x, y, com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
         }
 
         val catalogueVersion = seedLedgerFixtures()
@@ -185,7 +242,7 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         captureLedger()
 
         // Scrub Ledger era slider to first stop (2021) and verify definite count drops from 2 to 1.
-        activate("explore-ledger-era-slider", 0.05)
+        scrub("explore-ledger-era-slider", 0.05)
         assertThat(page.locator("#explore-ledger-era-label")).containsText("2021")
         assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("(?<!\\d)1 /"))
 
@@ -206,7 +263,7 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         captureTimeMachine()
 
         // Scrub Time Machine slider back to All time and verify count restores to 2.
-        activate("explore-time-machine-era-slider", 0.95)
+        scrub("explore-time-machine-era-slider", 0.95)
         assertThat(page.locator("#explore-time-machine-era-label")).hasText("All time")
         assertThat(page.locator("#explore-time-machine-summary")).containsText("2")
 

@@ -88,11 +88,52 @@ class SettingsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `settings opens from the gear as full screen, navigates to privacy, and returns to origin`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            page.navigate("$webBaseUrl/#/overview")
+        }
+        assertTrue(summary.ok(), "The real dashboard must establish the empty-account fixture")
+        val dashboard = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
+        for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
+            val value = dashboard.get(field)
+            assertTrue(value != null && value.isJsonPrimitive && value.asJsonPrimitive.isNumber && value.asInt == 0,
+                "Expected a genuine first-atlas account: $field")
+        }
         // The empty account replaces the loading header with the inset first-atlas
-        // header. Wait for the real entry and click its painted gear only once.
-        page.locator("#first-atlas-skip").waitFor()
-        page.locator("#navigation-options").clickPaintedControl("main-scroll-list")
+        // header. The unrelated Skip control can be outside the exported semantic
+        // list even when the real chooser is visible. Observe its actual controls
+        // through Compose's shadow mirror without clicking or dismissing it.
+        page.waitForFunction("""
+            () => {
+                const app = document.getElementById('tripventory-app');
+                const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                const roots = [...new Set([app, ...hosts.map(h =>
+                    h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+                const visible = id => {
+                    const nodes = find(id);
+                    if (nodes.length !== 1 || !nodes[0].isConnected || !nodes[0].getClientRects().length) return false;
+                    for (let p = nodes[0]; p; p = p.parentElement ?? p.getRootNode().host ?? null) {
+                        const style = getComputedStyle(p);
+                        if (p.matches('[inert],[hidden],[aria-hidden=true]') || style.display === 'none' ||
+                            style.visibility !== 'visible') return false;
+                    }
+                    const r = nodes[0].getBoundingClientRect();
+                    return [r.x,r.y,r.width,r.height].every(Number.isFinite) &&
+                        r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 &&
+                        r.x < innerWidth && r.y < innerHeight;
+                };
+                const chooser = ['first-atlas-story-voice','first-atlas-story-text',
+                    'first-atlas-import','first-atlas-add-manual','first-atlas-skip'];
+                return location.hash === '#/overview' && !document.getElementById('tripventory-startup') &&
+                    find('overview-stats').length === 0 && chooser.filter(visible).length >= 2 &&
+                    visible('navigation-options');
+            }
+        """.trimIndent())
+        // Admission remains the author's existing real painted target + one physical click.
+        page.locator("#navigation-options").clickPaintedRouteTarget("main-scroll-list")
         page.waitForCondition { page.url().endsWith("#/settings") }
 
         assertThat(page.locator("#settings-screen")).isVisible()
@@ -105,7 +146,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#settings-group-danger-zone")).isVisible()
         captureEvidence("settings-phone")
 
-        page.locator("#settings-group-privacy").clickPaintedControl("settings-group-list")
+        page.locator("#settings-group-privacy").clickPaintedRouteTarget("settings-group-list")
         page.waitForCondition { page.url().endsWith("#/settings/privacy") }
         val privacy = page.locator("#privacy-settings-section")
         assertThat(privacy).isVisible()
@@ -187,7 +228,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#settings-detail-account")).isVisible()
         captureEvidence("settings-wide")
 
-        page.locator("#settings-group-privacy").clickPaintedControl("settings-group-list")
+        page.locator("#settings-group-privacy").clickPaintedRouteTarget("settings-group-list")
         page.waitForCondition { page.url().endsWith("#/settings/privacy") }
         assertThat(page.locator("#privacy-settings-section")).isVisible()
         val wrappedAction = page.locator("#privacy-create-wrapped-link")

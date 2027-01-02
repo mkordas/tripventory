@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextField
@@ -138,6 +139,8 @@ private fun ManualFlightForm(
     var depOffset by remember { mutableStateOf("") }
     var arrOffset by remember { mutableStateOf("") }
     var carrier by remember { mutableStateOf("") }
+    // The way back for the flight saved last, offered until another airport is picked.
+    var returnRoute by remember { mutableStateOf<Pair<AirportSnapshotEntryDto, AirportSnapshotEntryDto>?>(null) }
     var choosingClock by remember { mutableStateOf<FlightEnd?>(null) }
     var showProblems by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
@@ -177,8 +180,26 @@ private fun ManualFlightForm(
             val wide = maxWidth >= 680.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val panel = if (wide) Modifier.weight(1f) else Modifier.fillMaxWidth()
-                FlightEndpoint(true, origin, { origin = it; depOffset = "" }, catalogue, panel)
-                FlightEndpoint(false, destination, { destination = it; arrOffset = "" }, catalogue, panel)
+                FlightEndpoint(true, origin, { origin = it; depOffset = ""; returnRoute = null }, catalogue, panel)
+                FlightEndpoint(false, destination, { destination = it; arrOffset = ""; returnRoute = null }, catalogue, panel)
+            }
+        }
+        if (origin != null && destination != null) {
+            ReverseRouteButton(strings, "manual-reverse-route") {
+                focus.clearFocus(force = true)
+                origin = destination.also { destination = origin }
+                depOffset = ""; arrOffset = ""
+            }
+        }
+        returnRoute?.let { (from, to) ->
+            DisableSelection {
+                FilledTonalButton(
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        origin = from; destination = to; returnRoute = null
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("manual-return-flight")
+                ) { Text(strings.text(UiTextAviation.MF_RETURN_FLIGHT, from.iataCode, to.iataCode)) }
             }
         }
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -374,6 +395,7 @@ private fun ManualFlightForm(
                                 val durable = onSave(attempt.flight, attempt.id)
                                 saveFailed = !durable
                                 if (submission.complete(attempt, durable, draftFromCurrentInputs() == submittedDraft && !editingDay && choosingClock == null)) {
+                                    returnRoute = destination?.let { from -> origin?.let { to -> from to to } }
                                     number = ""; carrier = ""; origin = null; destination = null
                                     excludeFromSharing = false
                                     departure = WhenPick(); editingDay = false; arrDate = ""
@@ -389,6 +411,16 @@ private fun ManualFlightForm(
                 enabled = !saving && draft != null && choosingClock == null && !editingDay,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("manual-flight-save")
             ) { Text(strings.text(if (saving) UiText.SAVING else UiTextAviation.MF_SAVE)) }
+        }
+    }
+}
+
+@Composable
+internal fun ReverseRouteButton(strings: UiStrings, tag: String, onClick: () -> Unit) {
+    // As with Save, a single real tap must activate it, not select the label.
+    DisableSelection {
+        TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp).testTag(tag)) {
+            Text("⇅ " + strings.text(UiTextAviation.MF_REVERSE_ROUTE))
         }
     }
 }

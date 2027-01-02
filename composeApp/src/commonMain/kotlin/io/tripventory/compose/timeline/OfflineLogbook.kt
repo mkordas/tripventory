@@ -8,13 +8,31 @@ import io.tripventory.shared.api.LogbookPageDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.io.IOException
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.serialization.builtins.ListSerializer
 
 /**
  * The logbook rebuilt from the last-synced flights, trips and visits, as one page. Only copies the cache still
  * authorizes are read, so no second private copy is kept. Null when nothing was ever saved.
  */
+internal const val LOGBOOK_READ_SCOPE = "logbook-read"
+internal val LOGBOOK_COPY_SOURCES = listOf(OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_DATE_ONLY_FLIGHTS,
+    OfflineReadCache.KEY_ROAD_TRIPS, OfflineReadCache.KEY_VISIT_TIMELINE)
+
+internal fun logbookCopyTransportFailure(failure: Throwable): Boolean =
+    failure is IOException || failure is HttpRequestTimeoutException
+
+internal fun LogbookState.currentFor(cache: OfflineReadCache): Boolean {
+    if (cache.privateReadDenied(LOGBOOK_READ_SCOPE)) return false
+    val stamp = readStamp ?: return entries.isEmpty() && eras.isEmpty()
+    val current = cache.privateReadRevocations.value
+    return stamp.currentFor(current, LOGBOOK_READ_SCOPE) &&
+        (!fromCopy || LOGBOOK_COPY_SOURCES.all { stamp.currentFor(current, it) })
+}
+
 internal fun offlineLogbook(cache: OfflineReadCache, year: Int?): LogbookPageDto? {
+    if (cache.privateReadDenied(LOGBOOK_READ_SCOPE)) return null
     val flights = cache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
     val dateOnly = cache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()))
     val trips = cache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()))

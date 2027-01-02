@@ -663,7 +663,7 @@ fun App(
     // Airports handed over by a Discovery prompt for a trip between them (TV-289), prefilled once in the road trip editor.
     val roadTripPrefillState = remember(accountNamespace) { mutableStateOf<List<PlaceDto>?>(null) }
     var roadTripPrefill by roadTripPrefillState
-    val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
+    val logbookMemory = remember(accountNamespace, loginGeneration) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
     val showingOverview = route.showsOverviewAtlas()
     val isCountryMemories = route.isCountryMemoriesRoute()
@@ -678,7 +678,8 @@ fun App(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
         languageTag = activeLanguageTag,
         enabled = showingOverview && overviewPrefs.showRarityVaultPreview,
-        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload, disconnected)
+        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, disconnected),
+        retryGeneration = overviewFindReload
     )
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
     val scrollDestination = if (route is AppRoute.Settings) {
@@ -929,7 +930,7 @@ fun App(
         accountNamespace = accountNamespace,
         motionExportController = motionExportController.takeUnless { demoRestricted },
         activeAircraftTypeApi = activeAircraftTypeApi,
-        flightShareApi = remember(tokenProvider, activeLanguageTag) {
+        flightShareApi = remember(tokenProvider, activeLanguageTag, loginGeneration, accountNamespace) {
             io.tripventory.compose.flight.share.KtorFlightShareApi.create(tokenProvider, activeLanguageTag)
         },
         activeAirportDirectoryApi = activeAirportDirectoryApi,

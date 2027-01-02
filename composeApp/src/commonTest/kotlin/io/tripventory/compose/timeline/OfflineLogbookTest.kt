@@ -8,6 +8,10 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 
 class OfflineLogbookTest {
     private fun cache() = OfflineReadCache(object : OfflineCacheStorage {
@@ -19,6 +23,30 @@ class OfflineLogbookTest {
 
     private fun visit(id: String, date: String?, source: String = "MANUAL") = VisitTimelineEntryDto(
         id, "VISIT", id, "geo-$id", "Place $id", startsOn = date, precision = "EXACT_DAY", source = source, confidence = "HIGH")
+
+    @Test
+    fun `denied aggregate and retired sources cannot render an old derived logbook`() = runTest {
+        val cache = cache()
+        cache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()),
+            listOf(visit("private", "2020-01-01")))
+        val old = LogbookState().withPage(requireNotNull(offlineLogbook(cache, null)), false)
+            .copy(fromCopy = true, readStamp = cache.privateReadRevocations.value)
+        assertTrue(old.currentFor(cache))
+        val denied = cache.beginPrivateRead(LOGBOOK_READ_SCOPE)
+        assertTrue(cache.resolvePrivateRead(LOGBOOK_READ_SCOPE, denied, false, LOGBOOK_COPY_SOURCES))
+        assertFalse(old.currentFor(cache))
+        assertNull(offlineLogbook(cache, null))
+        assertTrue(old.retireRead().entries.isEmpty() && old.retireRead().eras.isEmpty())
+        val fresh = cache.beginPrivateRead(LOGBOOK_READ_SCOPE)
+        assertTrue(cache.resolvePrivateRead(LOGBOOK_READ_SCOPE, fresh, true, LOGBOOK_COPY_SOURCES))
+        assertFalse(old.currentFor(cache))
+        val current = old.copy(readStamp = cache.privateReadRevocations.value)
+        val visitRead = cache.beginPrivateRead(OfflineReadCache.KEY_VISIT_TIMELINE)
+        cache.resolvePrivateRead(OfflineReadCache.KEY_VISIT_TIMELINE, visitRead, false, listOf(OfflineReadCache.KEY_VISIT_TIMELINE))
+        assertFalse(current.currentFor(cache))
+        assertTrue(logbookCopyTransportFailure(IOException("offline")))
+        assertFalse(logbookCopyTransportFailure(IllegalStateException("broken decoder")))
+    }
 
     @Test
     fun `saved trips and visits form one newest-first page with era totals`() {

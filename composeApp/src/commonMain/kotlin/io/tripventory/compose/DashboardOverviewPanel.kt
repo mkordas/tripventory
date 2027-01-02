@@ -32,6 +32,54 @@ internal fun dashboardOverviewPanelVisible(state: DashboardUiState, disconnected
     } == true
 }
 
+/** Route-level lazy item shared by the first-atlas and returning-traveller layouts. */
+internal fun androidx.compose.foundation.lazy.LazyListScope.overviewDashboardItem(
+    dashboardState: DashboardUiState,
+    strings: UiStrings,
+    controller: AppSessionController,
+    navigate: (io.tripventory.shared.domain.AppRoute) -> Unit,
+    navigateTo: (AppDestination) -> Unit,
+    firstAtlasDismissed: androidx.compose.runtime.MutableState<Boolean>,
+    preferences: com.russhwolf.settings.Settings,
+    accountNamespace: String,
+    offersVoiceEntry: Boolean,
+    viewportHeight: androidx.compose.ui.unit.Dp,
+    funnelTelemetry: io.tripventory.shared.telemetry.FunnelTelemetryController,
+    onStartVoiceStory: () -> Unit,
+    onStartTextStory: () -> Unit,
+    needsConsentPrompt: () -> Boolean,
+    disconnected: Boolean,
+) {
+    if (dashboardOverviewPanelVisible(dashboardState, disconnected)) item {
+        DashboardOverviewPanel(
+            dashboardState = dashboardState,
+            strings = strings,
+            onRetryDashboard = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
+            onOpenPlaces = { navigateTo(AppDestination.EXPLORE) },
+            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+            onOpenFlightImport = { navigate(io.tripventory.shared.domain.AppRoute.FlightImport) },
+            firstAtlasDismissed = firstAtlasDismissed.value,
+            onDismissFirstAtlas = {
+                firstAtlasDismissed.value = true
+                preferences.putBoolean("tripventory.first_atlas.dismissed.$accountNamespace", true)
+                funnelTelemetry.onOnboardingDismissed()
+            },
+            onStartVoiceStory = if (offersVoiceEntry) onStartVoiceStory else null,
+            onStartTextStory = onStartTextStory,
+            viewportHeight = viewportHeight,
+            onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
+            telemetryConsentSlot = {
+                if (funnelTelemetry.capability.enabled && needsConsentPrompt()) {
+                    io.tripventory.compose.telemetry.FunnelOnboardingConsentCard(
+                        onAllow = { funnelTelemetry.optIn() },
+                        onDecline = { funnelTelemetry.decline() }
+                    )
+                }
+            }
+        )
+    }
+}
+
 /**
  * Dashboard states around the Overview travel card (TV-032, TV-035, TV-066): the loading and error cards, the first-run
  * invitation and the refresh and partial-distance banners. The figures, the month chart and the year choice live in the

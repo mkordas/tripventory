@@ -158,11 +158,20 @@ class KtorLogbookApi(
     }
 
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
-        withAccessTokenRetry(accessTokens, block)
+        if (memoryExpectedAccount != null) checkMemoryAccount()
+        withAccessTokenRetry(accessTokens) { token ->
+            if (memoryExpectedAccount != null) {
+                checkMemoryAccount()
+                if (accessTokens != null && token == null) throw ApiCallException(401, "Logbook account unavailable")
+            }
+            block(token).also { if (memoryExpectedAccount != null) checkMemoryAccount() }
+        }
     } catch (error: ClientRequestException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
+    } finally {
+        if (memoryExpectedAccount != null) checkMemoryAccount()
     }
 
 

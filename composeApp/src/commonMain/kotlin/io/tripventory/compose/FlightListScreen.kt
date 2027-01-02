@@ -430,6 +430,7 @@ internal fun FlightCaptureForm(
     val onOriginChange = controller::onOriginChanged
     val onDestinationChange = controller::onDestinationChanged
     val onDateChange = controller::onDepartureDateChanged
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val originFocus = remember { FocusRequester() }
     var originFocused by remember { mutableStateOf(false) }
     LaunchedEffect(requestFocus, expandedLayout) {
@@ -511,6 +512,12 @@ internal fun FlightCaptureForm(
                         placeholder = { Text(strings.text(UiTextAviation.AIRPORT_SEARCH)) },
                         singleLine = true
                     )
+                }
+            }
+            if (!numberMode && state.selectedOrigin != null && state.selectedDestination != null) {
+                ReverseRouteButton(strings, "flight-reverse-route") {
+                    focus.clearFocus(force = true)
+                    controller.reverseRoute()
                 }
             }
             StepDateField(

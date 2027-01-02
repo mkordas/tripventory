@@ -60,6 +60,40 @@ class AutoVisitEngineTest {
     // --- Consent --------------------------------------------------------------------------------------------------
 
     @Test
+    fun deniedHistoryRetiresAnOpenDetectionWindowEvenIfReauthorizedBeforeNextFix() = runTest {
+        val world = world()
+        world.engine.setForegroundEnabled(true)
+        assertEquals(0, world.stay(AutoVisitTrigger.FOREGROUND, seconds = 180))
+        val before = world.outbox.pending()
+        world.context.historyDenied = true
+        world.context.historyGeneration++
+        assertNull(world.engine.planTravelMode(POINT_A.first, POINT_A.second))
+        // The same authenticated account is granted again before another location arrives.
+        // Its previous dwell evidence must not be combined with the new authorization.
+        world.context.historyDenied = false
+        assertEquals(0, world.stay(AutoVisitTrigger.FOREGROUND, seconds = 180))
+        assertTrue(world.receipts().isEmpty())
+        assertEquals(before, world.outbox.pending())
+        assertEquals(1, world.stay(AutoVisitTrigger.FOREGROUND, seconds = 330))
+    }
+
+    @Test
+    fun historyDenialWhileReadingForSealDoesNotQueueAVisitOrKillWorker() = runTest {
+        val world = world()
+        world.engine.setForegroundEnabled(true)
+        assertEquals(0, world.stay(AutoVisitTrigger.FOREGROUND, seconds = 180))
+        world.context.beforeExploreState = {
+            world.context.historyDenied = true
+            world.context.historyGeneration++
+        }
+        assertEquals(0, world.stay(AutoVisitTrigger.FOREGROUND, seconds = 180))
+        assertTrue(world.receipts().isEmpty())
+        world.context.beforeExploreState = {}
+        world.context.historyDenied = false
+        assertEquals(1, world.stay(AutoVisitTrigger.FOREGROUND, seconds = 330))
+    }
+
+    @Test
     fun nothingIsDetectedOrMonitoredByDefault() = runTest {
         val world = world()
         for (trigger in AutoVisitTrigger.entries) assertEquals(0, world.stay(trigger))

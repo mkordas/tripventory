@@ -40,16 +40,16 @@ private val SPECIAL_TERRITORY_IDS = mapOf(
     "SAINT_HELENA_ISLAND" to UUID.fromString("10000000-0000-4000-8000-00000000001a")
 )
 
-/** countryInfo.txt still lists Netherlands Antilles and Serbia and Montenegro; neither is a country to visit. */
 /**
  * The data file inside a GeoNames archive. alternateNamesV2.zip lists its language-code table first, and reading
  * that instead of the names imports no translations at all.
  */
-internal fun geoNamesDataEntry(zip: ZipFile): ZipEntry? =
-    zip.entries().asSequence().firstOrNull { !it.isDirectory && it.name !in GEONAMES_SIDE_FILES }
+internal fun geoNamesDataEntry(zip: ZipFile, expectedName: String): ZipEntry? {
+    require(expectedName in setOf("allCountries.txt", "alternateNamesV2.txt"))
+    return zip.entries().asSequence().filter { !it.isDirectory && it.name == expectedName }.singleOrNull()
+}
 
-private val GEONAMES_SIDE_FILES = setOf("iso-languagecodes.txt", "readme.txt")
-
+/** countryInfo.txt still lists Netherlands Antilles and Serbia and Montenegro; neither is a country to visit. */
 private val DISSOLVED_ISO2 = setOf("AN", "CS")
 
 /**
@@ -149,7 +149,7 @@ class GeoNamesImportService @Autowired constructor(
     private fun importCountryMapCentres(allCountriesZip: Path, countryEntitiesByGeoNamesId: Map<Long, UUID>) {
         if (countryEntitiesByGeoNamesId.isEmpty()) return
         val pending = mutableListOf<CountryMapCentre>()
-        readFirstZipEntry(allCountriesZip) { line ->
+        readFirstZipEntry(allCountriesZip, "allCountries.txt") { line ->
             val fields = line.split('\t')
             if (fields.getOrNull(6) != "A" || fields.getOrNull(7) !in COUNTRY_POLITICAL_FEATURE_CODES) return@readFirstZipEntry
             val id = fields.getOrNull(0)?.toLongOrNull() ?: return@readFirstZipEntry
@@ -229,7 +229,7 @@ class GeoNamesImportService @Autowired constructor(
         var imported = 0
         val importedIds = HashSet<Long>()
         var batch = mutableListOf<PopulatedPlaceRow>()
-        readFirstZipEntry(allCountriesZip) { line ->
+        readFirstZipEntry(allCountriesZip, "allCountries.txt") { line ->
             val fields = line.split('\t')
             if (fields.getOrNull(6) != "P") return@readFirstZipEntry
             val geonameId = fields.getOrNull(0)?.toLongOrNull() ?: return@readFirstZipEntry
@@ -324,7 +324,7 @@ class GeoNamesImportService @Autowired constructor(
         if (importedGeoNamesIds.isEmpty()) return 0
         var imported = 0
         var batch = mutableListOf<AlternateNameRow>()
-        readFirstZipEntry(alternateNamesZip) { line ->
+        readFirstZipEntry(alternateNamesZip, "alternateNamesV2.txt") { line ->
             val fields = line.split('\t')
             if (fields.size < 10) return@readFirstZipEntry
             val geonameId = fields[1].toLongOrNull() ?: return@readFirstZipEntry
@@ -384,9 +384,9 @@ class GeoNamesImportService @Autowired constructor(
         )
     }
 
-    private fun readFirstZipEntry(path: Path, consume: (String) -> Unit) {
+    private fun readFirstZipEntry(path: Path, expectedName: String, consume: (String) -> Unit) {
         ZipFile(path.toFile()).use { zip ->
-            val entry = geoNamesDataEntry(zip) ?: error("GeoNames archive has no data entry: $path")
+            val entry = geoNamesDataEntry(zip, expectedName) ?: error("GeoNames archive lacks a unique expected data entry: $expectedName")
             zip.getInputStream(entry).bufferedReader(StandardCharsets.UTF_8).useLines { lines ->
                 lines.forEach(consume)
             }
