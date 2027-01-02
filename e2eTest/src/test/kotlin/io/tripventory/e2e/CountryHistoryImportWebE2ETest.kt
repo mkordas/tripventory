@@ -4,7 +4,6 @@ import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.options.WaitForSelectorState
-import java.time.Duration
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -90,15 +89,25 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-import-tab-countries")).hasCount(0)
         page.navigate("$webBaseUrl/#/explore/countries")
         val tab = page.locator("#country-memories-open")
+        // Sample the target and list in one browser observation. On a slow software
+        // canvas the serial element lookups can consume the whole geometry budget
+        // even though the outlined action is already visibly inside the viewport.
+        fun openMemories() {
+            assertThat(tab).isEnabled()
+            val box = tab.requireStablePaintedBounds(
+                reframeOnShift = true,
+                paintReady = ::hasOverviewDisclosureOutline,
+            )
+            // Exactly one physical click after the real outlined control is painted
+            // and stable; retain the strict list inset and HTTP response assertions.
+            page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+        }
         tab.waitFor()
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
-        // The freshly mounted country map may compete with the software-rendered
-        // mobile canvas. Keep all geometry/painted-frame checks and one real click;
-        // give their bounded observations time to complete under CI contention.
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
             Page.WaitForResponseOptions().setTimeout(45_000.0),
-            { tab.clickComposeInMainList(minimumStableMillis = 350L, timeout = Duration.ofSeconds(30)) }
+            { openMemories() }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
@@ -137,7 +146,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val offlineRead = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
             Page.WaitForResponseOptions().setTimeout(45_000.0),
-            { tab.clickComposeInMainList(minimumStableMillis = 350L, timeout = Duration.ofSeconds(30)) }
+            { openMemories() }
         )
         assertEquals(409, offlineRead.status())
         assertThat(page.locator("#country-memories-back")).isVisible()

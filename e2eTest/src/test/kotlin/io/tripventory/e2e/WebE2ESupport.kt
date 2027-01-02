@@ -1964,23 +1964,19 @@ abstract class WebE2ESupport {
     protected fun Locator.exploreOpenButton(placeId: String): Locator =
         locator("""[id="explore-place-open-$placeId"]""")
 
-    private val canonicalExploreTag = Regex("^explore-result-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:-art-ready-(?:ghost|want|inked|go_again))?$")
-
-    protected fun Locator.catalogueExploreId(): String = checkNotNull(canonicalExploreTag.matchEntire(checkNotNull(getAttribute("id")))) {
-        "Expected a canonical catalogue result, not an editorial-only identity"
-    }.groupValues[1]
-
-    /** Prefer a live catalogue attraction over an editorial-only row; the art readiness suffix can change after mount. */
-    protected fun Page.catalogueExploreResult(matchingText: String): Locator {
-        val rows = locator("#explore-place-list [id^='explore-result-']").filter(Locator.FilterOptions().setHasText(matchingText))
-        var canonicalId: String? = null
+    /** Prefer a live catalogue attraction over a ranked editorial-only row with the same label. */
+    protected fun Page.catalogueExploreResult(matchingText: String): Pair<Locator, String> {
+        val rows = locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText(matchingText))
+        var id: String? = null
         waitForCondition {
-            val ids = rows.evaluateAll("nodes => nodes.map(n => n.id)") as List<*>
-            canonicalId = ids.filterIsInstance<String>().firstNotNullOfOrNull { canonicalExploreTag.matchEntire(it)?.groupValues?.get(1) }
-            canonicalId != null
+            id = (rows.evaluateAll("rows => rows.map(row => row.id)") as List<*>)
+                .firstNotNullOfOrNull { catalogueExploreResultId(it as? String) }
+            id != null
         }
-        val id = checkNotNull(canonicalId)
-        return locator("#explore-place-list").locator("""[id="explore-result-$id"], [id^="explore-result-$id-art-ready-"]""")
+        val placeId = checkNotNull(id)
+        // Pin the canonical row, not its changing position or artwork readiness.
+        return locator(catalogueExploreResultSelector(placeId)) to placeId
     }
 
     companion object {
