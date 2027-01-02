@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1293": {
+      "owner": "dot-c1208-1293-steady-cutover",
+      "expectedHead": "8b5ff5c725382d0a13e8b6e724dd474fa7fd1583",
+      "baseHead": "94039067b78922e4f9f4caaae13a37302120a029",
+      "leaseUntil": "2027-01-02T11:35:19.058Z"
+    }
+  }
 }
