@@ -1,5 +1,9 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.deals.DealPreferences
+import io.tripventory.shared.deals.RadarCommand
+import io.tripventory.shared.deals.RadarPage
+
 import io.tripventory.shared.countryprofile.TravellerSettingsDto
 import io.tripventory.compose.motion.export.MotionExportFactsDto
 import io.tripventory.shared.api.CreateMotionProjectRequestDto
@@ -715,6 +719,78 @@ class KtorTravelDataApi(
             setBody(mapOf("saved" to saved))
         }.body()
         res["saved"] ?: saved
+    }
+
+    override suspend fun calendarStatus(): io.tripventory.shared.deals.CalendarStatus = call { token ->
+        http.get("$baseUrl/api/v1/settings/calendar") { auth(token) }.body()
+    }
+
+    override suspend fun calendarBegin(list: Boolean,shared: Boolean): String = call { token ->
+        http.post("$baseUrl/api/v1/settings/calendar/begin") {
+            auth(token)
+            parameter("list",list)
+            parameter("shared",shared)
+        }.body<Map<String,String>>().getValue("url")
+    }
+
+    override suspend fun calendarFinish(state: String,code: String) = call { token ->
+        http.post("$baseUrl/api/v1/settings/calendar/finish") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("state" to state,"code" to code))
+        }.body<Unit>()
+    }
+
+    override suspend fun calendars(): Map<String,Map<String,String>> = call { token ->
+        http.post("$baseUrl/api/v1/settings/calendar/list") { auth(token) }.body()
+    }
+
+    override suspend fun selectCalendars(modes: Map<String,String>,version: String) = call { token ->
+        http.put("$baseUrl/api/v1/settings/calendar/selection") {
+            parameter("version",version)
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(modes)
+        }.body<Unit>()
+    }
+
+    override suspend fun calendarRefresh() = call { token ->
+        http.post("$baseUrl/api/v1/settings/calendar/refresh") { auth(token) }.body<Unit>()
+    }
+
+    override suspend fun calendarDisconnect() = call { token ->
+        http.delete("$baseUrl/api/v1/settings/calendar") { auth(token) }.body<Unit>()
+    }
+
+    override suspend fun saveDeals(settings: DealPreferences): DealPreferences = call { token ->
+        http.put("$baseUrl/api/v1/settings/deals") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(settings)
+        }.body()
+    }
+
+    override suspend fun radarAccess(): Boolean = call { token ->
+        http.get("$baseUrl/api/v1/deals/admin-access") { auth(token) }.body()
+    }
+
+    override suspend fun radar(command: RadarCommand): RadarPage = call { token ->
+        http.post("$baseUrl/api/v1/admin/deals") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(command)
+        }.body()
+    }
+
+    override suspend fun dealPage(after: String): io.tripventory.shared.deals.DealPage = call { token ->
+        http.get("$baseUrl/api/v1/deals/page") {
+            auth(token)
+            if (after.isNotEmpty()) parameter("after",after)
+        }.body()
+    }
+
+    override suspend fun flightDeals(): List<io.tripventory.shared.deals.Deal> = call { token ->
+        http.get("$baseUrl/api/v1/deals") { auth(token) }.body()
     }
 
     override suspend fun getTravellerSettings(): TravellerSettingsDto? = call { token ->

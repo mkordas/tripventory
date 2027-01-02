@@ -125,6 +125,7 @@ internal fun SettingsHost(
     displayLanguage: UiLanguage,
     strings: UiStrings,
     api: TravelDataApi,
+    airportCatalogue: io.tripventory.shared.offline.airports.AirportOfflineCatalogue,
     offlineOutbox: OfflineOutbox,
     accountNamespace: String,
     countryPrefsVersion: Int,
@@ -283,6 +284,7 @@ internal fun SettingsHost(
                     contentAlignment = Alignment.TopStart
                 ) {
                     SettingsGroupDetail(
+                    airportCatalogue = airportCatalogue,
                         group = activeWideGroup,
                         strings = strings,
                         api = api,
@@ -399,6 +401,7 @@ internal fun SettingsHost(
                     .testTag("settings-detail-pane")
             ) {
                 SettingsGroupDetail(
+                    airportCatalogue = airportCatalogue,
                     group = selectedGroup,
                     strings = strings,
                     api = api,
@@ -738,6 +741,7 @@ private fun SettingsGroupDetail(
     group: SettingsGroup,
     strings: UiStrings,
     api: TravelDataApi,
+    airportCatalogue: io.tripventory.shared.offline.airports.AirportOfflineCatalogue,
     offlineOutbox: OfflineOutbox,
     accountNamespace: String,
     accountDisplayName: String,
@@ -790,6 +794,7 @@ private fun SettingsGroupDetail(
 
         when (group) {
             SettingsGroup.ACCOUNT -> {
+                DealRadarSection(api)
                 Card(
                     shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -880,6 +885,7 @@ private fun SettingsGroupDetail(
             }
 
             SettingsGroup.PERSONAL_FIT -> {
+                io.tripventory.compose.explore.PersonalAvailability(api)
                 PersonalFitSettingsSection(
                     strings = strings,
                     interests = personalInterests,
@@ -889,6 +895,7 @@ private fun SettingsGroupDetail(
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 TravellerSettingsSection(
+                    airportCatalogue = airportCatalogue,
                     api = api,
                     legacyCurrency = personalConstraints.admissionCurrency,
                     onHomeCurrency = { currency ->

@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.spring)
     alias(libs.plugins.spring.boot)
 }
@@ -211,4 +212,11 @@ tasks.register<JavaExec>("regenerateCountrySealReports") {
     javaLauncher.set(javaToolchains.launcherFor {
         languageVersion.set(JavaLanguageVersion.of(21))
     })
+}
+
+// The projection is identical to the country shard bundled for offline clients.
+tasks.named<org.gradle.language.jvm.tasks.ProcessResources>("processResources") {
+    from(rootProject.file("composeApp/src/commonMain/composeResources/files/workdays")) {
+        into("workdays")
+    }
 }

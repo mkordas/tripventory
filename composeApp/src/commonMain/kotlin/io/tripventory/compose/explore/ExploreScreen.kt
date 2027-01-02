@@ -214,6 +214,7 @@ internal fun PlaceContent(
     }
     if (section != ExploreSection.MAP) return
 
+    var dealsOpen by remember(accountNamespace) { mutableStateOf(false) }
     var candidatePreviewOpen by remember(accountNamespace) { mutableStateOf(false) }
     val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
     var pilotAccess by remember(accountNamespace, api, allowCandidatePreview) { mutableStateOf(false) }
@@ -226,7 +227,8 @@ internal fun PlaceContent(
     }
     val canOpenCandidatePreview = shouldExposeCandidatePreview(allowCandidatePreview, pilotAccess)
     val compactHeader = onQuickCapture != null || onOpenSettings != null
-    Column(verticalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 10.dp)) {
+    Column(modifier = if (dealsOpen) LocalDealsViewport.current else Modifier,
+        verticalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 10.dp)) {
         if (compactHeader) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -234,6 +236,10 @@ internal fun PlaceContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(strings.text(UiText.NAV_EXPLORE), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    if (!dealsOpen && !candidatePreviewOpen) IconButton(
+                        onClick = { focusManager.clearFocus(force = true); dealsOpen = true },
+                        modifier = Modifier.size(48.dp).testTag("explore-deals"),
+                    ) { Icon(io.tripventory.compose.StatIcons.FlightTakeoff, strings.text("deals.title")) }
                     onQuickCapture?.let { capture ->
                         IconButton(
                             onClick = capture,
@@ -256,6 +262,19 @@ internal fun PlaceContent(
                 )
             }
         }
+
+        if (dealsOpen) {
+            io.tripventory.compose.PlatformBackHandler(enabled = true) { dealsOpen = false }
+            androidx.compose.runtime.key(accountNamespace) {
+                DealsScreen(api, airportCatalogue, readCache, offlineOutbox, ledgerFlights, onOpenEntity,
+                    placeCatalogue, exploreStore, onCheckInPlace, onOpenFlights, refreshOfflineQueue) { dealsOpen = false }
+            }
+            return@Column
+        }
+        if (!compactHeader && !candidatePreviewOpen) TextButton(
+            onClick = { focusManager.clearFocus(force = true); dealsOpen = true },
+            modifier = Modifier.testTag("explore-deals"),
+        ) { Text(strings.text("deals.title")) }
 
         // Quick capture navigates directly to the Visits form. The Map never mounts a second editor.
         if (candidatePreviewOpen) {

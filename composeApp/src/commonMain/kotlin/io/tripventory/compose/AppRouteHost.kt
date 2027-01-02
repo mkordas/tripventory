@@ -356,6 +356,7 @@ internal fun AppRouteHost(
             val settingsRoute = route as? AppRoute.Settings
             if (settingsRoute != null) {
                 SettingsHost(
+                    airportCatalogue = airportCatalogue,
                     selectedGroup = SettingsGroup.fromSlug(settingsRoute.group),
                     expandedLayout = expandedLayout,
                     selectedCode = preferredLanguage,
@@ -962,7 +963,7 @@ internal fun AppRouteHost(
                         onCountryChanged = { countryPrefsVersion++; overviewVisitRevision++ },
                     )
                 } else if (route is AppRoute.Explore && selectedDestination == AppDestination.EXPLORE) {
-                    item { placeContent(ExploreSection.MAP) }
+                    dealsExploreItem(placeContent)
                 }
                 if (route is AppRoute.StampAlbum) item { placeContent(ExploreSection.ALBUM) }
                 geoNamesAttributionItem(route, selectedDestination, isCountryMemories, isOverviewPage,

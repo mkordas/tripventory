@@ -61,6 +61,7 @@ class SecurityConfiguration {
                 it.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 it.requestMatchers(
                     HttpMethod.POST,
+                    "/api/internal/deals/observations", // Dedicated HMAC and nonce verification in DealIngress.
                     "/api/v1/auth/sessions/google",
                     "/api/v1/auth/sessions/refresh",
                     "/api/v1/auth/sessions/logout"

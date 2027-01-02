@@ -36,6 +36,7 @@ class AccountArchiveAndErasureIntegrationTest {
     @LocalServerPort private var port: Int = 0
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var archiveService: PersonalArchiveService
+    @Autowired private lateinit var profiles: io.tripventory.countryprofile.CountryProfileService
     private val http: HttpClient = HttpClient.newHttpClient()
 
     private val localUserId: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
@@ -250,11 +251,21 @@ class AccountArchiveAndErasureIntegrationTest {
     fun `synchronous gdpr account erasure removes all user data and sessions without affecting other users or system sets`() {
         seedRichUserData(userId)
         seedRichUserData(otherUserId)
+        for (id in listOf(userId, otherUserId)) {
+            jdbc.update("""INSERT INTO user_traveller_settings(user_id,settings_json,updated_at)
+                VALUES (?, '{"dealPreferences":{"hidden":["GDN"]}}',now())""", id)
+        }
         val systemSetsBefore = jdbc.queryForObject("SELECT count(*) FROM collection WHERE owner_user_id IS NULL", Int::class.java)!!
 
         val response = archiveService.eraseAccount(userId)
         assertEquals(userId.toString(), response.erasedUserId)
         assertEquals(1, response.deletedCounts["app_user"])
+        assertEquals(1, response.deletedCounts["user_traveller_settings"])
+        kotlin.test.assertFailsWith<io.tripventory.common.NotFoundException> {
+            profiles.updateDeals(userId, io.tripventory.shared.deals.DealPreferences())
+        }
+        assertEquals(listOf(otherUserId), jdbc.queryForList(
+            "SELECT user_id FROM user_traveller_settings WHERE user_id IN (?,?)", UUID::class.java, userId, otherUserId))
         assertEquals(1, response.deletedCounts["oidc_identity"])
         assertEquals(1, response.deletedCounts["auth_session"])
         assertEquals(1, response.deletedCounts["auth_refresh_token"])

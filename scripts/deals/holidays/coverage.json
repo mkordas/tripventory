@@ -1,0 +1,12288 @@
+{
+ "version": 1,
+ "first": 2027,
+ "years": [
+  2026,
+  2027,
+  2028,
+  2029,
+  2030,
+  2031,
+  2032,
+  2033,
+  2034,
+  2035,
+  2036,
+  2037
+ ],
+ "source": "holidays-0.111",
+ "countries": 246,
+ "series": 702,
+ "omitted": {
+  "BV": "no entries",
+  "HM": "no entries",
+  "IO": "no entries",
+  "UA": "no entries"
+ },
+ "rows": 98518,
+ "sha256": {
+  "AD.tsv": "e11d875d7f19668715a2e119a0e6a0beaee21a5ea979b1279a970dd0d58eb930",
+  "AE.tsv": "8762bea6fedbb781a3a19631e3d7cffbd8733cdcd37c03e145e53a91e8207c44",
+  "AF.tsv": "f312bd4a5f1dfcaf19a66c69f73ad95d2cf562b723dff1d24b56dfa4b6267151",
+  "AG.tsv": "1c96f8e1456a7ab2aeebde3acb205d8679a2dae2138bab7696f560e362581fb0",
+  "AI.tsv": "f03a339ecf442394a26d98f768aab234d6154b126f6e8ab6a3e31e8a801d5260",
+  "AL.tsv": "47c23219ea97a09e8aecb77faf28b3c08d7a9bc26d84c72b9bd5406a1829657e",
+  "AM.tsv": "f569cc7d26dc03cdeda224c982ac0d264201a7a74d5b9e6f5e2447f8468ca8cc",
+  "AO.tsv": "8cf8fea19a9fb7264ca89b8fa9804458542b929d66de5ead17512fbd04590ac7",
+  "AQ.tsv": "1bd4dacf23c4258b0a912fbe90c9b7db7da9801001df7fd42a974c762c3c9c4d",
+  "AR.tsv": "2d457d57d722e2aac0b7193d2a443483bf5a2141584c4226ad6166eff17d50f6",
+  "AS.tsv": "97716e3b9666951964af1554b54fe76bdbead2d4d9d46fb2d96ca56dc25df365",
+  "AT.tsv": "6c8c367eb35dd781cf9c6bf57f7ca4fb13a6eeb983b1021375af75b0c817a715",
+  "AU.tsv": "4c8278642019c20b2ed406fdf5cc4e949a921b84693c6c6b089ffaf464bd8dfc",
+  "AW.tsv": "1701e7864b51381e93c5d8b879dcd3568041eec1f25d44c3b3ad811fbed95689",
+  "AX.tsv": "b6bfd90080824c9dbf64abee850ffc49459f6bc46b28a528f1fc1b9629eb1218",
+  "AZ.tsv": "cb20d5e459ccc9fc5d691b01048fdda4712bf8d8bd8e474df04eedf0b0b9b525",
+  "BA.tsv": "5156146452065a551dec8e4a6a41e6e2fc13d7127f8225cd25734a3b360ef496",
+  "BB.tsv": "bf5bb5b1f3cf53b3525e0fefaac35b92614640c051be0366603f147c1f40ca7c",
+  "BD.tsv": "da1aee0e59511312df884ca4c92d4cbe5f69cdd35c6f673dbf9adc2d81dd486b",
+  "BE.tsv": "2aac50743600f5d2853c98e59efa3c975ac143ead9be35b9d7f9c80f85984d76",
+  "BF.tsv": "aedf0c0c004544e27bb536303b86e94f9230e3097cf873b7fc20f833ac07c96f",
+  "BG.tsv": "46e9fce62d027534f3dfb79f8e27b92250b08879cabe269b78256239e69da69a",
+  "BH.tsv": "0c400aadd15acae849ae07fe9d9e70cc323908302e539b740f2a32220a3dd594",
+  "BI.tsv": "545e5b5fa7c073a81b29f48c3fb563a6b6577dc5ada3fc056802aa3ba92ef6ed",
+  "BJ.tsv": "97cf51a3ecfac530bb1a0dd9982e69303a2bc1a920d0b68f258552eb64a6cdc6",
+  "BL.tsv": "041a83365a0d0311cad52eb9729a90b224923ac200ae0e66edbed43b7c0835ff",
+  "BM.tsv": "0937bf4e355b5954be69d00f324d5ed205bc7b1ac90ae7b7359cf62bb93a6d7a",
+  "BN.tsv": "c9ef17cb6c1463f9d9dd3f5c8bb07f8fb75087242784b6231162666664b4f876",
+  "BO.tsv": "1acc4e8fd8da3ec47f0830d707bad4a0556bcef21d7399c7dcfea286f5306b8f",
+  "BQ.tsv": "afd0f380725109bf3db64828c557b2f237310476b1aa953afd98f56efada3918",
+  "BR.tsv": "2d93e37704c08f9bf37d68cd967a56caca43ec997d39e7c64c08af65e6250050",
+  "BS.tsv": "de54e8525164f782c1f1786de8120bd49e59f109e8076e2c60e2712a27cd2f6a",
+  "BT.tsv": "6c65e531af5b2d794daa3bcd22ebe187c3a3b024976d7334de15f42b682ea4df",
+  "BW.tsv": "6f0e0304336ef91c901a4e424f2df434426224dfa117fc37feedb8df1fcc8498",
+  "BY.tsv": "6fb9e3bb4cb5c1207acaa436c1b380cc7647b28f59ae5f8dd6a3ba3787928860",
+  "BZ.tsv": "6ab51313ba7d902d9bbf879c7cc4085230c5d1e9c2d24baff9ce06d8ec7736c3",
+  "CA.tsv": "5759b787e0aa27f574c1da29f00d1529800f45c48161bfc77f6a8f80a8e61cc9",
+  "CC.tsv": "0a9bb5ce80d41a8b70341f39c3a75a0b41b8b094652b3af9e81f34cf477adb0b",
+  "CD.tsv": "8c920f0b892d216fc5de77d26f6346d7505ec68715ecba2765b36d62203dd5f6",
+  "CF.tsv": "3ae5b0d3a13cd3e8c9a280af621cf119bddc84038feb3b05add1cc558b3d1fde",
+  "CG.tsv": "e3453a44d92e37bcf14423193e79b7be6b143d35f1382f3b8e80e243d71206db",
+  "CH.tsv": "31afacfcc5bffb5b5b2b7a0bbb1e9ce82f399c44d7d7995b673ad37e6ed154c1",
+  "CI.tsv": "213d5049527af61321a2a8103a9c27868880b7647de45f4187c308f00954e197",
+  "CK.tsv": "85cbd8f193cc5f1e9bda3c2b83c94d56b63a1821d0e35b22851aa2c61fe6482b",
+  "CL.tsv": "b5b18e617d92ec7dc4a956d0e061abeb4c51ae1d14331e36bd7e47a0766efc9a",
+  "CM.tsv": "30a3e8b5d3d21011e24fbd21a6b4fbf18f40f2c8bc05fb90790dd61d97d2bc3e",
+  "CN.tsv": "19760898b69d91350eaea4b4177dc64e474891f171dfedd1eb985c0c978b8347",
+  "CO.tsv": "658703dd4f00a66f317ffa6681c734b70636555779b58d6385d4e063fb8add7e",
+  "CR.tsv": "418caed61b8a4b0f4544a26f0aa873ac974b54df050baf67522e66869b1d212d",
+  "CU.tsv": "763f77a24d01c7e7870ac398a579782b17731f486a3cb1e62851cf3c71b8ee37",
+  "CV.tsv": "7e7376d13b1d9c4a3f57dd41e38e65a9db5fd497d220decfcb590fcc1a7352ad",
+  "CW.tsv": "77ecdb96490ab199d7b94ff79ac69b4b2ce29d736fdafe10033c97c1c34c35e5",
+  "CX.tsv": "bdb042c5c8811186fafb320f059547c340a02a33a265c90265fed6abc32ef887",
+  "CY.tsv": "30143c03ac500143d737daee11a20c151598b2738cf2d9ce09971b9de17dd6c8",
+  "CZ.tsv": "1435ca5ae64833102bf170ef63054dd359378b9c0bafe3fb94e819fecb0f140e",
+  "DE.tsv": "6b74ba01a0f3558a120b5ea5b8e7ccea6f8bce96a22ef154c453faa4f0f520a4",
+  "DJ.tsv": "8d487d5f7545184b8301c839686ffb86e0f856a6b48b7de03d18adc3a28a8eb5",
+  "DK.tsv": "bba87e4442a25228fda4aab136c8fd90144264691f516a7aee3d316765202ffa",
+  "DM.tsv": "4efe17ccf351145226217f1480f274bc314029fb6fd3ff83cdca748fb526589d",
+  "DO.tsv": "b8094488249f22a0d2c2eefdad25125c0abb227874b7082f4c9a4cdee9b1e94e",
+  "DZ.tsv": "9b7f6532cf7e6a268e8635415c5d5ac3bc31c5d8cf4c66474e997d0318700dbf",
+  "EC.tsv": "ce77ee8580e9282cb1b5879026fb8c347b0335e41b7bbf02745392846b31ca99",
+  "EE.tsv": "394595abbb52005713da31850742c5f7634273367dbca1b85e2f1fc9654d404d",
+  "EG.tsv": "df701cf95dfb37856a917217a290418cedb7ac38ecbd0b26a3597f94fc84cb25",
+  "EH.tsv": "47e1a58ab26b7f7adcd61775d95c2bf1bcea15a42d036c5360846f3323ade3a8",
+  "ER.tsv": "43b1a01510154117f5c321d5d0647cce158760e2733ecd4186167715cb03c9e9",
+  "ES.tsv": "87fe79f8d45633507e8436f9d2946bfe76e22909d3fd8f03ea60f9625bd6bfc8",
+  "ET.tsv": "de334a8231e779531db3de111f31a58553ee806330233013a4be946884b3103e",
+  "FI.tsv": "94de692007c588a6786750499090cff7c018a99d86363da77e2424ffa69b88f4",
+  "FJ.tsv": "59df60273d4321cdc580d8b69564bae1ff36effaee17c4571bd06acf89fe695e",
+  "FK.tsv": "9c4e980e9842a160a36caf704d45937226c7a09a5bfaf4672848d649d7805d68",
+  "FM.tsv": "d8451bd4905cc1fca8f7968d9a6f0e9bc556a5783fe5202baaa1a5c1529a2ef0",
+  "FO.tsv": "50ad0138a1057c38a481a38cb2ced10c2c4117ba923a78af25b07591b3963358",
+  "FR.tsv": "2dfac35b5df0689cc9df5a62059debc5e5f0c48d6d0009ca7f5ddd5051754740",
+  "GA.tsv": "e56aca6488ec86375a82214c596c12bdfbb845de413657cc9d67e5041de53ae2",
+  "GB.tsv": "ea3e72dc116d5a5f72b21797296fe477bfd52d8c63f396dcfd099840898412cc",
+  "GD.tsv": "58f210c44908d99b8cc232388a5fd83a33c523ed7fc8bae4819b4edb26d283d8",
+  "GE.tsv": "3b43883c80644cea775ac192c3a146383dd0386902c98c7165803e46df39d132",
+  "GF.tsv": "99907c666f8c777bb48142122f316412be89d4236b7b5cf0903bdfa7949f8fde",
+  "GG.tsv": "de2270c6e30de800f62dd25682ee080b55beaed9b3ddd5b747d7346cdd8417ed",
+  "GH.tsv": "3117339732dedd905e91d1cdb60fc213a6d8ac8eb9bb9aaeb24d3d0a55aa2721",
+  "GI.tsv": "be1f49cadcd4fb6658dcb12fb6a13beedf8d6ec6912e239fa99ec8f86a1b11f8",
+  "GL.tsv": "a92a79b27286a558e80a2662a0718038c94e22774e2e4c2ad06622289282f324",
+  "GM.tsv": "cac50fe7c8b731ed7b8eeabad94c3645ebf51eb23e0165e328ceccac14a484a6",
+  "GN.tsv": "619620e3ea58aa9dd1f8b918deed5ed5ca968065905d84d4a67bdc9a1d003896",
+  "GP.tsv": "272e1914527e0a301002e6f4efccfef599bad222e326f67d432b4407622c46f5",
+  "GQ.tsv": "6785b71ee2c5b256acda5ecd144603d512fcaf7bad684bcd256646641e2671b3",
+  "GR.tsv": "f7711f4a7ae42d6197741d9c03e4699e8a0aa0dc9f7d92644035dacdc33052bc",
+  "GS.tsv": "f94da768706211d3b4f56d967dc205232c31a05722d53cb7874292b3a34599ea",
+  "GT.tsv": "26576eca64472a7594656767630c782215684b900a4fcf2964e43e8f9bc069db",
+  "GU.tsv": "32b9a5a3d771f8ea884a0e39e8221b77aac0c336620544c2c4108b94bdea0c92",
+  "GW.tsv": "c57ffe8fd8fb3eec9f394dbbd0d47f3cda1b08bd38a2c60dea6757c53c41c3e8",
+  "GY.tsv": "297b03e0c47430c79ef0f916dcd118b17fe19b3489641fc7c639b4dda7caea8c",
+  "HK.tsv": "8ee409fca4c8cb9776a1f02bc15394ea88affb333d4802c113df85d108855b2b",
+  "HN.tsv": "73075611640755c9c41736fc5140dba875247be30be92c3384cd60805f80cb86",
+  "HR.tsv": "2240bedd7159f7feaf4845efdbf7120272737c6fc7f5892fb8bb512a159a4bce",
+  "HT.tsv": "1ba64c61556b7eefc8ac6eebeb8c21c01b11e7094b0ef8c96947091c0725c07e",
+  "HU.tsv": "09244392942ed659a82fce9b3e0fb2d870150f678799797d76fea7e6044ad17e",
+  "ID.tsv": "1b292eb0b83228a2ab738fb16e2655955805c7bf62f28a322d5009dcc1842d57",
+  "IE.tsv": "ffaeb34feeb21a6aad34399509f9569eeac929115a0b0f8a1ca79f1054b0b7f6",
+  "IL.tsv": "58d043ce55897cc0e83df4fe140280f0d1653d713daafa424ffa042c31729bb5",
+  "IM.tsv": "133579ae03378060bc994363398cf778780b86575bc956d291f23dee9f5ed3ec",
+  "IN.tsv": "67d070102583e81576721b71788db2212eb489f3216b7c69c19e4ec617d26a4d",
+  "IQ.tsv": "62c9f4fdcdaea512f262e5f99238213622827c4b5b99f52fe0110ea57fe0aa5b",
+  "IR.tsv": "c4f9b6f8c8b5ab2027543e1e2fd9fd2efcad7079791efe76caa5e7b501e8a59b",
+  "IS.tsv": "3f3ac8f4b690c9c47f35f2bda07b7163d25c81c67a79f75281a44c019d6966ec",
+  "IT.tsv": "84fcbb3d06e07ae65260e9c82d07093de1f90043319f783064df7292d7951e52",
+  "JE.tsv": "1c08c918743373091a523eb04757584844feaedd9e29fb48ccf4e3dcd7cb788c",
+  "JM.tsv": "539eb7806674f78bb55479edda8bac64f883ba64fed15b19f8761e0dd0c0f247",
+  "JO.tsv": "647a92858ac35619c62712c57517e4695b75fcd4099d5185cce3ac7da8781384",
+  "JP.tsv": "75f93a6ea27912281bb6078caed93d8c5fae49e79f5a3186c8b51c6e46af2152",
+  "KE.tsv": "6b5335fb8945e9d5d8220d6ef618ba50dc2eb88faca3ac94d3add04a873a2932",
+  "KG.tsv": "038ad9b9286d834f6c630e9a94882accd7dfeeb4f7b1ae1faafe30d122fb3bd2",
+  "KH.tsv": "fb66a68448bb09f90e40c42c48e1edf62ea634d625c003a6616eec090645bab6",
+  "KI.tsv": "ed3b7510ae083ad3fc8e1e52a91a752ca9b285aedcb3167fdc916471ba6e5372",
+  "KM.tsv": "29fb06534a149529b8b050075dc962359d13c18714d7532d7b2b933fb42e5568",
+  "KN.tsv": "f262f28b0bb0b93f54f7a10446b48ae24128cddb0a02c548262b3588f7dc7d0e",
+  "KP.tsv": "b28e900509f4bea3f19cf6135f5c09877abd57f761c7378fdfabb33f2277f840",
+  "KR.tsv": "df59c6e2ab4fcb450410ad13b0027f33d791624d237891c46d2960f5ab96e3c1",
+  "KW.tsv": "2ae208cf29fc847fd0580de36a656f39e090d280855b786f9833e40df7612522",
+  "KY.tsv": "40945e1152935bd9c0132e4f544f617346c2fb28a41e628a2995d71db1a8a13a",
+  "KZ.tsv": "b86487bc5fe8a1a3d9ddd7bcc8baea162477b758fd3f5dea2f454e1b92f77e7e",
+  "LA.tsv": "dde0002d172763111214c71fc11b6dcbe46e308efbb685f6516dd91e51a61548",
+  "LB.tsv": "22b0cbf534c8defb5e04dd08a8e9c4c3a8f6b1eedfa6e63f0a5dc6193b03ba8c",
+  "LC.tsv": "710e218334ea09ca9a269b75e513b3016e0f8b655eac1cee946751a9313f5d4d",
+  "LI.tsv": "ae55beda20042c514ce8894dbe1ff0a44fd917cf6b24a22e8aa9e35963361c4c",
+  "LK.tsv": "e55d2d9ca8e5b152bf252ced1cc3dc49032b7f0d5240ef714df4e16b301de740",
+  "LR.tsv": "5dc686c597a51418124b54986cfcdca4ce26e77ef65d9fc05365e02d7406c0f4",
+  "LS.tsv": "ccf8b5b3289ee175e7c1d1c78cf16cbd8443d55909349a01099036dec9c0d637",
+  "LT.tsv": "87760f5197cca65d26d54254872f154328e155489b01d07e582b3a7439506b13",
+  "LU.tsv": "515c218c866134cae9f16228fec73f34eafd3c6cb250ed7d108b152acd65bbc9",
+  "LV.tsv": "7e89ca19a0ef9fd7836172c7c159749d01a7429b676182fdcd422f3776dd5543",
+  "LY.tsv": "0a8daece0491dd681fdb0de56dd7fab7d4a3007bbf2ccd430af1182a44daeb18",
+  "MA.tsv": "b9b9a8e7a8592a4eddda4d37c63f8e9d317139a6711ba31efb0dddf683558b49",
+  "MC.tsv": "4b9a519a9f4fa39606802ee3549741579919b70caacf9c759a6440505cf46a1e",
+  "MD.tsv": "45ee4b858dfb0ff479826eb5a63264442b186167d4f83b370e476063da68268a",
+  "ME.tsv": "d84e221e41c0c7ceb5e8d36c16da59850ac8faf8ee170f3951ea9b514b69347d",
+  "MF.tsv": "2b2929302dbe6c83a1b121eb090c409b2b9e8149e90e6df96d21e58da3d03fdc",
+  "MG.tsv": "d69f5afbf8ae7a24ab426469d764ce6cb51b59ef032abe263aba23dc3ea246e6",
+  "MH.tsv": "43fae1e5e8915d15065f1003c021168ee60dc9e2db098047c3f406e712621a05",
+  "MK.tsv": "f70fe73b888cf8d223a8416181ea6bf640cf5f6ef6c6fba185cc6a1b2559f0f7",
+  "ML.tsv": "7656db2526aa66d21751f449c34ad090558cd2f2e153e3b9d0d205302c78eb07",
+  "MM.tsv": "215678919a3ccae4f717f8a47631f851ed61c60d289755594ff2f84c5b4d5d92",
+  "MN.tsv": "98b9b1d9324cc3d1af3fe092c5f8a881692b01469d94cb7691ae93b68997f753",
+  "MO.tsv": "46b63883d7eb2b8aaeb55b454d598137547498c1e46b9cfe4c604a2e77142f5e",
+  "MP.tsv": "575cc588fb71fb09cd3a2c0830b9509d7d84e7f12db1102270f080f614c2222b",
+  "MQ.tsv": "af514b87eba123c55653aad23bdfd0bab3924d8d228ae02c1207fd0da722c06f",
+  "MR.tsv": "227395b6541827f03752afe9170f27adfb06be70f51202759fd7a3b6451aaef7",
+  "MS.tsv": "2e7728046f5eba91691848f68ecd89b0450d182e8fb981cc82cf8e75a6425918",
+  "MT.tsv": "1eb5380431c942b733fba05f7f6b37e095018506670b24d3250e9c458e207380",
+  "MU.tsv": "66b9fa238ee232f83c0ffd21c6a00debce8d15ed2f725f104964b2f18074a80d",
+  "MV.tsv": "4b84b68ad856450084a0d4050abae7df741bf250dc425cd0f5f7ab16862a9dd8",
+  "MW.tsv": "2d938e046ca0df55422f9c23382bb0562c1a89b0df80e8a4df021af8ea5eeb78",
+  "MX.tsv": "5acc6ac30336988e4c02aaea88382e4832d10d42e1ea15a110799f2aa8c6f31c",
+  "MY.tsv": "7e38f2f253809b438cd20d4e468dc8274a2679c79ff0d72f769229f37bc1bbad",
+  "MZ.tsv": "8fec4b7f9654ee2ec1fcf1144e7625d6ff9138798b42bfd118065a26ed9355d0",
+  "NA.tsv": "d08c39a3cc479aef8453724a81ca133cb7003e9151e4dd58a71d38ca1e6516ae",
+  "NC.tsv": "af92dfa26e33c9975a4006b4f6567f275eb133bbd0b70e92fbd93a6ba4bb647a",
+  "NE.tsv": "c1327c5c9e77b183280fa78f4638b769336f703501b1cc9667ecaa60efe3b191",
+  "NF.tsv": "b7ccc73aa04c1f831949379652183c6595f662e43d1f82ec12c09b61103376b8",
+  "NG.tsv": "cc4e7936ccdfbd869ea759fedd1a4af1c075a3b7b460a8b11e06310cd34ef304",
+  "NI.tsv": "4eecc350a8e130d5074976c14cc219c0ae087a36045eeb2d99873cfd8f4138a7",
+  "NL.tsv": "9c95fdbf4019def3ca1b3d63457c852ba413fbbfec50d0e2f3b8045ba24cf6de",
+  "NO.tsv": "d40827e1c4fa2ff15d649015a7e9a1cf7befd6785cea2e8d4a25c7b01f6fa4df",
+  "NP.tsv": "dba653adb6d7c492a9786e11a265206a802fa6340cb5ff2191c2fbb2f6cf617d",
+  "NR.tsv": "381a42a3f7c18bb2330392ef0585eb579bc54795f8f526303e5a81a2a4932361",
+  "NU.tsv": "2b898d9b3f6756b10ed33f814d3881eca2cf910c94b6a640dcf2f715ec9def05",
+  "NZ.tsv": "39f50f13b52328d3768da7b4acf2cb1add2564409a2a0d3131271297eb705a43",
+  "OM.tsv": "bea30a7e4a8d1a6ba7c24d48a543a32dff89d9b858cfd2eefa7b20e1e00036ce",
+  "PA.tsv": "07c513a91a2953b4b0bcad71269e71b734a414bb6f7fd23291a31c4240510bc1",
+  "PE.tsv": "85a20d47c2d50f77eac01b396cce4dd135940a18dc77d645a34ff3a86d66a363",
+  "PF.tsv": "8c9482c27737bb4fbb26aebf52c5c2b8e1509df4377a11e95b5c59511eb2e79e",
+  "PG.tsv": "1ed3034d162f752275d8435fee41f5e1a07e29038d21c51c6d37123965568dd0",
+  "PH.tsv": "cc5d7c7f24fa28c6b3f85b3c6d893947220156c51c912783c4b3d6e6053370e6",
+  "PK.tsv": "9658bbba50edb8c2af92c0fc2599844dc80f7652bb395f2868b678e59f5cb76e",
+  "PL.tsv": "7022eab23d225c523bac18bf364cc47cac0aa816449d92c507cac9ee904e055e",
+  "PM.tsv": "32f9504d23aaf2f09dcc08d8e2a0d469bdb04643593c9b98ee7906b08df50fae",
+  "PN.tsv": "86c30ab572a97ee54c0fa6a8b19a1d2f98cdfb314eec2548c5baf1242451c494",
+  "PR.tsv": "4da210b54caab8b1006d984c75afc5352f22e8bdb9cdb240dd40bb2482dae28f",
+  "PS.tsv": "9c202e233e1bfeb033b5903acb32d15a1aed1559614cc77ed5acfe4985e1d8a9",
+  "PT.tsv": "e820571d13de89a59b8a863d687e76d3af92782e9c841fbc99b66b7719fb634c",
+  "PW.tsv": "1600b513031f28fb3db524d57ff63258179e7fcf6a8750e570b2404f11f8b422",
+  "PY.tsv": "42c668540a478c8983627f0ef587c6733ef005dee3a2a36e926aaecfb600f8c2",
+  "QA.tsv": "3f1774c417d860af3469c3862890a6e7dfd1db5886f222508cc3640d278cfafe",
+  "RE.tsv": "b356ff7fe0163f4b5d6cdb975225849b9a44d8c4df68622c4486e41c1d748df6",
+  "RO.tsv": "841f9288fc2e665ddf8c816c99d2fac335032ff65ad16530d77afb6d3c028d40",
+  "RS.tsv": "ef4981f3059ddce05f3f7448f40d11b96a39686672de9a70006da5c416a4adfe",
+  "RU.tsv": "bc345c3b54e7e5c7dbaeee05493659371152e5991857d7ad9438315b364378eb",
+  "RW.tsv": "322f6affafbeb2bfc2d0617e4e7fe7174d3305e74db8a2e6efebf5dfd37d6316",
+  "SA.tsv": "b4b2c553a510923017652bef868cebae953ac1971cfb202b7e8b99cc20006c1b",
+  "SB.tsv": "d76e68d989df5e2b3a8c7342003895b095433879cc56ba2de5a176f18ae71101",
+  "SC.tsv": "0b9ade1c02de66d7105242aca006714e6e550382735af3ed822b245868b1f347",
+  "SD.tsv": "09c0740ac8d399b43c85ae9743d3d4c3c6a015583dd1cf836bcfa0066d3f6c85",
+  "SE.tsv": "3074e8777b73cb274a712237c085dba5b9e79a996e480579e4edeec55c2d18b1",
+  "SG.tsv": "1d7383ce03090f79e72f1cb0ada55dd766625265246183399d6c6a49523eec49",
+  "SH.tsv": "dd186fb9c6fed00a0ffd439327cb2be0255a236e8f30229a5f2bed30f567f534",
+  "SI.tsv": "edc7a238679211f2a6aa86fba6d2fb1cd35918e47ac00ef6fb85b5e809e385bf",
+  "SJ.tsv": "dd1175880faf80293cd7370476b71cf0812343b3c23709bdecce1dbee08e6671",
+  "SK.tsv": "de53445551fcd91211ebcbc792332c5ee181eb16ffca50dea1ee714d6f214818",
+  "SL.tsv": "dbefcc02f57b8c3bfba510020c2cf953d2133a8fa1131e051f3d044c9d0ed962",
+  "SM.tsv": "2bf6469f39dae978fd6ad6eb3344bcb400c8a7514f8fdaa91401fc52ecefedf8",
+  "SN.tsv": "86ed5a408c4fa87c8aed6404d3dc188d3556ec33ad6712fba1ac3c0220e13ff1",
+  "SO.tsv": "bd5da74c03391905afec5b8965e105b68d54e402a9ecfe2aa61f12041a6be0a5",
+  "SR.tsv": "6e5b15556304d55d972daa1049925a7541942c1ef0475c00bb2e6b2bf5f71731",
+  "SS.tsv": "bd7511ff04682b5e77fe05a6e6f3d9c24a76dbb37d5acdff80587b49ff4309f0",
+  "ST.tsv": "d51221b0d8d69590ec69891339f4f3edaad149fcc263483bf90c4daff04404ac",
+  "SV.tsv": "a0dcb71e8a8d4d64b2ad5ab2ab59ab340e8a899e910e439d03770457db4e702d",
+  "SX.tsv": "537baf57c9bb4fa695e491d972f50316b58e3a92d0b153c6d59fd89eee28b54e",
+  "SY.tsv": "984277dff0a3456e859024ae74b5379171379aa9c67224225aaa25dd79751c01",
+  "SZ.tsv": "d70bb699eedebb06c311f9a32a80d691acce33ce6f1b8b97c925865722a2d424",
+  "TC.tsv": "07110926ae239c1bff26aec165fa14c9d9e51a810221a87b1bbd084b3b1c048b",
+  "TD.tsv": "1f38530f832a944fd2cce97daffbe544a8b2fab0e6a3001cabbeef0c03e991a8",
+  "TF.tsv": "b8c9ee3b4eb316cacfda269bdba2ada50a299a8c2207cdbd2ad4586b0124580c",
+  "TG.tsv": "f9db54c9a19161068ed2056366c296b4c1e49699e45f7e9ae4915f732d913214",
+  "TH.tsv": "9f47da28b8f8767d0e611c132d9ae58275de21ac5838a15891e9bfff8dd545a9",
+  "TJ.tsv": "b2f76057b530f90645dbd8b7d3c7ded8c61b280d7922f7be9c1a2942e834dd5b",
+  "TK.tsv": "399e750e017bb3ed145771a2fe1003948eb3e21ab07f22c09f3be50d7f662e6a",
+  "TL.tsv": "19a6b9a344ac7cb98c320241190f1b6d00e4ecb7a69e5e25e703eb287bc4fb68",
+  "TM.tsv": "32a598ac53b309779334172ddc08b46d9c954b63569b135ed03016a473d02ebf",
+  "TN.tsv": "267c36546ebb831c84320c0fce4de64f9eb592e44c38f64fad799870b7765626",
+  "TO.tsv": "667d9c46549812600b267c3c5d2de40ea9341ab4e4f5cd3670cb93fef83f64a2",
+  "TR.tsv": "96c7eb8f622bbd14f81be240765368eee8832313b0d7f2dd653a8e81c4d55992",
+  "TT.tsv": "59081d1894d9ae2a102f29fb3031d317e3e17696135bec38e1d3d993739e6578",
+  "TV.tsv": "1b797cac58071cf411fc251559ce5c4d352f2804c467470cea3886d3368d5c9f",
+  "TW.tsv": "baf5fb8d98253e1309053ca949096b51135d27327c1b0aac53118be4edd20d25",
+  "TZ.tsv": "a1a7670d714b88ec2f593fb1deba0b07e5de87e528874063c673a70fba3199bf",
+  "UG.tsv": "fc91974deab4d4a6efc9db06b15d0af8b80578b3101bfff22bc314c996b2c748",
+  "UM.tsv": "3e6638ff370426eb691db491a6270b1d05d59e79edccdaded9ce0957996c4634",
+  "US.tsv": "58b0df32eeb890216a5c7ab1ef695fb0d9bdf58ac125f6533bfd0012b852d01e",
+  "UY.tsv": "9c425fe94e80f058ac13003e232de41895081f744a6fff8e0367e689597de75b",
+  "UZ.tsv": "ce2232741cb3788aeb1fd8262cbc5b3108e1f32cc93fb4c19101824608531bc5",
+  "VA.tsv": "d7de27c9bc3763e895342645ea57cbf8a333cca76e9a0f3efccea131a2d0f6e1",
+  "VC.tsv": "10653255310fa617ea2e990948965a7ee9030e92b6c5d26d5f901a371f585e19",
+  "VE.tsv": "14bd89aaf959c904c6778cf8058323182dbab3e4bf4e42de5cece1b0289000aa",
+  "VG.tsv": "0c1597e19eb00f37d04b31e70d0bf08c26e9fd737a7d77216f3ac3b5f3c054c5",
+  "VI.tsv": "5817aa43610dd70dc4b73691c181e649bc4f8c7804cf2db3267ac8a9229b04ab",
+  "VN.tsv": "974d391e373bf9e7e184145c20e72f7e914f202b6e5578760ffc64aba1473e00",
+  "VU.tsv": "cdf1688390c0d2df5fde3f3c73b424517c6623cee33640ec7fc5a0688d72c2c2",
+  "WF.tsv": "db9d12dd7997f92d1aa61f48ae7609d5dd7355906298e81172e063e879d4d919",
+  "WS.tsv": "c42a61b2da74f3f40a7cd78b005844eacd7a67b74cc73ee7cf5e83947942f429",
+  "XK.tsv": "3ed9f5517bd82697870b78aefd746eda2107cf2d6a41cc5fcd1b1a3c1372fe35",
+  "YE.tsv": "7d9e95fbb6d5a89803eff94d7e22f619e17bfdf83d704a8400dd5d53da00efe5",
+  "YT.tsv": "d532ab1dad721b1b20d56f43ee7e154e7b4f6499a04ee31ac4d32a1ce928917f",
+  "ZA.tsv": "1a7cf41bd1ce32c40893edf20a141c308a414e4a69d5dc47b2da11f48d0ace29",
+  "ZM.tsv": "06525a7b90b0d7e848421ec113a0d64462727bc5d4afc427e2d82ee836645598",
+  "ZW.tsv": "04cee2a18a370b9135dba67f081d0bc087ec4461feed9683c9e3a11c4e186936",
+  "official.tsv": "94e09d1e3f7f57df653ffb2311d976d1c9d24edb3f346372bb9a69525d322ab5",
+  "markets.tsv": "5ac975b49387b7e11030d8df11dacf0a6e0f85504d21ccefd91866a2a8efd6df"
+ },
+ "coverage": {
+  "AD": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "AE": {
+   "counts": [
+    13,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    15,
+    12,
+    10,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "AF": {
+   "counts": [
+    14,
+    14,
+    14,
+    13,
+    15,
+    14,
+    14,
+    17,
+    14,
+    14,
+    14,
+    13
+   ],
+   "warnings": []
+  },
+  "AG": {
+   "counts": [
+    13,
+    13,
+    12,
+    12,
+    11,
+    12,
+    13,
+    12,
+    13,
+    12,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "AI": {
+   "counts": [
+    18,
+    20,
+    16,
+    15,
+    16,
+    16,
+    20,
+    18,
+    16,
+    15,
+    16,
+    18
+   ],
+   "warnings": []
+  },
+  "AL": {
+   "counts": [
+    23,
+    24,
+    18,
+    18,
+    19,
+    18,
+    21,
+    21,
+    16,
+    20,
+    20,
+    22
+   ],
+   "warnings": []
+  },
+  "AM": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AO": {
+   "counts": [
+    15,
+    17,
+    16,
+    17,
+    15,
+    17,
+    17,
+    14,
+    16,
+    16,
+    16,
+    15
+   ],
+   "warnings": []
+  },
+  "AQ": {
+   "counts": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "warnings": []
+  },
+  "AR": {
+   "counts": [
+    22,
+    20,
+    19,
+    20,
+    18,
+    19,
+    20,
+    19,
+    19,
+    20,
+    19,
+    18
+   ],
+   "warnings": []
+  },
+  "AS": {
+   "counts": [
+    15,
+    19,
+    16,
+    15,
+    14,
+    14,
+    19,
+    18,
+    17,
+    15,
+    14,
+    15
+   ],
+   "warnings": []
+  },
+  "AT": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AT/1": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AT/2": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AT/3": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AT/4": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AT/5": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AT/6": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AT/7": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AT/8": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AT/9": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AU": {
+   "counts": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "warnings": []
+  },
+  "AU/ACT": {
+   "counts": [
+    15,
+    16,
+    14,
+    13,
+    14,
+    14,
+    16,
+    15,
+    14,
+    13,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "AU/Brisbane": {
+   "counts": [
+    13,
+    15,
+    13,
+    12,
+    13,
+    13,
+    15,
+    14,
+    13,
+    12,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AU/NSW": {
+   "counts": [
+    13,
+    14,
+    12,
+    11,
+    12,
+    12,
+    13,
+    13,
+    12,
+    11,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "AU/NSW Western": {
+   "counts": [
+    13,
+    14,
+    12,
+    11,
+    12,
+    12,
+    13,
+    13,
+    12,
+    11,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "AU/NT": {
+   "counts": [
+    13,
+    15,
+    13,
+    12,
+    13,
+    13,
+    15,
+    14,
+    13,
+    12,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AU/QLD": {
+   "counts": [
+    12,
+    14,
+    12,
+    11,
+    12,
+    12,
+    14,
+    13,
+    12,
+    11,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "AU/SA": {
+   "counts": [
+    13,
+    14,
+    13,
+    12,
+    13,
+    13,
+    14,
+    14,
+    13,
+    12,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "AU/TAS": {
+   "counts": [
+    10,
+    12,
+    11,
+    10,
+    11,
+    11,
+    12,
+    12,
+    11,
+    10,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "AU/VIC": {
+   "counts": [
+    14,
+    15,
+    14,
+    13,
+    14,
+    14,
+    15,
+    15,
+    14,
+    13,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "AU/WA": {
+   "counts": [
+    13,
+    14,
+    12,
+    11,
+    12,
+    12,
+    14,
+    13,
+    12,
+    11,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "AW": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    12,
+    11,
+    12,
+    11,
+    11,
+    12,
+    11
+   ],
+   "warnings": []
+  },
+  "AX": {
+   "counts": [
+    16,
+    16,
+    16,
+    16,
+    15,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "warnings": []
+  },
+  "AZ": {
+   "counts": [
+    25,
+    26,
+    26,
+    22,
+    26,
+    27,
+    24,
+    29,
+    23,
+    25,
+    26,
+    25
+   ],
+   "warnings": []
+  },
+  "BA": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "BB": {
+   "counts": [
+    12,
+    14,
+    12,
+    13,
+    13,
+    13,
+    14,
+    14,
+    13,
+    13,
+    13,
+    12
+   ],
+   "warnings": []
+  },
+  "BD": {
+   "counts": [
+    19,
+    19,
+    19,
+    20,
+    17,
+    19,
+    20,
+    20,
+    19,
+    18,
+    19,
+    18
+   ],
+   "warnings": []
+  },
+  "BE": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "BE/Flemish": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "BE/French": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "BE/German": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "BF": {
+   "counts": [
+    17,
+    17,
+    15,
+    16,
+    15,
+    15,
+    16,
+    19,
+    16,
+    16,
+    15,
+    17
+   ],
+   "warnings": []
+  },
+  "BG": {
+   "counts": [
+    18,
+    16,
+    17,
+    17,
+    16,
+    16,
+    16,
+    18,
+    17,
+    17,
+    16,
+    17
+   ],
+   "warnings": []
+  },
+  "BH": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    13,
+    14,
+    17,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "BI": {
+   "counts": [
+    15,
+    16,
+    14,
+    16,
+    15,
+    16,
+    15,
+    18,
+    16,
+    17,
+    16,
+    16
+   ],
+   "warnings": []
+  },
+  "BJ": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    15,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "BL": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "BM": {
+   "counts": [
+    11,
+    12,
+    12,
+    11,
+    10,
+    10,
+    12,
+    12,
+    12,
+    11,
+    10,
+    11
+   ],
+   "warnings": []
+  },
+  "BN": {
+   "counts": [
+    18,
+    21,
+    21,
+    18,
+    20,
+    17,
+    17,
+    24,
+    17,
+    23,
+    19,
+    18
+   ],
+   "warnings": []
+  },
+  "BO": {
+   "counts": [
+    13,
+    12,
+    13,
+    12,
+    12,
+    12,
+    12,
+    14,
+    15,
+    12,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "BQ": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    11,
+    10,
+    10,
+    10,
+    10,
+    11,
+    10
+   ],
+   "warnings": []
+  },
+  "BR": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "BR/AC": {
+   "counts": [
+    14,
+    15,
+    15,
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "BR/AL": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "BR/AM": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/AP": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "BR/BA": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/CE": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "BR/DF": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/ES": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    10,
+    11,
+    11,
+    11,
+    11,
+    10,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/GO": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "BR/MA": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/MG": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "BR/MS": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/MT": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "BR/PA": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/PB": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/PE": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/PI": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/PR": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "BR/RJ": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "BR/RN": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "BR/RO": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "BR/RR": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/RS": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/SC": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "BR/SE": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/SP": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "BR/São Paulo Capital": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "BR/TO": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "BS": {
+   "counts": [
+    13,
+    14,
+    11,
+    11,
+    11,
+    11,
+    14,
+    13,
+    12,
+    11,
+    11,
+    13
+   ],
+   "warnings": []
+  },
+  "BT": {
+   "counts": [
+    17,
+    18,
+    18,
+    18,
+    18,
+    15,
+    18,
+    18,
+    18,
+    18,
+    17,
+    17
+   ],
+   "warnings": []
+  },
+  "BW": {
+   "counts": [
+    16,
+    16,
+    16,
+    16,
+    14,
+    14,
+    16,
+    17,
+    16,
+    16,
+    14,
+    15
+   ],
+   "warnings": []
+  },
+  "BY": {
+   "counts": [
+    13,
+    13,
+    11,
+    12,
+    12,
+    11,
+    12,
+    12,
+    11,
+    12,
+    12,
+    11
+   ],
+   "warnings": []
+  },
+  "BZ": {
+   "counts": [
+    14,
+    18,
+    19,
+    17,
+    15,
+    18,
+    18,
+    17,
+    21,
+    17,
+    18,
+    14
+   ],
+   "warnings": []
+  },
+  "CA": {
+   "counts": [
+    5,
+    6,
+    6,
+    5,
+    5,
+    5,
+    6,
+    7,
+    6,
+    5,
+    5,
+    5
+   ],
+   "warnings": []
+  },
+  "CA/AB": {
+   "counts": [
+    9,
+    10,
+    11,
+    11,
+    9,
+    9,
+    10,
+    11,
+    11,
+    11,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CA/BC": {
+   "counts": [
+    11,
+    12,
+    13,
+    13,
+    11,
+    11,
+    12,
+    13,
+    13,
+    13,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "CA/MB": {
+   "counts": [
+    9,
+    10,
+    11,
+    10,
+    9,
+    9,
+    10,
+    11,
+    11,
+    10,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CA/NB": {
+   "counts": [
+    8,
+    9,
+    9,
+    8,
+    8,
+    8,
+    9,
+    10,
+    9,
+    8,
+    8,
+    8
+   ],
+   "warnings": []
+  },
+  "CA/NL": {
+   "counts": [
+    6,
+    7,
+    9,
+    8,
+    6,
+    6,
+    7,
+    8,
+    9,
+    8,
+    6,
+    6
+   ],
+   "warnings": []
+  },
+  "CA/NS": {
+   "counts": [
+    7,
+    8,
+    9,
+    8,
+    7,
+    7,
+    8,
+    9,
+    9,
+    8,
+    7,
+    7
+   ],
+   "warnings": []
+  },
+  "CA/NT": {
+   "counts": [
+    11,
+    12,
+    12,
+    11,
+    11,
+    11,
+    12,
+    13,
+    12,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "CA/NU": {
+   "counts": [
+    11,
+    12,
+    12,
+    11,
+    11,
+    11,
+    12,
+    13,
+    12,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "CA/ON": {
+   "counts": [
+    10,
+    11,
+    10,
+    9,
+    9,
+    9,
+    11,
+    10,
+    10,
+    9,
+    9,
+    10
+   ],
+   "warnings": []
+  },
+  "CA/PE": {
+   "counts": [
+    8,
+    9,
+    11,
+    10,
+    8,
+    8,
+    9,
+    10,
+    11,
+    10,
+    8,
+    8
+   ],
+   "warnings": []
+  },
+  "CA/QC": {
+   "counts": [
+    8,
+    9,
+    9,
+    10,
+    8,
+    8,
+    9,
+    10,
+    9,
+    10,
+    8,
+    8
+   ],
+   "warnings": []
+  },
+  "CA/SK": {
+   "counts": [
+    10,
+    11,
+    13,
+    12,
+    10,
+    10,
+    11,
+    12,
+    13,
+    12,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "CA/YT": {
+   "counts": [
+    11,
+    12,
+    14,
+    13,
+    11,
+    11,
+    12,
+    13,
+    14,
+    13,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "CC": {
+   "counts": [
+    13,
+    17,
+    14,
+    12,
+    16,
+    14,
+    16,
+    15,
+    13,
+    15,
+    14,
+    13
+   ],
+   "warnings": []
+  },
+  "CD": {
+   "counts": [
+    13,
+    12,
+    12,
+    11,
+    12,
+    12,
+    13,
+    15,
+    11,
+    11,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "CF": {
+   "counts": [
+    14,
+    13,
+    14,
+    14,
+    14,
+    14,
+    13,
+    15,
+    14,
+    13,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "CG": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    9,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "CH": {
+   "counts": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "warnings": []
+  },
+  "CH/AG": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "CH/AI": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "CH/AR": {
+   "counts": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "warnings": []
+  },
+  "CH/BE": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CH/BL": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CH/BS": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CH/FR": {
+   "counts": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "warnings": []
+  },
+  "CH/GE": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CH/GL": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "CH/GR": {
+   "counts": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "warnings": []
+  },
+  "CH/JU": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "CH/LU": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "CH/NE": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "CH/NW": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "CH/OW": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "CH/SG": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CH/SH": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CH/SO": {
+   "counts": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "warnings": []
+  },
+  "CH/SZ": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "CH/Stadt Zurich": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "CH/TG": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "CH/TI": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "CH/UR": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "CH/VD": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CH/VS": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CH/ZG": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CH/ZH": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "CI": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    15,
+    19,
+    14,
+    15,
+    13,
+    15
+   ],
+   "warnings": []
+  },
+  "CK": {
+   "counts": [
+    12,
+    14,
+    13,
+    12,
+    13,
+    12,
+    13,
+    14,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "CL": {
+   "counts": [
+    19,
+    21,
+    22,
+    22,
+    19,
+    19,
+    21,
+    21,
+    22,
+    22,
+    19,
+    19
+   ],
+   "warnings": []
+  },
+  "CM": {
+   "counts": [
+    11,
+    13,
+    11,
+    13,
+    11,
+    11,
+    13,
+    15,
+    12,
+    13,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "CN": {
+   "counts": [
+    22,
+    24,
+    15,
+    15,
+    15,
+    14,
+    20,
+    18,
+    17,
+    16,
+    15,
+    18
+   ],
+   "warnings": []
+  },
+  "CO": {
+   "counts": [
+    28,
+    29,
+    30,
+    28,
+    28,
+    29,
+    29,
+    29,
+    30,
+    28,
+    30,
+    28
+   ],
+   "warnings": []
+  },
+  "CR": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    8,
+    9,
+    9,
+    9,
+    9,
+    8,
+    9
+   ],
+   "warnings": []
+  },
+  "CU": {
+   "counts": [
+    10,
+    11,
+    10,
+    10,
+    10,
+    10,
+    11,
+    11,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "CV": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "CW": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    13,
+    12,
+    13,
+    12,
+    12,
+    13,
+    12
+   ],
+   "warnings": []
+  },
+  "CX": {
+   "counts": [
+    14,
+    18,
+    13,
+    11,
+    14,
+    12,
+    15,
+    15,
+    14,
+    14,
+    12,
+    15
+   ],
+   "warnings": []
+  },
+  "CY": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "CZ": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "DE": {
+   "counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "warnings": []
+  },
+  "DE/Augsburg": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "DE/BB": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "DE/BE": {
+   "counts": [
+    10,
+    10,
+    11,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "DE/BW": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "DE/BY": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "DE/HB": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "DE/HE": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "DE/HH": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "DE/MV": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "DE/NI": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "DE/NW": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "DE/RP": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "DE/SH": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "DE/SL": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "DE/SN": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "DE/ST": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "DE/TH": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "DJ": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    15,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "DK": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "DM": {
+   "counts": [
+    12,
+    13,
+    12,
+    13,
+    13,
+    12,
+    13,
+    13,
+    13,
+    13,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "DO": {
+   "counts": [
+    15,
+    14,
+    14,
+    16,
+    15,
+    14,
+    13,
+    16,
+    15,
+    16,
+    14,
+    15
+   ],
+   "warnings": []
+  },
+  "DZ": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    17,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "EC": {
+   "counts": [
+    12,
+    17,
+    13,
+    15,
+    16,
+    16,
+    17,
+    17,
+    14,
+    15,
+    16,
+    12
+   ],
+   "warnings": []
+  },
+  "EE": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "EG": {
+   "counts": [
+    20,
+    21,
+    19,
+    18,
+    20,
+    19,
+    21,
+    20,
+    21,
+    20,
+    19,
+    19
+   ],
+   "warnings": []
+  },
+  "EH": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    10,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "ER": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14,
+    16,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "ES": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "ES/AN": {
+   "counts": [
+    14,
+    14,
+    12,
+    12,
+    14,
+    13,
+    13,
+    14,
+    13,
+    12,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/AR": {
+   "counts": [
+    14,
+    13,
+    13,
+    12,
+    14,
+    13,
+    13,
+    14,
+    14,
+    12,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/AS": {
+   "counts": [
+    14,
+    13,
+    12,
+    12,
+    15,
+    13,
+    13,
+    14,
+    13,
+    12,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/Barcelona": {
+   "counts": [
+    16,
+    16,
+    17,
+    16,
+    16,
+    16,
+    16,
+    16,
+    17,
+    16,
+    16,
+    16
+   ],
+   "warnings": []
+  },
+  "ES/CB": {
+   "counts": [
+    14,
+    13,
+    13,
+    13,
+    15,
+    13,
+    13,
+    14,
+    13,
+    13,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/CE": {
+   "counts": [
+    16,
+    17,
+    16,
+    16,
+    17,
+    16,
+    17,
+    17,
+    16,
+    16,
+    17,
+    16
+   ],
+   "warnings": []
+  },
+  "ES/CL": {
+   "counts": [
+    14,
+    13,
+    13,
+    12,
+    14,
+    13,
+    13,
+    14,
+    14,
+    12,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/CM": {
+   "counts": [
+    15,
+    13,
+    13,
+    12,
+    13,
+    13,
+    13,
+    14,
+    13,
+    13,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/CN": {
+   "counts": [
+    13,
+    14,
+    12,
+    12,
+    13,
+    12,
+    14,
+    13,
+    12,
+    12,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "ES/CT": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    15,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/EX": {
+   "counts": [
+    14,
+    12,
+    12,
+    12,
+    15,
+    13,
+    12,
+    14,
+    12,
+    12,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/GA": {
+   "counts": [
+    15,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "ES/IB": {
+   "counts": [
+    15,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    14,
+    13,
+    13,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/MC": {
+   "counts": [
+    14,
+    13,
+    13,
+    13,
+    16,
+    13,
+    13,
+    15,
+    14,
+    13,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/MD": {
+   "counts": [
+    14,
+    14,
+    12,
+    12,
+    13,
+    12,
+    14,
+    14,
+    14,
+    12,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/ML": {
+   "counts": [
+    16,
+    15,
+    16,
+    15,
+    18,
+    15,
+    15,
+    17,
+    16,
+    15,
+    16,
+    16
+   ],
+   "warnings": []
+  },
+  "ES/NC": {
+   "counts": [
+    15,
+    13,
+    14,
+    13,
+    14,
+    13,
+    13,
+    14,
+    14,
+    13,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/PV": {
+   "counts": [
+    14,
+    14,
+    13,
+    13,
+    14,
+    13,
+    14,
+    13,
+    13,
+    13,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/RI": {
+   "counts": [
+    14,
+    13,
+    13,
+    13,
+    14,
+    13,
+    13,
+    14,
+    13,
+    13,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "ES/VC": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    15,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "ET": {
+   "counts": [
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    13,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "FI": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/01": {
+   "counts": [
+    16,
+    16,
+    16,
+    16,
+    15,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "warnings": []
+  },
+  "FI/02": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/03": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/04": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/05": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/06": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/07": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/08": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/09": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/10": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/11": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/12": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/13": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/14": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/15": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/16": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/17": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/18": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FI/19": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FJ": {
+   "counts": [
+    14,
+    14,
+    12,
+    11,
+    13,
+    11,
+    14,
+    14,
+    12,
+    12,
+    10,
+    11
+   ],
+   "warnings": []
+  },
+  "FK": {
+   "counts": [
+    12,
+    11,
+    9,
+    8,
+    8,
+    10,
+    11,
+    10,
+    9,
+    8,
+    10,
+    12
+   ],
+   "warnings": []
+  },
+  "FM": {
+   "counts": [
+    10,
+    11,
+    9,
+    11,
+    11,
+    10,
+    11,
+    9,
+    10,
+    11,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "FO": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "FR": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "FR/57": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "FR/6AE": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "FR/971": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "FR/972": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    12,
+    13,
+    13,
+    13,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "FR/973": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "FR/974": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "FR/976": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "FR/BL": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "FR/MF": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "FR/NC": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "FR/PF": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "FR/PM": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "FR/TF": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "FR/WF": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "FR/Zone A": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "FR/Zone B": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "FR/Zone C": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "GA": {
+   "counts": [
+    16,
+    15,
+    15,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "warnings": []
+  },
+  "GB": {
+   "counts": [
+    7,
+    8,
+    7,
+    6,
+    6,
+    6,
+    8,
+    8,
+    7,
+    6,
+    6,
+    7
+   ],
+   "warnings": []
+  },
+  "GB/ENG": {
+   "counts": [
+    9,
+    10,
+    9,
+    8,
+    8,
+    8,
+    10,
+    10,
+    9,
+    8,
+    8,
+    9
+   ],
+   "warnings": []
+  },
+  "GB/NIR": {
+   "counts": [
+    12,
+    12,
+    11,
+    11,
+    11,
+    11,
+    12,
+    12,
+    11,
+    11,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "GB/SCT": {
+   "counts": [
+    11,
+    12,
+    11,
+    9,
+    10,
+    10,
+    11,
+    12,
+    10,
+    9,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "GB/WLS": {
+   "counts": [
+    9,
+    10,
+    9,
+    8,
+    8,
+    8,
+    10,
+    10,
+    9,
+    8,
+    8,
+    9
+   ],
+   "warnings": []
+  },
+  "GD": {
+   "counts": [
+    15,
+    17,
+    14,
+    14,
+    14,
+    15,
+    16,
+    15,
+    15,
+    14,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "GE": {
+   "counts": [
+    18,
+    18,
+    18,
+    17,
+    18,
+    18,
+    18,
+    18,
+    17,
+    18,
+    18,
+    18
+   ],
+   "warnings": []
+  },
+  "GF": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "GG": {
+   "counts": [
+    10,
+    11,
+    10,
+    9,
+    9,
+    9,
+    11,
+    11,
+    10,
+    9,
+    9,
+    10
+   ],
+   "warnings": []
+  },
+  "GH": {
+   "counts": [
+    16,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    16,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "GI": {
+   "counts": [
+    13,
+    15,
+    14,
+    13,
+    13,
+    12,
+    15,
+    16,
+    14,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "GL": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "GM": {
+   "counts": [
+    20,
+    21,
+    22,
+    20,
+    21,
+    19,
+    23,
+    22,
+    20,
+    19,
+    20,
+    19
+   ],
+   "warnings": []
+  },
+  "GN": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    13,
+    15,
+    13,
+    12,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "GP": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "GQ": {
+   "counts": [
+    14,
+    17,
+    14,
+    14,
+    16,
+    15,
+    17,
+    17,
+    14,
+    14,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "GR": {
+   "counts": [
+    12,
+    13,
+    12,
+    12,
+    12,
+    12,
+    13,
+    13,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "GS": {
+   "counts": [
+    13,
+    14,
+    11,
+    10,
+    9,
+    10,
+    14,
+    12,
+    11,
+    10,
+    10,
+    13
+   ],
+   "warnings": []
+  },
+  "GT": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "GU": {
+   "counts": [
+    16,
+    19,
+    16,
+    16,
+    15,
+    15,
+    19,
+    17,
+    17,
+    16,
+    15,
+    16
+   ],
+   "warnings": []
+  },
+  "GW": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    12,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "GY": {
+   "counts": [
+    17,
+    19,
+    16,
+    15,
+    18,
+    16,
+    18,
+    18,
+    17,
+    15,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "HK": {
+   "counts": [
+    18,
+    15,
+    18,
+    18,
+    17,
+    17,
+    19,
+    19,
+    19,
+    19,
+    17,
+    16
+   ],
+   "warnings": []
+  },
+  "HN": {
+   "counts": [
+    11,
+    11,
+    10,
+    11,
+    11,
+    11,
+    11,
+    10,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "HR": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "HT": {
+   "counts": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "warnings": []
+  },
+  "HU": {
+   "counts": [
+    16,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "ID": {
+   "counts": [
+    17,
+    18,
+    17,
+    17,
+    17,
+    17,
+    17,
+    19,
+    16,
+    17,
+    17,
+    17
+   ],
+   "warnings": []
+  },
+  "IE": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "IL": {
+   "counts": [
+    9,
+    9,
+    10,
+    10,
+    9,
+    10,
+    10,
+    9,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "IM": {
+   "counts": [
+    12,
+    12,
+    11,
+    10,
+    10,
+    11,
+    12,
+    12,
+    11,
+    10,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "IN": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    19,
+    20,
+    19,
+    19,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/AN": {
+   "counts": [
+    18,
+    19,
+    19,
+    19,
+    19,
+    20,
+    20,
+    21,
+    20,
+    20,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/AP": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    19,
+    20,
+    19,
+    19,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/AR": {
+   "counts": [
+    22,
+    21,
+    21,
+    22,
+    22,
+    22,
+    22,
+    22,
+    23,
+    23,
+    12,
+    13
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/AS": {
+   "counts": [
+    25,
+    26,
+    27,
+    27,
+    26,
+    28,
+    27,
+    28,
+    28,
+    26,
+    18,
+    18
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/BR": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    19,
+    20,
+    19,
+    19,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/CG": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    19,
+    20,
+    19,
+    19,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/CH": {
+   "counts": [
+    19,
+    20,
+    20,
+    20,
+    21,
+    20,
+    21,
+    22,
+    21,
+    21,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/DH": {
+   "counts": [
+    24,
+    24,
+    25,
+    24,
+    25,
+    26,
+    25,
+    27,
+    26,
+    26,
+    11,
+    11
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/DL": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    19,
+    20,
+    19,
+    19,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/GA": {
+   "counts": [
+    23,
+    23,
+    23,
+    22,
+    23,
+    24,
+    24,
+    25,
+    24,
+    24,
+    12,
+    12
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/GJ": {
+   "counts": [
+    26,
+    25,
+    27,
+    26,
+    27,
+    28,
+    26,
+    28,
+    27,
+    27,
+    12,
+    12
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/HP": {
+   "counts": [
+    25,
+    24,
+    25,
+    25,
+    25,
+    25,
+    26,
+    26,
+    26,
+    26,
+    12,
+    12
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/HR": {
+   "counts": [
+    30,
+    29,
+    31,
+    30,
+    30,
+    31,
+    31,
+    32,
+    31,
+    29,
+    14,
+    14
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/JH": {
+   "counts": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    21,
+    21,
+    22,
+    21,
+    21,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/JK": {
+   "counts": [
+    23,
+    25,
+    25,
+    24,
+    23,
+    25,
+    25,
+    24,
+    24,
+    24,
+    14,
+    14
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/KA": {
+   "counts": [
+    22,
+    23,
+    23,
+    22,
+    23,
+    24,
+    23,
+    25,
+    24,
+    24,
+    12,
+    12
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/KL": {
+   "counts": [
+    29,
+    31,
+    30,
+    30,
+    31,
+    32,
+    30,
+    30,
+    30,
+    31,
+    16,
+    16
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/LA": {
+   "counts": [
+    18,
+    19,
+    19,
+    19,
+    19,
+    20,
+    20,
+    21,
+    20,
+    19,
+    11,
+    11
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/LD": {
+   "counts": [
+    20,
+    21,
+    21,
+    21,
+    21,
+    22,
+    21,
+    23,
+    22,
+    22,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/MH": {
+   "counts": [
+    22,
+    23,
+    24,
+    23,
+    24,
+    25,
+    25,
+    26,
+    25,
+    24,
+    13,
+    13
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/ML": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    19,
+    20,
+    19,
+    19,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/MN": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    19,
+    20,
+    19,
+    19,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/MP": {
+   "counts": [
+    21,
+    21,
+    21,
+    21,
+    20,
+    22,
+    22,
+    23,
+    22,
+    22,
+    11,
+    11
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/MZ": {
+   "counts": [
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    30,
+    30,
+    30,
+    30,
+    21,
+    21
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/NL": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    19,
+    20,
+    19,
+    19,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/OD": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    19,
+    20,
+    19,
+    19,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/PB": {
+   "counts": [
+    29,
+    30,
+    32,
+    31,
+    32,
+    31,
+    32,
+    33,
+    32,
+    30,
+    16,
+    16
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/PY": {
+   "counts": [
+    27,
+    28,
+    28,
+    28,
+    28,
+    30,
+    28,
+    28,
+    29,
+    29,
+    13,
+    13
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/RJ": {
+   "counts": [
+    30,
+    30,
+    30,
+    29,
+    30,
+    30,
+    29,
+    30,
+    31,
+    29,
+    12,
+    13
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/SK": {
+   "counts": [
+    27,
+    27,
+    26,
+    27,
+    27,
+    28,
+    27,
+    28,
+    27,
+    27,
+    15,
+    14
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/TN": {
+   "counts": [
+    23,
+    24,
+    24,
+    24,
+    24,
+    25,
+    24,
+    25,
+    25,
+    25,
+    11,
+    11
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/TR": {
+   "counts": [
+    26,
+    25,
+    25,
+    26,
+    26,
+    27,
+    26,
+    26,
+    27,
+    27,
+    13,
+    13
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/TS": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    19,
+    20,
+    19,
+    19,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/UK": {
+   "counts": [
+    24,
+    25,
+    25,
+    24,
+    25,
+    26,
+    25,
+    27,
+    26,
+    25,
+    12,
+    12
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/UP": {
+   "counts": [
+    21,
+    21,
+    21,
+    21,
+    21,
+    22,
+    22,
+    23,
+    22,
+    22,
+    10,
+    10
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IN/WB": {
+   "counts": [
+    28,
+    30,
+    27,
+    30,
+    30,
+    31,
+    30,
+    29,
+    31,
+    30,
+    15,
+    15
+   ],
+   "warnings": [
+    "Requested Holidays are available only from 2001 to 2035."
+   ]
+  },
+  "IQ": {
+   "counts": [
+    15,
+    16,
+    16,
+    16,
+    16,
+    16,
+    15,
+    19,
+    15,
+    16,
+    16,
+    16
+   ],
+   "warnings": []
+  },
+  "IR": {
+   "counts": [
+    32,
+    28,
+    24,
+    28,
+    28,
+    27,
+    26,
+    28,
+    27,
+    26,
+    27,
+    27
+   ],
+   "warnings": []
+  },
+  "IS": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "IT": {
+   "counts": [
+    13,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    13
+   ],
+   "warnings": []
+  },
+  "IT/AG": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/AL": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/AN": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/AO": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/AP": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/AQ": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/AR": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/AT": {
+   "counts": [
+    14,
+    15,
+    15,
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/AV": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/Andria": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/BA": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/BG": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/BI": {
+   "counts": [
+    13,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    13
+   ],
+   "warnings": []
+  },
+  "IT/BL": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/BN": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/BO": {
+   "counts": [
+    13,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    13
+   ],
+   "warnings": []
+  },
+  "IT/BR": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/BS": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/BT": {
+   "counts": [
+    16,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    16
+   ],
+   "warnings": []
+  },
+  "IT/BZ": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    14,
+    15,
+    15,
+    15,
+    15,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/Barletta": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/CA": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/CB": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/CE": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/CH": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/CL": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/CN": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/CO": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/CR": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/CS": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/CT": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/CZ": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/Cesena": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/EN": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/FC": {
+   "counts": [
+    15,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    15
+   ],
+   "warnings": []
+  },
+  "IT/FE": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/FG": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/FI": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/FM": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/FR": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/Forli": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/GE": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/GO": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/GR": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/IM": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/IS": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/KR": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/LC": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/LE": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/LI": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/LO": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/LT": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/LU": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/MB": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/MC": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/ME": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/MI": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/MN": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/MO": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/MS": {
+   "counts": [
+    13,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    13
+   ],
+   "warnings": []
+  },
+  "IT/MT": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/NA": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/NO": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/NU": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/OR": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/PA": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/PC": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/PD": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/PE": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/PG": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/PI": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/PN": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/PO": {
+   "counts": [
+    13,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    13
+   ],
+   "warnings": []
+  },
+  "IT/PR": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/PT": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/PU": {
+   "counts": [
+    15,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    15
+   ],
+   "warnings": []
+  },
+  "IT/PV": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/PZ": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/Pesaro": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/RA": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/RC": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/RE": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/RG": {
+   "counts": [
+    15,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    15
+   ],
+   "warnings": []
+  },
+  "IT/RI": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/RM": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/RN": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/RO": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/SA": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/SI": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/SO": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/SP": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/SR": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/SS": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/SU": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/SV": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/TA": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/TE": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/TN": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/TO": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/TP": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/TR": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/TS": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/TV": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/Trani": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/UD": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/Urbino": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/VA": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/VB": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/VC": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/VE": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/VI": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/VR": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/VT": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "IT/VV": {
+   "counts": [
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "JE": {
+   "counts": [
+    10,
+    11,
+    10,
+    9,
+    9,
+    9,
+    11,
+    11,
+    10,
+    9,
+    9,
+    10
+   ],
+   "warnings": []
+  },
+  "JM": {
+   "counts": [
+    11,
+    12,
+    11,
+    10,
+    10,
+    10,
+    12,
+    11,
+    12,
+    10,
+    10,
+    11
+   ],
+   "warnings": []
+  },
+  "JO": {
+   "counts": [
+    14,
+    14,
+    13,
+    14,
+    14,
+    14,
+    14,
+    16,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "JP": {
+   "counts": [
+    18,
+    17,
+    16,
+    19,
+    19,
+    19,
+    17,
+    17,
+    17,
+    19,
+    18,
+    18
+   ],
+   "warnings": []
+  },
+  "KE": {
+   "counts": [
+    11,
+    14,
+    11,
+    11,
+    12,
+    12,
+    14,
+    15,
+    11,
+    11,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "KG": {
+   "counts": [
+    21,
+    21,
+    20,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21
+   ],
+   "warnings": []
+  },
+  "KH": {
+   "counts": [
+    21,
+    22,
+    22,
+    21,
+    21,
+    21,
+    22,
+    21,
+    22,
+    22,
+    21,
+    22
+   ],
+   "warnings": []
+  },
+  "KI": {
+   "counts": [
+    17,
+    15,
+    17,
+    15,
+    12,
+    16,
+    15,
+    16,
+    17,
+    15,
+    16,
+    17
+   ],
+   "warnings": []
+  },
+  "KM": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    16,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "KN": {
+   "counts": [
+    12,
+    14,
+    13,
+    13,
+    12,
+    12,
+    14,
+    14,
+    13,
+    13,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "KP": {
+   "counts": [
+    21,
+    22,
+    22,
+    22,
+    21,
+    22,
+    22,
+    22,
+    22,
+    21,
+    22,
+    22
+   ],
+   "warnings": []
+  },
+  "KR": {
+   "counts": [
+    22,
+    24,
+    18,
+    20,
+    21,
+    18,
+    26,
+    22,
+    19,
+    20,
+    22,
+    21
+   ],
+   "warnings": []
+  },
+  "KW": {
+   "counts": [
+    16,
+    14,
+    12,
+    13,
+    13,
+    13,
+    13,
+    16,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "KY": {
+   "counts": [
+    13,
+    14,
+    13,
+    12,
+    12,
+    12,
+    14,
+    14,
+    13,
+    12,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "KZ": {
+   "counts": [
+    19,
+    19,
+    19,
+    16,
+    17,
+    21,
+    17,
+    19,
+    18,
+    16,
+    21,
+    21
+   ],
+   "warnings": []
+  },
+  "LA": {
+   "counts": [
+    8,
+    8,
+    11,
+    10,
+    8,
+    8,
+    8,
+    10,
+    11,
+    10,
+    8,
+    8
+   ],
+   "warnings": []
+  },
+  "LB": {
+   "counts": [
+    19,
+    19,
+    19,
+    19,
+    18,
+    19,
+    19,
+    21,
+    19,
+    19,
+    19,
+    19
+   ],
+   "warnings": []
+  },
+  "LC": {
+   "counts": [
+    15,
+    15,
+    14,
+    13,
+    13,
+    13,
+    16,
+    16,
+    14,
+    13,
+    13,
+    15
+   ],
+   "warnings": []
+  },
+  "LI": {
+   "counts": [
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17
+   ],
+   "warnings": []
+  },
+  "LK": {
+   "counts": [
+    25,
+    25,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "warnings": []
+  },
+  "LR": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "LS": {
+   "counts": [
+    11,
+    11,
+    10,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "LT": {
+   "counts": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    15,
+    16,
+    16,
+    16,
+    16
+   ],
+   "warnings": []
+  },
+  "LU": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "LV": {
+   "counts": [
+    17,
+    15,
+    16,
+    16,
+    16,
+    16,
+    15,
+    15,
+    16,
+    15,
+    16,
+    15
+   ],
+   "warnings": []
+  },
+  "LY": {
+   "counts": [
+    15,
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    17,
+    15,
+    14,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "MA": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    15,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "MC": {
+   "counts": [
+    13,
+    13,
+    13,
+    12,
+    13,
+    12,
+    13,
+    14,
+    14,
+    12,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "MD": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "ME": {
+   "counts": [
+    9,
+    10,
+    11,
+    9,
+    10,
+    10,
+    10,
+    13,
+    11,
+    9,
+    10,
+    9
+   ],
+   "warnings": []
+  },
+  "MF": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "MG": {
+   "counts": [
+    16,
+    15,
+    16,
+    16,
+    16,
+    16,
+    15,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "warnings": []
+  },
+  "MH": {
+   "counts": [
+    11,
+    14,
+    10,
+    11,
+    11,
+    11,
+    13,
+    12,
+    11,
+    12,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "MK": {
+   "counts": [
+    14,
+    11,
+    11,
+    12,
+    13,
+    11,
+    11,
+    15,
+    12,
+    12,
+    11,
+    15
+   ],
+   "warnings": []
+  },
+  "ML": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    13,
+    12,
+    11,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "MM": {
+   "counts": [
+    27,
+    30,
+    29,
+    28,
+    28,
+    28,
+    29,
+    29,
+    27,
+    29,
+    29,
+    28
+   ],
+   "warnings": []
+  },
+  "MN": {
+   "counts": [
+    16,
+    16,
+    16,
+    16,
+    15,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "warnings": []
+  },
+  "MO": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    9,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "MP": {
+   "counts": [
+    17,
+    19,
+    18,
+    19,
+    18,
+    15,
+    20,
+    17,
+    19,
+    18,
+    15,
+    16
+   ],
+   "warnings": []
+  },
+  "MQ": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    12,
+    13,
+    13,
+    13,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "MR": {
+   "counts": [
+    10,
+    10,
+    9,
+    10,
+    10,
+    10,
+    10,
+    12,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "MS": {
+   "counts": [
+    13,
+    14,
+    13,
+    14,
+    13,
+    12,
+    14,
+    14,
+    14,
+    14,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "MT": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "MU": {
+   "counts": [
+    16,
+    15,
+    18,
+    16,
+    17,
+    16,
+    17,
+    20,
+    17,
+    16,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "MV": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    19,
+    18,
+    18,
+    21,
+    18,
+    18,
+    18,
+    18
+   ],
+   "warnings": []
+  },
+  "MW": {
+   "counts": [
+    12,
+    14,
+    15,
+    12,
+    13,
+    12,
+    14,
+    17,
+    15,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "MX": {
+   "counts": [
+    7,
+    7,
+    7,
+    7,
+    8,
+    7,
+    7,
+    7,
+    7,
+    7,
+    8,
+    7
+   ],
+   "warnings": []
+  },
+  "MY": {
+   "counts": [
+    16,
+    15,
+    14,
+    15,
+    14,
+    15,
+    14,
+    17,
+    14,
+    16,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "MZ": {
+   "counts": [
+    10,
+    9,
+    10,
+    9,
+    11,
+    10,
+    9,
+    12,
+    11,
+    9,
+    11,
+    10
+   ],
+   "warnings": []
+  },
+  "NA": {
+   "counts": [
+    13,
+    15,
+    13,
+    14,
+    13,
+    15,
+    15,
+    14,
+    15,
+    14,
+    15,
+    13
+   ],
+   "warnings": []
+  },
+  "NC": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NE": {
+   "counts": [
+    15,
+    15,
+    13,
+    14,
+    15,
+    15,
+    17,
+    19,
+    15,
+    16,
+    15,
+    16
+   ],
+   "warnings": []
+  },
+  "NF": {
+   "counts": [
+    13,
+    14,
+    13,
+    12,
+    14,
+    14,
+    14,
+    15,
+    13,
+    12,
+    14,
+    13
+   ],
+   "warnings": []
+  },
+  "NG": {
+   "counts": [
+    14,
+    19,
+    18,
+    13,
+    15,
+    16,
+    17,
+    22,
+    15,
+    15,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "NI": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "NL": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    11,
+    11,
+    10,
+    10,
+    10,
+    11,
+    11,
+    10
+   ],
+   "warnings": []
+  },
+  "NL/Midden": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    11,
+    11,
+    10,
+    10,
+    10,
+    11,
+    11,
+    10
+   ],
+   "warnings": []
+  },
+  "NL/Noord": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    11,
+    11,
+    10,
+    10,
+    10,
+    11,
+    11,
+    10
+   ],
+   "warnings": []
+  },
+  "NL/Zuid": {
+   "counts": [
+    10,
+    10,
+    10,
+    10,
+    11,
+    11,
+    10,
+    10,
+    10,
+    11,
+    11,
+    10
+   ],
+   "warnings": []
+  },
+  "NO": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/03": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/11": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/15": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/18": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/21": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/22": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/31": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/32": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/33": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/34": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/39": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/40": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/42": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/46": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/50": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/55": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NO/56": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "NP": {
+   "counts": [
+    32,
+    32,
+    31,
+    33,
+    32,
+    31,
+    31,
+    30,
+    28,
+    26,
+    6,
+    6
+   ],
+   "warnings": []
+  },
+  "NR": {
+   "counts": [
+    19,
+    18,
+    17,
+    16,
+    15,
+    18,
+    19,
+    17,
+    17,
+    16,
+    17,
+    19
+   ],
+   "warnings": []
+  },
+  "NU": {
+   "counts": [
+    13,
+    15,
+    13,
+    11,
+    13,
+    12,
+    14,
+    14,
+    12,
+    11,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "NZ": {
+   "counts": [
+    13,
+    16,
+    14,
+    11,
+    11,
+    11,
+    14,
+    15,
+    12,
+    11,
+    11,
+    13
+   ],
+   "warnings": []
+  },
+  "NZ/AUK": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/BOP": {
+   "counts": [
+    13,
+    16,
+    14,
+    11,
+    11,
+    11,
+    14,
+    15,
+    12,
+    11,
+    11,
+    13
+   ],
+   "warnings": []
+  },
+  "NZ/CAN": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/CIT": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/GIS": {
+   "counts": [
+    13,
+    16,
+    14,
+    11,
+    11,
+    11,
+    14,
+    15,
+    12,
+    11,
+    11,
+    13
+   ],
+   "warnings": []
+  },
+  "NZ/HKB": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/MBH": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/MWT": {
+   "counts": [
+    13,
+    16,
+    14,
+    11,
+    11,
+    11,
+    14,
+    15,
+    12,
+    11,
+    11,
+    13
+   ],
+   "warnings": []
+  },
+  "NZ/NSN": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/NTL": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/OTA": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/STL": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/South Canterbury": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/TAS": {
+   "counts": [
+    13,
+    16,
+    14,
+    11,
+    11,
+    11,
+    14,
+    15,
+    12,
+    11,
+    11,
+    13
+   ],
+   "warnings": []
+  },
+  "NZ/TKI": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/WGN": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "NZ/WKO": {
+   "counts": [
+    13,
+    16,
+    14,
+    11,
+    11,
+    11,
+    14,
+    15,
+    12,
+    11,
+    11,
+    13
+   ],
+   "warnings": []
+  },
+  "NZ/WTC": {
+   "counts": [
+    14,
+    17,
+    15,
+    12,
+    12,
+    12,
+    15,
+    16,
+    13,
+    12,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "OM": {
+   "counts": [
+    15,
+    15,
+    15,
+    14,
+    15,
+    15,
+    15,
+    21,
+    15,
+    15,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "PA": {
+   "counts": [
+    13,
+    13,
+    14,
+    12,
+    15,
+    12,
+    13,
+    15,
+    14,
+    12,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "PE": {
+   "counts": [
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17
+   ],
+   "warnings": []
+  },
+  "PF": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PG": {
+   "counts": [
+    12,
+    13,
+    13,
+    14,
+    12,
+    12,
+    13,
+    13,
+    14,
+    14,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "PH": {
+   "counts": [
+    20,
+    20,
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    18,
+    18,
+    18,
+    18
+   ],
+   "warnings": []
+  },
+  "PK": {
+   "counts": [
+    14,
+    16,
+    16,
+    16,
+    15,
+    16,
+    15,
+    18,
+    16,
+    16,
+    16,
+    15
+   ],
+   "warnings": []
+  },
+  "PL": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/02": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/04": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/06": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/08": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/10": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/12": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/14": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/16": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/18": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/20": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/22": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/24": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/26": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/28": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/30": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PL/32": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PM": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "PN": {
+   "counts": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "warnings": []
+  },
+  "PR": {
+   "counts": [
+    18,
+    21,
+    17,
+    17,
+    16,
+    16,
+    21,
+    18,
+    18,
+    17,
+    16,
+    18
+   ],
+   "warnings": []
+  },
+  "PS": {
+   "counts": [
+    18,
+    18,
+    17,
+    18,
+    18,
+    17,
+    18,
+    20,
+    17,
+    18,
+    18,
+    17
+   ],
+   "warnings": []
+  },
+  "PT": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "PT/01": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/02": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/03": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/04": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/05": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    13,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/06": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/07": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/08": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/09": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/10": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/11": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/12": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/13": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/14": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/15": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/16": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/17": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/18": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/20": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    13,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "PT/30": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "PW": {
+   "counts": [
+    13,
+    14,
+    14,
+    12,
+    13,
+    13,
+    15,
+    14,
+    14,
+    12,
+    14,
+    13
+   ],
+   "warnings": []
+  },
+  "PY": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "QA": {
+   "counts": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    11,
+    8,
+    8,
+    8,
+    8
+   ],
+   "warnings": []
+  },
+  "RE": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "RO": {
+   "counts": [
+    16,
+    17,
+    17,
+    17,
+    17,
+    16,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17
+   ],
+   "warnings": []
+  },
+  "RS": {
+   "counts": [
+    13,
+    11,
+    13,
+    13,
+    12,
+    13,
+    12,
+    14,
+    13,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "RU": {
+   "counts": [
+    18,
+    20,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "RW": {
+   "counts": [
+    19,
+    21,
+    18,
+    16,
+    16,
+    16,
+    20,
+    19,
+    16,
+    18,
+    15,
+    20
+   ],
+   "warnings": []
+  },
+  "SA": {
+   "counts": [
+    13,
+    12,
+    14,
+    12,
+    13,
+    14,
+    11,
+    19,
+    12,
+    13,
+    14,
+    10
+   ],
+   "warnings": []
+  },
+  "SB": {
+   "counts": [
+    10,
+    12,
+    9,
+    10,
+    10,
+    9,
+    12,
+    10,
+    10,
+    10,
+    9,
+    10
+   ],
+   "warnings": []
+  },
+  "SC": {
+   "counts": [
+    14,
+    14,
+    15,
+    13,
+    14,
+    14,
+    14,
+    16,
+    14,
+    13,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "SD": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    18,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "SE": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "SG": {
+   "counts": [
+    14,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    14,
+    13,
+    11,
+    11,
+    13
+   ],
+   "warnings": []
+  },
+  "SH": {
+   "counts": [
+    6,
+    7,
+    5,
+    5,
+    5,
+    5,
+    7,
+    6,
+    5,
+    5,
+    5,
+    6
+   ],
+   "warnings": []
+  },
+  "SI": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "SJ": {
+   "counts": [
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    11,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "SK": {
+   "counts": [
+    11,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "SK/BC": {
+   "counts": [
+    11,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "SK/BL": {
+   "counts": [
+    11,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "SK/KI": {
+   "counts": [
+    11,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "SK/NI": {
+   "counts": [
+    11,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "SK/PV": {
+   "counts": [
+    11,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "SK/TA": {
+   "counts": [
+    11,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "SK/TC": {
+   "counts": [
+    11,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "SK/ZI": {
+   "counts": [
+    11,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "SL": {
+   "counts": [
+    14,
+    17,
+    14,
+    13,
+    15,
+    14,
+    16,
+    17,
+    14,
+    14,
+    14,
+    15
+   ],
+   "warnings": []
+  },
+  "SM": {
+   "counts": [
+    18,
+    18,
+    18,
+    17,
+    18,
+    18,
+    18,
+    18,
+    18,
+    17,
+    18,
+    18
+   ],
+   "warnings": []
+  },
+  "SN": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    16,
+    14,
+    15,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "SO": {
+   "counts": [
+    10,
+    11,
+    10,
+    10,
+    10,
+    10,
+    10,
+    11,
+    10,
+    10,
+    10,
+    10
+   ],
+   "warnings": []
+  },
+  "SR": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    16,
+    15,
+    15,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "SS": {
+   "counts": [
+    15,
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    16,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "ST": {
+   "counts": [
+    12,
+    12,
+    10,
+    11,
+    11,
+    13,
+    13,
+    11,
+    11,
+    11,
+    13,
+    12
+   ],
+   "warnings": []
+  },
+  "SV": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "SX": {
+   "counts": [
+    14,
+    14,
+    15,
+    15,
+    14,
+    15,
+    14,
+    15,
+    15,
+    15,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "SY": {
+   "counts": [
+    20,
+    21,
+    19,
+    21,
+    21,
+    20,
+    20,
+    22,
+    19,
+    21,
+    21,
+    20
+   ],
+   "warnings": []
+  },
+  "SZ": {
+   "counts": [
+    13,
+    13,
+    11,
+    12,
+    10,
+    11,
+    13,
+    13,
+    12,
+    12,
+    11,
+    13
+   ],
+   "warnings": []
+  },
+  "TC": {
+   "counts": [
+    15,
+    16,
+    14,
+    13,
+    13,
+    13,
+    16,
+    15,
+    14,
+    13,
+    13,
+    15
+   ],
+   "warnings": []
+  },
+  "TD": {
+   "counts": [
+    13,
+    13,
+    12,
+    12,
+    14,
+    12,
+    13,
+    14,
+    13,
+    11,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "TF": {
+   "counts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "warnings": []
+  },
+  "TG": {
+   "counts": [
+    13,
+    13,
+    13,
+    13,
+    14,
+    13,
+    13,
+    14,
+    13,
+    12,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "TH": {
+   "counts": [
+    24,
+    25,
+    25,
+    27,
+    27,
+    24,
+    24,
+    24,
+    28,
+    27,
+    24,
+    21
+   ],
+   "warnings": []
+  },
+  "TJ": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    11,
+    13,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "TK": {
+   "counts": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "warnings": []
+  },
+  "TL": {
+   "counts": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    19,
+    18,
+    18,
+    18,
+    18
+   ],
+   "warnings": []
+  },
+  "TM": {
+   "counts": [
+    14,
+    13,
+    10,
+    10,
+    11,
+    11,
+    11,
+    12,
+    10,
+    11,
+    11,
+    14
+   ],
+   "warnings": []
+  },
+  "TN": {
+   "counts": [
+    16,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    20,
+    17,
+    17,
+    17,
+    17
+   ],
+   "warnings": []
+  },
+  "TO": {
+   "counts": [
+    14,
+    15,
+    14,
+    13,
+    13,
+    14,
+    15,
+    14,
+    14,
+    13,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "TR": {
+   "counts": [
+    14,
+    13,
+    14,
+    14,
+    14,
+    14,
+    14,
+    17,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "TT": {
+   "counts": [
+    15,
+    17,
+    15,
+    14,
+    14,
+    16,
+    17,
+    18,
+    16,
+    14,
+    16,
+    15
+   ],
+   "warnings": []
+  },
+  "TV": {
+   "counts": [
+    12,
+    14,
+    13,
+    11,
+    11,
+    11,
+    14,
+    15,
+    13,
+    11,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "TW": {
+   "counts": [
+    22,
+    24,
+    17,
+    19,
+    19,
+    20,
+    24,
+    20,
+    19,
+    19,
+    21,
+    22
+   ],
+   "warnings": []
+  },
+  "TZ": {
+   "counts": [
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    18,
+    16,
+    17,
+    17,
+    17
+   ],
+   "warnings": []
+  },
+  "UG": {
+   "counts": [
+    16,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    15,
+    14,
+    14,
+    14,
+    13
+   ],
+   "warnings": []
+  },
+  "UM": {
+   "counts": [
+    11,
+    14,
+    11,
+    11,
+    10,
+    10,
+    14,
+    12,
+    12,
+    11,
+    10,
+    11
+   ],
+   "warnings": []
+  },
+  "US": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/AK": {
+   "counts": [
+    15,
+    17,
+    14,
+    14,
+    13,
+    14,
+    17,
+    15,
+    15,
+    14,
+    14,
+    15
+   ],
+   "warnings": []
+  },
+  "US/AL": {
+   "counts": [
+    14,
+    17,
+    14,
+    14,
+    13,
+    13,
+    17,
+    15,
+    15,
+    14,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "US/AR": {
+   "counts": [
+    11,
+    14,
+    11,
+    11,
+    10,
+    10,
+    14,
+    12,
+    12,
+    11,
+    10,
+    11
+   ],
+   "warnings": []
+  },
+  "US/AS": {
+   "counts": [
+    15,
+    19,
+    16,
+    15,
+    14,
+    14,
+    19,
+    18,
+    17,
+    15,
+    14,
+    15
+   ],
+   "warnings": []
+  },
+  "US/AZ": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/CA": {
+   "counts": [
+    15,
+    17,
+    15,
+    15,
+    15,
+    14,
+    18,
+    16,
+    15,
+    15,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "US/CO": {
+   "counts": [
+    13,
+    16,
+    13,
+    13,
+    12,
+    12,
+    16,
+    14,
+    14,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "US/CT": {
+   "counts": [
+    14,
+    17,
+    15,
+    14,
+    13,
+    13,
+    17,
+    16,
+    16,
+    14,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "US/DC": {
+   "counts": [
+    13,
+    16,
+    14,
+    14,
+    12,
+    12,
+    16,
+    16,
+    15,
+    13,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "US/DE": {
+   "counts": [
+    13,
+    15,
+    13,
+    12,
+    12,
+    11,
+    16,
+    13,
+    14,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "US/FL": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/GA": {
+   "counts": [
+    14,
+    17,
+    14,
+    14,
+    13,
+    13,
+    17,
+    15,
+    15,
+    14,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "US/GU": {
+   "counts": [
+    16,
+    19,
+    16,
+    16,
+    15,
+    15,
+    19,
+    17,
+    17,
+    16,
+    15,
+    16
+   ],
+   "warnings": []
+  },
+  "US/HI": {
+   "counts": [
+    15,
+    17,
+    17,
+    14,
+    14,
+    13,
+    18,
+    17,
+    18,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "US/IA": {
+   "counts": [
+    12,
+    15,
+    13,
+    12,
+    11,
+    11,
+    15,
+    14,
+    14,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/ID": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/IL": {
+   "counts": [
+    15,
+    17,
+    16,
+    14,
+    14,
+    13,
+    18,
+    16,
+    17,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "US/IN": {
+   "counts": [
+    16,
+    19,
+    16,
+    16,
+    15,
+    15,
+    19,
+    17,
+    17,
+    16,
+    15,
+    16
+   ],
+   "warnings": []
+  },
+  "US/KS": {
+   "counts": [
+    12,
+    15,
+    13,
+    12,
+    11,
+    11,
+    15,
+    14,
+    14,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/KY": {
+   "counts": [
+    13,
+    15,
+    13,
+    13,
+    12,
+    12,
+    15,
+    15,
+    14,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "US/LA": {
+   "counts": [
+    14,
+    16,
+    14,
+    13,
+    13,
+    12,
+    17,
+    14,
+    15,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "US/MA": {
+   "counts": [
+    12,
+    13,
+    12,
+    13,
+    12,
+    12,
+    13,
+    14,
+    13,
+    13,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "US/MD": {
+   "counts": [
+    13,
+    16,
+    13,
+    14,
+    12,
+    12,
+    16,
+    15,
+    14,
+    13,
+    12,
+    14
+   ],
+   "warnings": []
+  },
+  "US/ME": {
+   "counts": [
+    13,
+    16,
+    13,
+    13,
+    12,
+    12,
+    16,
+    14,
+    14,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "US/MI": {
+   "counts": [
+    15,
+    16,
+    16,
+    14,
+    14,
+    13,
+    17,
+    17,
+    17,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "US/MN": {
+   "counts": [
+    11,
+    14,
+    11,
+    11,
+    10,
+    10,
+    14,
+    12,
+    12,
+    11,
+    10,
+    11
+   ],
+   "warnings": []
+  },
+  "US/MO": {
+   "counts": [
+    13,
+    17,
+    13,
+    13,
+    12,
+    12,
+    17,
+    15,
+    14,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "US/MP": {
+   "counts": [
+    17,
+    19,
+    18,
+    19,
+    18,
+    15,
+    20,
+    17,
+    19,
+    18,
+    15,
+    16
+   ],
+   "warnings": []
+  },
+  "US/MS": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/MT": {
+   "counts": [
+    13,
+    15,
+    13,
+    12,
+    12,
+    11,
+    16,
+    13,
+    14,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "US/NC": {
+   "counts": [
+    16,
+    19,
+    16,
+    15,
+    14,
+    14,
+    19,
+    17,
+    17,
+    15,
+    14,
+    16
+   ],
+   "warnings": []
+  },
+  "US/ND": {
+   "counts": [
+    11,
+    14,
+    11,
+    11,
+    10,
+    10,
+    14,
+    12,
+    12,
+    11,
+    10,
+    11
+   ],
+   "warnings": []
+  },
+  "US/NE": {
+   "counts": [
+    13,
+    16,
+    13,
+    13,
+    12,
+    12,
+    16,
+    14,
+    14,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "US/NH": {
+   "counts": [
+    13,
+    15,
+    13,
+    12,
+    12,
+    11,
+    16,
+    13,
+    14,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "US/NJ": {
+   "counts": [
+    15,
+    17,
+    16,
+    14,
+    14,
+    13,
+    18,
+    16,
+    17,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "US/NM": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/NV": {
+   "counts": [
+    13,
+    16,
+    13,
+    13,
+    12,
+    12,
+    16,
+    14,
+    14,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "US/NY": {
+   "counts": [
+    15,
+    17,
+    16,
+    15,
+    14,
+    14,
+    18,
+    17,
+    17,
+    15,
+    14,
+    15
+   ],
+   "warnings": []
+  },
+  "US/OH": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/OK": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/OR": {
+   "counts": [
+    11,
+    14,
+    11,
+    11,
+    10,
+    10,
+    14,
+    12,
+    12,
+    11,
+    10,
+    11
+   ],
+   "warnings": []
+  },
+  "US/PA": {
+   "counts": [
+    13,
+    16,
+    13,
+    13,
+    12,
+    12,
+    16,
+    14,
+    14,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "US/PR": {
+   "counts": [
+    18,
+    21,
+    17,
+    17,
+    16,
+    16,
+    21,
+    18,
+    18,
+    17,
+    16,
+    18
+   ],
+   "warnings": []
+  },
+  "US/RI": {
+   "counts": [
+    13,
+    16,
+    13,
+    13,
+    12,
+    12,
+    16,
+    14,
+    14,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "US/SC": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/SD": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/TN": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/TX": {
+   "counts": [
+    19,
+    23,
+    21,
+    20,
+    19,
+    19,
+    22,
+    21,
+    22,
+    20,
+    19,
+    19
+   ],
+   "warnings": []
+  },
+  "US/UM": {
+   "counts": [
+    11,
+    14,
+    11,
+    11,
+    10,
+    10,
+    14,
+    12,
+    12,
+    11,
+    10,
+    11
+   ],
+   "warnings": []
+  },
+  "US/UT": {
+   "counts": [
+    13,
+    17,
+    13,
+    13,
+    12,
+    12,
+    17,
+    15,
+    14,
+    13,
+    12,
+    13
+   ],
+   "warnings": []
+  },
+  "US/VA": {
+   "counts": [
+    14,
+    17,
+    14,
+    15,
+    13,
+    13,
+    17,
+    16,
+    15,
+    14,
+    13,
+    15
+   ],
+   "warnings": []
+  },
+  "US/VI": {
+   "counts": [
+    19,
+    23,
+    20,
+    20,
+    19,
+    19,
+    23,
+    20,
+    21,
+    20,
+    19,
+    19
+   ],
+   "warnings": []
+  },
+  "US/VT": {
+   "counts": [
+    14,
+    16,
+    13,
+    13,
+    12,
+    13,
+    16,
+    14,
+    14,
+    13,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "US/WA": {
+   "counts": [
+    12,
+    15,
+    12,
+    12,
+    11,
+    11,
+    15,
+    13,
+    13,
+    12,
+    11,
+    12
+   ],
+   "warnings": []
+  },
+  "US/WI": {
+   "counts": [
+    14,
+    15,
+    15,
+    14,
+    13,
+    13,
+    16,
+    17,
+    16,
+    14,
+    13,
+    14
+   ],
+   "warnings": []
+  },
+  "US/WV": {
+   "counts": [
+    15,
+    18,
+    15,
+    14,
+    14,
+    13,
+    19,
+    14,
+    16,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "US/WY": {
+   "counts": [
+    11,
+    14,
+    11,
+    11,
+    10,
+    10,
+    14,
+    12,
+    12,
+    11,
+    10,
+    11
+   ],
+   "warnings": []
+  },
+  "UY": {
+   "counts": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "warnings": []
+  },
+  "UZ": {
+   "counts": [
+    17,
+    12,
+    12,
+    11,
+    12,
+    10,
+    11,
+    13,
+    11,
+    13,
+    10,
+    13
+   ],
+   "warnings": []
+  },
+  "VA": {
+   "counts": [
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    29
+   ],
+   "warnings": []
+  },
+  "VC": {
+   "counts": [
+    13,
+    16,
+    13,
+    12,
+    14,
+    13,
+    16,
+    15,
+    14,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "VE": {
+   "counts": [
+    15,
+    15,
+    15,
+    15,
+    14,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "VG": {
+   "counts": [
+    15,
+    16,
+    15,
+    14,
+    14,
+    14,
+    16,
+    16,
+    15,
+    14,
+    14,
+    15
+   ],
+   "warnings": []
+  },
+  "VI": {
+   "counts": [
+    19,
+    23,
+    20,
+    20,
+    19,
+    19,
+    23,
+    20,
+    21,
+    20,
+    19,
+    19
+   ],
+   "warnings": []
+  },
+  "VN": {
+   "counts": [
+    15,
+    15,
+    16,
+    14,
+    15,
+    14,
+    14,
+    17,
+    17,
+    16,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "VU": {
+   "counts": [
+    15,
+    17,
+    16,
+    14,
+    14,
+    15,
+    16,
+    17,
+    17,
+    14,
+    15,
+    15
+   ],
+   "warnings": []
+  },
+  "WF": {
+   "counts": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "warnings": []
+  },
+  "WS": {
+   "counts": [
+    11,
+    12,
+    12,
+    11,
+    11,
+    12,
+    12,
+    13,
+    12,
+    11,
+    12,
+    11
+   ],
+   "warnings": []
+  },
+  "XK": {
+   "counts": [
+    15,
+    19,
+    16,
+    16,
+    16,
+    12,
+    17,
+    19,
+    13,
+    18,
+    15,
+    14
+   ],
+   "warnings": []
+  },
+  "YE": {
+   "counts": [
+    20,
+    15,
+    17,
+    18,
+    18,
+    18,
+    17,
+    24,
+    17,
+    16,
+    19,
+    17
+   ],
+   "warnings": []
+  },
+  "YT": {
+   "counts": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "warnings": []
+  },
+  "ZA": {
+   "counts": [
+    14,
+    14,
+    13,
+    13,
+    13,
+    13,
+    14,
+    13,
+    14,
+    13,
+    13,
+    13
+   ],
+   "warnings": []
+  },
+  "ZM": {
+   "counts": [
+    18,
+    17,
+    17,
+    16,
+    18,
+    18,
+    17,
+    18,
+    18,
+    16,
+    18,
+    17
+   ],
+   "warnings": []
+  },
+  "ZW": {
+   "counts": [
+    15,
+    18,
+    15,
+    15,
+    17,
+    16,
+    17,
+    16,
+    16,
+    15,
+    16,
+    15
+   ],
+   "warnings": []
+  }
+ }
+}

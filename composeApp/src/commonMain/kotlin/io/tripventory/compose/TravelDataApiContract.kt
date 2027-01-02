@@ -1,5 +1,9 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.deals.DealPreferences
+import io.tripventory.shared.deals.RadarCommand
+import io.tripventory.shared.deals.RadarPage
+
 import io.tripventory.shared.countryprofile.TravellerSettingsDto
 import io.tripventory.compose.motion.export.MotionExportFactsDto
 import io.tripventory.shared.api.CreateMotionProjectRequestDto
@@ -81,6 +85,18 @@ import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.places.PlaceSnapshotFetch
 
 interface TravelDataApi {
+    suspend fun calendarStatus() = io.tripventory.shared.deals.CalendarStatus()
+    suspend fun calendarBegin(list: Boolean,shared: Boolean): String = error("Calendar disabled")
+    suspend fun calendarFinish(state: String,code: String): Unit = error("Calendar disabled")
+    suspend fun calendars(): Map<String,Map<String,String>> = emptyMap()
+    suspend fun selectCalendars(modes: Map<String,String>,version: String): Unit = error("Calendar disabled")
+    suspend fun calendarRefresh(): Unit = error("Calendar disabled")
+    suspend fun calendarDisconnect(): Unit = error("Calendar disabled")
+    suspend fun saveDeals(settings: DealPreferences): DealPreferences = error("Deals unavailable")
+    suspend fun radarAccess(): Boolean = false
+    suspend fun radar(command: RadarCommand): RadarPage = error("Radar unavailable")
+    suspend fun dealPage(after: String = "") = io.tripventory.shared.deals.DealPage(flightDeals(),"WAITING")
+    suspend fun flightDeals(): List<io.tripventory.shared.deals.Deal> = emptyList()
     suspend fun countriesProgress(): CountryProgressDto
     /** Explorer `TP`, Achievement families and their tier evidence (TV-241); null when the API is not configured. */
     suspend fun achievements(): AchievementsDto? = null

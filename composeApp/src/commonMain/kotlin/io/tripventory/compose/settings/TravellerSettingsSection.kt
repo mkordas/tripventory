@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun TravellerSettingsSection(
     api: TravelDataApi,
+    airportCatalogue: io.tripventory.shared.offline.airports.AirportOfflineCatalogue,
     legacyCurrency: String?,
     onHomeCurrency: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -104,6 +105,8 @@ internal fun TravellerSettingsSection(
                 if (failed) Button(onClick = { attempt++ }) { Text(strings.text("cp.guide.failed")) }
                 return@Column
             }
+            HomeAirports(settings, !saving, ::change)
+            BaseSuggestions(airportCatalogue, settings, !saving, ::change)
             val passports = settings.passportNationalities
             val activePassport = settings.activePassport(strings.language.code, platformLanguageTag())
             val home = directory.countries.find { it.key == settings.homeCountryKey }
@@ -282,4 +285,38 @@ private fun ChoicePill(label: String, selected: Boolean, tag: String, onClick: (
             color = if (selected) Color(0xFFCBD6FF) else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@Composable
+private fun HomeAirports(settings: TravellerSettingsDto, enabled: Boolean, change: (TravellerSettingsDto) -> Unit) {
+    val strings = LocalUiStrings.current
+    val airports = settings.homeAirportIatas
+    var query by remember { mutableStateOf("") }
+    Text(strings.text("deals.home"))
+    airports.forEachIndexed { index, code ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(code, Modifier.weight(1f))
+            if (index > 0) Button(enabled = enabled, onClick = {
+                change(settings.copy(homeAirportIatas = airports.toMutableList().apply {
+                    add(index - 1, removeAt(index))
+                }))
+            }) { Text("↑ $code") }
+            Button(enabled = enabled, onClick = {
+                change(settings.copy(homeAirportIatas = airports - code))
+            }) { Text("− $code") }
+        }
+    }
+    if (airports.size < 10) Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(query, { query = it.uppercase().filter { ch -> ch in 'A'..'Z' }.take(3) },
+            label = { Text("IATA") }, singleLine = true, enabled = enabled, modifier = Modifier.weight(1f))
+        Button(enabled = enabled && query.length == 3 && query !in airports, onClick = {
+            change(settings.copy(homeAirportIatas = airports + query))
+            query = ""
+        }) { Text("+ IATA") }
+    }
+    androidx.compose.material3.FilterChip(
+        selected = settings.wizzDiscountClub, enabled = enabled,
+        onClick = { change(settings.copy(wizzDiscountClub = !settings.wizzDiscountClub)) },
+        label = { Text("Wizz Discount Club") },
+    )
 }

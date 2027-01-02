@@ -5893,6 +5893,13 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** Every selected key has one owner and a reviewed decision. Report direct, alias, numeric, canonical and public counts with explicit denominators, plus per-key dispositions for all omissions. No invalid aliases, duplicate places, disputed subjects, unattempted evidence or unexplained losses. Documented UNKNOWNs remain eligible decisions. No numeric quota. Independent reviewer checks all remaining anomalies, ties, high-risk peers and publication exclusions.
 - **Verify:** TV-1271 suite, all attraction batches, `validate_ratings.py --rank attraction`, scope audit, `audit_coordinates.py`, `audit_duplicates.py` and `publication_review.py`. Distinguish edition-only findings from score blockers. Reconcile ranked keys with the proposed TV-1094 output.
 
+### TV-1291 - Discover affordable flights inside Explore
+**IN_PROGRESS** · High · XL · P1 · Depends: none · Lanes: backend/deals, compose-ui/explore/deals, shared/deals
+- **Run:** secure · Needs: vision · Why: signed imports, personal preferences and publication rights.
+- **Spec:** Extend Product Vision pillar 4, Curated Global Explorer. Travellers need affordable ideas without typing dates or destinations. Share discovery from KRK/KTW, personalize against private history, support worldwide home airports, WDC, transfers and charters. Keep leads separate from visits and bookings. No paid fallback, deployment or new navigation tab.
+- **Accept:** Native accessible list, detail, filters and history actions across platforms. Verify independent novelty, FX, consent, expiry and alert isolation. Admin controls rights, thresholds, sources and budget. Prove signed Tasks replay protection and a 31-day total of 868 discovery credits within 1000 account credits. Require authorized isolated automatic scans and Tasks delivery before activation.
+- **Verify:** Shared tests, PostGIS integration, Wasm phone/desktop interactions and native review. See docs/implementation/status/TV-1291.md.
+
 ### TV-1288 - Open a private editable demo from the Google sign-in screen
 **PLANNED** · High · L · P1 · Depends: none · Lanes: backend/identity, compose-ui/sign-in, data/demo-import
 - **Run:** secure · Needs: vision · Why: separate browser access to private history and verify account isolation.

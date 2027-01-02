@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -17,6 +18,7 @@ import io.tripventory.compose.explore.EvidenceReturnMemory
 import io.tripventory.compose.explore.ExploreSection
 import io.tripventory.compose.explore.ExploreStateStore
 import io.tripventory.compose.explore.LedgerFlights
+import io.tripventory.compose.explore.LocalDealsViewport
 import io.tripventory.compose.explore.PlaceContent
 import io.tripventory.compose.explore.album.AlbumNavigationMemory
 import io.tripventory.shared.api.EvidenceTargetDto
@@ -141,6 +143,16 @@ internal fun LazyListScope.geoNamesAttributionItem(
             TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
                 Text(strings.text(UiText.GEO_CREDIT), style = MaterialTheme.typography.labelSmall)
             }
+        }
+    }
+}
+
+
+/** Constrain only the Explore deals surface to its nested-list viewport. */
+internal fun LazyListScope.dealsExploreItem(content: @Composable (ExploreSection) -> Unit) {
+    item {
+        CompositionLocalProvider(LocalDealsViewport provides Modifier.fillParentMaxHeight(0.945f)) {
+            content(ExploreSection.MAP)
         }
     }
 }

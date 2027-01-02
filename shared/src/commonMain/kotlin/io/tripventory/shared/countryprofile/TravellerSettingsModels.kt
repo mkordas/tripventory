@@ -86,6 +86,8 @@ data class TravellerSettingsDto(
     val deviceConfirmed: Boolean = false,
     /** The traveller removed their passport on purpose, so no default may be assumed. */
     val passportDeclined: Boolean = false,
+    val wizzDiscountClub: Boolean = false,
+    val dealPreferences: io.tripventory.shared.deals.DealPreferences = io.tripventory.shared.deals.DealPreferences(),
 ) {
     /** Chosen passport, or the one assumed from language and region until the traveller decides. */
     fun activePassport(uiLanguage: String, deviceLanguageTag: String): String? =

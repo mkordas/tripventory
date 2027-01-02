@@ -16,6 +16,7 @@ class CountryProfileService(
     private val countryCatalog: CountryCatalogService,
     private val jdbc: JdbcTemplate,
     private val objectMapper: ObjectMapper,
+    private val timelineLock: io.tripventory.common.UserTimelineLock,
 ) {
     @Transactional(readOnly = true)
     fun getProfile(userId: UUID, rawKey: String, acceptLanguage: String?): CountryProfileDto? {
@@ -113,9 +114,44 @@ class CountryProfileService(
 
     @Transactional
     fun updateTravellerSettings(userId: UUID, settings: TravellerSettingsDto): TravellerSettingsDto {
+        timelineLock.lock(userId)
+        val current = getTravellerSettings(userId)
+        val next = current.dealPreferences
+        val changedBases = current.homeAirportIatas != settings.homeAirportIatas
+        val changedClub = current.wizzDiscountClub != settings.wizzDiscountClub
+        if ((changedBases || changedClub) && next.version != settings.dealPreferences.version) {
+            throw org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT)
+        }
+        val merged = if (!changedBases && !changedClub) next else next.copy(
+            version = next.version + 1,
+            filter = next.filter?.copy(
+                origins = if (changedBases) settings.homeAirportIatas.map { it.trim().uppercase() }.toSet()
+                    .intersect(io.tripventory.shared.deals.pilotOrigins) else next.filter!!.origins,
+                wdc = settings.wizzDiscountClub,
+            )
+        )
+        return saveSettings(userId, settings.copy(dealPreferences = merged))
+    }
+
+    @Transactional
+    fun updateDeals(userId: UUID, preferences: io.tripventory.shared.deals.DealPreferences): io.tripventory.shared.deals.DealPreferences {
+        require(preferences.valid())
+        timelineLock.lock(userId)
+        val current = getTravellerSettings(userId)
+        if (current.dealPreferences.version != preferences.version) {
+            throw org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT)
+        }
+        val updated = preferences.copy(version = preferences.version + 1)
+        return saveSettings(userId, current.copy(
+            dealPreferences = updated,
+            wizzDiscountClub = updated.filter?.wdc ?: current.wizzDiscountClub,
+        )).dealPreferences
+    }
+
+    private fun saveSettings(userId: UUID, settings: TravellerSettingsDto): TravellerSettingsDto {
         val stamped = settings.copy(
             referenceCurrency = settings.referenceCurrency.trim().uppercase().takeIf { SupportedFiatCurrencies.isSupported(it) } ?: "PLN",
-            homeAirportIatas = settings.homeAirportIatas.map { it.trim().uppercase() }.filter { it.length == 3 }.distinct().take(10),
+            homeAirportIatas = settings.homeAirportIatas.map { it.trim().uppercase() }.filter { it.matches(Regex("[A-Z]{3}")) }.distinct().take(10),
             passportNationalities = settings.passportNationalities.map { it.trim().uppercase() }.filter { it.length == 2 }.distinct().take(5),
             updatedAt = Instant.now().toString(),
         )

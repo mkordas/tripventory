@@ -624,6 +624,7 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         )
         counts["auth_session"] = jdbc.update("DELETE FROM auth_session WHERE user_id = ?", userId)
         counts["oidc_identity"] = jdbc.update("DELETE FROM oidc_identity WHERE user_id = ?", userId)
+        counts["user_traveller_settings"] = jdbc.update("DELETE FROM user_traveller_settings WHERE user_id = ?", userId)
         counts["app_user"] = jdbc.update("DELETE FROM app_user WHERE id = ?", userId)
         return counts
     }
