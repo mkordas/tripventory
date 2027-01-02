@@ -1,8 +1,11 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.FilePayload
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
@@ -72,14 +75,42 @@ class ConfirmedChangeRevealWebE2ETest : WebE2ESupport() {
     }
 
     private fun reviewFirstStamp(flightNumber: String) {
-        val csv = "Date,From,To,Flight_Number,Airline,Distance,Duration\n2018-04-12,WAW,LHR,$flightNumber,LOT,900,02:00"
+        // The local E2E reference catalogue has KRK and FRA, not WAW or LHR.
+        // This is the same real OpenFlights route as the backend First Stamp fixture.
+        val csv = "Date,From,To,Flight_Number,Airline,Distance,Duration\n2018-04-12,KRK,FRA,$flightNumber,LOT,900,02:00"
         page.navigate("$webBaseUrl/#/flights")
         page.openFlightImport()
         val pick = page.locator("#flight-import-pick-file")
-        page.waitForFileChooser { pick.clickComposeInMainList() }
-            .setFiles(FilePayload("TEST.csv", "text/csv", csv.toByteArray()))
-        page.locator("#flight-csv-commit").waitFor()
-        page.locator("#flight-csv-commit").clickComposeInMainList()
+        val chooser = page.waitForFileChooser { pick.clickComposeInMainList() }
+        val preview = page.waitForResponse({ response ->
+            response.request().method() == "POST" &&
+                java.net.URI.create(response.url()).path == "/api/v1/imports/flights/csv/preview"
+        }) { chooser.setFiles(FilePayload("TEST.csv", "text/csv", csv.toByteArray())) }
+        assertEquals(201, preview.status())
+        val batch = JsonParser.parseString(preview.text()).asJsonObject
+        assertEquals("OPENFLIGHTS", batch.get("sourceSchema").asString)
+        val row = batch.getAsJsonArray("rows").single().asJsonObject
+        assertEquals("READY", row.get("state").asString)
+        assertEquals("DATE_ONLY", row.get("timePrecision").asString)
+        assertEquals("KRK", row.get("originIata").asString)
+        assertEquals("FRA", row.get("destinationIata").asString)
+        assertEquals(flightNumber, row.get("flightNumber").asString)
+        val commit = page.locator("#flight-csv-commit")
+        assertThat(commit).containsText("Import reviewed rows (1)")
+        assertThat(commit).isEnabled()
+        val result = page.waitForResponse({ response ->
+            val uri = java.net.URI.create(response.url())
+            response.request().method() == "POST" &&
+                uri.path == "/api/v1/imports/flights/csv/${batch.get("batchId").asString}/commit" &&
+                uri.query == "view=result"
+        }) { commit.clickComposeInMainList() }
+        assertTrue(result.ok(), "The real confirmed import must succeed")
+        val change = JsonParser.parseString(result.text()).asJsonObject
+        assertEquals(1, change.get("accepted").asInt)
+        assertEquals("AVAILABLE", change.get("attribution").asString)
+        assertTrue(change.getAsJsonArray("discoveries").any { discovery ->
+            discovery.asJsonObject.get("key").asString == "FIRST_ITEM:FIRST_STAMP"
+        }, "The actual import response must carry First Stamp")
         page.locator("#world-reveal-modal").waitFor()
         assertThat(page.locator("#world-reveal-accepted")).containsText("1")
         assertThat(page.locator("#world-reveal-title")).containsText("First Stamp")
