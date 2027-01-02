@@ -29,7 +29,8 @@ object TimelineImport {
     fun visits(history: TimelineHistory, atlas: TimelineAtlas, edits: TimelineEdits, from: Int?, to: Int?): List<TimelineImportVisit> {
         val facts = TimelineFacts(history, atlas, TimelineEdits(from = from, to = to, answers = edits.answers, splits = edits.splits, joins = edits.joins))
         val byStay = facts.claims.filter { it.evidence == TimelineEvidence.STRONG && it.kind != TimelinePlaceKind.ISLAND }.flatMap { c -> c.stays.map { it.id to c.place } }.groupBy({ it.first }, { it.second })
-        val proven = facts.countryKeys
+        // The user-authorized review is separate from public film redaction.
+        val proven = facts.allCountries.filter { it.evidence == TimelineEvidence.STRONG }.mapTo(hashSetOf()) { it.key }
         return facts.chapters.flatMap { chapter ->
             val rows = chapter.stays.filter { it.evidence == TimelineEvidence.STRONG && facts.countryKey(it) in proven }
             val placed = rows.flatMap { s -> byStay[s.id].orEmpty().map { it to s } }.groupBy({ it.first }, { it.second })

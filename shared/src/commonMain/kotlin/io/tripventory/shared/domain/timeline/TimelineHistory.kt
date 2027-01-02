@@ -53,9 +53,12 @@ class TimelineHistory(
     val stays: List<TimelineStay>, val legs: List<TimelineLeg>, val samples: TimelineSamples, val hints: List<TimelineTripHint>,
     val coverage: List<TimelineCoverageMonth>, val zones: List<TimelineZone>, val homeCountries: Set<String>,
     val rejected: Map<TimelineReject, Int>, val records: Int, val visitsRead: Int, val sourceCount: Int, val atlasVersion: String,
+    /** Latest decoded visit, movement or raw position across all input files, not just inferred stays. */
+    val latestRawEpoch: Long? = null,
 ) {
     val first: TimelineMoment? = (stays.map { it.start } + legs.map { it.start }).minOrNull()
     val last: TimelineMoment? = (stays.map { it.end } + legs.map { it.end }).maxByOrNull { it.epoch }
+    val privacyCutoffEpoch: Long? = (latestRawEpoch ?: listOfNotNull(last?.epoch, samples.takeIf { it.size > 0 }?.let { it.epoch(it.size - 1) }).maxOrNull())?.minus(48 * TimelineMoment.HOUR)
     private val byId = stays.associateBy { it.id }
     fun stay(id: String) = byId[id]
     val legById = legs.associateBy { it.id }

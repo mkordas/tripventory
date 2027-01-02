@@ -49,19 +49,23 @@ private class IosTimelineVideo(private val host: IosMotionNativeHost, private va
     private val path = "$folder/film.mp4"
     override val bytes: Long = IosMotionArtifactStore.fileSize(path)
     override val canShare = true
-    override suspend fun save(name: String): Boolean = IosMotionHost.awaitDelivery(host::requestSavePermission) && deliver(name, false)
-    override suspend fun share(name: String): Boolean = deliver(name, true)
+    override suspend fun save(name: String, valid: () -> Boolean): Boolean = valid() && IosMotionHost.awaitDelivery(host::requestSavePermission) && valid() && deliver(name, false, valid)
+    override suspend fun share(name: String, valid: () -> Boolean): Boolean = deliver(name, true, valid)
     override fun release() { runCatching { IosMotionArtifactStore.removeDirectory(folder) } }
 
     @OptIn(ExperimentalForeignApi::class)
-    private suspend fun deliver(name: String, share: Boolean): Boolean {
+    private suspend fun deliver(name: String, share: Boolean, valid: () -> Boolean): Boolean {
+        if (!valid()) return false
         val place = IosMotionArtifactStore.scratchDirectory(root, "delivery")
         var handedOff = false
         try {
             val copy = "$place/$name"
             if (!withContext(Dispatchers.Default) { NSFileManager.defaultManager.copyItemAtPath(path, copy, null) }) return false
             currentCoroutineContext().ensureActive()
-            return IosMotionHost.awaitDelivery { observer -> handedOff = true; host.deliver(copy, share, observer) }
+            if (!valid()) return false
+            return IosMotionHost.awaitDelivery { observer ->
+                if (!valid()) observer.finished(false) else { handedOff = true; host.deliver(copy, share, observer) }
+            }
         } finally { if (!handedOff) runCatching { IosMotionArtifactStore.removeDirectory(place) } }
     }
 }

@@ -70,7 +70,9 @@ internal actual fun rememberTimelinePhotoChooser(onChosen: (List<TimelinePhotoFi
     val current by rememberUpdatedState(onChosen)
     return remember {
         choose@{
-            val presenter = topViewController() ?: return@choose
+            val callback = current
+            if (activePhotoDelegate != null) return@choose callback(emptyList())
+            val presenter = topViewController() ?: return@choose callback(emptyList())
             val configuration = PHPickerConfiguration().apply {
                 filter = PHPickerFilter.imagesFilter
                 selectionLimit = TimelinePhotos.MOST.toLong()
@@ -81,7 +83,7 @@ internal actual fun rememberTimelinePhotoChooser(onChosen: (List<TimelinePhotoFi
                 override fun picker(picker: PHPickerViewController, didFinishPicking: List<*>) {
                     picker.dismissViewControllerAnimated(true, null)
                     activePhotoDelegate = null
-                    current(didFinishPicking.filterIsInstance<PHPickerResult>().map { IosTimelinePhoto(it.itemProvider) })
+                    callback(didFinishPicking.filterIsInstance<PHPickerResult>().map { IosTimelinePhoto(it.itemProvider) })
                 }
             }
             activePhotoDelegate = delegate

@@ -40,7 +40,7 @@ data class TimelinePlan(
     val revision: String by lazy {
         // FNV-1a over everything that can be seen.
         var h = -0x340d631b7bdddcdbL
-        listOf(length, hook, shots.map { it.copy(scene = it.scene?.copy(proof = emptyList(), chapter = null)) }, reveals, years, figures, transport, photos).toString().forEach { h = (h xor it.code.toLong()) * 0x100000001b3L }
+        listOf(length, hook, shots.map { it.copy(scene = it.scene?.copy(proof = emptyList(), chapter = null)) }, reveals, years, firstMonth, lastMonth, home, figures, transport, photos).toString().forEach { h = (h xor it.code.toLong()) * 0x100000001b3L }
         h.toULong().toString(16)
     }
 }

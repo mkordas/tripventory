@@ -17,7 +17,8 @@ import kotlin.test.assertTrue
 
 /** The control cases: each must give no country and no place that the traveller did not really visit. */
 class TimelineAnalysisTest {
-    private fun TimelineFacts.strong() = countries.filter { !it.home }.map { it.key }
+    // Recognition tests measure local evidence, not the public film privacy window.
+    private fun TimelineFacts.strong() = allCountries.filter { !it.home && it.evidence == TimelineEvidence.STRONG }.map { it.key }
     private fun TimelineFacts.strongPlaces() = places.map { it.id }.toSet()
 
     @Test fun aChangeOfPlanesIsNotAVisitAndACityBreakOfThreeHoursIs() = runTest {
@@ -122,7 +123,59 @@ class TimelineAnalysisTest {
 
     @Test fun whereSomeoneMayBeNowStaysOutOfTheFilm() = runTest {
         val facts = facts { routine(); move(at(3, 10, 8), 90, "FLYING", home, 45.3 to 15.3); visit(at(3, 10, 12), 1000, 45.0, 15.0) }
-        assertEquals(listOf("BBB"), facts.strong()); assertTrue(facts.places.isEmpty()); assertTrue(facts.filmStays.none { it.country == "BBB" })
+        assertEquals(listOf("BBB"), facts.strong()) // remains visible in private review
+        assertTrue(facts.places.isEmpty()); assertTrue(facts.filmStays.none { it.country == "BBB" })
+        assertFalse("BBB" in facts.countryKeys)
+        assertFalse("BBB" in TimelinePlanner.plan(facts).countries)
+        assertTrue(TimelineImport.visits(facts.history, TimelineWorld, TimelineEdits(), null, null).any { it.country == "BBB" })
+    }
+
+    @Test fun latestRawPositionControlsPublicPrivacyWindowAndFigures() = runTest {
+        val facts = facts {
+            routine()
+            visit(at(3, 10), 180, 45.0, 15.0)
+            visit(at(3, 14), 180, 45.0, 25.0)
+            position(at(3, 14, 21), 45.0, 25.0)
+        }
+        assertEquals(at(3, 14, 21) - 48 * TimelineMoment.HOUR, facts.history.privacyCutoffEpoch)
+        assertTrue("BBB" in facts.countryKeys); assertFalse("CCC" in facts.countryKeys)
+        assertTrue(facts.allCountries.any { it.key == "CCC" })
+        for (length in TimelineLength.entries) {
+            val plan = TimelinePlanner.plan(TimelineFacts(facts.history, TimelineWorld, TimelineEdits(length = length)))
+            assertFalse("CCC" in plan.toString()); assertFalse("g3" in plan.toString())
+        }
+        assertTrue(facts.places.none { it.id == "g3" })
+    }
+
+    @Test fun aSegmentBetweenSafeEndpointsCannotExposeAPrivateCircle() = runTest {
+        val facts = facts {
+            routine()
+            val a = 45.03 to 4.94
+            val b = 45.03 to 5.12
+            move(at(3, 10), 60, "CYCLING", a, b)
+            // Two safe vertices span the private home; no point inside is required.
+            path(listOf(Triple(at(3, 10), a.first, a.second), Triple(at(3, 10) + 3600, b.first, b.second)))
+            back()
+        }
+        val l = facts.history.legs.single { it.start.epoch == at(3, 10) }
+        assertFalse(facts.history.zones.any { it.holds(l.fromLat, l.fromLon, 600.0) || it.holds(l.toLat, l.toLon, 600.0) })
+        assertFalse(facts.safePath(listOf(l.fromLat to l.fromLon, l.toLat to l.toLon)))
+        assertFalse(l in facts.legs)
+        assertTrue(facts.trail(l).isEmpty())
+    }
+
+    @Test fun aHiddenCountryWithdrawsRoutesEvenWhenEndpointsAreElsewhere() = runTest {
+        val facts = facts(TimelineEdits(hiddenCountries = setOf("CCC"))) {
+            routine()
+            visit(at(3, 10), 180, 45.0, 15.0)
+            move(at(3, 11), 300, "IN_TRAIN", 45.0 to 15.0, 45.0 to 35.0)
+            visit(at(3, 12), 180, 45.0, 35.0)
+            back()
+        }
+        assertTrue(facts.history.legs.any { it.start.epoch == at(3, 11) })
+        assertTrue(facts.legs.isEmpty())
+        assertFalse(facts.safePath(listOf(45.0 to 15.0, 45.0 to 35.0)))
+        assertTrue("BBB" in facts.countryKeys && "DDD" in facts.countryKeys)
     }
 
     @Test fun aRideBelievesItsSpeedAndNotItsLabel() = runTest {

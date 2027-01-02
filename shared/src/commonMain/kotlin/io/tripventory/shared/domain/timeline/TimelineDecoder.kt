@@ -15,14 +15,16 @@ private class Rejected(val why: TimelineReject) : Exception()
  * The one set of rules for reading Google Timeline: Android and iOS on-device exports, the older Takeout objects and the
  * location list. The film, the review and the server's file importer all use it.
  */
-class TimelineDecoder {
+class TimelineDecoder(private val semanticRecordLimit: Int = TimelineInputLimits.MAX_SEMANTIC_RECORDS) {
+    init { require(semanticRecordLimit in 1..TimelineInputLimits.MAX_SEMANTIC_RECORDS) }
+
     private val visits = mutableListOf<TimelineVisitRecord>()
     private val moves = mutableListOf<TimelineMoveRecord>()
     private val samples = TimelineSamples()
     private val trips = mutableListOf<TimelineTripHint>()
     private val rejected = mutableMapOf<TimelineReject, Int>()
     private var records = 0
-    private val stream = TimelineStream(::record) { records++; reject(TimelineReject.OVERSIZED) }
+    private val stream = TimelineStream(::record) { countRecord(); reject(TimelineReject.OVERSIZED) }
 
     val bytes: Long get() = stream.bytes
     fun feed(chunk: ByteArray, size: Int = chunk.size) = stream.feed(chunk, size)
@@ -37,8 +39,16 @@ class TimelineDecoder {
 
     private fun reject(why: TimelineReject) { rejected[why] = (rejected[why] ?: 0) + 1 }
 
+    private fun countRecord() {
+        if (++records > TimelineInputLimits.MAX_STREAM_RECORDS) throw TimelineReadException(TimelineProblem.TOO_LARGE)
+    }
+
+    private fun checkSemanticLimit() {
+        if (visits.size + moves.size + trips.size >= semanticRecordLimit) throw TimelineReadException(TimelineProblem.TOO_LARGE)
+    }
+
     private fun record(section: TimelineSection, text: String) {
-        records++
+        countRecord()
         val row = try { Json.parseToJsonElement(text) as? JsonObject } catch (_: SerializationException) { null } ?: return reject(TimelineReject.UNREADABLE)
         try {
             when (section) {
@@ -62,6 +72,7 @@ class TimelineDecoder {
             visit != null -> {
                 val top = visit.child("topCandidate") ?: throw Rejected(TimelineReject.NO_PLACE)
                 val (lat, lon) = place(top["placeLocation"] ?: top["location"])
+                checkSemanticLimit()
                 visits += TimelineVisitRecord(
                     start, end, lat, lon, top.text("placeId") ?: top.text("placeID"), top.text("semanticType"), top.text("name"),
                     visit.number("probability"), visit.number("hierarchyLevel")?.toInt() ?: 0,
@@ -70,17 +81,23 @@ class TimelineDecoder {
             activity != null -> {
                 val top = activity.child("topCandidate")
                 val (a, b) = place(activity["start"]); val (c, d) = place(activity["end"])
+                checkSemanticLimit()
                 moves += TimelineMoveRecord(start, end, a, b, c, d, TimelineMode.of(top?.text("type")), top?.number("probability"))
             }
-            memory != null -> trips += TimelineTripHint(start, end)
+            memory != null -> { checkSemanticLimit(); trips += TimelineTripHint(start, end) }
             path != null -> (path as? JsonArray ?: throw Rejected(TimelineReject.UNKNOWN)).forEach { element ->
                 // One bad point does not take the rest of the path with it.
                 try {
                     val point = element as? JsonObject ?: throw Rejected(TimelineReject.UNREADABLE)
                     val (lat, lon) = place(point["point"])
                     val at = point["time"]?.let { moment(it, start.offset) }
-                        ?: point.number("durationMinutesOffsetFromStartTime")?.let { TimelineMoment(start.epoch + (it * 60).toLong(), start.offset) }
+                        ?: point.number("durationMinutesOffsetFromStartTime")?.let { minutes ->
+                            val seconds = minutes * 60.0
+                            if (!seconds.isFinite() || seconds < 0 || seconds > (end.epoch-start.epoch).toDouble()) throw Rejected(TimelineReject.BAD_TIME)
+                            TimelineMoment(start.epoch + seconds.toLong(), start.offset)
+                        }
                         ?: throw Rejected(TimelineReject.NO_TIME)
+                    if (at.epoch !in start.epoch..end.epoch) throw Rejected(TimelineReject.BAD_TIME)
                     samples.add(at, lat, lon, null)
                 } catch (e: Rejected) { reject(e.why) }
             }
@@ -109,6 +126,7 @@ class TimelineDecoder {
         val (start, end) = duration(move)
         val (a, b) = place(move["startLocation"]); val (c, d) = place(move["endLocation"])
         val best = (move["activities"] as? JsonArray)?.mapNotNull { it as? JsonObject }?.maxByOrNull { it.number("probability") ?: 0.0 }
+        checkSemanticLimit()
         moves += TimelineMoveRecord(start, end, a, b, c, d, TimelineMode.of(move.text("activityType") ?: best?.text("activityType")),
             best?.number("probability")?.let { if (it > 1) it / 100 else it } ?: when (move.text("confidence")) { "HIGH" -> 0.9; "MEDIUM" -> 0.6; "LOW" -> 0.3; else -> null })
         (move.child("simplifiedRawPath")?.get("points") as? JsonArray)?.forEach { element ->
@@ -124,6 +142,7 @@ class TimelineDecoder {
         val (start, end) = duration(visit)
         val at = visit.child("location") ?: throw Rejected(TimelineReject.NO_PLACE)
         val (lat, lon) = place(at)
+        checkSemanticLimit()
         visits += TimelineVisitRecord(start, end, lat, lon, at.text("placeId"), at.text("semanticType"), at.text("name"),
             (visit.number("visitConfidence") ?: at.number("locationConfidence"))?.div(100), level)
         (visit["childVisits"] as? JsonArray)?.forEach { child ->

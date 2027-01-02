@@ -66,7 +66,7 @@ private class WebTimelineSource(private val file: JsAny) : TimelineSource {
 @Composable
 internal actual fun rememberTimelineChooser(endings: List<String>, onChosen: (TimelineSource?) -> Unit): () -> Unit {
     val current by rememberUpdatedState(onChosen)
-    return remember { { chooseFile(endings.joinToString(",") { ".$it" }) { file -> current(file?.let(::WebTimelineSource)) } } }
+    return remember { { val callback = current; chooseFile(endings.joinToString(",") { ".$it" }) { file -> callback(file?.let(::WebTimelineSource)) } } }
 }
 
 @JsFun("() => typeof VideoEncoder === 'function' && typeof VideoFrame === 'function'")
@@ -192,8 +192,8 @@ private class WebTimelineVideo(blob: JsAny) : TimelineVideo {
     private var held: JsAny? = blob
     override val bytes: Long = sizeOf(blob).toLong()
     override val canShare: Boolean = sharesFiles(blob)
-    override suspend fun save(name: String): Boolean = held?.let { download(it, name) } == true
-    override suspend fun share(name: String): Boolean = held?.let { shareFile(it, name).await<JsNumber>().toInt() == 1 } == true
+    override suspend fun save(name: String, valid: () -> Boolean): Boolean = valid() && held?.let { download(it, name) } == true
+    override suspend fun share(name: String, valid: () -> Boolean): Boolean = valid() && held?.let { shareFile(it, name).await<JsNumber>().toInt() == 1 } == true
     override fun release() { held = null }
 }
 

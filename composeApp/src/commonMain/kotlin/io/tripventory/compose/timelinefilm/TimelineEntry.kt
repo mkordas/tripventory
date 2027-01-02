@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import io.tripventory.compose.GoogleLoginGeneration
 import io.tripventory.compose.FlightApi
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.PlatformBackHandler
@@ -31,24 +32,44 @@ import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.offline.OfflineReadCache
 
 /** Opens the Timeline page from anywhere in the app. The address says only which part is shown first. */
-internal fun openTimeline(places: Boolean = false, file: TimelineSource? = null) {
-    handed = file
+internal fun openTimeline(places: Boolean = false, file: TimelineSource? = null, handoffCurrent: () -> Boolean = { file == null }) {
+    handed = file?.let { TimelineHandoff(it, handoffCurrent) }
     platformSetRouteHash(AppRoutes.toHash(AppRoute.Timeline(places)))
 }
 /** A file already chosen elsewhere in the app, kept only until the page takes it. */
-private var handed: TimelineSource? = null
+private data class TimelineHandoff(val file: TimelineSource, val current: () -> Boolean)
+private var handed: TimelineHandoff? = null
+
+/** A guest can sign in without losing the open film; an authenticated history never crosses logins. */
+internal class TimelineSessionFence {
+    private var owner: String? = null
+    private var generation: GoogleLoginGeneration? = null
+    fun bind(next: String?, nextGeneration: GoogleLoginGeneration?): Boolean {
+        val mustClear = owner != null && (owner != next || generation !== nextGeneration)
+        owner = next; generation = nextGeneration
+        return mustClear
+    }
+    fun reset() { owner = null; generation = null }
+}
 
 /** The page above every sign-in branch, so an opened file outlives a sign-in on the same screen. */
 internal class TimelineVisit(val desk: TimelineDesk) {
     var route by mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.Timeline); private set
     private var before = "#/overview"
+    private val session = TimelineSessionFence()
+    fun syncOwner(owner: String?, generation: GoogleLoginGeneration?) {
+        if (session.bind(owner, generation)) desk.clear()
+    }
+    private fun closeHistory() { desk.clear(); session.reset(); handed = null }
     fun follow(hash: String) {
         val next = AppRoutes.parse(hash) as? AppRoute.Timeline
         if (next == null && hash.isNotBlank()) before = hash
+        if (next == null && route != null) closeHistory()
+        else if (next == null) handed = null
         if (next != route) route = next
-        if (next != null) handed?.let { handed = null; desk.open(it) }
+        if (next != null) handed?.let { handed = null; if (it.current()) desk.open(it.file) }
     }
-    fun leave() { platformSetRouteHash(before); route = null }
+    fun leave() { closeHistory(); platformSetRouteHash(before); route = null }
 }
 
 @Composable
@@ -63,28 +84,20 @@ internal fun rememberTimelineVisit(): TimelineVisit {
  */
 @Composable
 internal fun timelineGate(
-    visit: TimelineVisit, strings: UiStrings, accountId: String?, signedIn: Boolean, stories: StoryApi, travels: TravelDataApi, flights: FlightApi, notice: String?, onSignIn: (() -> Unit)?,
+    visit: TimelineVisit, strings: UiStrings, accountId: String?, generation: GoogleLoginGeneration?,
+    account: TimelineAccount?, sessionCurrent: () -> Boolean, notice: String?, onSignIn: (() -> Unit)?,
 ): Boolean {
-    var owner by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(accountId) {
-        if (owner != null && owner != accountId) visit.desk.clear()
-        owner = accountId
-    }
     val route = visit.route ?: return false
+    // Clear synchronously before drawing or binding any operation for a different login.
+    visit.syncOwner(accountId, generation)
     CompositionLocalProvider(LocalUiStrings provides strings) {
         TripventoryTheme {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 PlatformBackHandler(true) { visit.leave() }
-                val account = key(accountId) {
-                    remember(stories, travels, flights, signedIn) {
-                        if (!signedIn) null else {
-                            // Map, figures and achievements read fresh numbers after a saved import, and only then.
-                            val cache = OfflineReadCache(namespace = accountId ?: "local")
-                            TimelineAccount(stories.invalidateRegionalAfterWrites(cache), travels.invalidateRegionalAfterWrites(cache), flights, { }, { platformSetRouteHash(AppRoutes.toHash(AppRoute.Flights)) })
-                        }
-                    }
+                key(accountId, generation) {
+                    TimelineScreen(visit.desk, account?.takeIf { sessionCurrent() }, route.places, visit::leave, onSignIn, notice,
+                        sharedSnapshotOrigin(platformWebBaseUrl())?.let { "$it/timeline" }, rememberSaveBinaryFile(), sessionCurrent = sessionCurrent)
                 }
-                TimelineScreen(visit.desk, account, route.places, visit::leave, onSignIn, notice, sharedSnapshotOrigin(platformWebBaseUrl())?.let { "$it/timeline" }, rememberSaveBinaryFile())
             }
         }
     }

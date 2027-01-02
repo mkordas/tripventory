@@ -361,7 +361,28 @@ data class StoryCommitResponseDto(
     val totalVisitsAdded: Int = 0,
     val repeatVisitsAdded: Int = 0,
     val flightsAdded: Int = 0,
-    val journeysAdded: Int = 0
+    val journeysAdded: Int = 0,
+    val timelineUndone: Boolean = false,
+)
+
+/** Server-owned, idempotent result of undoing only this Timeline import. */
+@Serializable
+data class TimelineUndoResultDto(
+    val operationId: String,
+    val removedVisits: Int,
+    val retainedVisits: Int,
+    val alreadyAbsentVisits: Int,
+    val removedJourneys: Int,
+    val retainedJourneys: Int,
+)
+
+@Serializable
+data class TimelineImportReceiptDto(
+    val operationId: String,
+    val createdAt: String,
+    val visitsAdded: Int,
+    val journeysAdded: Int,
+    val undo: TimelineUndoResultDto? = null,
 )
 
 @Serializable

@@ -60,11 +60,12 @@ internal fun TimelineScreen(
     saveFile: (String, String, ByteArray, Boolean) -> Boolean, recorder: TimelineRecorder? = rememberTimelineRecorder(),
     chooser: @Composable ((TimelineSource?) -> Unit) -> (() -> Unit) = { rememberTimelineChooser(onChosen = it) },
     photos: @Composable ((List<TimelinePhotoFile>) -> Unit) -> (() -> Unit)? = { rememberTimelinePhotoChooser(it) },
+    sessionCurrent: () -> Boolean = { true },
 ) {
     val strings = LocalUiStrings.current
     var ability by remember(recorder) { mutableStateOf(if (recorder == null) TimelineAbility.NO else TimelineAbility.ASKING) }
     LaunchedEffect(recorder) { if (recorder != null) ability = if (recorder.able()) TimelineAbility.YES else TimelineAbility.NO }
-    val choose = chooser { file -> if (file != null) desk.open(file) }
+    val choose = guardedTimelineChooser(desk, sessionCurrent, chooser, desk::open)
     Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).testTag("timeline-page"),
@@ -80,11 +81,17 @@ internal fun TimelineScreen(
                     if (desk.phase == TimelinePhase.Ready) TextButton(onClick = desk::clear, modifier = Modifier.testTag("timeline-another")) { Text(strings.text("timeline.ui.another")) }
                 }
                 if (notice != null && account == null) Text(notice, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("timeline-sign-in-notice"))
+                if (account != null && account.current()) TimelineReceiptPanel(account) { result ->
+                    desk.import.saved?.takeIf { it.operationId == result.operationId }?.let { saved ->
+                        desk.import.saved = TimelineSaved(saved.operationId, saved.visits, saved.gained, result.retainedVisits)
+                        desk.import.compared = null
+                    }
+                }
                 when (val phase = desk.phase) {
                     TimelinePhase.Start -> TimelineStart(ability, null, choose, desk::openDemo)
                     is TimelinePhase.Failed -> TimelineStart(ability, phase.problem, choose, desk::openDemo)
                     is TimelinePhase.Working -> TimelineWorking(phase.percent, desk::cancel)
-                    TimelinePhase.Ready -> TimelineStudio(desk, account, placesFirst, ability, recorder, onSignIn, link, saveFile, chooser, photos)
+                    TimelinePhase.Ready -> TimelineStudio(desk, account, placesFirst, ability, recorder, onSignIn, link, saveFile, chooser, photos, sessionCurrent)
                 }
             }
         }

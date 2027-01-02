@@ -19,6 +19,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +47,8 @@ import io.tripventory.shared.domain.timeline.TimelinePhotoPlace
 import io.tripventory.shared.domain.timeline.TimelinePhotos
 import io.tripventory.shared.domain.timeline.TimelinePlanner
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 internal class TimelinePhoto(val id: String, val picture: ImageBitmap, val facts: TimelinePhotoFacts)
@@ -65,7 +68,7 @@ internal class TimelinePhotoState {
 /** Photos the person picks one by one. The device proposes a scene for each, and only a tap puts it there. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TimelinePhotoPanel(desk: TimelineDesk, facts: TimelineFacts, film: TimelineFilm, ui: TimelineWords, picker: @Composable ((List<TimelinePhotoFile>) -> Unit) -> (() -> Unit)?) {
+internal fun TimelinePhotoPanel(desk: TimelineDesk, facts: TimelineFacts, film: TimelineFilm, ui: TimelineWords, picker: @Composable ((List<TimelinePhotoFile>) -> Unit) -> (() -> Unit)?, sessionCurrent: () -> Boolean) {
     val strings = LocalUiStrings.current
     fun t(key: String, vararg args: Any?) = strings.text("timeline.ui.$key", *args)
     val scope = rememberCoroutineScope()
@@ -73,17 +76,37 @@ internal fun TimelinePhotoPanel(desk: TimelineDesk, facts: TimelineFacts, film: 
     var busy by remember { mutableStateOf(false) }
     var unread by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf(false) }
-    val choose = picker { files ->
-        if (files.isNotEmpty() && !busy) scope.launch {
+    var mounted by remember { mutableStateOf(true) }
+    var pending by remember { mutableStateOf<(() -> Boolean)?>(null) }
+    DisposableEffect(Unit) { onDispose { mounted = false; pending = null } }
+    val launchPicker = picker { files ->
+        val valid = pending; pending = null
+        if (valid != null && valid() && files.isNotEmpty() && !busy) scope.launch {
             busy = true; unread = 0
             try {
                 for (file in files.take(TimelinePhotos.MOST - state.all.size)) try {
+                    currentCoroutineContext().ensureActive()
+                    if (!valid()) return@launch
                     val picture = file.picture(LONGEST)
-                    if (picture == null) unread++ else state.add(picture, TimelineExif.read(file.head()))
-                } catch (e: CancellationException) { throw e } catch (_: Throwable) { unread++ }
-            } finally { busy = false }
+                    currentCoroutineContext().ensureActive()
+                    if (!valid()) return@launch
+                    if (picture == null) unread++ else {
+                        val head = file.head()
+                        currentCoroutineContext().ensureActive()
+                        if (!valid()) return@launch
+                        state.add(picture, TimelineExif.read(head))
+                    }
+                } catch (e: CancellationException) { throw e } catch (_: Throwable) { if (valid()) unread++ }
+            } finally { if (valid()) busy = false }
         }
     } ?: return
+    val choose = {
+        if (mounted && !busy && pending == null && sessionCurrent()) {
+            val stamp = desk.generationStamp
+            pending = { mounted && sessionCurrent() && desk.generationStamp == stamp }
+            try { launchPicker() } catch (e: Throwable) { pending = null; throw e }
+        }
+    }
     val most = TimelinePlanner.photos(film.plan.length)
     StudioDrawer(t("photos"), Icons.Filled.Add, open, "timeline-photos", { open = !open }) {
         StudioNote(t("photos_note", most), "timeline-photos-note")

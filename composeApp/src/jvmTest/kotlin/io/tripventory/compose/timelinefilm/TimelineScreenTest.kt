@@ -55,19 +55,26 @@ class TimelineScreenTest {
     @BeforeTest fun start() { registerSkikoComposeImplementation(); runBlocking { UiLanguages.fromTag("pl").let { UiStrings.ensureLoaded(it); TerritoryNames.ensureLoaded(it) } } }
     @AfterTest fun stop() = clearSkikoComposeImplementation()
 
-    private class Recorder(private val able: Boolean = true) : TimelineRecorder {
+    private class Recorder(private val able: Boolean = true, private val ignoreCancel: Boolean = false) : TimelineRecorder {
         val log = mutableListOf<String>()
         var finish: CompletableDeferred<Unit>? = null
+        var saveGate: CompletableDeferred<Unit>? = null
         override suspend fun able() = able
         override suspend fun record(frames: Int, draw: (Int, androidx.compose.ui.graphics.Canvas) -> Unit, progress: (Int) -> Unit): TimelineVideo {
             log += "start $frames"
             draw(frames - 1, androidx.compose.ui.graphics.Canvas(ImageBitmap(1080, 1920))); progress(40)
-            try { finish?.await() } catch (e: kotlinx.coroutines.CancellationException) { log += "cancelled"; throw e }
+            try { finish?.await() } catch (e: kotlinx.coroutines.CancellationException) { log += "cancelled"; if (!ignoreCancel) throw e }
             return object : TimelineVideo {
                 override val bytes = 24_000_000L
                 override val canShare = true
-                override suspend fun save(name: String) = true.also { log += "save $name" }
-                override suspend fun share(name: String) = true.also { log += "share $name" }
+                override suspend fun save(name: String, valid: () -> Boolean): Boolean {
+                    if (saveGate != null) {
+                        log += "handoff-wait"
+                        try { saveGate?.await() } catch (e: kotlinx.coroutines.CancellationException) { if (!ignoreCancel) throw e }
+                    }
+                    return valid().also { if (it) log += "save $name" }
+                }
+                override suspend fun share(name: String, valid: () -> Boolean) = valid().also { if (it) log += "share $name" }
                 override fun release() { log += "release" }
             }
         }
@@ -80,14 +87,19 @@ class TimelineScreenTest {
         val journeys = mutableListOf<SavedJourneyDto>()
         val files = mutableListOf<String>()
         private val done = mutableMapOf<String, StoryCommitResponseDto>()
+        private val versions = mutableMapOf<String, Map<String, Long>>()
+        private val undone = mutableMapOf<String, io.tripventory.shared.api.TimelineUndoResultDto>()
         var breakOnce = false
+        var undoBeforeReplay = false
         private inline fun <reified T> proxy(crossinline answer: (String, Array<Any?>) -> Any?): T = Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { self, method, args ->
             when (method.name) { "equals" -> self === args[0]; "hashCode" -> System.identityHashCode(self); "toString" -> "fake"; else -> try { answer(method.name, args ?: emptyArray()) } catch (e: InvocationTargetException) { throw e.targetException } }
         } as T
         val travels = proxy<TravelDataApi> { name, args -> calls += name; when (name) { "listVisits" -> visits.toList(); "deleteVisit" -> visits.removeAll { it.id == args[0] }.let { }; else -> throw UnsupportedOperationException(name) } }
         val stories = proxy<StoryApi> { name, args -> calls += name; when (name) {
             "previewExchange" -> preview(args[0] as ExchangeFile)
-            "commit" -> commit(args[0] as StoryCommitRequestDto)
+            "commitTimeline" -> commit(args[0] as StoryCommitRequestDto)
+            "timelineReceipts" -> done.values.map { io.tripventory.shared.api.TimelineImportReceiptDto(it.operationId, "2027-01-02", it.createdVisitIds.size, it.createdJourneyIds.size, undone[it.operationId]) }
+            "undoTimeline" -> undo(args[0] as String)
             "listJourneys" -> journeys.toList()
             "deleteJourney" -> { val j = journeys.first { it.id == args[0] }; journeys.remove(j); if (args[1] == true) visits.removeAll { v -> j.members.any { it.activityId == v.activityId } } }
             else -> throw UnsupportedOperationException(name)
@@ -106,7 +118,7 @@ class TimelineScreenTest {
         }
         private fun commit(request: StoryCommitRequestDto): StoryCommitResponseDto {
             assertTrue(request.standaloneFlights.isEmpty() && request.journeys.all { it.flights.isEmpty() }, "A flight must never come from positions")
-            val answer = done[request.operationId]?.copy(replayed = true) ?: run {
+            val answer = done[request.operationId]?.let { old -> if (request.operationId in undone) old.copy(replayed = true, createdVisitIds = emptyList(), createdJourneyIds = emptyList(), timelineUndone = true) else old.copy(replayed = true) } ?: run {
                 val made = request.journeys.map { j ->
                     val rows = j.visits.map { v -> VisitEpisodeDto("v${visits.size}-${v.clientKey}-${done.size}", "a${v.clientKey}-${done.size}", v.geoEntityId!!, v.displayName!!, "DATE_RANGE", v.time.startsOn, v.time.endsOn, source = "TRAVEL_STORY", rowVersion = 1) }
                     visits += rows
@@ -114,10 +126,28 @@ class TimelineScreenTest {
                 }
                 journeys += made.map { it.first }
                 StoryCommitResponseDto(request.operationId, made.map { it.first.id }, made.flatMap { it.second }.map { it.id })
-            }.also { done[request.operationId] = it }
-            if (breakOnce) { breakOnce = false; throw java.io.IOException("the answer was lost") }
+            }.also { made ->
+                if (request.operationId !in done) {
+                    done[request.operationId] = made
+                    versions[request.operationId] = visits.filter { it.id in made.createdVisitIds }.associate { it.id to it.rowVersion }
+                }
+            }
+            if (breakOnce) { breakOnce = false; if (undoBeforeReplay) undo(request.operationId); throw java.io.IOException("the answer was lost") }
             return answer
         }
+        private fun undo(id: String): io.tripventory.shared.api.TimelineUndoResultDto = undone[id] ?: run {
+            val receipt = done.getValue(id)
+            val original = versions.getValue(id)
+            val present = visits.filter { it.id in original }
+            val removable = present.filter { original[it.id] == it.rowVersion }
+            val removed = removable.mapTo(hashSetOf()) { it.id }
+            val empty = journeys.filter { it.id in receipt.createdJourneyIds && it.members.all { m -> m.memberId in removed } }
+            visits.removeAll { it.id in removed }
+            journeys.removeAll { it in empty }
+            io.tripventory.shared.api.TimelineUndoResultDto(id, removable.size, present.size-removable.size, original.size-present.size,
+                empty.size, receipt.createdJourneyIds.size-empty.size).also { undone[id] = it }
+        }
+
     }
 
     private class Screen(val scene: ImageComposeScene) {
@@ -156,14 +186,14 @@ class TimelineScreenTest {
         override suspend fun picture(longest: Int) = if (readable) ImageBitmap(longest, longest * 3 / 4).also { androidx.compose.ui.graphics.Canvas(it).drawRect(0f, 0f, 4000f, 4000f, androidx.compose.ui.graphics.Paint().apply { color = androidx.compose.ui.graphics.Color(0xFF3A7D44) }) } else null
     }
 
-    private fun screen(recorder: TimelineRecorder?, account: Account? = null, width: Int = 390, height: Int = 4200, places: Boolean = false, choices: List<TimelineSource?> = listOf(history), check: Screen.() -> Unit) {
+    private fun screen(recorder: TimelineRecorder?, account: Account? = null, width: Int = 390, height: Int = 4200, places: Boolean = false, choices: List<TimelineSource?> = listOf(history), heldChooser: (((TimelineSource?) -> Unit) -> Unit)? = null, currentSession: () -> Boolean = { true }, check: Screen.() -> Unit) {
         val next = choices.iterator()
         val scene = ImageComposeScene(width, height, Density(1f)) {
             TripventoryTheme {
                 CompositionLocalProvider(LocalUiStrings provides UiStrings(UiLanguages.fromTag("pl")), LocalMotionAppInForeground provides true) {
                     androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
                         val page = androidx.compose.runtime.remember(account) { account?.let { TimelineAccount(it.stories, it.travels, null, {}, null) } }
-                        TimelineScreen(rememberTimelineDesk(), page, places, {}, { signIns++ }, null, "https://example.test/timeline", { name, _, bytes, _ -> saved += name to bytes; true }, recorder, { done -> { done(next.next()) } }, { done -> { done(photos) } })
+                        TimelineScreen(rememberTimelineDesk(), page, places, {}, { signIns++ }, null, "https://example.test/timeline", { name, _, bytes, _ -> saved += name to bytes; true }, recorder, { done -> { if (heldChooser != null) heldChooser(done) else done(next.next()) } }, { done -> { done(photos) } }, sessionCurrent = currentSession)
                     }
                 }
             }
@@ -218,6 +248,71 @@ class TimelineScreenTest {
         }
     }
 
+    @Test fun aLateEncoderCannotSaveARevokedFilm() {
+        val recorder = Recorder(ignoreCancel = true).apply { finish = CompletableDeferred() }
+        screen(recorder) {
+            click("timeline-choose"); click("timeline-save"); until("timeline-making")
+            click("timeline-customise"); click("timeline-country-ITA"); gone("timeline-making"); frames(20)
+            assertTrue("cancelled" in recorder.log)
+            assertEquals(1, recorder.log.count { it == "release" })
+            assertFalse(recorder.log.any { it.startsWith("save ") || it.startsWith("share ") })
+            recorder.finish = null
+            click("timeline-save"); frames(20)
+            assertEquals(1, recorder.log.count { it.startsWith("save ") })
+        }
+    }
+
+    @Test fun delayedPickerFromRevokedLoginNeverOpensItsSource() {
+        var current = true
+        var callback: ((TimelineSource?) -> Unit)? = null
+        val source = Memory(TimelineDemo.export().text().encodeToByteArray())
+        screen(Recorder(), heldChooser = { callback = it }, currentSession = { current }) {
+            click("timeline-choose"); assertNotNull(callback)
+            current = false
+            callback?.invoke(source); frames(20)
+            assertEquals(0, source.reads)
+            assertNotNull(find("timeline-choose")); assertNull(find("timeline-preview"))
+        }
+    }
+
+    @Test fun changingTheFilmWhileDeliveryWaitsRevokesFinalHandoff() {
+        val recorder = Recorder(ignoreCancel = true).apply { saveGate = CompletableDeferred() }
+        screen(recorder) {
+            click("timeline-choose"); click("timeline-save"); frames(20)
+            assertTrue("handoff-wait" in recorder.log)
+            click("timeline-customise"); click("timeline-country-ITA"); frames(20)
+            assertTrue("release" in recorder.log)
+            assertFalse(recorder.log.any { it.startsWith("save ") || it.startsWith("share ") })
+        }
+    }
+
+    @Test fun guestSignInKeepsHistoryButDifferentOrReissuedLoginClearsIt() {
+        val fence = TimelineSessionFence()
+        val a = io.tripventory.compose.GoogleLoginGeneration("a")
+        val aAgain = io.tripventory.compose.GoogleLoginGeneration("a")
+        val b = io.tripventory.compose.GoogleLoginGeneration("b")
+        assertFalse(fence.bind(null, null))
+        assertFalse(fence.bind("a", a))
+        assertFalse(fence.bind("a", a))
+        assertTrue(fence.bind("a", aAgain))
+        assertTrue(fence.bind("b", b))
+        assertTrue(fence.bind(null, null))
+        fence.reset()
+        assertFalse(fence.bind("a", a))
+    }
+
+    @Test fun anOldTicketCannotFinishANewerOperation() {
+        val fence = TimelineExportFence()
+        val old = assertNotNull(fence.begin())
+        assertNull(fence.begin())
+        fence.invalidate()
+        val current = assertNotNull(fence.begin())
+        fence.finish(old)
+        assertFalse(fence.owns(old)); assertTrue(fence.owns(current))
+        fence.finish(current)
+        assertNotNull(fence.begin())
+    }
+
     @Test fun theExampleIsNeverImported() = screen(Recorder(), Account()) {
         click("timeline-demo"); until("timeline-save")
         assertNotNull(find("timeline-demo-note")); assertNull(find("timeline-import"))
@@ -258,6 +353,50 @@ class TimelineScreenTest {
             account.visits[0] = account.visits[0].copy(notes = "mine", rowVersion = 2)
             click("timeline-import-undo"); gone("timeline-import-undo")
             assertEquals(listOf("mine"), account.visits.map { it.notes })
+        }
+    }
+
+    @Test fun correctingAStayRequiresAnotherExplicitImportComparison() {
+        val account = Account()
+        screen(Recorder(), account, places = true) {
+            click("timeline-choose"); click("timeline-import"); click("timeline-mode-chosen")
+            click(tags("timeline-visit-").first()); click("timeline-compare"); until("timeline-add-visits")
+            // Correct an actual row in the local findings drawer after comparing.
+            click(tags("timeline-no-").first()); gone("timeline-add-visits")
+            assertNotNull(find("timeline-compare")); assertTrue(account.visits.isEmpty())
+            assertFalse(account.calls.contains("commitTimeline"))
+        }
+    }
+
+    @Test fun anUndoneAmbiguousReceiptRequiresAnotherExplicitSaveTap() {
+        val account = Account().apply { breakOnce = true; undoBeforeReplay = true }
+        screen(Recorder(), account) {
+            click("timeline-choose"); click("timeline-import"); click("timeline-mode-chosen")
+            click(tags("timeline-visit-").first()); click("timeline-compare"); until("timeline-add-visits")
+            click("timeline-add-visits"); until("timeline-import-message")
+            assertTrue(account.visits.isEmpty())
+            assertEquals(2, account.calls.count { it == "commitTimeline" }, "Retry uses the same undone operation, no automatic new operation")
+            click("timeline-add-visits"); until("timeline-import-undo")
+            assertEquals(1, account.visits.size)
+        }
+    }
+
+    @Test fun receiptsSurviveANewScreenAndDrawerUndoUpdatesTheInlineResult() {
+        val account = Account()
+        screen(Recorder(), account) {
+            click("timeline-choose"); click("timeline-import"); click("timeline-mode-chosen")
+            click(tags("timeline-visit-").first()); click("timeline-compare"); click("timeline-add-visits"); until("timeline-import-undo")
+            click("timeline-receipts"); repeat(30) { frames(2) }
+            click(tags("timeline-receipt-undo-").single()); gone("timeline-import-undo")
+            assertTrue(account.visits.isEmpty())
+            click("timeline-mode-film"); click("timeline-mode-chosen"); click("timeline-compare"); click("timeline-add-visits"); until("timeline-import-undo")
+            assertEquals(1, account.visits.size)
+        }
+        screen(Recorder(), account) {
+            click("timeline-receipts"); repeat(40) { frames(2) }
+            click(tags("timeline-receipt-undo-").single()); frames(20)
+            assertTrue(account.visits.isEmpty())
+            assertNotNull(find("timeline-choose")) // No source file was opened to recover the receipt.
         }
     }
 

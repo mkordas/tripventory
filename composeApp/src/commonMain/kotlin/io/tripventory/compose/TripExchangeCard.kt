@@ -477,12 +477,14 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
             } finally { busy = false }
         }
     }
+    val storyLogin = io.tripventory.compose.story.LocalStoryScope.current
     val pick = io.tripventory.compose.timelinefilm.rememberTimelineChooser(
         listOf("json","csv","zip","gpx","geojson","kml","kmz","fit","tcx","ics","xml"),
     ) { picked ->
         // Years of Timeline are far over the limit of the other formats; its own page reads them on this device piece by piece.
+        if (!scope.isActive || storyLogin?.current() == false) return@rememberTimelineChooser
         if (picked != null && picked.bytes > 8388608L && picked.name.endsWith(".json", ignoreCase = true) && !exporting && expanded)
-            io.tripventory.compose.timelinefilm.openTimeline(places = true, file = picked)
+            io.tripventory.compose.timelinefilm.openTimeline(places = true, file = picked, handoffCurrent = { storyLogin?.current() != false })
         else if (picked != null && !exporting && expanded) runAction {
             require(picked.bytes <= 8388608L)
             preview = api.previewExchange(ExchangeFile(picked.name,Base64.encode(picked.all())))

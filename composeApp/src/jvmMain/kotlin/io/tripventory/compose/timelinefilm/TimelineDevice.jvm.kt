@@ -33,8 +33,9 @@ internal actual fun rememberTimelineChooser(endings: List<String>, onChosen: (Ti
     val current by rememberUpdatedState(onChosen)
     return remember {
         {
+            val callback = current
             val picker = JFileChooser()
-            current(if (GraphicsEnvironment.isHeadless() || picker.showOpenDialog(null) != JFileChooser.APPROVE_OPTION) null else FileTimelineSource(picker.selectedFile))
+            callback(if (GraphicsEnvironment.isHeadless() || picker.showOpenDialog(null) != JFileChooser.APPROVE_OPTION) null else FileTimelineSource(picker.selectedFile))
         }
     }
 }

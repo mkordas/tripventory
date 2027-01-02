@@ -62,5 +62,5 @@ private class WebTimelinePhoto(private val file: JsAny) : TimelinePhotoFile {
 @Composable
 internal actual fun rememberTimelinePhotoChooser(onChosen: (List<TimelinePhotoFile>) -> Unit): (() -> Unit)? {
     val current by rememberUpdatedState(onChosen)
-    return remember { { choosePhotos(TimelinePhotos.MOST) { files -> current((0 until files.length).mapNotNull { files[it] }.map(::WebTimelinePhoto)) } } }
+    return remember { { val callback = current; choosePhotos(TimelinePhotos.MOST) { files -> callback((0 until files.length).mapNotNull { files[it] }.map(::WebTimelinePhoto)) } } }
 }

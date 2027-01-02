@@ -43,6 +43,14 @@ data class TimelineMoveRecord(
 /** A trip Google remembered: only a hint for chapters, and its places are not counted again. */
 data class TimelineTripHint(val start: TimelineMoment, val end: TimelineMoment)
 
+/** Bound shared input before any packed source reference or large aggregate allocation. */
+object TimelineInputLimits {
+    const val MAX_FILES = 8 // packed sample source uses three bits
+    const val MAX_SEMANTIC_RECORDS = 500_000
+    const val MAX_STREAM_RECORDS = 12_500_000
+    const val MAX_SAMPLES_PER_SECOND = 4096 // above ordinary multi-device sampling, protects sort allocation
+}
+
 /** Positions in primitive columns: a large export has hundreds of thousands of them. */
 class TimelineSamples(capacity: Int = 1024) {
     var size = 0; private set
@@ -62,7 +70,7 @@ class TimelineSamples(capacity: Int = 1024) {
     fun add(at: TimelineMoment, lat: Double, lon: Double, accuracy: Double?) {
         if (size >= MAX) throw TimelineReadException(TimelineProblem.TOO_LARGE)
         if (size == epochs.size) {
-            val n = size * 2
+            val n = minOf(MAX, (size * 2).coerceAtLeast(1))
             epochs = epochs.copyOf(n); lats = lats.copyOf(n); lons = lons.copyOf(n); offsets = offsets.copyOf(n); accuracies = accuracies.copyOf(n)
         }
         epochs[size] = at.epoch
@@ -75,6 +83,7 @@ class TimelineSamples(capacity: Int = 1024) {
     /** All positions in one fixed order whatever file they came from, without exact repeats. */
     fun merged(others: List<TimelineSamples>): TimelineSamples {
         val all = listOf(this) + others
+        if (all.size > TimelineInputLimits.MAX_FILES) throw TimelineReadException(TimelineProblem.TOO_LARGE)
         val total = all.sumOf { it.size }
         if (total > MAX) throw TimelineReadException(TimelineProblem.TOO_LARGE)
         val base = all.filter { it.size > 0 }.minOfOrNull { s -> (0 until s.size).minOf { s.epochs[it] } } ?: return TimelineSamples(1)
@@ -87,7 +96,10 @@ class TimelineSamples(capacity: Int = 1024) {
         var i = 0
         while (i < total) {
             var j = i
-            while (j + 1 < total && (order[j + 1] shr 27) == (order[i] shr 27)) j++
+            while (j + 1 < total && (order[j + 1] shr 27) == (order[i] shr 27)) {
+                j++
+                if (j-i+1 > TimelineInputLimits.MAX_SAMPLES_PER_SECOND) throw TimelineReadException(TimelineProblem.TOO_LARGE)
+            }
             val same = (i..j).map { k -> all[((order[k] shr 24) and 7).toInt()] to (order[k] and 0xFFFFFF).toInt() }
                 .let { rows -> if (rows.size == 1) rows else rows.sortedWith(compareBy({ it.first.lats[it.second] }, { it.first.lons[it.second] }, { it.first.accuracies[it.second] })) }
             var last: Pair<TimelineSamples, Int>? = null

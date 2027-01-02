@@ -77,6 +77,29 @@ class TimelineReadingTest {
         assertEquals(1, file.visits.size); assertEquals(1, file.rejected[TimelineReject.OVERSIZED])
     }
 
+    @Test fun unboundedPathOffsetCannotOverflowPackedTimeOrRecentPrivacyWindow() {
+        val file = read("""[{"startTime":"2026-03-01T10:00:00+01:00","endTime":"2026-03-01T11:00:00+01:00","timelinePath":[{"point":"geo:41.9,12.5","durationMinutesOffsetFromStartTime":"1e300"},{"point":"geo:41.9,12.5","durationMinutesOffsetFromStartTime":"-1"},{"point":"geo:41.9,12.5","durationMinutesOffsetFromStartTime":"30"}]}]""")
+        assertEquals(1,file.samples.size)
+        assertEquals(2,file.rejected[TimelineReject.BAD_TIME])
+    }
+
+    @Test fun tooManySourcesCannotAliasPackedIndices() {
+        val samples = List(TimelineInputLimits.MAX_FILES + 1) { n -> TimelineSamples(1).apply { add(TimelineMoment(1_750_000_000L),n.toDouble(),0.0,1.0) } }
+        assertEquals(8,samples.first().merged(samples.drop(1).take(7)).size)
+        assertEquals(TimelineProblem.TOO_LARGE,assertFailsWith<TimelineReadException> { samples.first().merged(samples.drop(1)) }.problem)
+    }
+
+    @Test fun semanticRecordAndSameSecondFloodFailClosed() {
+        val bytes = TimelineSynthetic().apply {
+            repeat(3) { visit(TimelineSynthetic.at(2026,3,it+1),90,41.89,12.48) }
+        }.text().encodeToByteArray()
+        assertEquals(TimelineProblem.TOO_LARGE,assertFailsWith<TimelineReadException> { TimelineDecoder(2).apply { feed(bytes); finish() } }.problem)
+        val flood = TimelineSamples(1).apply {
+            repeat(TimelineInputLimits.MAX_SAMPLES_PER_SECOND+1) { add(TimelineMoment(1_750_000_000L),41.0,12.0,1.0) }
+        }
+        assertEquals(TimelineProblem.TOO_LARGE,assertFailsWith<TimelineReadException> { flood.merged(emptyList()) }.problem)
+    }
+
     @Test fun theLocalDayComesFromTheRecordAndNotFromTheReader() {
         assertEquals("2026-01-02", TimelineMoment.parse("2025-12-31T23:30:00-11:00", null)!!.let { TimelineMoment(it.epoch, 14 * 3600) }.date.toString())
         assertEquals("2025-12-31", TimelineMoment.parse("2025-12-31T23:30:00-11:00", null)!!.date.toString())

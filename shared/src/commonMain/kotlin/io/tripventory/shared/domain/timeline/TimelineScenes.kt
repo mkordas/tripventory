@@ -66,8 +66,10 @@ class TimelineSceneFinder(private val facts: TimelineFacts) {
             val keys = keysOf(l) ?: return@mapNotNull null
             val chapter = chapterAt(l.start.epoch)
             val way = facts.trail(l).ifEmpty { null }
+            val points = way ?: listOf(anchor(l.fromLat, l.fromLon), anchor(l.toLat, l.toLon))
+            if (!facts.safeDrawnLine(points)) return@mapNotNull null
             TimelineScene("c:${l.id}", TimelineSceneKind.CROSSING, l.start.epoch, l.start.month, 2.5 + minOf(1.0, l.meters / 150_000), if (perTrip[chapter] == 1) TimelineWhy.ONLY_CROSSING else TimelineWhy.CROSSING,
-                keys, chapter = chapter, modes = listOfNotNull(facts.icon(l)), points = way ?: listOf(anchor(l.fromLat, l.fromLon), anchor(l.toLat, l.toLon)), traced = way != null,
+                keys, chapter = chapter, modes = listOfNotNull(facts.icon(l)), points = points, traced = way != null,
                 ends = listOfNotNull(end(l.fromLat, l.fromLon), end(l.toLat, l.toLon)).distinct(), proof = listOf(l.id))
         }
     }
@@ -98,6 +100,7 @@ class TimelineSceneFinder(private val facts: TimelineFacts) {
             if (kinds.size < 3 || kinds.none { it != TimelineMode.CAR && it != TimelineMode.WALK } || legs.sumOf { it.meters } < 15_000) return@mapNotNull null
             val keys = legs.flatMap { keysOf(it).orEmpty() }.distinct().ifEmpty { return@mapNotNull null }
             val points = (listOf(legs.first().let { anchor(it.fromLat, it.fromLon) }) + legs.map { anchor(it.toLat, it.toLon) }).distinct()
+            if (!facts.safePath(points)) return@mapNotNull null
             TimelineScene("d:${legs.first().id}", TimelineSceneKind.DAY, legs.first().start.epoch, legs.first().start.month, 3.0 + kinds.size * .35, TimelineWhy.MANY_MODES, keys,
                 chapter = chapterAt(legs.first().start.epoch), modes = modes.take(7), points = points, value = kinds.size, proof = legs.map { it.id })
         }.sortedByDescending { it.score }.take(12)
@@ -141,7 +144,7 @@ class TimelineSceneFinder(private val facts: TimelineFacts) {
             var best: Triple<TimelineClaim, TimelineClaim, Double>? = null
             for (i in cities.indices) for (j in i + 1 until cities.size) {
                 val d = TimelineGeo.meters(cities[i].place.lat, cities[i].place.lon, cities[j].place.lat, cities[j].place.lon)
-                if (d > (best?.third ?: 800_000.0)) best = Triple(cities[i], cities[j], d)
+                if (d > (best?.third ?: 800_000.0) && facts.safeDrawnLine(listOf(point(cities[i]), point(cities[j])))) best = Triple(cities[i], cities[j], d)
             }
             best?.let { (a, b, d) -> add(record(TimelineRecordKind.FARTHEST_PAIR, maxOf(a.stays.first().start, b.stays.first().start), 2.1 + minOf(.9, d / 1.5e7), listOfNotNull(country(a), country(b)).distinct(), listOf(point(a), point(b)), (d / 1000 + .5).toInt(), "${a.id} ${b.id}", a.stays.map { it.id } + b.stays.map { it.id })) }
         }
@@ -184,7 +187,10 @@ class TimelineSceneFinder(private val facts: TimelineFacts) {
     /** Up to three openings: an unusual way, a special day, a number. The best is first, and the plain map fills in for what cannot be proven. */
     val hooks: List<TimelineHook> by lazy {
         val total = facts.countries.size
-        val route = (if (facts.edits.countriesOnly) null else transfer())?.let { (a, b) -> TimelineHook(TimelineHookKind.TRANSFER, modes = listOfNotNull(facts.icon(a), facts.icon(b)), countries = (keysOf(a).orEmpty() + keysOf(b).orEmpty()).distinct(), points = listOf(anchor(a.fromLat, a.fromLon), anchor(a.toLat, a.toLon), anchor(b.toLat, b.toLon))) }
+        val route = (if (facts.edits.countriesOnly) null else transfer())?.let { (a, b) ->
+            val points = listOf(anchor(a.fromLat, a.fromLon), anchor(a.toLat, a.toLon), anchor(b.toLat, b.toLon))
+            if (!facts.safePath(points)) null else TimelineHook(TimelineHookKind.TRANSFER, modes = listOfNotNull(facts.icon(a), facts.icon(b)), countries = (keysOf(a).orEmpty() + keysOf(b).orEmpty()).distinct(), points = points)
+        }
             ?: scenes.firstOrNull { it.record == TimelineRecordKind.FARTHEST_PAIR }?.let { TimelineHook(TimelineHookKind.FARTHEST, it.value, countries = it.countries, points = it.points) }
         val day = scenes.filter { it.kind == TimelineSceneKind.DAY }.maxWithOrNull(compareBy({ it.value }, { it.score }, { -it.at }))?.let { TimelineHook(TimelineHookKind.MODES_DAY, it.value, modes = it.modes, countries = it.countries, points = it.points) }
         val isles = if (facts.edits.countriesOnly) null else islands()

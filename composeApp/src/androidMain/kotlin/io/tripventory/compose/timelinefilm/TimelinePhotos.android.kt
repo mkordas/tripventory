@@ -10,6 +10,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.ImageBitmap
@@ -55,6 +56,9 @@ private class AndroidTimelinePhoto(private val context: Context, private val uri
 internal actual fun rememberTimelinePhotoChooser(onChosen: (List<TimelinePhotoFile>) -> Unit): (() -> Unit)? {
     val current by rememberUpdatedState(onChosen)
     val context = LocalContext.current.applicationContext
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(TimelinePhotos.MOST)) { uris -> current(uris.map { AndroidTimelinePhoto(context, it) }) }
-    return remember(launcher) { { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } }
+    var pending by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<((List<TimelinePhotoFile>) -> Unit)?>(null) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(TimelinePhotos.MOST)) { uris ->
+        val callback = pending; pending = null; callback?.invoke(uris.map { AndroidTimelinePhoto(context, it) })
+    }
+    return remember(launcher) { { if (pending == null) { pending = current; try { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } catch (e: Throwable) { pending = null; throw e } } } }
 }

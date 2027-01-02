@@ -16,6 +16,9 @@ class TimelineAnalyzer(private val atlas: TimelineAtlas) {
 
     /** [pulse] is called every few milliseconds of work, so a single-threaded host can draw and stop it. */
     suspend fun analyze(files: List<TimelineFile>, pulse: suspend () -> Unit = {}): TimelineHistory {
+        if (files.size > TimelineInputLimits.MAX_FILES ||
+            files.sumOf { it.visits.size.toLong() + it.moves.size + it.trips.size } > TimelineInputLimits.MAX_SEMANTIC_RECORDS ||
+            files.sumOf { it.records.toLong() } > TimelineInputLimits.MAX_STREAM_RECORDS) throw TimelineReadException(TimelineProblem.TOO_LARGE)
         val samples = (files.firstOrNull()?.samples ?: TimelineSamples(1)).merged(files.drop(1).map { it.samples }); pulse()
         val legs = TimelineLegs.join(files.flatMapIndexed { i, f -> f.moves.map { it.copy(source = i) } }) { lat, lon -> atlas.water(lat, lon) }; pulse()
         val visits = joinVisits(files.flatMapIndexed { i, f -> f.visits.map { it.copy(source = i) } }); pulse()
@@ -35,11 +38,12 @@ class TimelineAnalyzer(private val atlas: TimelineAtlas) {
         disagreement(drafts)
         pulse()
         val zones = zones(drafts)
-        val recentFrom = drafts.maxOfOrNull { it.end.epoch }?.minus(48 * TimelineMoment.HOUR)
+        val latestRawEpoch = files.mapNotNull { it.last }.maxOrNull()
+        val recentFrom = latestRawEpoch?.minus(48 * TimelineMoment.HOUR)
         val used = HashMap<String, Int>()
         val stays = drafts.map { d ->
             val hit = atlas.country(d.lat, d.lon)
-            val privacy = zones.firstOrNull { it.holds(d.lat, d.lon) }?.privacy ?: TimelinePrivacy.RECENT.takeIf { recentFrom != null && d.end.epoch > recentFrom }
+            val privacy = zones.firstOrNull { it.holds(d.lat, d.lon) }?.privacy ?: TimelinePrivacy.RECENT.takeIf { recentFrom != null && d.end.epoch >= recentFrom }
             if (hit == null) { d.reasons += TimelineReason.AT_SEA; d.weaken(TimelineEvidence.REVIEW) }
             if (hit?.certain == false) d.reasons += TimelineReason.NEAR_BORDER
             val base = id(d.start.epoch, d.lat, d.lon)
@@ -52,7 +56,7 @@ class TimelineAnalyzer(private val atlas: TimelineAtlas) {
         val homeCountries = homes.mapNotNull { atlas.country(it.lat, it.lon)?.key }.toSet()
         return TimelineHistory(stays, legs, samples, files.flatMap { it.trips }.distinct().sortedWith(compareBy({ it.start.epoch }, { it.end.epoch })), coverage(stays, legs, samples), zones, homeCountries,
             TimelineReject.entries.mapNotNull { why -> files.sumOf { it.rejected[why] ?: 0 }.takeIf { it > 0 }?.let { why to it } }.toMap(),
-            files.sumOf { it.records }, files.sumOf { it.visits.size }, files.size, atlas.version)
+            files.sumOf { it.records }, files.sumOf { it.visits.size }, files.size, atlas.version, latestRawEpoch)
     }
 
     private fun Draft.weaken(to: TimelineEvidence) { if (to > evidence) evidence = to }

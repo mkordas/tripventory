@@ -377,11 +377,36 @@ fun App(
             } finally { googleAuthBusy = false }
         }
     }
-    // Google Timeline is open to guests. Its film never needs the account; only an import the person asks for does.
-    if (io.tripventory.compose.timelinefilm.timelineGate(
-            timeline, uiStrings, googleAccount?.takeUnless { it.isDemo || accountCleanupWarning }?.subject,
-            signedIn = !accountCleanupWarning && (googleAuthProvider == null || googleAccount?.isDemo == false),
-            baseStoryApi, baseTravelDataApi, baseFlightApi, googleAuthError, signIn.takeIf { canStartAuth() })) return
+    // Google Timeline is open to guests. Pin authenticated import reads/writes to the exact login,
+    // using the same scoped transport as the other story/import flows, never the dynamic root API.
+    if (timeline.route != null) {
+        val timelineOwner = googleAccount?.takeUnless { it.isDemo || accountCleanupWarning }?.subject
+        val timelineGeneration = loginGeneration?.takeIf { it.subject == timelineOwner }
+        fun timelineCurrent(): Boolean {
+            if (accountCleanupWarning || cleanupGuard.blocked()) return false
+            if (googleAuthProvider == null) return true
+            val live = googleAuthProvider.currentAccountOrNull()?.takeUnless { it.isDemo }
+            return if (timelineOwner == null) live == null else live?.subject == timelineOwner &&
+                timelineGeneration != null && googleAuthProvider.loginGeneration?.value === timelineGeneration
+        }
+        val timelineAccount = remember(timelineOwner, timelineGeneration, tokenProvider, baseStoryApi, baseTravelDataApi, baseFlightApi, accountCleanupWarning) {
+            if (!timelineCurrent()) null else {
+                val cache = OfflineReadCache(namespace = timelineOwner ?: motionAccount ?: "local")
+                val openFlights = { if (timelineCurrent()) platformSetRouteHash(AppRoutes.toHash(AppRoute.Flights)) }
+                if (googleAuthProvider == null) io.tripventory.compose.timelinefilm.TimelineAccount(
+                    baseStoryApi.invalidateRegionalAfterWrites(cache), baseTravelDataApi.invalidateRegionalAfterWrites(cache), baseFlightApi, {}, openFlights, ::timelineCurrent)
+                else if (timelineOwner != null && timelineGeneration != null && tokenProvider is GoogleAuthProvider) {
+                    val boundStory = io.tripventory.compose.story.StoryScope(tokenProvider, timelineGeneration, timelineOwner)
+                    val boundTravel = boundStory.reviewApi(baseTravelDataApi)
+                    if (boundTravel == null) null else io.tripventory.compose.timelinefilm.TimelineAccount(
+                        baseStoryApi.forStoryScope(boundStory).invalidateRegionalAfterWrites(cache), boundTravel.invalidateRegionalAfterWrites(cache),
+                        (baseFlightApi as? KtorFlightApi)?.forTimelineLogin(timelineGeneration), {}, openFlights, ::timelineCurrent)
+                } else null
+            }
+        }
+        if (io.tripventory.compose.timelinefilm.timelineGate(timeline, uiStrings, timelineOwner, timelineGeneration,
+                timelineAccount, ::timelineCurrent, googleAuthError, signIn.takeIf { canStartAuth() })) return
+    }
     if (accountCleanupWarning && googleAuthProvider == null) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
             TripventoryTheme {

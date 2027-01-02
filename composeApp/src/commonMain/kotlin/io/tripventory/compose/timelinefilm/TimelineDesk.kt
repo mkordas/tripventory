@@ -3,6 +3,7 @@ package io.tripventory.compose.timelinefilm
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -16,6 +17,7 @@ import io.tripventory.shared.domain.timeline.TimelineEdits
 import io.tripventory.shared.domain.timeline.TimelineFacts
 import io.tripventory.shared.domain.timeline.TimelineFile
 import io.tripventory.shared.domain.timeline.TimelineHistory
+import io.tripventory.shared.domain.timeline.TimelineInputLimits
 import io.tripventory.shared.domain.timeline.TimelinePlan
 import io.tripventory.shared.domain.timeline.TimelinePlanner
 import io.tripventory.shared.domain.timeline.TimelineProblem
@@ -23,6 +25,8 @@ import io.tripventory.shared.domain.timeline.TimelineReadException
 import io.tripventory.shared.domain.timeline.TimelineSceneFinder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -60,12 +64,22 @@ internal class TimelineDesk(private val scope: CoroutineScope) {
     var edits by mutableStateOf(TimelineEdits()); private set
     private var past by mutableStateOf<List<TimelineEdits>>(emptyList())
     val canUndo: Boolean get() = past.isNotEmpty()
+    var importRevision by mutableIntStateOf(0); private set
+    private fun applyEdit(next: TimelineEdits) {
+        val changesImport = edits.answers != next.answers || edits.splits != next.splits || edits.joins != next.joins
+        edits = next
+        if (changesImport) {
+            importRevision++
+            // Corrected places/chapters need a new explicit comparison; a durable saved receipt remains available.
+            import.compared = null; import.chosen = emptySet(); import.gapsSeen = false
+        }
+    }
     fun edit(change: (TimelineEdits) -> TimelineEdits) {
         val next = change(edits)
         if (next == edits) return
-        past = (past + edits).takeLast(50); edits = next
+        past = (past + edits).takeLast(50); applyEdit(next)
     }
-    fun undo() { past.lastOrNull()?.let { edits = it; past = past.dropLast(1) } }
+    fun undo() { past.lastOrNull()?.let { applyEdit(it); past = past.dropLast(1) } }
 
     val facts: TimelineFacts? by derivedStateOf { history?.let { h -> atlas?.let { TimelineFacts(h, it, edits) } } }
     val finder: TimelineSceneFinder? by derivedStateOf { facts?.let(::TimelineSceneFinder) }
@@ -82,17 +96,20 @@ internal class TimelineDesk(private val scope: CoroutineScope) {
 
     private var job: Job? = null
     private var generation = 0
+    val generationStamp: Int get() = generation
 
-    fun open(source: TimelineSource) = start(false) { read(source) }
-    fun openDemo() = start(true) { withContext(Dispatchers.Default) { TimelineDemo.export().file() } }
+    fun open(source: TimelineSource) = start(false) { mine -> read(source) { if (mine == generation) phase = TimelinePhase.Working(it) } }
+    fun openDemo() = start(true) { _ -> withContext(Dispatchers.Default) { TimelineDemo.export().file() } }
 
-    private fun start(synthetic: Boolean, load: suspend () -> TimelineFile) {
+    private fun start(synthetic: Boolean, load: suspend (Int) -> TimelineFile) {
         clear()
         val mine = generation
         phase = TimelinePhase.Working(0); demo = synthetic
         job = scope.launch {
             try {
-                val file = load()
+                val file = load(mine)
+                currentCoroutineContext().ensureActive()
+                if (mine != generation) return@launch
                 phase = TimelinePhase.Working(null)
                 val result = analyse(listOf(file))
                 if (mine != generation) return@launch
@@ -100,7 +117,8 @@ internal class TimelineDesk(private val scope: CoroutineScope) {
                 history = result
                 edits = TimelineEdits()
                 plan?.let { edits = edits.copy(length = it.recommended) }
-                phase = if (plan == null) TimelinePhase.Failed(TimelineProblem.EMPTY) else TimelinePhase.Ready
+                // A fully redacted film must not prevent the private findings/import review.
+                phase = if (plan == null && result.stays.isEmpty()) TimelinePhase.Failed(TimelineProblem.EMPTY) else TimelinePhase.Ready
             } catch (e: CancellationException) { throw e } catch (e: Throwable) {
                 // No message of the exception goes anywhere: it could hold a piece of the file.
                 if (mine == generation) phase = TimelinePhase.Failed((e as? TimelineReadException)?.problem ?: TimelineProblem.DAMAGED)
@@ -108,11 +126,13 @@ internal class TimelineDesk(private val scope: CoroutineScope) {
         }
     }
 
-    private suspend fun read(source: TimelineSource, progress: (Int) -> Unit = { phase = TimelinePhase.Working(it) }): TimelineFile {
+    private suspend fun read(source: TimelineSource, progress: (Int) -> Unit): TimelineFile {
         val decoder = TimelineDecoder()
         var done = 0L; var shown = -1
         source.read { piece, size ->
+            currentCoroutineContext().ensureActive()
             withContext(Dispatchers.Default) { decoder.feed(piece, size) }
+            currentCoroutineContext().ensureActive()
             done += size
             val percent = (done * 100 / source.bytes.coerceAtLeast(1)).toInt().coerceAtMost(100)
             if (percent != shown) { shown = percent; progress(percent) }
@@ -131,11 +151,14 @@ internal class TimelineDesk(private val scope: CoroutineScope) {
     /** Reads another file beside the first one and only shows what it would change. */
     fun add(source: TimelineSource) {
         if (adding || demo) return
+        if (files.size >= TimelineInputLimits.MAX_FILES) { addition = null; addingProblem = TimelineProblem.TOO_LARGE; return }
         val mine = generation
         adding = true; addition = null; addingProblem = null; addedTwice = false
         job = scope.launch {
             try {
                 val file = read(source) { }
+                currentCoroutineContext().ensureActive()
+                if (mine != generation) return@launch
                 if (files.any { it.fingerprint == file.fingerprint }) { addedTwice = true; return@launch }
                 val before = history ?: return@launch
                 val alone = analyse(listOf(file)); val both = analyse(files + file)
@@ -148,7 +171,10 @@ internal class TimelineDesk(private val scope: CoroutineScope) {
             } finally { if (mine == generation) adding = false }
         }
     }
-    fun accept() { addition?.let { files = ordered(files + it.file); history = it.history; addition = null; import.reset() } }
+    fun accept() {
+        if (files.size >= TimelineInputLimits.MAX_FILES) { addition = null; addingProblem = TimelineProblem.TOO_LARGE; return }
+        addition?.let { files = ordered(files + it.file); history = it.history; addition = null; import.reset() }
+    }
     fun refuse() { addition = null }
 
     /** Takes one phone out again. Corrections stay with the stays they belong to. */
@@ -170,6 +196,7 @@ internal class TimelineDesk(private val scope: CoroutineScope) {
 
     fun clear() {
         generation++
+        importRevision++
         job?.cancel(); job = null
         phase = TimelinePhase.Start; demo = false; history = null; files = emptyList(); addition = null; addingProblem = null; addedTwice = false; adding = false
         edits = TimelineEdits(); past = emptyList(); unsure = emptySet()

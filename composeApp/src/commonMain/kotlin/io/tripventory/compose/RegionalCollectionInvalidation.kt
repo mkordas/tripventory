@@ -78,6 +78,8 @@ internal fun StoryApi.invalidateRegionalAfterWrites(cache: OfflineReadCache): St
     val api = this
     return object : StoryApi by api {
         override suspend fun commit(request: StoryCommitRequestDto) = cache.changed(api.commit(request))
+        override suspend fun commitTimeline(request: StoryCommitRequestDto) = cache.changed(api.commitTimeline(request))
+        override suspend fun undoTimeline(operationId: String) = cache.changed(api.undoTimeline(operationId))
         override suspend fun updateJourney(journeyId: String, request: UpdateJourneyRequestDto) =
             cache.changed(api.updateJourney(journeyId, request))
         override suspend fun deleteJourney(journeyId: String, deleteCreatedActivities: Boolean) =

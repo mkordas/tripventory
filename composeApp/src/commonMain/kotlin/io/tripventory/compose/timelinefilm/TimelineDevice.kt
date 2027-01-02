@@ -1,6 +1,11 @@
 package io.tripventory.compose.timelinefilm
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
 
@@ -31,8 +36,8 @@ internal interface TimelineVideo {
     /** A share sheet that takes files. */
     val canShare: Boolean
     /** Both answer false when nothing was handed over. */
-    suspend fun save(name: String): Boolean
-    suspend fun share(name: String): Boolean
+    suspend fun save(name: String, valid: () -> Boolean): Boolean
+    suspend fun share(name: String, valid: () -> Boolean): Boolean
     /** Gives the memory or the temporary file back. */
     fun release()
 }
@@ -64,3 +69,26 @@ internal interface TimelinePhotoFile {
 /** Opens the system's picker for single photos, never the whole gallery. Null where the app has no such picker yet. */
 @Composable
 internal expect fun rememberTimelinePhotoChooser(onChosen: (List<TimelinePhotoFile>) -> Unit): (() -> Unit)?
+
+/** The gesture, not a later callback, owns the original session and history. */
+@Composable
+internal fun guardedTimelineChooser(
+    desk: TimelineDesk, sessionCurrent: () -> Boolean,
+    chooser: @Composable ((TimelineSource?) -> Unit) -> (() -> Unit),
+    onChosen: (TimelineSource) -> Unit,
+): () -> Unit {
+    var mounted by remember { mutableStateOf(true) }
+    var pending by remember { mutableStateOf<(() -> Boolean)?>(null) }
+    DisposableEffect(Unit) { onDispose { mounted = false; pending = null } }
+    val choose = chooser { source ->
+        val valid = pending; pending = null
+        if (source != null && valid?.invoke() == true) onChosen(source)
+    }
+    return {
+        if (mounted && pending == null && sessionCurrent()) {
+            val stamp = desk.generationStamp
+            pending = { mounted && sessionCurrent() && desk.generationStamp == stamp }
+            try { choose() } catch (e: Throwable) { pending = null; throw e }
+        }
+    }
+}

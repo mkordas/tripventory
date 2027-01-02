@@ -17,12 +17,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +45,8 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.compose.encodePng
 import io.tripventory.compose.platformCopyText
 import io.tripventory.shared.domain.timeline.TimelineShotRole
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 
@@ -61,20 +65,29 @@ internal fun TimelineFilmScript.covers(): Map<TimelineCover, Int> = buildMap {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TimelinePublish(film: TimelineFilm, mark: ImageBitmap?, link: String?, saveFile: (String, String, ByteArray, Boolean) -> Boolean) {
+internal fun TimelinePublish(film: TimelineFilm, mark: ImageBitmap?, link: String?, saveFile: (String, String, ByteArray, Boolean) -> Boolean, isCurrent: () -> Boolean) {
     val ui = io.tripventory.compose.LocalUiStrings.current
     fun t(key: String, vararg args: Any?) = ui.text("timeline.ui.$key", *args)
     val scope = rememberCoroutineScope()
+    val latestCurrent by rememberUpdatedState(isCurrent)
+    var mounted by remember { mutableStateOf(true) }
+    DisposableEffect(Unit) { onDispose { mounted = false } }
+    fun current() = mounted && latestCurrent()
     val fonts = timelineFonts()
     val measurer = rememberTextMeasurer(cacheSize = 64)
-    val painter = remember(film, mark, fonts.text, fonts.display, fonts.flags) { film.apart().let { TimelineFilmPainter(it.script, it.words, it::firstMonth, measurer, fonts, mark) } }
+    val painter = remember(film, mark, fonts.text, fonts.display, fonts.flags) { film.apart().let { TimelineFilmPainter(it.script, it.words, it::firstMonth, measurer, fonts, mark, it.photo) } }
     val covers = remember(film) { film.script.covers() }
     var chosen by remember { mutableStateOf(TimelineCover.MAP) }
-    var said by remember(film.revision) { mutableStateOf<String?>(null) }
+    var said by remember(film, mark) { mutableStateOf<String?>(null) }
     // Small pictures of the same frames, drawn one at a time so that the page stays awake.
-    var small by remember(film.revision) { mutableStateOf<Map<TimelineCover, ImageBitmap>>(emptyMap()) }
+    var small by remember(film, mark) { mutableStateOf<Map<TimelineCover, ImageBitmap>>(emptyMap()) }
     LaunchedEffect(painter) {
-        for ((cover, frame) in covers) { yield(); small = small + (cover to ImageBitmap(360, 640).also { painter.draw(Canvas(it), Size(360f, 640f), frame) }) }
+        for ((cover, frame) in covers) {
+            yield(); if (!current()) return@LaunchedEffect
+            val image = ImageBitmap(360, 640).also { painter.draw(Canvas(it), Size(360f, 640f), frame) }
+            if (!current()) return@LaunchedEffect
+            small = small + (cover to image)
+        }
     }
     val cover = chosen.takeIf { it in covers } ?: TimelineCover.MAP
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -89,7 +102,10 @@ internal fun TimelinePublish(film: TimelineFilm, mark: ImageBitmap?, link: Strin
     fun picture(tall: Boolean) = scope.launch {
         val frame = covers.getValue(cover)
         yield()
+        if (!current()) return@launch
         val bytes = encodePng(if (tall) painter.cover(frame) else painter.portrait(frame))
+        currentCoroutineContext().ensureActive()
+        if (!current()) return@launch
         said = if (bytes != null && saveFile("tripventory-${cover.name.lowercase()}-${if (tall) "9x16" else "4x5"}.png", "image/png", bytes, false)) "picture_saved" else "failed"
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -98,11 +114,13 @@ internal fun TimelinePublish(film: TimelineFilm, mark: ImageBitmap?, link: Strin
     }
     // Native apps copy through Compose; a browser needs its own call.
     val clipboard = LocalClipboardManager.current
-    fun copy(text: String) { if (!platformCopyText(text)) clipboard.setText(AnnotatedString(text)); said = "copied" }
+    fun copy(text: String) { if (!current()) return; if (!platformCopyText(text)) clipboard.setText(AnnotatedString(text)); said = "copied" }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (code in listOf("pl", "en")) TextButton(onClick = { scope.launch {
             val language = UiLanguages.fromTag(code)
             UiStrings.ensureLoaded(language)
+            currentCoroutineContext().ensureActive()
+            if (!current()) return@launch
             copy(TimelineWords(UiStrings(language), film.words.names).description(film.plan))
         } }, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-copy-$code")) { Text("${t("copy_text")} ${code.uppercase()}") }
         TextButton(onClick = { copy(film.transcript.joinToString(". ") + ".") }, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-copy-alt")) { Text(t("copy_alt")) }

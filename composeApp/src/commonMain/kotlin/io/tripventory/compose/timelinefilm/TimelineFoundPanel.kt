@@ -64,7 +64,7 @@ private fun TimelineStay.around() = TimelineZone(lat, lon, 2_000.0)
 
 /** What the file holds and how sure it is. Everything here is for the person and never part of the film. */
 @Composable
-internal fun TimelineFindings(desk: TimelineDesk, facts: TimelineFacts, ui: TimelineWords, chooser: @Composable ((TimelineSource?) -> Unit) -> (() -> Unit)) {
+internal fun TimelineFindings(desk: TimelineDesk, facts: TimelineFacts, ui: TimelineWords, chooser: @Composable ((TimelineSource?) -> Unit) -> (() -> Unit), sessionCurrent: () -> Boolean) {
     val history = desk.history ?: return
     fun t(key: String, vararg args: Any?) = ui.text("timeline.ui.$key", *args)
     // Nothing chosen stands for home, work and weekly places, which would bury the journeys.
@@ -109,7 +109,7 @@ internal fun TimelineFindings(desk: TimelineDesk, facts: TimelineFacts, ui: Time
         page = (rows[shown].orEmpty().indexOfFirst { it.id == stay.id }.coerceAtLeast(0)) / PAGE
     }
     TimelineCoverageBar(facts, ui)
-    if (!desk.demo) TimelineFiles(desk, ui, chooser)
+    if (!desk.demo) TimelineFiles(desk, ui, chooser, sessionCurrent)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -243,9 +243,9 @@ private fun TimelineCoverageBar(facts: TimelineFacts, ui: TimelineWords) {
 }
 
 @Composable
-private fun TimelineFiles(desk: TimelineDesk, ui: TimelineWords, chooser: @Composable ((TimelineSource?) -> Unit) -> (() -> Unit)) {
+private fun TimelineFiles(desk: TimelineDesk, ui: TimelineWords, chooser: @Composable ((TimelineSource?) -> Unit) -> (() -> Unit), sessionCurrent: () -> Boolean) {
     fun t(key: String, vararg args: Any?) = ui.text("timeline.ui.$key", *args)
-    val choose = chooser { if (it != null) desk.add(it) }
+    val choose = guardedTimelineChooser(desk, sessionCurrent, chooser, desk::add)
     if (desk.files.size > 1) desk.files.forEachIndexed { i, file ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             fun month(epoch: Long?) = epoch?.let { ui.monthYear(TimelineMoment.monthAt(it)) } ?: ""

@@ -36,6 +36,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -93,6 +94,8 @@ import io.tripventory.shared.domain.timeline.TimelineLength
 import io.tripventory.shared.domain.timeline.TimelineShortage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.decodeToImageBitmap
@@ -118,6 +121,7 @@ internal fun TimelineStudio(
     desk: TimelineDesk, account: TimelineAccount?, placesFirst: Boolean, ability: TimelineAbility, recorder: TimelineRecorder?, onSignIn: (() -> Unit)?, link: String?,
     saveFile: (String, String, ByteArray, Boolean) -> Boolean, chooser: @Composable ((TimelineSource?) -> Unit) -> (() -> Unit),
     photos: @Composable ((List<TimelinePhotoFile>) -> Unit) -> (() -> Unit)?,
+    sessionCurrent: () -> Boolean,
 ) {
     val strings = LocalUiStrings.current
     val facts = desk.facts ?: return
@@ -131,10 +135,24 @@ internal fun TimelineStudio(
         cancellableRunCatching { UiStrings.ensureLoaded(language); TerritoryNames.ensureLoaded(language); TerritoryNames.ensureLoaded(UiLanguages.fromTag("en")) }
         words = TimelineWords(UiStrings(language), TimelinePlaceNames.load(language))
     }
-    val spoken = words
+    val spoken = words?.takeIf { it.strings.language.code == UiLanguages.fromTag(locale).code }
     if (spoken == null) { LinearProgressIndicator(Modifier.fillMaxWidth()); return }
     val plan = desk.plan
-    val film = remember(plan, spoken, desk.history) { plan?.let { TimelineFilm(TimelineFilmScript(it, desk.rings, atlas), spoken, facts, desk.rings, atlas, desk.photos.pictures()) } }
+    val history = desk.history
+    val edits = desk.edits
+    val picturedIds = plan?.photos?.values?.map { it.first }?.toSet().orEmpty()
+    fun selectedPhotos() = desk.photos.all.filter { it.id in picturedIds }
+    val photoSnapshot = selectedPhotos()
+    val selectedLocale = locale
+    val film = remember(plan, spoken, facts, history, edits, photoSnapshot, atlas, desk.rings) {
+        plan?.let {
+            val pictures = photoSnapshot.associate { photo -> photo.id to photo.picture }
+            TimelineFilm(TimelineFilmScript(it, desk.rings, atlas), spoken, facts, desk.rings, atlas) { id -> pictures[id] }
+        }
+    }
+    // Read the live desk as well as Compose's committed render. A clear/redaction/photo edit
+    // must revoke an old encoder even before the next recomposition or effect runs.
+    val isCurrent = { sessionCurrent() && desk.history === history && desk.edits === edits && selectedPhotos() == photoSnapshot && locale == selectedLocale && desk.phase == TimelinePhase.Ready }
     var found by remember { mutableStateOf(placesFirst) }
     var custom by remember { mutableStateOf(false) }
     var publish by remember { mutableStateOf(false) }
@@ -148,7 +166,7 @@ internal fun TimelineStudio(
         @Composable
         fun Player() {
             if (film == null) StudioNote(strings.text("timeline.ui.problem_empty"), "timeline-empty", warning = true)
-            else androidx.compose.runtime.key(film.revision) { TimelinePlayer(film, mark, width, wide) }
+            else androidx.compose.runtime.key(film) { TimelinePlayer(film, mark, width, wide) }
         }
 
         @Composable
@@ -159,21 +177,21 @@ internal fun TimelineStudio(
             })
             if (plan?.shortage == TimelineShortage.FEW_FOR_STORY) StudioNote(strings.text("timeline.ui.few_for_story"), "timeline-length-note")
             else if (plan != null && plan.recommended == TimelineLength.STORY && plan.length == TimelineLength.SHORT) StudioNote(strings.text("timeline.ui.story_hint"), "timeline-length-note")
-            if (film != null) TimelineSave(film, mark, ability, recorder) { publish = true }
+            if (film != null) TimelineSave(film, mark, ability, recorder, isCurrent) { publish = true }
         }
 
         @Composable
         fun More() {
             if (desk.canUndo) TextButton(onClick = desk::undo, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-undo")) { Text(strings.text("timeline.ui.undo")) }
             @Composable
-            fun Findings() = StudioDrawer(strings.text("timeline.ui.found"), Icons.Filled.Search, found, "timeline-found", { found = !found }) { TimelineFindings(desk, facts, TimelineWords(strings, spoken.names), chooser) }
+            fun Findings() = StudioDrawer(strings.text("timeline.ui.found"), Icons.Filled.Search, found, "timeline-found", { found = !found }) { TimelineFindings(desk, facts, TimelineWords(strings, spoken.names), chooser, sessionCurrent) }
             if (placesFirst) Findings()
             StudioDrawer(strings.text("timeline.ui.customise"), TripventoryIcons.Tune, custom, "timeline-customise", { custom = !custom }) {
                 TimelineEditor(desk, facts, film, mark, TimelineWords(strings, spoken.names), locale) { locale = it }
             }
-            if (film != null) TimelinePhotoPanel(desk, facts, film, TimelineWords(strings, spoken.names), photos)
+            if (film != null) TimelinePhotoPanel(desk, facts, film, TimelineWords(strings, spoken.names), photos, sessionCurrent)
             if (!placesFirst) Findings()
-            if (film != null) StudioDrawer(strings.text("timeline.ui.publish"), Icons.Filled.Share, publish, "timeline-publish", { publish = !publish }) { TimelinePublish(film, mark, link, saveFile) }
+            if (film != null) StudioDrawer(strings.text("timeline.ui.publish"), Icons.Filled.Share, publish, "timeline-publish", { publish = !publish }) { androidx.compose.runtime.key(film, mark) { TimelinePublish(film, mark, link, saveFile, isCurrent) } }
             if (!desk.demo) TimelineImportPanel(desk, account, spoken.names, onSignIn)
         }
 
@@ -270,46 +288,92 @@ private fun TimelinePlayer(film: TimelineFilm, mark: ImageBitmap?, width: androi
 }
 
 /** Saving and sharing. One film is made once and belongs to exactly one revision; any change of the film withdraws it. */
+/** Render identity and operation ticket are distinct. A late encoder must never own a new operation. */
+internal class TimelineExportFence {
+    private var ticket: Any? = null
+    fun begin(): Any? = if (ticket != null) null else Any().also { ticket = it }
+    fun owns(operation: Any): Boolean = ticket === operation
+    fun finish(operation: Any) { if (owns(operation)) ticket = null }
+    fun invalidate() { ticket = null }
+}
+
+private data class TimelineVideoReceipt(
+    val film: TimelineFilm, val mark: ImageBitmap?, val recorder: TimelineRecorder, val video: TimelineVideo,
+)
+
 @Composable
-private fun TimelineSave(film: TimelineFilm, mark: ImageBitmap?, ability: TimelineAbility, recorder: TimelineRecorder?, onSaved: () -> Unit) {
+private fun TimelineSave(film: TimelineFilm, mark: ImageBitmap?, ability: TimelineAbility, recorder: TimelineRecorder?, isCurrent: () -> Boolean, onSaved: () -> Unit) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val fonts = timelineFonts()
     val measurer = rememberTextMeasurer(cacheSize = 64)
-    var video by remember { mutableStateOf<Pair<String, TimelineVideo>?>(null) }
+    val latestFilm by rememberUpdatedState(film)
+    val latestMark by rememberUpdatedState(mark)
+    val latestRecorder by rememberUpdatedState(recorder)
+    val latestAbility by rememberUpdatedState(ability)
+    val latestCurrent by rememberUpdatedState(isCurrent)
+    val latestSaved by rememberUpdatedState(onSaved)
+    val fence = remember { TimelineExportFence() }
+    var mounted by remember { mutableStateOf(true) }
+    var video by remember { mutableStateOf<TimelineVideoReceipt?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
-    // Each film being made has its own ticket, so one that was stopped cannot end the next one.
     var making by remember { mutableStateOf<Any?>(null) }
+    var handingOff by remember { mutableStateOf(false) }
     var percent by remember { mutableIntStateOf(0) }
     var said by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(film.revision) {
-        val outdated = video
-        if (making != null || outdated != null && outdated.first != film.revision) {
-            making = null; job?.cancel()
-            outdated?.second?.release(); video = null
-            said = "stale"
-        }
+    fun matches(receipt: TimelineVideoReceipt) = mounted && latestAbility == TimelineAbility.YES && latestCurrent() &&
+        receipt.film === latestFilm && receipt.mark === latestMark && receipt.recorder === latestRecorder
+    fun revoke() {
+        fence.invalidate(); making = null; handingOff = false; job?.cancel(); job = null
+        video?.video?.release(); video = null
     }
-    DisposableEffect(Unit) { onDispose { video?.second?.release() } }
+    LaunchedEffect(film, mark, recorder, ability) {
+        if (making != null || handingOff || video?.let { !matches(it) } == true) { revoke(); said = "stale" }
+    }
+    DisposableEffect(Unit) { onDispose { mounted = false; revoke() } }
     val name = "tripventory-${film.words.range(film.plan).replace('–', '-').ifEmpty { "timeline" }}-${film.plan.length.seconds}s.mp4"
 
-    fun make(then: suspend (TimelineVideo) -> Unit) {
+    fun make(then: suspend (TimelineVideo, () -> Boolean) -> Unit) {
         val maker = recorder ?: return
-        video?.takeIf { it.first == film.revision }?.let { ready -> scope.launch { then(ready.second) }; return }
-        if (making != null) return
-        val ticket = Any()
-        said = null; percent = 0; making = ticket
-        val mine = film.revision
+        fun current() = mounted && latestAbility == TimelineAbility.YES && latestCurrent() &&
+            latestFilm === film && latestMark === mark && latestRecorder === maker
+        if (!current()) return
+        val ticket = fence.begin() ?: return
+        val cached = video?.takeIf(::matches)
+        said = null; percent = 0
+        if (cached == null) making = ticket else handingOff = true
+        fun valid() = fence.owns(ticket) && current()
         job = scope.launch {
+            var unclaimed: TimelineVideo? = null
             try {
-                val own = film.apart()
-                val painter = TimelineFilmPainter(own.script, own.words, own::firstMonth, measurer, fonts, mark, own.photo)
-                val made = maker.record(own.plan.frames, { n, canvas -> painter.film(canvas, n) }) { percent = it }
-                video = mine to made
-                said = "ready"
-                making = null
-                then(made)
-            } catch (e: CancellationException) { if (making === ticket) said = "cancelled"; throw e } catch (_: Throwable) { said = "failed" } finally { if (making === ticket) making = null }
+                val output = if (cached != null) cached.video else {
+                    val own = film.apart()
+                    val painter = TimelineFilmPainter(own.script, own.words, own::firstMonth, measurer, fonts, mark, own.photo)
+                    val made = maker.record(own.plan.frames, { n, canvas -> painter.film(canvas, n) }) { if (valid()) percent = it }
+                    unclaimed = made
+                    currentCoroutineContext().ensureActive()
+                    if (!valid()) return@launch
+                    video?.video?.release()
+                    video = TimelineVideoReceipt(film, mark, maker, made)
+                    unclaimed = null
+                    said = "ready"
+                    made
+                }
+                currentCoroutineContext().ensureActive()
+                if (!valid()) return@launch
+                making = null; handingOff = true
+                then(output, ::valid)
+            } catch (e: CancellationException) {
+                if (valid()) said = "cancelled"
+                throw e
+            } catch (_: Throwable) {
+                if (valid()) said = "failed"
+            } finally {
+                unclaimed?.release()
+                if (fence.owns(ticket)) {
+                    fence.finish(ticket); making = null; handingOff = false; job = null
+                }
+            }
         }
     }
 
@@ -318,17 +382,20 @@ private fun TimelineSave(film: TimelineFilm, mark: ImageBitmap?, ability: Timeli
         else if (making != null) {
             LinearProgressIndicator({ percent / 100f }, Modifier.fillMaxWidth())
             Text(strings.text("timeline.ui.making", percent), modifier = Modifier.testTag("timeline-making"))
-            OutlinedButton(onClick = { job?.cancel() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("timeline-making-cancel")) { Text(strings.text("timeline.ui.cancel")) }
+            OutlinedButton(onClick = { revoke(); said = "cancelled" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("timeline-making-cancel")) { Text(strings.text("timeline.ui.cancel")) }
         } else {
-            Button(onClick = { make { said = if (it.save(name)) { onSaved(); "saved" } else "failed" } }, enabled = ability == TimelineAbility.YES, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("timeline-save")) {
+            Button(onClick = { make { output, valid ->
+                val saved = output.save(name, valid)
+                if (valid()) said = if (saved) { latestSaved(); "saved" } else "failed"
+            } }, enabled = ability == TimelineAbility.YES && !handingOff, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("timeline-save")) {
                 Text(strings.text("timeline.ui.save"), style = MaterialTheme.typography.titleMedium)
             }
             // A share sheet opens only right after a tap, so a film that is still to be made is announced and shared with the next tap.
-            val ready = video?.takeIf { it.first == film.revision }?.second
-            if (ready == null || ready.canShare) OutlinedButton(onClick = { if (ready != null) scope.launch { ready.share(name) } else make { } }, enabled = ability == TimelineAbility.YES, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("timeline-share")) { Text(strings.text("timeline.ui.share")) }
+            val ready = video?.takeIf(::matches)?.video
+            if (ready == null || ready.canShare) OutlinedButton(onClick = { if (ready != null) make { output, valid -> output.share(name, valid) } else make { _, _ -> } }, enabled = ability == TimelineAbility.YES && !handingOff, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("timeline-share")) { Text(strings.text("timeline.ui.share")) }
         }
         said?.let { key ->
-            val megabytes = video?.second?.bytes?.let { " " + (it / 1_048_576.0).let { v -> "${(v * 10).toInt() / 10.0} MB" } } ?: ""
+            val megabytes = video?.takeIf(::matches)?.video?.bytes?.let { " " + (it / 1_048_576.0).let { v -> "${(v * 10).toInt() / 10.0} MB" } } ?: ""
             Text(strings.text("timeline.ui.$key") + if (key == "ready" || key == "saved") megabytes else "", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("timeline-result").semantics { liveRegion = LiveRegionMode.Polite })
         }
         Text("MP4 · 1080 × 1920 · 30 fps · ${film.plan.length.seconds} s", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("timeline-profile"))

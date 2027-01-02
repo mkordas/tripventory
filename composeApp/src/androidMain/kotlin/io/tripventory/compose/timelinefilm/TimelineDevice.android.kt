@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.Color
@@ -50,24 +51,26 @@ private class AndroidTimelineSource(private val context: Context, private val ur
 internal actual fun rememberTimelineChooser(endings: List<String>, onChosen: (TimelineSource?) -> Unit): () -> Unit {
     val current by rememberUpdatedState(onChosen)
     val context = LocalContext.current.applicationContext
+    var pending by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<((TimelineSource?) -> Unit)?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        current(uri?.let { runCatching { AndroidTimelineSource(context, it) }.getOrNull() })
+        val callback = pending; pending = null
+        callback?.invoke(uri?.let { runCatching { AndroidTimelineSource(context, it) }.getOrNull() })
     }
     // Some file apps know JSON only as a plain or unknown file.
-    return remember(launcher) { { launcher.launch(if (endings.size > 1) arrayOf("*/*") else arrayOf("application/json", "text/*", "application/octet-stream")) } }
+    return remember(launcher) { { if (pending == null) { pending = current; try { launcher.launch(if (endings.size > 1) arrayOf("*/*") else arrayOf("application/json", "text/*", "application/octet-stream")) } catch (e: Throwable) { pending = null; throw e } } } }
 }
 
 private class AndroidTimelineVideo(private val context: Context, private val file: File) : TimelineVideo {
     override val bytes: Long = file.length()
     override val canShare = true
-    private suspend fun deliver(name: String, share: Boolean) = AndroidVideoDelivery(context).deliver(name, share) { write ->
+    private suspend fun deliver(name: String, share: Boolean, valid: () -> Boolean) = AndroidVideoDelivery(context).deliverGuarded(name, share, valid) { write ->
         file.inputStream().use { input ->
             val buffer = ByteArray(512 * 1024)
             while (true) { val size = input.read(buffer); if (size < 0) break; write(buffer.copyOf(size)) }
         }
     }
-    override suspend fun save(name: String) = deliver(name, false)
-    override suspend fun share(name: String) = deliver(name, true)
+    override suspend fun save(name: String, valid: () -> Boolean) = deliver(name, false, valid)
+    override suspend fun share(name: String, valid: () -> Boolean) = deliver(name, true, valid)
     override fun release() { file.delete() }
 }
 

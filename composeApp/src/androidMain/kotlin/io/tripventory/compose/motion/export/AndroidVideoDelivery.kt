@@ -15,17 +15,24 @@ import java.io.OutputStream
 internal class AndroidVideoDelivery(private val context: Context) : MotionVideoDelivery {
     override suspend fun deliver(
         fileName: String, share: Boolean, copyTo: suspend (suspend (ByteArray) -> Unit) -> Unit,
+    ): Boolean = deliverGuarded(fileName, share, { true }, copyTo)
+
+    internal suspend fun deliverGuarded(
+        fileName: String, share: Boolean, valid: () -> Boolean, copyTo: suspend (suspend (ByteArray) -> Unit) -> Unit,
     ): Boolean {
-        if (!AndroidMotionHost.foreground) return false
+        fun permitted() = AndroidMotionHost.foreground && valid()
+        if (!permitted()) return false
         val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
         suspend fun copy(stream: OutputStream) {
             stream.use {
                 copyTo { bytes ->
-                    if (!AndroidMotionHost.foreground) throw CancellationException("Backgrounded")
+                    if (!permitted()) throw CancellationException("Delivery revoked")
                     withContext(Dispatchers.IO) { stream.write(bytes) }
+                    currentCoroutineContext().ensureActive()
+                    if (!permitted()) throw CancellationException("Delivery revoked")
                 }
             }
-            if (!AndroidMotionHost.foreground) throw CancellationException("Backgrounded")
+            if (!permitted()) throw CancellationException("Delivery revoked")
         }
         var published = false
         try {
@@ -40,6 +47,8 @@ internal class AndroidVideoDelivery(private val context: Context) : MotionVideoD
                         putExtra(Intent.EXTRA_STREAM, uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
+                    currentCoroutineContext().ensureActive()
+                    if (!permitted()) return false
                     context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     published = true
                 } finally {
@@ -57,6 +66,8 @@ internal class AndroidVideoDelivery(private val context: Context) : MotionVideoD
                     copy(resolver.openOutputStream(uri) ?: return false)
                     values.clear()
                     values.put(MediaStore.Video.Media.IS_PENDING, 0)
+                    currentCoroutineContext().ensureActive()
+                    if (!permitted()) return false
                     published = resolver.update(uri, values, null, null) == 1
                 } finally {
                     if (!published) resolver.delete(uri, null, null)

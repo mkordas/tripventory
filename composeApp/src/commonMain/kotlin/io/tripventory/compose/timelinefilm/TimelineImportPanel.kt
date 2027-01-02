@@ -71,24 +71,29 @@ internal fun TimelineImportPanel(desk: TimelineDesk, account: TimelineAccount?, 
             return@StudioDrawer
         }
         val scope = rememberCoroutineScope()
-        val importer = remember(account) { TimelineImporter(account) }
-        var busy by remember { mutableStateOf(false) }
-        var said by remember { mutableStateOf<String?>(null) }
+        val stamp = desk.generationStamp
+        val reviewRevision = desk.importRevision
+        fun operationCurrent() = account.current() && desk.generationStamp == stamp && desk.history === history && desk.importRevision == reviewRevision
+        val importer = remember(account, history, stamp, reviewRevision) { TimelineImporter(account, ::operationCurrent) }
+        var busy by remember(account, history, stamp, reviewRevision) { mutableStateOf(false) }
+        var said by remember(account, history, stamp, reviewRevision) { mutableStateOf<String?>(null) }
         fun run(failed: String, work: suspend () -> Unit) {
-            if (busy) return
+            if (busy || !operationCurrent()) return
             busy = true; said = null
-            scope.launch { try { work() } catch (e: CancellationException) { throw e } catch (_: TimelineSaveUnknown) { said = "import_unknown" } catch (_: Throwable) { said = failed } finally { busy = false } }
+            scope.launch { try { importer.ensureCurrent(); work() } catch (e: CancellationException) { throw e } catch (_: TimelineSaveUnknown) { if (operationCurrent()) said = "import_unknown" } catch (_: Throwable) { if (operationCurrent()) said = failed } finally { if (operationCurrent()) busy = false } }
         }
         Text(t("import_advice"), style = MaterialTheme.typography.bodyMedium)
         val rides = remember(history, state.from, state.to) { TimelineImporter.rides(history.legs).filter { l -> (l.start.month ?: TimelineMoment.monthAt(l.start.epoch)).let { m -> (state.from == null || m >= state.from!!) && (state.to == null || m <= state.to!!) } } }
-        var flights by remember(rides) { mutableStateOf<Int?>(null) }
-        LaunchedEffect(rides) { flights = try { importer.openFlights(rides) } catch (e: CancellationException) { throw e } catch (_: Exception) { rides.size } }
+        // Flight completeness depends on the source/range, not on edited visit answers.
+        val flightReader = remember(account, history, stamp) { TimelineImporter(account) { account.current() && desk.generationStamp == stamp && desk.history === history } }
+        var flights by remember(rides, account, stamp) { mutableStateOf<Int?>(null) }
+        LaunchedEffect(rides, account, history, stamp) { flights = try { flightReader.openFlights(rides) } catch (e: CancellationException) { throw e } catch (_: Exception) { null } }
 
         WrappedFilterGroup(t("import_title")) {
             for (mode in TimelineImportMode.entries) WrappedChip(t("mode.${mode.name.lowercase()}"), null, state.mode == mode, "timeline-mode-${mode.name.lowercase()}", enabled = !busy) { state.mode = mode; state.compared = null; state.saved = null; state.gapsSeen = false }
         }
         if (state.mode == TimelineImportMode.FILM) return@StudioDrawer
-        StudioNote(t("mode.all_note", flights ?: rides.size), "timeline-flights-note", warning = state.mode == TimelineImportMode.ALL)
+        StudioNote(flights?.let { t("mode.all_note", it) } ?: t("mode.all_unknown"), "timeline-flights-note", warning = state.mode == TimelineImportMode.ALL)
         if (account.onFlights != null && (flights ?: 0) > 0) TextButton(onClick = account.onFlights, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-go-flights")) { Text(t("flights_go")) }
 
         fun range(from: Int?, to: Int?) = if (from == null && to == null) t("import_range_all") else listOf(from ?: history.first?.let { TimelineMoment.monthAt(it.epoch) }, to ?: history.last?.let { TimelineMoment.monthAt(it.epoch) }).joinToString(" – ") { it?.let(ui::monthYear) ?: "" }
@@ -124,7 +129,7 @@ internal fun TimelineImportPanel(desk: TimelineDesk, account: TimelineAccount?, 
             saved != null -> {
                 Text(t("added", saved.visits), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("timeline-import-result"))
                 if (saved.gained.isNotEmpty()) Text(t("gained", saved.gained.entries.sortedBy { it.key }.joinToString(", ") { (kind, n) -> "${ui.kind(kind)} +$n" }), modifier = Modifier.testTag("timeline-gained"))
-                OutlinedButton(onClick = { run("undo_failed") { state.saved = importer.undo(saved); state.compared = null } }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-import-undo")) { Text(t("import_undo")) }
+                OutlinedButton(onClick = { run("undo_failed") { val undone = importer.undo(saved); importer.ensureCurrent(); state.saved = undone; state.compared = null } }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-import-undo")) { Text(t("import_undo")) }
             }
             compared != null -> {
                 val fresh = compared.count(TimelineImportAnswer.NEW)
@@ -133,13 +138,13 @@ internal fun TimelineImportPanel(desk: TimelineDesk, account: TimelineAccount?, 
                 compared.visits.filter { compared.answers[it.id] == TimelineImportAnswer.CONFLICT || compared.answers[it.id] == TimelineImportAnswer.UNRESOLVED }.map { it.name(ui) }.distinct().takeIf { it.isNotEmpty() }
                     ?.let { Text(t("balance_conflicts", it.take(8).joinToString(", ") + if (it.size > 8) " +${it.size - 8}" else ""), style = MaterialTheme.typography.bodySmall) }
                 StudioNote(t("balance_note"), "timeline-balance-note")
-                Button(onClick = { run("import_unknown") { val (done, now) = importer.save(compared); state.compared = now; if (done == null) said = "import_changed" else state.saved = done } },
+                Button(onClick = { run("import_unknown") { val (done, now) = importer.save(compared); importer.ensureCurrent(); state.compared = now; if (done == null) said = "import_changed" else state.saved = done } },
                     enabled = !busy && fresh > 0, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("timeline-add-visits")) { Text(strings.text("timeline.ui.add_visits" + countNounForm(strings.language.code, fresh.toLong()), fresh)) }
             }
             else -> {
                 if (picked.size > TimelineImport.MOST) StudioNote(t("import_limit", TimelineImport.MOST), "timeline-import-limit", warning = true)
                 StudioNote(t("compare_scope", picked.size), "timeline-compare-scope")
-                Button(onClick = { run("import_failed") { state.compared = importer.compare(picked) { rows -> ui.title(rows) } } },
+                Button(onClick = { run("import_failed") { val comparison = importer.compare(picked) { rows -> ui.title(rows) }; importer.ensureCurrent(); state.compared = comparison } },
                     enabled = !busy && picked.isNotEmpty() && picked.size <= TimelineImport.MOST && (state.mode == TimelineImportMode.CHOSEN || state.gapsSeen), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("timeline-compare")) { Text(t("compare")) }
             }
         }

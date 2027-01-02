@@ -55,17 +55,19 @@ internal actual fun rememberTimelineChooser(endings: List<String>, onChosen: (Ti
     val current by rememberUpdatedState(onChosen)
     return remember {
         choose@{
-            val presenter = topViewController() ?: return@choose current(null)
+            val callback = current
+            if (activeDocumentPickerDelegate != null) return@choose callback(null)
+            val presenter = topViewController() ?: return@choose callback(null)
             val picker = UIDocumentPickerViewController(forOpeningContentTypes = endings.mapNotNull { UTType.typeWithFilenameExtension(it) } + UTTypeData, asCopy = true)
             picker.allowsMultipleSelection = false
             val delegate = object : NSObject(), UIDocumentPickerDelegateProtocol {
                 override fun documentPicker(controller: UIDocumentPickerViewController, didPickDocumentsAtURLs: List<*>) {
                     activeDocumentPickerDelegate = null
-                    current((didPickDocumentsAtURLs.firstOrNull() as? NSURL)?.path?.let(::IosTimelineSource))
+                    callback((didPickDocumentsAtURLs.firstOrNull() as? NSURL)?.path?.let(::IosTimelineSource))
                 }
                 override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
                     activeDocumentPickerDelegate = null
-                    current(null)
+                    callback(null)
                 }
             }
             activeDocumentPickerDelegate = delegate
