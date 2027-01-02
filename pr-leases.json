@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1304": {
-      "owner": "dot-b1604-reconnect-fix",
-      "expectedHead": "2a36a449587cafb0582df491d79bf0b8c69b9f7a",
-      "baseHead": "0e9043bb7c3655b412f185e34a0496704cced3d5",
-      "leaseUntil": "2027-01-02T15:09:10.636Z"
-    }
-  }
+  "leases": {}
 }
