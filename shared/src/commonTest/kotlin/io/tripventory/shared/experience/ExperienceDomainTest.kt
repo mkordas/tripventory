@@ -46,7 +46,7 @@ class ExperienceDomainTest {
         assertFailsWith<IllegalArgumentException> { MonthWindow.parseRanges("apr-may") }
         assertFailsWith<IllegalArgumentException> { DurationRangeDto(0, 60) }
         assertFailsWith<IllegalArgumentException> { DurationRangeDto(120, 60) }
-        assertFailsWith<IllegalArgumentException> { DurationRangeDto(60, 1441) }
+        assertFailsWith<IllegalArgumentException> { DurationRangeDto(60, 20161) }
     }
 
     @Test

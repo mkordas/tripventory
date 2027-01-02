@@ -32,6 +32,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextExperience
+import io.tripventory.shared.api.ExperienceVariantDto
 import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.experience.ConstraintFit
@@ -192,6 +193,8 @@ private fun ConditionLine(factor: ExperienceFactorDto) {
 }
 
 /** On-demand planning; no live weather or booking availability is implied. */
+private fun ExperienceVariantDto.hasSeason() = bestMonths.isNotEmpty() || avoidMonths.isNotEmpty()
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScore?, currentMonth: Int, exploreStore: ExploreStateStore?,
@@ -209,7 +212,9 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
 
     val variant = guide.variants.find { it.variantId == selectedVariant }
     val scoped = if (variant == null) guide else guide.copy(
-        bestMonths = variant.bestMonths, avoidMonths = variant.avoidMonths,
+        // A variant without its own season shares the place's season.
+        bestMonths = if (variant.hasSeason()) variant.bestMonths else guide.bestMonths,
+        avoidMonths = if (variant.hasSeason()) variant.avoidMonths else guide.avoidMonths,
         bestTimeOfDay = variant.bestTimeOfDay, typicalDuration = variant.typicalDuration,
         reliability = variant.reliability, signatureExperience = variant.signatureExperience,
         proTip = variant.proTip, bestViewpoint = variant.bestViewpoint,
@@ -241,6 +246,7 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
                     val accent = when (plan.timing) {
                         SeasonTimingVerdict.PEAK_WINDOW -> TripventorySemanticColors.success
                         SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.MIXED_CAUTION -> TripventorySemanticColors.warning
+                        SeasonTimingVerdict.NEUTRAL -> MaterialTheme.colorScheme.primary
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
                     val icon = when (plan.timing) {

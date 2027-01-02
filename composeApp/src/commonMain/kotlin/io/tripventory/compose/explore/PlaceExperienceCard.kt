@@ -69,12 +69,27 @@ internal fun formatMonthRanges(ranges: List<MonthRangeDto>, strings: UiStrings):
         if (range.startMonth == range.endMonth) start else "$start–${strings.shortMonthName(range.endMonth)}"
     }
 
-/** Formats an on-site duration range in concise localized minutes or hours. */
+internal const val MINUTES_PER_DAY = 1440
+
+/** Formats an on-site duration range in concise localized minutes, hours or days. */
 internal fun formatDurationRange(duration: DurationRangeDto, strings: UiStrings): String {
     val min = duration.minMinutes
     val max = duration.maxMinutes
     val minHours = min % 60 == 0
     val maxHours = max % 60 == 0
+    fun single(minutes: Int): String = when {
+        minutes == MINUTES_PER_DAY -> strings.text(UiTextExperience.DURATION_DAY)
+        minutes > MINUTES_PER_DAY && minutes % MINUTES_PER_DAY == 0 ->
+            strings.text(UiTextExperience.DURATION_DAYS, minutes / MINUTES_PER_DAY)
+        minutes % 60 == 0 -> strings.text(UiTextExperience.DURATION_HOURS, minutes / 60)
+        else -> strings.text(UiTextExperience.DURATION_MINUTES, minutes)
+    }
+    if (max >= MINUTES_PER_DAY) return when {
+        min == max -> single(max)
+        min % MINUTES_PER_DAY == 0 && max % MINUTES_PER_DAY == 0 ->
+            strings.text(UiTextExperience.DURATION_DAYS_RANGE, min / MINUTES_PER_DAY, max / MINUTES_PER_DAY)
+        else -> strings.text(UiTextExperience.DURATION_MIXED_RANGE, single(min), single(max))
+    }
     return when {
         min == max && minHours -> strings.text(UiTextExperience.DURATION_HOURS, min / 60)
         min == max -> strings.text(UiTextExperience.DURATION_MINUTES, min)

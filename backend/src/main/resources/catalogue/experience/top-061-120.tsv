@@ -1,51 +1,65 @@
 place_key	best_months	avoid_months	best_time_of_day	typical_duration_min	reliability	detour_worthiness	signature_experience	pro_tip	best_viewpoint	source	verified_on	variant_id	variant_kind
-curated:sheikh-zayed-mosque					CONSISTENT					https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27		
-curated:petronas-towers					CONSISTENT					https://www.petronastwintowers.com.my/plan-your-visit/admission-ticketing/	2026-12-27		
-curated:marina-bay-sands					WEATHER_DEPENDENT					https://www.marinabaysands.com/attractions/skypark-observation-deck.html	2026-12-27		
-curated:gardens-by-the-bay					CONSISTENT					https://www.gardensbythebay.com.sg/en/plan-your-visit/opening-hours.html|https://www.gardensbythebay.com.sg/en/plan-your-visit/visitor-information.html	2026-12-27		
-curated:grand-palace-bangkok					CONSISTENT					https://www.royalgrandpalace.th/en/visit/practical-information	2026-12-27		
-curated:wat-arun					CONSISTENT					https://www.tourismthailand.org/Attraction/wat-arun-ratchawararam-ratchawaramahawihan	2026-12-27		
-curated:prambanan					CONSISTENT					https://ticket.borobudurpark.com/en/prambanan-temple/	2026-12-27		
-curated:bagan-temples			GOLDEN_HOUR							https://www.moi.gov.mm/moi%3Aeng/news/18422	2026-12-27		
-curated:shwedagon-pagoda					CONSISTENT					https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27		
-curated:terracotta-army				90-90						https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27		
-curated:potala-palace					SEASONAL					https://wlt.xizang.gov.cn/xwzx_69/tzgg/202604/t20260424_536658.html|https://wlt.xizang.gov.cn/xccx/lytg/202612/t20261211_572983.html	2026-12-27		
-curated:bund-shanghai					CONSISTENT					https://english.shanghai.gov.cn/en-ScenicSpots/20231205/584672cc6d044eabb5f7f6fc9049a19f.html	2026-12-27		
-curated:fushimi-inari					CONSISTENT					https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=448|https://inari.jp/en/request/	2026-12-27		
+curated:sheikh-zayed-mosque	11-3	7-8		60-120	CONSISTENT					https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27		
+curated:petronas-towers	5-7	11		60-120	CONSISTENT					https://www.petronastwintowers.com.my/plan-your-visit/admission-ticketing/	2026-12-27		
+curated:marina-bay-sands	2-4,7-8			60-180	WEATHER_DEPENDENT					https://www.marinabaysands.com/attractions/skypark-observation-deck.html	2026-12-27		
+curated:gardens-by-the-bay	2-4,7-8			120-240	CONSISTENT					https://www.gardensbythebay.com.sg/en/plan-your-visit/opening-hours.html|https://www.gardensbythebay.com.sg/en/plan-your-visit/visitor-information.html	2026-12-27		
+curated:grand-palace-bangkok	11-2	4-5		120-180	CONSISTENT					https://www.royalgrandpalace.th/en/visit/practical-information	2026-12-27		
+curated:wat-arun	11-2	4-5		45-90	CONSISTENT					https://www.tourismthailand.org/Attraction/wat-arun-ratchawararam-ratchawaramahawihan	2026-12-27		
+curated:prambanan	5-9	1-2		120-240	CONSISTENT					https://ticket.borobudurpark.com/en/prambanan-temple/	2026-12-27		
+curated:bagan-temples	11-2	4-5	GOLDEN_HOUR	1440-4320						https://www.moi.gov.mm/moi%3Aeng/news/18422	2026-12-27		
+curated:shwedagon-pagoda	11-2	4-5		60-180	CONSISTENT					https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27		
+curated:terracotta-army	4-5,9-10	7-8		120-240						https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27		
+curated:potala-palace	5-6,9-10			120-180	SEASONAL					https://wlt.xizang.gov.cn/xwzx_69/tzgg/202604/t20260424_536658.html|https://wlt.xizang.gov.cn/xccx/lytg/202612/t20261211_572983.html	2026-12-27		
+curated:bund-shanghai	4-5,10-11	7-8		60-180	CONSISTENT					https://english.shanghai.gov.cn/en-ScenicSpots/20231205/584672cc6d044eabb5f7f6fc9049a19f.html	2026-12-27		
+curated:fushimi-inari	3-4,11	7-8		60-180	CONSISTENT					https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=448|https://inari.jp/en/request/	2026-12-27		
 curated:fushimi-inari				120-120						https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=448|https://inari.jp/en/request/	2026-12-27	mountain-loop	EXTENDED_ROUTE
-curated:kinkaku-ji					CONSISTENT					https://www.shokoku-ji.jp/en/kinkakuji/access/	2026-12-27		
-curated:himeji-castle					CONSISTENT					https://www.himejicastle.jp/en/index.php/	2026-12-27		
-curated:senso-ji					CONSISTENT					https://www.senso-ji.jp/english/|https://www.senso-ji.jp/access/	2026-12-27		
+curated:kinkaku-ji	4,11	7-8		45-90	CONSISTENT					https://www.shokoku-ji.jp/en/kinkakuji/access/	2026-12-27		
+curated:himeji-castle	4,10-11	7-8		120-240	CONSISTENT					https://www.himejicastle.jp/en/index.php/	2026-12-27		
+curated:senso-ji	3-4,10-11	7-8		60-120	CONSISTENT					https://www.senso-ji.jp/english/|https://www.senso-ji.jp/access/	2026-12-27		
 curated:sydney-opera-house				60-60	CONSISTENT					https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	tour	STANDARD_ENTRY
-curated:sydney-harbour-bridge					CONSISTENT					https://www.transport.nsw.gov.au/projects/current-projects/riding-and-walking-across-sydney-harbour-bridge	2026-12-27		
-curated:uluru			GOLDEN_HOUR							https://uluru.gov.au/things-do/activities/sunrise-sunset/|https://uluru.gov.au/things-do/activities/walks/	2026-12-27		
-curated:milford-sound					WEATHER_DEPENDENT					https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area	2026-12-27		
-curated:hobbiton				150-150	CONSISTENT					https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27		
-curated:statue-of-liberty					CONSISTENT					https://www.nps.gov/stli/planyourvisit/fees.htm|https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27		
+curated:sydney-harbour-bridge	3-5,9-11			30-240	CONSISTENT					https://www.transport.nsw.gov.au/projects/current-projects/riding-and-walking-across-sydney-harbour-bridge	2026-12-27		
+curated:uluru	5-9	12-2	GOLDEN_HOUR	240-4320						https://uluru.gov.au/things-do/activities/sunrise-sunset/|https://uluru.gov.au/things-do/activities/walks/	2026-12-27		
+curated:milford-sound	11-3			180-2880	WEATHER_DEPENDENT					https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area	2026-12-27		
+curated:hobbiton	11-4			150-180	CONSISTENT					https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27		
+curated:statue-of-liberty	4-6,9-10			180-300	CONSISTENT					https://www.nps.gov/stli/planyourvisit/fees.htm|https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27		
 curated:statue-of-liberty					CONSISTENT					https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27	crown	SPECIAL_ACCESS
-curated:golden-gate-bridge					SEASONAL					https://www.goldengate.org/bridge/visiting-the-bridge/bikes-pedestrians/	2026-12-27		
-curated:mount-rushmore					CONSISTENT					https://www.nps.gov/moru/planyourvisit/hours.htm|https://www.nps.gov/moru/planyourvisit/fees.htm	2026-12-27		
-curated:times-square					CONSISTENT					https://www.timessquarenyc.org/times-square-alliance/visitor-faq	2026-12-27		
-curated:white-house					CONSISTENT					https://www.nps.gov/whho/planyourvisit/viewing-the-white-house.htm	2026-12-27		
+curated:golden-gate-bridge	9-10			60-180	SEASONAL					https://www.goldengate.org/bridge/visiting-the-bridge/bikes-pedestrians/	2026-12-27		
+curated:mount-rushmore	5-6,9	1-2		60-180	CONSISTENT					https://www.nps.gov/moru/planyourvisit/hours.htm|https://www.nps.gov/moru/planyourvisit/fees.htm	2026-12-27		
+curated:times-square	4-6,9-12			30-120	CONSISTENT					https://www.timessquarenyc.org/times-square-alliance/visitor-faq	2026-12-27		
+curated:white-house	4-5,9-10			30-90	CONSISTENT					https://www.nps.gov/whho/planyourvisit/viewing-the-white-house.htm	2026-12-27		
 curated:white-house					CONSISTENT					https://www.nps.gov/whho/planyourvisit/the-white-house-tour.htm	2026-12-27	tour	SPECIAL_ACCESS
-curated:lincoln-memorial					CONSISTENT					https://www.nps.gov/linc/planyourvisit/visit-the-lincoln-memorial-chamber.htm	2026-12-27		
-curated:space-needle					CONSISTENT					https://www.spaceneedle.com/plan-your-visit	2026-12-27		
-curated:hollywood-sign					CONSISTENT					https://www.hollywoodsign.org/hiking	2026-12-27		
-curated:alcatraz				120-180	WEATHER_DEPENDENT					https://www.nps.gov/alca/planyourvisit/fees.htm|https://alcatrazcitycruises.com/tickets/alcatraz-day-tour	2026-12-27		
-curated:cn-tower					CONSISTENT					https://www.cntower.ca/plan-your-visit/tickets-and-hours/tickets	2026-12-27		
-curated:chichen-itza					CONSISTENT					https://www.inah.gob.mx/zonas/146-zona-arqueologica-de-chichen-itza	2026-12-27		
-curated:teotihuacan					CONSISTENT					https://www.inah.gob.mx/zonas/23-zona-arqueologica-de-teotihuacan	2026-12-27		
-curated:tikal					CONSISTENT					https://boletos.culturaguate.gob.gt/en/access-hours-and-types-of-admission-to-tikal-national-park/	2026-12-27		
-curated:christ-the-redeemer					WEATHER_DEPENDENT					https://www.tremdocorcovado.rio/en/institucional/informacoes-uteis	2026-12-27		
-curated:sugarloaf-mountain					CONSISTENT					https://bondinho.com.br/ingresso-bondinho	2026-12-27		
-curated:easter-island-moai					CONSISTENT					https://www.sfgp.gob.cl/servicios/descubre-el-parque-nacional-rapa-nui|https://www.conaf.cl/parque_nacionales/parque-nacional-rapa-nui/	2026-12-27		
-curated:salar-de-uyuni	12-4				SEASONAL					https://conocebolivia.turismoyculturas.gob.bo/wp-content/uploads/2025/11/P-BoliviaTeEspera.pdf	2026-12-27		
-curated:nazca-lines				30-30	WEATHER_DEPENDENT					https://www.peru.travel/stories/everything-you-need-to-know-to-fly-over-the-lines-and-geoglyphs-of-nasca-and-palpa	2026-12-27		
-curated:cartagena-old-town					CONSISTENT					https://fortificacionescartagena.com.co/es/planee-su-visita/murallas-de-cartagena/	2026-12-27		
-curated:table-mountain					WEATHER_DEPENDENT					https://www.sanparks.org/parks/table-mountain/what-to-do/attractions/table-mountain	2026-12-27		
-curated:robben-island				210-240	WEATHER_DEPENDENT					https://www.robben-island.org.za/tour-types/|https://www.robben-island.org.za/frequently-asked-questions/	2026-12-27		
-curated:hassan-ii-mosque					CONSISTENT					https://www.fmh2.ma/en/mosque/visits/paid-guided-tour	2026-12-27		
-curated:fatehpur-sikri					CONSISTENT					https://asi.nic.in/pages/WorldHeritageFatehpurSikri	2026-12-27		
-curated:amber-fort					CONSISTENT					https://museumsrajasthan.rajasthan.gov.in/monument/amber-palace-on-hill/tickets	2026-12-27		
-curated:golden-temple-amritsar					CONSISTENT					https://www.goldentempleamritsar.org/darbar-sahib/golden-temple/visitor-facts/|https://www.goldentempleamritsar.org/travel/visit-golden-temple-india/dress-code.php	2026-12-27		
-curated:varanasi-ghats	10-3		GOLDEN_HOUR		CONSISTENT					https://www.incredibleindia.gov.in/en/uttar-pradesh/varanasi|https://kashi.gov.in/listing-details/ganga-aarti	2026-12-27		
+curated:lincoln-memorial	4-5,9-10	7-8		30-60	CONSISTENT					https://www.nps.gov/linc/planyourvisit/visit-the-lincoln-memorial-chamber.htm	2026-12-27		
+curated:space-needle	6-9			60-120	CONSISTENT					https://www.spaceneedle.com/plan-your-visit	2026-12-27		
+curated:hollywood-sign	11-4	7-8		60-240	CONSISTENT					https://www.hollywoodsign.org/hiking	2026-12-27		
+curated:alcatraz	4-5,9-10			150-240	WEATHER_DEPENDENT					https://www.nps.gov/alca/planyourvisit/fees.htm|https://alcatrazcitycruises.com/tickets/alcatraz-day-tour	2026-12-27		
+curated:cn-tower	5-9			60-180	CONSISTENT					https://www.cntower.ca/plan-your-visit/tickets-and-hours/tickets	2026-12-27		
+curated:chichen-itza	11-3	9-10		120-240	CONSISTENT					https://www.inah.gob.mx/zonas/146-zona-arqueologica-de-chichen-itza	2026-12-27		
+curated:teotihuacan	11-3			180-300	CONSISTENT					https://www.inah.gob.mx/zonas/23-zona-arqueologica-de-teotihuacan	2026-12-27		
+curated:tikal	12-4	9-10		240-2880	CONSISTENT					https://boletos.culturaguate.gob.gt/en/access-hours-and-types-of-admission-to-tikal-national-park/	2026-12-27		
+curated:christ-the-redeemer	5-9			120-180	WEATHER_DEPENDENT					https://www.tremdocorcovado.rio/en/institucional/informacoes-uteis	2026-12-27		
+curated:sugarloaf-mountain	5-9			120-180	CONSISTENT					https://bondinho.com.br/ingresso-bondinho	2026-12-27		
+curated:easter-island-moai	10-12,3-4			2880-5760	CONSISTENT					https://www.sfgp.gob.cl/servicios/descubre-el-parque-nacional-rapa-nui|https://www.conaf.cl/parque_nacionales/parque-nacional-rapa-nui/	2026-12-27		
+curated:salar-de-uyuni	12-4			1440-4320	SEASONAL					https://conocebolivia.turismoyculturas.gob.bo/wp-content/uploads/2025/11/P-BoliviaTeEspera.pdf	2026-12-27		
+curated:nazca-lines	5-9			30-180	WEATHER_DEPENDENT					https://www.peru.travel/stories/everything-you-need-to-know-to-fly-over-the-lines-and-geoglyphs-of-nasca-and-palpa	2026-12-27		
+curated:cartagena-old-town	12-3	10-11		180-2880	CONSISTENT					https://fortificacionescartagena.com.co/es/planee-su-visita/murallas-de-cartagena/	2026-12-27		
+curated:table-mountain	11-3	6-8		120-300	WEATHER_DEPENDENT					https://www.sanparks.org/parks/table-mountain/what-to-do/attractions/table-mountain	2026-12-27		
+curated:robben-island	11-3	6-7		210-240	WEATHER_DEPENDENT					https://www.robben-island.org.za/tour-types/|https://www.robben-island.org.za/frequently-asked-questions/	2026-12-27		
+curated:hassan-ii-mosque	4-6,9-10			60-120	CONSISTENT					https://www.fmh2.ma/en/mosque/visits/paid-guided-tour	2026-12-27		
+curated:fatehpur-sikri	10-3	5-6		120-180	CONSISTENT					https://asi.nic.in/pages/WorldHeritageFatehpurSikri	2026-12-27		
+curated:amber-fort	10-3	5-6		120-240	CONSISTENT					https://museumsrajasthan.rajasthan.gov.in/monument/amber-palace-on-hill/tickets	2026-12-27		
+curated:golden-temple-amritsar	10-3	5-6		120-1440	CONSISTENT					https://www.goldentempleamritsar.org/darbar-sahib/golden-temple/visitor-facts/|https://www.goldentempleamritsar.org/travel/visit-golden-temple-india/dress-code.php	2026-12-27		
+curated:varanasi-ghats	10-3	5-6	GOLDEN_HOUR	1440-4320	CONSISTENT					https://www.incredibleindia.gov.in/en/uttar-pradesh/varanasi|https://kashi.gov.in/listing-details/ganga-aarti	2026-12-27		
+curated:borobudur	5-9	1-2		120-240						https://ticket.borobudurpark.com/en/borobudur-temple/	2026-12-27		
+curated:forbidden-city	4-5,9-10	7-8		180-300						https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27		
+curated:itsukushima-shrine	3-4,11	7-8		120-1440						https://www.itsukushimajinja.jp/en/admission.html	2026-12-27		
+curated:gyeongbokgung	4-5,9-11	7-8		120-240						https://royal.khs.go.kr/ROYAL/contents/R702000000.do?schGroupCode=gbg	2026-12-27		
+curated:sydney-opera-house	3-5,9-11			60-180						https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27		
+curated:great-barrier-reef	6-10	1-3		360-10080						https://www.gbrmpa.gov.au/visit/planning-your-visit|https://www.gbrmpa.gov.au/access/responsible-reef-practices	2026-12-27		
+curated:lake-titicaca	5-9	1-2		1440-4320						https://www.peru.travel/attractions/lake-titicaca	2026-12-27		
+curated:pyramids-of-meroe	11-2	5-9		120-1440						https://whc.unesco.org/en/list/1336/	2026-12-27		
+curated:lalibela	10-3	7-8		1440-4320						https://whc.unesco.org/en/list/18/	2026-12-27		
+curated:great-mosque-djenne	11-2	3-5		30-120						https://www.unesco.org/fr/articles/lunesco-aux-cotes-des-autorites-et-des-communautes-de-djenne-pour-la-conservation-et-la-sauvegarde|https://acalanau.org/fr/news/djenne-le-crepissage-annuel-de-la-grande-mosquee-comme-patrimoine-vivant-et-cohesion-sociale/	2026-12-27		
+curated:jemaa-el-fnaa	3-5,10-11	7-8		60-240						https://ich.unesco.org/doc/src/46899-EN.pdf?v=1579259401#page=3	2026-12-27		
+curated:carthage	4-5,9-11	7-8		120-240						https://www.patrimoinedetunisie.com.tn/en/museums/the-carthage-museum/overview/|https://www.patrimoinedetunisie.com.tn/en/monuments/the-amphitheatre-of-carthage/overview/	2026-12-27		
+curated:sigiriya	1-3	10-11		120-240						https://ccf.gov.lk/heritage-sites/sigiriya-rock-fortress/|https://www.srilanka.travel/buddhist-places/resources/GoldenIsle.pdf#page=6	2026-12-27		
+curated:tiger-nest-monastery	3-5,9-11	7-8		300-420						https://bhutan.travel/faqs	2026-12-27		

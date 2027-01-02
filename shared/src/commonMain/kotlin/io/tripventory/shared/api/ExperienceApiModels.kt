@@ -231,13 +231,17 @@ data class MonthRangeDto(val startMonth: Int, val endMonth: Int) {
     }
 }
 
-/** Typical on-site duration range in minutes (`1..1440`). */
+/** Typical on-site duration range in minutes (`1..20160`, up to 14 days). */
 @Serializable
 data class DurationRangeDto(val minMinutes: Int, val maxMinutes: Int) {
     init {
-        require(minMinutes in 1..1440 && maxMinutes in minMinutes..1440) {
-            "Duration range must satisfy 1 <= min <= max <= 1440 (found $minMinutes..$maxMinutes)"
+        require(minMinutes in 1..MAX_MINUTES && maxMinutes in minMinutes..MAX_MINUTES) {
+            "Duration range must satisfy 1 <= min <= max <= $MAX_MINUTES (found $minMinutes..$maxMinutes)"
         }
+    }
+
+    companion object {
+        const val MAX_MINUTES = 14 * 24 * 60
     }
 }
 

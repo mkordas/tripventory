@@ -676,7 +676,7 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     raise ExperienceError(f"{where}: unknown best_time_of_day '{tod}'")
                 if dur:
                     dm = DURATION_RE.match(dur)
-                    if not dm or not (1 <= int(dm.group(1)) <= int(dm.group(2)) <= 1440):
+                    if not dm or not (1 <= int(dm.group(1)) <= int(dm.group(2)) <= 20160):
                         raise ExperienceError(f"{where}: invalid duration '{dur}'")
                 if rel and rel not in RELIABILITIES:
                     raise ExperienceError(f"{where}: unknown reliability '{rel}'")

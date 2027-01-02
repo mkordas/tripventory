@@ -276,7 +276,7 @@ private fun MiniSeasonStrip(
     val success = TripventorySemanticColors.success
     val selectedPeak = lerp(success, Color.White, 0.48f)
     val warning = TripventorySemanticColors.warning.copy(alpha = 0.68f)
-    val unrated = MaterialTheme.colorScheme.surfaceContainerHighest
+    val good = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
 
     Canvas(modifier.fillMaxWidth().padding(top = 2.dp).height(6.dp)) {
         val gap = 2.dp.toPx()
@@ -299,7 +299,7 @@ private fun MiniSeasonStrip(
                 isSelectedPeak -> selectedPeak
                 (bestMask and bit) != 0 -> success.copy(alpha = 0.85f)
                 (avoidMask and bit) != 0 -> warning
-                else -> unrated
+                else -> good
             }
             drawRoundRect(
                 color = color,

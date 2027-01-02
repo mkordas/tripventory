@@ -672,7 +672,9 @@ internal fun DurationTelemetryTile(duration: DurationRangeDto, modifier: Modifie
     val primary = scheme.primary
     val muted = scheme.onSurfaceVariant
     val maximum = durationScaleMaximum(duration.maxMinutes)
-    val totalHours = (maximum / 60L).toInt()
+    val inDays = maximum > MINUTES_PER_DAY
+    val unit = if (inDays) MINUTES_PER_DAY else 60
+    val totalUnits = (maximum / unit).toInt()
     Surface(
         modifier.fillMaxWidth().testTag("place-experience-timing"),
         shape = RoundedCornerShape(14.dp),
@@ -697,10 +699,10 @@ internal fun DurationTelemetryTile(duration: DurationRangeDto, modifier: Modifie
                 val height = 6.dp.toPx()
                 drawRoundRect(scheme.surfaceContainerHighest, Offset(inset, center - height / 2),
                     Size(width, height), CornerRadius(height / 2))
-                val step = if (totalHours > 12) 2 else 1
-                for (tick in 0..totalHours step step) {
-                    val x = inset + width * tick / totalHours
-                    val length = if (tick == 0 || tick == totalHours / 2 || tick == totalHours) 4.dp.toPx() else 2.dp.toPx()
+                val step = if (totalUnits > 12) 2 else 1
+                for (tick in 0..totalUnits step step) {
+                    val x = inset + width * tick / totalUnits
+                    val length = if (tick == 0 || tick == totalUnits / 2 || tick == totalUnits) 4.dp.toPx() else 2.dp.toPx()
                     drawLine(muted.copy(alpha = 0.52f), Offset(x, center + height / 2 + 1.dp.toPx()),
                         Offset(x, center + height / 2 + 1.dp.toPx() + length), 1.dp.toPx())
                 }
@@ -722,10 +724,15 @@ internal fun DurationTelemetryTile(duration: DurationRangeDto, modifier: Modifie
             }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
-                val markers = if (effectiveWidth >= 130f) listOf(0, totalHours / 2, totalHours) else listOf(0, totalHours)
+                val markers = if (effectiveWidth >= 130f) listOf(0, totalUnits / 2, totalUnits) else listOf(0, totalUnits)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    markers.forEach { hour ->
-                        Text(strings.text(UiTextExperience.DURATION_HOURS, hour), style = MaterialTheme.typography.labelSmall, color = muted)
+                    markers.forEach { mark ->
+                        val key = when {
+                            !inDays || mark == 0 -> UiTextExperience.DURATION_HOURS
+                            mark == 1 -> UiTextExperience.DURATION_DAY
+                            else -> UiTextExperience.DURATION_DAYS
+                        }
+                        Text(strings.text(key, mark), style = MaterialTheme.typography.labelSmall, color = muted)
                     }
                 }
             }

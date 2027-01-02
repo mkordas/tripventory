@@ -52,6 +52,9 @@ class PlaceExperienceFormattingTest {
         assertEquals("60–90 min", formatDurationRange(DurationRangeDto(60, 90), en))
         assertEquals("60–90 min", formatDurationRange(DurationRangeDto(60, 90), pl))
         assertEquals("75–90 min", formatDurationRange(DurationRangeDto(75, 90), en))
+        assertEquals("3 h–6 days", formatDurationRange(DurationRangeDto(180, 8640), en))
+        assertEquals("1–3 days", formatDurationRange(DurationRangeDto(1440, 4320), en))
+        assertEquals("4 h–1 day", formatDurationRange(DurationRangeDto(240, 1440), en))
     }
 
     @Test
@@ -113,6 +116,10 @@ class PlaceExperienceFormattingTest {
             add(UiTextExperience.DURATION_HOURS_RANGE)
             add(UiTextExperience.DURATION_MINUTES_RANGE)
             add(UiTextExperience.DURATION_MIXED_RANGE)
+            add(UiTextExperience.DURATION_DAY)
+            add(UiTextExperience.DURATION_DAYS)
+            add(UiTextExperience.DURATION_DAYS_RANGE)
+            add(UiTextExperience.SEASON_OK)
             add(UiTextExperience.RELIABILITY_LABEL)
             add(UiTextExperience.BEST_VIEWPOINT)
             add(UiTextExperience.PRO_TIP)
@@ -144,13 +151,15 @@ class PlaceExperienceFormattingTest {
     }
 
     @Test
-    fun `season chart only highlights verified windows even across year boundary`() {
+    fun `season chart rates every month once any window is known`() {
         val guide = ExperienceGuideDto("a", bestMonths = listOf(MonthRangeDto(11, 2)), avoidMonths = listOf(MonthRangeDto(7, 8)))
         val months = seasonChartMonths(guide)
         assertEquals(12, months.size)
         assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.PEAK_WINDOW, months[0])
-        assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN, months[2])
+        assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.NEUTRAL, months[2])
         assertEquals(io.tripventory.shared.experience.SeasonTimingVerdict.AVOID_WINDOW, months[6])
+        assertTrue(months.none { it == io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN })
+        assertEquals(listOf(MonthRangeDto(11, 1), MonthRangeDto(5, 5)).sortedBy { it.startMonth }, monthRanges(listOf(1, 5, 11, 12)))
         assertTrue(seasonChartMonths(guide.copy(stale = true)).all { it == io.tripventory.shared.experience.SeasonTimingVerdict.UNKNOWN })
         assertEquals("09:00", formatLocalMinutes(540))
         assertEquals("24:00", formatLocalMinutes(1440))
@@ -213,6 +222,7 @@ class PlaceExperienceFormattingTest {
         assertEquals(360L, durationScaleMaximum(90))
         assertEquals(480L, durationScaleMaximum(361))
         assertEquals(720L, durationScaleMaximum(720))
+        assertEquals(8640L, durationScaleMaximum(8640))
     }
 
     @Test

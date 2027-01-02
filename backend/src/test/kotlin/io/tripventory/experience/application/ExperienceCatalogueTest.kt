@@ -49,6 +49,22 @@ class ExperienceCatalogueTest {
     }
 
     @Test
+    fun `every shipped attraction has a season rating and a typical duration`() {
+        fun rows(directory: String, shard: String) = requireNotNull(
+            javaClass.getResource("/catalogue/$directory/$shard.tsv"),
+        ).readText().lineSequence().drop(1).filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }.toList()
+        listOf("anchors", "top-001-060", "top-061-120").forEach { shard ->
+            val profiles = rows("experience", shard).filter { it.getOrNull(12).isNullOrEmpty() }
+            profiles.forEach {
+                assertTrue(it[1].isNotEmpty(), "${it[0]} has no best months")
+                assertTrue(it[4].isNotEmpty(), "${it[0]} has no typical duration")
+            }
+            val missing = rows("experience-factors", shard).map { it[0] }.toSet() - profiles.map { it[0] }.toSet()
+            assertTrue(missing.isEmpty(), "Attractions without a profile: $missing")
+        }
+    }
+
+    @Test
     fun `shipped anchors expose independently scoped Eiffel Skocjan and Matterhorn variants`() {
         val source = ExperienceCatalogueSource()
         val today = LocalDate.now(ZoneOffset.UTC)
