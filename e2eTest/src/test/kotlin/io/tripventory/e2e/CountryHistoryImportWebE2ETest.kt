@@ -95,7 +95,10 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             tab.waitFor()
             assertThat(tab).isEnabled()
             assertThat(tab).containsText("Country memories")
-            return tab.seatPaintedControl { image ->
+            // Country memories is independent of an offline-copy receipt from the
+            // preceding import route. A settled, nonoverlapping notice may stay;
+            // target, pane and notice still need three identical painted frames.
+            return tab.seatPaintedControl(allowStableNotice = true) { image ->
                 val w = image.width
                 val h = image.height
                 val rows = (h / 4 until h * 3 / 4).map { y ->

@@ -1843,10 +1843,11 @@ abstract class WebE2ESupport {
      * A moved frame may reseat the pointer, but the caller never retries the press.
      */
     protected fun Locator.seatPaintedControl(
+        allowStableNotice: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean,
     ): PaintBounds {
         fun painted() = requireStablePaintedBounds(
-            verticalInset = 8.0, reframeOnShift = true, paintReady = paintReady,
+            verticalInset = 8.0, reframeOnShift = true, allowStableNotice = allowStableNotice, paintReady = paintReady,
         )
         repeat(3) {
             check(isEnabled()) { "Compose target is disabled: $this" }
