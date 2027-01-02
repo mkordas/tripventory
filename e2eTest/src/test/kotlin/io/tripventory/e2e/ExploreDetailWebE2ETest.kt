@@ -1802,8 +1802,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
-        val (borderRow, borderId) = page.catalogueExploreResult("Matterhorn")
-        val borderOpen = borderRow.exploreOpenButton(borderId)
+        val (borderId, borderOpen) = page.catalogueExploreAction("Matterhorn", "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
         borderOpen.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(page).hasURL("$webBaseUrl/#/explore/$borderId")
         page.locator("#entity-no-visits").waitFor()
@@ -1892,8 +1891,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         // Wait for the settled catalogue card rather than a transient search result.
-        val (result, expectedSightId) = page.catalogueExploreResult("Matterhorn")
-        val open = result.exploreOpenButton(expectedSightId)
+        val (expectedSightId, open) = page.catalogueExploreAction("Matterhorn", "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
         val map = page.locator("#explore-sight-map")
         page.waitForCondition {
             val viewport = map.boundingBox() ?: return@waitForCondition false
