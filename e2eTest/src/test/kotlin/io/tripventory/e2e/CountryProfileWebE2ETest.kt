@@ -169,6 +169,53 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `counted recent landing shows arrival advice and transit removes it`() = withFailureArtifact {
+        page.clock().setFixedTime("2027-01-02T12:00:00Z")
+        val day = LocalDate.of(2027, 1, 1)
+        val flight = seedManualFlight("LH1363", "KRK", "FRA", "${day.minusDays(1)}T22:30", "${day}T00:10")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        val path = "/api/v1/flights/$id/country-stay"
+        val stay = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith(path)
+        }) { page.navigate("$webBaseUrl/#/flights/$id") }
+        check(stay.ok())
+        val landing = JsonParser.parseString(stay.text()).asJsonObject
+        check(landing.get("counted").asBoolean && landing.get("countryMapKey").asString == "DEU")
+        check(landing.get("arrivedOn").asString == day.toString())
+        assertThat(page.locator("#flight-detail-stay-counted")).containsText("Germany")
+        tapMobile("")
+        tapMobile("-pl")
+        val details = page.locator("#cp-mobile-details")
+        assertThat(details).containsText("Germany")
+        assertThat(details).containsText(day.format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, uuuu", java.util.Locale.ENGLISH)))
+        assertThat(details).containsText("Usually included")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).hasCount(0)
+        captureEvidence("mobile-completed-arrival-phone", stable = true)
+        page.keyboard().press("Escape")
+        assertThat(details).hasCount(0)
+        val transit = page.locator("#flight-stay-override-transit")
+        transit.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 350L)
+        val changed = page.waitForResponse({ response ->
+            response.request().method() == "PUT" && response.url().substringBefore('?').endsWith(path)
+        }) { transit.clickCompose(requireWholeBounds = true) }
+        check(changed.ok())
+        assertThat(page.locator("#flight-detail-stay-counted")).hasCount(0)
+        assertThat(page.locator("#cp-mobile")).hasCount(0)
+        val reset = page.locator("#flight-stay-override-auto")
+        reset.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 350L)
+        reset.clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#flight-detail-stay-counted")).isVisible()
+        assertThat(page.locator("#cp-mobile")).isVisible()
+        // A genuine older counted landing remains in history, but is no longer an arrival prompt.
+        page.clock().setFixedTime("2027-01-03T12:00:00Z")
+        page.reload()
+        assertThat(page.locator("#flight-detail-stay-counted")).isVisible()
+        assertThat(page.locator("#cp-mobile")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `public Saba profile keeps Polish warnings readable with double text`() = withFailureArtifact {
         page.setViewportSize(360, 800)
         page.navigate("$backendBaseUrl/pl/countries")

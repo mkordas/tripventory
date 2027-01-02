@@ -3,6 +3,7 @@
     ["mobile-road-stops-phone", "mobile"],
     ["mobile-public-saba-pl-360", "mobile-compact"],
     ["mobile-planned-flight-phone", "mobile"],
+    ["mobile-completed-arrival-phone", "mobile"],
     [
       "country-profile-mobile-saba-phone",
       "mobile"
