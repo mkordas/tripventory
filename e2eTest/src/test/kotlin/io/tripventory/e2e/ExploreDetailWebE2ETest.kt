@@ -1289,9 +1289,39 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             want.clickComposeInMainList()
             page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
         }
-        page.locator("#entity-mark-visited").clickComposeInMainList()
-        page.locator("#checkin-confirm").clickComposeInMainList()
-        page.locator("#checkin-confirm").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        // The place's loaded score adds a row above Log visit. A stale
+        // semantics rectangle can still cover that score rather than the button.
+        page.locator("#entity-setup-live-sharing, #entity-live-capture-bar").waitFor()
+        val logVisit = page.locator("#entity-mark-visited")
+        assertThat(logVisit).hasText("Log visit")
+        val press = logVisit.seatPaintedControl { image ->
+            fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+                kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 8
+            }
+            val w = image.width
+            val h = image.height
+            val xs = w / 10 until w * 9 / 10
+            val ys = h / 4 until h * 3 / 4
+            val area = xs.count() * ys.count()
+            val rows = ys.map { y -> xs.count { x -> near(image.getRGB(x, y), 0x101522) } }
+            val fill = ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), 0x879CF3) } }
+            area > 0 && rows.count { it >= 2 } >= 7 && rows.sum() >= maxOf(24, w * h / 125) &&
+                rows.none { it > w / 2 } && fill * 100 >= area * 65
+        }
+        page.mouse().click(press.x + press.width / 2, press.y + press.height / 2,
+            com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+        page.locator("#checkin-sheet").waitFor()
+        val confirm = page.locator("#checkin-confirm")
+        assertThat(confirm).isEnabled()
+        val visit = page.waitForResponse(
+            { response -> response.request().method() == "POST" &&
+                response.url().substringBefore('?').endsWith("/api/v1/visits") &&
+                com.google.gson.JsonParser.parseString(response.request().postData().orEmpty())
+                    .asJsonObject.get("geoEntityId").asString == id },
+        ) { confirm.clickComposeInMainList(minimumStableMillis = 350L) }
+        assertEquals(201, visit.status(), "The real check-in must persist before testing Go again")
+        requireManualVisitMutationId(visit.request().url())
+        confirm.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.getByText("Marked as visited").waitFor()
         // A separate first-visit animation owns the bottom of the viewport.
         // Finish it through the real Continue control before assessing Go again.
