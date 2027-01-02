@@ -104,6 +104,7 @@ internal data class CountrySourceProjection(
     val facts: UserFootprintFacts,
     val result: FootprintResult,
     val groups: GroupedCountryFacts? = null,
+    val nodes: Map<String, GeoNode> = emptyMap(),
 ) {
     fun sourceIds(because: Because): List<String> = groups?.sourceIds(because) ?: listOf(because.sourceId)
 }
@@ -172,10 +173,17 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
 
     fun analyticsProjection(userId: UUID): FootprintProjection = projection(userId, repository.loadAnalyticsNonFlightFacts(userId))
 
-    internal fun countryAnalyticsProjection(userId: UUID): CountrySourceProjection {
+    internal fun countryAnalyticsProjection(userId: UUID, discoveryAirportIds: Set<String>? = null): CountrySourceProjection {
         val facts = repository.loadAnalyticsNonFlightFacts(userId)
         val groups = facts.groupedCountryFacts()
-        return CountrySourceProjection(facts, projection(userId, groups.representatives).result, groups)
+        val representative = groups.representatives
+        if (discoveryAirportIds == null) return CountrySourceProjection(facts, projection(userId, representative).result, groups)
+        // The lifetime atlas needs the same grouped graph plus actual airport endpoints.
+        // Load it once; airports alone are not facts that can credit a country.
+        val graph = nodes(userId, representative.stops, representative.visits, discoveryAirportIds)
+        val result = FootprintPolicy.evaluate(representative.flights, representative.stops, representative.visits,
+            graph, representative.transitThresholdMinutes, representative.achievements)
+        return CountrySourceProjection(facts, result, groups, graph)
     }
 
     fun regionalProjection(userId: UUID): FootprintProjection = projection(userId, repository.loadRegionalFacts(userId))

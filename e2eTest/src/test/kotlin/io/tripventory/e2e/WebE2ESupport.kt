@@ -90,6 +90,73 @@ internal fun revalidateOverviewDisclosure(
     return target
 }
 
+/** Flight rows have a dark filled shell and both long horizontal outline edges.
+ * A stale rectangle shifted down onto the lower half of a row cannot pass. */
+internal fun hasPaintedFlightListCard(image: java.awt.image.BufferedImage): Boolean {
+    val w = image.width
+    val h = image.height
+    if (w < 80 || h < 40) return false
+    fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+        kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 8
+    }
+    val xs = (w * 15 / 100 until w * 85 / 100 step maxOf(1, w / 100)).toList()
+    val ys = (h / 5 until h * 4 / 5 step maxOf(1, h / 60)).toList()
+    // A real clickable card can retain its hover/focus state layer while the
+    // pointer is parked inside it. The paired colors are the base theme and
+    // the actual dark-theme state-layer composite, not a generic variance gate.
+    return listOf(0x171E2D to 0x343D52, 0x272E3C to 0x424A5F).any { (surface, outline) ->
+        fun rim(y: Int) = xs.count { x -> near(image.getRGB(x, y), outline) } * 100 >= xs.size * 70
+        val fill = ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), surface) } }
+        (0..h / 10).any(::rim) && (h - h / 10 - 1 until h).any(::rim) &&
+            fill * 100 >= xs.size * ys.size * 65
+    }
+}
+
+/** Identify the actual five ascending English-practicality bars, not a stale semantic tile.
+ * The common baseline and ordered columns are stronger than generic color variance. */
+internal fun hasPaintedLanguageBars(image: java.awt.image.BufferedImage): Boolean {
+    val w = image.width
+    val h = image.height
+    if (w < 40 || h < 40) return false
+    val palette = listOf(0x48B591, 0x879CF3, 0xFFB96D, 0x4B5670, 0x2B364D)
+    fun ink(x: Int, y: Int): Boolean {
+        val rgb = image.getRGB(x, y)
+        return palette.any { color -> listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs(((rgb shr shift) and 255) - ((color shr shift) and 255)) <= 5
+        } }
+    }
+    for (y in h / 5 until h * 4 / 5) {
+        val runs = mutableListOf<IntRange>()
+        var start = -1
+        for (x in w / 5..w * 4 / 5) {
+            if (ink(x, y) && start < 0) start = x
+            if ((!ink(x, y) || x == w * 4 / 5) && start >= 0) {
+                val end = if (ink(x, y)) x else x - 1
+                if (end - start + 1 >= 2) runs += start..end
+                start = -1
+            }
+        }
+        if (runs.size != 5) continue
+        val widths = runs.map { it.last - it.first + 1 }
+        val width = widths.sorted()[2]
+        if (widths.any { kotlin.math.abs(it - width) > maxOf(1, width / 3) }) continue
+        val centers = runs.map { (it.first + it.last) / 2 }
+        if (kotlin.math.abs(centers[2] - w / 2) > w / 12) continue
+        val gaps = runs.zipWithNext { a, b -> b.first - a.last - 1 }
+        if(gaps.any { it !in 1..width }) continue
+        val spans = centers.map { x ->
+            var top = y; var bottom = y
+            while (top > 0 && ink(x, top - 1)) top--
+            while (bottom + 1 < h && ink(x, bottom + 1)) bottom++
+            top to bottom
+        }
+        val heights = spans.map { (top, bottom) -> bottom - top + 1 }
+        if (spans.maxOf { it.second } - spans.minOf { it.second } <= maxOf(1, width / 3) &&
+            heights.first() >= width && heights.zipWithNext().all { (a, b) -> b > a }) return true
+    }
+    return false
+}
+
 /** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
 internal fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
     val width = image.width
@@ -208,6 +275,7 @@ abstract class WebE2ESupport {
     protected val allowedServerErrorFragments = mutableSetOf<String>()
     protected val expectedNotFoundResourceUrls = mutableSetOf<String>()
     protected val expectedForbiddenResourceUrls = mutableSetOf<String>()
+    protected val expectedBadRequestResourceUrls = mutableSetOf<String>()
 
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
@@ -230,6 +298,7 @@ abstract class WebE2ESupport {
         allowedServerErrorFragments.clear()
         expectedNotFoundResourceUrls.clear()
         expectedForbiddenResourceUrls.clear()
+        expectedBadRequestResourceUrls.clear()
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
@@ -514,12 +583,15 @@ abstract class WebE2ESupport {
         minimumStableMillis: Long = 0L,
         minimumTargetHeight: Double = 0.0,
         timeout: Duration = Duration.ofSeconds(15),
+        gutterOnly: Boolean = false,
     ) {
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
         require(minimumTargetHeight.isFinite() && minimumTargetHeight >= 0.0)
         settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis,
-            minimumTargetHeight = minimumTargetHeight, timeout = timeout)
+            minimumTargetHeight = minimumTargetHeight, timeout = timeout, gutterOnly = gutterOnly)
     }
+
+    private data class MainListBounds(val x: Double, val y: Double, val width: Double, val height: Double)
 
     private fun Locator.settleInMainList(
         horizontalFraction: Double = 0.5,
@@ -528,14 +600,48 @@ abstract class WebE2ESupport {
         minimumStableMillis: Long = 0L,
         minimumTargetHeight: Double = 0.0,
         timeout: Duration = Duration.ofSeconds(15),
+        gutterOnly: Boolean = false,
     ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val deadline = System.nanoTime() + timeout.toNanos()
-        var previous: com.microsoft.playwright.options.BoundingBox? = null
-        var previousViewport: com.microsoft.playwright.options.BoundingBox? = null
-        fun unchanged(before: com.microsoft.playwright.options.BoundingBox?, after: com.microsoft.playwright.options.BoundingBox) =
+        val targetAndList = or(list)
+        // Playwright's locator union pierces Compose's open shadow roots. Read both
+        // rectangles on the same display frame, without separate element-handle RPCs.
+        // Slow browser transports previously exhausted the deadline after only three
+        // valid samples, even though the entire target already fit in its viewport.
+        fun sample(): Pair<MainListBounds, MainListBounds>? {
+            val raw = targetAndList.evaluateAll(
+                """nodes => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+                    const lists = nodes.filter(node => node.id === 'main-scroll-list');
+                    const targets = nodes.filter(node => node.id !== 'main-scroll-list');
+                    if (lists.length !== 1 || targets.length !== 1 ||
+                        !lists[0].isConnected || !targets[0].isConnected) {
+                        resolve([]);
+                        return;
+                    }
+                    const visible = node => node.getClientRects().length > 0 &&
+                        getComputedStyle(node).visibility === 'visible';
+                    if (!visible(lists[0]) || !visible(targets[0])) {
+                        resolve([]);
+                        return;
+                    }
+                    const rect = node => {
+                        const b = node.getBoundingClientRect();
+                        return [b.x, b.y, b.width, b.height];
+                    };
+                    resolve([...rect(lists[0]), ...rect(targets[0])]);
+                })))""",
+            ) as? List<*> ?: return null
+            if (raw.size != 8) return null
+            val values = raw.map { (it as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null }
+            fun bounds(offset: Int) = MainListBounds(values[offset], values[offset + 1], values[offset + 2], values[offset + 3])
+            return bounds(0) to bounds(4)
+        }
+        var previous: MainListBounds? = null
+        var previousViewport: MainListBounds? = null
+        fun unchanged(before: MainListBounds?, after: MainListBounds) =
             before != null && kotlin.math.abs(before.x - after.x) < 1.0 &&
                 kotlin.math.abs(before.y - after.y) < 1.0 && kotlin.math.abs(before.width - after.width) < 1.0 &&
                 kotlin.math.abs(before.height - after.height) < 1.0
@@ -545,9 +651,10 @@ abstract class WebE2ESupport {
         var attempts = 0
         var lastBounds = "unavailable"
         while (System.nanoTime() < deadline) {
-            val viewport = list.boundingBox()
-            val target = boundingBox()
-            if (viewport != null && target != null) {
+            val geometry = sample()
+            if (System.nanoTime() >= deadline) break
+            if (geometry != null) {
+                val (viewport, target) = geometry
                 val top = viewport.y + verticalInset
                 val listBottom = viewport.y + viewport.height - verticalInset
                 // Keep mobile chrome clear without adding a matching inset at the top of the list.
@@ -567,7 +674,13 @@ abstract class WebE2ESupport {
                         stableSinceNs = System.nanoTime()
                         0
                     }
-                    if (stableFrames >= 3 && System.nanoTime() - stableSinceNs >= minimumStableMillis * 1_000_000L) return target
+                    if (stableFrames >= 3 && System.nanoTime() - stableSinceNs >= minimumStableMillis * 1_000_000L) {
+                        // Keep the immutable, single-frame sample internally; return the existing
+                        // Playwright CSS box contract without taking another browser sample.
+                        return com.microsoft.playwright.options.BoundingBox().apply {
+                            x = target.x; y = target.y; width = target.width; height = target.height
+                        }
+                    }
                     previous = target
                     previousViewport = viewport
                 } else {
@@ -578,7 +691,7 @@ abstract class WebE2ESupport {
                     // the target to move before issuing another; avoid accumulating stale deltas.
                     val delta = (target.y + target.height / 2.0 - (top + bottom) / 2.0)
                         .coerceIn(-viewport.height * 0.6, viewport.height * 0.6)
-                    val wheelX = when (attempts++ % 3) {
+                    val wheelX = when (attempts++ % (if (gutterOnly) 2 else 3)) {
                         0 -> viewport.x + 12.0
                         1 -> viewport.x + viewport.width - 12.0
                         else -> viewport.x + viewport.width / 2.0
@@ -587,7 +700,7 @@ abstract class WebE2ESupport {
                     page().mouse().wheel(0.0, delta)
                     runCatching {
                         page().waitForCondition({
-                            val moved = boundingBox()
+                            val moved = sample()?.second
                             moved != null && kotlin.math.abs(moved.y - target.y) >= 1.0
                         }, Page.WaitForConditionOptions().setTimeout(650.0))
                     }
@@ -597,9 +710,8 @@ abstract class WebE2ESupport {
                 previousViewport = null
                 stableFrames = 0
             }
-            page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         }
-        error("Compose control never settled inside the main scroll viewport: $this, last bounds=$lastBounds")
+        error("Compose control never settled inside the main scroll viewport: $this, last bounds=$lastBounds, unchangedSamples=$stableFrames")
     }
 
     protected fun Locator.tapCompose(bottomInset: Double, minimumStableMillis: Long = 0L) {
@@ -1379,6 +1491,7 @@ abstract class WebE2ESupport {
             Files.writeString(artifacts.resolve("page-errors.log"), errorMessage + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
         }
         targetPage.onConsoleMessage { message ->
+            if (message.text().matches(Regex("TV_OFFLINE_COPY scope=[a-z-]+ outcome=[A-Za-z-]+"))) println(message.text())
             // Capture only fixed stage names. No request URLs, identifiers or payloads.
             val historyStage = message.text().removePrefix("TV_HISTORY_STAGE ")
             if (message.text().startsWith("TV_HISTORY_STAGE ") && historyStage in setOf(
@@ -1400,7 +1513,9 @@ abstract class WebE2ESupport {
                     message.text().startsWith("Failed to load resource: the server responded with a status of 403 ")
                 val snapshotDisconnected = isDisconnectedSnapshotConsole(sourceUrl, message.text(), disconnectSnapshotUrl)
                 if (snapshotDisconnected) println("AIRPORT_OFFLINE_SNAPSHOT_CONSOLE phase=disconnecting")
-                if (!expectedNotFound && !expectedForbidden) consoleErrors += message.text()
+                val expectedBadRequest = sourceUrl in expectedBadRequestResourceUrls &&
+                    message.text().startsWith("Failed to load resource: the server responded with a status of 400 ")
+                if (!expectedNotFound && !expectedForbidden && !expectedBadRequest) consoleErrors += message.text()
                 Files.writeString(artifacts.resolve("console-errors.log"), message.text() + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             }
         }
@@ -1634,34 +1749,30 @@ abstract class WebE2ESupport {
 
     // One browser snapshot avoids four independent element-handle lookups per frame.
     // Locator unions preserve Playwright's traversal of Compose's open shadow roots.
-    private data class PaintGeometry(val target: PaintBounds, val pane: PaintBounds, val notice: PaintBounds?)
+    private data class PaintLayout(val target: PaintBounds, val pane: PaintBounds, val notice: PaintBounds?)
 
-    private fun Locator.paintBounds(containerId: String, deadline: Long, allowStableNotice: Boolean): PaintGeometry? {
+    private fun Locator.paintLayout(
+        containerId: String, deadline: Long, allowSettledNotice: Boolean, nationalParksLayoutWitness: Boolean,
+        seasonalOptionLayoutWitness: Boolean,
+        onRejected: (String) -> Unit,
+    ): PaintLayout? {
         if (System.nanoTime() >= deadline) return null
         val raw = evaluateAll(
-            """(nodes, options) => {
-                if (nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
-                    getComputedStyle(n).visibility !== 'visible')) return [];
-                const containers = nodes.filter(n => n.id === options.containerId);
-                const notices = nodes.filter(n => n.id === 'offline-copy-notice');
-                const targets = nodes.filter(n => n.id !== options.containerId && n.id !== 'offline-copy-notice');
-                if (containers.length !== 1 || targets.length !== 1 || notices.length > 1 ||
-                    (!options.allowStableNotice && notices.length !== 0)) return [];
-                const rect = n => {
-                    const b = n.getBoundingClientRect();
-                    return [b.x, b.y, b.width, b.height];
-                };
-                const target = rect(targets[0]);
-                const notice = notices.length ? rect(notices[0]) : [];
-                if (notice.length && target[0] < notice[0] + notice[2] && target[0] + target[2] > notice[0] &&
-                    target[1] < notice[1] + notice[3] && target[1] + target[3] > notice[1]) return [];
-                return [...target, ...rect(containers[0]), ...notice];
-            }""", mapOf("containerId" to containerId, "allowStableNotice" to allowStableNotice),
+            paintLayoutBrowserExpression, mapOf("containerId" to containerId, "allowSettledNotice" to allowSettledNotice,
+                "nationalParksLayoutWitness" to nationalParksLayoutWitness,
+                "seasonalOptionLayoutWitness" to seasonalOptionLayoutWitness),
         ) as? List<*> ?: return null
-        if (raw.size !in setOf(8, 12) || System.nanoTime() >= deadline) return null
+        if (raw.size == 1 && raw[0] is String) {
+            onRejected(raw[0] as String)
+            return null
+        }
+        if (raw.size !in setOf(8, 12) || System.nanoTime() >= deadline) {
+            onRejected("layout witness unavailable or deadline elapsed")
+            return null
+        }
         val values = raw.map { (it as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null }
         fun bounds(i: Int) = PaintBounds(values[i], values[i + 1], values[i + 2], values[i + 3])
-        return PaintGeometry(bounds(0), bounds(4), if (raw.size == 12) bounds(8) else null)
+        return PaintLayout(bounds(0), bounds(4), if (raw.size == 12) bounds(8) else null)
     }
 
     private fun Page.paintFrame(deadline: Long, clip: PaintBounds? = null): ByteArray? {
@@ -1681,14 +1792,83 @@ abstract class WebE2ESupport {
      * after each capture. This runs even when no screenshot publication was requested.
      */
     protected fun Locator.clickPaintedControl(
-        containerId: String,
-        allowStableNotice: Boolean = false,
-        reframeOnShift: Boolean = false,
+        containerId: String, reframeMainList: Boolean = false, nationalParksLayoutWitness: Boolean = false,
+        seasonalOptionLayoutWitness: Boolean = false,
+        allowStableNotice: Boolean = false, reframeOnShift: Boolean = false,
     ) {
         check(isEnabled()) { "Compose target is disabled: $this" }
-        val box = requireStablePaintedBounds(verticalInset = 0.0, containerId = containerId,
-            allowStableNotice = allowStableNotice, reframeOnShift = reframeOnShift)
+        val box = requireStablePaintedBounds(
+            verticalInset = if (nationalParksLayoutWitness || seasonalOptionLayoutWitness) 8.0 else 0.0,
+            containerId = containerId, reframeMainList = reframeMainList,
+            nationalParksLayoutWitness = nationalParksLayoutWitness,
+            seasonalOptionLayoutWitness = seasonalOptionLayoutWitness,
+            allowStableNotice = allowStableNotice, reframeOnShift = reframeOnShift,
+        )
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+    }
+
+    /**
+     * Admit one real, seated pointer press on an identified canvas control.
+     * Recheck its painted bounds after pointer entry, before issuing any down/up.
+     * A moved frame may reseat the pointer, but the caller never retries the press.
+     */
+    protected fun Locator.seatPaintedControl(
+        paintReady: (java.awt.image.BufferedImage) -> Boolean,
+    ): PaintBounds {
+        fun painted() = requireStablePaintedBounds(
+            verticalInset = 8.0, reframeOnShift = true, paintReady = paintReady,
+        )
+        repeat(3) {
+            check(isEnabled()) { "Compose target is disabled: $this" }
+            val before = painted()
+            val x = before.x + before.width / 2.0
+            val y = before.y + before.height / 2.0
+            page().mouse().move(x, y)
+            val after = painted()
+            if (kotlin.math.abs(after.x + after.width / 2.0 - x) < 1.0 &&
+                kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0 &&
+                kotlin.math.abs(after.width - before.width) < 1.0 &&
+                kotlin.math.abs(after.height - before.height) < 1.0) {
+                check(isEnabled()) { "Compose target became disabled: $this" }
+                return after
+            }
+        }
+        error("Compose target moved after pointer seating; refusing to press a different control: $this")
+    }
+
+    /** Both failing traces click at y=380 after an 88px layout shift; the final
+     * captures show the Tune icon at y=292. Admit exactly one click only after
+     * the actual centered icon and its containing pane agree. */
+    protected fun Locator.clickPaintedAtlasLayers() {
+        fun painted() = requireStablePaintedBounds(verticalInset = 0.0, reframeOnShift = true) { image ->
+            // Dark theme Tune icon occupies the central 20dp of the 48dp target.
+            // The empty stale rectangle from both failing captures has zero bright pixels.
+            val x0 = image.width * 3 / 10
+            val x1 = image.width * 7 / 10
+            val y0 = image.height * 3 / 10
+            val y1 = image.height * 7 / 10
+            var ink = 0
+            for (y in y0 until y1) for (x in x0 until x1) {
+                val rgb = image.getRGB(x, y)
+                if (minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145) ink++
+            }
+            ink >= maxOf(8, (x1 - x0) * (y1 - y0) / 25)
+        }
+        repeat(3) {
+            check(isEnabled()) { "Atlas layers control is disabled" }
+            val before = painted()
+            val x = before.x + before.width / 2.0
+            val y = before.y + before.height / 2.0
+            page().mouse().move(x, y)
+            val after = painted()
+            if (kotlin.math.abs(after.x + after.width / 2.0 - x) < 1.0 &&
+                kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0) {
+                page().mouse().down()
+                page().mouse().up()
+                return
+            }
+        }
+        error("Atlas layers moved after pointer seating; refusing to click a different painted control")
     }
 
     protected fun requireSeededAirportEmblem(): PaintBounds {
@@ -1708,16 +1888,25 @@ abstract class WebE2ESupport {
         verticalInset: Double = 8.0,
         minimumTargetHeight: Double = 0.0,
         minimumColors: Int = 8,
+        minimumStableMillis: Long = 350L,
         containerId: String = "main-scroll-list",
+        allowSettledNotice: Boolean = false,
+        reframeMainList: Boolean = false,
+        nationalParksLayoutWitness: Boolean = false,
+        seasonalOptionLayoutWitness: Boolean = false,
         allowStableNotice: Boolean = false,
         reframeOnShift: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
+        require(minimumStableMillis >= 0L)
+        require(!reframeMainList || containerId == "main-scroll-list")
+        require(!(nationalParksLayoutWitness || seasonalOptionLayoutWitness) || containerId == "main-scroll-list")
+        require(!(nationalParksLayoutWitness && seasonalOptionLayoutWitness))
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
-        // A storage receipt can appear asynchronously and shift the entire header.
-        // Most callers require no notice. Explicitly independent actions (e.g. Quick
-        // Capture) may remain usable with a stable non-overlapping notice; observe its
-        // geometry alongside the target so appearance/disappearance invalidates samples.
+        // The storage receipt banner appears asynchronously and shifts the content by
+        // a full row. By default any notice invalidates the sample until it clears.
+        // For an unrelated control, a stable nonoverlapping notice may remain visible.
+        // Observe the whole notice in any language, including quota and failure.
         val transientNotice = page().locator("#offline-copy-notice")
         val pair = this.or(page().locator("#$containerId")).or(transientNotice)
         var previousFrame: ByteArray? = null
@@ -1727,64 +1916,97 @@ abstract class WebE2ESupport {
         var result: PaintBounds? = null
         var equalFrames = 0
         var stableSince = 0L
-        var reframes = 0
-        var lastReframe = 0L
+        var wheelAttempts = 0
+        var lastWheelAt = 0L
+        var lastLayoutRejection = "no layout samples"
         fun same(a: PaintBounds?, b: PaintBounds) =
             a != null && kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
                 kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
-        fun sameNotice(a: PaintBounds?, b: PaintBounds?) = (a == null && b == null) ||
-            (a != null && b != null && same(a, b))
+        fun sameNotice(a: PaintBounds?, b: PaintBounds?) = if (b == null) a == null else same(a, b)
+        fun overlaps(a: PaintBounds, b: PaintBounds) =
+            a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
         fun reset() {
-            previousFrame = null; previousTarget = null; previousList = null; previousNotice = null
-            equalFrames = 0; stableSince = 0L
+            previousFrame = null; previousTarget = null; previousList = null; previousNotice = null; equalFrames = 0; stableSince = 0L
         }
-        page().waitForCondition({
-            val (target, pane, notice) = pair.paintBounds(containerId, deadline, allowStableNotice) ?: run {
+        try { page().waitForCondition({
+            val (target, pane, notice) = pair.paintLayout(containerId, deadline, allowSettledNotice || allowStableNotice, nationalParksLayoutWitness, seasonalOptionLayoutWitness) { lastLayoutRejection = it } ?: run {
                 reset(); return@waitForCondition false
             }
             val viewport = checkNotNull(page().viewportSize())
-            if (target.width <= 0.0 || target.height <= 0.0 ||
-                target.height < minimumTargetHeight || target.x < maxOf(0.0, pane.x) ||
-                target.x + target.width > minOf(viewport.width.toDouble(), pane.x + pane.width) ||
-                target.y < maxOf(0.0, pane.y + verticalInset) ||
-                target.y + target.height > minOf(pane.y + pane.height - verticalInset, viewport.height - browserBottomInset)
-            ) {
-                if (reframeOnShift && reframes < 4 && target.width > 0 && target.height > 0 &&
-                    System.nanoTime() - lastReframe >= 500_000_000L) {
-                    val top = maxOf(0.0, pane.y + verticalInset)
-                    val bottom = minOf(pane.y + pane.height - verticalInset, viewport.height - browserBottomInset)
-                    if (target.y < top || target.y + target.height > bottom) {
-                        val delta = (target.y + target.height / 2 - (top + bottom) / 2).coerceIn(-pane.height * 0.6, pane.height * 0.6)
-                        page().mouse().move(pane.x + 12.0, (top + bottom) / 2)
-                        page().mouse().wheel(0.0, delta)
-                        reframes++
-                        lastReframe = System.nanoTime()
-                    }
+            val top = maxOf(0.0, pane.y + verticalInset)
+            val bottom = minOf(pane.y + pane.height - verticalInset, viewport.height - browserBottomInset)
+            val horizontallyFramed = target.x >= maxOf(0.0, pane.x) &&
+                target.x + target.width <= minOf(viewport.width.toDouble(), pane.x + pane.width)
+            val validTarget = target.width > 0.0 && target.height > 0.0 &&
+                target.height >= minimumTargetHeight && horizontallyFramed &&
+                (notice == null || !overlaps(notice, target))
+            if (!validTarget || target.y < top || target.y + target.height > bottom) {
+                lastLayoutRejection = "target outside pane or viewport, or covered"
+                reset()
+                // Reload can restore a saved scroll offset *after* initial framing.
+                // Reframe only opt-in list controls, with a paced real gutter wheel,
+                // never a DOM click or a second toggle click. Preserve the paint gate.
+                val now = System.nanoTime()
+                if ((reframeMainList || reframeOnShift) && validTarget && target.height <= bottom - top &&
+                    pane.width > 24.0 && wheelAttempts < 6 && now < deadline &&
+                    (wheelAttempts == 0 || now - lastWheelAt >= 650_000_000L)
+                ) {
+                    val delta = (target.y + target.height / 2.0 - (top + bottom) / 2.0)
+                        .coerceIn(-pane.height * 0.6, pane.height * 0.6)
+                    val wheelX = if (wheelAttempts % 2 == 0) pane.x + 12.0 else pane.x + pane.width - 12.0
+                    page().mouse().move(wheelX, (top + bottom) / 2.0)
+                    page().mouse().wheel(0.0, delta)
+                    wheelAttempts++
+                    lastWheelAt = System.nanoTime()
                 }
-                reset(); return@waitForCondition false
+                return@waitForCondition false
             }
             val frame = page().paintFrame(deadline, target)
-            val (currentTarget, currentList, currentNotice) = pair.paintBounds(containerId, deadline, allowStableNotice) ?: run {
+            val (currentTarget, currentList, currentNotice) = pair.paintLayout(containerId, deadline, allowSettledNotice || allowStableNotice, nationalParksLayoutWitness, seasonalOptionLayoutWitness) { lastLayoutRejection = it } ?: run {
                 reset(); return@waitForCondition false
             }
             if (frame == null || !same(target, currentTarget) || !same(pane, currentList) || !sameNotice(notice, currentNotice)) {
+                lastLayoutRejection = "crop failed or post-crop layout moved"
                 reset(); return@waitForCondition false
             }
-            val matches = same(previousTarget, target) && same(previousList, pane) &&
-                sameNotice(previousNotice, notice) && previousFrame?.contentEquals(frame) == true
+            // Subpixel equality is not containment: a lane edge, viewport or
+            // dock can clip the latest target even when every coordinate moved <1px.
+            val currentViewport = checkNotNull(page().viewportSize())
+            val currentFramed = paintedTargetFullyFramed(
+                currentTarget.x, currentTarget.y, currentTarget.width, currentTarget.height, minimumTargetHeight,
+                maxOf(0.0, currentList.x), maxOf(0.0, currentList.y + verticalInset),
+                minOf(currentViewport.width.toDouble(), currentList.x + currentList.width),
+                minOf(currentList.y + currentList.height - verticalInset, currentViewport.height - browserBottomInset),
+            )
+            if (currentViewport.width != viewport.width || currentViewport.height != viewport.height ||
+                !currentFramed || (currentNotice != null && overlaps(currentNotice, currentTarget))) {
+                lastLayoutRejection = "post-crop target outside pane or viewport, or covered"
+                reset(); return@waitForCondition false
+            }
+            val matches = same(previousTarget, target) && same(previousList, pane) && sameNotice(previousNotice, notice) && previousFrame?.contentEquals(frame) == true
             if (matches) equalFrames++ else { equalFrames = 0; stableSince = System.nanoTime() }
             previousFrame = frame; previousTarget = target; previousList = pane; previousNotice = notice
-            if (equalFrames < 2 || System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
+            if (equalFrames < 2 || System.nanoTime() - stableSince < minimumStableMillis * 1_000_000L) {
+                lastLayoutRejection = "painted frames have not stabilized"
+                return@waitForCondition false
+            }
             val painted = javax.imageio.ImageIO.read(frame.inputStream()) ?: return@waitForCondition false
             val colors = mutableSetOf<Int>()
             for (y in 0 until painted.height step 2) {
                 for (x in 0 until painted.width step 2) colors.add(painted.getRGB(x, y))
             }
-            if (colors.size < minimumColors || !paintReady(painted)) return@waitForCondition false
+            if (colors.size < minimumColors || !paintReady(painted)) {
+                lastLayoutRejection = "actual painted control witness rejected"
+                return@waitForCondition false
+            }
             if (System.nanoTime() >= deadline) return@waitForCondition false
             result = currentTarget
             true
-        }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+        }, Page.WaitForConditionOptions().setTimeout(30_000.0)) }
+        catch (failure: com.microsoft.playwright.TimeoutError) {
+            failure.addSuppressed(IllegalStateException("Painted bounds not admitted; last layout rejection: " + lastLayoutRejection))
+            throw failure
+        }
         return checkNotNull(result)
     }
 
@@ -1990,19 +2212,28 @@ abstract class WebE2ESupport {
     protected fun Locator.exploreOpenButton(placeId: String): Locator =
         locator("""[id="explore-place-open-$placeId"]""")
 
-    /** Prefer a live catalogue attraction over a ranked editorial-only row with the same label. */
-    protected fun Page.catalogueExploreResult(matchingText: String): Pair<Locator, String> {
+    /** Pin the actual catalogue UUID, but not the row's art-dependent test tag.
+     * Loading PlaceArt renames the row; its nested details action retains a stable UUID. */
+    protected fun Page.catalogueExploreAction(matchingText: String, expectedId: String? = null): Pair<String, Locator> {
         val rows = locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText(matchingText))
-        var id: String? = null
+        var resolvedId: String? = null
         waitForCondition {
-            id = (rows.evaluateAll("rows => rows.map(row => row.id)") as List<*>)
-                .firstNotNullOfOrNull { catalogueExploreResultId(it as? String) }
-            id != null
+            // Resolve the complete row and its nested details action in one sample.
+            // Do not accept transient suggestions, editorial-only subjects or mutable nth locators.
+            val ids = rows.evaluateAll("""elements => elements.map(row => [row.id,
+                Array.from(row.querySelectorAll('[id^="explore-place-open-"]')).map(button => button.id)])""") as List<*>
+            resolvedId = ids.firstNotNullOfOrNull { raw ->
+                val pair = raw as? List<*> ?: return@firstNotNullOfOrNull null
+                val rowId = pair.getOrNull(0) as? String ?: return@firstNotNullOfOrNull null
+                val actions = pair.getOrNull(1) as? List<*> ?: return@firstNotNullOfOrNull null
+                val id = catalogueExploreActionId(rowId, actions.filterIsInstance<String>())
+                id?.takeIf { expectedId == null || it == expectedId }
+            }
+            resolvedId != null
         }
-        val placeId = checkNotNull(id)
-        // Pin the canonical row, not its changing position or artwork readiness.
-        return locator(catalogueExploreResultSelector(placeId)) to placeId
+        val id = checkNotNull(resolvedId)
+        return id to locator(catalogueExploreResultSelector(id)).exploreOpenButton(id)
     }
 
     companion object {
