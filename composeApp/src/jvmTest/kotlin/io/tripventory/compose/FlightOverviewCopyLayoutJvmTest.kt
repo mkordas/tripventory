@@ -102,6 +102,37 @@ class FlightOverviewCopyLayoutJvmTest {
     }
 
     @Test
+    fun `focused capture hides unrelated history controls and restores them on close`() {
+        val editing = mutableStateOf(true)
+        val availability = mutableStateOf(FlightHistoryAvailability.UNAVAILABLE)
+        withPhoneScene(content = {
+            FlightHistoryHeader(
+                emptyList(), availability, editing = editing.value, toolsOpen = false,
+                strings = strings, onRetry = {}, onAddOrClose = { editing.value = false },
+                onImport = {}, onTools = {},
+                toolsFocusRequester = remember { FocusRequester() },
+                firstRecordFocusRequester = null, onToolsFocusAttached = {},
+                focusedCapture = editing.value,
+            )
+        }) { nodes ->
+            fun tags(current: List<SemanticsNode>) =
+                current.mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }.toSet()
+            assertTrue(tags(nodes).none { it in setOf("flight-history-total", "flight-history-availability", "open-flight-import", "flight-airport-tools") })
+            val close = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == "close-flight-editor" }
+            val touch = close.touchBoundsInRoot
+            assertTrue(touch.width >= 44f && touch.height >= 44f && touch.left >= 0f && touch.top >= 0f &&
+                touch.right <= width.toFloat() && touch.bottom <= height.toFloat(), "Capture close clipped or undersized: $touch")
+            sendPointerEvent(PointerEventType.Press, close.boundsInRoot.center, type = PointerType.Touch)
+            sendPointerEvent(PointerEventType.Release, close.boundsInRoot.center, type = PointerType.Touch)
+            render(64_000_000L).close()
+            render(96_000_000L).close()
+            val restored = tags(semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() })
+            assertTrue(restored.containsAll(listOf("open-flight-editor", "flight-history-total", "flight-history-availability", "open-flight-import", "flight-airport-tools")))
+            assertTrue("close-flight-editor" !in restored)
+        }
+    }
+
+    @Test
     fun `mounted lazy history header follows readiness when saved rows do not change`() {
         val flights = listOf(SavedFlightOption("one", "LH1363", "KRK → FRA", "COMPLETED",
             departureZone = "Europe/Warsaw", arrivalZone = "Europe/Berlin"))

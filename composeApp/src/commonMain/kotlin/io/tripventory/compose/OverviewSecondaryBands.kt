@@ -183,6 +183,7 @@ internal fun OverviewActiveWorldSetsBand(
                     var selected by remember(sets) { mutableStateOf<AirportWorldSet?>(null) }
                     sets.firstOrNull { it.set == selected }?.let { highlight ->
                         AirportHighlightDetails(highlight) { selected = null }
+
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         sets.chunked(columns).forEach { row ->
@@ -300,6 +301,11 @@ private fun AirportHighlightDetails(set: AirportSetProgress, onClose: () -> Unit
         set.set.overviewDescriptionKey()?.let { description ->
             Text(strings.text(description), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
+        io.tripventory.compose.aviation.LocalJournal.current?.let { journal ->
+            androidx.compose.material3.TextButton(onClick = { onClose(); journal.open("airports") }) {
+                Text(strings.text(io.tripventory.compose.aviation.UiTextAviationCollection.EXPLORE_AVIATION_OPEN))
+            }
         }
         Column {
             set.visited.forEach { airport ->

@@ -1124,9 +1124,23 @@ data class ResolveFlightQualityIssueRequestDto(val applyProposedCorrection: Bool
 data class DismissFlightQualityIssueRequestDto(val reason: String? = null)
 
 
-/** One aircraft type of the catalogue (TV-225): [label] is "Manufacturer model"; the rarity tier is derived on the device from [produced] and [classic]. */
+/** One aircraft type of the catalogue (TV-225+): [label] is "Manufacturer model"; the rarity tier is derived on the device from [produced] and [classic]. */
 @Serializable
-data class AircraftTypeDto(val icao: String, val label: String, val produced: Int, val classic: Boolean = false)
+data class AircraftTypeDto(
+    val icao: String,
+    val label: String,
+    val produced: Int,
+    val classic: Boolean = false,
+    val manufacturer: String = "",
+    val family: String = "",
+    val model: String = "",
+    val propulsion: String = "",
+    val productionStatus: String = "",
+    val availability: String = "UNKNOWN",
+    val collectionScope: String = "EXTENDED",
+    val seatCapacity: Int? = null,
+    val seatBasis: String? = null,
+)
 
 /** One deleted activity still inside its 30-day Trash window (TV-217); both instants are ISO-8601 UTC. */
 @Serializable

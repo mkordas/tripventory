@@ -8,6 +8,10 @@ sealed interface AppRoute {
     data object Overview : AppRoute
     data object MappaMundi : AppRoute
     data object Flights : AppRoute
+    /** Personal Aviation Collection (`#/flights/collection`, `#/flights/collection/aircraft|airports|airlines`). */
+    data class FlightsCollection(val category: String? = null) : AppRoute
+    /** Canonical Aircraft Passport (`#/flights/aircraft/<ICAO>`, optional `?fromFlight=<id>`). */
+    data class AircraftPassport(val icao: String, val fromFlightId: String? = null) : AppRoute
     /** CSV flight import screen (`#/flights/import`, moved from `#/places/import` in TV-234). */
     data object FlightImport : AppRoute
     data class FlightDetail(val flightId: String) : AppRoute
@@ -66,11 +70,21 @@ object AppRoutes {
     val ALBUM_KINDS = setOf("country", "continent", "set")
     val COUNTRY_SECTIONS = listOf("overview", "plan", "essentials", "atlas", "my-story", "landing")
     val SETTINGS_GROUPS = listOf("account", "travel-counting", "personal-fit", "privacy", "language", "data", "about", "danger-zone")
+    val FLIGHT_COLLECTION_CATEGORIES = setOf("aircraft", "airports", "airlines")
 
     fun toHash(route: AppRoute): String = when (route) {
         AppRoute.Overview -> "#/overview"
         AppRoute.MappaMundi -> "#/mappa-mundi"
         AppRoute.Flights -> "#/flights"
+        is AppRoute.FlightsCollection -> {
+            val cat = route.category?.lowercase()?.takeIf { it in FLIGHT_COLLECTION_CATEGORIES }
+            if (cat != null) "#/flights/collection/$cat" else "#/flights/collection"
+        }
+        is AppRoute.AircraftPassport -> {
+            val code = route.icao.trim().uppercase()
+            val query = route.fromFlightId?.takeIf(::isSafeId)?.let { "?fromFlight=$it" }.orEmpty()
+            "#/flights/aircraft/$code$query"
+        }
         AppRoute.FlightImport -> "#/flights/import"
         is AppRoute.FlightDetail -> "#/flights/${route.flightId}"
         is AppRoute.FlightJourney -> "#/flights/${route.flightId}/journey"
@@ -157,14 +171,32 @@ object AppRoutes {
             "mappa-mundi" -> if (segments.size == 1) AppRoute.MappaMundi else DEFAULT
             "flights" -> when (val second = segments.getOrNull(1)) {
                 null -> AppRoute.Flights
-                else -> if (second.equals("import", ignoreCase = true)) AppRoute.FlightImport
-                else {
-                    val id = second.takeIf(::isSafeId)
-                    val third = segments.getOrNull(2)
-                    when {
-                        id == null -> AppRoute.Flights
-                        third != null && third.equals("journey", ignoreCase = true) -> AppRoute.FlightJourney(id)
-                        else -> AppRoute.FlightDetail(id)
+                else -> when {
+                    second.equals("import", ignoreCase = true) -> AppRoute.FlightImport
+                    second.equals("collection", ignoreCase = true) -> {
+                        val cat = segments.getOrNull(2)?.lowercase()?.takeIf { it in FLIGHT_COLLECTION_CATEGORIES }
+                        AppRoute.FlightsCollection(cat)
+                    }
+                    second.equals("aircraft", ignoreCase = true) -> {
+                        val code = segments.getOrNull(2)?.uppercase()?.takeIf { isSafeIcaoCode(it) }
+                        if (code == null) {
+                            AppRoute.FlightsCollection("aircraft")
+                        } else {
+                            val fromFlight = query.split('&')
+                                .firstOrNull { it.startsWith("fromFlight=") }
+                                ?.removePrefix("fromFlight=")
+                                ?.takeIf(::isSafeId)
+                            AppRoute.AircraftPassport(code, fromFlight)
+                        }
+                    }
+                    else -> {
+                        val id = second.takeIf(::isSafeId)
+                        val third = segments.getOrNull(2)
+                        when {
+                            id == null -> AppRoute.Flights
+                            third != null && third.equals("journey", ignoreCase = true) -> AppRoute.FlightJourney(id)
+                            else -> AppRoute.FlightDetail(id)
+                        }
                     }
                 }
             }
@@ -250,6 +282,8 @@ object AppRoutes {
     private fun isSafeToken(value: String): Boolean = value.length in 16..160 && value.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '-' || it == '_' }
 
     private fun isSafeId(value: String): Boolean = value.length in 8..64 && value.all { it.isLetterOrDigit() || it == '-' }
+
+    private fun isSafeIcaoCode(value: String): Boolean = value.length in 2..4 && value.all { it in 'A'..'Z' || it in '0'..'9' }
 
     private fun isSafeAlbumCode(value: String): Boolean = value.length in 2..64 && value.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' || it == '-' }
 }

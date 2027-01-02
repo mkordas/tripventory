@@ -1,11 +1,11 @@
 package io.tripventory.compose.achievements
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -34,6 +34,7 @@ internal fun RarityVaultSection(
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
+    val journal = io.tripventory.compose.aviation.LocalJournal.current
     Column(modifier.fillMaxWidth().testTag("rarity-vault"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         VaultDomain.entries.forEach { domain ->
             val entries = vault[domain].orEmpty()
@@ -41,18 +42,27 @@ internal fun RarityVaultSection(
             Column(Modifier.testTag("vault-domain-${domain.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(strings.text(domain.labelKey), style = MaterialTheme.typography.labelLarge)
                 entries.forEach { entry ->
+                    val target = when (domain) {
+                        VaultDomain.AIRCRAFT -> "aircraft"
+                        VaultDomain.AIRPORTS -> "airports"
+                        else -> null
+                    }
+                    val clickModifier = when {
+                        target != null && journal != null -> Modifier.clickable(role = Role.Button) {
+                            focus.clearFocus(force = true)
+                            journal.openCollected(target)
+                        }
+                        onSelectFamily != null -> Modifier.clickable(role = Role.Button) {
+                            focus.clearFocus(force = true)
+                            onSelectFamily(entry.family.familyId)
+                        }
+                        else -> Modifier
+                    }
                     Row(
                         Modifier.fillMaxWidth()
                             .heightIn(min = 44.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .then(
-                                if (onSelectFamily != null) {
-                                    Modifier.clickable(role = Role.Button) {
-                                        focus.clearFocus(force = true)
-                                        onSelectFamily(entry.family.familyId)
-                                    }
-                                } else Modifier
-                            )
+                            .then(clickModifier)
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                             .testTag("vault-entry-${entry.family.familyId}"),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),

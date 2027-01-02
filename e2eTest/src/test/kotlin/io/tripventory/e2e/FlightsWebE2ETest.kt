@@ -215,7 +215,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // The Records destination restores keyboard focus to its back action after navigation.
         assertThat(page.locator("#entity-back-focused")).isVisible()
         page.keyboard().press("Enter")
-        assertReturnedToFlights()
+        assertReturnedToFlights(bottomInset = 24.0)
     }
 
     @Test
@@ -270,7 +270,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("personal-records-elevation-phone")
         openRecordSource(sight) { page.locator("#record-observed-lowest").tapCompose(bottomInset = 88.0) }
         page.locator("#entity-back").tapCompose(bottomInset = 88.0)
-        assertReturnedToFlights()
+        assertReturnedToFlights(bottomInset = 88.0)
     }
 
     private fun tabAndEnter(tag: String) {
@@ -335,13 +335,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-back")).containsText("Flights")
     }
 
-    private fun assertReturnedToFlights() {
+    private fun assertReturnedToFlights(bottomInset: Double) {
         assertThat(page).hasURL("$webBaseUrl/#/flights")
         page.waitForReadyFlightHistory()
         assertThat(page.locator("#flight-history-total")).hasText("1 flight")
         page.openAirportTools()
-        revealBelow(page.locator("#personal-records"))
-        assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
+        // The entire records panel can be taller than the usable phone viewport.
+        val records = page.locator("#personal-records")
+        revealBelow(records, frame = false)
+        page.locator("#personal-records-data-settled").waitFor()
+        val lowest = records.locator("#record-observed-lowest")
+        assertThat(lowest).containsText("-430 m · recorded by you")
+        lowest.scrollComposeIntoView(bottomInset = bottomInset)
     }
 
     private fun openPersonalElevationRecords(
@@ -401,7 +406,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         if (keyboardTools) {
             // Records now has its own lazy item directly after the disclosure.
             records.waitFor()
-        } else revealBelow(records)
+        } else revealBelow(records, frame = false)
         afterRecordsOpen()
         page.locator("#personal-records-data-settled").waitFor()
         assertThat(highest).containsText("Highest you recorded")
@@ -1095,6 +1100,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
         assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
+        assertThat(page.locator("#flight-detail-copy-aircraft-registration-comparison")).hasCount(0)
         val potential = page.locator("#flight-potential")
         potential.waitFor()
         assertThat(page.locator("#flight-potential-loading")).hasCount(0)
@@ -1199,6 +1205,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
             val registration = page.locator("#flight-detail-aircraft-registration")
             assertThat(registration).containsText("D-AIZX")
+            assertThat(page.locator("#flight-detail-aircraft-registration-comparison")).containsText("D-AIZX")
             val copyRegistration = registration.getByLabel("Copy aircraft registration", Locator.GetByLabelOptions().setExact(true))
             holdCopyCode(copyRegistration, bottomInset = 104.0)
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "D-AIZX" }
@@ -1360,6 +1367,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(page.locator("#flight-detail-date-only-note"))
         assertEquals(0, page.locator("#flight-actual-toggle").count())
         assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
+        assertThat(page.locator("#flight-detail-copy-aircraft-registration-comparison")).hasCount(0)
     }
 
     @Test
@@ -1854,6 +1862,34 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.getByText("No flights match the selected filters.").waitFor()
         page.getByText("Clear filters", Page.GetByTextOptions().setExact(true)).clickCompose()
         page.getByText("LH1363", Page.GetByTextOptions().setExact(true)).first().waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `focused phone flight capture restores the flight modes on close`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.waitForReadyFlightHistory()
+        val modeBar = page.locator("#flights-mode-bar")
+        assertThat(modeBar).isVisible()
+        assertThat(page.locator("#flights-mode-history")).hasAttribute("aria-selected", "true")
+        page.openFlightEditor()
+        assertThat(page.locator("#origin-airport-field")).isVisible()
+        assertThat(modeBar).hasCount(0)
+        assertThat(page.locator("#flight-history-total")).hasCount(0)
+        assertThat(page.locator("#open-flight-import")).hasCount(0)
+        assertThat(page.locator("#flight-airport-tools")).hasCount(0)
+        page.locator("#close-flight-editor").clickComposeInMainList(
+            browserBottomInset = bottomNavigationInset(), minimumStableMillis = 350L)
+        assertThat(page.locator("#origin-airport-field")).hasCount(0)
+        assertThat(modeBar).isVisible()
+        assertThat(page.locator("#flight-history-total")).isVisible()
+        assertThat(page.locator("#open-flight-import")).isVisible()
+        assertThat(page.locator("#flight-airport-tools")).isVisible()
+        assertThat(page.locator("#flights-mode-history")).hasAttribute("aria-selected", "true")
+        page.locator("#flights-mode-collection").clickComposeInMainList(
+            browserBottomInset = bottomNavigationInset(), minimumStableMillis = 350L)
+        assertThat(page.locator("#collection-tab-aircraft")).isVisible()
     }
 
     @Test
@@ -2437,7 +2473,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `phone shows the labelled enplanement estimate without a verified passenger total`() = withFailureArtifact {
         openEnplanementEstimate()
         val explanation = page.locator("#airport-rarity-explanation-FMN")
-        val badge = page.locator("#airport-rarity-estimated-FMN")
+        val badge = page.locator("#airport-rarity-estimated-FMN-details")
         verifyEnplanementEstimate(explanation)
         if (evidenceRequested("airport-estimate-phone")) {
             explanation.scrollComposeInMainList(verticalInset = 88.0)
@@ -2553,6 +2589,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(explanation)
             .containsText("not a verified count")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-rarity-estimated-FMN"))
+            .containsText("Estimated")
+        assertThat(page.locator("#airport-rarity-estimated-FMN-details"))
             .containsText("Estimated")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-estimate-figures-FMN"))
             .containsText("2025 · 7643 × 2 ≈ 15286")
@@ -3143,6 +3181,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
             priorPhoneLayout = frame
             System.nanoTime() - stablePhoneSince >= 350_000_000L
         }
+        // A compact passport keeps the visit dates once, under Your visits, instead
+        // of spending scarce viewport height on a duplicate in its identity card.
+        assertEquals(1, passport.locator("[id='airport-passport-dates']").count())
+        assertThat(visits.locator("#airport-passport-dates")).containsText("March 1, 2025")
+        assertThat(visits.locator("#airport-passport-dates")).containsText("March 12, 2025")
         captureEvidence("airport-card-phone")
 
         val detailsToggle = page.locator("#airport-passport-details-toggle")

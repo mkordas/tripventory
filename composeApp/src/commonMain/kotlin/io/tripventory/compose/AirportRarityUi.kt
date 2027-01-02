@@ -48,13 +48,13 @@ import io.tripventory.shared.offline.airports.displayRarity
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AirportRarityBadge(airport: AirportSnapshotEntryDto?, modifier: Modifier = Modifier) {
+internal fun AirportRarityBadge(airport: AirportSnapshotEntryDto?, modifier: Modifier = Modifier, tagSuffix: String = "") {
     val rarity = airport?.displayRarity() ?: return
     val tier = rarity.tier ?: return
     val estimated = rarity.explanation?.name.isEstimatedRarityExplanation()
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        RarityBadge(tier, Modifier.testTag("airport-rarity-${tier.name.lowercase()}"))
-        if (estimated) AirportEstimateLabel(Modifier.testTag("airport-rarity-estimated-${airport.iataCode}"))
+        RarityBadge(tier, Modifier.testTag("airport-rarity-${tier.name.lowercase()}$tagSuffix"))
+        if (estimated) AirportEstimateLabel(Modifier.testTag("airport-rarity-estimated-${airport.iataCode}$tagSuffix"))
         if (rarity.isVaulted) GoldenCrest()
     }
 }

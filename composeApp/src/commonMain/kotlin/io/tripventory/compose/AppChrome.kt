@@ -6,6 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -33,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -45,6 +51,18 @@ import io.tripventory.shared.domain.AppRoute
 import org.jetbrains.compose.resources.painterResource
 
 
+
+// The iOS host consumes the software-keyboard inset once at its root. Raw
+// asPaddingValues() reads do not inherit that consumption; exclude the IME here
+// only on a host that has already resized, preserving Android/Web/JVM behavior.
+internal val LocalRootHandlesImeInsets = staticCompositionLocalOf { false }
+
+@Composable
+internal fun appRouteSafeInsets(): PaddingValues {
+    val safeDrawing = WindowInsets.safeDrawing
+    return if (LocalRootHandlesImeInsets.current) safeDrawing.exclude(WindowInsets.ime).asPaddingValues()
+    else safeDrawing.asPaddingValues()
+}
 
 internal enum class AppDestination(val labelKey: String) {
     OVERVIEW(UiText.NAV_OVERVIEW),
@@ -66,7 +84,7 @@ internal fun AppDestination.route(): AppRoute = when (this) {
 
 internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Overview, AppRoute.MappaMundi -> AppDestination.OVERVIEW
-    AppRoute.Flights, AppRoute.FlightImport, is AppRoute.FlightDetail, is AppRoute.FlightJourney -> AppDestination.FLIGHTS
+    AppRoute.Flights, is AppRoute.FlightsCollection, is AppRoute.AircraftPassport, AppRoute.FlightImport, is AppRoute.FlightDetail, is AppRoute.FlightJourney -> AppDestination.FLIGHTS
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail, is AppRoute.JourneyDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Explore -> when (section?.lowercase()) {
         "visits" -> AppDestination.ROAD_TRIPS
@@ -133,12 +151,21 @@ internal fun resolveAppChromeLayout(
         (route as? AppRoute.Explore)?.let {
             it.section == null || it.section.equals("map", ignoreCase = true)
         } == true
-    val focusedNarrowDetail = !expandedLayout && (route == AppRoute.FlightImport || route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
+    val focusedNarrowDetail = !expandedLayout && (
+        route == AppRoute.FlightImport ||
+            route is AppRoute.FlightDetail ||
+            route is AppRoute.AircraftPassport ||
+            route is AppRoute.EntityCard ||
+            route is AppRoute.CountryProfile
+    )
     val captureInHeader = route.showsOverviewAtlas() || isLogbook || inFlightJourney ||
         route is AppRoute.StampAlbum ||
-        route == AppRoute.Flights || route.showsTripsHeaderCapture() ||
+        route == AppRoute.Flights ||
+        route is AppRoute.FlightsCollection ||
+        route.showsTripsHeaderCapture() ||
         route == AppRoute.Achievements ||
         route is AppRoute.FlightDetail ||
+        route is AppRoute.AircraftPassport ||
         route is AppRoute.CountryProfile ||
         selectedDestination == AppDestination.EXPLORE
     val suppressCapture = route == AppRoute.FlightImport || inWrappedStudio || focusedNarrowDetail || inFlightJourney || isStoryTaskRoute
@@ -149,14 +176,14 @@ internal fun resolveAppChromeLayout(
     val showFloatingCapture = !isSettings && !showCaptureDock && !captureInHeader && !suppressCapture
     return AppChromeLayout(
         focusedNarrowDetail = focusedNarrowDetail,
-        showGlobalHeader = route != AppRoute.FlightImport && !isLogbook && !inFlightJourney && !isStoryTaskRoute && route !is AppRoute.FlightDetail && route !is AppRoute.CountryProfile && !isExploreMapPhone && !focusedNarrowDetail,
+        showGlobalHeader = route != AppRoute.FlightImport && !isLogbook && !inFlightJourney && !isStoryTaskRoute && route !is AppRoute.FlightDetail && route !is AppRoute.AircraftPassport && route !is AppRoute.CountryProfile && !isExploreMapPhone && !focusedNarrowDetail,
         showBottomNavigation = !expandedLayout && !isSettings && !focusedNarrowDetail && !inFlightJourney && !isStoryTaskRoute,
         showFloatingCapture = showFloatingCapture,
         showCaptureDock = showCaptureDock,
         showCaptureInDock = showCaptureInDock,
         showFlightDetailHeaderCapture = route is AppRoute.FlightDetail && expandedLayout,
         showFlightDetailHeaderOptions = false,
-        compactTopPadding = isLogbook || route == AppRoute.Flights || isExploreMapPhone || focusedNarrowDetail,
+        compactTopPadding = isLogbook || route == AppRoute.Flights || route is AppRoute.FlightsCollection || isExploreMapPhone || focusedNarrowDetail,
     )
 }
 

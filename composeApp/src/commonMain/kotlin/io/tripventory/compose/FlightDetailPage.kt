@@ -134,6 +134,8 @@ internal fun FlightDetailPage(
     briefingBlockedByPendingCorrection: Boolean = false,
     canReadBriefing: () -> Boolean = { true },
     onFlightLiveUpdated: () -> Unit = {},
+    onOpenAircraft: ((String) -> Unit)? = null,
+    discoveries: (@Composable (SavedFlightOption) -> Unit)? = null,
     flightShareApi: io.tripventory.compose.flight.share.FlightShareApi? = null,
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 12.dp)) {
@@ -289,10 +291,14 @@ internal fun FlightDetailPage(
                                 CachedFlightBriefingCard(flight, briefingReadCache, strings, airports)
                             }
                         }
+                        if (!briefingBlockedByPendingCorrection && potentialHistoryAvailability == FlightHistoryAvailability.READY &&
+                            flight.status in setOf("PLANNED", "COMPLETED", "DIVERTED")) {
+                            discoveries?.invoke(flight)
+                        }
                         FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, strings, airports)
-                        if (flight.dateOnly && (!flight.aircraftTypeCode.isNullOrBlank() || !flight.actualAircraftRegistration.isNullOrBlank())) {
-                            FlightAircraftCard(flight, strings, names)
+                        if (!flight.aircraftTypeCode.isNullOrBlank() || !flight.actualAircraftRegistration.isNullOrBlank()) {
+                            io.tripventory.compose.aviation.FlightDetailAircraftPanel(flight, strings, names, onOpenAircraft)
                         }
                         if (!wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                         FlightDetailPanel(Modifier.testTag("flight-detail-actions-panel"), title = strings.text(UiTextAviation.FLIGHTD_ACTIONS_TITLE), icon = TripventoryIcons.Tune) {
@@ -748,38 +754,17 @@ private fun FlightTimeZoneCard(flight: SavedFlightOption, strings: UiStrings, ai
 }
 
 @Composable
-private fun FlightAircraftCard(flight: SavedFlightOption, strings: UiStrings, namesLoaded: Boolean) {
-    val type = flight.aircraftTypeCode?.takeIf(String::isNotBlank)
-    val registration = flight.actualAircraftRegistration?.trim()?.takeIf(String::isNotEmpty)
-    FlightDetailPanel(Modifier.testTag("flight-detail-aircraft"), strings.text(UiTextAviation.FLIGHTD_PLANE_TITLE), TripventoryIcons.Flight) {
-        if (type == null && registration == null) {
-            Text(strings.text(UiTextAviation.FLIGHTD_PLANE_UNKNOWN), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        type?.let { FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_PLANE_TYPE), (if (namesLoaded) FlightReferenceNames.aircraftName(it) else null) ?: it) }
-        // A date-only row can display and copy a recorded value without an edit path.
-        registration?.let { value ->
-            FlightAircraftRegistrationCopyRow(value, strings) { display, action ->
-                Column {
-                    Text(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION),
-                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(display, modifier = action, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
-    }
-}
-
-@Composable
 internal fun FlightAircraftRegistrationCopyRow(
     value: String,
     strings: UiStrings,
     modifier: Modifier = Modifier,
+    tagSuffix: String = "",
     valueContent: @Composable (String, Modifier) -> Unit,
 ) {
-    Box(modifier.testTag("flight-detail-aircraft-registration")) {
+    Box(modifier.testTag("flight-detail-aircraft-registration$tagSuffix")) {
         key(value) {
             HoldFlightCode(value, strings, UiTextAviation.FLIGHTD_PLANE_COPY_REGISTRATION,
-                "flight-detail-copy-aircraft-registration") { action -> valueContent(value, action) }
+                "flight-detail-copy-aircraft-registration$tagSuffix") { action -> valueContent(value, action) }
         }
     }
 }

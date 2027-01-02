@@ -120,13 +120,14 @@ internal fun OverviewStatsCountryDto.toCountryItem(): CountryItemDto = CountryIt
 
 /** A faceted stone, never a progress meter. Each tier has a different silhouette. */
 @Composable
-internal fun RarityBadge(rarity: RarityTier, modifier: Modifier = Modifier, muted: Boolean = false) {
+internal fun RarityBadge(rarity: RarityTier, modifier: Modifier = Modifier, muted: Boolean = false, announce: Boolean = true) {
     val label = LocalUiStrings.current.text(rarity.labelKey())
     val accent = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else rarity.accent()
     val sides = 3 + rarity.ordinal
     Canvas(
         modifier.size(18.dp).testTag("rarity-badge-${rarity.name.lowercase()}")
-            .semantics { contentDescription = label }
+            // A clickable parent may announce the rarity as its state, not as the row's name.
+            .then(if (announce) Modifier.semantics { contentDescription = label } else Modifier)
     ) {
         val radius = size.minDimension * 0.44f
         fun vertex(index: Int): Offset {

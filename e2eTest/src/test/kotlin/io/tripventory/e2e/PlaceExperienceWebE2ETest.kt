@@ -566,7 +566,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
                 assertThat(toggle).isEnabled()
                 val box = toggle.requireStablePaintedBounds(browserBottomInset = bottomInset,
                     minimumTargetHeight = 47.5, reframeOnShift = true,
-                    paintReady = ::hasPaintedWowCalendarToggle)
+                    paintReady = { image -> hasPaintedWowCalendarToggle(image) && hasPaintedCalendarDisclosure(image) })
                 // The icon/title are real clickable content of the same Surface.
                 page.mouse().click(box.x + 60.0, box.y + box.height / 2.0)
             }

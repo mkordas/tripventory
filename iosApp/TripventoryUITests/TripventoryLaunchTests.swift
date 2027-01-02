@@ -482,9 +482,64 @@ final class TripventoryLaunchTests: XCTestCase {
         flights.tap()
         guard chromeFramed(addFlight, in: app) else { return }
         try requireChromeUnpopulatedFlights(app)
+        // The extra Flights mode selector previously triggered iOS's whole-view
+        // keyboard pan. Retain the actual safe header and controls before focus,
+        // then require them to remain below the same native chrome after focus.
+        let flightHeader = app.otherElements.matching(identifier: "global-header").firstMatch
+        let flightHeaderOptions = chromeElement(app, id: "navigation-options", label: "Settings")
+        let flightHeaderCapture = chromeElement(app, id: "global-quick-capture", label: "Add to your history")
+        let modeBar = app.descendants(matching: .any).matching(identifier: "flights-mode-bar").firstMatch
+        guard modeBar.waitForExistence(timeout: 15),
+              chromeFramed(flightHeader, in: app, actionable: false),
+              chromeFramed(flightHeaderOptions, in: app),
+              chromeFramed(flightHeaderCapture, in: app) else {
+            XCTFail("The actual Flights header, controls and mode selector must be visible before entry")
+            return
+        }
+        let baseline = [flightHeader.frame, flightHeaderOptions.frame, flightHeaderCapture.frame]
+        attachChrome("Native chrome Flights before keyboard")
         addFlight.tap()
         let origin = chromeElement(app, id: "origin-airport-field", label: "Origin airport or flight number", kind: .textView)
-        guard chromeFramed(origin, in: app) else { return }
+        guard origin.waitForExistence(timeout: 15) else {
+            XCTFail("The actual origin field must open")
+            return
+        }
+        XCTAssertFalse(modeBar.exists, "The focused phone editor must not include the mode selector")
+        // A fresh simulator may show the keyboard's documented first-use QuickPath
+        // tutorial. Dismiss only that identified OS keyboard tutorial, never a
+        // location permission dialog. Then demand the real displayed keyboard.
+        let quickPathTutorial = app.staticTexts.matching(NSPredicate(
+            format: "label BEGINSWITH %@", "Speed up your typing by sliding your finger"
+        )).firstMatch
+        if quickPathTutorial.exists {
+            let continueButton = app.buttons.matching(NSPredicate(format: "label == %@", "Continue"))
+            guard continueButton.count == 1, continueButton.firstMatch.isHittable else {
+                XCTFail("The native keyboard tutorial cannot be dismissed unambiguously")
+                return
+            }
+            continueButton.firstMatch.tap()
+            XCTAssertFalse(quickPathTutorial.exists, "Only the keyboard tutorial should be dismissed")
+        }
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.waitForExistence(timeout: 15),
+              chromeFramed(origin, in: app),
+              chromeFramed(flightHeader, in: app, actionable: false),
+              chromeFramed(flightHeaderOptions, in: app),
+              chromeFramed(flightHeaderCapture, in: app) else {
+            XCTFail("The actual keyboard, origin field and safe flight chrome must be visible together")
+            return
+        }
+        let after = [flightHeader.frame, flightHeaderOptions.frame, flightHeaderCapture.frame]
+        for (before, current) in zip(baseline, after) {
+            XCTAssertGreaterThanOrEqual(current.minY, before.minY - 1,
+                "Focusing the actual editor must not pan the header or controls under the status bar")
+        }
+        guard keyboard.exists, !keyboard.frame.isEmpty, app.frame.contains(keyboard.frame) else {
+            XCTFail("The real software keyboard must remain present for editor evidence")
+            return
+        }
+        XCTAssertLessThanOrEqual(origin.frame.maxY, keyboard.frame.minY + 1,
+            "The complete actual origin field must be above the keyboard")
         let flightFields = app.textFields
         for index in 0..<flightFields.count {
             let field = flightFields.element(boundBy: index)
@@ -498,6 +553,7 @@ final class TripventoryLaunchTests: XCTestCase {
         guard chromeFramed(closeEditor, in: app) else { return }
         closeEditor.tap()
         XCTAssertTrue(addFlight.waitForExistence(timeout: 15), "Closing the editor must restore Flights")
+        XCTAssertTrue(modeBar.waitForExistence(timeout: 15), "Closing focused entry must restore all flight modes")
 
         let importFlights = chromeElement(app, id: "open-flight-import", label: "Import flights")
         guard chromeFramed(importFlights, in: app) else { return }

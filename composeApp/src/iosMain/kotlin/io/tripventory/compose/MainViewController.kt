@@ -1,7 +1,13 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import io.tripventory.compose.motion.MobileVectorPlaybackSmokeHost
 import io.tripventory.compose.mappamundi.MappaNativeSmokeHost
@@ -14,13 +20,19 @@ fun MainViewController(): UIViewController {
     // Opens Application Support files (a local directory create), so the first screen already uses them.
     runBlocking { OfflineStorageProvider.prepare() }
     initializePlatformWebBaseUrl(NSBundle.mainBundle.objectForInfoDictionaryKey("TRIPVENTORY_WEB_BASE_URL")?.toString())
-    return ComposeUIViewController {
+    // Resize the available Compose viewport for the real IME instead of
+    // translating the whole scene (including the status-bar-safe shell).
+    return ComposeUIViewController(configure = { onFocusBehavior = OnFocusBehavior.DoNothing }) {
         val locationRecorder = remember { IosDeviceLocationRecorder() }
         DisposableEffect(locationRecorder) { onDispose { locationRecorder.stop() } }
-        App(
-            googleAuthProvider = platformGoogleAuthProvider(),
-            locationRecorder = locationRecorder
-        )
+        CompositionLocalProvider(LocalRootHandlesImeInsets provides true) {
+            Box(Modifier.fillMaxSize().imePadding()) {
+                App(
+                    googleAuthProvider = platformGoogleAuthProvider(),
+                    locationRecorder = locationRecorder
+                )
+            }
+        }
     }
 }
 

@@ -34,6 +34,8 @@ internal fun offlineReadCacheKeyInventory(regionalCollectionKey: String): List<S
     OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS,
     OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS,
     OfflineReadCache.KEY_WRAPPED_AIRCRAFT_TIERS,
+    OfflineReadCache.KEY_AIRCRAFT_TYPES,
+    OfflineReadCache.KEY_AIRCRAFT_GOALS,
     OfflineReadCache.KEY_EXPLORE_STATE,
     OfflineReadCache.KEY_RAREST_FINDS,
     OfflineReadCache.KEY_CANDIDATE_PREVIEW,

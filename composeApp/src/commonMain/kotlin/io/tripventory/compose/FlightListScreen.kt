@@ -124,6 +124,7 @@ internal fun FlightHistoryHeader(
     firstRecordFocusRequester: FocusRequester?,
     onToolsFocusAttached: (Boolean) -> Unit,
     onPreview: (() -> Unit)? = null,
+    focusedCapture: Boolean = false,
 ) {
     // Observe the canonical state inside this lazy item's composition. Do not rely on
     // an ancestor's captured enum being replaced when the displayed rows are unchanged.
@@ -133,9 +134,23 @@ internal fun FlightHistoryHeader(
         onDispose {}
     }
     val notifyToolsFocus by rememberUpdatedState(onToolsFocusAttached)
-    DisposableEffect(toolsFocusRequester) {
-        notifyToolsFocus(true)
+    DisposableEffect(toolsFocusRequester, focusedCapture) {
+        notifyToolsFocus(!focusedCapture)
         onDispose { notifyToolsFocus(false) }
+    }
+    // A compact capture has one local exit, not the history count, retry and
+    // unrelated tools above its focused airport field. This keeps the real
+    // global chrome and origin reachable together when iOS resizes for the IME.
+    if (focusedCapture && editing) {
+        Row(
+            Modifier.fillMaxWidth().testTag("flight-history-header"),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            Button(onClick = onAddOrClose, modifier = Modifier.testTag("close-flight-editor")) {
+                Text(strings.text(UiTextAviation.FLIGHTD_CLOSE))
+            }
+        }
+        return
     }
     val airports = remember(flights) { SavedFlightFilter.airports(flights).count { it.isNotBlank() } }
     Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {

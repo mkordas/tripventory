@@ -5,9 +5,13 @@ import io.tripventory.compose.flight.share.pendingInvitesItem
 import io.tripventory.compose.flight.share.rememberInviteCount
 import io.tripventory.compose.records.MarginaliaShareDialog
 import io.tripventory.compose.records.rememberMarginaliaRouteShelf
-import io.tripventory.compose.records.marginaliaShelf
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.aviation.aircraftPassportItem
+import io.tripventory.compose.aviation.flightImportItems
+import io.tripventory.compose.aviation.flightsCollectionItems
+import io.tripventory.compose.aviation.flightsHistoryModeBar
+import io.tripventory.compose.aviation.flightsToolsItems
 import io.tripventory.compose.explore.lens.rememberTripSourcesValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +19,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawing
@@ -51,7 +54,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.PlaceDto
-import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportCounters
@@ -253,7 +255,13 @@ internal fun AppRouteHost(
         },
     )
 
+    val historyFrame = privateHistoryFrame(readCache, privateFlightProjectionKeys)
+    val latestNavigation = androidx.compose.runtime.rememberUpdatedState(navigate)
+    val journal = remember(accountNamespace, readCache, historyFrame.key, historyFrame.denied) {
+        io.tripventory.compose.aviation.CollectionJournal(readCache.takeUnless { historyFrame.denied }) { latestNavigation.value(it) }
+    }
     CompositionLocalProvider(
+        io.tripventory.compose.aviation.LocalJournal provides journal,
         LocalUiStrings provides uiStrings,
         rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
@@ -319,7 +327,7 @@ internal fun AppRouteHost(
                     !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate,
                     predecessorsReady = !dashboardState.loading && !airportCatalogueRefreshPending &&
                         flightHistoryAvailability != FlightHistoryAvailability.LOADING)
-                val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
+                val safeInsets = appRouteSafeInsets()
                 Row(modifier = Modifier.fillMaxSize().then(
                     if (route == AppRoute.Overview && !dashboardState.loading)
                         Modifier.testTag("overview-first-atlas-decision-settled") else Modifier
@@ -702,40 +710,54 @@ internal fun AppRouteHost(
                                 controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange())
                             },
                             onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) },
+                            onOpenAircraft = { code -> navigate(AppRoute.AircraftPassport(code, detail.flightId)) },
+                            discoveries = { segment ->
+                                io.tripventory.compose.aviation.FlightDiscoveries(segment,
+                                    io.tripventory.compose.aviation.rememberAviationCollectionState(
+                                        airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi, overviewRefreshKey,
+                                        flightHistoryAvailability, briefingAccessAllowed,
+                                    ))
+                            },
                             filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
                             flightShareApi = flightShareApi,
                         )
                     }
                 }
+                (route as? AppRoute.AircraftPassport)?.let { passport ->
+                    aircraftPassportItem(
+                        passport, state.savedFlights, airportCatalogue, readCache, offlineOutbox,
+                        activeAircraftTypeApi, overviewRefreshKey, flightHistoryAvailability, briefingAccessAllowed, navigate,
+                    )
+                }
+                (route as? AppRoute.FlightsCollection)?.let { collection ->
+                    flightsCollectionItems(
+                        collection, airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
+                        overviewRefreshKey, flightHistoryAvailability, briefingAccessAllowed, onShowTools = { showFlightTools = it },
+                        onFilterByAirline = { flightFilter = io.tripventory.shared.domain.SavedFlightFilter(airline = it) },
+                        onAddFlight = { openCapture(QuickCaptureTarget.FLIGHT) }, onNavigate = navigate,
+                    )
+                }
                 if (route == AppRoute.FlightImport) {
-                    item {
-                        io.tripventory.compose.imports.FlightImportBack(strings) { navigate(AppRoute.Flights) }
-                    }
-                    item {
-                        io.tripventory.compose.imports.FlightImportHubScreen(
-                            api = activeTravelDataApi,
-                            accountNamespace = accountNamespace,
-                            funnelTelemetry = funnelTelemetry,
-                            flightApi = activeFlightApi,
-                            airports = airportsByIata,
-                            onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                            onFlightChanged = { controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange()) },
-                            discoveryNavigation = DiscoveryNavigation(
-                                addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
-                                addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
-                                addAirportTrip = { stops -> roadTripPrefill = stops; navigateTo(AppDestination.ROAD_TRIPS) },
-                                openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
-                            )
-                        )
-                        androidx.compose.runtime.key(accountNamespace, readCache, controller) {
-                            FlightCsvExportAction(state.savedFlights, flightHistoryAvailability, strings, readCache,
-                                controller.flightHistoryExportGuard(state.savedFlights))
-                        }
-                    }
+                    flightImportItems(
+                        strings, activeTravelDataApi, accountNamespace, funnelTelemetry, activeFlightApi, airportsByIata,
+                        state.savedFlights, flightHistoryAvailability, readCache, controller,
+                        controller.flightHistoryExportGuard(state.savedFlights),
+                        onFlightChanged = { controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange()) },
+                        onAddFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
+                        onAddPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
+                        onAddAirportTrip = { stops -> roadTripPrefill = stops; navigateTo(AppDestination.ROAD_TRIPS) },
+                        onNavigate = navigate,
+                    )
                 }
                 if (preview != null && preview.open) {
                     flightPlanItems(preview, strings, airportsByIata, expandedLayout, refresh = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) })
                 } else if (flightHistory != null) {
+                    // On a phone, keep entry focused and restore the full mode selector
+                    // when the editor closes. Its extra height otherwise pushes the
+                    // iOS focused field down and pans the entire chrome under the status bar.
+                    if (!showFlightEditor || expandedLayout) {
+                        flightsHistoryModeBar(showFlightTools, { showFlightTools = it }, navigate)
+                    }
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
                         FlightHistoryHeader(state.savedFlights, flightHistoryAvailabilityState, showFlightEditor, showFlightTools, strings,
@@ -756,7 +778,9 @@ internal fun AppRouteHost(
                                 showFlightTools = !showFlightTools
                             },
                             toolsFocusRequester = flightToolsFocus, firstRecordFocusRequester = firstRecordFocus,
-                            onToolsFocusAttached = { toolsFocusAttached = it }, onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } })
+                            onToolsFocusAttached = { toolsFocusAttached = it },
+                            focusedCapture = showFlightEditor && !expandedLayout,
+                            onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } })
                     }
                     if (!showFlightTools && !showFlightEditor) {
                         flightSharingItem(flightShareApi, strings) { controller.launchLoads(reloadsAfterFlightChange()) }
@@ -797,49 +821,37 @@ internal fun AppRouteHost(
                         ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                     }
                     if (showFlightTools) {
-                        // Keep records above entry and airports.
-                        if (selectedAirport == null) item(key = "flight-tools-personal-records") {
-                            PersonalRecordsCard(
-                                airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
-                                strings, pendingMutations, activeTravelDataApi, activeRoadTripApi,
-                                onOpenEntity = navigate,
-                                entryFocusRequester = flightToolsFocus.takeIf { toolsFocusAttached },
-                                onFirstRecordFocusChanged = { firstRecordFocus = it },
-                            )
-                        }
-                        if (selectedAirport == null) marginaliaShelf(marginalia, strings, navigate)
-                        if (selectedAirport == null) item(key = "flight-tools-offline-capture") { OfflineAirportCaptureHost(
-                            airportCatalogue, offlineOutbox, strings, activeFlightApi, funnelTelemetry,
+                        flightsToolsItems(
+                            selectedAirport = selectedAirport,
+                            onSelectionChanged = { selectedAirport = it },
+                            marginalia = marginalia,
+                            lostToTime = lostToTime,
+                            airportCatalogue = airportCatalogue,
+                            readCache = readCache,
+                            offlineOutbox = offlineOutbox,
+                            activeAircraftTypeApi = activeAircraftTypeApi,
+                            activeAirportDirectoryApi = activeAirportDirectoryApi,
+                            activeTravelDataApi = activeTravelDataApi,
+                            activeRoadTripApi = activeRoadTripApi,
+                            activeFlightApi = activeFlightApi,
+                            funnelTelemetry = funnelTelemetry,
+                            strings = strings,
+                            pendingMutations = pendingMutations,
+                            overviewRefreshKey = overviewRefreshKey,
+                            accountNamespace = accountNamespace,
+                            savedFlights = state.savedFlights,
+                            historyComplete = flightHistoryAvailability.hasKnownTotal,
+                            flightToolsFocus = flightToolsFocus,
+                            toolsFocusAttached = toolsFocusAttached,
+                            onFirstRecordFocusChanged = { firstRecordFocus = it },
                             syncManualFlight = { id ->
                                 controller.refreshPendingMutations()
                                 controller.performOfflineSync(id).confirmedExplicitManualFlight
-                            }
-                        ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
-                        item(key = "flight-tools-airport-explorer") {
-                            AirportExplorerPanel(
-                                activeAirportDirectoryApi,
-                                selected = selectedAirport,
-                                lostToTime = lostToTime,
-                                onSelectionChanged = { selectedAirport = it },
-                                accountNamespace = accountNamespace,
-                                collector = rememberAirportCollectorSources(
-                                    airportCatalogue,
-                                    readCache,
-                                    offlineOutbox,
-                                    state.savedFlights,
-                                    flightHistoryAvailability.hasKnownTotal
-                                ),
-                                onOpenFlight = { navigate(AppRoute.FlightDetail(it)) },
-                                onOpenFlights = { flightFilter = it; navigate(AppRoute.Flights) },
-                                travelDataApi = activeTravelDataApi,
-                            )
-                        }
-                        if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
-                            AirportInsights(
-                                airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey,
-                                activeAircraftTypeApi
-                            )
-                        }
+                            },
+                            onOfflineSynced = { controller.refreshPendingMutations(); controller.performOfflineSync() },
+                            onNavigate = navigate,
+                            onFilterFlights = { flightFilter = it },
+                        )
                     }
                     flightHistoryItems(
                         historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
@@ -994,47 +1006,11 @@ internal fun AppRouteHost(
                 }
             }
             }  // closes the SelectionContainer around the app content
-            if (showConflictDrawer) {
-                io.tripventory.compose.offline.SyncConflictDrawer(
-                    queue = pendingMutations,
-                    onDismiss = { showConflictDrawer = false },
-                    onSaveTimes = { mutation, payload ->
-                        scope.launch {
-                            bestEffort { offlineOutbox.resolveConflict(mutation.clientMutationId, payload, mutation.baseVersion) }
-                            controller.refreshPendingMutations()
-                            controller.performOfflineSync()
-                        }
-                    },
-                    onChoice = { mutation, choice ->
-                        scope.launch {
-                            bestEffort {
-                                // Time edits stay in drawer.
-                                if (choice != io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
-                            }
-                            controller.refreshPendingMutations()
-                            controller.performOfflineSync()
-                        }
-                    }
-                )
-            }
-            if (showQuickCapture) {
-                QuickCaptureSheet(
-                    onDismiss = { showQuickCapture = false },
-                    onAddFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
-                    onAddTrip = { openCapture(QuickCaptureTarget.TRIP) },
-                    onCheckIn = { openCapture(QuickCaptureTarget.CHECK_IN) },
-                    onImport = { openCapture(QuickCaptureTarget.IMPORT) },
-                    api = activeFlightApi,
-                    onPasted = { controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange()) },
-                    onOpenTravelStory = { draftId ->
-                        if (storyScope?.current() != false) {
-                            showQuickCapture = false
-                            navigate(AppRoute.TravelStory(draftId = draftId))
-                        }
-                    },
-                    activeDraftId = activeStoryDraftId
-                )
-            }
+            RouteCaptureOverlays(
+                showConflictDrawerState, showQuickCaptureState, pendingMutations,
+                offlineOutbox, scope, controller, openCapture, activeFlightApi,
+                reloadsAfterFlightChange, storyScope, activeStoryDraftId, navigate,
+            )
         }
     }
     }

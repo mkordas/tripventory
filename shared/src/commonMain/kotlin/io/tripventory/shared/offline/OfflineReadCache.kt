@@ -1068,6 +1068,8 @@ class OfflineReadCache(
         const val KEY_ACHIEVEMENTS_SEEN_UNLOCKS = "achievements.seen-unlocks"
         const val KEY_WRAPPED_ACHIEVEMENTS = "wrapped.achievements"
         const val KEY_WRAPPED_AIRCRAFT_TIERS = "wrapped.aircraft-tiers"
+        const val KEY_AIRCRAFT_GOALS = "aircraft_goals"
+        const val KEY_AIRCRAFT_TYPES = "aircraft_types"
         const val KEY_EXPLORE_STATE = "explore_state"
         const val KEY_CANDIDATE_PREVIEW = "candidate_preview"
         const val KEY_PRIVATE_SIGHT_SCORE_PILOT = "private_sight_score_pilot"

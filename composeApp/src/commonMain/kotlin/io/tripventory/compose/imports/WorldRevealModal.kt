@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import io.tripventory.compose.aviation.LocalJournal
+import io.tripventory.shared.domain.AppRoute
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -25,6 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +46,7 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.UiTextImportCleanup
 import io.tripventory.compose.accent
+import io.tripventory.compose.labelKey
 import io.tripventory.shared.api.ImportRevealDto
 import io.tripventory.shared.api.RevealAircraftDto
 import io.tripventory.shared.api.RevealAirportDto
@@ -139,12 +147,13 @@ fun WorldRevealModal(
                         AirportsRevealSection(
                             newlyUnlockedAirportsCount = reveal.newlyUnlockedAirportsCount,
                             rareAirports = reveal.rareAirports,
+                            dismiss = onDismiss,
                             strings = strings
                         )
                     }
 
                     if (reveal.fleetHighlights.isNotEmpty()) {
-                        FleetRevealSection(fleet = reveal.fleetHighlights, strings = strings)
+                        FleetRevealSection(fleet = reveal.fleetHighlights, strings = strings, dismiss = onDismiss)
                     }
 
                     if (reveal.populatedWorldSets.isNotEmpty()) {
@@ -355,6 +364,7 @@ private fun CountriesRevealSection(
 private fun AirportsRevealSection(
     newlyUnlockedAirportsCount: Int,
     rareAirports: List<RevealAirportDto>,
+    dismiss: () -> Unit,
     strings: UiStrings
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("world-reveal-airports")) {
@@ -374,13 +384,22 @@ private fun AirportsRevealSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        val journal = LocalJournal.current
         rareAirports.forEach { airport ->
             val tier = parseTier(airport.rarityTier)
+            val title = listOfNotNull(airport.iataCode, airport.name).joinToString(" · ")
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, tier?.accent()?.copy(alpha = 0.6f) ?: MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("world-reveal-airport-${airport.geoEntityId}")
+                    .then(if (journal == null) Modifier else Modifier.clickable(role = Role.Button) {
+                        dismiss()
+                        journal.navigate(AppRoute.EntityCard(airport.geoEntityId))
+                    }.semantics {
+                        contentDescription = title
+                        tier?.let { stateDescription = strings.text(it.labelKey()) }
+                    })
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
@@ -389,7 +408,6 @@ private fun AirportsRevealSection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            val title = listOfNotNull(airport.iataCode, airport.name).joinToString(" · ")
                             Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                             val location = listOfNotNull(airport.cityName, airport.countryName).joinToString(", ")
                             if (location.isNotBlank()) {
@@ -411,7 +429,7 @@ private fun AirportsRevealSection(
                                     )
                                 }
                             }
-                            tier?.let { RarityBadge(it) }
+                            tier?.let { RarityBadge(it, announce = journal == null) }
                         }
                     }
                     if (airport.traits.isNotEmpty()) {
@@ -438,29 +456,41 @@ private fun AirportsRevealSection(
 }
 
 @Composable
-private fun FleetRevealSection(fleet: List<RevealAircraftDto>, strings: UiStrings) {
+private fun FleetRevealSection(fleet: List<RevealAircraftDto>, strings: UiStrings, dismiss: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("world-reveal-fleet")) {
         Text(
             text = strings.text(UiTextImportCleanup.WORLD_REVEAL_FLEET_TITLE, fleet.size),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
+        val journal = LocalJournal.current
         fleet.forEach { aircraft ->
             val tier = parseTier(aircraft.rarityTier)
+            val title = "${aircraft.typeCode} · ${aircraft.label}"
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, tier?.accent()?.copy(alpha = 0.55f) ?: MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("world-reveal-aircraft-${aircraft.typeCode}")
+                    .then(if (journal == null) Modifier else Modifier.clickable(role = Role.Button) {
+                        dismiss()
+                        journal.navigate(AppRoute.AircraftPassport(aircraft.typeCode))
+                    }.semantics {
+                        contentDescription = title
+                        tier?.let { stateDescription = strings.text(it.labelKey()) }
+                    })
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    io.tripventory.compose.aviation.AircraftCardIllustration(
+                        aircraft.typeCode, tier, true, false, Modifier.size(60.dp).padding(end = 8.dp),
+                    )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "${aircraft.typeCode} · ${aircraft.label}",
+                            text = title,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -484,7 +514,7 @@ private fun FleetRevealSection(fleet: List<RevealAircraftDto>, strings: UiString
                                 )
                             }
                         }
-                        tier?.let { RarityBadge(it) }
+                        tier?.let { RarityBadge(it, announce = journal == null) }
                     }
                 }
             }

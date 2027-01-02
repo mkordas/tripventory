@@ -280,7 +280,10 @@ object WrappedDeckBuilder {
             WrappedExtraSlides.topCountries(flights, airports)?.let(::add)
             topAirlines(flights)?.let(::add)
             topAircraft(flights)?.let(::add)
-            fleetRecap(flights)?.let(::add)
+            val previousTypes = if (year != null && counts != null &&
+                counts.all { (y, n) -> y > year || input.flights.count { it.year == y }.toLong() == n }
+            ) input.flights.filter { it.year < year }.mapNotNullTo(hashSetOf()) { it.aircraftType } else null
+            fleetRecap(flights, previousTypes)?.let(::add)
             WrappedExtraSlides.habits(flights)?.let(::add)
             addAll(WrappedMoreSlides.late(input, year, flights, airports))
             // Sets and collectibles carry no acquisition date (Tier E), so they only appear in the lifetime deck.
@@ -448,7 +451,7 @@ object WrappedDeckBuilder {
         return WrappedSlide(WrappedSlideKind.AIRPORT_COLLECTOR, WrappedDomain.AIRPORT, rarest?.tier, closed > 0, lines = lines)
     }
 
-    private fun fleetRecap(flights: List<WrappedFlight>): WrappedSlide? {
+    private fun fleetRecap(flights: List<WrappedFlight>, previousTypes: Set<String>?): WrappedSlide? {
         val typed = flights.filter { it.aircraftType != null }
         if (typed.isEmpty()) return null
         val types = typed.mapNotNull { it.aircraftType }.toSet()
@@ -457,6 +460,10 @@ object WrappedDeckBuilder {
         val airlines = flights.mapNotNull { it.airline }.toSet()
         val lines = buildList {
             add(fig("wrapped.line.aircraft_types", WrappedValue.Count(types.size.toLong())))
+            if (previousTypes != null) {
+                val newCount = types.count { it !in previousTypes }
+                if (newCount > 0) add(fig("wrapped.line.new_aircraft_types", WrappedValue.Count(newCount.toLong())))
+            }
             if (airlines.isNotEmpty()) add(fig("wrapped.line.airlines", WrappedValue.Count(airlines.size.toLong())))
             topBy(typed) { it.aircraftType }?.let { (type, n) ->
                 add(name("wrapped.line.top_aircraft", type, notes = listOf(counted(n, "wrapped.note.flights"))))

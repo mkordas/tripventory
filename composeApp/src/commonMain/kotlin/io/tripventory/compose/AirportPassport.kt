@@ -179,13 +179,17 @@ internal fun AirportPassport(
     ) { weather, _ ->
         BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-passport")) {
             val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale, crownJewelReason != null || hasClock || weather != null || (hasVisits && hasKnowledge))
+            // The complete collapsed passport has to remain scannable on a normal phone.
+            // Large text and wide layouts keep their original, generous spacing.
+            val compact = !wide && maxWidth.value <= 420f && LocalDensity.current.fontScale <= 1.25f
+            val datesShownBelow = compact && hasVisits && data?.facts?.let { it.firstVisitOn != null && it.latestVisitOn != null } == true
             val scoreData = data?.takeIf { it.airport.geoEntityId == airport.geoEntityId }
             val wideRated = wide && scoreData?.airport?.score != null
             val identity: @Composable () -> Unit = {
-                AirportPassportHeader(profile, data)
-                AirportPassportVisits(data, onOpenFlights)
+                AirportPassportHeader(profile, data, compact, datesShownBelow)
+                AirportPassportVisits(data, onOpenFlights, compact)
             }
-            Column(Modifier.fillMaxWidth().testTag("airport-passport-content"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.fillMaxWidth().testTag("airport-passport-content"), verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 16.dp)) {
                 if (wide) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                         Column(Modifier.weight(0.6f).testTag("airport-passport-left"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -204,7 +208,7 @@ internal fun AirportPassport(
                         }
                     }
                 } else {
-                    Column(Modifier.fillMaxWidth().testTag("airport-passport-left"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.fillMaxWidth().testTag("airport-passport-left"), verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)) {
                         identity()
                         crownJewelReason?.let { AirportPassportCrownJewel(it) }
                         AirportPassportScore(scoreData)
@@ -291,7 +295,7 @@ private fun AirportPassportCrownJewel(reason: String) {
 }
 
 @Composable
-private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassportData?) {
+private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassportData?, compact: Boolean, datesShownBelow: Boolean) {
     val strings = LocalUiStrings.current
     val airport = profile.airport
     val accent = airportRarityAccent(data?.airport ?: AirportSnapshotEntryDto(
@@ -310,8 +314,8 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
             Column(
                 Modifier.fillMaxWidth().background(
                     Brush.linearGradient(listOf(accent.copy(alpha = 0.18f), MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)))
-                ).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                ).padding(horizontal = if (compact) 14.dp else 16.dp, vertical = if (compact) 10.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 6.dp)
             ) {
                 Row(Modifier.fillMaxWidth().testTag("airport-passport-stamp"), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     val stamp: @Composable () -> Unit = {
@@ -327,7 +331,7 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
                         PassportFlightPath(Modifier.fillMaxWidth(0.75f))
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 5.dp)) {
                     val location = listOfNotNull(airport.cityName, airport.countryName)
                         .filter { it.isNotBlank() && !it.equals(airport.name, ignoreCase = true) }
                         .distinct().joinToString(" · ")
@@ -353,6 +357,16 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
                     }
                     Text(airport.name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val facts = data?.facts
+                    val snap = data?.airport ?: AirportSnapshotEntryDto(
+                        geoEntityId = airport.geoEntityId,
+                        iataCode = airport.iataCode.orEmpty(),
+                        icaoCode = airport.icaoCode,
+                        name = airport.name,
+                        lifecycleStatus = airport.lifecycleStatus,
+                    )
+                    if (snap.displayRarity() != null) {
+                        AirportRarityBadge(snap)
+                    }
                     facts?.personalOrdinal?.let { ordinal ->
                         Text(
                             strings.text(UiTextAviation.AIRPORT_PASSPORT_ORDINAL, ordinal),
@@ -361,6 +375,47 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.testTag("airport-passport-ordinal")
                         )
+                    }
+                    if (!datesShownBelow && (facts?.firstVisitOn != null || facts?.latestVisitOn != null)) {
+                        val dateLine = listOfNotNull(
+                            facts.firstVisitOn?.let { "${strings.text(io.tripventory.compose.aviation.UiTextAviationCollection.PASSPORT_AIRPORT_FIRST)} $it" },
+                            facts.latestVisitOn?.takeIf { it != facts.firstVisitOn }?.let { "${strings.text(io.tripventory.compose.aviation.UiTextAviationCollection.PASSPORT_AIRPORT_LATEST)} $it" },
+                        ).joinToString(" · ")
+                        if (dateLine.isNotEmpty()) {
+                            Text(
+                                dateLine,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("airport-passport-dates"),
+                            )
+                        }
+                    }
+                    val albumIds = remember(snap) { io.tripventory.shared.flight.AviationAlbums.albumIdsForAirportEntry(snap) }
+                    if (albumIds.isNotEmpty()) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.testTag("airport-passport-albums"),
+                        ) {
+                            val journal = io.tripventory.compose.aviation.LocalJournal.current
+                            albumIds.forEach { albumId ->
+                                Surface(
+                                    modifier = if (journal == null) Modifier else Modifier.clickable {
+                                        journal.open("airports")
+                                        journal.album = albumId
+                                    },
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                ) {
+                                    Text(
+                                        strings.text(albumId.titleKey),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -390,7 +445,7 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((SavedFlightFilter) -> Unit)?) {
+private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((SavedFlightFilter) -> Unit)?, compact: Boolean) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val counters = data?.facts?.counters ?: return
@@ -425,7 +480,7 @@ private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((S
         }
         val total = visits.sumOf { it.count.toLong() }
         val tileWidth = (maxWidth - 12.dp * (columns - 1).toFloat()) / columns.toFloat()
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp)) {
             Text(strings.text(UiTextAviation.AIRPORT_PASSPORT_VISITS), style = MaterialTheme.typography.titleMedium)
             val first = data.facts.firstVisitOn
             val latest = data.facts.latestVisitOn
@@ -449,7 +504,7 @@ private fun AirportPassportVisits(data: AirportPassportData?, onOpenFlights: ((S
                     } else Modifier
                     Column(
                         Modifier.width(tileWidth).testTag("airport-passport-visit-${visit.key}").then(action)
-                            .heightIn(min = 48.dp).padding(vertical = 4.dp)
+                            .heightIn(min = 48.dp).padding(vertical = if (compact) 2.dp else 4.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(visit.count.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -566,7 +621,7 @@ private fun AirportPassportDetails(
         HorizontalDivider()
         val traffic: @Composable () -> Unit = {
             snapshot?.let { entry ->
-                AirportRarityBadge(entry)
+                AirportRarityBadge(entry, tagSuffix = "-details")
                 val reason = entry.displayRarity().explanation
                 if (reason != null && reason.name.isEstimatedRarityExplanation()) {
                     profile.enplanements?.takeIf { profile.passengerStatistics == null }?.let { figure ->

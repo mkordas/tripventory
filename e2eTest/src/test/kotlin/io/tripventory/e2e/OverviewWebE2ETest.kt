@@ -992,6 +992,31 @@ class OverviewWebE2ETest : WebE2ESupport() {
             "Desktop trophies must be fully visible inside the actual list: $wideFrame")
         val id = ids.first()
         captureEvidence("rarest-finds-wide-dark")
+        // A detached accessibility scroller may claim an offscreen origin even
+        // when the canvas itself is restored. Keep a fixed-screen, untouched
+        // second trophy crop as an independent painted placement witness. Neither
+        // a native mirror correction nor a route assertion alone can satisfy it.
+        val untouched = wideCards[1]
+        fun paintedTrophy(): java.awt.image.BufferedImage = javax.imageio.ImageIO.read(page.screenshot(
+            Page.ScreenshotOptions().setClip(untouched.x + 4.0, untouched.y + 4.0,
+                untouched.width - 8.0, untouched.height - 8.0),
+        ).inputStream())
+        val priorPaint = paintedTrophy()
+        val priorPixels = priorPaint.getRGB(0, 0, priorPaint.width, priorPaint.height, null, 0, priorPaint.width)
+        assertTrue(priorPixels.toSet().size >= 20, "The reference must contain the actual painted trophy, not an empty pane")
+        fun sameTrophyPaint(): Boolean {
+            val after = paintedTrophy()
+            if (after.width != priorPaint.width || after.height != priorPaint.height) return false
+            val now = after.getRGB(0, 0, after.width, after.height, null, 0, after.width)
+            fun channelsMatch(a: Int, b: Int) = listOf(0, 8, 16).all { shift ->
+                kotlin.math.abs((a shr shift and 255) - (b shr shift and 255)) <= 8
+            }
+            // Permit tiny raster antialias differences, not a shifted or replaced trophy.
+            return now.indices.count { channelsMatch(now[it], priorPixels[it]) } * 100 >= now.size * 99
+        }
+        fun requirePaintedReturn() {
+            page.waitForCondition({ sameTrophyPaint() }, Page.WaitForConditionOptions().setTimeout(3000.0))
+        }
         // Click the real canvas centre from the verified settled frame, never force
         // the accessibility overlay to scroll or require extra space past list end.
         val firstBounds = wideCards.first()
@@ -1006,6 +1031,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         revealShelf(retained = true)
+        requirePaintedReturn()
         assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         beforeOverviewReturn = rarityGeometryDiagnostic()
         page.goForward()
@@ -1019,6 +1045,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The explicit Overview link has the same restoration contract as Browser Back.
         // Confirm it before the responsive transition or any user scroll can mask a stale mirror.
         revealShelf(retained = true)
+        requirePaintedReturn()
         assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         page.setViewportSize(390, 844)
         // Do not scroll the desktop list's retained accessibility coordinates during resize.
