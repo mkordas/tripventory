@@ -100,6 +100,8 @@ class MarginNoteSelectorTest {
         val a = Fake("a")
         assertNull(MarginNoteSelector.resolve(false, listOf(a), day, empty).note)
         assertEquals(0, a.reads)
+        assertNull(MarginNoteSelector.resolve(true, listOf(a), day, empty, online = false).note)
+        assertEquals(0, a.reads)
         assertTrue(OverviewSectionPrefs().showMarginNote)
     }
 

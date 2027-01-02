@@ -67,6 +67,8 @@ import io.tripventory.compose.story.LocalStoryScope
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import kotlin.time.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.builtins.ListSerializer
 import io.tripventory.shared.api.FlightActivityDto
@@ -133,6 +135,8 @@ internal fun OverviewTravelCard(
     onCountryPreferencesChanged: () -> Unit = {},
     /** Source of the Era scrubber's years (the Life Logbook's dated eras); null falls back to the years the figures report. */
     logbook: LogbookApi? = null,
+    flightApi: io.tripventory.compose.FlightApi? = null,
+    airportApi: io.tripventory.compose.AirportDirectoryApi? = null,
     /** Account-scoped preferences shared with the last Overview item. */
     sectionPrefs: OverviewSectionPrefs,
     onToggleSection: (OverviewSection) -> Unit,
@@ -667,10 +671,27 @@ internal fun OverviewTravelCard(
                 )
             }
             if (!emptyAccount) OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = figuresPeriod != OverviewPeriod.AllTime)
+            val marginToday = Clock.System.todayIn(TimeZone.currentSystemDefault())
+            val marginProviders = remember(
+                accountNamespace, strings.language, historyFlights, logbook, overviewApi, flightApi, airportApi,
+                refreshKey, marginToday, sectionPrefs.showMarginNote,
+            ) {
+                if (!sectionPrefs.showMarginNote || overviewApi == null) emptyList()
+                else io.tripventory.compose.overview.marginnote.liveMarginNoteProviders(
+                    reads = io.tripventory.compose.overview.marginnote.ApiMarginNoteReads(
+                        logbook, flightApi, overviewApi, airportApi,
+                    ),
+                    flights = historyFlights,
+                    strings = strings,
+                    today = marginToday,
+                )
+            }
             io.tripventory.compose.overview.MarginNoteCard(
                 accountNamespace = accountNamespace,
                 enabled = sectionPrefs.showMarginNote,
-                onOpenRoute = onOpenMarginNoteRoute
+                onOpenRoute = onOpenMarginNoteRoute,
+                providers = marginProviders,
+                refreshKey = listOf(refreshKey, countryPrefsVersion),
             )
             val bandEnter = fadeIn(tween(180)) + expandVertically(tween(220))
             val bandExit = fadeOut(tween(140)) + shrinkVertically(tween(180))

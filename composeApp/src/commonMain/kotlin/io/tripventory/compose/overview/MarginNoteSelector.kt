@@ -31,7 +31,7 @@ internal interface MarginNoteProvider {
     suspend fun load(): MarginNote?
 }
 
-/** Real adapters are added by TV-374; until then nothing ships and the card stays hidden. */
+/** Empty default; Overview injects the live TV-374 adapters. Tests keep this list empty. */
 internal object MarginNoteProviders {
     val production: List<MarginNoteProvider> = emptyList()
 }
@@ -96,10 +96,11 @@ internal object MarginNoteSelector {
         enabled: Boolean,
         providers: List<MarginNoteProvider>,
         date: LocalDate,
-        state: MarginNoteDayState
+        state: MarginNoteDayState,
+        online: Boolean = true,
     ): MarginNoteResolution {
         val today = if (state.date == date.toString()) state else MarginNoteDayState(date = date.toString())
-        if (!enabled || providers.isEmpty() || today.dismissed) return MarginNoteResolution(null, today)
+        if (!enabled || !online || providers.isEmpty() || today.dismissed) return MarginNoteResolution(null, today)
         val note = select(providers, date, today.providerId)
         return MarginNoteResolution(note, today.copy(providerId = note?.providerId))
     }

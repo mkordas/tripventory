@@ -1960,4 +1960,46 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(overviewUrl, page.url(), "Collected landmarks name the place without leaving Overview")
         captureEvidence("overview-collected-emblem-wide-dark")
     }
+
+    @Test
+    @Tag("smoke")
+    fun `overview shows one margin note and hides it after not today`() = withFailureArtifact {
+        val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+        val prior = today.minusYears(4)
+        seedManualFlight("LO391", "WAW", "KRK", "${prior}T08:00", "${prior}T09:00")
+        page.navigate("$webBaseUrl/#/overview")
+        val card = page.locator("#margin-note-card")
+        card.waitFor()
+        card.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page.locator("#margin-note-sentence")).isVisible()
+        captureEvidence("overview-margin-note-wide")
+        page.locator("#margin-note-action").clickComposeInMainList()
+        page.waitForCondition { page.url().contains("#/trips?view=logbook") || page.url().contains("#/flights") || page.url().contains("#/explore") }
+        page.navigate("$webBaseUrl/#/overview")
+        card.waitFor()
+        page.locator("#margin-note-dismiss").clickComposeInMainList()
+        assertThat(card).hasCount(0)
+        page.reload()
+        page.locator("#overview-stats").waitFor()
+        assertThat(page.locator("#margin-note-card")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone overview keeps the margin note above navigation`() = withFailureArtifact {
+        val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+        val prior = today.minusYears(4)
+        seedManualFlight("LO392", "WAW", "KRK", "${prior}T08:00", "${prior}T09:00")
+        page.setViewportSize(390, 844)
+        page.navigate("$webBaseUrl/#/overview")
+        val card = page.locator("#margin-note-card")
+        card.waitFor()
+        card.scrollComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L)
+        val bounds = requireNotNull(card.boundingBox())
+        val nav = requireNotNull(page.locator("#navigation-overview").boundingBox())
+        assertTrue(bounds.y >= 0.0 && bounds.y + bounds.height <= nav.y,
+            "The complete margin note must be visible above navigation")
+        captureEvidence("overview-margin-note-phone")
+    }
 }

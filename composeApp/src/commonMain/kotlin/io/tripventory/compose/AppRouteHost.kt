@@ -623,6 +623,8 @@ internal fun AppRouteHost(
                   countryPrefsVersion = countryPrefsVersion,
                   onCountryPreferencesChanged = { countryPrefsVersion++ },
                   logbook = activeLogbookApi,
+                  flightApi = activeFlightApi,
+                  airportApi = activeAirportDirectoryApi,
                   sectionPrefs = overviewPrefs,
                   onVisitsChanged = { overviewVisitRevision++ },
                   funnelTelemetry = funnelTelemetry,
