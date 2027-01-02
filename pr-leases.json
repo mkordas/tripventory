@@ -3,7 +3,7 @@
   "leases": {
     "pr:1298": {
       "owner": "dot-c0746-pager-hover",
-      "expectedHead": "aaa0049857d99e7a4d09bc908373b77f583f2cfd",
+      "expectedHead": "1ffa959064c6f6681ed217020505715c4bcd31fe",
       "baseHead": "1d7d53e63943eaa35b9d3cf3331ba3ccd9ced214",
       "leaseUntil": "2027-01-02T06:56:06.124Z"
     }
