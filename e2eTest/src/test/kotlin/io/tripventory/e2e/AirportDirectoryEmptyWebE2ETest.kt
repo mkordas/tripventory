@@ -83,13 +83,43 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         }
         fun ready(): Boolean {
             assertAbsent()
-            if (target.count() != 1) return false
-            if (forbidden == null) return true
-            val viewport = bounds(main) ?: return false
-            val box = bounds(target) ?: return false
-            return box.width > 0.0 && box.height > 0.0 &&
-                box.x >= viewport.x && box.x + box.width <= viewport.x + viewport.width &&
-                box.y >= viewport.y + 8.0 && box.y + box.height <= viewport.y + viewport.height - 8.0
+            if (forbidden == null) return target.count() == 1
+            if (remainingMs() <= 0.0) return false
+            // In the denied-shelf traversal, observe the exact retry, pane and
+            // forbidden shelves in one DOM frame. Independent bounding-box RPCs
+            // can combine different mirror frames even after stable scrolling.
+            // Raw multiplicity is strict: a hidden duplicate or a private shelf
+            // must never be accepted as a valid fully framed denial witness.
+            val sample = target.or(main).or(forbidden).evaluateAll("""nodes => {
+                const pane = nodes.filter(n => n.id === 'main-scroll-list');
+                const retry = nodes.filter(n => n.id === 'unvisited-history-retry');
+                const privateCount = nodes.filter(n => n.id !== 'main-scroll-list' &&
+                    n.id !== 'unvisited-history-retry').length;
+                if (pane.length !== 1 || retry.length !== 1)
+                    return JSON.stringify({privateCount, framed:false});
+                const p = pane[0].getBoundingClientRect();
+                const r = retry[0].getBoundingClientRect();
+                const finite = box => [box.x, box.y, box.width, box.height].every(Number.isFinite) &&
+                    box.width > 0 && box.height > 0;
+                const shown = node => {
+                    for (let n = node; n; n = n.parentElement ?? n.getRootNode().host ?? null) {
+                        const style = getComputedStyle(n);
+                        if (n.hasAttribute('hidden') || style.display === 'none' ||
+                            style.visibility === 'hidden' || style.visibility === 'collapse') return false;
+                    }
+                    return true;
+                };
+                const framed = shown(pane[0]) && shown(retry[0]) && finite(p) && finite(r) &&
+                    r.x >= p.x && r.right <= p.right &&
+                    r.y >= p.y + 8 && r.bottom <= p.bottom - 8 && r.x >= 0 &&
+                    r.right <= innerWidth && r.y >= 0 && r.bottom <= innerHeight;
+                return JSON.stringify({privateCount, framed});
+            }""").toString()
+            val frame = JsonParser.parseString(sample).asJsonObject
+            assertTrue(frame.get("privateCount").asInt == 0,
+                "Denied private shelf must not reappear while traversing Overview")
+            assertAbsent()
+            return remainingMs() > 0.0 && frame.get("framed").asBoolean
         }
         while (remainingMs() > 0.0 && !ready()) {
             val viewport = bounds(main)

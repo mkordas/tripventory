@@ -27,6 +27,22 @@ class PaintedInteractionWitnessTest {
             g.color = Color(0x424A5F); g.fillRect(36, 0, 978, 3); g.fillRect(36, 451, 978, 3)
         }
         assertTrue(hasPaintedFlightListCard(hovered))
+        // The actual captured 3x ordinary flight row has a translucent rim
+        // over its hover fill. A clipped row still fails the opposite edge.
+        val composited = image(1050, 430, 0x272E3C)
+        composited.createGraphics().useGraphics { g ->
+            g.color = Color(0x363D4F); g.fillRect(36, 0, 978, 3); g.fillRect(36, 427, 978, 3)
+        }
+        assertTrue(hasPaintedFlightListCard(composited))
+        val compositedStale = image(1050, 430, 0x101522)
+        compositedStale.createGraphics().useGraphics { g -> g.drawImage(composited, 0, -70, null) }
+        assertFalse(hasPaintedFlightListCard(compositedStale))
+        assertFalse(hasPaintedFlightListCard(image(1050, 430, 0x272E3C)))
+        val ordinary = image(350, 144, 0x171E2D)
+        ordinary.createGraphics().useGraphics { g ->
+            g.color = Color(0x272F41); g.fillRect(12, 0, 326, 1); g.fillRect(12, 143, 326, 1)
+        }
+        assertTrue(hasPaintedFlightListCard(ordinary))
         val hoverStale = image(1050, 454, 0x101522)
         hoverStale.createGraphics().useGraphics { g -> g.drawImage(hovered, 0, -240, null) }
         assertFalse(hasPaintedFlightListCard(hoverStale))

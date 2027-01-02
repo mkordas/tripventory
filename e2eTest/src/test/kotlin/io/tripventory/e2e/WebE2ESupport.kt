@@ -103,8 +103,14 @@ internal fun hasPaintedFlightListCard(image: java.awt.image.BufferedImage): Bool
     val ys = (h / 5 until h * 4 / 5 step maxOf(1, h / 60)).toList()
     // A real clickable card can retain its hover/focus state layer while the
     // pointer is parked inside it. The paired colors are the base theme and
-    // the actual dark-theme state-layer composite, not a generic variance gate.
-    return listOf(0x171E2D to 0x343D52, 0x272E3C to 0x424A5F).any { (surface, outline) ->
+    // actual dark-theme state-layer composites, not a generic variance gate.
+    // FlightListItem also uses a 55%-alpha outline over its fill. The real
+    // 3x frame has the hover fill #272E3C and that composited rim #363D4F,
+    // rather than the opaque-outline state layer. Both edges remain mandatory.
+    return listOf(
+        0x171E2D to 0x343D52, 0x272E3C to 0x424A5F,
+        0x171E2D to 0x272F41, 0x272E3C to 0x363D4F,
+    ).any { (surface, outline) ->
         fun rim(y: Int) = xs.count { x -> near(image.getRGB(x, y), outline) } * 100 >= xs.size * 70
         val fill = ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), surface) } }
         (0..h / 10).any(::rim) && (h - h / 10 - 1 until h).any(::rim) &&
