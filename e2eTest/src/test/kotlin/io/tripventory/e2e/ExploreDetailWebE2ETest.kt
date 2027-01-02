@@ -1294,7 +1294,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.locator("#entity-setup-live-sharing, #entity-live-capture-bar").waitFor()
         val logVisit = page.locator("#entity-mark-visited")
         assertThat(logVisit).hasText("Log visit")
-        val press = logVisit.seatPaintedControl { image ->
+        val press = logVisit.prepareSeatedPaintedPress { image ->
             fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
                 kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 8
             }
@@ -1304,12 +1304,17 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             val ys = h / 4 until h * 3 / 4
             val area = xs.count() * ys.count()
             val rows = ys.map { y -> xs.count { x -> near(image.getRGB(x, y), 0x101522) } }
-            val fill = ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), 0x879CF3) } }
+            // Material's hover state layer darkens the real primary fill. The exact
+            // post-pointer frame has 0x7D92E3, not the unhovered 0x879CF3.
+            // Keep the same centered label and 65% fill proof in both states.
+            val fill = ys.sumOf { y -> xs.count { x ->
+                val rgb = image.getRGB(x, y)
+                near(rgb, 0x879CF3) || near(rgb, 0x7D92E3)
+            } }
             area > 0 && rows.count { it >= 2 } >= 7 && rows.sum() >= maxOf(24, w * h / 125) &&
                 rows.none { it > w / 2 } && fill * 100 >= area * 65
         }
-        page.mouse().click(press.x + press.width / 2, press.y + press.height / 2,
-            com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+        press()
         page.locator("#checkin-sheet").waitFor()
         val confirm = page.locator("#checkin-confirm")
         assertThat(confirm).isEnabled()
@@ -1690,7 +1695,28 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.setViewportSize(original.width, original.height)
         }
         assertThat(page.locator("#overview-flag-hover-name")).hasCount(0)
-        flag.clickComposeInMainList()
+        assertThat(flag).hasCount(1)
+        flag.scrollComposeInMainList(minimumStableMillis = 350L)
+        // The flag chip springs on pointer entry/press. Geometry alone was correct
+        // in the failed test, yet the input did not open Italy. Admit the actual
+        // Italian flag pixels before and after pointer seating, with any receipt
+        // notice stable and outside the flag. Never retry the navigation press.
+        val openItalianFlag = flag.prepareSeatedPaintedPress(allowStableNotice = true) { image ->
+            fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+                kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 16
+            }
+            val w = image.width
+            val h = image.height
+            val ys = h * 3 / 10 until h * 7 / 10
+            fun stripe(from: Int, to: Int, expected: Int): Boolean {
+                val xs = w * from / 100 until w * to / 100
+                val area = xs.count() * ys.count()
+                val ink = ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), expected) } }
+                return area > 0 && ink * 100 >= area * 70
+            }
+            stripe(18, 30, 0x009246) && stripe(44, 56, 0xFFFFFF) && stripe(70, 82, 0xCE2B37)
+        }
+        openItalianFlag()
         assertThat(page.locator("#country-profile-screen")).containsText("Italy")
         page.navigate("$webBaseUrl/#/overview")
         val canvas = page.locator("#country-map-canvas")
