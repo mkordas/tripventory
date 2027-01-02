@@ -147,6 +147,53 @@ class FlagCollectionFilterJvmTest {
     }
 
     @Test
+    fun `read only country card uses the outer scroll and never offers recording actions`() {
+        registerSkikoComposeImplementation()
+        try {
+            val country = CountryItemDto(geoEntityId = "islands", mapKey = "FLK", name = "Falkland Islands",
+                categoryCodes = listOf("DEPENDENT_TERRITORY", "ISO_3166_1_ENTITY"), annualVisitors = 50000, population = 3662)
+            for (width in listOf(390, 1080)) {
+                val scene = ImageComposeScene(width = width, height = 844) {
+                    TripventoryTheme {
+                        CompositionLocalProvider(
+                            LocalUiStrings provides UiStrings(UiLanguages.fromTag("en")),
+                            LocalOpenCountryProfile provides {}
+                        ) {
+                            // Like Mappa, the outer list supplies unbounded vertical space to its items.
+                            Column(Modifier.verticalScroll(rememberScrollState())) {
+                                CountryInfoCard(country, actions = null, onClose = {}, measureLine = "3 visits since 2004",
+                                    scrollContent = false)
+                            }
+                        }
+                    }
+                }
+                try {
+                    fun nodes() = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                    fun node(tag: String) = nodes().single { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+                    fun noRecordingActions() {
+                        val tags = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }
+                        assertTrue(tags.none { it in setOf("overview-mark-visited", "overview-mark-year",
+                            "overview-add-flight", "overview-add-trip", "overview-allow-manual") })
+                    }
+                    scene.render(0L).close()
+                    assertTrue(node("mappa-country-measure").boundsInRoot.height > 0)
+                    assertTrue(node("overview-country-population").boundsInRoot.height > 0)
+                    assertTrue(node("overview-country-visitors").boundsInRoot.height > 0)
+                    noRecordingActions()
+                    assertTrue(node("overview-country-definition-toggle").config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+                    scene.render(32_000_000L).close()
+                    assertTrue(node("overview-country-definition-toggle-content").boundsInRoot.height > 0)
+                    noRecordingActions()
+                } finally {
+                    scene.close()
+                }
+            }
+        } finally {
+            clearSkikoComposeImplementation()
+        }
+    }
+
+    @Test
     fun `manual marking row opens year picker full width and records picked year`() {
         registerSkikoComposeImplementation()
         try {

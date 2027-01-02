@@ -16,10 +16,10 @@ interface CountryCatalogRepository {
      * Catalogue-only lookup: no account history rescan. Null means this optimization is not implemented.
      */
     fun findCollectionStayCountries(airportIds: Set<UUID>, countIntegralOverseasInSovereign: Boolean): Set<UUID>? = null
-    fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview
-    /** Exact same flight and landing facts; analytics consumes no date-specific landing labels. */
+    fun findFlightOverview(userId: UUID, thresholdMinutes: Int, includeMeasuredStays: Boolean = true): CountryFlightOverview
+    /** Exact same flight and landing facts; analytics consumes neither date-specific labels nor measured stay ends. */
     fun findAnalyticsFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
-        findFlightOverview(userId, thresholdMinutes)
+        findFlightOverview(userId, thresholdMinutes, includeMeasuredStays = false)
     /** Eligible endpoint contacts of landed flights (`TV-340`); one read, no history scan beyond the user's flights. */
     fun findAirportContacts(userId: UUID, thresholdMinutes: Int): List<AirportContactRead>
     /** Constituent and sovereign country entity IDs of one airport (`O(1)` indexed lookup). */
@@ -73,6 +73,7 @@ data class CountryFlightOverview(
     val flights: List<OverviewFlightRead>,
     val footprintAirportIds: Set<String>,
     val contacts: List<AirportContactRead> = emptyList(),
+    val knownStayEnds: Map<UUID, LocalDate> = emptyMap(),
 )
 
 data class FlightAirportRead(

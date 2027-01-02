@@ -3,11 +3,7 @@ package io.tripventory.compose.motion.host
 import io.tripventory.shared.domain.motion.MotionOutputProfile
 import io.tripventory.shared.domain.wrapped.TravelFilmFile
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.FileAlreadyExistsException
-import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
-import java.util.concurrent.CancellationException
 
 /**
  * Turns a film file saved in the Studio into an MP4 on the same computer. The file holds the places of one year, so it is never
@@ -30,43 +26,7 @@ class TravelFilmHost(private val encoder: MotionLocalEncoder, /** Folder with th
                 return@use MotionHostResult.Refused(MotionHostRefusal.UNSUPPORTED_PROFILE, "$total frames; the limit is ${profile.maxFrames}")
             }
             val manifest = sha256("tripventory.travel-film.export|${sha256(filmText)}|${profile.pinHash()}|blur=${file.output.motionBlur}|$total${craftDir?.let { "|craft=" + sha256(File(it, "manifest.json").readText()) }.orEmpty()}")
-            outDir.mkdirs()
-            val name = "tripventory-${file.slug}-${file.output.quality.label}${profile.fps}"
-            val temp = Files.createTempFile(outDir.toPath(), ".travel-film-", ".part")
-            try {
-                Files.newOutputStream(temp).use { out ->
-                    encoder.encode(profile.width, profile.height, profile.fps, total, { n, pixels ->
-                        if (cancelled()) throw CancellationException()
-                        source.frame(n, pixels)
-                        onProgress(n + 1, total)
-                    }, out)
-                }
-                if (cancelled()) throw CancellationException()
-                val target = generateSequence(1) { it + 1 }
-                    .map { File(outDir, "$name${if (it == 1) "" else "-$it"}.mp4") }.first { candidate ->
-                        // Reserve the name first, so a concurrent export picks another one. Hard links
-                        // would do this in one step, but exFAT and some network drives have none.
-                        try {
-                            Files.createFile(candidate.toPath())
-                            true
-                        } catch (_: FileAlreadyExistsException) {
-                            false
-                        }
-                    }
-                try {
-                    Files.move(temp, target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-                } catch (e: Exception) {
-                    Files.deleteIfExists(target.toPath())
-                    throw e
-                }
-                MotionHostResult.Saved(target, manifest, total, null)
-            } catch (_: CancellationException) {
-                MotionHostResult.Refused(MotionHostRefusal.CANCELLED)
-            } catch (e: Exception) {
-                MotionHostResult.Refused(MotionHostRefusal.ENCODE_FAILED, e.message ?: e.javaClass.simpleName)
-            } finally {
-                Files.deleteIfExists(temp)
-            }
+            FilmFiles.encode(encoder, source, profile, outDir, "tripventory-${file.slug}-${file.output.quality.label}${profile.fps}", manifest, cancelled, onProgress)
         }
     }
 
