@@ -1962,22 +1962,32 @@ abstract class WebE2ESupport {
     protected fun Locator.exploreOpenButton(placeId: String): Locator =
         locator("""[id="explore-place-open-$placeId"]""")
 
+    protected data class CatalogueExploreResult(val id: String, val row: Locator)
+
     /** Prefer a live catalogue attraction over a ranked editorial-only row with the same label. */
-    protected fun Page.catalogueExploreResult(matchingText: String): Locator {
+    protected fun Page.catalogueExploreResult(matchingText: String): CatalogueExploreResult {
         val rows = locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText(matchingText))
-        val pattern = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-        // Editorial-only search results can arrive before visit-capable catalogue UUIDs.
-        // Snapshot all matching row identities atomically and wait for the real UUID.
+        val pattern = Regex("^explore-result-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:-art-ready-(?:ghost|want|inked|go_again))?$")
+        // Snapshot all matching identities atomically. Freeze the catalogue UUID, not
+        // the UI tag: it changes when the miniature finishes rendering.
         var found: String? = null
         waitForCondition {
-            found = (rows.evaluateAll("nodes => nodes.map(node => node.id)") as List<*>)
-                .filterIsInstance<String>()
-                .firstOrNull { pattern.matches(it.removePrefix("explore-result-")) }
+            val snapshot = rows.evaluateAll("""nodes => nodes.map(node => ({
+                id: node.id, opens: Array.from(node.querySelectorAll('[id^="explore-place-open-"]'), child => child.id)
+            }))""") as List<*>
+            found = snapshot.filterIsInstance<Map<*, *>>().firstNotNullOfOrNull { item ->
+                val id = pattern.matchEntire(item["id"] as? String ?: "")?.groupValues?.get(1)
+                    ?: return@firstNotNullOfOrNull null
+                id.takeIf { "explore-place-open-$it" in (item["opens"] as? List<*>).orEmpty() }
+            }
             found != null
         }
-        return locator("""#explore-place-list [id="${checkNotNull(found)}"]""")
+        val id = checkNotNull(found)
+        val row = locator("""#explore-place-list :is([id="explore-result-$id"],[id^="explore-result-$id-art-ready-"])""")
             .filter(Locator.FilterOptions().setHasText(matchingText))
+            .filter(Locator.FilterOptions().setHas(locator("""[id="explore-place-open-$id"]""")))
+        return CatalogueExploreResult(id, row)
     }
 
     companion object {

@@ -94,8 +94,14 @@ class WrappedExploreWebE2ETest : WebE2ESupport() {
             "LOTNISKA WEDŁUG KRAJU" to airportsByCountry,
         )
         val found = mutableSetOf<String>()
-        val deckSize = requireNotNull(Regex("""\d+ z (\d+)""").find(counter.textContent().orEmpty())).groupValues[1].toInt()
-        for (index in 1..deckSize) {
+        val counterPattern = Regex("""(\d+) z (\d+)""")
+        val next = page.locator("#wrapped-next")
+        // Annual analytics can finish after the period chip has been selected and
+        // insert another real card. Do not freeze the initial deck length.
+        for (index in 1..64) {
+            val position = requireNotNull(counterPattern.matchEntire(counter.textContent().orEmpty().trim()))
+            assertEquals(index, position.groupValues[1].toInt(), "Expected each consecutive card")
+            assertTrue(index <= position.groupValues[2].toInt(), "Current card must belong to the live deck")
             for ((title, checkpoint) in targets) {
                 if (!preview.getByText(title, Locator.GetByTextOptions().setExact(true)).isVisible()) continue
                 assertThat(preview).containsText("Niderlandy Karaibskie")
@@ -111,9 +117,12 @@ class WrappedExploreWebE2ETest : WebE2ESupport() {
                 checkpoint()
                 found += title
             }
-            if (found == targets.keys || index == deckSize) break
+            if (found == targets.keys || index == 64) break
+            // Missing a ranking at the current end is not a pass. An asynchronously
+            // extended deck may enable Next; otherwise fail instead of skipping it.
+            assertThat(next).isEnabled()
             tap("wrapped-next")
-            counter.filter(Locator.FilterOptions().setHasText("${index + 1} z ")).waitFor()
+            assertThat(counter).hasText(java.util.regex.Pattern.compile("""^${index + 1} z \d+$"""))
         }
         assertEquals(targets.keys, found, "Both real country ranking cards must be rendered and captured")
     }

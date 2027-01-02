@@ -116,6 +116,35 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `catalogue search identity survives artwork tag changes`() {
+        val id = "a1a0a188-efdc-6a1d-2abe-b9980c45fb1c"
+        val fixture = context.newPage()
+        try {
+            fixture.setContent("""<div id="explore-place-list">
+                <div id="explore-result-sight:colosseum-art-ready-ghost">Colosseum</div>
+                <div id="explore-result-$id-art-ready-ghost">Colosseum</div>
+                </div>""")
+            fixture.evaluate("""() => { setTimeout(() => {
+                document.getElementById('explore-place-list').insertAdjacentHTML('beforeend',
+                    '<div id="explore-result-$id">Colosseum<button id="explore-place-open-$id">Open</button></div>')
+                }, 50) }""")
+            val result = fixture.catalogueExploreResult("Colosseum")
+            assertEquals(id, result.id)
+            assertThat(result.row.exploreOpenButton(id)).isVisible()
+            fixture.evaluate("""() => { document.getElementById('explore-result-$id').id = 'explore-result-$id-art-ready-inked' }""")
+            assertThat(result.row.exploreOpenButton(id)).isVisible()
+            assertThat(result.row).hasCount(1)
+            assertEquals(id, fixture.catalogueExploreResult("Colosseum").id)
+            fixture.evaluate("""() => { document.getElementById('explore-result-$id-art-ready-inked').id = 'explore-result-$id-art-ready-go_again' }""")
+            assertEquals(id, fixture.catalogueExploreResult("Colosseum").id)
+            assertThat(result.row.exploreOpenButton(id)).isVisible()
+        } finally {
+            fixture.close()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
@@ -124,8 +153,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // On desktop, wait until the result is in the pane beside the rendered map.
         // The result semantics can materialize below that pane during search relayout.
         val result = page.catalogueExploreResult("Colosseum")
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
-        val open = result.exploreOpenButton(expectedSightId)
+        val expectedSightId = result.id
+        val open = result.row.exploreOpenButton(expectedSightId)
         val map = page.locator("#explore-sight-map")
         page.waitForCondition {
             val viewport = map.boundingBox() ?: return@waitForCondition false
