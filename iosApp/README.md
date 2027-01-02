@@ -13,3 +13,5 @@ The SwiftUI app file only hosts `MainViewController()` from the static `ComposeA
 The runner selects an installed iPhone Simulator. Set `TRIPVENTORY_IOS_SIMULATOR_ID` to pin a specific simulator UDID. The `.xcresult` bundle is written under `iosApp/build/Tripventory.xcresult`.
 
 The iOS API base URL currently points to the simulator loopback (`127.0.0.1:8081`). For a physical device, provide a reachable development API base URL before testing network flows. Only the Debug configuration uses `Info-Debug.plist` with a local-network ATS allowance. Release uses `Info.plist` with default ATS enforcement; production API traffic must use HTTPS.
+
+For the local diagnostic video exporter, select the **Tripventory MP4** Debug scheme and follow the [iPhone test procedure](../docs/testing/MOTION_NATIVE_EXPORT.md#tv-551--iphone-preview). This uses the regular app target and bundle identifier.

@@ -1,5 +1,5 @@
 # Places of the curated sets that are a UNESCO property and have its id: one place, one record, and the UNESCO id is the primary one.
-# A place that had a record of its own before is joined into the UNESCO record (JdbcReplacedPlaceMerge), with its visits, wishes and achievements.
+# An existing catalogue can adopt the UNESCO identity only after a cold cutover proves no historical references to the old ID. No user history is moved.
 # The opposite direction is unesco-curated-map.tsv. Rows are never removed: the old ids have to lead to the place for good.
 slug	unesco_ref	source
 galapagos-santa-cruz	1	https://whc.unesco.org/en/list/1/

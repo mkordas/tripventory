@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -130,6 +131,19 @@ internal fun buildMercatorAtlasGeometry(rings: List<WorldMapRing>): MercatorAtla
     return MercatorAtlasGeometry(projected, parallels, meridians)
 }
 
+/** Optional deterministic render witness for the native scene fixture. Production leaves it null. */
+internal data class AtlasPaintedFrame(
+    val base: Boolean,
+    val sheet: Boolean,
+    val labels: Boolean,
+    val waters: Boolean,
+    val territories: Boolean,
+) {
+    val complete get() = base && sheet && labels && waters && territories
+}
+
+internal val LocalAtlasPaintedFrame = staticCompositionLocalOf<((AtlasPaintedFrame) -> Unit)?> { null }
+
 /** Territory overlay switches for [AtlasBasemap] matching Tripventory's counting settings. */
 data class AtlasTerritoryOptions(
     val includeUkConstituents: Boolean = false,
@@ -196,6 +210,7 @@ fun AtlasBasemap(
     val scope = rememberCoroutineScope()
     val store = remember { AtlasStore(scope) }
     val sheet = remember { AtlasSheet(store) }
+    val observePaintedFrame = LocalAtlasPaintedFrame.current
     DisposableEffect(store) { onDispose { sheet.clear(); store.close() } }
     // A browser fetches the tiles. When the connection returns it asks again for those it missed.
     val disconnected by OfflineMode.disconnected.collectAsState()
@@ -257,6 +272,14 @@ fun AtlasBasemap(
             } + (mapControlsBounds ?: Rect(size.width - controlsWidth, 0f, size.width, controlsHeight))
             drawCountryLabels(labelRegions, names, labelMeasurer, true, avoided, project = camera::project)
         }
+        // Observe the actual frame, not merely a loaded resource or stable fallback.
+        observePaintedFrame?.invoke(AtlasPaintedFrame(
+            base = painted,
+            sheet = sheet.frameComplete(camera),
+            labels = store.labels.isNotEmpty(),
+            waters = visitedPlaceIds.isEmpty() || store.waters.isNotEmpty(),
+            territories = allRings.isNotEmpty(),
+        ))
     }
 }
 

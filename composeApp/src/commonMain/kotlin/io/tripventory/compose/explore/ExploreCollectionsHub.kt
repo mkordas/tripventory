@@ -199,14 +199,14 @@ internal fun OverviewDiscovery(
     var loadedAirportRows by remember(accountNamespace, airportCatalogue, airportRevision) {
         mutableStateOf(emptyList<AirportSnapshotEntryDto>())
     }
-    var airportSetsReadSettled by remember(accountNamespace, airportCatalogue, airportRevision, readCache, airportFrame.key) {
+    var airportSetsReadSettled by remember(accountNamespace, airportCatalogue, airportRevision, readCache, offlineOutbox, airportFrame.key, airportFrame.denied) {
         mutableStateOf(false)
     }
     val airports = loadedAirportRows.takeIf { airportCatalogue.revision.value == airportRevision }.orEmpty()
-    var airportVisitProjection by remember(accountNamespace, readCache, offlineOutbox, airportCatalogue, airportRevision, airportFrame.key) {
+    var airportVisitProjection by remember(accountNamespace, readCache, offlineOutbox, airportCatalogue, airportRevision, airportFrame.key, airportFrame.denied) {
         mutableStateOf<PrivateHistoryProjection<Pair<Set<String>, Boolean>>?>(null)
     }
-    val airportVisitFacts = airportVisitProjection?.takeIf { airportCatalogue.revision.value == airportRevision }
+    val airportVisitFacts = airportVisitProjection?.takeIf { !airportFrame.denied && airportCatalogue.revision.value == airportRevision }
         ?.visible(readCache, privateAirportHistoryKeys)
     val visitedAirportIds = airportVisitFacts?.first.orEmpty()
     val airportHistoryKnown = airportVisitFacts?.second == true
@@ -233,7 +233,7 @@ internal fun OverviewDiscovery(
         }
     }
 
-    LaunchedEffect(airportCatalogue, airportRevision, accountNamespace, readCache, offlineOutbox, airportFrame.key,
+    LaunchedEffect(airportCatalogue, airportRevision, accountNamespace, readCache, offlineOutbox, airportFrame.key, airportFrame.denied,
         countryPrefsVersion, active, detailsOpen, setsReload) {
         if (!active || !detailsOpen) return@LaunchedEffect
         val requestedRevision = airportRevision
@@ -431,7 +431,8 @@ internal fun OverviewDiscovery(
             .filter { it.total > 0 }
     }
     // A refreshed catalogue is read again. Meanwhile its cards stay, or the whole page below them would jump and come back.
-    val airportSets = lastReady(readyAirportSets, accountNamespace, airportCatalogue, readCache, airportFrame.key, airportFrame.denied).orEmpty()
+    val airportSets = lastReady(readyAirportSets, !airportFrame.denied,
+        accountNamespace, airportCatalogue, readCache, offlineOutbox, airportFrame.key).orEmpty()
 
     fun handleResultClick(item: OmniSearchResult) {
         if (onSearchEntity != null && item.id.length == 36 && item.id.count { it == '-' } == 4) {
@@ -853,12 +854,12 @@ internal fun OverviewDiscovery(
     }
 }
 
-/** [value], or the last one that was there while a new one is being made. Nothing outlives a change of [keys]. */
+/** Retain a ready value only while the same authorized inputs are refreshing. A ready empty value replaces it. */
 @Composable
-internal fun <T : Any> lastReady(value: T?, vararg keys: Any?): T? {
-    var last by remember(*keys) { mutableStateOf(value) }
-    SideEffect { if (value != null) last = value }
-    return value ?: last
+internal fun <T : Any> lastReady(value: T?, retain: Boolean, vararg keys: Any?): T? {
+    var last by remember(retain, *keys) { mutableStateOf(value.takeIf { retain }) }
+    SideEffect { if (retain && value != null) last = value }
+    return value ?: last.takeIf { retain }
 }
 
 @Composable

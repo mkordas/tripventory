@@ -226,6 +226,10 @@ internal class AtlasSheet(private val store: AtlasStore) {
             now.pieces[spot]?.let { it.complete && it.overlay == targetOverlay } == true
         }
     } ?: false
+    /** A native render witness also needs the base picture and all visible point data. */
+    fun frameComplete(camera: MapCameraState): Boolean =
+        rests(camera) && store.groundSettled(points(camera))
+
     var repaints = 0
         private set
 

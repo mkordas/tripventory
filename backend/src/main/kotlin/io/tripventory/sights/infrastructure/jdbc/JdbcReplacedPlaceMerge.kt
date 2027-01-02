@@ -1,153 +1,297 @@
 package io.tripventory.sights.infrastructure.jdbc
 
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.util.UUID
 
 /**
- * Joins a place that had two records: everything a traveller did with the old one moves to the one that stays. No visit, wish or
- * confirmed achievement is lost, and dates and notes stay as they are. The old record stays as a `MERGED` pointer.
- *
- * Runs at every start inside the transaction of the catalogue import. That is cheap, and it also collects what an older version
- * still wrote to the old record while both versions were running.
+ * One-way public catalogue cutover. No user history is moved, combined or deleted.
+ * An existing database needs explicit cold-cutover approval after all incompatible
+ * application processes and background writers have been stopped.
  */
 @Repository
-class JdbcReplacedPlaceMerge(private val jdbc: JdbcTemplate) {
-    fun mergeAll() {
-        CuratedSightCatalogLoader.replacedIds.forEach(::merge)
-        dropRetiredSet()
+class JdbcReplacedPlaceMerge(
+    private val jdbc: JdbcTemplate,
+    @Value("\${tripventory.catalogue.identity-cutover-approved:false}") private val approved: Boolean,
+) {
+    data class Activation(val editions: Map<UUID, Long>)
+    private data class Pairing(val slug: String, val ref: String, val old: UUID, val kept: UUID)
+    private data class Table(val name: String, val sqlName: String)
+
+    private val pairs get() = UnescoCatalogLoader.primaryRefsBySlug.map { (slug, ref) ->
+        Pairing(slug, ref, CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$slug"), UnescoCatalogLoader.entityId(ref))
     }
 
-    /** V1289 removed this set. An older version writes it again when it starts after a rollback. */
-    private fun dropRetiredSet() {
-        jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE system_code = ?)", RETIRED_SET)
+    /** Must run inside the same transaction as all public catalogue imports and [complete]. */
+    fun prepare(): Activation? {
+        check(TransactionSynchronizationManager.isActualTransactionActive()) { "Catalogue cutover requires an active transaction" }
+        jdbc.execute("SET LOCAL lock_timeout = '5s'")
+        jdbc.execute("SET LOCAL statement_timeout = '30s'")
+        jdbc.execute("SELECT pg_advisory_xact_lock(1289001)")
+        if (count("SELECT count(*) FROM catalogue_identity_cutover WHERE edition = ?", EDITION) == 1L) {
+            verifyActivated()
+            return null
+        }
+        val old = pairs.map { it.old }.toTypedArray()
+        val kept = pairs.map { it.kept }.toTypedArray()
+        fun existing(): Boolean = count("SELECT count(*) FROM geo_entity WHERE id = ANY(?::uuid[]) OR id = ANY(?::uuid[])", old, kept) > 0L ||
+            count("SELECT count(*) FROM collection WHERE system_code = ?", RETIRED_SET) > 0L ||
+            count("SELECT count(*) FROM sight_collection WHERE collection_code = ?", RETIRED_SET) > 0L
+        check(!existing() || approved) { "Existing catalogue requires an explicitly approved cold identity cutover after incompatible writers stop" }
+
+        // All scanner queries and public catalogue rebuilding share this transaction.
+        // These locks prevent concurrent writes during the scan/import; they cannot
+        // replace the mandatory operational drain of pre-compatible processes.
+        jdbc.execute("SET LOCAL row_security = off")
+        val tables = jdbc.query(
+            """SELECT c.relname, format('%I.%I', n.nspname, c.relname)
+                 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname = current_schema() AND c.relkind IN ('r', 'p')
+                  AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass
+                                  AND d.objid = c.oid AND d.deptype = 'e')
+                ORDER BY c.relname""".trimIndent(),
+            { rs, _ -> Table(rs.getString(1), rs.getString(2)) }
+        )
+        for (table in tables) jdbc.execute("LOCK TABLE ${table.sqlName} IN SHARE ROW EXCLUSIVE MODE")
+
+        // Recheck activation admission and ownership after the actual writer barrier.
+        check(!existing() || approved) { "An existing catalogue appeared before the cold-cutover barrier" }
+        requireZero("cross-schema foreign reference", """
+            SELECT count(*) FROM pg_constraint c JOIN pg_class src ON src.oid = c.conrelid
+              JOIN pg_namespace s ON s.oid = src.relnamespace JOIN pg_class dst ON dst.oid = c.confrelid
+              JOIN pg_namespace d ON d.oid = dst.relnamespace
+            WHERE c.contype = 'f' AND d.nspname = current_schema() AND s.nspname <> current_schema()
+        """)
+        // The row scanner only covers ordinary/partitioned tables in the reviewed
+        // application schema. An independent schema or persisted projection may
+        // contain references without any declared foreign key; never infer safety.
+        requireZero("unreviewed application storage outside catalogue scanner", """
+            SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE c.relkind IN ('r', 'p', 'm', 'f')
+               AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+               AND n.nspname !~ '^pg_(toast|temp)(_|$)'
+               AND (n.nspname <> current_schema() OR c.relkind IN ('m', 'f'))
+               AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass
+                               AND d.objid = c.oid AND d.deptype = 'e')
+        """)
+        // Encrypted or unknown binary payloads cannot be proved free of legacy IDs.
+        // Only documented credential/digest columns are exempt (never story/audio/mailbox content).
+        val binaryColumns = jdbc.query(
+            """SELECT c.relname, a.attname, format('%I.%I', n.nspname, c.relname), quote_ident(a.attname)
+                 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                 JOIN pg_attribute a ON a.attrelid = c.oid JOIN pg_type t ON t.oid = a.atttypid
+                WHERE n.nspname = current_schema() AND c.relkind IN ('r', 'p')
+                  AND a.attnum > 0 AND NOT a.attisdropped
+                  AND (t.oid IN ('bytea'::regtype, 'bytea[]'::regtype)
+                       OR t.typbasetype IN ('bytea'::regtype, 'bytea[]'::regtype))
+                  AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e')
+            """.trimIndent(), { rs, _ -> listOf(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4)) }
+        )
+        for ((table, column, qualified, quoted) in binaryColumns) if ((table to column) !in OPAQUE_NON_PLACE_COLUMNS) {
+            requireZero("unreviewable binary payload in $table.$column", "SELECT count(*) FROM $qualified WHERE $quoted IS NOT NULL")
+        }
+        for (pair in pairs) verifyOwner(pair)
+        val loader = CuratedSightCatalogLoader()
+        val systemCodes = loader.catalogs.map { it.collectionCode }.toSet() + setOf(RETIRED_SET, "WORLD_UNESCO")
+        val codes = systemCodes.toTypedArray()
+        requireZero("personal or unknown collection member", """
+            SELECT count(*) FROM collection_member m JOIN collection c ON c.id = m.collection_id
+             WHERE m.geo_entity_id = ANY(?::uuid[]) AND
+                (c.collection_kind <> 'SYSTEM_SET' OR c.owner_user_id IS NOT NULL OR
+                 c.system_code IS NULL OR NOT (c.system_code = ANY(?::text[])))
+        """, old, codes)
+        requireZero("old entry in an unreviewed sight catalogue", """
+            SELECT count(*) FROM sight_catalog_entry e JOIN sight_collection c ON c.id = e.collection_id
+             WHERE e.geo_entity_id = ANY(?::uuid[]) AND NOT (c.collection_code = ANY(?::text[]))
+        """, old, codes)
+        requireZero("retired set is not a public system set", """
+            SELECT count(*) FROM collection WHERE system_code = ? AND
+                (collection_kind <> 'SYSTEM_SET' OR owner_user_id IS NOT NULL)
+        """, RETIRED_SET)
+        requireZero("unreviewed old identifier", "SELECT count(*) FROM geo_entity_identifier WHERE geo_entity_id = ANY(?::uuid[])", old)
+        requireZero("unreviewed old score", """
+            SELECT count(*) FROM sight_score WHERE geo_entity_id = ANY(?::uuid[]) AND repository_managed IS DISTINCT FROM TRUE
+        """, old)
+        for (table in listOf("geo_entity_name", "geo_entity_geometry")) {
+            requireZero("non-curated old catalogue $table", """
+                SELECT count(*) FROM $table WHERE geo_entity_id = ANY(?::uuid[]) AND source_code IS DISTINCT FROM 'TRIPVENTORY_CURATED_SIGHT'
+            """, old)
+        }
+        requireZero("old non-primary curated geometry", """
+            SELECT count(*) FROM geo_entity_geometry WHERE geo_entity_id = ANY(?::uuid[])
+              AND geometry_role IS DISTINCT FROM 'PRIMARY'
+        """, old)
+        requireZero("old identity is a relationship parent", """
+            SELECT count(*) FROM geo_entity_relationship WHERE parent_geo_entity_id = ANY(?::uuid[])
+        """, old)
+        requireZero("unreviewed incoming old relationship", """
+            SELECT count(*) FROM geo_entity_relationship r
+              LEFT JOIN geo_entity p ON p.id = r.parent_geo_entity_id
+              LEFT JOIN territorial_unit_detail t ON t.geo_entity_id = p.id
+             WHERE r.child_geo_entity_id = ANY(?::uuid[]) AND
+               (r.source_code IS DISTINCT FROM 'TRIPVENTORY_CURATED_SIGHT'
+                OR r.relationship_type IS DISTINCT FROM 'LOCATED_IN'
+                OR p.entity_type IS DISTINCT FROM 'TERRITORIAL_UNIT'
+                OR p.lifecycle_status IS DISTINCT FROM 'ACTIVE' OR t.iso_3166_1_alpha3 IS NULL)
+        """, old)
+        // Match exact source-owned edge identity and reviewed territory, not only
+        // a writable source_code string. Unexpected edges are evidence, not garbage.
+        val reviewedBySlug = loader.allEntries.associateBy { it.slug }
+        for (pair in pairs) {
+            val reviewedCountries = checkNotNull(reviewedBySlug[pair.slug]).countryCodes.toSet()
+            val edges = jdbc.query(
+                """SELECT r.id, t.iso_3166_1_alpha3 FROM geo_entity_relationship r
+                     JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                    WHERE r.child_geo_entity_id = ?""".trimIndent(),
+                { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getString(2).trim() }, pair.old,
+            )
+            check(edges.all { (id, iso3) -> iso3 in reviewedCountries && id ==
+                CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT_COUNTRY:${pair.slug}:$iso3") }) {
+                "Catalogue cutover blocked: unreviewed old territory edge"
+            }
+        }
+        requireZero("unexpected standalone old sight", "SELECT count(*) FROM standalone_sight WHERE geo_entity_id = ANY(?::uuid[])", old)
+
+        // Also include identifiers of public rows that will actually be removed; a new
+        // reference to a catalogue row (not just its attraction UUID) fails closed.
+        val obsolete = linkedSetOf(*old)
+        val retiredCollection = uuids("SELECT id FROM collection WHERE system_code = ?", RETIRED_SET)
+        val retiredSight = uuids("SELECT id FROM sight_collection WHERE collection_code = ?", RETIRED_SET)
+        obsolete += retiredCollection
+        obsolete += retiredSight
+        obsolete += uuids("SELECT id FROM collection_member WHERE geo_entity_id = ANY(?::uuid[]) OR collection_id = ANY(?::uuid[])", old, retiredCollection.toTypedArray())
+        obsolete += uuids("SELECT id FROM sight_catalog_entry WHERE geo_entity_id = ANY(?::uuid[]) OR collection_id = ANY(?::uuid[])", old, retiredSight.toTypedArray())
+        for (table in listOf("geo_entity_name", "geo_entity_geometry")) obsolete += uuids("SELECT id FROM $table WHERE geo_entity_id = ANY(?::uuid[])", old)
+        obsolete += uuids("SELECT id FROM geo_entity_relationship WHERE parent_geo_entity_id = ANY(?::uuid[]) OR child_geo_entity_id = ANY(?::uuid[])", old, old)
+
+        // Scan complete row JSON, not a brittle list of known history tables: UUIDs,
+        // arrays, JSON and text, including compact UUID spellings and closed rows.
+        // Exclude only explicitly checked public catalogue columns.
+        val deadline = System.nanoTime() + 120_000_000_000L
+        for (table in tables) {
+            check(System.nanoTime() < deadline) { "Catalogue identity reference scan exceeded its budget" }
+            requireZero("reference in ${table.name}", """
+                SELECT count(*) FROM ${table.sqlName} t
+                 WHERE EXISTS (
+                    SELECT 1 FROM unnest(?::uuid[]) ids(id)
+                    WHERE strpos(replace(lower((to_jsonb(t) - ?::text[])::text), '-', ''), replace(ids.id::text, '-', '')) > 0
+                 )
+            """, obsolete.toTypedArray(), (PUBLIC_COLUMNS[table.name] ?: emptyList()).toTypedArray())
+        }
+
+        val editions = jdbc.query(
+            """SELECT DISTINCT c.id, c.row_version FROM collection c JOIN collection_member m ON m.collection_id = c.id
+               WHERE c.system_code <> ? AND m.geo_entity_id = ANY(?::uuid[]) AND m.removed_at IS NULL""",
+            { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getLong(2) }, RETIRED_SET, old
+        ).toMap()
+        // The public catalogue owns these rows. The ordinary importer recreates them
+        // on the kept UUID from the reviewed source. No user-table statement appears here.
+        jdbc.update("DELETE FROM collection_member WHERE geo_entity_id = ANY(?::uuid[]) OR collection_id = ANY(?::uuid[])", old, retiredCollection.toTypedArray())
+        jdbc.update("DELETE FROM sight_catalog_entry WHERE geo_entity_id = ANY(?::uuid[]) OR collection_id = ANY(?::uuid[])", old, retiredSight.toTypedArray())
         jdbc.update("DELETE FROM collection WHERE system_code = ?", RETIRED_SET)
         jdbc.update("DELETE FROM sight_collection WHERE collection_code = ?", RETIRED_SET)
+        for (table in listOf("geo_entity_name", "geo_entity_geometry")) jdbc.update(
+            "DELETE FROM $table WHERE geo_entity_id = ANY(?::uuid[]) AND source_code = 'TRIPVENTORY_CURATED_SIGHT'", old
+        )
+        jdbc.update("""DELETE FROM geo_entity_relationship WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT'
+            AND (parent_geo_entity_id = ANY(?::uuid[]) OR child_geo_entity_id = ANY(?::uuid[]))""", old, old)
+        return Activation(editions)
     }
 
-    private fun merge(old: UUID, kept: UUID) {
-        // FOR UPDATE also holds back every new reference to the old record until the move is done.
-        val exists = jdbc.query("SELECT 1 FROM geo_entity WHERE id = ? AND entity_type = 'ATTRACTION' FOR UPDATE", { _, _ -> true }, old).isNotEmpty()
-        if (!exists) return
-        jdbc.update(
-            """INSERT INTO geo_entity(id, entity_type, canonical_name) SELECT ?, entity_type, canonical_name FROM geo_entity WHERE id = ?
-               ON CONFLICT (id) DO NOTHING""".trimIndent(), kept, old
-        )
-        moveVisits(old, kept)
-        moveWishes(old, kept)
-        moveAchievements(old, kept)
-        moveOtherHistory(old, kept)
-        dropCatalogueRows(old, kept)
-        jdbc.update(
-            "UPDATE geo_entity SET lifecycle_status = 'MERGED', canonical_entity_id = ?, updated_at = now() WHERE id = ? AND (lifecycle_status <> 'MERGED' OR canonical_entity_id IS DISTINCT FROM ?)",
-            kept, old, kept
-        )
-    }
-
-    private fun moveVisits(old: UUID, kept: UUID) {
-        // One stay may hold a place once. A second visit of the same stay stays as a visit of its own.
-        jdbc.update(
-            """UPDATE visit_episode v SET stay_group_id = NULL WHERE v.geo_entity_id = ? AND v.stay_group_id IS NOT NULL
-                  AND EXISTS (SELECT 1 FROM visit_episode o WHERE o.user_id = v.user_id AND o.geo_entity_id = ? AND o.stay_group_id = v.stay_group_id)""".trimIndent(),
-            old, kept
-        )
-        repoint("visit_episode", "geo_entity_id", old, kept)
-        repoint("auto_visit_receipt", "geo_entity_id", old, kept)
-        jdbc.update(
-            """UPDATE auto_visit_suppression s SET suppression_revision = o.suppression_revision, reason = o.reason, visit_episode_id = o.visit_episode_id, updated_at = o.updated_at
-                 FROM auto_visit_suppression o WHERE s.geo_entity_id = ? AND o.geo_entity_id = ? AND o.user_id = s.user_id AND o.suppression_revision > s.suppression_revision""".trimIndent(),
-            kept, old
-        )
-        deleteWhereKept("auto_visit_suppression", "geo_entity_id", "user_id", old, kept)
-        repoint("auto_visit_suppression", "geo_entity_id", old, kept)
-    }
-
-    private fun moveWishes(old: UUID, kept: UUID) {
-        // Only one wish per place may be open. The earlier one goes on, and the later one stays as a closed wish.
-        jdbc.update(
-            """UPDATE place_want_episode w SET closed_at = GREATEST(now(), w.wanted_at), row_version = w.row_version + 1
-                WHERE w.closed_at IS NULL AND w.geo_entity_id IN (?, ?)
-                  AND EXISTS (SELECT 1 FROM place_want_episode o WHERE o.user_id = w.user_id AND o.closed_at IS NULL AND o.geo_entity_id IN (?, ?)
-                                 AND (o.wanted_at, o.id) < (w.wanted_at, w.id))""".trimIndent(),
-            old, kept, old, kept
-        )
-        repoint("place_want_episode", "geo_entity_id", old, kept)
-        jdbc.update(
-            """UPDATE place_want_revision r SET revision = r.revision + o.revision FROM place_want_revision o
-                WHERE r.geo_entity_id = ? AND o.geo_entity_id = ? AND o.user_id = r.user_id""".trimIndent(), kept, old
-        )
-        deleteWhereKept("place_want_revision", "geo_entity_id", "user_id", old, kept)
-        repoint("place_want_revision", "geo_entity_id", old, kept)
-        repoint("place_want_operation", "undo_place_id", old, kept)
-    }
-
-    private fun moveAchievements(old: UUID, kept: UUID) {
-        jdbc.update(
-            """INSERT INTO attraction_achievement(parent_geo_entity_id, slug, published, tier, latitude, longitude)
-               SELECT ?, slug, published, tier, latitude, longitude FROM attraction_achievement WHERE parent_geo_entity_id = ? ON CONFLICT DO NOTHING""".trimIndent(), kept, old
-        )
-        jdbc.update(
-            """INSERT INTO attraction_achievement_text(parent_geo_entity_id, slug, language_tag, title, criterion)
-               SELECT ?, slug, language_tag, title, criterion FROM attraction_achievement_text WHERE parent_geo_entity_id = ? ON CONFLICT DO NOTHING""".trimIndent(), kept, old
-        )
-        // The same achievement confirmed on both records counts once, and a valid confirmation wins over a withdrawn one.
-        jdbc.update(
-            """DELETE FROM attraction_achievement_confirmation c USING attraction_achievement_confirmation o
-                WHERE c.parent_geo_entity_id = ? AND o.parent_geo_entity_id = ? AND o.user_id = c.user_id AND o.slug = c.slug
-                  AND c.revoked_at IS NOT NULL AND o.revoked_at IS NULL""".trimIndent(), kept, old
-        )
-        deleteWhereKept("attraction_achievement_confirmation", "parent_geo_entity_id", "user_id, slug", old, kept)
-        repoint("attraction_achievement_confirmation", "parent_geo_entity_id", old, kept)
-        deleteWhereKept("attraction_achievement_successor", "previous_parent_id", "previous_slug", old, kept)
-        jdbc.update(
-            """UPDATE attraction_achievement_successor SET previous_parent_id = CASE WHEN previous_parent_id = ? THEN ? ELSE previous_parent_id END,
-                      successor_parent_id = CASE WHEN successor_parent_id = ? THEN ? ELSE successor_parent_id END
-                WHERE previous_parent_id = ? OR successor_parent_id = ?""".trimIndent(), old, kept, old, kept, old, old
-        )
-        jdbc.update("DELETE FROM attraction_achievement WHERE parent_geo_entity_id = ?", old)
-    }
-
-    private fun moveOtherHistory(old: UUID, kept: UUID) {
-        jdbc.update(
-            """UPDATE collection_member m SET removed_at = NULL FROM collection_member o
-                WHERE m.geo_entity_id = ? AND o.geo_entity_id = ? AND o.collection_id = m.collection_id AND o.removed_at IS NULL AND m.removed_at IS NOT NULL""".trimIndent(), kept, old
-        )
-        deleteWhereKept("collection_member", "geo_entity_id", "collection_id", old, kept)
-        // An older version gives the members of a system set an id made from the slug. It must stay free, or that version cannot start after a rollback.
-        jdbc.update(
-            """UPDATE collection_member m SET id = gen_random_uuid() FROM collection c
-                WHERE m.geo_entity_id = ? AND c.id = m.collection_id AND c.system_code IS NOT NULL""".trimIndent(), old
-        )
-        repoint("collection_member", "geo_entity_id", old, kept)
-        for ((table, column) in OTHER_HISTORY) repoint(table, column, old, kept)
-    }
-
-    /** The import that follows writes the catalogue rows of the kept record. */
-    private fun dropCatalogueRows(old: UUID, kept: UUID) {
-        repoint("geo_entity_external_id", "geo_entity_id", old, kept)
-        repoint("geo_entity_identifier", "geo_entity_id", old, kept)
-        jdbc.update("UPDATE place_detail SET unesco_ref = NULL WHERE geo_entity_id = ? AND unesco_ref IS NOT NULL", old)
-        jdbc.update("DELETE FROM standalone_sight_text WHERE geo_entity_id = ?", old)
-        for (table in listOf("sight_catalog_entry", "sight_score", "standalone_sight", "geo_entity_geometry", "geo_entity_name")) {
-            jdbc.update("DELETE FROM $table WHERE geo_entity_id = ?", old)
+    /** Complete only after curated, UNESCO, achievements and score publication succeed. */
+    fun complete(activation: Activation) {
+        for (pair in pairs) {
+            // Fresh installations get the same durable alias; existing old records keep their identity.
+            jdbc.update("""INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status, canonical_entity_id)
+                SELECT ?, 'ATTRACTION', canonical_name, 'MERGED', id FROM geo_entity WHERE id = ?
+                ON CONFLICT (id) DO UPDATE SET lifecycle_status = 'MERGED', canonical_entity_id = EXCLUDED.canonical_entity_id, updated_at = now()
+                WHERE geo_entity.lifecycle_status = 'ACTIVE' AND geo_entity.canonical_entity_id IS NULL""", pair.old, pair.kept)
         }
-        jdbc.update("DELETE FROM geo_entity_relationship WHERE parent_geo_entity_id = ? OR child_geo_entity_id = ?", old, old)
+        // The normal sync increments when it inserts/reactivates members; if the kept
+        // member was already active, removing the obsolete public row is still a revision.
+        for ((id, previous) in activation.editions) jdbc.update(
+            "UPDATE collection SET row_version = row_version + 1 WHERE id = ? AND row_version = ?", id, previous
+        )
+        verifyActivated()
+        jdbc.update("INSERT INTO catalogue_identity_cutover(edition) VALUES (?)", EDITION)
     }
 
-    private fun repoint(table: String, column: String, old: UUID, kept: UUID) =
-        jdbc.update("UPDATE $table SET $column = ? WHERE $column = ?", kept, old)
+    private fun verifyOwner(pair: Pairing) {
+        val (slug, ref, old, kept) = pair
+        requireZero("invalid old identity", """SELECT count(*) FROM geo_entity WHERE id = ? AND
+            (entity_type <> 'ATTRACTION' OR ((lifecycle_status = 'ACTIVE' AND canonical_entity_id IS NULL)
+               OR (lifecycle_status = 'MERGED' AND canonical_entity_id = ?)) IS NOT TRUE)""", old, kept)
+        requireZero("invalid kept identity", """SELECT count(*) FROM geo_entity WHERE id = ? AND
+            (entity_type <> 'ATTRACTION' OR lifecycle_status <> 'ACTIVE' OR canonical_entity_id IS NOT NULL)""", kept)
+        val keptExists = count("SELECT count(*) FROM geo_entity WHERE id = ?", kept) == 1L
+        val oldExists = count("SELECT count(*) FROM geo_entity WHERE id = ?", old) == 1L
+        check(!oldExists || keptExists) { "Existing curated identity is missing its reviewed UNESCO target" }
+        if (count("SELECT count(*) FROM geo_entity WHERE id = ? AND lifecycle_status = 'ACTIVE'", old) == 1L) {
+            check(count("SELECT count(*) FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = ? AND geo_entity_id = ?", slug, old) == 1L) {
+                "Old active identity has no exact reviewed curated owner"
+            }
+        }
+        if (keptExists) {
+            check(count("SELECT count(*) FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = ? AND geo_entity_id = ?", ref, kept) == 1L)
+            check(count("SELECT count(*) FROM place_detail WHERE unesco_ref = ? AND geo_entity_id = ?", ref, kept) == 1L)
+        }
+        requireZero("unexpected external owner", """SELECT count(*) FROM geo_entity_external_id WHERE
+            (source_code = 'UNESCO_WHC' AND external_id = ? AND geo_entity_id <> ?)
+            OR (source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = ? AND geo_entity_id NOT IN (?, ?))
+            OR (geo_entity_id = ? AND (source_code IS DISTINCT FROM 'TRIPVENTORY_CURATED_SIGHT' OR external_id <> ?))""",
+            ref, kept, slug, old, kept, old, slug)
+        requireZero("unexpected old catalogue slug", "SELECT count(*) FROM sight_catalog_entry WHERE geo_entity_id = ? AND slug <> ?", old, slug)
+        requireZero("unexpected old UNESCO binding", "SELECT count(*) FROM place_detail WHERE geo_entity_id = ? AND unesco_ref IS NOT NULL", old)
+    }
 
-    private fun deleteWhereKept(table: String, column: String, key: String, old: UUID, kept: UUID) =
-        jdbc.update("DELETE FROM $table WHERE $column = ? AND ($key) IN (SELECT $key FROM $table WHERE $column = ?)", old, kept)
+    private fun verifyActivated() {
+        for (pair in pairs) {
+            verifyOwner(pair)
+            check(count("SELECT count(*) FROM geo_entity WHERE id = ? AND lifecycle_status = 'MERGED' AND canonical_entity_id = ?", pair.old, pair.kept) == 1L) {
+                "Prior application recreated or removed a reviewed catalogue alias; refusing unsafe restart"
+            }
+            check(count("SELECT count(*) FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = ? AND geo_entity_id = ?", pair.slug, pair.kept) == 1L)
+            requireZero("old curated catalogue entry reappeared", "SELECT count(*) FROM sight_catalog_entry WHERE geo_entity_id = ?", pair.old)
+            requireZero("old collection membership reappeared", "SELECT count(*) FROM collection_member WHERE geo_entity_id = ?", pair.old)
+        }
+        requireZero("retired set reappeared", "SELECT count(*) FROM collection WHERE system_code = ?", RETIRED_SET)
+        requireZero("retired sight set reappeared", "SELECT count(*) FROM sight_collection WHERE collection_code = ?", RETIRED_SET)
+    }
+
+    private fun count(sql: String, vararg args: Any?): Long = jdbc.queryForObject(sql, Long::class.java, *args) ?: error("Unconfirmed catalogue count")
+    private fun requireZero(label: String, sql: String, vararg args: Any?) {
+        check(count(sql, *args) == 0L) { "Catalogue cutover blocked: $label" }
+    }
+    private fun uuids(sql: String, vararg args: Any?): List<UUID> = jdbc.query(sql, { rs, _ -> rs.getObject(1, UUID::class.java) }, *args)
 
     private companion object {
+        const val EDITION = "unesco-primary-v1"
         const val RETIRED_SET = "WORLD_WATERFALLS_CAVES_DESERTS"
-        val OTHER_HISTORY = listOf(
-            "live_moment" to "place_entity_id", "road_trip_city_stop" to "city_geo_entity_id", "road_trip_city_stop" to "visit_geo_entity_id",
-            "travel_journey" to "origin_geo_entity_id", "travel_journey" to "return_geo_entity_id",
-            "travel_journey_leg" to "origin_geo_entity_id", "travel_journey_leg" to "destination_geo_entity_id",
-            "user_travel_base" to "geo_entity_id", "user_rejected_base_inference" to "geo_entity_id",
+        val OPAQUE_NON_PLACE_COLUMNS = setOf(
+            "private_demo_session" to "digest", "private_demo_session" to "generation",
+            "mailbox_receipt" to "message_digest", "mailbox_receipt" to "booking_digest", "mailbox_receipt" to "segment_digest",
+            "gmail_oauth_attempt" to "challenge_secret", "gmail_oauth_grant" to "refresh_secret",
+            "gmail_mailbox_binding" to "digest", "gmail_lookup_anchor" to "probe",
+        )
+        val PUBLIC_COLUMNS = mapOf(
+            "geo_entity" to listOf("id"),
+            "geo_entity_name" to listOf("id", "geo_entity_id"),
+            "geo_entity_geometry" to listOf("id", "geo_entity_id"),
+            "geo_entity_external_id" to listOf("geo_entity_id"),
+            "geo_entity_relationship" to listOf("id", "parent_geo_entity_id", "child_geo_entity_id"),
+            "place_detail" to listOf("geo_entity_id"),
+            "sight_catalog_entry" to listOf("id", "geo_entity_id", "collection_id"),
+            "sight_catalog_entry_text" to listOf("catalog_entry_id"),
+            "sight_collection" to listOf("id"),
+            "sight_score" to listOf("geo_entity_id"),
+            "attraction_achievement" to listOf("parent_geo_entity_id"),
+            "attraction_achievement_text" to listOf("parent_geo_entity_id"),
+            "collection" to listOf("id"),
+            "collection_member" to listOf("id", "geo_entity_id", "collection_id"),
         )
     }
 }

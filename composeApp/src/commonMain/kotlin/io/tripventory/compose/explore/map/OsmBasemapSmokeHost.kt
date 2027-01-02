@@ -12,6 +12,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.TripventoryTheme
 import io.tripventory.compose.encodePng
@@ -104,7 +106,13 @@ fun OsmBasemapSmokeHost() = TripventoryTheme {
             )
             with(earth) { Controls(camera.zoom) }
         }
-        Text("$stage $verdict", Modifier.testTag("grid-$stage-$verdict"))
+        val visible = visibleTiles(camera)
+        tiles.version // refresh fixture diagnostics as the raster cache changes
+        val loaded = visible.count { tiles.peek(it.key) != null }
+        Text("$stage $verdict", Modifier.testTag("grid-$stage-$verdict").semantics {
+            stateDescription = "ready=$ready attempted=$attempted tiles=$loaded/${visible.size} " +
+                "rasterBytes=${tiles.cachedBytes} budget=${mapImages.used}/${mapImages.limit}"
+        })
         Stage.entries.getOrNull(stage.ordinal + 1)?.let { next ->
             Button(onClick = {
                 when (next) {

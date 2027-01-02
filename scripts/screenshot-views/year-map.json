@@ -1,0 +1,11 @@
+{
+  "checkpoints": [
+    ["year-map-wide", "desktop"],
+    ["year-map-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/**/wrapped/film/YearMap*.kt",
+    "composeApp/src/**/UiTextYearMap.kt",
+    "e2eTest/src/**/YearMapWebE2ETest.kt"
+  ]
+}

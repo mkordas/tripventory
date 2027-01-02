@@ -45,7 +45,10 @@ class ExploreMapTileSmokeTest {
                     if ("grid-$stage-OK" in tags) break
                     Thread.sleep(2)
                 }
-                assertTrue("grid-$stage-OK" in tags, "$stage: ${tags.keys}")
+                val diagnostic = tags.entries.firstOrNull { it.key.startsWith("grid-$stage-") }
+                    ?.value?.config?.getOrNull(SemanticsProperties.StateDescription)
+                assertTrue("grid-$stage-OK" in tags,
+                    "$stage: ${tags.keys}, $diagnostic, before=$before, budget=${mapImages.used}/${mapImages.limit}")
                 assertTrue(("explore-map-attribution" in tags) == (stage != "Denied"))
                 if (stage != "Denied") {
                     assertTrue(tags.getValue("grid-next").config[SemanticsActions.OnClick].action?.invoke() == true)

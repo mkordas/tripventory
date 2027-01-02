@@ -14,6 +14,7 @@ import io.tripventory.sights.application.AttractionAchievementCatalogSyncService
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogSyncService
 import io.tripventory.sights.application.SightCatalogRepository
+import io.tripventory.sights.infrastructure.jdbc.JdbcReplacedPlaceMerge
 import io.tripventory.sync.application.SyncMutationCommand
 import io.tripventory.sync.application.SyncMutationService
 import io.tripventory.sync.application.SyncWantMutationPayload
@@ -23,6 +24,7 @@ import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.domain.VisitDatePrecision
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -30,17 +32,21 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.TransactionDefinition
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.LocalDate
 import java.util.UUID
 
-/** A place that had two records becomes one, and a traveller who used both keeps everything. */
+/** An approved catalogue-only cutover refuses old user evidence and preserves all kept history. */
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class])
+@SpringBootTest(classes = [TripventoryApplication::class], properties = ["tripventory.catalogue.identity-cutover-approved=true"])
 @ActiveProfiles("local")
 class ReplacedPlaceMergeIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var transactionManager: PlatformTransactionManager
     @Autowired private lateinit var visits: VisitEpisodeService
     @Autowired private lateinit var curatedSync: CuratedSightCatalogSyncService
     @Autowired private lateinit var importer: UnescoCatalogImporter
@@ -66,20 +72,20 @@ class ReplacedPlaceMergeIntegrationTest {
 
     /** The two records as an older version kept them. */
     private fun splitAgain() {
-        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', 'Great Wall of China')", old)
-        jdbc.update("INSERT INTO place_detail(geo_entity_id, entity_type, category_code) VALUES (?, 'ATTRACTION', 'LANDMARK')", old)
+        jdbc.update("DELETE FROM catalogue_identity_cutover")
+        jdbc.update("UPDATE geo_entity SET lifecycle_status = 'ACTIVE', canonical_entity_id = NULL WHERE id = ?", old)
+        jdbc.update("INSERT INTO place_detail(geo_entity_id, entity_type, category_code) VALUES (?, 'ATTRACTION', 'LANDMARK') ON CONFLICT DO NOTHING", old)
         jdbc.update("UPDATE geo_entity_external_id SET geo_entity_id = ? WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = 'great-wall'", old)
         jdbc.update("UPDATE geo_entity_name SET geo_entity_id = ? WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT'", old, kept)
         jdbc.update("UPDATE geo_entity_name SET is_preferred_name = TRUE WHERE geo_entity_id = ?", kept)
         jdbc.update("UPDATE geo_entity_geometry SET geo_entity_id = ? WHERE geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT'", old, kept)
-        jdbc.update("UPDATE geo_entity_relationship SET child_geo_entity_id = ? WHERE child_geo_entity_id = ?", old, kept)
+        jdbc.update("UPDATE geo_entity_relationship SET child_geo_entity_id = ? WHERE child_geo_entity_id = ? AND source_code = 'TRIPVENTORY_CURATED_SIGHT'", old, kept)
         jdbc.update("UPDATE sight_catalog_entry SET geo_entity_id = ? WHERE geo_entity_id = ? AND slug = 'great-wall'", old, kept)
         jdbc.update("""UPDATE collection_member SET geo_entity_id = ? WHERE geo_entity_id = ?
                        AND collection_id <> (SELECT id FROM collection WHERE system_code = 'WORLD_UNESCO')""", old, kept)
         jdbc.update("INSERT INTO attraction_achievement SELECT ?, parent_entity_type, slug, published, tier, latitude, longitude FROM attraction_achievement WHERE parent_geo_entity_id = ?", old, kept)
         jdbc.update("""INSERT INTO attraction_achievement_text(parent_geo_entity_id, slug, language_tag, title, criterion)
                        SELECT ?, slug, language_tag, title, criterion FROM attraction_achievement_text WHERE parent_geo_entity_id = ?""", old, kept)
-        jdbc.update("DELETE FROM attraction_achievement WHERE parent_geo_entity_id = ?", kept)
     }
 
     private fun user(): UUID = UUID.randomUUID().also { jdbc.update("INSERT INTO app_user(id) VALUES (?)", it) }
@@ -103,55 +109,206 @@ class ReplacedPlaceMergeIntegrationTest {
 
     @Test
     @Transactional
-    fun `a traveller with history on both records keeps all of it on the UNESCO record`() {
+    fun `existing old user evidence blocks without changing either identity or history`() {
         splitAgain()
-        val user = user()
+        val who = user()
         val stay = UUID.randomUUID()
-        val made = listOf(visit(user, old, "2019-05-01", stay, "a"), visit(user, kept, "2019-05-01", stay, "b"), visit(user, old, "2023-07-09", null, "c"))
-        wish(user, old, "2018-01-01T00:00:00Z")
-        wish(user, kept, "2020-01-01T00:00:00Z")
-        jdbc.update("INSERT INTO attraction_achievement_confirmation(id, user_id, parent_geo_entity_id, slug, observed_on) VALUES (?, ?, ?, 'mutianyu', '2019-05-01')", UUID.randomUUID(), user, old)
-        for ((place, revision) in listOf(old to 7, kept to 2)) {
-            jdbc.update("INSERT INTO auto_visit_suppression(user_id, geo_entity_id, suppression_revision, reason) VALUES (?, ?, ?, 'USER_RESET')", user, place, revision)
-        }
+        val oldVisit = visit(who, old, "2019-05-01", stay, "old")
+        val keptVisit = visit(who, kept, "2019-05-01", stay, "kept")
+        wish(who, old, "2018-01-01T00:00:00Z")
+        wish(who, kept, "2020-01-01T00:00:00Z")
+        val beforeVisits = jdbc.queryForList("SELECT * FROM visit_episode WHERE user_id = ? ORDER BY id", who)
+        val beforeWishes = jdbc.queryForList("SELECT * FROM place_want_episode WHERE user_id = ? ORDER BY id", who)
+        assertThrows(IllegalStateException::class.java) { curatedSync.syncCatalog() }
+        assertEquals(beforeVisits, jdbc.queryForList("SELECT * FROM visit_episode WHERE user_id = ? ORDER BY id", who))
+        assertEquals(beforeWishes, jdbc.queryForList("SELECT * FROM place_want_episode WHERE user_id = ? ORDER BY id", who))
+        assertEquals(setOf(oldVisit, keptVisit), beforeVisits.map { it["id"] }.toSet())
+        assertEquals("ACTIVE", jdbc.queryForObject("SELECT lifecycle_status FROM geo_entity WHERE id = ?", String::class.java, old))
+        assertEquals(0, count("SELECT count(*)::int FROM catalogue_identity_cutover"))
+    }
+
+    @Test
+    @Transactional
+    fun `catalogue cutover preserves every existing kept user row and creates an alias`() {
+        splitAgain()
+        val who = user()
+        visit(who, kept, "2019-05-01", UUID.randomUUID(), "kept")
+        wish(who, kept, "2020-01-01T00:00:00Z")
         val album = UUID.randomUUID()
-        jdbc.update("INSERT INTO collection(id, owner_user_id, name, collection_kind) VALUES (?, ?, 'Mine', 'USER_COLLECTION')", album, user)
-        for (place in listOf(old, kept)) jdbc.update("INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)", UUID.randomUUID(), album, place)
-
-        repeat(2) { start() } // a second start changes nothing
-
-        val after = jdbc.queryForList("SELECT id, geo_entity_id, starts_on::text AS day, notes FROM visit_episode WHERE user_id = ? ORDER BY notes", user)
-        assertEquals(made.toSet(), after.map { it["id"] }.toSet())
-        assertEquals(listOf("a 2019-05-01", "b 2019-05-01", "c 2023-07-09"), after.map { "${it["notes"]} ${it["day"]}" })
-        assertEquals(setOf<Any?>(kept), after.map { it["geo_entity_id"] }.toSet())
-        assertEquals(2, count("SELECT count(*)::int FROM place_want_episode WHERE user_id = ? AND geo_entity_id = ?", user, kept))
-        assertEquals("2018", jdbc.queryForObject("SELECT to_char(wanted_at, 'YYYY') FROM place_want_episode WHERE user_id = ? AND closed_at IS NULL", String::class.java, user))
-        assertEquals(6, count("SELECT revision::int FROM place_want_revision WHERE user_id = ?", user))
-        assertEquals(1, count("SELECT count(*)::int FROM effective_attraction_achievement_confirmation WHERE user_id = ? AND parent_geo_entity_id = ?", user, kept))
-        assertEquals(7, count("SELECT suppression_revision::int FROM auto_visit_suppression WHERE user_id = ? AND geo_entity_id = ?", user, kept))
-        assertEquals(1, count("SELECT count(*)::int FROM collection_member WHERE collection_id = ? AND geo_entity_id = ? AND removed_at IS NULL", album, kept))
-
-        assertNothingPointsAtTheOldRecord()
-        val slugMember = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SET_MEMBER:WORLD_ICONS_250:great-wall")
-        assertEquals(0, count("SELECT count(*)::int FROM collection_member WHERE id = ?", slugMember), "an older version needs this id to start again")
-        val wall = sights.findCatalogItems(user, "WORLD_ICONS_250", LanguagePreferences.fromAcceptLanguage("en")).single { it.rank == 9 }
+        jdbc.update("INSERT INTO collection(id, owner_user_id, name, collection_kind) VALUES (?, ?, 'Mine', 'USER_COLLECTION')", album, who)
+        jdbc.update("INSERT INTO collection_member(id, collection_id, geo_entity_id) VALUES (?, ?, ?)", UUID.randomUUID(), album, kept)
+        jdbc.update("INSERT INTO attraction_achievement_confirmation(id, user_id, parent_geo_entity_id, slug, observed_on) VALUES (?, ?, ?, 'mutianyu', '2019-05-01')", UUID.randomUUID(), who, kept)
+        jdbc.update("INSERT INTO auto_visit_suppression(user_id, geo_entity_id, suppression_revision, reason) VALUES (?, ?, 7, 'USER_RESET')", who, kept)
+        val queries = listOf(
+            "SELECT * FROM visit_episode WHERE user_id = ? ORDER BY id" to who,
+            "SELECT * FROM place_want_episode WHERE user_id = ? ORDER BY id" to who,
+            "SELECT * FROM place_want_revision WHERE user_id = ?" to who,
+            "SELECT * FROM attraction_achievement_confirmation WHERE user_id = ?" to who,
+            "SELECT * FROM auto_visit_suppression WHERE user_id = ?" to who,
+            "SELECT * FROM collection_member WHERE collection_id = ?" to album,
+            "SELECT * FROM collection WHERE id = ?" to album,
+        )
+        val before = queries.map { (sql, id) -> jdbc.queryForList(sql, id) }
+        repeat(2) { start() }
+        assertEquals(before, queries.map { (sql, id) -> jdbc.queryForList(sql, id) })
+        assertEquals("MERGED $kept", jdbc.queryForObject("SELECT lifecycle_status || ' ' || canonical_entity_id FROM geo_entity WHERE id = ?", String::class.java, old))
+        assertEquals(1, count("SELECT count(*)::int FROM catalogue_identity_cutover"))
+        val wall = sights.findCatalogItems(who, "WORLD_ICONS_250", LanguagePreferences.fromAcceptLanguage("en")).single { it.rank == 9 }
         assertEquals(kept.toString(), wall.geoEntityId)
-        assertEquals("Great Wall of China", wall.name)
         assertTrue(wall.visited && "WORLD_UNESCO" in wall.worldSetCodes)
         assertTrue(sights.unescoEditionAvailable())
         assertEquals(1, count("SELECT count(*)::int FROM geo_entity_geometry WHERE geo_entity_id = ? AND geometry_role = 'PRIMARY'", kept))
-        assertEquals(1, count("SELECT count(*)::int FROM geo_entity_name WHERE geo_entity_id = ? AND language_tag = 'en' AND is_preferred_name", kept))
     }
 
-    /** Every table that can hold a place, so a table added later cannot be forgotten. */
-    private fun assertNothingPointsAtTheOldRecord() {
-        val columns = jdbc.query(
-            """SELECT c.conrelid::regclass::text, a.attname FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
-                WHERE c.contype = 'f' AND c.confrelid = 'geo_entity'::regclass""", { rs, _ -> rs.getString(1) to rs.getString(2) },
+    @Test
+    @Transactional
+    fun `new opaque reference table blocks before catalogue rows change`() {
+        splitAgain()
+        jdbc.execute("CREATE TABLE cutover_future_reference (payload jsonb)")
+        jdbc.update("INSERT INTO cutover_future_reference VALUES (?::jsonb)", "{\"place\":\"${old.toString().replace("-", "")}\"}")
+        assertThrows(IllegalStateException::class.java) { curatedSync.syncCatalog() }
+        assertEquals(1, count("SELECT count(*)::int FROM cutover_future_reference"))
+        assertEquals(0, count("SELECT count(*)::int FROM catalogue_identity_cutover"))
+    }
+
+    @Test
+    @Transactional
+    fun `existing public catalogue is not admitted without explicit approval`() {
+        splitAgain()
+        assertThrows(IllegalStateException::class.java) { JdbcReplacedPlaceMerge(jdbc, false).prepare() }
+        assertEquals("ACTIVE", jdbc.queryForObject("SELECT lifecycle_status FROM geo_entity WHERE id = ?", String::class.java, old))
+        assertEquals(0, count("SELECT count(*)::int FROM catalogue_identity_cutover"))
+    }
+
+    @Test
+    @Transactional
+    fun `a removed personal collection reference also blocks the cutover`() {
+        splitAgain()
+        val who = user()
+        val album = UUID.randomUUID()
+        jdbc.update("INSERT INTO collection(id, owner_user_id, name, collection_kind) VALUES (?, ?, 'Mine', 'USER_COLLECTION')", album, who)
+        jdbc.update("INSERT INTO collection_member(id, collection_id, geo_entity_id, removed_at) VALUES (?, ?, ?, now())", UUID.randomUUID(), album, old)
+        val before = jdbc.queryForList("SELECT * FROM collection_member WHERE collection_id = ?", album)
+        assertThrows(IllegalStateException::class.java) { curatedSync.syncCatalog() }
+        assertEquals(before, jdbc.queryForList("SELECT * FROM collection_member WHERE collection_id = ?", album))
+        assertEquals(0, count("SELECT count(*)::int FROM catalogue_identity_cutover"))
+    }
+
+    @Test
+    @Transactional
+    fun `unreviewable binary reference storage blocks without inspecting content`() {
+        splitAgain()
+        jdbc.execute("CREATE TABLE cutover_future_binary (payload bytea)")
+        jdbc.update("INSERT INTO cutover_future_binary VALUES (decode('01', 'hex'))")
+        assertThrows(IllegalStateException::class.java) { curatedSync.syncCatalog() }
+        assertEquals(1, count("SELECT count(*)::int FROM cutover_future_binary"))
+        assertEquals(0, count("SELECT count(*)::int FROM catalogue_identity_cutover"))
+    }
+
+    @Test
+    @Transactional
+    fun `an unreviewed sight catalogue with the same slug is never deleted`() {
+        splitAgain()
+        val catalogue = UUID.randomUUID()
+        val entry = UUID.randomUUID()
+        jdbc.update("INSERT INTO sight_collection(id, collection_code, name_key, description_key) VALUES (?, 'OPERATOR_TEST', 'name', 'description')", catalogue)
+        jdbc.update("INSERT INTO sight_catalog_entry(id, collection_id, geo_entity_id, slug, rank, category_code) VALUES (?, ?, ?, 'great-wall', 1, 'LANDMARK')", entry, catalogue, old)
+        val before = jdbc.queryForList("SELECT * FROM sight_catalog_entry WHERE id = ?", entry)
+        val error = assertThrows(IllegalStateException::class.java) { curatedSync.syncCatalog() }
+        assertTrue(error.message.orEmpty().contains("unreviewed sight catalogue"))
+        assertEquals(before, jdbc.queryForList("SELECT * FROM sight_catalog_entry WHERE id = ?", entry))
+        assertEquals(0, count("SELECT count(*)::int FROM catalogue_identity_cutover"))
+    }
+
+    @Test
+    @Transactional
+    fun `an outgoing old edge cannot be mistaken for reviewed territory ownership`() {
+        splitAgain()
+        val id = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'LOCATED_IN', 'TRIPVENTORY_CURATED_SIGHT')", id, old, kept)
+        val before = jdbc.queryForList("SELECT * FROM geo_entity_relationship WHERE id = ?", id)
+        val error = assertThrows(IllegalStateException::class.java) { curatedSync.syncCatalog() }
+        assertTrue(error.message.orEmpty().contains("relationship parent"))
+        assertEquals(before, jdbc.queryForList("SELECT * FROM geo_entity_relationship WHERE id = ?", id))
+    }
+
+    @Test
+    @Transactional
+    fun `an attraction parent cannot be mistaken for a reviewed territory`() {
+        splitAgain()
+        val id = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code) VALUES (?, ?, ?, 'LOCATED_IN', 'TRIPVENTORY_CURATED_SIGHT')", id, kept, old)
+        val before = jdbc.queryForList("SELECT * FROM geo_entity_relationship WHERE id = ?", id)
+        val error = assertThrows(IllegalStateException::class.java) { curatedSync.syncCatalog() }
+        assertTrue(error.message.orEmpty().contains("unreviewed incoming old relationship"))
+        assertEquals(before, jdbc.queryForList("SELECT * FROM geo_entity_relationship WHERE id = ?", id))
+    }
+
+    @Test
+    @Transactional
+    fun `non-primary curated geometry is not automatically removed`() {
+        splitAgain()
+        val id = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity_geometry(id, geo_entity_id, geometry_role, geom, source_code) VALUES (?, ?, 'COMPONENT_POINT', ST_SetSRID(ST_Point(1, 2), 4326), 'TRIPVENTORY_CURATED_SIGHT')", id, old)
+        val error = assertThrows(IllegalStateException::class.java) { curatedSync.syncCatalog() }
+        assertTrue(error.message.orEmpty().contains("non-primary curated geometry"))
+        assertEquals(1, count("SELECT count(*)::int FROM geo_entity_geometry WHERE id = ?", id))
+    }
+
+    @Test
+    @Transactional
+    fun `an unreviewed schema without a foreign key blocks instead of silently hiding references`() {
+        splitAgain()
+        jdbc.execute("CREATE SCHEMA cutover_unreviewed")
+        jdbc.execute("CREATE TABLE cutover_unreviewed.opaque_reference (place_id uuid)")
+        jdbc.update("INSERT INTO cutover_unreviewed.opaque_reference VALUES (?)", old)
+        val error = assertThrows(IllegalStateException::class.java) { curatedSync.syncCatalog() }
+        assertTrue(error.message.orEmpty().contains("unreviewed application storage"))
+        assertEquals(1, count("SELECT count(*)::int FROM cutover_unreviewed.opaque_reference"))
+        assertEquals(0, count("SELECT count(*)::int FROM catalogue_identity_cutover"))
+    }
+
+    @Test
+    @Transactional
+    fun `a stored materialized projection outside the scanner also blocks`() {
+        splitAgain()
+        jdbc.execute("CREATE MATERIALIZED VIEW cutover_stored_projection AS SELECT id FROM geo_entity")
+        val error = assertThrows(IllegalStateException::class.java) { curatedSync.syncCatalog() }
+        assertTrue(error.message.orEmpty().contains("unreviewed application storage"))
+        assertEquals(1, count("SELECT count(*)::int FROM cutover_stored_projection WHERE id = ?", old))
+        assertEquals(0, count("SELECT count(*)::int FROM catalogue_identity_cutover"))
+    }
+
+    @Test
+    @Transactional
+    fun `a real database rollback restores catalogue rows removed during preparation`() {
+        splitAgain()
+        val queries = listOf(
+            "SELECT * FROM sight_catalog_entry WHERE geo_entity_id = ? ORDER BY id",
+            "SELECT * FROM collection_member WHERE geo_entity_id = ? ORDER BY id",
+            "SELECT * FROM geo_entity_name WHERE geo_entity_id = ? ORDER BY id",
+            "SELECT id, geo_entity_id, geometry_role, ST_AsEWKT(geom) AS geometry, source_code, created_at FROM geo_entity_geometry WHERE geo_entity_id = ? ORDER BY id",
+            "SELECT * FROM geo_entity_relationship WHERE child_geo_entity_id = ? ORDER BY id",
         )
-        assertTrue(columns.size > 25)
-        for ((table, column) in columns) if (table != "place_detail") assertEquals(0, count("SELECT count(*)::int FROM $table WHERE $column = ?", old), "$table.$column")
-        assertEquals("MERGED $kept", jdbc.queryForObject("SELECT lifecycle_status || ' ' || canonical_entity_id FROM geo_entity WHERE id = ?", String::class.java, old))
+        val before = queries.map { jdbc.queryForList(it, old) }
+        assertTrue(before.all { it.isNotEmpty() })
+        // The outer test transaction owns the synthetic pre-cutover fixture.
+        // Force a genuine JDBC savepoint rollback after the actual destructive-public
+        // preparation, not merely a caught exception in the same transaction.
+        val isolated = TransactionTemplate(transactionManager).apply {
+            propagationBehavior = TransactionDefinition.PROPAGATION_NESTED
+        }
+        val failure = assertThrows(IllegalStateException::class.java) {
+            isolated.executeWithoutResult {
+                checkNotNull(JdbcReplacedPlaceMerge(jdbc, true).prepare())
+                assertTrue(queries.all { jdbc.queryForList(it, old).isEmpty() })
+                error("synthetic failure after public preparation")
+            }
+        }
+        assertEquals("synthetic failure after public preparation", failure.message)
+        assertEquals(before, queries.map { jdbc.queryForList(it, old) })
+        assertEquals("ACTIVE", jdbc.queryForObject("SELECT lifecycle_status FROM geo_entity WHERE id = ?", String::class.java, old))
+        assertEquals(0, count("SELECT count(*)::int FROM catalogue_identity_cutover"))
     }
 
     @Test
@@ -198,7 +355,8 @@ class ReplacedPlaceMergeIntegrationTest {
 
     @Test
     @Transactional
-    fun `the retired set does not stay after a rollback`() {
+    fun `retired system set is removed in the admitted first cutover only`() {
+        jdbc.update("DELETE FROM catalogue_identity_cutover")
         val code = "WORLD_WATERFALLS_CAVES_DESERTS"
         jdbc.update("INSERT INTO sight_collection SELECT (jsonb_populate_record(s, jsonb_build_object('id', gen_random_uuid(), 'collection_code', ?::text))).* FROM sight_collection s WHERE collection_code = 'WORLD_CAVES'", code)
         jdbc.update("INSERT INTO collection SELECT (jsonb_populate_record(c, jsonb_build_object('id', gen_random_uuid(), 'system_code', ?::text))).* FROM collection c WHERE system_code = 'WORLD_CAVES'", code)

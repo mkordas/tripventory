@@ -46,7 +46,7 @@ internal class TravelFilmFrameSource(
     workers: Int = Runtime.getRuntime().availableProcessors(),
     /** Folder with the vehicle pictures and their manifest; null draws silhouettes. */
     craftDir: File? = null,
-) : AutoCloseable {
+) : FilmFrames {
     private val words: TravelFilmWords
     val script: TravelFilmScript
     private val imagery: GlobeImagery
@@ -78,10 +78,10 @@ internal class TravelFilmFrameSource(
         check(rings.isNotEmpty()) { "The globe could not be read" }
     }
 
-    val frameCount: Int get() = script.timeline.frames(fps)
+    override val frameCount: Int get() = script.timeline.frames(fps)
 
     /** Copies frame [n] as RGBA. Reading in order lets the workers prepare the following frames meanwhile. */
-    fun frame(n: Int, into: ByteArray) {
+    override fun frame(n: Int, into: ByteArray) {
         if (n != requested) { ahead.values.forEach { it.cancel(false) }; ahead.clear() }
         // Only reading in order makes the following frames worth preparing.
         val prepared = if (n == requested) ahead() else 1

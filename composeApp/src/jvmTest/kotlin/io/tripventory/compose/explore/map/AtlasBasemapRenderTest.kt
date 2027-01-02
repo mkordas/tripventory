@@ -17,6 +17,7 @@ import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.shared.explore.GeoPoint
 import java.io.File
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -34,9 +35,13 @@ class AtlasBasemapRenderTest {
         camera.updateViewport(pixels, density)
         val thread = OneThread()
         val before = mapImages.used
+        var observed: AtlasPaintedFrame? = null
         val scene = ImageComposeScene(pixels.width, pixels.height, Density(density), coroutineContext = thread) {
             TripventoryTheme {
-                CompositionLocalProvider(LocalUiStrings provides UiStrings(UiLanguages.fromTag(language))) {
+                CompositionLocalProvider(
+                    LocalUiStrings provides UiStrings(UiLanguages.fromTag(language)),
+                    LocalAtlasPaintedFrame provides { frame -> observed = frame },
+                ) {
                     AtlasBasemap(camera, visitedCountryKeys = countries, visitedPlaceIds = visited, modifier = Modifier.size(width.dp, height.dp))
                 }
             }
@@ -46,20 +51,37 @@ class AtlasBasemapRenderTest {
             var calm = 0
             var last: Int? = null
             var shown = false
-            // Tiles are read in the background: render until what is expected shows and nothing new has appeared for a while.
-            // A busy machine can take longer than that while to read the first tile.
-            while ((calm < 20 || !shown) && time < 600) {
+            // Retain the expected-pixel predicate and 600-frame/25ms bound:
+            // neither a stable flat fallback nor an incomplete atlas can qualify.
+            while (time < 600) {
                 thread.run()
-                val pixels = scene.render(time++ * 16_000_000L).toComposeImageBitmap().toPixelMap()
-                val hash = pixels.buffer.contentHashCode()
-                calm = if (last == hash) calm + 1 else 0
-                last = hash
-                if (calm >= 20) shown = expected(pixels)
+                scene.render(time++ * 16_000_000L).use { image ->
+                    if (observed?.complete == true) {
+                        val pixels = image.toComposeImageBitmap().toPixelMap()
+                        val hash = pixels.buffer.contentHashCode()
+                        calm = if (last == hash) calm + 1 else 0
+                        last = hash
+                        if (calm >= 20) {
+                            shown = expected(pixels)
+                            if (shown) {
+                                val png = checkNotNull(image.encodeToData()).use { it.bytes }
+                                File("build/atlas").apply { mkdirs() }.resolve("$name.png").writeBytes(png)
+                                // Include the same exact fixture PNG in the existing JVM CI report artifact.
+                                File("build/reports/tests/atlas-evidence").apply { mkdirs() }.resolve("$name.png").writeBytes(png)
+                                // The returned bitmap owns the decoded lossless PNG,
+                                // not the Skia image which is closed after this block.
+                                return png.decodeToImageBitmap()
+                            }
+                        }
+                    } else {
+                        calm = 0
+                        last = null
+                        shown = false
+                    }
+                }
                 Thread.sleep(25)
             }
-            val image = scene.render(time * 16_000_000L)
-            File("build/atlas").apply { mkdirs() }.resolve("$name.png").writeBytes(checkNotNull(image.encodeToData()).bytes)
-            return image.toComposeImageBitmap()
+            error("$name did not paint the expected complete atlas: frame=$observed, expected=$shown, stable=$calm, budget=${mapImages.used}/${mapImages.limit}, before=$before")
         } finally {
             thread.close(scene, before)
         }
@@ -86,9 +108,30 @@ class AtlasBasemapRenderTest {
         fun blue(sea: PixelMap) = sea[250, 300].let { it.blue > it.red }
         val sea = render("atlantic", 30.0, -45.0, 5.0, width = 500, height = 400, density = 1f, expected = ::blue).toPixelMap()
         assertTrue(blue(sea), "The ocean is blue: ${Integer.toHexString(sea[250, 300].toArgb())}")
-        fun gold(delta: PixelMap) =
-            (150 until 350 step 4).any { x -> (120 until 280 step 4).any { y -> delta[x, y].let { it.red > 0.7f && it.red > it.blue + 0.2f } } }
-        assertTrue(gold(render("nile-delta", 30.6, 31.2, 5.0, width = 500, height = 400, density = 1f, expected = ::gold).toPixelMap()), "The delta shines gold")
+        // Quiet night city cores are spatially coherent amber, not a bright yellow wash.
+        fun warm(delta: PixelMap, x: Int, y: Int) = delta[x, y].let {
+            it.red >= 100f / 255 && it.red - it.blue >= 40f / 255 &&
+                it.green - it.blue >= 20f / 255 && it.red - it.green >= 15f / 255
+        }
+        fun countWarm(delta: PixelMap, xs: IntProgression, ys: IntProgression) =
+            xs.sumOf { x -> ys.count { y -> warm(delta, x, y) } }
+        val xs = 150 until 350 step 4
+        fun north(delta: PixelMap) = countWarm(delta, xs, 120 until 200 step 4)
+        fun south(delta: PixelMap) = countWarm(delta, xs, 200 until 280 step 4)
+        fun desert(delta: PixelMap) = countWarm(delta, 40 until 140 step 4, 120 until 280 step 4)
+        fun bright(delta: PixelMap) = xs.sumOf { x ->
+            (120 until 280 step 4).count { y -> delta[x, y].let { it.red > 0.7f && it.red > it.blue + 0.2f } }
+        }
+        // The delta window has twice the area of the control, so require triple
+        // its warm-pixel density and actual glow in both geographic halves.
+        fun gold(delta: PixelMap): Boolean {
+            val n = north(delta)
+            val s = south(delta)
+            return n >= 10 && s >= 10 && n + s >= 30 && n + s >= desert(delta) * 6 &&
+                bright(delta) <= (n + s) / 2
+        }
+        val delta = render("nile-delta", 30.6, 31.2, 5.0, width = 500, height = 400, density = 1f, expected = ::gold).toPixelMap()
+        assertTrue(gold(delta), "The delta shines muted gold against the desert: north=${north(delta)}, south=${south(delta)}, desert=${desert(delta)}, bright=${bright(delta)}")
     }
 
     /** The equator is an edge of four kinds of tiles and runs through Lake Victoria. */

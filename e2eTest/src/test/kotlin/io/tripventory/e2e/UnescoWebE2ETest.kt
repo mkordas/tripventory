@@ -601,6 +601,35 @@ class UnescoWebE2ETest : WebE2ESupport() {
         error("Collection Edit moved after pointer seating; refusing to click a different painted control")
     }
 
+    /** The actual primary-colored New collection control can be below its stale semantic bounds. */
+    private fun openNewCollection() {
+        val toggle = page.locator("#collection-new-toggle")
+        // The failed desktop run showed Airport Crown Jewels at the semantic target.
+        // The TextButton label uses primary ink; an unrelated shelf card is not sufficient.
+        fun painted() = toggle.requirePaintedShelfAction(labelColor = 0x879CF3, scrollTowardShelf = 1.0)
+        repeat(3) {
+            val candidate = painted()
+            val x = candidate.x + candidate.width / 2.0
+            val y = candidate.y + candidate.height / 2.0
+            page.mouse().move(x, y)
+            val hovered = painted()
+            val current = requireNotNull(toggle.boundingBox())
+            if (kotlin.math.abs(hovered.x + hovered.width / 2.0 - x) < 1.0 &&
+                kotlin.math.abs(hovered.y + hovered.height / 2.0 - y) < 1.0 &&
+                kotlin.math.abs(current.x - hovered.x) < 1.0 &&
+                kotlin.math.abs(current.y - hovered.y) < 1.0 &&
+                kotlin.math.abs(current.width - hovered.width) < 1.0 &&
+                kotlin.math.abs(current.height - hovered.height) < 1.0) {
+                check(toggle.isEnabled() && toggle.innerText().trim() == "New collection")
+                // One physical press, no implicit pointer move and no retry after interaction.
+                page.mouse().down()
+                page.mouse().up()
+                return
+            }
+        }
+        error("New collection moved after pointer seating; refusing to click a different painted control")
+    }
+
     /** Confirm exact collection writes using real physical input, not a stale semantic target. */
     private fun createCollectionByClick(): String {
         val response = page.waitForResponse(
@@ -664,11 +693,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
         awaitPersonalCollectionShelf()
-        val newCollection = page.locator("#collection-new-toggle")
-        newCollection.scrollComposeInMainList(minimumStableMillis = 350L)
-        // Catalogue shelves can still grow above the control. Require stable
-        // painted bounds and reframe before the single physical click.
-        newCollection.clickPaintedControl("main-scroll-list", reframeOnShift = true)
+        openNewCollection()
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Collection UI regression")
         val collectionId = createCollectionByClick()
@@ -724,11 +749,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
         awaitPersonalCollectionShelf()
-        val newCollection = page.locator("#collection-new-toggle")
-        newCollection.scrollComposeInMainList(minimumStableMillis = 350L)
-        // Catalogue shelves can still grow above the control. Require stable
-        // painted bounds and reframe before the single physical click.
-        newCollection.clickPaintedControl("main-scroll-list", reframeOnShift = true)
+        openNewCollection()
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Spring city landmarks")
         val collectionId = createCollectionByClick()

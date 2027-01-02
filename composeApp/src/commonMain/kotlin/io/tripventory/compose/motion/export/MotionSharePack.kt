@@ -16,7 +16,7 @@ import io.tripventory.compose.motion.*
 import io.tripventory.compose.motion.scenes.*
 import io.tripventory.shared.domain.motion.*
 
-/** In-memory inputs for the desktop adapter. Never persist or deliver outside the authorized job. */
+/** In-memory inputs for the native adapters. Never persist or deliver outside the authorized job. */
 internal class MotionSharePack(
     val manifestHash: String,
     val coverFrame: Int,
@@ -149,7 +149,7 @@ internal class MotionShareFrames(
     private var heldBuffer: ImageBitmap? = null
 
     /** Caller reuses one frame buffer. Capture PNG from that very buffer before handing it to the encoder. */
-    fun render(frame: Int, buffer: ImageBitmap): MotionSharePack? {
+    fun render(frame: Int, buffer: ImageBitmap, captureCover: Boolean = true): MotionSharePack? {
         require(frame in 0 until captions.totalFrames && buffer.width == profile.width && buffer.height == profile.height)
         val active = layers(frame)
         val hold = if (fullFrame) active.singleOrNull()?.first?.takeIf {
@@ -183,7 +183,7 @@ internal class MotionShareFrames(
                 drawText(layout, topLeft = Offset(safe.left, (bandTop + safe.bottom - layout.size.height) / 2f))
             }
         }
-        if (frame != coverFrame) return null
+        if (!captureCover || frame != coverFrame) return null
         return MotionSharePack(
             revision.manifestHash, frame, requireNotNull(encodePng(buffer)),
             captions.cues.joinToString("\n") { it.text } + "\n\n" + credits.joinToString("\n"),

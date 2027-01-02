@@ -8,6 +8,6 @@ lalibela	18	SAME_ENTITY	Reviewed identity binding activated in catalogue; existi
 sagarmatha	120	SAME_ENTITY	Reviewed identity binding activated in catalogue; existing importer retires only unreferenced standalone legacy owner; retains curated UUID.
 everest	120	RELATED_ONLY	Summit remains a distinct non-identity heritage association; no automatic park or summit visit credit.
 le-morne-brabant	1259	UNESCO_CANONICAL	Owner decision 2026-12-26: UNESCO property survives as the only place; the retired research key and the achievement resolve to it. No curated sight ever existed for this slug.
-great-wall	438	SAME_ENTITY	Owner decision OP-08: one place with the UNESCO id. History of the former curated record moves to it.
-vatnajokull	1604	SAME_ENTITY	Owner decision OP-08: one place with the UNESCO id. History of the former curated record moves to it.
-galapagos-santa-cruz	1	SAME_ENTITY	Owner decision OP-08: one place with the UNESCO id. History of the former curated record moves to it.
+great-wall	438	SAME_ENTITY	Owner decision OP-08: one place with the UNESCO id. Catalogue-only cutover retains a permanent alias and admits only verified zero old historical references; surviving user data stays unchanged.
+vatnajokull	1604	SAME_ENTITY	Owner decision OP-08: one place with the UNESCO id. Catalogue-only cutover retains a permanent alias and admits only verified zero old historical references; surviving user data stays unchanged.
+galapagos-santa-cruz	1	SAME_ENTITY	Owner decision OP-08: one place with the UNESCO id. Catalogue-only cutover retains a permanent alias and admits only verified zero old historical references; surviving user data stays unchanged.

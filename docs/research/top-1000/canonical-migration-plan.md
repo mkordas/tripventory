@@ -62,14 +62,19 @@ The seven same-entity rows and Everest RELATED_ONLY row are now in `canonical-mi
 
 The owner decided on 2027-01-01 that every place exists once in the app and that the UNESCO id is the primary one (OP-08). `unesco-primary.tsv` lists the curated places that are a UNESCO property and have its id: Lake Baikal (754), West Lake (1334), the Great Wall (438), Vatnajökull (1604) and the Galápagos Islands (1). The name, category, country, point and drawing come from the curated row.
 
-The last three had two records in production. `JdbcReplacedPlaceMerge` joins them in the transaction of the catalogue import:
+The full OP-08 catalogue edition is delivered in one change, with a guarded one-way identity cutover. It does not silently rewrite history or choose between competing user records. On 2027-01-02 the owner requested the entire edition together and stated that production has no users; activation still verifies the actual database, rather than treating that statement as evidence that old references do not exist.
 
-- Visits, receipts of automatic visits, wishes, confirmed achievements, members of own collections, journeys and live moments move to the UNESCO record. Ids, dates and notes stay.
-- Two open wishes for one place become one open and one closed wish. Two visits in one stay stay two visits, and one of them leaves the stay.
-- The old record stays as a `MERGED` pointer. `CuratedSightCatalogLoader.currentId` leads requests with an old id to the place, so older apps and waiting offline changes still work.
-- The step runs at every start, because an older version may still write to the old record while both run.
+- V1289 is additive schema preparation only. The first catalogue transaction locks and rechecks the affected data, requires the reviewed catalogue ownership, and fails closed if any obsolete identifier has a user, opaque or otherwise unreviewed reference.
+- It rebuilds only the approved public catalogue rows, retaining the UNESCO UUID. Existing visits, wishes, receipts, confirmations and personal collection data on the kept IDs are unchanged. If old user evidence exists, stop; a separate reversible and verified history-preserving migration is required instead of deduplication, deletion or guessing.
+- The retired identity stays as a permanent `MERGED` alias. Old client requests resolve through the existing canonical resolver; the epoch receipt prevents accidental reruns. A fresh database can activate in its ordinary initial import.
 
-Checked on PostGIS with synthetic history: `main`, this version, `main` again, this version again. A rollback to an older backend creates the curated record again without its history, which stays on the UNESCO record. The next start of a current version joins them again.
+### Existing-database activation
+
+For an existing catalogue, the deployment operator must arrange a controlled cold cutover: back up and verify restore readiness, stop or drain all incompatible application revisions and background writers, then admit exactly one activation using `TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_APPROVED=true`. The application transaction performs its final checks under the database lock and records the edition only after all imports succeed. On any failure, the activation transaction rolls back without moving user history. Do not retry by weakening the guard or deleting old records.
+
+A traffic switch alone does not prove old writers are drained. After verified activation, remove the temporary approval setting and confirm a normal restart, canonical alias reads and unchanged history. Do not roll back to a binary that can recreate retired catalogue rows or write old identifiers. A physical rollback of identities is not part of this deployment.
+
+The exact fresh/legacy PostGIS integration tests, concurrent/rollback behavior, native/web CI and current visual evidence are release prerequisites; no production migration is claimed until these and operational verification actually pass.
 
 The reviewed drawings of the three UNESCO records stay in the edition but are no longer shown. `everest` with 120 and `iguazu-falls` with 303 and 355 are different places and stay apart. The places of `unesco-curated-map.tsv` already are one record each and keep their id, because a change would only rename it.
 
